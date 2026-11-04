@@ -1319,55 +1319,6 @@ describe('addWindowFields() serialization', () => {
         },
       });
     });
-
-    it('supports over() on a ranking window function', async () => {
-      const spy = sinon.fake.returns(stream());
-      const firestore = await createInstance({executePipeline: spy});
-      await firestore
-        .pipeline()
-        .collection('sales')
-        .addWindowFields(
-          {sort: ascending('date')},
-          rank()
-            .over({
-              documents: {preceding: 'unbounded', following: 'current'},
-            })
-            .as('r'),
-        )
-        .execute();
-      const stages =
-        spy.args[FIRST_CALL][EXECUTE_PIPELINE_REQUEST]['structuredPipeline'][
-          'pipeline'
-        ]['stages'];
-      expect(stages[1].args![1]).to.deep.equal({
-        mapValue: {
-          fields: {
-            r: {
-              functionValue: {
-                name: 'over',
-                args: [
-                  {functionValue: {name: 'rank', args: []}},
-                  {
-                    mapValue: {
-                      fields: {
-                        documents: {
-                          mapValue: {
-                            fields: {
-                              preceding: {stringValue: 'unbounded'},
-                              following: {stringValue: 'current'},
-                            },
-                          },
-                        },
-                      },
-                    },
-                  },
-                ],
-              },
-            },
-          },
-        },
-      });
-    });
   });
 
   describe('options overload', () => {
@@ -1479,7 +1430,7 @@ describe('addWindowFields() serialization', () => {
       }
     });
 
-    it('validates expressions in documents and range frame bounds and unit', async () => {
+    it('validates expressions in documents frame bounds', async () => {
       {
         const spy = sinon.fake.returns(stream());
         const firestore = await createInstance({executePipeline: spy});
@@ -1492,33 +1443,6 @@ describe('addWindowFields() serialization', () => {
               {
                 sort: ascending('date'),
                 documents: {preceding: invalidExpr, following: 'current'},
-              },
-              countAll().as('c'),
-            )
-            .execute();
-        } catch (e) {
-          err = e as Error;
-        }
-        expect(err, 'expected error to be thrown').to.not.be.undefined;
-        expect(err?.message).to.match(expectedError);
-      }
-
-      {
-        const spy = sinon.fake.returns(stream());
-        const firestore = await createInstance({executePipeline: spy});
-        let err: Error | undefined;
-        try {
-          await firestore
-            .pipeline()
-            .collection('sales')
-            .addWindowFields(
-              {
-                sort: ascending('date'),
-                range: {
-                  preceding: 1,
-                  following: 'current',
-                  unit: invalidExpr,
-                },
               },
               countAll().as('c'),
             )

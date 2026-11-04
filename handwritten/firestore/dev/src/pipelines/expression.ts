@@ -3376,9 +3376,9 @@ export class AggregateFunction implements AggregateFunction, HasUserData {
   }
 
   /**
-   * Evaluates this aggregate function over a specific window frame, rather than
-   * over the window frame defined by the enclosing
-   * `Pipeline.addWindowFields()` stage.
+   * Evaluates this aggregate function over the given window frame. Can only be
+   * used when the enclosing `addWindowFields` stage does not specify a window
+   * frame.
    *
    * @example
    * ```typescript
@@ -3387,7 +3387,7 @@ export class AggregateFunction implements AggregateFunction, HasUserData {
    *     { sort: ascending('date') },
    *     // Uses the stage's default frame.
    *     sum('amount').as('runningTotal'),
-   *     // Overrides the stage frame with a 3 document moving window.
+   *     // Uses a 3 document moving window instead of the default frame.
    *     average('amount')
    *       .over({ documents: { preceding: 1, following: 1 } })
    *       .as('movingAverage')
@@ -11348,10 +11348,6 @@ export class WindowSpecInternal implements HasUserData {
           ignoreUndefinedProperties,
         );
       }
-      const unit = (frame as firestore.Pipelines.RangeWindowFrame).unit;
-      if (unit !== undefined && isExpr(unit)) {
-        (unit as Expression)._validateUserData(ignoreUndefinedProperties);
-      }
     }
   }
 
@@ -11388,9 +11384,7 @@ export class WindowSpecInternal implements HasUserData {
     // it is supplied so that the backend reports the error.
     const unit = (frame as firestore.Pipelines.RangeWindowFrame).unit;
     if (unit !== undefined) {
-      fields.unit = isString(unit)
-        ? serializer.encodeValue(unit)!
-        : (unit as Expression)._toProto(serializer);
+      fields.unit = serializer.encodeValue(unit)!;
     }
 
     return {mapValue: {fields}};
@@ -11432,8 +11426,8 @@ export class WindowSpecInternal implements HasUserData {
  * `Pipeline.addWindowFields()` stage.
  *
  * A `WindowFunction` is created either by one of the dedicated window function
- * factories (such as {@link rank}), or by calling
- * `over()` on an {@link AggregateFunction}.
+ * factories (such as `rank()`), or by calling
+ * `over()` on an `AggregateFunction`.
  */
 export class WindowFunction
   implements firestore.Pipelines.WindowFunction, HasUserData
@@ -11458,27 +11452,6 @@ export class WindowFunction
      */
     private window?: WindowSpecInternal,
   ) {}
-
-  /**
-   * Evaluates this window function over a specific window frame, rather than
-   * over the window frame defined by the enclosing
-   * `Pipeline.addWindowFields()` stage.
-   *
-   * @param frame - The `documents` or `range` frame to evaluate this function over.
-   * @returns A new `WindowFunction`.
-   */
-  over(
-    frame: firestore.OneOf<{
-      documents: firestore.Pipelines.DocumentWindowFrame;
-      range: firestore.Pipelines.RangeWindowFrame;
-    }>,
-  ): WindowFunction {
-    return new WindowFunction(
-      this.name,
-      this.params,
-      new WindowSpecInternal(frame),
-    );
-  }
 
   /**
    * Assigns an alias to this `WindowFunction`. The alias specifies the name that

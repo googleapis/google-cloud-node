@@ -6097,9 +6097,9 @@ declare namespace FirebaseFirestore {
       as(name: string): AliasedAggregate;
 
       /**
-       * Evaluates this aggregate function over a specific window frame, rather than
-       * over the window frame defined by the enclosing
-       * {@link Pipeline.addWindowFields} stage.
+       * Evaluates this aggregate function over the given window frame. Can only be
+       * used when the enclosing `addWindowFields` stage does not specify a window
+       * frame.
        *
        * @example
        * ```typescript
@@ -6108,7 +6108,7 @@ declare namespace FirebaseFirestore {
        *     { sort: ascending('date') },
        *     // Uses the stage's default frame.
        *     sum('amount').as('runningTotal'),
-       *     // Overrides the stage frame with a 3 document moving window.
+       *     // Uses a 3 document moving window instead of the default frame.
        *     average('amount')
        *       .over({ documents: { preceding: 1, following: 1 } })
        *       .as('movingAverage')
@@ -6156,21 +6156,6 @@ declare namespace FirebaseFirestore {
       expressionType: ExpressionType;
 
       constructor(name: string, params?: Expression[]);
-
-      /**
-       * Evaluates this window function over a specific window frame, rather than
-       * over the window frame defined by the enclosing
-       * {@link Pipeline.addWindowFields} stage.
-       *
-       * @param frame - The `documents` or `range` frame to evaluate this function over.
-       * @returns A new {@link WindowFunction}.
-       */
-      over(
-        frame: OneOf<{
-          documents: DocumentWindowFrame;
-          range: RangeWindowFrame;
-        }>,
-      ): WindowFunction;
 
       /**
        * Assigns an alias to this `WindowFunction`. The alias specifies the name that
@@ -14161,8 +14146,8 @@ declare namespace FirebaseFirestore {
        * The lower bound (inclusive) of the window frame, relative to the sort value(s) of the current document.
        *
        * Can be:
-       * - A number specifying the value-based offset from the current document's sort value (requires a single numeric or timestamp `sort` expression). A positive offset subtracts from the current document's sort value (looking into the past). A negative offset adds to the current document's sort value (shifting the lower boundary past the current document).
-       * - `'current'` to include all documents with the same sort value(s) as the current document (peers/ties, equivalent to an offset of `0`).
+       * - A number specifying the value-based offset from the current document's sort value (requires a single numeric or timestamp `sort` expression). A positive offset subtracts from the current document's sort value (looking into the past). A negative offset adds to the current document's sort value (shifting the lower boundary past the current document). For a descending sort, the direction is reversed.
+       * - `'current'` to include all documents with the same sort value(s) as the current document (peers/ties, equivalent to an offset of `0`, but also allowed with multiple or non-numeric sort keys).
        * - `'unbounded'` to include all documents from the start of the group.
        */
       preceding: number | 'current' | 'unbounded' | Expression;
@@ -14171,14 +14156,14 @@ declare namespace FirebaseFirestore {
        * The upper bound (inclusive) of the window frame, relative to the sort value(s) of the current document.
        *
        * Can be:
-       * - A number specifying the value-based offset from the current document's sort value (requires a single numeric or timestamp `sort` expression). A positive offset adds to the current document's sort value (looking into the future). A negative offset subtracts from the current document's sort value (shifting the upper boundary before the current document).
-       * - `'current'` to include all documents with the same sort value(s) as the current document (peers/ties, equivalent to an offset of `0`).
+       * - A number specifying the value-based offset from the current document's sort value (requires a single numeric or timestamp `sort` expression). A positive offset adds to the current document's sort value (looking into the future). A negative offset subtracts from the current document's sort value (shifting the upper boundary before the current document). For a descending sort, the direction is reversed.
+       * - `'current'` to include all documents with the same sort value(s) as the current document (peers/ties, equivalent to an offset of `0`, but also allowed with multiple or non-numeric sort keys).
        * - `'unbounded'` to include all documents to the end of the group.
        */
       following: number | 'current' | 'unbounded' | Expression;
 
       /**
-       * The unit used to calculate range boundaries when the `sort` field contains date or time values.
+       * The unit used to calculate range boundaries when the `sort` field contains date or time values. When a unit is specified, offsets must be whole numbers.
        */
       unit?:
         | 'microsecond'
@@ -14190,8 +14175,7 @@ declare namespace FirebaseFirestore {
         | 'week'
         | 'month'
         | 'quarter'
-        | 'year'
-        | Expression;
+        | 'year';
     }
 
     /**

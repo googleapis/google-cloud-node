@@ -293,6 +293,236 @@ describe.skipClassic('Pipeline window functions', () => {
       );
     }).to.throw(Error, /Cannot use "undefined" as a Firestore value/);
   });
+
+  describe('window frame API behavior', () => {
+    it('rejects dynamic expression bounds', async () => {
+      for (const preceding of [field('quantity'), field('quantity').add(1)]) {
+        await expect(
+          execute(
+            firestore
+              .pipeline()
+              .collection(productSales)
+              .addWindowFields(
+                {
+                  sort: ascending('salesPrice'),
+                  documents: {preceding, following: 'current'},
+                },
+                count('quantity').as('windowCount'),
+              ),
+          ),
+        ).to.be.rejectedWith(
+          Error,
+          /Dynamic boundary expressions in window frames are not supported yet/,
+        );
+      }
+    });
+
+    it('rejects accumulator level framing when the stage specifies a frame', async () => {
+      await expect(
+        execute(
+          firestore
+            .pipeline()
+            .collection(productSales)
+            .addWindowFields(
+              {
+                sort: ascending('salesPrice'),
+                range: {preceding: 'unbounded', following: 'current'},
+              },
+              count('quantity')
+                .over({documents: {preceding: 1, following: 1}})
+                .as('windowCount'),
+            ),
+        ),
+      ).to.be.rejectedWith(
+        Error,
+        /Cannot specify window framing on individual aggregations when stage-level window framing is already specified/,
+      );
+    });
+
+    it('uses the peer inclusive default frame for accumulators without over()', async () => {
+      const snapshot = await execute(
+        firestore
+          .pipeline()
+          .collection(productSales)
+          .addWindowFields(
+            {sort: ascending('salesPrice')},
+            count('quantity')
+              .over({range: {preceding: 'current', following: 'current'}})
+              .as('framed'),
+            count('quantity').as('unframed'),
+          )
+          .sort(ascending('date'))
+          .select('salesPrice', 'framed', 'unframed'),
+      );
+
+      expectResults(
+        snapshot,
+        {salesPrice: 12, framed: 1, unframed: 1},
+        {salesPrice: 30, framed: 2, unframed: 3},
+        {salesPrice: 30, framed: 2, unframed: 3},
+        {salesPrice: 60, framed: 2, unframed: 5},
+        {salesPrice: 60, framed: 2, unframed: 5},
+      );
+    });
+
+    it('rejects a fractional documents offset', async () => {
+      await expect(
+        execute(
+          firestore
+            .pipeline()
+            .collection(productSales)
+            .addWindowFields(
+              {
+                sort: ascending('salesPrice'),
+                documents: {preceding: 1.5, following: 0},
+              },
+              sum('salesPrice').as('total'),
+            ),
+        ),
+      ).to.be.rejectedWith(
+        Error,
+        /Documents window frame offset must be a 32-bit integer/,
+      );
+    });
+
+    it('rejects a fractional time range offset', async () => {
+      await expect(
+        execute(
+          firestore
+            .pipeline()
+            .collection(productSales)
+            .addWindowFields(
+              {
+                sort: ascending('date'),
+                range: {preceding: 1.5, following: 'current', unit: 'day'},
+              },
+              sum('salesPrice').as('total'),
+            ),
+        ),
+      ).to.be.rejectedWith(
+        Error,
+        /Time range window frame offset must be an integer/,
+      );
+    });
+
+    it("treats 'current' as peer inclusive for non-numeric and multiple sort keys", async () => {
+      const snapshot = await execute(
+        firestore
+          .pipeline()
+          .collection(productSales)
+          .addWindowFields(
+            {
+              sort: ascending('product'),
+              range: {preceding: 'current', following: 'current'},
+            },
+            count('quantity').as('sameProductCount'),
+          )
+          .addWindowFields(
+            {
+              sort: [ascending('product'), ascending('region')],
+              range: {preceding: 'current', following: 'current'},
+            },
+            count('quantity').as('sameProductRegionCount'),
+          )
+          .sort(ascending('date'))
+          .select('sameProductCount', 'sameProductRegionCount'),
+      );
+
+      expectResults(
+        snapshot,
+        {sameProductCount: 2, sameProductRegionCount: 1},
+        {sameProductCount: 2, sameProductRegionCount: 1},
+        {sameProductCount: 3, sameProductRegionCount: 2},
+        {sameProductCount: 3, sameProductRegionCount: 1},
+        {sameProductCount: 3, sameProductRegionCount: 2},
+      );
+    });
+
+    it('rejects numeric range offsets with a non-numeric sort key', async () => {
+      // Unlike 'current', a numeric offset (even 0) requires numeric sort values.
+      for (const range of [
+        {preceding: 1, following: 'current' as const},
+        {preceding: 0, following: 0},
+      ]) {
+        await expect(
+          execute(
+            firestore
+              .pipeline()
+              .collection(productSales)
+              .addWindowFields(
+                {sort: ascending('product'), range},
+                count('quantity').as('windowCount'),
+              ),
+          ),
+        ).to.be.rejectedWith(
+          Error,
+          /Range windows require all sortBy values to be numbers/,
+        );
+      }
+    });
+
+    it('rejects numeric range offsets with multiple sort keys', async () => {
+      for (const range of [
+        {preceding: 1, following: 'current' as const},
+        {preceding: 0, following: 0},
+      ]) {
+        await expect(
+          execute(
+            firestore
+              .pipeline()
+              .collection(productSales)
+              .addWindowFields(
+                {sort: [ascending('salesPrice'), ascending('quantity')], range},
+                count('quantity').as('windowCount'),
+              ),
+          ),
+        ).to.be.rejectedWith(
+          Error,
+          /requires exactly 1 sort ordering, but 2 were specified/,
+        );
+      }
+    });
+
+    it('rejects a range frame whose lower bound is after its upper bound', async () => {
+      await expect(
+        execute(
+          firestore
+            .pipeline()
+            .collection(productSales)
+            .addWindowFields(
+              {
+                sort: ascending('salesPrice'),
+                range: {preceding: -2, following: 1},
+              },
+              count('quantity').as('windowCount'),
+            ),
+        ),
+      ).to.be.rejectedWith(
+        Error,
+        /lower bound must be less than or equal to upper bound/,
+      );
+    });
+
+    it('rejects a time unit with a numeric sort key', async () => {
+      await expect(
+        execute(
+          firestore
+            .pipeline()
+            .collection(productSales)
+            .addWindowFields(
+              {
+                sort: ascending('salesPrice'),
+                range: {preceding: 1, following: 'current', unit: 'day'},
+              },
+              count('quantity').as('windowCount'),
+            ),
+        ),
+      ).to.be.rejectedWith(
+        Error,
+        /Time range windows require all sortBy values to be dates/,
+      );
+    });
+  });
 });
 
 // Comprehensive window function functional tests. Skipped by default on CI and
@@ -415,27 +645,26 @@ comprehensiveDescribe('Pipeline window functions (count)', () => {
     it('computes a running count with the default (sorted) frame', async () => {
       // The implicit default frame when `sort` is specified is a `range` frame
       // from `'unbounded'` preceding to `'current'` following (peer-inclusive).
-      // `quantity` is 1..5 in the same order as `date` and has no ties, so the
-      // running count is 1..5.
+      // `salesPrice` has ties, so tied documents share the same running count.
       const snapshot = await execute(
         firestore
           .pipeline()
           .collection(productSales)
           .addWindowFields(
-            {sort: ascending('quantity')},
+            {sort: ascending('salesPrice')},
             count('quantity').as('runningCount'),
           )
           .sort(ascending('date'))
-          .select('product', 'runningCount'),
+          .select('salesPrice', 'runningCount'),
       );
 
       expectResults(
         snapshot,
-        {product: 'phone', runningCount: 1},
-        {product: 'phone', runningCount: 2},
-        {product: 'tablet', runningCount: 3},
-        {product: 'tablet', runningCount: 4},
-        {product: 'tablet', runningCount: 5},
+        {salesPrice: 12, runningCount: 1},
+        {salesPrice: 30, runningCount: 3},
+        {salesPrice: 30, runningCount: 3},
+        {salesPrice: 60, runningCount: 5},
+        {salesPrice: 60, runningCount: 5},
       );
     });
 
@@ -1094,53 +1323,6 @@ comprehensiveDescribe('Pipeline window functions (count)', () => {
         ),
       ).to.be.rejectedWith(Error, /range/i);
     });
-
-    it('rejects mixing stage level and accumulator level framing', async () => {
-      await expect(
-        execute(
-          firestore
-            .pipeline()
-            .collection(productSales)
-            .addWindowFields(
-              {
-                sort: ascending('date'),
-                documents: {preceding: 'unbounded', following: 'current'},
-              },
-              count('quantity')
-                .over({
-                  documents: {preceding: 'unbounded', following: 'unbounded'},
-                })
-                .as('windowCount'),
-            ),
-        ),
-      ).to.be.rejectedWith(Error);
-    });
-
-    it('evaluates accumulators without over() using the default frame when others use over()', async () => {
-      const snapshot = await execute(
-        firestore
-          .pipeline()
-          .collection(productSales)
-          .addWindowFields(
-            {sort: ascending('date')},
-            count('quantity')
-              .over({documents: {preceding: 0, following: 0}})
-              .as('framed'),
-            count('quantity').as('unframed'),
-          )
-          .sort(ascending('date'))
-          .select('product', 'framed', 'unframed'),
-      );
-
-      expectResults(
-        snapshot,
-        {product: 'phone', framed: 1, unframed: 1},
-        {product: 'phone', framed: 1, unframed: 2},
-        {product: 'tablet', framed: 1, unframed: 3},
-        {product: 'tablet', framed: 1, unframed: 4},
-        {product: 'tablet', framed: 1, unframed: 5},
-      );
-    });
   });
 });
 
@@ -1599,6 +1781,34 @@ comprehensiveDescribe('Pipeline window functions (aggregators)', () => {
         {salesPrice: 12, nearbyTotal: 12},
         {salesPrice: 30, nearbyTotal: 72},
         {salesPrice: 30, nearbyTotal: 72},
+        {salesPrice: 60, nearbyTotal: 120},
+        {salesPrice: 60, nearbyTotal: 120},
+      );
+    });
+
+    it('computes a value based range window with a descending sort', async () => {
+      // With a descending sort, 'preceding' refers to larger values, so the
+      // frame is [value, value + 20].
+      const snapshot = await execute(
+        firestore
+          .pipeline()
+          .collection(productSales)
+          .addWindowFields(
+            {
+              sort: descending('salesPrice'),
+              range: {preceding: 20, following: 0},
+            },
+            sum('salesPrice').as('nearbyTotal'),
+          )
+          .sort(ascending('date'))
+          .select('salesPrice', 'nearbyTotal'),
+      );
+
+      expectResults(
+        snapshot,
+        {salesPrice: 12, nearbyTotal: 72},
+        {salesPrice: 30, nearbyTotal: 60},
+        {salesPrice: 30, nearbyTotal: 60},
         {salesPrice: 60, nearbyTotal: 120},
         {salesPrice: 60, nearbyTotal: 120},
       );
