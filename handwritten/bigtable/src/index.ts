@@ -21,6 +21,7 @@ import {
   CallOptions,
   grpc as gaxVendoredGrpc,
   ClientOptions,
+  ServiceError,
 } from 'google-gax';
 import * as gax from 'google-gax';
 import {protos} from '@google-cloud/bigtable-api';
@@ -37,7 +38,6 @@ import {
   IInstance,
   ClusterInfo,
 } from './instance';
-import {ServiceError} from 'google-gax';
 import * as v2 from './v2';
 import * as admin from './admin';
 import {PassThrough, Duplex} from 'stream';
@@ -117,22 +117,46 @@ export interface BigtableOptions extends gax.GoogleAuthOptions {
 /**
  * Retrieves the universe domain, if configured.
  *
- * This function checks for a universe domain in the following order:
- * 1. The `universeDomain` property within the provided options.
- * 2. The `universeDomain` or `universe_domain` property within the `opts` object.
- * 3. The `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable.
+ * This function resolves a single consistent universe domain across:
+ * 1. Top-level `options.universeDomain` and nested GAPIC client options
+ *    (`BigtableClient`, `BigtableInstanceAdminClient`, `BigtableTableAdminClient`).
+ * 2. The `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable when no explicit
+ *    universe domain is set.
  *
- * If a universe domain is found in any of these locations, it is returned.
- * Otherwise, the function returns `undefined`.
+ * Throws an error if conflicting universe domains are configured across
+ * options or if an explicit universe domain is empty.
  *
  * @param {BigtableOptions} options - The Bigtable client options.
- * @param {gax.ClientOptions} [gaxOpts] - Optional gax client options.
- * @returns {string | undefined} The universe domain, or `undefined` if not found.
+ * @returns {string | undefined} The universe domain, or `undefined` if not configured.
  */
-function getUniverseDomainOnly(
-  options: BigtableOptions,
-  gaxOpts?: gax.ClientOptions,
-): string | undefined {
+function getUniverseDomainOnly(options: BigtableOptions): string | undefined {
+  const configuredDomains = new Set<string>();
+  const explicitCandidates = [
+    options?.universeDomain,
+    options?.BigtableClient?.universeDomain,
+    options?.BigtableClient?.universe_domain,
+    options?.BigtableInstanceAdminClient?.universeDomain,
+    options?.BigtableInstanceAdminClient?.universe_domain,
+    options?.BigtableTableAdminClient?.universeDomain,
+    options?.BigtableTableAdminClient?.universe_domain,
+  ];
+  for (const candidate of explicitCandidates) {
+    if (candidate !== undefined) {
+      if (!candidate) {
+        throw new Error('The universe domain cannot be empty.');
+      }
+      configuredDomains.add(candidate);
+    }
+  }
+  if (configuredDomains.size > 1) {
+    throw new Error(
+      'Conflicting universe domains configured across Bigtable client options.',
+    );
+  }
+  if (configuredDomains.size === 1) {
+    return configuredDomains.values().next().value;
+  }
+
   // From https://github.com/googleapis/nodejs-bigtable/blob/589540475b0b2a055018a1cb6e475800fdd46a37/src/v2/bigtable_client.ts#L120-L128.
   // This code for universe domain was taken from the Gapic Layer.
   // It is reused here to build the service path.
@@ -140,55 +164,32 @@ function getUniverseDomainOnly(
     typeof process === 'object' && typeof process.env === 'object'
       ? process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN']
       : undefined;
-  return (
-    gaxOpts?.universeDomain ??
-    gaxOpts?.universe_domain ??
-    options?.universeDomain ??
-    universeDomainEnvVar
-  );
+  return universeDomainEnvVar || undefined;
 }
 
 /**
- * Retrieves the universe domain options from the provided options.
+ * Wraps a resolved universe domain as a partial options object.
  *
- * This function examines the provided BigtableOptions and an optional
- * gax.ClientOptions object to determine the universe domain to be used.
- * It prioritizes the `universeDomain` property in the options, then checks
- * for `universeDomain` or `universe_domain` in the gax options, and finally
- * falls back to the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable.
- * If a universe domain is found, it returns an object containing the
- * `universeDomain` property; otherwise, it returns `null`.
- *
- * @param {BigtableOptions} options - The Bigtable client options.
- * @param {gax.ClientOptions} [gaxOpts] - Optional gax client options.
- * @returns {{universeDomain: string} | null} An object containing the `universeDomain` property if found,
+ * @param {string} [universeDomain] - The resolved universe domain.
+ * @returns {{universeDomain: string} | null} An object containing the `universeDomain` property if set,
  *   otherwise `null`.
  */
 function getUniverseDomainOptions(
-  options: BigtableOptions,
-  gaxOpts?: gax.ClientOptions,
+  universeDomain?: string,
 ): {universeDomain: string} | null {
-  const universeDomainOnly = getUniverseDomainOnly(options, gaxOpts);
-  return universeDomainOnly ? {universeDomain: universeDomainOnly} : null;
+  return universeDomain ? {universeDomain} : null;
 }
 
 /**
  * Retrieves the domain to be used for the service path.
  *
- * This function retrieves the domain from gax.ClientOptions passed in or via an environment variable.
- * It defaults to 'googleapis.com' if none has been set.
- * @param {string} [prefix] The prefix for the domain.
- * @param {BigtableOptions} [options] The options passed into the Bigtable client.
- * @param {gax.ClientOptions} [gaxOpts] The gax client options.
- * @returns {string} The universe domain.
+ * It defaults to 'googleapis.com' if no universe domain has been configured.
+ * @param {string} prefix The prefix for the domain.
+ * @param {string} [universeDomain] The resolved universe domain.
+ * @returns {string} The service path domain.
  */
-function getDomain(
-  prefix: string,
-  options: BigtableOptions,
-  gaxOpts?: gax.ClientOptions,
-): string {
-  const universeDomainOnly = getUniverseDomainOnly(options, gaxOpts);
-  const suffix = universeDomainOnly ? universeDomainOnly : 'googleapis.com';
+function getDomain(prefix: string, universeDomain?: string): string {
+  const suffix = universeDomain ? universeDomain : 'googleapis.com';
   return `${prefix}.${suffix}`;
 }
 
@@ -531,14 +532,15 @@ export class Bigtable {
       'grpc.keepalive_timeout_ms': 10000,
     }) as gax.ClientOptions;
 
+    const universeDomain = getUniverseDomainOnly(options);
+    const universeDomainOptions = getUniverseDomainOptions(universeDomain);
+
     const dataOptions = Object.assign(
       {},
       baseOptions,
-      getUniverseDomainOptions(options, options.BigtableClient),
       {
         servicePath:
-          customEndpointBaseUrl ||
-          getDomain('bigtable', options, options.BigtableClient),
+          customEndpointBaseUrl || getDomain('bigtable', universeDomain),
         'grpc.callInvocationTransformer': grpcGcp.gcpCallInvocationTransformer,
         'grpc.channelFactoryOverride': grpcGcp.gcpChannelFactoryOverride,
         'grpc.gcpApiConfig': grpcGcp.createGcpApiConfig({
@@ -551,33 +553,28 @@ export class Bigtable {
         }),
       },
       options,
+      universeDomainOptions,
     ) as gax.ClientOptions;
 
     const adminOptions = Object.assign(
       {},
       baseOptions,
-      getUniverseDomainOptions(options, options.BigtableTableAdminClient),
       {
         servicePath:
-          customEndpointBaseUrl ||
-          getDomain('bigtableadmin', options, options.BigtableTableAdminClient),
+          customEndpointBaseUrl || getDomain('bigtableadmin', universeDomain),
       },
       options,
+      universeDomainOptions,
     );
     const instanceAdminOptions = Object.assign(
       {},
       baseOptions,
-      getUniverseDomainOptions(options, options.BigtableInstanceAdminClient),
       {
         servicePath:
-          customEndpointBaseUrl ||
-          getDomain(
-            'bigtableadmin',
-            options,
-            options.BigtableInstanceAdminClient,
-          ),
+          customEndpointBaseUrl || getDomain('bigtableadmin', universeDomain),
       },
       options,
+      universeDomainOptions,
     );
 
     this.options = {
@@ -594,8 +591,14 @@ export class Bigtable {
     this.projectName = `projects/${this.projectId}`;
     this.shouldReplaceProjectIdToken = this.projectId === '{{projectId}}';
 
+    // Propagate the resolved universeDomain (including nested GAPIC client
+    // overrides and GOOGLE_CLOUD_UNIVERSE_DOMAIN) to the metrics exporter.
     const handlers = !(options.metricsEnabled === false)
-      ? [new GCPMetricsHandler(Object.assign({}, options) as ClientOptions)]
+      ? [
+          new GCPMetricsHandler(
+            Object.assign({}, options, universeDomainOptions) as ClientOptions,
+          ),
+        ]
       : [];
     this._metricsConfigManager = new ClientSideMetricsConfigManager(handlers);
   }
