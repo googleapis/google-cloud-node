@@ -113,16 +113,20 @@ export interface LongRunningCallback {
 export type LongRunningResponse = [Operation, google.longrunning.IOperation];
 export type Fallback = boolean | 'rest' | 'proto';
 
-export interface ExportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IExportEntitiesRequest, 'projectId'> {
+export interface ExportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IExportEntitiesRequest,
+  'projectId'
+> {
   bucket?: string | {name: string};
   kinds?: string[];
   namespaces?: string[];
   gaxOptions?: CallOptions;
 }
 
-export interface ImportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IImportEntitiesRequest, 'projectId'> {
+export interface ImportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IImportEntitiesRequest,
+  'projectId'
+> {
   file?: string | {bucket: {name: string}; name: string};
   kinds?: string[];
   namespaces?: string[];
@@ -133,6 +137,33 @@ export interface ImportEntitiesConfig
 import * as v1 from './v1';
 
 const urlSafeKey = new entity.URLSafeKey();
+
+const DEFAULT_UNIVERSE_DOMAIN = 'googleapis.com';
+
+interface InternalDatastoreOptions extends DatastoreOptions {
+  servicePath?: string;
+  port?: number;
+  auth?: GoogleAuth;
+  universe_domain?: string;
+}
+
+function resolveUniverseDomain(options: InternalDatastoreOptions): string {
+  const camel = options.universeDomain?.trim();
+  const snake = options.universe_domain?.trim();
+  if (camel === '' || snake === '') {
+    throw new Error('The universe domain cannot be an empty string.');
+  }
+  if (camel && snake && camel !== snake) {
+    throw new Error(
+      'Please set either universe_domain or universeDomain, but not both.',
+    );
+  }
+  const env =
+    typeof process === 'object'
+      ? process.env?.GOOGLE_CLOUD_UNIVERSE_DOMAIN?.trim()
+      : undefined;
+  return camel || snake || env || DEFAULT_UNIVERSE_DOMAIN;
+}
 
 /**
  * Idiomatic class for interacting with Cloud Datastore. Uses the lower-level
@@ -486,7 +517,7 @@ class Datastore extends DatastoreRequest {
   auth: GoogleAuth;
   constructor(options?: DatastoreOptions) {
     super();
-    options = options || {};
+    const inputOptions: InternalDatastoreOptions = {...(options || {})};
     this.clients_ = new Map();
     this.datastore = this;
 
@@ -494,12 +525,14 @@ class Datastore extends DatastoreRequest {
      * @name Datastore#namespace
      * @type {string}
      */
-    this.namespace = options.namespace;
+    this.namespace = inputOptions.namespace;
 
-    options.projectId = options.projectId || process.env.DATASTORE_PROJECT_ID;
+    inputOptions.projectId =
+      inputOptions.projectId || process.env.DATASTORE_PROJECT_ID;
 
-    this.defaultBaseUrl_ = 'datastore.googleapis.com';
-    this.determineBaseUrl_(options.apiEndpoint);
+    const universeDomain = resolveUniverseDomain(inputOptions);
+    this.defaultBaseUrl_ = `datastore.${universeDomain}`;
+    this.determineBaseUrl_(inputOptions.apiEndpoint);
 
     const scopes: string[] = Array.from(
       new Set([
@@ -508,16 +541,32 @@ class Datastore extends DatastoreRequest {
       ]),
     );
 
-    this.options = Object.assign(
+    const defaultPort = typeof this.port_ === 'number' ? this.port_ : 443;
+    const mergedOptions: InternalDatastoreOptions = Object.assign(
       {
         libName: 'gccl',
         libVersion: require('../../package.json').version,
         scopes,
-        servicePath: this.baseUrl_,
-        port: typeof this.port_ === 'number' ? this.port_ : 443,
+        port: defaultPort,
       },
-      options,
+      inputOptions,
+      {universeDomain},
     );
+    const servicePath = mergedOptions.servicePath?.trim();
+    if (servicePath) {
+      mergedOptions.servicePath = servicePath;
+    } else if (this.customEndpoint_) {
+      mergedOptions.servicePath = this.baseUrl_;
+    } else {
+      delete mergedOptions.servicePath;
+    }
+    mergedOptions.port ||= defaultPort;
+    mergedOptions.scopes ??= scopes;
+    if (mergedOptions.fallback === undefined) {
+      delete mergedOptions.fallback;
+    }
+    delete mergedOptions.universe_domain;
+
     const isUsingLocalhost =
       this.baseUrl_ &&
       (this.baseUrl_.includes('localhost') ||
@@ -526,10 +575,21 @@ class Datastore extends DatastoreRequest {
     const isEmulatorVariableSet = process.env.DATASTORE_EMULATOR_HOST;
     const isUsingEmulator = isUsingLocalhost || isEmulatorVariableSet;
     if (this.customEndpoint_ && isUsingEmulator) {
-      this.options.sslCreds ??= grpc.credentials.createInsecure();
+      mergedOptions.sslCreds ??= grpc.credentials.createInsecure();
     }
 
-    this.auth = new GoogleAuth(this.options);
+    const createAuth = () => {
+      const authOptions: InternalDatastoreOptions = {...mergedOptions};
+      if (mergedOptions.clientOptions) {
+        authOptions.clientOptions = {...mergedOptions.clientOptions};
+      }
+      delete authOptions.universeDomain;
+      delete authOptions.auth;
+      return new GoogleAuth(authOptions);
+    };
+    this.auth = createAuth();
+    mergedOptions.auth = inputOptions.auth || createAuth();
+    this.options = mergedOptions;
   }
 
   /**
