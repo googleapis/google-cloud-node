@@ -4744,11 +4744,13 @@ describe('File', () => {
     it('should create new File correctly', done => {
       const options = {};
 
-      file.bucket.file = sandbox.stub().callsFake((name: {}, options_: {}) => {
-        assert.strictEqual(name, file.name);
-        assert.strictEqual(options_, options);
-        done();
-      });
+      file.bucket.file = sandbox
+        .stub()
+        .callsFake((name: string, options_: {}) => {
+          assert.strictEqual(name, file.name);
+          assert.strictEqual(options_, options);
+          done();
+        });
 
       file.rotateEncryptionKey(options, assert.ifError);
     });
