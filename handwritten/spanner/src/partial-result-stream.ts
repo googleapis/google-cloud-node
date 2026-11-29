@@ -35,6 +35,10 @@ import {isDefined, isEmpty, isString} from './helper';
 const originalDecode = codec.decode;
 const originalConvertFieldsToJson = codec.convertFieldsToJson;
 
+function isDecodeStubbed(): boolean {
+  return codec.decode !== originalDecode;
+}
+
 export type ResumeToken = string | Uint8Array;
 
 /**
@@ -132,6 +136,8 @@ export interface Row extends Array<Field> {
 /**
  * Row implementation extending Array to provide a shared, non-enumerable
  * toJSON method without per-row closures or Object.setPrototypeOf overhead.
+ *
+ * @private
  */
 export class RowImpl extends Array<Field> implements Row {
   toJSON(options?: JSONOptions): Json {
@@ -157,6 +163,7 @@ export function createFieldDecoders(
   const jsonMode = Boolean(options?.json);
   const jsonOptions = options?.jsonOptions;
   const columnsMetadata = options?.columnsMetadata;
+  const decodeStubbed = isDecodeStubbed();
 
   return fields.map(({name, type}) => {
     const columnMetadata =
@@ -166,7 +173,7 @@ export function createFieldDecoders(
       Object.prototype.hasOwnProperty.call(columnsMetadata, name)
         ? (columnsMetadata as Record<string, object>)[name]
         : undefined;
-    if (codec.decode !== originalDecode) {
+    if (decodeStubbed) {
       return (val: Value) =>
         codec.decode(val, type as google.spanner.v1.Type, columnMetadata);
     }
@@ -192,19 +199,18 @@ export function createJsonRow(
 ): Json {
   const json: Json = {};
   const len = fields.length;
-  let currentFieldName = '';
 
-  try {
-    for (let i = 0; i < len; i++) {
-      const {name} = fields[i];
-      if (!name && !includeNameless) {
-        continue;
-      }
-      currentFieldName = name || `_${i}`;
-      json[currentFieldName] = decoders[i](values[i]);
+  for (let i = 0; i < len; i++) {
+    const {name} = fields[i];
+    if (!name && !includeNameless) {
+      continue;
     }
-  } catch (e) {
-    throw formatColumnSerializationError(currentFieldName, e as Error);
+    const fieldName = name || `_${i}`;
+    try {
+      json[fieldName] = decoders[i](values[i]);
+    } catch (e) {
+      throw formatColumnSerializationError(fieldName, e);
+    }
   }
   return json;
 }
@@ -246,7 +252,7 @@ export function formatRow(
   const jsonOptions = options?.jsonOptions;
   const isJsonStubbed =
     codec.convertFieldsToJson !== originalConvertFieldsToJson ||
-    codec.decode !== originalDecode;
+    isDecodeStubbed();
 
   if (jsonMode && !isJsonStubbed) {
     return createJsonRow(

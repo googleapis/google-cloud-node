@@ -13,11 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {PreciseDate} from '@google-cloud/precise-date';
+import {isDeepStrictEqual} from 'util';
+import {DateStruct, DateTuple, PreciseDate} from '@google-cloud/precise-date';
 import {
   isArray,
   isDate,
   isDecimal,
+  isError,
   isInteger,
   isNull,
   isNumber,
@@ -832,6 +834,24 @@ const DEFAULT_JSON_OPTIONS: JSONOptions = {
   includeNameless: false,
 };
 
+function getErrorMessage(err: unknown): string {
+  if (isError(err)) {
+    return err.message;
+  }
+  if (
+    typeof err === 'object' &&
+    err !== null &&
+    typeof (err as {message?: unknown}).message === 'string'
+  ) {
+    return (err as {message: string}).message;
+  }
+  try {
+    return String(err);
+  } catch {
+    return Object.prototype.toString.call(err);
+  }
+}
+
 /**
  * Formats an error thrown while serializing a column to JSON.
  *
@@ -839,13 +859,31 @@ const DEFAULT_JSON_OPTIONS: JSONOptions = {
  */
 export function formatColumnSerializationError(
   fieldName: string,
-  err: Error,
+  err: unknown,
 ): Error {
-  err.message = [
-    `Serializing column "${fieldName}" encountered an error: ${err.message}`,
+  const formattedMessage = [
+    `Serializing column "${fieldName}" encountered an error: ${getErrorMessage(err)}`,
     'Call row.toJSON({ wrapNumbers: true }) to receive a custom type.',
   ].join(' ');
-  return err;
+
+  if (isError(err)) {
+    try {
+      err.message = formattedMessage;
+      return err;
+    } catch {
+      // Fall through to creating a new Error if `err` is frozen or has a
+      // non-writable/getter-only `message` property.
+    }
+  }
+
+  const wrapped = new Error(formattedMessage);
+  Object.defineProperty(wrapped, 'cause', {
+    value: err,
+    configurable: true,
+    writable: true,
+    enumerable: false,
+  });
+  return wrapped;
 }
 
 function convertFieldsToJson(fields: Field[], options?: JSONOptions): Json {
@@ -870,7 +908,7 @@ function convertFieldsToJson(fields: Field[], options?: JSONOptions): Json {
     try {
       json[fieldName] = convertValueToJson(field.value, resolvedOptions);
     } catch (e) {
-      throw formatColumnSerializationError(fieldName, e as Error);
+      throw formatColumnSerializationError(fieldName, e);
     }
   }
 
@@ -917,6 +955,10 @@ function convertValueToJson(value: Value, options: JSONOptions): Value {
   return value;
 }
 
+function decodeBytes(val: Buffer | string): Buffer {
+  return Buffer.isBuffer(val) ? val : Buffer.from(val, 'base64');
+}
+
 /**
  * Pre-compiles and returns a column-specific decoder function.
  * This function resolves the type switch-case and metadata configuration
@@ -947,17 +989,14 @@ export function getDecoder(
   switch (type.code) {
     case spannerClient.spanner.v1.TypeCode.BYTES:
     case 'BYTES':
-      decoder = val =>
-        Buffer.isBuffer(val) ? val : Buffer.from(val, 'base64');
+      decoder = decodeBytes;
       break;
 
     case spannerClient.spanner.v1.TypeCode.PROTO:
     case 'PROTO':
       if (jsonMode) {
         decoder = val => {
-          const decoded = Buffer.isBuffer(val)
-            ? val
-            : Buffer.from(val, 'base64');
+          const decoded = decodeBytes(val);
           if (columnMetadata) {
             return (columnMetadata as any)['toObject'](
               (columnMetadata as any)['decode'](decoded),
@@ -967,9 +1006,7 @@ export function getDecoder(
         };
       } else {
         decoder = val => {
-          const decoded = Buffer.isBuffer(val)
-            ? val
-            : Buffer.from(val, 'base64');
+          const decoded = decodeBytes(val);
           return new ProtoMessage({
             value: decoded,
             fullName: type.protoTypeFqn!,
@@ -1170,12 +1207,11 @@ export function getDecoder(
           const isArr = Array.isArray(val);
           const structObj: Json = {};
           const len = fieldDecoders.length;
-          let currentFieldName = '';
-          try {
-            for (let i = 0; i < len; i++) {
-              const {name, decodedName, decoder, index} = fieldDecoders[i];
-              currentFieldName = decodedName!;
-              structObj[currentFieldName] = decoder(
+          for (let i = 0; i < len; i++) {
+            const {name, decodedName, decoder, index} = fieldDecoders[i];
+            const fieldName = decodedName!;
+            try {
+              structObj[fieldName] = decoder(
                 isArr
                   ? val[index]
                   : name !== null &&
@@ -1184,9 +1220,9 @@ export function getDecoder(
                     ? val[name]
                     : val[index],
               );
+            } catch (e) {
+              throw formatColumnSerializationError(fieldName, e);
             }
-          } catch (e) {
-            throw formatColumnSerializationError(currentFieldName, e as Error);
           }
           return structObj;
         };
@@ -1220,170 +1256,237 @@ function decode(
   return getDecoder(type, columnMetadata)(value);
 }
 
+const MAX_SPANNER_TIMESTAMP_SECONDS = 253402300799; // 9999-12-31T23:59:59Z
+const PRECISE_DATE_BASE = Object.getPrototypeOf(PreciseDate) as DateConstructor;
+
 let preciseDateFastLayoutSupported: boolean | undefined;
+
+interface PreciseDateInternals {
+  _micros: number;
+  _nanos: number;
+  _picos: number;
+}
+
+/**
+ * Constructs a `PreciseDate` directly from UTC epoch milliseconds and
+ * sub-millisecond components, bypassing the `PreciseDate` constructor's
+ * argument-parsing overhead. Callers must verify
+ * `isPreciseDateFastLayoutSupported()` first.
+ *
+ * TODO: Move this fast-path factory into `@google-cloud/precise-date`
+ * (`core/precise-date`) so `spanner` does not depend on internal `_micros` /
+ * `_nanos` / `_picos` layout.
+ */
+function createPreciseDateUnchecked(
+  utcMillis: number,
+  microseconds: number,
+  nanoseconds: number,
+): PreciseDate {
+  const preciseDate = Reflect.construct(
+    PRECISE_DATE_BASE,
+    [utcMillis],
+    PreciseDate,
+  ) as PreciseDate;
+  const internal = preciseDate as unknown as PreciseDateInternals;
+  internal._micros = microseconds;
+  internal._nanos = nanoseconds;
+  internal._picos = 0;
+  return preciseDate;
+}
 
 function isPreciseDateFastLayoutSupported(): boolean {
   if (preciseDateFastLayoutSupported !== undefined) {
     return preciseDateFastLayoutSupported;
   }
   try {
-    const probe = new PreciseDate(0) as unknown as Record<string, unknown>;
+    const ref = new PreciseDate({seconds: 1700000000, nanos: 123456789});
+    const ownKeys = Reflect.ownKeys(ref);
     if (
-      typeof probe._micros !== 'number' ||
-      typeof probe._nanos !== 'number' ||
-      typeof probe._picos !== 'number'
+      ownKeys.length !== 3 ||
+      !ownKeys.includes('_micros') ||
+      !ownKeys.includes('_nanos') ||
+      !ownKeys.includes('_picos')
     ) {
       preciseDateFastLayoutSupported = false;
       return false;
     }
-    const negRef = new PreciseDate({seconds: -1, nanos: 1});
+    const fast = createPreciseDateUnchecked(1700000000123, 456, 789);
     preciseDateFastLayoutSupported =
-      negRef.getTime() === -2000 && negRef.getNanoseconds() === 1;
+      isDeepStrictEqual(fast, ref) &&
+      fast.toISOString() === ref.toISOString() &&
+      fast.getFullTimeString() === ref.getFullTimeString();
   } catch {
     preciseDateFastLayoutSupported = false;
   }
   return preciseDateFastLayoutSupported;
 }
 
-/**
- * Fast-path parser for RFC 3339 formatted Spanner UTC timestamp strings.
- *
- * This completely avoids the overhead of the `@google-cloud/precise-date` string
- * constructor which performs multiple RegExp executions and internally allocates a second
- * helper Date instance.
- *
- * @private
- * @param {string} isoString The Zulu timestamp string (e.g. "2021-05-11T16:46:04.872345678Z").
- * @returns {PreciseDate} The parsed PreciseDate instance.
- */
-function parsePreciseDate(
-  isoString: string | {seconds: number; nanos: number},
+function createPreciseDateFast(
+  utcMillis: number,
+  microseconds: number,
+  nanoseconds: number,
 ): PreciseDate {
-  if (typeof isoString === 'object' && isoString !== null) {
-    const {seconds, nanos} = isoString;
-    if (
-      typeof seconds === 'number' &&
-      typeof nanos === 'number' &&
-      (preciseDateFastLayoutSupported ?? isPreciseDateFastLayoutSupported()) &&
-      nanos >= 0 &&
-      nanos < 1_000_000_000
-    ) {
-      const milliseconds = (nanos / 1_000_000) | 0;
-      const rem = nanos - milliseconds * 1_000_000;
-      const microseconds = (rem / 1_000) | 0;
-      const nanoseconds = rem - microseconds * 1_000;
-      let utcMillis: number;
-      if (seconds >= 0 || nanos === 0) {
-        utcMillis = seconds * 1000 + milliseconds;
-      } else if (milliseconds === 0) {
-        utcMillis = (seconds - 1) * 1000;
-      } else if (seconds === -1) {
-        utcMillis = milliseconds;
-      } else {
-        utcMillis = seconds * 1000 + milliseconds;
-      }
-      if (Number.isSafeInteger(utcMillis)) {
-        const preciseDate = Reflect.construct(
-          Date,
-          [utcMillis],
-          PreciseDate,
-        ) as PreciseDate;
-        const internal = preciseDate as unknown as {
-          _micros: number;
-          _nanos: number;
-          _picos: number;
-        };
-        internal._micros =
-          utcMillis < 0 && nanos > 0 && microseconds === 0 && nanoseconds === 0
-            ? -0
-            : microseconds;
-        internal._nanos = utcMillis < 0 && nanoseconds === 0 ? -0 : nanoseconds;
-        internal._picos = 0;
-        return preciseDate;
-      }
+  if (preciseDateFastLayoutSupported ?? isPreciseDateFastLayoutSupported()) {
+    return createPreciseDateUnchecked(utcMillis, microseconds, nanoseconds);
+  }
+  const preciseDate = new PreciseDate(utcMillis);
+  preciseDate.setMicroseconds(microseconds);
+  preciseDate.setNanoseconds(nanoseconds);
+  return preciseDate;
+}
+
+function parseAsciiDigits(str: string, start: number, end: number): number {
+  let value = 0;
+  for (let i = start; i < end; i++) {
+    const code = str.charCodeAt(i) - 48;
+    if (code < 0 || code > 9) {
+      return -1;
     }
-    if (!(isoString instanceof Date)) {
-      return new PreciseDate({seconds, nanos});
+    value = value * 10 + code;
+  }
+  return value;
+}
+
+function parsePreciseDateFromStruct(
+  value: DateStruct,
+): PreciseDate | undefined {
+  const {seconds, nanos} = value;
+  if (
+    typeof seconds !== 'number' ||
+    typeof nanos !== 'number' ||
+    !Number.isSafeInteger(seconds) ||
+    seconds < 0 ||
+    seconds > MAX_SPANNER_TIMESTAMP_SECONDS ||
+    !Number.isInteger(nanos) ||
+    nanos < 0 ||
+    nanos >= 1_000_000_000
+  ) {
+    return undefined;
+  }
+  const milliseconds = (nanos / 1_000_000) | 0;
+  const rem = nanos - milliseconds * 1_000_000;
+  const microseconds = (rem / 1_000) | 0;
+  const nanoseconds = rem - microseconds * 1_000;
+  const utcMillis = seconds * 1000 + milliseconds;
+  return createPreciseDateFast(utcMillis, microseconds, nanoseconds);
+}
+
+function parsePreciseDateFromIsoString(
+  isoString: string,
+): PreciseDate | undefined {
+  const len = isoString.length;
+  if (
+    len < 20 ||
+    (isoString.charCodeAt(len - 1) !== 90 /* 'Z' */ &&
+      isoString.charCodeAt(len - 1) !== 122) /* 'z' */ ||
+    isoString.charCodeAt(4) !== 45 /* '-' */ ||
+    isoString.charCodeAt(7) !== 45 /* '-' */ ||
+    isoString.charCodeAt(10) !== 84 /* 'T' */ ||
+    isoString.charCodeAt(13) !== 58 /* ':' */ ||
+    isoString.charCodeAt(16) !== 58 /* ':' */
+  ) {
+    return undefined;
+  }
+
+  const year = parseAsciiDigits(isoString, 0, 4);
+  const monthNum = parseAsciiDigits(isoString, 5, 7);
+  const day = parseAsciiDigits(isoString, 8, 10);
+  const hours = parseAsciiDigits(isoString, 11, 13);
+  const minutes = parseAsciiDigits(isoString, 14, 16);
+  const seconds = parseAsciiDigits(isoString, 17, 19);
+
+  if (
+    year < 1970 ||
+    year > 9999 ||
+    monthNum < 1 ||
+    monthNum > 12 ||
+    day < 1 ||
+    hours < 0 ||
+    minutes < 0 ||
+    seconds < 0
+  ) {
+    return undefined;
+  }
+  const month = monthNum - 1;
+
+  let milliseconds = 0;
+  let microseconds = 0;
+  let nanoseconds = 0;
+
+  if (len > 20) {
+    if (isoString.charCodeAt(19) !== 46 /* '.' */) {
+      return undefined;
     }
+    const fracLen = len - 21;
+    // Only take the fast path for 1..9 fractional digits (up to nanoseconds).
+    // 0 digits (e.g. ".Z") is invalid; >9 digits (picoseconds) must fall back
+    // to `new PreciseDate(isoString)` so sub-nanosecond precision is preserved.
+    if (fracLen < 1 || fracLen > 9) {
+      return undefined;
+    }
+    let frac = parseAsciiDigits(isoString, 20, len - 1);
+    if (frac < 0) {
+      return undefined;
+    }
+    for (let i = fracLen; i < 9; i++) {
+      frac *= 10;
+    }
+    milliseconds = (frac / 1_000_000) | 0;
+    const rem = frac - milliseconds * 1_000_000;
+    microseconds = (rem / 1_000) | 0;
+    nanoseconds = rem - microseconds * 1_000;
   }
 
   if (
-    typeof isoString === 'string' &&
-    isoString.length >= 20 &&
-    (isoString[isoString.length - 1] === 'Z' ||
-      isoString[isoString.length - 1] === 'z') &&
-    isoString[4] === '-' &&
-    isoString[7] === '-' &&
-    isoString[10] === 'T' &&
-    isoString[13] === ':' &&
-    isoString[16] === ':'
+    !isValidTimestamp(year, month, day, hours, minutes, seconds, milliseconds)
   ) {
-    const year = Number(isoString.substring(0, 4));
-    const month = Number(isoString.substring(5, 7)) - 1;
-    const day = Number(isoString.substring(8, 10));
-    const hours = Number(isoString.substring(11, 13));
-    const minutes = Number(isoString.substring(14, 16));
-    const seconds = Number(isoString.substring(17, 19));
-
-    if (
-      Number.isNaN(year) ||
-      year < 1970 ||
-      Number.isNaN(month) ||
-      Number.isNaN(day) ||
-      Number.isNaN(hours) ||
-      Number.isNaN(minutes) ||
-      Number.isNaN(seconds)
-    ) {
-      return new PreciseDate(isoString);
-    }
-
-    let milliseconds = 0;
-    let microseconds = 0;
-    let nanoseconds = 0;
-
-    const dotIndex = isoString.indexOf('.', 19);
-    if (dotIndex !== -1) {
-      if (dotIndex !== 19) {
-        return new PreciseDate(isoString);
-      }
-      const subSecondsStr = isoString.substring(
-        dotIndex + 1,
-        isoString.length - 1,
-      );
-      if (!DIGITS_REGEX.test(subSecondsStr)) {
-        return new PreciseDate(isoString);
-      }
-      const padded = subSecondsStr.padEnd(9, '0');
-      milliseconds = Number(padded.substring(0, 3));
-      microseconds = Number(padded.substring(3, 6));
-      nanoseconds = Number(padded.substring(6, 9));
-    } else if (isoString.length !== 20) {
-      return new PreciseDate(isoString);
-    }
-
-    const utcMillis = Date.UTC(
-      year,
-      month,
-      day,
-      hours,
-      minutes,
-      seconds,
-      milliseconds,
-    );
-
-    if (
-      !isValidTimestamp(year, month, day, hours, minutes, seconds, milliseconds)
-    ) {
-      return new PreciseDate(isoString);
-    }
-
-    const preciseDate = new PreciseDate(utcMillis);
-    preciseDate.setMicroseconds(microseconds);
-    preciseDate.setNanoseconds(nanoseconds);
-    return preciseDate;
+    return undefined;
   }
 
-  return new PreciseDate(isoString as string);
+  const utcMillis = Date.UTC(
+    year,
+    month,
+    day,
+    hours,
+    minutes,
+    seconds,
+    milliseconds,
+  );
+  return createPreciseDateFast(utcMillis, microseconds, nanoseconds);
+}
+
+/**
+ * Fast-path parser for Spanner UTC timestamps (RFC 3339 strings,
+ * `{seconds, nanos}` structs, `Date`, `PreciseDate`, or `DateTuple`).
+ *
+ * For post-epoch RFC 3339 Zulu strings (up to nanosecond precision) and
+ * non-negative `{seconds, nanos}` structs, this avoids the overhead of the
+ * `@google-cloud/precise-date` constructor which performs multiple RegExp
+ * executions and internally allocates a second helper Date instance.
+ *
+ * @private
+ * @param {string|Date|PreciseDate|DateStruct|DateTuple} value The timestamp value.
+ * @returns {PreciseDate} The parsed PreciseDate instance.
+ */
+function parsePreciseDate(
+  value: string | Date | PreciseDate | DateStruct | DateTuple,
+): PreciseDate {
+  if (typeof value === 'string') {
+    return parsePreciseDateFromIsoString(value) ?? new PreciseDate(value);
+  }
+  if (value instanceof PreciseDate) {
+    return value;
+  }
+  if (value instanceof Date) {
+    return new PreciseDate(value);
+  }
+  if (typeof value === 'object' && value !== null) {
+    const parsed = parsePreciseDateFromStruct(value as DateStruct);
+    if (parsed) {
+      return parsed;
+    }
+  }
+  return new PreciseDate(value);
 }
 
 /**
@@ -1682,6 +1785,9 @@ function getType(value: Value, enableUuidAsUntyped?: boolean): Type {
   if (typeof value === 'string') {
     if (
       enableUuidAsUntyped !== false &&
+      // Check `isUuid` before `isUuidUntypedEnv()` because reading
+      // `process.env` crosses into C++ (~400ns/op), whereas `isUuid` rejects
+      // non-36-char strings in JS (~7-13ns/op).
       isUuid(value) &&
       (enableUuidAsUntyped || isUuidUntypedEnv())
     ) {

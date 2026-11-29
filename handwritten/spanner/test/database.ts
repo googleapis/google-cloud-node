@@ -2426,16 +2426,30 @@ describe('Database', () => {
       assert.strictEqual(stream, proxyStream);
     });
 
-    it('should end the snapshot on stream end', done => {
+    it('should end the snapshot on stream end and clean up early-stop listeners', done => {
       const endStub = sandbox.stub(fakeSnapshot, 'end');
 
-      database
-        .runStream(QUERY)
-        .on('data', done)
-        .on('end', () => {
-          assert.strictEqual(endStub.callCount, 1);
-          done();
-        });
+      const proxyStream = database.runStream(QUERY);
+      assert.strictEqual(
+        proxyStream.listeners('close').some(fn => fn.name === 'stopEarly'),
+        true,
+      );
+      assert.strictEqual(
+        proxyStream.listeners('finish').some(fn => fn.name === 'stopEarly'),
+        true,
+      );
+      proxyStream.on('data', done).on('end', () => {
+        assert.strictEqual(endStub.callCount, 1);
+        assert.strictEqual(
+          proxyStream.listeners('close').some(fn => fn.name === 'stopEarly'),
+          false,
+        );
+        assert.strictEqual(
+          proxyStream.listeners('finish').some(fn => fn.name === 'stopEarly'),
+          false,
+        );
+        done();
+      });
 
       fakeStream.push(null);
     });
@@ -2450,6 +2464,162 @@ describe('Database', () => {
         done();
       });
       proxyStream.destroy();
+    });
+
+    it('should cancel the query and end the snapshot once when ended inside a data handler', done => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.on('data', function (this: Transform) {
+        this.end();
+      });
+      fakeStream.once('close', () => {
+        assert.strictEqual(fakeStream.destroyed, true);
+        assert.strictEqual(endStub.callCount, 1);
+        proxyStream.destroy();
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
+
+      fakeStream.push('row1');
+    });
+
+    it('should not start the query when destroyed before getSession resolves', () => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      let sessionCallback: Function | undefined;
+      getSessionStub.onFirstCall().callsFake(callback => {
+        sessionCallback = callback;
+      });
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.destroy();
+      sessionCallback!(null, fakeSession);
+
+      assert.strictEqual(runStreamStub.callCount, 0);
+      assert.strictEqual(endStub.callCount, 1);
+    });
+
+    it('should not start the query when ended before getSession resolves', () => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      let sessionCallback: Function | undefined;
+      getSessionStub.onFirstCall().callsFake(callback => {
+        sessionCallback = callback;
+      });
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.end();
+      sessionCallback!(null, fakeSession);
+
+      assert.strictEqual(runStreamStub.callCount, 0);
+      assert.strictEqual(endStub.callCount, 1);
+    });
+
+    it('should not emit a spurious error if getSession fails after early destroy', done => {
+      let sessionCallback: Function | undefined;
+      getSessionStub.onFirstCall().callsFake(callback => {
+        sessionCallback = callback;
+      });
+
+      const proxyStream = database.runStream(QUERY);
+      const errorSpy = sandbox.spy();
+      proxyStream.on('error', errorSpy);
+      proxyStream.destroy();
+      sessionCallback!(new Error('session error'));
+
+      setImmediate(() => {
+        assert.strictEqual(errorSpy.callCount, 0);
+        done();
+      });
+    });
+
+    it('should not emit a spurious error if dataStream errors after early destroy', done => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      const proxyStream = database.runStream(QUERY);
+      const errorSpy = sandbox.spy();
+      proxyStream.on('error', errorSpy);
+
+      proxyStream.destroy();
+      fakeStream.emit('error', new Error('late stream error'));
+
+      setImmediate(() => {
+        assert.strictEqual(errorSpy.callCount, 0);
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
+    });
+
+    it('should not retry "Session not found" after early destroy or end', done => {
+      (fakeSessionFactory.isMultiplexedEnabled as sinon.SinonStub).returns(
+        false,
+      );
+      const sessionNotFoundError = {
+        code: grpc.status.NOT_FOUND,
+        message: 'Session not found',
+      } as grpc.ServiceError;
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      const endStub2 = sandbox.stub(fakeSnapshot2, 'end');
+      const errorSpy = sandbox.spy();
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.on('error', errorSpy);
+
+      proxyStream.destroy();
+      fakeStream.emit('error', sessionNotFoundError);
+
+      setImmediate(() => {
+        assert.strictEqual(getSessionStub.callCount, 1);
+        assert.strictEqual(endStub.callCount, 1);
+        assert.strictEqual(endStub2.callCount, 0);
+        assert.strictEqual(errorSpy.callCount, 0);
+        done();
+      });
+    });
+
+    it('should cancel the retried stream and end both snapshots on early destroy after retry', done => {
+      (fakeSessionFactory.isMultiplexedEnabled as sinon.SinonStub).returns(
+        false,
+      );
+      const sessionNotFoundError = {
+        code: grpc.status.NOT_FOUND,
+        message: 'Session not found',
+      } as grpc.ServiceError;
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      const endStub2 = sandbox.stub(fakeSnapshot2, 'end');
+
+      const proxyStream = database.runStream(QUERY);
+      fakeStream.emit('error', sessionNotFoundError);
+
+      fakeStream2.once('close', () => {
+        assert.strictEqual(fakeStream2.destroyed, true);
+        assert.strictEqual(endStub.callCount, 1);
+        assert.strictEqual(endStub2.callCount, 1);
+        done();
+      });
+      proxyStream.destroy();
+    });
+
+    it('should forward errors from the retried stream after "Session not found"', done => {
+      (fakeSessionFactory.isMultiplexedEnabled as sinon.SinonStub).returns(
+        false,
+      );
+      const sessionNotFoundError = {
+        code: grpc.status.NOT_FOUND,
+        message: 'Session not found',
+      } as grpc.ServiceError;
+      const retryError = new Error('retry failed');
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      const endStub2 = sandbox.stub(fakeSnapshot2, 'end');
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.on('error', err => {
+        assert.strictEqual(err, retryError);
+        assert.strictEqual(endStub.callCount, 1);
+        assert.strictEqual(endStub2.callCount, 1);
+        done();
+      });
+
+      fakeStream.emit('error', sessionNotFoundError);
+      fakeStream2.destroy(retryError);
     });
 
     it('should clean up the stream/transaction on error', done => {

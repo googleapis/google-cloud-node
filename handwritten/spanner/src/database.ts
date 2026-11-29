@@ -3357,7 +3357,9 @@ class Database extends common.GrpcServiceObject {
         this.sessionFactory_.getSession((err, session) => {
           if (err) {
             setSpanError(span, err);
-            proxyStream.destroy(err);
+            if (!proxyStream.destroyed && proxyStream.writable) {
+              proxyStream.destroy(err);
+            }
             span.end();
             return;
           }
@@ -3368,15 +3370,17 @@ class Database extends common.GrpcServiceObject {
 
           this._releaseOnEnd(session!, snapshot, span);
 
-          if (proxyStream.destroyed) {
-            // The caller already gave up on the stream: do not start the query.
+          if (proxyStream.destroyed || !proxyStream.writable) {
+            // The caller already stopped consuming the stream before the
+            // session was acquired: do not start the query.
             snapshot.end();
             return;
           }
 
           let dataReceived = false;
-          let dataEnded = false;
+          let dataSettled = false;
           let snapshotEnded = false;
+          let stopEarlyCalled = false;
           let dataStream = snapshot.runStream(query);
 
           const endSnapshotOnce = () => {
@@ -3386,20 +3390,35 @@ class Database extends common.GrpcServiceObject {
             }
           };
 
+          const cleanupEarlyStopListeners = () => {
+            proxyStream.removeListener('close', stopEarly);
+            proxyStream.removeListener('finish', stopEarly);
+          };
+
+          const markSettled = () => {
+            dataSettled = true;
+            cleanupEarlyStopListeners();
+          };
+
           const endListener = () => {
-            dataEnded = true;
+            markSettled();
             endSnapshotOnce();
           };
+
           // When the caller stops consuming early (`stream.destroy()`, or the
-          // documented `this.end()` inside a 'data' handler), stop the
-          // underlying query as well. Otherwise the RPC keeps running (and a Go
-          // Shared Core stream stays parked in flow control) until it is
-          // garbage collected or never, and the session is not released.
+          // documented `this.end()` inside a 'data' handler), cancel the
+          // underlying query stream as well so the RPC does not stay open and
+          // the session is released promptly.
           const stopEarly = () => {
-            if (!dataEnded && !dataStream.destroyed) {
+            if (stopEarlyCalled) {
+              return;
+            }
+            stopEarlyCalled = true;
+            cleanupEarlyStopListeners();
+            if (!dataSettled && !dataStream.destroyed) {
               dataStream.destroy();
             }
-            if (!dataEnded) {
+            if (!dataSettled) {
               endSnapshotOnce();
             }
           };
@@ -3411,6 +3430,9 @@ class Database extends common.GrpcServiceObject {
 
               if (
                 !dataReceived &&
+                !stopEarlyCalled &&
+                !proxyStream.destroyed &&
+                proxyStream.writable &&
                 isSessionNotFoundError(err as grpc.ServiceError) &&
                 !this.sessionFactory_.isMultiplexedEnabled()
               ) {
@@ -3431,11 +3453,32 @@ class Database extends common.GrpcServiceObject {
                 span.end();
                 // Create a new data stream and add it to the end user stream.
                 dataStream = this.runStream(query, options);
-                dataStream.once('end', () => (dataEnded = true));
-                dataStream.pipe(proxyStream);
+                dataStream
+                  .once('end', markSettled)
+                  .once('error', retryErr => {
+                    markSettled();
+                    if (
+                      !stopEarlyCalled &&
+                      !proxyStream.destroyed &&
+                      proxyStream.writable
+                    ) {
+                      proxyStream.destroy(retryErr);
+                    }
+                  })
+                  .on('stats', stats => proxyStream.emit('stats', stats))
+                  .on('response', response =>
+                    proxyStream.emit('response', response),
+                  )
+                  .pipe(proxyStream);
               } else {
-                dataEnded = true;
-                proxyStream.destroy(err);
+                markSettled();
+                if (
+                  !stopEarlyCalled &&
+                  !proxyStream.destroyed &&
+                  proxyStream.writable
+                ) {
+                  proxyStream.destroy(err);
+                }
                 endSnapshotOnce();
               }
             })
