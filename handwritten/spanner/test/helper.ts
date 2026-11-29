@@ -15,9 +15,15 @@
  */
 
 import * as assert from 'assert';
+import * as vm from 'vm';
 import {describe, it} from 'mocha';
 import {isReadOnlyPropertyError} from 'google-test-utils';
-import {hasProjectIdToken, replaceProjectIdToken} from '../src/helper';
+import {
+  hasProjectIdToken,
+  isError,
+  isUuid,
+  replaceProjectIdToken,
+} from '../src/helper';
 import {Stream} from 'stream';
 
 describe('helper', () => {
@@ -345,6 +351,56 @@ describe('helper', () => {
 
       assert.strictEqual(hasProjectIdToken(input), false);
       assert.strictEqual(hasProjectIdToken({}), false);
+    });
+  });
+
+  describe('isUuid', () => {
+    it('should return true for valid UUIDs including nil and max UUIDs', () => {
+      const validUuids = [
+        '550e8400-e29b-11d4-a716-446655440000', // v1
+        '550e8400-e29b-41d4-a716-446655440000', // v4
+        '0192b1a0-7b2c-7d3e-8f01-23456789abcd', // v7
+        '0192b1a0-7b2c-8d3e-bf01-23456789abcd', // v8
+        '550E8400-E29B-41D4-A716-446655440000', // uppercase
+        '00000000-0000-0000-0000-000000000000', // nil
+        'ffffffff-ffff-ffff-ffff-ffffffffffff', // max
+      ];
+      for (const uuid of validUuids) {
+        assert.strictEqual(isUuid(uuid), true, `expected ${uuid} to be valid`);
+      }
+    });
+
+    it('should return false for non-UUID strings and non-string values', () => {
+      const invalidValues: unknown[] = [
+        '',
+        '550e8400-e29b-41d4-a716-44665544000', // 35 chars
+        '550e8400-e29b-41d4-a716-4466554400000', // 37 chars
+        'not-a-uuid-at-all-but-36-chars-long!', // 36 chars, invalid
+        '550e8400-e29b-01d4-a716-446655440000', // invalid version 0
+        '550e8400-e29b-41d4-0716-446655440000', // invalid variant 0
+        null,
+        undefined,
+        12345,
+        {},
+      ];
+      for (const value of invalidValues) {
+        assert.strictEqual(isUuid(value), false);
+      }
+    });
+  });
+
+  describe('isError', () => {
+    it('should return true for same-realm and cross-realm Error instances', () => {
+      assert.strictEqual(isError(new Error('err')), true);
+      assert.strictEqual(isError(new TypeError('type err')), true);
+      assert.strictEqual(isError(vm.runInNewContext('new Error("vm")')), true);
+    });
+
+    it('should return false for non-Error values', () => {
+      assert.strictEqual(isError(null), false);
+      assert.strictEqual(isError(undefined), false);
+      assert.strictEqual(isError('error'), false);
+      assert.strictEqual(isError({message: 'plain'}), false);
     });
   });
 });
