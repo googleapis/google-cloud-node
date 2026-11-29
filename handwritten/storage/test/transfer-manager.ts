@@ -348,6 +348,83 @@ describe('Transfer Manager', () => {
       );
     });
 
+    it('creates directories without downloading for trailing-separator entries', async () => {
+      const destination = 'downloads';
+      const isWindows = process.platform === 'win32';
+      const dirForward = new File(bucket, 'nested/dir/');
+      const dirBackward = new File(bucket, 'nested\\win-dir\\');
+      const mkdirStub = sandbox.stub(fsp, 'mkdir').resolves();
+      const forwardDownloadStub = sandbox.stub(dirForward, 'download');
+      const backwardDownloadStub = sandbox
+        .stub(dirBackward, 'download')
+        .resolves([Buffer.alloc(0)]);
+
+      const results = (await transferManager.downloadManyFiles(
+        [dirForward, dirBackward],
+        {passthroughOptions: {destination}},
+      )) as DownloadResponseWithStatus[];
+
+      const expectedForwardDir = path.resolve(destination, 'nested', 'dir');
+      assert.strictEqual(forwardDownloadStub.called, false);
+      assert.strictEqual(backwardDownloadStub.called, !isWindows);
+      assert.deepStrictEqual(
+        results.map(r => ({
+          skipped: r.skipped,
+          fileName: r.fileName,
+          localPath: r.localPath,
+        })),
+        [
+          {
+            skipped: false,
+            fileName: 'nested/dir/',
+            localPath: expectedForwardDir,
+          },
+          {
+            skipped: false,
+            fileName: 'nested\\win-dir\\',
+            localPath: path.resolve(destination, 'nested\\win-dir\\'),
+          },
+        ],
+      );
+      assert.strictEqual(
+        mkdirStub.calledWithExactly(expectedForwardDir, {recursive: true}),
+        true,
+      );
+      assert.strictEqual(
+        mkdirStub.calledWithExactly(
+          isWindows
+            ? path.resolve(destination, 'nested', 'win-dir')
+            : path.resolve(destination),
+          {recursive: true},
+        ),
+        true,
+      );
+      assert.strictEqual(mkdirStub.callCount, 2);
+    });
+
+    it('creates base directory for directory entries matching stripPrefix', async () => {
+      const destination = 'downloads';
+      const dirFile = new File(bucket, 'prefix/');
+      const mkdirStub = sandbox.stub(fsp, 'mkdir').resolves();
+      const downloadStub = sandbox.stub(dirFile, 'download');
+      const expectedDir = path.resolve(destination);
+
+      const results = (await transferManager.downloadManyFiles([dirFile], {
+        stripPrefix: 'prefix/',
+        passthroughOptions: {destination},
+      })) as DownloadResponseWithStatus[];
+
+      assert.strictEqual(downloadStub.called, false);
+      assert.strictEqual(
+        mkdirStub.calledWithExactly(expectedDir, {recursive: true}),
+        true,
+      );
+      assert.deepStrictEqual(
+        results.map(r => ({skipped: r.skipped, localPath: r.localPath})),
+        [{skipped: false, localPath: expectedDir}],
+      );
+    });
+
     it('skips files that attempt path traversal via dot-segments (../) and returns them in skippedFiles', async () => {
       const destination = 'download-directory';
       const maliciousFilename = '../../etc/passwd';

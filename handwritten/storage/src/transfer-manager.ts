@@ -838,6 +838,9 @@ export class TransferManager {
         continue;
       }
 
+      const isDirectory =
+        file.name.endsWith(path.sep) || file.name.endsWith('/');
+
       promises.push(
         limit(async () => {
           const passThroughOptionsCopy = {
@@ -877,7 +880,7 @@ export class TransferManager {
               return;
             }
 
-            if (resolvedPath.endsWith(path.sep) || resolvedPath.endsWith('/')) {
+            if (isDirectory) {
               await fsp.mkdir(resolvedPath, {recursive: true});
               const dirResp = [Buffer.alloc(0)] as DownloadResponseWithStatus;
               dirResp.skipped = false;
