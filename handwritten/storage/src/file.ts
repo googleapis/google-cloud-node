@@ -87,6 +87,7 @@ import {
 import {
   StorageQueryParameters,
   StorageRequestOptions,
+  buildGaxiosRetryConfig,
 } from './storage-transport.js';
 
 export type GetExpirationDateResponse = [Date];
@@ -3647,15 +3648,7 @@ class File extends ServiceObject<File, FileMetadata> {
         await gaxios.request({
           method: 'GET',
           url,
-          retryConfig: {
-            retry: this.storage.retryOptions.maxRetries,
-            noResponseRetries: this.storage.retryOptions.maxRetries,
-            maxRetryDelay: this.storage.retryOptions.maxRetryDelay,
-            retryDelayMultiplier:
-              this.storage.retryOptions.retryDelayMultiplier,
-            shouldRetry: this.storage.retryOptions.retryableErrorFn,
-            totalTimeout: this.storage.retryOptions.totalTimeout,
-          },
+          retryConfig: buildGaxiosRetryConfig(this.storage?.retryOptions),
         });
         cb(null, true);
       } catch (err: unknown) {
@@ -4515,12 +4508,15 @@ class File extends ServiceObject<File, FileMetadata> {
     ) {
       maxRetries = 0;
     }
+    const previousAutoRetry = this.storage.retryOptions.autoRetry;
+    let didDisableAutoRetry = false;
     const persistentInvocationId = randomUUID();
     const returnValue = AsyncRetry(
       async (bail: (err: Error) => void) => {
         return new Promise<void>((resolve, reject) => {
           if (maxRetries === 0) {
             this.storage.retryOptions.autoRetry = false;
+            didDisableAutoRetry = true;
           }
           const writable = this.createWriteStream({
             ...options,
@@ -4574,7 +4570,11 @@ class File extends ServiceObject<File, FileMetadata> {
         maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
         maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
       },
-    );
+    ).finally(() => {
+      if (didDisableAutoRetry) {
+        this.storage.retryOptions.autoRetry = previousAutoRetry;
+      }
+    });
     if (!callback) {
       return returnValue;
     }
@@ -4889,6 +4889,16 @@ class File extends ServiceObject<File, FileMetadata> {
       this.instancePreconditionOpts,
       options.preconditionOpts,
     );
+
+    if (
+      (reqOpts.queryParameters!.ifGenerationMatch === undefined &&
+        this.storage?.retryOptions?.idempotencyStrategy ===
+          IdempotencyStrategy.RetryConditional) ||
+      this.storage?.retryOptions?.idempotencyStrategy ===
+        IdempotencyStrategy.RetryNever
+    ) {
+      reqOpts.maxRetries = 0;
+    }
 
     const writeStream = new ProgressStream();
     writeStream.on('progress', evt => dup.emit('progress', evt));

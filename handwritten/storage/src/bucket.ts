@@ -4572,6 +4572,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   ): Promise<UploadResponse> | void {
     const persistentInvocationId = randomUUID();
     const upload = (numberOfRetries: number | undefined) => {
+      const previousAutoRetry = newFile?.storage?.retryOptions?.autoRetry;
+      let didDisableAutoRetry = false;
       const returnValue = AsyncRetry(
         async (bail: (err: GaxiosError | Error) => void) => {
           await new Promise<void>((resolve, reject) => {
@@ -4580,6 +4582,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
               newFile?.storage?.retryOptions?.autoRetry
             ) {
               newFile.storage.retryOptions.autoRetry = false;
+              didDisableAutoRetry = true;
             }
             const writable = newFile.createWriteStream({
               ...options,
@@ -4620,7 +4623,11 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
           maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
         },
-      );
+      ).finally(() => {
+        if (didDisableAutoRetry && newFile?.storage?.retryOptions) {
+          newFile.storage.retryOptions.autoRetry = previousAutoRetry;
+        }
+      });
 
       if (!callback) {
         return returnValue;

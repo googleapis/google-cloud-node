@@ -19,6 +19,7 @@ import {
   GaxiosOptions,
   GaxiosOptionsPrepared,
   GaxiosResponse,
+  RetryConfig,
 } from 'gaxios';
 import {
   AuthClient,
@@ -33,6 +34,7 @@ import {getPackageJSON} from './package-json-helper.cjs';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
   IdempotencyStrategy,
+  MAX_RETRY_DEFAULT,
   RETRYABLE_ERR_FN_DEFAULT,
   RetryOptions,
 } from './storage.js';
@@ -95,6 +97,85 @@ export interface StorageTransportCallback<T> {
   ): void;
 }
 
+/**
+ * Builds a Gaxios `RetryConfig` from Storage `RetryOptions`.
+ *
+ * Converts `maxRetryDelay` and `totalTimeout` from seconds (Storage's documented
+ * unit) to milliseconds (Gaxios's expected unit), and wraps `retryableErrorFn`
+ * with attempt-cap, `noResponseRetries`, `totalTimeout`, and user-abort checks
+ * because providing a custom `shouldRetry` replaces Gaxios's built-in checks.
+ */
+export function buildGaxiosRetryConfig(
+  retryOptions: RetryOptions = {},
+  reqMaxRetries?: number,
+): RetryConfig {
+  const isRetryDisabled =
+    retryOptions.autoRetry === false ||
+    retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
+  const rawMaxRetries = isRetryDisabled
+    ? 0
+    : (reqMaxRetries ?? retryOptions.maxRetries ?? MAX_RETRY_DEFAULT);
+  const maxRetries = Math.max(0, rawMaxRetries);
+  const maxRetryDelayMs =
+    retryOptions.maxRetryDelay !== undefined
+      ? retryOptions.maxRetryDelay * 1000
+      : undefined;
+  const totalTimeoutMs =
+    retryOptions.totalTimeout !== undefined
+      ? retryOptions.totalTimeout * 1000
+      : undefined;
+  const retryableErrorFn =
+    retryOptions.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT;
+
+  return {
+    retry: maxRetries,
+    noResponseRetries: maxRetries,
+    maxRetryDelay: maxRetryDelayMs,
+    retryDelayMultiplier: retryOptions.retryDelayMultiplier,
+    totalTimeout: totalTimeoutMs,
+    shouldRetry: (err: GaxiosError): boolean => {
+      if (isRetryDisabled || maxRetries <= 0) {
+        return false;
+      }
+
+      const isTimeoutError =
+        err?.code === 'TimeoutError' ||
+        (err?.config?.signal?.reason as {name?: string} | undefined)?.name ===
+          'TimeoutError';
+      if (
+        (err?.config?.signal?.aborted && !isTimeoutError) ||
+        (err?.code === 'AbortError' && !isTimeoutError)
+      ) {
+        return false;
+      }
+
+      const config = err?.config?.retryConfig;
+      const currentRetryAttempt = config?.currentRetryAttempt ?? 0;
+      const attemptLimit = err?.response
+        ? (config?.retry ?? maxRetries)
+        : (config?.noResponseRetries ?? config?.retry ?? maxRetries);
+      if (currentRetryAttempt >= attemptLimit) {
+        return false;
+      }
+
+      if (totalTimeoutMs !== undefined) {
+        if (totalTimeoutMs <= 0) {
+          return false;
+        }
+        const elapsed =
+          config?.timeOfFirstRequest !== undefined
+            ? Date.now() - config.timeOfFirstRequest
+            : 0;
+        if (elapsed >= totalTimeoutMs) {
+          return false;
+        }
+      }
+
+      return !!retryableErrorFn(err);
+    },
+  };
+}
+
 export class StorageTransport {
   authClient: GoogleAuth<AuthClient>;
   private providedUserAgent?: string;
@@ -122,10 +203,8 @@ export class StorageTransport {
     }
     this.providedUserAgent = options.userAgent;
     this.packageJson = getPackageJSON();
-    this.retryOptions = {
-      ...options.retryOptions,
-      retryableErrorFn:
-        options.retryOptions?.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT,
+    this.retryOptions = options.retryOptions || {
+      retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
     };
     this.baseUrl = options.baseUrl;
     this.timeout = options.timeout;
@@ -311,13 +390,6 @@ export class StorageTransport {
       return err;
     };
 
-    const isRetryDisabled =
-      this.retryOptions.autoRetry === false ||
-      this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
-    const maxRetries = isRetryDisabled
-      ? 0
-      : (reqOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);
-
     try {
       const requestPromise = this.authClient.request<T>({
         adapter: async (opts: GaxiosOptions) => {
@@ -327,19 +399,30 @@ export class StorageTransport {
           const innerOpts = {
             ...opts,
             adapter: undefined,
+            retry: false,
+            retryConfig: undefined,
             params: urlHasParams ? undefined : opts.params,
           };
-          return requestGaxiosInstance.request(innerOpts);
+          try {
+            return await requestGaxiosInstance.request(innerOpts);
+          } catch (err) {
+            if (err && typeof err === 'object' && 'config' in err) {
+              const gaxiosErr = err as GaxiosError;
+              if (gaxiosErr.config) {
+                gaxiosErr.config.retryConfig = opts.retryConfig;
+                gaxiosErr.config.retry = opts.retry;
+                if (urlHasParams && !gaxiosErr.config.params && opts.params) {
+                  gaxiosErr.config.params = opts.params;
+                }
+              }
+            }
+            throw err;
+          }
         },
-        retryConfig: {
-          retry: maxRetries,
-          noResponseRetries: maxRetries,
-          maxRetryDelay: this.retryOptions.maxRetryDelay,
-          retryDelayMultiplier: this.retryOptions.retryDelayMultiplier,
-          totalTimeout: this.retryOptions.totalTimeout,
-          shouldRetry: (err: GaxiosError) =>
-            !isRetryDisabled && !!this.retryOptions.retryableErrorFn?.(err),
-        },
+        retryConfig: buildGaxiosRetryConfig(
+          this.retryOptions,
+          reqOpts.maxRetries,
+        ),
         ...reqOpts,
         hasPrecondition, // Pass flag to Gaxios / AuthClient options
         params: reqOpts.queryParameters,
