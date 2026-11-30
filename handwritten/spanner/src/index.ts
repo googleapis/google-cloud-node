@@ -524,10 +524,7 @@ class Spanner extends GrpcService {
 
     this._isInSecureCredentials = options.sslCreds?._isSecure() === false;
     this.options = options;
-    this.auth =
-      options.auth instanceof GoogleAuth
-        ? options.auth
-        : new GoogleAuth(this.options);
+    this.auth = new GoogleAuth(this.options);
     this.clients_ = new Map();
     this.instances_ = new Map();
     this.instanceConfigs_ = new Map();

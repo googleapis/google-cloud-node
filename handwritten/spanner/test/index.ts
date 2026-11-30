@@ -678,11 +678,15 @@ describe('Spanner', () => {
       }
     });
 
-    it('should reuse a caller-provided GoogleAuth instance', () => {
+    it('should not share a caller-provided GoogleAuth instance with Spanner.auth or metrics exporter', () => {
       const callerAuth = Object.create(fakeGoogleAuth.prototype);
       callerAuth.getProjectId = cb => cb && cb(null, 'caller-project');
-      const clientWithCallerAuth = new Spanner(asAny({auth: callerAuth}));
-      assert.strictEqual(clientWithCallerAuth.auth, callerAuth);
+      const clientWithCallerAuth = new Spanner(
+        asAny({projectId: 'caller-project', auth: callerAuth}),
+      );
+      assert.notStrictEqual(clientWithCallerAuth.auth, callerAuth);
+      assert.strictEqual(recordedExporterCalls.length, 1);
+      assert.notStrictEqual(recordedExporterCalls[0].options.auth, callerAuth);
       assert.notStrictEqual(new Spanner().auth, callerAuth);
     });
 
