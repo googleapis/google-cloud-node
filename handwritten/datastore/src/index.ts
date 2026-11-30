@@ -486,7 +486,7 @@ class Datastore extends DatastoreRequest {
   auth: GoogleAuth;
   constructor(options?: DatastoreOptions) {
     super();
-    options = options || {};
+    options = {...options};
     this.clients_ = new Map();
     this.datastore = this;
 
