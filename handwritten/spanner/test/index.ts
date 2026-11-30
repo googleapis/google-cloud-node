@@ -2816,6 +2816,45 @@ describe('Spanner', () => {
       const instance = spanner.instance(NAME);
       assert.strictEqual(instance, fakeInstance);
     });
+
+    it('should not collide when full paths in different projects share the same instance ID', () => {
+      sandbox
+        .stub(FakeInstance, 'formatName_')
+        .callsFake((projectId: string, name: string) =>
+          name.includes('/') ? name : `projects/${projectId}/instances/${name}`,
+        );
+
+      const instA = spanner.instance('projects/proj-a/instances/shared');
+      const instB = spanner.instance('projects/proj-b/instances/shared');
+
+      assert.notStrictEqual(instA, instB);
+      assert.strictEqual(spanner.instances_.size, 2);
+      assert.strictEqual(
+        spanner.instances_.get('projects/proj-a/instances/shared'),
+        instA,
+      );
+      assert.strictEqual(
+        spanner.instances_.get('projects/proj-b/instances/shared'),
+        instB,
+      );
+    });
+
+    it('should re-use the same cached Instance for short name and matching full path', () => {
+      sandbox
+        .stub(FakeInstance, 'formatName_')
+        .callsFake((projectId: string, name: string) =>
+          name.includes('/') ? name : `projects/${projectId}/instances/${name}`,
+        );
+      spanner.projectId = 'proj-a';
+
+      const instShort = spanner.instance('shared');
+      const instFull = spanner.instance('projects/proj-a/instances/shared');
+      const instOther = spanner.instance('projects/proj-b/instances/shared');
+
+      assert.strictEqual(instShort, instFull);
+      assert.notStrictEqual(instShort, instOther);
+      assert.strictEqual(spanner.instances_.size, 2);
+    });
   });
 
   describe('instanceConfig', () => {
@@ -2845,6 +2884,57 @@ describe('Spanner', () => {
 
       const instanceConfig = spanner.instanceConfig(NAME);
       assert.strictEqual(instanceConfig, fakeInstanceConfig);
+    });
+
+    it('should not collide when full paths in different projects share the same instanceConfig ID', () => {
+      sandbox
+        .stub(FakeInstanceConfig, 'formatName_')
+        .callsFake((projectId: string, name: string) =>
+          name.includes('/')
+            ? name
+            : `projects/${projectId}/instanceConfigs/${name}`,
+        );
+
+      const cfgA = spanner.instanceConfig(
+        'projects/proj-a/instanceConfigs/shared',
+      );
+      const cfgB = spanner.instanceConfig(
+        'projects/proj-b/instanceConfigs/shared',
+      );
+
+      assert.notStrictEqual(cfgA, cfgB);
+      assert.strictEqual(spanner.instanceConfigs_.size, 2);
+      assert.strictEqual(
+        spanner.instanceConfigs_.get('projects/proj-a/instanceConfigs/shared'),
+        cfgA,
+      );
+      assert.strictEqual(
+        spanner.instanceConfigs_.get('projects/proj-b/instanceConfigs/shared'),
+        cfgB,
+      );
+    });
+
+    it('should re-use the same cached InstanceConfig for short name and matching full path', () => {
+      sandbox
+        .stub(FakeInstanceConfig, 'formatName_')
+        .callsFake((projectId: string, name: string) =>
+          name.includes('/')
+            ? name
+            : `projects/${projectId}/instanceConfigs/${name}`,
+        );
+      spanner.projectId = 'proj-a';
+
+      const cfgShort = spanner.instanceConfig('shared');
+      const cfgFull = spanner.instanceConfig(
+        'projects/proj-a/instanceConfigs/shared',
+      );
+      const cfgOther = spanner.instanceConfig(
+        'projects/proj-b/instanceConfigs/shared',
+      );
+
+      assert.strictEqual(cfgShort, cfgFull);
+      assert.notStrictEqual(cfgShort, cfgOther);
+      assert.strictEqual(spanner.instanceConfigs_.size, 2);
     });
   });
 
@@ -3617,6 +3707,143 @@ describe('Spanner', () => {
         assert.strictEqual(
           fakeDatabase.commonHeaders_[CLOUD_RESOURCE_HEADER],
           `projects/${PROJECT_ID}/instances/inst/databases/db`,
+        );
+        done();
+      });
+    });
+
+    it('should re-key placeholder cache entries and update cached instanceConfigs when projectId is resolved', done => {
+      const fakeDatabase = {
+        formattedName_:
+          'projects/{{projectId}}/instances/shared/databases/shared-db',
+        commonHeaders_: {
+          [CLOUD_RESOURCE_HEADER]:
+            'projects/{{projectId}}/instances/shared/databases/shared-db',
+        },
+      };
+      const otherProjectDatabase = {
+        formattedName_:
+          'projects/other-project/instances/i2/databases/shared-db',
+        commonHeaders_: {
+          [CLOUD_RESOURCE_HEADER]:
+            'projects/other-project/instances/i2/databases/shared-db',
+        },
+      };
+      const fakeInstance = {
+        formattedName_: 'projects/{{projectId}}/instances/shared',
+        commonHeaders_: {
+          [CLOUD_RESOURCE_HEADER]: 'projects/{{projectId}}/instances/shared',
+        },
+        databases_: new Map([
+          [
+            'projects/{{projectId}}/instances/shared/databases/shared-db',
+            fakeDatabase,
+          ],
+          [
+            'projects/other-project/instances/i2/databases/shared-db',
+            otherProjectDatabase,
+          ],
+        ]),
+      };
+      const otherProjectInstance = {
+        formattedName_: 'projects/other-project/instances/shared',
+        commonHeaders_: {
+          [CLOUD_RESOURCE_HEADER]: 'projects/other-project/instances/shared',
+        },
+        databases_: new Map(),
+      };
+      const fakeInstanceConfig = {
+        formattedName_: 'projects/{{projectId}}/instanceConfigs/shared-cfg',
+        resourceHeader_: {
+          [CLOUD_RESOURCE_HEADER]:
+            'projects/{{projectId}}/instanceConfigs/shared-cfg',
+        },
+      };
+      const otherProjectInstanceConfig = {
+        formattedName_: 'projects/other-project/instanceConfigs/shared-cfg',
+        resourceHeader_: {
+          [CLOUD_RESOURCE_HEADER]:
+            'projects/other-project/instanceConfigs/shared-cfg',
+        },
+      };
+
+      spanner.instances_.set(
+        'projects/{{projectId}}/instances/shared',
+        fakeInstance as unknown as spnr.Instance,
+      );
+      spanner.instances_.set(
+        'projects/other-project/instances/shared',
+        otherProjectInstance as unknown as spnr.Instance,
+      );
+      spanner.instanceConfigs_.set(
+        'projects/{{projectId}}/instanceConfigs/shared-cfg',
+        fakeInstanceConfig as unknown as spnr.InstanceConfig,
+      );
+      spanner.instanceConfigs_.set(
+        'projects/other-project/instanceConfigs/shared-cfg',
+        otherProjectInstanceConfig as unknown as spnr.InstanceConfig,
+      );
+
+      spanner.prepareGapicRequest_(CONFIG, err => {
+        assert.ifError(err);
+
+        assert.strictEqual(
+          spanner.instances_.has('projects/{{projectId}}/instances/shared'),
+          false,
+        );
+        assert.strictEqual(
+          spanner.instances_.get(`projects/${PROJECT_ID}/instances/shared`),
+          fakeInstance,
+        );
+        assert.strictEqual(
+          spanner.instances_.get('projects/other-project/instances/shared'),
+          otherProjectInstance,
+        );
+
+        assert.strictEqual(
+          fakeInstance.databases_.has(
+            'projects/{{projectId}}/instances/shared/databases/shared-db',
+          ),
+          false,
+        );
+        assert.strictEqual(
+          fakeInstance.databases_.get(
+            `projects/${PROJECT_ID}/instances/shared/databases/shared-db`,
+          ),
+          fakeDatabase,
+        );
+        assert.strictEqual(
+          fakeInstance.databases_.get(
+            'projects/other-project/instances/i2/databases/shared-db',
+          ),
+          otherProjectDatabase,
+        );
+
+        assert.strictEqual(
+          spanner.instanceConfigs_.has(
+            'projects/{{projectId}}/instanceConfigs/shared-cfg',
+          ),
+          false,
+        );
+        assert.strictEqual(
+          spanner.instanceConfigs_.get(
+            `projects/${PROJECT_ID}/instanceConfigs/shared-cfg`,
+          ),
+          fakeInstanceConfig,
+        );
+        assert.strictEqual(
+          fakeInstanceConfig.formattedName_,
+          `projects/${PROJECT_ID}/instanceConfigs/shared-cfg`,
+        );
+        assert.strictEqual(
+          fakeInstanceConfig.resourceHeader_[CLOUD_RESOURCE_HEADER],
+          `projects/${PROJECT_ID}/instanceConfigs/shared-cfg`,
+        );
+        assert.strictEqual(
+          spanner.instanceConfigs_.get(
+            'projects/other-project/instanceConfigs/shared-cfg',
+          ),
+          otherProjectInstanceConfig,
         );
         done();
       });

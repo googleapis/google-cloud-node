@@ -985,7 +985,7 @@ class Instance extends common.GrpcServiceObject {
     if (databaseRole) {
       optionsKey = optionsKey + '/' + databaseRole;
     }
-    const key = name.split('/').pop() + optionsKey;
+    const key = Database.formatName_(this.formattedName_, name) + optionsKey;
     if (!this.databases_.has(key!)) {
       const db = new Database(
         this,
@@ -1082,8 +1082,11 @@ class Instance extends common.GrpcServiceObject {
             headers: this.commonHeaders_,
           },
           (err, resp) => {
-            if (!err) {
-              this.parent.instances_.delete(this.id);
+            if (
+              !err &&
+              this.parent.instances_.get(this.formattedName_) === this
+            ) {
+              this.parent.instances_.delete(this.formattedName_);
             }
             callback!(err, resp!);
           },
