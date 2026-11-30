@@ -4744,13 +4744,41 @@ describe('File', () => {
     it('should create new File correctly', done => {
       const options = {};
 
-      file.bucket.file = sandbox.stub().callsFake((id: {}, options_: {}) => {
-        assert.strictEqual(id, file.id);
-        assert.strictEqual(options_, options);
-        done();
-      });
+      file.bucket.file = sandbox
+        .stub()
+        .callsFake((name: string, options_: FileOptions) => {
+          assert.strictEqual(name, file.name);
+          assert.strictEqual(options_, options);
+          done();
+        });
 
       file.rotateEncryptionKey(options, assert.ifError);
+    });
+
+    it('should create new File with file.name for nested paths', done => {
+      const options = {encryptionKey: Buffer.from('example-key')};
+      const expectedPath = `/storage/v1/b/${BUCKET.name}/o/${encodeURIComponent(
+        directoryFile.name,
+      )}/rewriteTo/b/${BUCKET.name}/o/${encodeURIComponent(
+        directoryFile.name,
+      )}`;
+      let requestUrl: string | undefined;
+
+      directoryFile.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((reqOpts, callback) => {
+          requestUrl = reqOpts.url;
+          callback(null, {}, {});
+          return Promise.resolve();
+        });
+
+      directoryFile.rotateEncryptionKey(options, (err, newFile) => {
+        assert.ifError(err);
+        assert.strictEqual(requestUrl, expectedPath);
+        assert.strictEqual(newFile?.name, directoryFile.name);
+        assert.strictEqual(newFile?.id, directoryFile.id);
+        done();
+      });
     });
 
     it('should default to customer-supplied encryption key', done => {
@@ -4758,7 +4786,7 @@ describe('File', () => {
 
       file.bucket.file = sandbox
         .stub()
-        .callsFake((id: {}, options: FileOptions) => {
+        .callsFake((_name: string, options: FileOptions) => {
           assert.strictEqual(options.encryptionKey, encryptionKey);
           done();
         });
@@ -4771,7 +4799,7 @@ describe('File', () => {
 
       file.bucket.file = sandbox
         .stub()
-        .callsFake((id: {}, options: FileOptions) => {
+        .callsFake((_name: string, options: FileOptions) => {
           assert.strictEqual(options.encryptionKey, encryptionKey);
           done();
         });
