@@ -81,6 +81,8 @@ import IValue = google.datastore.v1.IValue;
 import IEntity = google.datastore.v1.IEntity;
 import ServerValue = google.datastore.v1.PropertyTransform.ServerValue;
 import {buildPropertyTransforms} from './utils/entity/buildPropertyTransforms';
+import {configureDatastoreAuth} from './constructor/auth-configuration';
+import {buildClientOptions, resolveUniverseDomain} from './constructor/options';
 
 const {grpc} = new GrpcClient();
 
@@ -113,16 +115,20 @@ export interface LongRunningCallback {
 export type LongRunningResponse = [Operation, google.longrunning.IOperation];
 export type Fallback = boolean | 'rest' | 'proto';
 
-export interface ExportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IExportEntitiesRequest, 'projectId'> {
+export interface ExportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IExportEntitiesRequest,
+  'projectId'
+> {
   bucket?: string | {name: string};
   kinds?: string[];
   namespaces?: string[];
   gaxOptions?: CallOptions;
 }
 
-export interface ImportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IImportEntitiesRequest, 'projectId'> {
+export interface ImportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IImportEntitiesRequest,
+  'projectId'
+> {
   file?: string | {bucket: {name: string}; name: string};
   kinds?: string[];
   namespaces?: string[];
@@ -178,6 +184,8 @@ const urlSafeKey = new entity.URLSafeKey();
  *     to reach Datastore. This is useful for connecting to your local Datastore
  *     server (usually "http://localhost:8080").
  * @param {string} [options.namespace] Namespace to isolate transactions to.
+ * @param {string} [options.universeDomain] The default service domain for a
+ *     given Cloud universe (defaults to "googleapis.com").
  *
  * @example Import the client library
  * ```
@@ -498,8 +506,9 @@ class Datastore extends DatastoreRequest {
 
     options.projectId = options.projectId || process.env.DATASTORE_PROJECT_ID;
 
-    this.defaultBaseUrl_ = 'datastore.googleapis.com';
-    this.determineBaseUrl_(options.apiEndpoint);
+    const universeDomain = resolveUniverseDomain(options);
+    this.defaultBaseUrl_ = `datastore.${universeDomain}`;
+    this.determineBaseUrl_(options.apiEndpoint?.trim());
 
     const scopes: string[] = Array.from(
       new Set([
@@ -508,15 +517,13 @@ class Datastore extends DatastoreRequest {
       ]),
     );
 
-    this.options = Object.assign(
-      {
-        libName: 'gccl',
-        libVersion: require('../../package.json').version,
-        scopes,
-        servicePath: this.baseUrl_,
-        port: typeof this.port_ === 'number' ? this.port_ : 443,
-      },
+    this.options = buildClientOptions(
       options,
+      scopes,
+      universeDomain,
+      this.customEndpoint_,
+      this.baseUrl_,
+      this.port_,
     );
     const isUsingLocalhost =
       this.baseUrl_ &&
@@ -525,11 +532,22 @@ class Datastore extends DatastoreRequest {
         this.baseUrl_.includes('::1'));
     const isEmulatorVariableSet = process.env.DATASTORE_EMULATOR_HOST?.trim();
     const isUsingEmulator = isUsingLocalhost || isEmulatorVariableSet;
-    if (this.customEndpoint_ && isUsingEmulator) {
-      this.options.sslCreds ??= grpc.credentials.createInsecure();
+    let usedDefaultInsecureCreds = false;
+    if (
+      this.customEndpoint_ &&
+      isUsingEmulator &&
+      (this.options.sslCreds === undefined || this.options.sslCreds === null)
+    ) {
+      this.options.sslCreds = grpc.credentials.createInsecure();
+      usedDefaultInsecureCreds = true;
     }
 
-    this.auth = new GoogleAuth(this.options);
+    this.auth = configureDatastoreAuth(
+      this.options,
+      universeDomain,
+      usedDefaultInsecureCreds,
+      scopes,
+    );
   }
 
   /**
