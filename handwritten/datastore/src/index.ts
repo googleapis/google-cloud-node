@@ -523,7 +523,7 @@ class Datastore extends DatastoreRequest {
       (this.baseUrl_.includes('localhost') ||
         this.baseUrl_.includes('127.0.0.1') ||
         this.baseUrl_.includes('::1'));
-    const isEmulatorVariableSet = process.env.DATASTORE_EMULATOR_HOST;
+    const isEmulatorVariableSet = process.env.DATASTORE_EMULATOR_HOST?.trim();
     const isUsingEmulator = isUsingLocalhost || isEmulatorVariableSet;
     if (this.customEndpoint_ && isUsingEmulator) {
       this.options.sslCreds ??= grpc.credentials.createInsecure();
@@ -1797,11 +1797,13 @@ class Datastore extends DatastoreRequest {
     const trailingSlashes = new RegExp('/*$');
     const port = new RegExp(':(\\d+)');
 
+    const emulatorHost = process.env.DATASTORE_EMULATOR_HOST?.trim();
+
     if (customApiEndpoint) {
       baseUrl = customApiEndpoint;
       this.customEndpoint_ = true;
-    } else if (process.env.DATASTORE_EMULATOR_HOST) {
-      baseUrl = process.env.DATASTORE_EMULATOR_HOST;
+    } else if (emulatorHost) {
+      baseUrl = emulatorHost;
       this.customEndpoint_ = true;
     }
 

@@ -461,6 +461,25 @@ async.each(
               });
             });
 
+            describe('with DATASTORE_EMULATOR_HOST set to whitespace', () => {
+              beforeEach(() => {
+                setHost('   ');
+              });
+
+              it('should not set insecure ssl credentials without apiEndpoint', () => {
+                const datastore = new Datastore({});
+                assert.strictEqual(datastore.customEndpoint_, undefined);
+                assert.strictEqual(datastore.options.sslCreds, undefined);
+              });
+
+              it('should not set insecure ssl credentials with remote apiEndpoint', () => {
+                const datastore = new Datastore({
+                  apiEndpoint: 'http://remote:8080',
+                });
+                assert.strictEqual(datastore.options.sslCreds, undefined);
+              });
+            });
+
             after(() => {
               delete process.env.DATASTORE_EMULATOR_HOST;
             });
@@ -2330,6 +2349,24 @@ async.each(
           it('should set customEndpoint_', () => {
             datastore.determineBaseUrl_();
             assert.strictEqual(datastore.customEndpoint_, true);
+          });
+
+          it('should trim leading and trailing whitespace', () => {
+            setHost('  http://localhost:9090/  ');
+            datastore.determineBaseUrl_();
+            assert.strictEqual(datastore.baseUrl_, EXPECTED_BASE_URL);
+            assert.strictEqual(datastore.port_, EXPECTED_PORT);
+            assert.strictEqual(datastore.customEndpoint_, true);
+          });
+
+          it('should ignore whitespace-only DATASTORE_EMULATOR_HOST', () => {
+            setHost('   ');
+            const freshDatastore = new Datastore({projectId: PROJECT_ID});
+            assert.strictEqual(
+              freshDatastore.baseUrl_,
+              freshDatastore.defaultBaseUrl_,
+            );
+            assert.strictEqual(freshDatastore.customEndpoint_, undefined);
           });
         });
       });
