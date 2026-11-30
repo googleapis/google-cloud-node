@@ -39,15 +39,8 @@ import {
 import * as is from 'is';
 import {pipeline, Transform} from 'stream';
 
-import {
-  entity,
-  Entities,
-  Entity,
-  EntityProto,
-  ValueProto,
-  PropertyTransform,
-} from './entity';
-import {AggregateField} from './aggregate';
+import {entity, Entities, Entity, ValueProto} from './entity';
+import {AggregateField, AggregateQuery} from './aggregate';
 import Key = entity.Key;
 export {Entity, Key, AggregateField};
 import {PropertyFilter, and, or} from './filter';
@@ -67,19 +60,15 @@ import {
   PrepareEntityObjectResponse,
   SaveCallback,
   SaveResponse,
-  Mutation,
   RequestOptions,
 } from './request';
 import {Transaction} from './transaction';
 import {promisifyAll} from '@google-cloud/promisify';
 import {google} from './protos';
-import {AggregateQuery} from './aggregate';
 import {SaveEntity} from './interfaces/save';
 import {extendExcludeFromIndexes} from './utils/entity/extendExcludeFromIndexes';
 import {buildEntityProto} from './utils/entity/buildEntityProto';
-import IValue = google.datastore.v1.IValue;
 import IEntity = google.datastore.v1.IEntity;
-import ServerValue = google.datastore.v1.PropertyTransform.ServerValue;
 import {buildPropertyTransforms} from './utils/entity/buildPropertyTransforms';
 
 const {grpc} = new GrpcClient();
@@ -113,16 +102,20 @@ export interface LongRunningCallback {
 export type LongRunningResponse = [Operation, google.longrunning.IOperation];
 export type Fallback = boolean | 'rest' | 'proto';
 
-export interface ExportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IExportEntitiesRequest, 'projectId'> {
+export interface ExportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IExportEntitiesRequest,
+  'projectId'
+> {
   bucket?: string | {name: string};
   kinds?: string[];
   namespaces?: string[];
   gaxOptions?: CallOptions;
 }
 
-export interface ImportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IImportEntitiesRequest, 'projectId'> {
+export interface ImportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IImportEntitiesRequest,
+  'projectId'
+> {
   file?: string | {bucket: {name: string}; name: string};
   kinds?: string[];
   namespaces?: string[];
@@ -523,7 +516,7 @@ class Datastore extends DatastoreRequest {
       (this.baseUrl_.includes('localhost') ||
         this.baseUrl_.includes('127.0.0.1') ||
         this.baseUrl_.includes('::1'));
-    const isEmulatorVariableSet = process.env.DATASTORE_EMULATOR_HOST;
+    const isEmulatorVariableSet = process.env.DATASTORE_EMULATOR_HOST?.trim();
     const isUsingEmulator = isUsingLocalhost || isEmulatorVariableSet;
     if (this.customEndpoint_ && isUsingEmulator) {
       this.options.sslCreds ??= grpc.credentials.createInsecure();
@@ -1797,11 +1790,13 @@ class Datastore extends DatastoreRequest {
     const trailingSlashes = new RegExp('/*$');
     const port = new RegExp(':(\\d+)');
 
+    const emulatorHost = process.env.DATASTORE_EMULATOR_HOST?.trim();
+
     if (customApiEndpoint) {
       baseUrl = customApiEndpoint;
       this.customEndpoint_ = true;
-    } else if (process.env.DATASTORE_EMULATOR_HOST) {
-      baseUrl = process.env.DATASTORE_EMULATOR_HOST;
+    } else if (emulatorHost) {
+      baseUrl = emulatorHost;
       this.customEndpoint_ = true;
     }
 

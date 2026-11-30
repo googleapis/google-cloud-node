@@ -19,8 +19,11 @@ import * as proxyquire from 'proxyquire';
 import {PassThrough, Readable} from 'stream';
 
 import * as ds from '../src';
-import {AggregateField, Datastore, DatastoreOptions} from '../src';
-import {Datastore as OriginalDatastore} from '../src';
+import {
+  AggregateField,
+  Datastore as OriginalDatastore,
+  DatastoreOptions,
+} from '../src';
 import {
   entity,
   Entity,
@@ -34,7 +37,6 @@ import * as is from 'is';
 import * as sinon from 'sinon';
 import * as extend from 'extend';
 import {google} from '../src/protos';
-import {ServiceError} from 'google-gax';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const v1 = require('../src/v1/index.js');
@@ -94,7 +96,7 @@ const fakeEntityInit: any = {
   URLSafeKey: entity.URLSafeKey,
 };
 
-const fakeEntity: any = {};
+const fakeEntity: typeof fakeEntityInit = {};
 
 let googleAuthOverride: Function | null;
 function fakeGoogleAuth(...args: Array<{}>) {
@@ -458,6 +460,25 @@ async.each(
                   datastore.options.sslCreds,
                   fakeInsecureCreds,
                 );
+              });
+            });
+
+            describe('with DATASTORE_EMULATOR_HOST set to whitespace', () => {
+              beforeEach(() => {
+                setHost('   ');
+              });
+
+              it('should not set insecure ssl credentials without apiEndpoint', () => {
+                const datastore = new Datastore({});
+                assert.strictEqual(datastore.customEndpoint_, undefined);
+                assert.strictEqual(datastore.options.sslCreds, undefined);
+              });
+
+              it('should not set insecure ssl credentials with remote apiEndpoint', () => {
+                const datastore = new Datastore({
+                  apiEndpoint: 'http://remote:8080',
+                });
+                assert.strictEqual(datastore.options.sslCreds, undefined);
               });
             });
 
@@ -1545,7 +1566,7 @@ async.each(
         });
 
         it('should throw error when value is not provided', done => {
-          datastore.request_ = (config: RequestConfig) => {
+          datastore.request_ = () => {
             done('Should not reach request_ function');
           };
 
@@ -1575,7 +1596,7 @@ async.each(
         });
 
         it('should throw error when name property does not support toString method', done => {
-          datastore.request_ = (config: RequestConfig) => {
+          datastore.request_ = () => {
             done('Should not reach request_ function');
           };
           try {
@@ -2067,7 +2088,7 @@ async.each(
           const incompleteKey2 = new entity.Key({path: ['Incomplete']});
           const completeKey = new entity.Key({path: ['Complete', 'Key']});
 
-          const keyProtos: Array<{}> = [];
+          const keyProtos: unknown[] = [];
           const ids = [1, 2];
 
           const response = {
@@ -2087,7 +2108,7 @@ async.each(
           };
 
           sandbox.stub(fakeEntity, 'keyFromKeyProto').callsFake(keyProto => {
-            keyProtos.push(keyProto as any);
+            keyProtos.push(keyProto);
             return {
               id: ids[keyProtos.length - 1],
             } as {} as entity.Key;
@@ -2331,6 +2352,24 @@ async.each(
             datastore.determineBaseUrl_();
             assert.strictEqual(datastore.customEndpoint_, true);
           });
+
+          it('should trim leading and trailing whitespace', () => {
+            setHost('  http://localhost:9090/  ');
+            datastore.determineBaseUrl_();
+            assert.strictEqual(datastore.baseUrl_, EXPECTED_BASE_URL);
+            assert.strictEqual(datastore.port_, EXPECTED_PORT);
+            assert.strictEqual(datastore.customEndpoint_, true);
+          });
+
+          it('should ignore whitespace-only DATASTORE_EMULATOR_HOST', () => {
+            setHost('   ');
+            const freshDatastore = new Datastore({projectId: PROJECT_ID});
+            assert.strictEqual(
+              freshDatastore.baseUrl_,
+              freshDatastore.defaultBaseUrl_,
+            );
+            assert.strictEqual(freshDatastore.customEndpoint_, undefined);
+          });
         });
       });
 
@@ -2501,8 +2540,8 @@ async.each(
                     try {
                       assert.deepStrictEqual(config, expectedConfig);
                       callback(null, 'some-data');
-                    } catch (e: any) {
-                      callback(e);
+                    } catch (e: unknown) {
+                      callback(e as Error);
                     }
                   };
                 }
