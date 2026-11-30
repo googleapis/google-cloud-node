@@ -183,12 +183,35 @@ describe('InstanceConfig', () => {
         callback(null);
       };
 
-      cache.set(instanceConfig.id, instanceConfig);
-      assert.strictEqual(cache.get(instanceConfig.id), instanceConfig);
+      cache.set(instanceConfig.formattedName_, instanceConfig);
+      assert.strictEqual(
+        cache.get(instanceConfig.formattedName_),
+        instanceConfig,
+      );
 
       instanceConfig.delete(err => {
         assert.ifError(err);
-        assert.strictEqual(cache.has(instanceConfig.id), false);
+        assert.strictEqual(cache.has(instanceConfig.formattedName_), false);
+        done();
+      });
+    });
+
+    it('should remove only this InstanceConfig from the cache when keyed by formattedName_', done => {
+      const cache = instanceConfig.parent.instanceConfigs_;
+      const otherConfig = {} as typeof instanceConfig;
+      const otherKey = `projects/other-project/instanceConfigs/${instanceConfig.id}`;
+
+      instanceConfig.request = (config, callback) => {
+        callback(null);
+      };
+
+      cache.set(instanceConfig.formattedName_, instanceConfig);
+      cache.set(otherKey, otherConfig);
+
+      instanceConfig.delete(err => {
+        assert.ifError(err);
+        assert.strictEqual(cache.has(instanceConfig.formattedName_), false);
+        assert.strictEqual(cache.get(otherKey), otherConfig);
         done();
       });
     });
@@ -206,7 +229,7 @@ describe('InstanceConfig', () => {
 
     it('should preserve validateOnly when etag is omitted and keep cache entry', done => {
       const cache = instanceConfig.parent.instanceConfigs_;
-      cache.set(instanceConfig.id, instanceConfig);
+      cache.set(instanceConfig.formattedName_, instanceConfig);
 
       instanceConfig.request = (config, callback: Function) => {
         assert.deepStrictEqual(config.reqOpts, {
@@ -219,14 +242,14 @@ describe('InstanceConfig', () => {
 
       instanceConfig.delete({validateOnly: true}, err => {
         assert.ifError(err);
-        assert.strictEqual(cache.has(instanceConfig.id), true);
+        assert.strictEqual(cache.has(instanceConfig.formattedName_), true);
         done();
       });
     });
 
     it('should preserve validateOnly and etag when both are provided', done => {
       const cache = instanceConfig.parent.instanceConfigs_;
-      cache.set(instanceConfig.id, instanceConfig);
+      cache.set(instanceConfig.formattedName_, instanceConfig);
 
       instanceConfig.request = (config, callback: Function) => {
         assert.deepStrictEqual(config.reqOpts, {
@@ -239,14 +262,14 @@ describe('InstanceConfig', () => {
 
       instanceConfig.delete({etag: 'test-etag', validateOnly: true}, err => {
         assert.ifError(err);
-        assert.strictEqual(cache.has(instanceConfig.id), true);
+        assert.strictEqual(cache.has(instanceConfig.formattedName_), true);
         done();
       });
     });
 
     it('should preserve validateOnly=false and remove from cache', done => {
       const cache = instanceConfig.parent.instanceConfigs_;
-      cache.set(instanceConfig.id, instanceConfig);
+      cache.set(instanceConfig.formattedName_, instanceConfig);
 
       instanceConfig.request = (config, callback: Function) => {
         assert.deepStrictEqual(config.reqOpts, {
@@ -258,7 +281,7 @@ describe('InstanceConfig', () => {
 
       instanceConfig.delete({validateOnly: false}, err => {
         assert.ifError(err);
-        assert.strictEqual(cache.has(instanceConfig.id), false);
+        assert.strictEqual(cache.has(instanceConfig.formattedName_), false);
         done();
       });
     });
