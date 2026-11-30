@@ -126,6 +126,11 @@ export function buildGaxiosRetryConfig(
       : undefined;
   const retryableErrorFn =
     retryOptions.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT;
+  // Gaxios deep-clones `retryConfig` in `#prepareRequest` and mutates the copy
+  // attached to `err.config.retryConfig`, so we read from `err.config.retryConfig`
+  // when present and fall back to these closure counters if an error lacks it.
+  let localRetryAttempts = 0;
+  let localFirstRequestTime: number | undefined;
 
   return {
     retry: maxRetries,
@@ -150,7 +155,8 @@ export function buildGaxiosRetryConfig(
       }
 
       const config = err?.config?.retryConfig;
-      const currentRetryAttempt = config?.currentRetryAttempt ?? 0;
+      const currentRetryAttempt =
+        config?.currentRetryAttempt ?? localRetryAttempts;
       const attemptLimit = err?.response
         ? (config?.retry ?? maxRetries)
         : (config?.noResponseRetries ?? config?.retry ?? maxRetries);
@@ -162,16 +168,23 @@ export function buildGaxiosRetryConfig(
         if (totalTimeoutMs <= 0) {
           return false;
         }
+        const firstRequestTime =
+          config?.timeOfFirstRequest ?? localFirstRequestTime;
         const elapsed =
-          config?.timeOfFirstRequest !== undefined
-            ? Date.now() - config.timeOfFirstRequest
-            : 0;
+          firstRequestTime !== undefined ? Date.now() - firstRequestTime : 0;
         if (elapsed >= totalTimeoutMs) {
           return false;
         }
       }
 
-      return !!retryableErrorFn(err);
+      const willRetry = !!retryableErrorFn(err);
+      if (willRetry) {
+        if (localFirstRequestTime === undefined) {
+          localFirstRequestTime = config?.timeOfFirstRequest ?? Date.now();
+        }
+        localRetryAttempts += 1;
+      }
+      return willRetry;
     },
   };
 }
@@ -392,21 +405,35 @@ export class StorageTransport {
 
     try {
       const requestPromise = this.authClient.request<T>({
-        adapter: async (opts: GaxiosOptions) => {
+        adapter: async (
+          opts: GaxiosOptions,
+          defaultAdapter?: (
+            config: GaxiosOptionsPrepared,
+          ) => Promise<GaxiosResponse>,
+        ) => {
           const urlHasParams = opts.url
             ? opts.url.toString() !== requestUrl
             : false;
+          // Only suppress inner Gaxios retries when an outer Gaxios instance is
+          // driving this adapter (indicated by Gaxios passing `defaultAdapter`).
+          // Custom authClient wrappers that invoke `opts.adapter(opts)` directly
+          // rely on `requestGaxiosInstance` to perform the retry loop.
+          const hasOuterGaxios = typeof defaultAdapter === 'function';
           const innerOpts = {
             ...opts,
             adapter: undefined,
-            retry: false,
-            retryConfig: undefined,
+            ...(hasOuterGaxios ? {retry: false, retryConfig: undefined} : {}),
             params: urlHasParams ? undefined : opts.params,
           };
           try {
             return await requestGaxiosInstance.request(innerOpts);
           } catch (err) {
-            if (err && typeof err === 'object' && 'config' in err) {
+            if (
+              hasOuterGaxios &&
+              err &&
+              typeof err === 'object' &&
+              'config' in err
+            ) {
               const gaxiosErr = err as GaxiosError;
               if (gaxiosErr.config) {
                 gaxiosErr.config.retryConfig = opts.retryConfig;

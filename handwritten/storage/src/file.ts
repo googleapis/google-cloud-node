@@ -4508,16 +4508,10 @@ class File extends ServiceObject<File, FileMetadata> {
     ) {
       maxRetries = 0;
     }
-    const previousAutoRetry = this.storage.retryOptions.autoRetry;
-    let didDisableAutoRetry = false;
     const persistentInvocationId = randomUUID();
     const returnValue = AsyncRetry(
       async (bail: (err: Error) => void) => {
         return new Promise<void>((resolve, reject) => {
-          if (maxRetries === 0) {
-            this.storage.retryOptions.autoRetry = false;
-            didDisableAutoRetry = true;
-          }
           const writable = this.createWriteStream({
             ...options,
             invocationId: persistentInvocationId,
@@ -4529,6 +4523,7 @@ class File extends ServiceObject<File, FileMetadata> {
 
           const handleError = (err: GaxiosError | Error) => {
             if (
+              Boolean(maxRetries) &&
               this.storage.retryOptions.autoRetry &&
               this.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
             ) {
@@ -4570,11 +4565,7 @@ class File extends ServiceObject<File, FileMetadata> {
         maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
         maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
       },
-    ).finally(() => {
-      if (didDisableAutoRetry) {
-        this.storage.retryOptions.autoRetry = previousAutoRetry;
-      }
-    });
+    );
     if (!callback) {
       return returnValue;
     }
@@ -4764,7 +4755,7 @@ class File extends ServiceObject<File, FileMetadata> {
   ): void {
     options.metadata ??= {};
 
-    const retryOptions = this.storage.retryOptions;
+    const retryOptions = {...this.storage.retryOptions};
     if (
       !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
         options.preconditionOpts,
@@ -4788,7 +4779,7 @@ class File extends ServiceObject<File, FileMetadata> {
       public: options.public,
       uri: options.uri,
       userProject: options.userProject || this.userProject,
-      retryOptions: {...retryOptions},
+      retryOptions,
       params: options?.preconditionOpts || this.instancePreconditionOpts,
       chunkSize: options?.chunkSize,
       highWaterMark: options?.highWaterMark,
@@ -4803,7 +4794,6 @@ class File extends ServiceObject<File, FileMetadata> {
       uploadStream = resumableUpload.upload(cfg);
     } catch (error) {
       dup.destroy(error as Error);
-      this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       return;
     }
 
@@ -4824,7 +4814,6 @@ class File extends ServiceObject<File, FileMetadata> {
       .on('progress', evt => dup.emit('progress', evt));
 
     dup.setWritable(uploadStream);
-    this.storage.retryOptions.autoRetry = this.instanceRetryValue;
   }
 
   /**
@@ -4891,7 +4880,7 @@ class File extends ServiceObject<File, FileMetadata> {
     );
 
     if (
-      (reqOpts.queryParameters!.ifGenerationMatch === undefined &&
+      (reqOpts.queryParameters?.ifGenerationMatch === undefined &&
         this.storage?.retryOptions?.idempotencyStrategy ===
           IdempotencyStrategy.RetryConditional) ||
       this.storage?.retryOptions?.idempotencyStrategy ===
@@ -4953,6 +4942,8 @@ class File extends ServiceObject<File, FileMetadata> {
     if (
       (typeof coreOpts === 'object' &&
         coreOpts?.reqOpts?.qs?.ifGenerationMatch === undefined &&
+        coreOpts?.reqOpts?.queryParameters?.ifGenerationMatch === undefined &&
+        this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
         localPreconditionOptions?.ifGenerationMatch === undefined &&
         methodType === AvailableServiceObjectMethods.delete &&
         this.storage.retryOptions.idempotencyStrategy ===
@@ -4966,6 +4957,9 @@ class File extends ServiceObject<File, FileMetadata> {
     if (
       (typeof coreOpts === 'object' &&
         coreOpts?.reqOpts?.qs?.ifMetagenerationMatch === undefined &&
+        coreOpts?.reqOpts?.queryParameters?.ifMetagenerationMatch ===
+          undefined &&
+        this.instancePreconditionOpts?.ifMetagenerationMatch === undefined &&
         localPreconditionOptions?.ifMetagenerationMatch === undefined &&
         methodType === AvailableServiceObjectMethods.setMetadata &&
         this.storage.retryOptions.idempotencyStrategy ===

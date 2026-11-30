@@ -809,6 +809,21 @@ describe('Storage Transport', () => {
         false,
       );
     });
+
+    it('should still cap retries via closure fallback when errors lack config.retryConfig', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 2,
+        retryableErrorFn: () => true,
+      });
+
+      const bareErr = {
+        response: {status: 503},
+      } as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), false);
+    });
   });
 
   describe('end-to-end bounded retry behavior (loopback HTTP)', () => {
@@ -1027,6 +1042,30 @@ describe('Storage Transport', () => {
       });
 
       await assert.rejects(storage.bucket('b').file('o').getMetadata());
+    });
+
+    it('should perform bounded retries via inner Gaxios when custom authClient invokes adapter directly without defaultAdapter', async () => {
+      const customAuth = createAuthClient();
+      customAuth.request = (async (opts: unknown) => {
+        const options = opts as {adapter?: (o: unknown) => Promise<unknown>};
+        return options.adapter!(opts);
+      }) as typeof customAuth.request;
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: customAuth,
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 2},
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 3);
     });
   });
 });
