@@ -1714,7 +1714,19 @@ describe('Transaction', () => {
         });
 
         snapshot.run(
-          {sql: 'SELECT 1', gaxOptions: {timeout: 5000}},
+          {
+            sql: 'SELECT 1',
+            gaxOptions: {
+              timeout: 5000,
+              retry: {
+                backoffSettings: {
+                  initialRetryDelayMillis: 1,
+                  retryDelayMultiplier: 1,
+                  maxRetryDelayMillis: 5,
+                },
+              },
+            },
+          },
           (err, rows) => {
             try {
               assert.ifError(err);
@@ -1726,6 +1738,46 @@ describe('Transaction', () => {
             }
           },
         );
+      });
+
+      it('should apply exponential backoff on fast-path retries and fail with DeadlineError when timeout is exceeded', async () => {
+        const clock = sandbox.useFakeTimers();
+        sandbox.stub(Math, 'random').returns(0.5); // jitterFactor = 1.0
+        PARTIAL_RESULT_STREAM.resetHistory();
+
+        const requestTimes: number[] = [];
+        REQUEST_STREAM.callsFake(() => {
+          requestTimes.push(Date.now());
+          const stream = through.obj();
+          process.nextTick(() => {
+            stream.emit(
+              'error',
+              Object.assign(new Error('Unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }),
+            );
+          });
+          return stream;
+        });
+
+        let caughtError: grpc.ServiceError | undefined;
+        snapshot.run({sql: 'SELECT 1', gaxOptions: {timeout: 500}}, err => {
+          caughtError = err as grpc.ServiceError;
+        });
+
+        await clock.tickAsync(600);
+
+        assert.ok(caughtError, 'Expected DeadlineError');
+        assert.strictEqual(
+          (caughtError as grpc.ServiceError).code,
+          grpc.status.DEADLINE_EXCEEDED,
+        );
+        // With 100ms, 130ms, 169ms delays (total 399ms < 500ms; next is 219ms -> 618ms >= 500ms),
+        // we expect 4 attempts total.
+        assert.strictEqual(requestTimes.length, 4);
+        assert.strictEqual(requestTimes[1] - requestTimes[0], 100);
+        assert.strictEqual(requestTimes[2] - requestTimes[1], 130);
+        assert.strictEqual(requestTimes[3] - requestTimes[2], 169);
       });
     });
 
