@@ -35,6 +35,7 @@ interface ExtendedDatastoreOptions extends DatastoreOptions {
 
 const ENV_VARS = [
   'GOOGLE_CLOUD_UNIVERSE_DOMAIN',
+  'GOOGLE_CLOUD_QUOTA_PROJECT',
   'DATASTORE_EMULATOR_HOST',
   'DATASTORE_PROJECT_ID',
   'GCLOUD_PROJECT',
@@ -173,6 +174,25 @@ describe('Datastore universeDomain', () => {
     const filePath = path.join(dir, filename);
     fs.writeFileSync(filePath, contents, 'utf8');
     return filePath;
+  }
+
+  function stubComputeMetadata(
+    auth: gax.GoogleAuth,
+    resolveMetadata: () => Promise<string>,
+  ) {
+    const compute = new gax.googleAuthLibrary.Compute();
+    sandbox
+      .stub(
+        auth as unknown as {getApplicationDefaultAsync: Function},
+        'getApplicationDefaultAsync',
+      )
+      .resolves({
+        credential: compute,
+        projectId: PROJECT_ID,
+      });
+    return sandbox
+      .stub(auth, 'getUniverseDomainFromMetadataServer')
+      .callsFake(resolveMetadata);
   }
 
   it('routes DatastoreClient and DatastoreAdminClient to the configured universeDomain', async () => {
@@ -459,15 +479,28 @@ describe('Datastore universeDomain', () => {
     );
 
     delete process.env.DATASTORE_EMULATOR_HOST;
-    const blankApiEndpointDs = new Datastore({
+    for (const emptyApiEndpoint of ['   ', null as unknown as string]) {
+      const blankApiEndpointDs = new Datastore({
+        projectId: PROJECT_ID,
+        universeDomain: CUSTOM_UNIVERSE,
+        apiEndpoint: emptyApiEndpoint,
+        credentials: tpcCreds,
+      });
+      assert.strictEqual('apiEndpoint' in blankApiEndpointDs.options, false);
+      assertGrpcTarget(
+        await createDataClient(blankApiEndpointDs).initialize(),
+        `datastore.${CUSTOM_UNIVERSE}:443`,
+      );
+    }
+
+    const frozenOpts = Object.freeze({
       projectId: PROJECT_ID,
       universeDomain: CUSTOM_UNIVERSE,
-      apiEndpoint: '   ',
       credentials: tpcCreds,
     });
-    assert.strictEqual('apiEndpoint' in blankApiEndpointDs.options, false);
+    const frozenDs = new Datastore(frozenOpts);
     assertGrpcTarget(
-      await createDataClient(blankApiEndpointDs).initialize(),
+      await createDataClient(frozenDs).initialize(),
       `datastore.${CUSTOM_UNIVERSE}:443`,
     );
   });
@@ -539,10 +572,18 @@ describe('Datastore universeDomain', () => {
       'DatastoreClient',
       'lookup',
     );
-    assert.strictEqual(callerAuthClient.auth, callerAuth);
+    assert.ok(callerAuthClient.auth instanceof gax.GoogleAuth);
     assert.strictEqual(
       await callerAuthClient.auth.getClient(),
       await callerAuth.getClient(),
+    );
+    assert.strictEqual(
+      Object.prototype.hasOwnProperty.call(callerAuth, 'getClient'),
+      false,
+    );
+    assert.strictEqual(
+      Object.prototype.hasOwnProperty.call(callerAuth, 'getUniverseDomain'),
+      false,
     );
     assertGrpcTarget(
       await callerAuthClient.initialize(),
@@ -585,5 +626,544 @@ describe('Datastore universeDomain', () => {
     );
     assert.ok(headers.get('authorization')?.startsWith('Bearer '));
     assert.strictEqual(tokenStub.callCount, 0);
+  });
+
+  it('resolves non-GDU Compute ADC universe from metadata server without probing MDS on GDU', async () => {
+    for (const opts of [
+      {projectId: PROJECT_ID},
+      {projectId: PROJECT_ID, universeDomain: 'googleapis.com'},
+    ]) {
+      for (const fallback of [false, true]) {
+        const gduVmDs = new Datastore({...opts, fallback});
+        const gduMetaStub = stubComputeMetadata(gduVmDs.auth, async () => {
+          throw new Error('GDU must not query MDS universe endpoint');
+        });
+        const stub = await createDataClient(gduVmDs).initialize();
+        if (!fallback) {
+          assertGrpcTarget(stub, 'datastore.googleapis.com:443');
+        }
+        assert.strictEqual(gduMetaStub.callCount, 0);
+      }
+    }
+
+    for (const useEnv of [false, true]) {
+      if (useEnv) {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = CUSTOM_UNIVERSE;
+      } else {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      }
+      const tpcVmDs = new Datastore(
+        useEnv
+          ? {projectId: PROJECT_ID}
+          : {projectId: PROJECT_ID, universeDomain: CUSTOM_UNIVERSE},
+      );
+      const tpcMetaStub = stubComputeMetadata(
+        tpcVmDs.auth,
+        async () => CUSTOM_UNIVERSE,
+      );
+      assertGrpcTarget(
+        await createDataClient(tpcVmDs).initialize(),
+        `datastore.${CUSTOM_UNIVERSE}:443`,
+      );
+      assert.strictEqual(tpcMetaStub.callCount, 1);
+    }
+    delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+
+    for (const fallback of [false, true]) {
+      const tpcOnGduVm = new Datastore({
+        projectId: PROJECT_ID,
+        universeDomain: CUSTOM_UNIVERSE,
+        fallback,
+      });
+      stubComputeMetadata(tpcOnGduVm.auth, async () => 'googleapis.com');
+      await assert.rejects(
+        () => createDataClient(tpcOnGduVm).initialize(),
+        /does not match the universe domain found in the credentials/,
+      );
+    }
+
+    const tpcOnOtherTpcVm = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+    });
+    stubComputeMetadata(tpcOnOtherTpcVm.auth, async () => OTHER_UNIVERSE);
+    await assert.rejects(
+      () => createDataClient(tpcOnOtherTpcVm).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
+
+    const retryDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+    });
+    let attempts = 0;
+    const retryStub = stubComputeMetadata(retryDs.auth, async () => {
+      attempts++;
+      if (attempts === 1) {
+        throw new Error('transient metadata error');
+      }
+      return CUSTOM_UNIVERSE;
+    });
+    await assert.rejects(
+      () => createDataClient(retryDs).initialize(),
+      /transient metadata error/,
+    );
+    assertGrpcTarget(
+      await createDataClient(retryDs).initialize(),
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+    assert.strictEqual(retryStub.callCount, 2);
+
+    const explicitCompute = new gax.googleAuthLibrary.Compute();
+    const explicitDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      authClient: explicitCompute,
+    });
+    const explicitMetadataStub = sandbox.stub(
+      explicitDs.auth,
+      'getUniverseDomainFromMetadataServer',
+    );
+    await assert.rejects(
+      () => createDataClient(explicitDs).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
+    assert.strictEqual(explicitMetadataStub.callCount, 0);
+  });
+
+  it('rolls back cachedCredential and fails closed on external_account and non-ADC errors', async () => {
+    const tokenPath = writeTempFile('subject-token.txt', 'synthetic-token');
+    const externalAccountPath = writeTempFile(
+      'external-account.json',
+      JSON.stringify({
+        type: 'external_account',
+        universe_domain: CUSTOM_UNIVERSE,
+        audience: `//iam.${CUSTOM_UNIVERSE}/projects/123/locations/global/workloadIdentityPools/p/providers/pr`,
+        subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+        token_url: `https://sts.${CUSTOM_UNIVERSE}/v1/token`,
+        credential_source: {file: tokenPath},
+      }),
+    );
+    process.env.GOOGLE_APPLICATION_CREDENTIALS = externalAccountPath;
+
+    for (const fallback of [false, true]) {
+      const gduExternalWithProjectDs = new Datastore({
+        projectId: PROJECT_ID,
+        fallback,
+      });
+      await assert.rejects(
+        () => createDataClient(gduExternalWithProjectDs).initialize(),
+        /does not match the universe domain found in the credentials/,
+      );
+    }
+
+    for (const fallback of [false, true]) {
+      const gduExternalDs = new Datastore({fallback});
+      sandbox
+        .stub(
+          gduExternalDs.auth as unknown as {getProjectIdOptional: Function},
+          'getProjectIdOptional',
+        )
+        .rejects(new Error('CRM project lookup failed'));
+      await assert.rejects(
+        () => createDataClient(gduExternalDs).initialize(),
+        /CRM project lookup failed/,
+      );
+      assert.strictEqual(gduExternalDs.auth.cachedCredential, null);
+      await assert.rejects(
+        () => createDataClient(gduExternalDs).initialize(),
+        /CRM project lookup failed/,
+      );
+    }
+
+    const tpcExternalDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+    });
+    assertGrpcTarget(
+      await createDataClient(tpcExternalDs).initialize(),
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+
+    const tpcExternalRestDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      fallback: true,
+    });
+    const restExtUrls: string[] = [];
+    sandbox.stub(tpcExternalRestDs.auth, 'fetch').callsFake((async (
+      url: string | URL,
+    ) => {
+      restExtUrls.push(String(url));
+      throw new Error('intercepted-rest-fetch');
+    }) as typeof tpcExternalRestDs.auth.fetch);
+    const tpcExternalRestStub =
+      await createDataClient(tpcExternalRestDs).initialize();
+    await new Promise<void>(resolve =>
+      tpcExternalRestStub.lookup(
+        {projectId: PROJECT_ID, keys: []},
+        {},
+        {},
+        () => resolve(),
+      ),
+    );
+    assert.strictEqual(restExtUrls.length, 1);
+    assert.ok(
+      restExtUrls[0].startsWith(`https://datastore.${CUSTOM_UNIVERSE}:443/`),
+    );
+
+    process.env.GOOGLE_APPLICATION_CREDENTIALS = path.join(
+      path.dirname(externalAccountPath),
+      'does-not-exist.json',
+    );
+    const brokenCredsDs = new Datastore({projectId: PROJECT_ID});
+    await assert.rejects(
+      () => createDataClient(brokenCredsDs).initialize(),
+      /GOOGLE_APPLICATION_CREDENTIALS/,
+    );
+  });
+
+  it('enforces non-GDU Compute metadata and fail-closed universe checks for caller-supplied auth', async () => {
+    for (const fallback of [false, true]) {
+      const callerAuth = new gax.GoogleAuth();
+      const compute = new gax.googleAuthLibrary.Compute();
+      sandbox
+        .stub(
+          callerAuth as unknown as {getApplicationDefaultAsync: Function},
+          'getApplicationDefaultAsync',
+        )
+        .resolves({credential: compute, projectId: PROJECT_ID});
+      const gduMetaStub = sandbox
+        .stub(callerAuth, 'getUniverseDomainFromMetadataServer')
+        .rejects(new Error('GDU must not query MDS universe endpoint'));
+
+      const gduCallerAuthDs = new Datastore({
+        projectId: PROJECT_ID,
+        auth: callerAuth,
+        fallback,
+      } as ExtendedDatastoreOptions);
+      assert.strictEqual(gduCallerAuthDs.auth, callerAuth);
+      const stub = await createDataClient(gduCallerAuthDs).initialize();
+      if (!fallback) {
+        assertGrpcTarget(stub, 'datastore.googleapis.com:443');
+      }
+      assert.strictEqual(gduMetaStub.callCount, 0);
+      assert.strictEqual(compute.universeDomain, 'googleapis.com');
+      assert.strictEqual(
+        Object.prototype.hasOwnProperty.call(callerAuth, 'getUniverseDomain'),
+        false,
+      );
+    }
+
+    const explicitUniverseCompute = new gax.googleAuthLibrary.Compute({
+      universeDomain: OTHER_UNIVERSE,
+    });
+    const explicitComputeCallerAuth = new gax.GoogleAuth({
+      projectId: PROJECT_ID,
+      authClient: explicitUniverseCompute,
+    });
+    const explicitComputeMetaStub = sandbox
+      .stub(explicitComputeCallerAuth, 'getUniverseDomainFromMetadataServer')
+      .resolves(CUSTOM_UNIVERSE);
+    const explicitComputeMismatchDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      auth: explicitComputeCallerAuth,
+    } as ExtendedDatastoreOptions);
+    await assert.rejects(
+      () => createDataClient(explicitComputeMismatchDs).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
+    assert.strictEqual(explicitComputeMetaStub.callCount, 0);
+
+    const tpcCallerAuth = new gax.GoogleAuth();
+    const tpcCompute = new gax.googleAuthLibrary.Compute();
+    sandbox
+      .stub(
+        tpcCallerAuth as unknown as {getApplicationDefaultAsync: Function},
+        'getApplicationDefaultAsync',
+      )
+      .resolves({credential: tpcCompute, projectId: PROJECT_ID});
+    const tpcCallerMetaStub = sandbox
+      .stub(tpcCallerAuth, 'getUniverseDomainFromMetadataServer')
+      .resolves(CUSTOM_UNIVERSE);
+
+    const tpcCallerAuthDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      auth: tpcCallerAuth,
+    } as ExtendedDatastoreOptions);
+    const tpcCallerClient = createDataClient(tpcCallerAuthDs);
+    assert.strictEqual(tpcCallerClient.auth.constructor, gax.GoogleAuth);
+    const wrappedTpcCompute = await tpcCallerClient.auth.getClient();
+    assert.strictEqual(
+      wrappedTpcCompute.constructor,
+      gax.googleAuthLibrary.Compute,
+    );
+    assert.strictEqual(wrappedTpcCompute.universeDomain, CUSTOM_UNIVERSE);
+    assertGrpcTarget(
+      await tpcCallerClient.initialize(),
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+    assert.strictEqual(tpcCompute.universeDomain, 'googleapis.com');
+
+    let capturedSignEndpoint = '';
+    const signCredsStub = sandbox
+      .stub(tpcCallerAuth, 'getCredentials')
+      .resolves({client_email: 'sa@test-project.iam.gserviceaccount.com'});
+    const signBlobStub = sandbox
+      .stub(
+        tpcCallerAuth as unknown as {
+          signBlob(
+            crypto: unknown,
+            email: string,
+            data: string,
+            endpoint: string,
+          ): Promise<string>;
+        },
+        'signBlob',
+      )
+      .callsFake(async (_crypto, _email, _data, endpoint) => {
+        capturedSignEndpoint = endpoint;
+        return 'signed';
+      });
+    assert.strictEqual(await tpcCallerClient.auth.sign('hello'), 'signed');
+    assert.strictEqual(
+      capturedSignEndpoint,
+      `https://iamcredentials.${CUSTOM_UNIVERSE}/v1/projects/-/serviceAccounts/`,
+    );
+    signCredsStub.restore();
+    signBlobStub.restore();
+
+    const tpcCallerAuthRestDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      auth: tpcCallerAuth,
+      fallback: true,
+    } as ExtendedDatastoreOptions);
+    const capturedRestUrls: string[] = [];
+    sandbox.stub(tpcCompute, 'fetch').callsFake((async (url: string | URL) => {
+      capturedRestUrls.push(String(url));
+      throw new Error('intercepted-rest-fetch');
+    }) as typeof tpcCompute.fetch);
+    const tpcCallerRestStub =
+      await createDataClient(tpcCallerAuthRestDs).initialize();
+    await new Promise<void>(resolve =>
+      tpcCallerRestStub.lookup({projectId: PROJECT_ID, keys: []}, {}, {}, () =>
+        resolve(),
+      ),
+    );
+    assert.strictEqual(capturedRestUrls.length, 1);
+    assert.ok(
+      capturedRestUrls[0].startsWith(
+        `https://datastore.${CUSTOM_UNIVERSE}:443/`,
+      ),
+    );
+    assert.strictEqual(tpcCallerMetaStub.callCount, 1);
+
+    const tokenPath = writeTempFile('caller-subject-token.txt', 'token');
+    const externalAccountPath = writeTempFile(
+      'caller-external-account.json',
+      JSON.stringify({
+        type: 'external_account',
+        universe_domain: CUSTOM_UNIVERSE,
+        audience: `//iam.${CUSTOM_UNIVERSE}/projects/123/locations/global/workloadIdentityPools/p/providers/pr`,
+        subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+        token_url: `https://sts.${CUSTOM_UNIVERSE}/v1/token`,
+        credential_source: {file: tokenPath},
+      }),
+    );
+    process.env.GOOGLE_APPLICATION_CREDENTIALS = externalAccountPath;
+    for (const fallback of [false, true]) {
+      const extCallerAuth = new gax.GoogleAuth();
+      sandbox
+        .stub(
+          extCallerAuth as unknown as {getProjectIdOptional: Function},
+          'getProjectIdOptional',
+        )
+        .rejects(new Error('CRM project lookup failed'));
+      const gduExtCallerDs = new Datastore({
+        auth: extCallerAuth,
+        fallback,
+      } as ExtendedDatastoreOptions);
+      await assert.rejects(
+        () => createDataClient(gduExtCallerDs).initialize(),
+        /CRM project lookup failed/,
+      );
+      await assert.rejects(
+        () => createDataClient(gduExtCallerDs).initialize(),
+        /does not match the universe domain found in the credentials/,
+      );
+    }
+    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
+    const sharedApiKeyAuth = new gax.GoogleAuth({
+      projectId: PROJECT_ID,
+      apiKey: 'synthetic-api-key',
+    });
+    const apiKeyCallerDs1 = new Datastore({
+      universeDomain: CUSTOM_UNIVERSE,
+      auth: sharedApiKeyAuth,
+    } as ExtendedDatastoreOptions);
+    const apiKeyCallerDs2 = new Datastore({
+      universeDomain: OTHER_UNIVERSE,
+      auth: sharedApiKeyAuth,
+    } as ExtendedDatastoreOptions);
+    assertGrpcTarget(
+      await createDataClient(apiKeyCallerDs1).initialize(),
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+    assertGrpcTarget(
+      await createDataClient(apiKeyCallerDs2).initialize(),
+      `datastore.${OTHER_UNIVERSE}:443`,
+    );
+
+    const brokenCallerAuth = new gax.GoogleAuth({
+      projectId: PROJECT_ID,
+      keyFilename: path.join(
+        path.dirname(externalAccountPath),
+        'does-not-exist.json',
+      ),
+    });
+    sandbox.spy(brokenCallerAuth, 'getUniverseDomain');
+    const brokenCallerDs = new Datastore({
+      auth: brokenCallerAuth,
+    } as ExtendedDatastoreOptions);
+    await assert.rejects(
+      () => createDataClient(brokenCallerDs).initialize(),
+      /ENOENT/,
+    );
+
+    const gduKeyfilePath = writeTempFile(
+      'reused-gdu.json',
+      JSON.stringify(gduCreds),
+    );
+    process.env.GOOGLE_APPLICATION_CREDENTIALS = gduKeyfilePath;
+    const emulatorSourceDs = new Datastore({
+      projectId: PROJECT_ID,
+      apiEndpoint: 'http://localhost:8081',
+      universeDomain: CUSTOM_UNIVERSE,
+    });
+    const prodReusingEmulatorAuth = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      auth: emulatorSourceDs.auth,
+    } as ExtendedDatastoreOptions);
+    await assert.rejects(
+      () => createDataClient(prodReusingEmulatorAuth).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
+    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
+    const emptyClientUniverseDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      credentials: gduCreds,
+      clientOptions: {universeDomain: ''},
+      fallback: true,
+    });
+    await assert.rejects(
+      () => createDataClient(emptyClientUniverseDs).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
+    const emptyCallerUniverseAuth = new gax.GoogleAuth({
+      projectId: PROJECT_ID,
+      credentials: gduCreds,
+      clientOptions: {universeDomain: ''},
+    });
+    const emptyCallerUniverseDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      auth: emptyCallerUniverseAuth,
+      fallback: true,
+    } as ExtendedDatastoreOptions);
+    await assert.rejects(
+      () => createDataClient(emptyCallerUniverseDs).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
+    assert.strictEqual(
+      (await emptyCallerUniverseAuth.getClient()).universeDomain,
+      '',
+    );
+
+    const emptyExternalUniversePath = writeTempFile(
+      'empty-external-account.json',
+      JSON.stringify({
+        type: 'external_account',
+        universe_domain: '',
+        audience:
+          '//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/p/providers/pr',
+        subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+        token_url: 'https://sts.googleapis.com/v1/token',
+        credential_source: {file: tokenPath},
+      }),
+    );
+    process.env.GOOGLE_APPLICATION_CREDENTIALS = emptyExternalUniversePath;
+    const emptyExtRestDs = new Datastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      fallback: true,
+    });
+    await assert.rejects(
+      () => createDataClient(emptyExtRestDs).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
+    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
+    const tpcKeyfilePath = writeTempFile(
+      'caller-tpc.json',
+      JSON.stringify(tpcCreds),
+    );
+    for (const {keyPath, universe} of [
+      {keyPath: tpcKeyfilePath, universe: CUSTOM_UNIVERSE},
+      {keyPath: gduKeyfilePath, universe: 'googleapis.com'},
+    ]) {
+      const keyCallerAuth = new gax.GoogleAuth({keyFilename: keyPath});
+      const keyCallerDs = new Datastore({
+        universeDomain: universe,
+        auth: keyCallerAuth,
+        fallback: true,
+      } as ExtendedDatastoreOptions);
+      const keyCallerClient = await prepareClient(
+        keyCallerDs,
+        'DatastoreClient',
+        'lookup',
+      );
+      await keyCallerClient.initialize();
+      const jwt = (await keyCallerClient.auth.getClient()) as unknown as {
+        useJWTAccessWithScope?: boolean;
+        transporter: {request: Function};
+        getRequestHeaders(url?: string): Promise<Headers>;
+      };
+      assert.strictEqual(jwt.useJWTAccessWithScope, true);
+      const tokenStub = sandbox
+        .stub(jwt.transporter, 'request')
+        .throws(new Error('Unexpected token HTTP request'));
+      const headers = await jwt.getRequestHeaders();
+      assert.ok(headers.get('authorization')?.startsWith('Bearer '));
+      assert.strictEqual(tokenStub.callCount, 0);
+    }
+
+    const explicitCallerAuth = new gax.GoogleAuth({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      credentials: gduCreds,
+    });
+    const explicitMatchDs = new Datastore({
+      universeDomain: CUSTOM_UNIVERSE,
+      auth: explicitCallerAuth,
+    } as ExtendedDatastoreOptions);
+    assertGrpcTarget(
+      await createDataClient(explicitMatchDs).initialize(),
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+    const explicitMismatchDs = new Datastore({
+      universeDomain: OTHER_UNIVERSE,
+      auth: explicitCallerAuth,
+    } as ExtendedDatastoreOptions);
+    await assert.rejects(
+      () => createDataClient(explicitMismatchDs).initialize(),
+      /does not match the universe domain found in the credentials/,
+    );
   });
 });

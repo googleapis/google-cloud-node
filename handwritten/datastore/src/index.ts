@@ -494,7 +494,7 @@ class Datastore extends DatastoreRequest {
   auth: GoogleAuth;
   constructor(options?: DatastoreOptions) {
     super();
-    options = options || {};
+    options = {...options};
     this.clients_ = new Map();
     this.datastore = this;
 
@@ -508,7 +508,11 @@ class Datastore extends DatastoreRequest {
 
     const universeDomain = resolveUniverseDomain(options);
     this.defaultBaseUrl_ = `datastore.${universeDomain}`;
-    this.determineBaseUrl_(options.apiEndpoint?.trim());
+    this.determineBaseUrl_(
+      typeof options.apiEndpoint === 'string'
+        ? options.apiEndpoint.trim()
+        : undefined,
+    );
 
     const scopes: string[] = Array.from(
       new Set([

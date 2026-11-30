@@ -312,6 +312,7 @@ async.each(
           const clientOpts = datastore.options as gax.ClientOptions;
 
           assert.notStrictEqual(datastore.options, options);
+          assert.deepStrictEqual(options, {a: 'b', c: 'd'});
           assert.strictEqual('servicePath' in datastore.options, false);
           assert.strictEqual(clientOpts.auth, datastore.auth);
 
@@ -330,6 +331,16 @@ async.each(
               options,
             ),
           );
+        });
+
+        it('should not mutate the passed options object', () => {
+          process.env.DATASTORE_PROJECT_ID = 'env-project-id';
+          const options = Object.freeze({namespace: 'ns'}) as DatastoreOptions;
+
+          const datastore = new Datastore(options);
+
+          assert.deepStrictEqual(options, {namespace: 'ns'});
+          assert.strictEqual(datastore.options.projectId, 'env-project-id');
         });
 
         it('should set port if detected', () => {
