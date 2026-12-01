@@ -32,7 +32,7 @@ import * as fallbackRest from './fallbackRest';
 import {isNodeJS} from './featureDetection';
 import {generateServiceStub} from './fallbackServiceStub';
 import {StreamType} from './streamingCalls/streaming';
-import {isIgnoredUniverseClient, toLowerCamelCase} from './util';
+import {shouldSkipUniverseValidation, toLowerCamelCase} from './util';
 import {google} from '../protos/http';
 import * as IamProtos from '../protos/iam_service';
 import * as LocationProtos from '../protos/locations';
@@ -367,7 +367,10 @@ export class GrpcClient {
     if (!opts.universeDomain) {
       opts.universeDomain = 'googleapis.com';
     }
-    if (opts.universeDomain && !isIgnoredUniverseClient(this.authClient)) {
+    if (
+      opts.universeDomain &&
+      !(await shouldSkipUniverseValidation(this.authClient))
+    ) {
       const universeFromAuth = this.authClient.universeDomain;
       if (universeFromAuth && opts.universeDomain !== universeFromAuth) {
         throw new Error(

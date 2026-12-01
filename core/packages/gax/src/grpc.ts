@@ -28,7 +28,7 @@ import objectHash from 'object-hash';
 
 import * as gax from './gax';
 import {setSettingsDefaultDomain} from './observability/contextUtil';
-import {isIgnoredUniverseClient} from './util';
+import {shouldSkipUniverseValidation} from './util';
 import {ClientOptions} from '@grpc/grpc-js/build/src/client';
 
 const googleProtoFilesDir = path.join(__dirname, '..', '..', 'build', 'protos');
@@ -697,21 +697,5 @@ export class GoogleProtoFilesRoot extends protobuf.Root {
       throw new Error('The include `' + includePath + '` was not found.');
     }
     return path.join(current, includePath);
-  }
-}
-
-async function shouldSkipUniverseValidation(
-  auth: GoogleAuth,
-): Promise<boolean> {
-  if (typeof auth.getClient !== 'function') {
-    return false;
-  }
-  try {
-    return isIgnoredUniverseClient(await auth.getClient());
-  } catch {
-    // Skip validation when no credentials can be loaded (e.g., emulators or
-    // missing ADC) so credential creation surfaces the ADC error instead of
-    // throwing a misleading universe mismatch.
-    return true;
   }
 }
