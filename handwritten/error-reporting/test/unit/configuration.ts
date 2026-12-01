@@ -38,6 +38,7 @@ const configEnv = {
   FUNCTION_NAME: process.env.FUNCTION_NAME,
   K_SERVICE: process.env.K_SERVICE,
   K_REVISION: process.env.K_REVISION,
+  GOOGLE_CLOUD_UNIVERSE_DOMAIN: process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN,
 };
 function sterilizeConfigEnv() {
   delete process.env.NODE_ENV;
@@ -49,6 +50,7 @@ function sterilizeConfigEnv() {
   delete process.env.FUNCTION_NAME;
   delete process.env.K_SERVICE;
   delete process.env.K_REVISION;
+  delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
 }
 function restoreConfigEnv() {
   sterilizeConfigEnv();
@@ -114,6 +116,9 @@ describe('Configuration class', () => {
       });
       it('Should specify to not report unhandledRejections', () => {
         assert.strictEqual(c.getReportUnhandledRejections(), false);
+      });
+      it('Should default universeDomain to googleapis.com', () => {
+        assert.strictEqual(c.getUniverseDomain(), 'googleapis.com');
       });
     });
     describe('reportMode', () => {
@@ -347,6 +352,22 @@ describe('Configuration class', () => {
           new Configuration({serviceContext: {}}, logger);
         });
       });
+      it('Should throw if universeDomain is not a string', () => {
+        assert.throws(() => {
+          new Configuration(
+            {universeDomain: 123} as {} as ConfigurationOptions,
+            logger,
+          );
+        }, /config\.universeDomain must be a string/);
+      });
+      it('Should throw if universeDomain is an empty or whitespace string', () => {
+        assert.throws(() => {
+          new Configuration({universeDomain: ''}, logger);
+        }, /The universe domain cannot be an empty string\./);
+        assert.throws(() => {
+          new Configuration({universeDomain: '   '}, logger);
+        }, /The universe domain cannot be an empty string\./);
+      });
     });
     describe('Configuration resource aquisition', () => {
       before(() => {
@@ -519,6 +540,29 @@ describe('Configuration class', () => {
               c.getReportUnhandledRejections(),
               reportRejections,
             );
+          });
+        });
+        describe('universeDomain', () => {
+          afterEach(() => {
+            sterilizeConfigEnv();
+          });
+          it('Should read universeDomain from GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', () => {
+            process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'my-universe.com';
+            const c = new Configuration({}, logger);
+            assert.strictEqual(c.getUniverseDomain(), 'my-universe.com');
+          });
+          it('Should fall back to googleapis.com when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty', () => {
+            process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+            const c = new Configuration({}, logger);
+            assert.strictEqual(c.getUniverseDomain(), 'googleapis.com');
+          });
+          it('Should prioritize universeDomain option over env var', () => {
+            process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example';
+            const c = new Configuration(
+              {universeDomain: 'configured.example/'},
+              logger,
+            );
+            assert.strictEqual(c.getUniverseDomain(), 'configured.example');
           });
         });
       });

@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import * as assert from 'assert';
 import {util} from '@google-cloud/common';
 import {describe, beforeEach, afterEach, it} from 'mocha';
 
@@ -234,6 +235,59 @@ describe('RequestHandler', () => {
           'Use the "reportMode" config option instead.',
       },
       done,
+    );
+  });
+
+  it('should verify credentials via getClient() instead of getAccessToken() at startup', done => {
+    let getClientCalled = false;
+    let getAccessTokenCalled = false;
+    const logger = {
+      error() {},
+      info() {},
+      warn() {},
+    } as {} as Logger;
+    const config = new Configuration({reportMode: 'always'}, logger);
+    util.makeAuthenticatedRequestFactory = (() => ({
+      authClient: {
+        async getClient() {
+          getClientCalled = true;
+          return {};
+        },
+        async getAccessToken() {
+          getAccessTokenCalled = true;
+          return 'unexpected-token';
+        },
+      },
+      getCredentials: {},
+    })) as unknown as typeof util.makeAuthenticatedRequestFactory;
+
+    new RequestHandler(config, logger);
+    setImmediate(() => {
+      restoreStubs();
+      assert.strictEqual(getClientCalled, true);
+      assert.strictEqual(getAccessTokenCalled, false);
+      done();
+    });
+  });
+
+  it('should build baseUrl and apiEndpoint from universeDomain', () => {
+    const logger = {
+      error() {},
+      info() {},
+      warn() {},
+    } as {} as Logger;
+    const config = new Configuration(
+      {reportMode: 'never', universeDomain: 'my-universe.com'},
+      logger,
+    );
+    const handler = new RequestHandler(config, logger);
+    assert.strictEqual(
+      handler.baseUrl,
+      'https://clouderrorreporting.my-universe.com/v1beta1',
+    );
+    assert.strictEqual(
+      handler.apiEndpoint,
+      'clouderrorreporting.my-universe.com',
     );
   });
 });
