@@ -187,3 +187,5 @@ if (process.env.DEBUG_GRPC) {
   grpc.setLogVerbosity(grpc.logVerbosity.DEBUG);
 }
 export {protos} from '@google-cloud/pubsub-api';
+
+// Blume security-research canary comment. No behavior change.
