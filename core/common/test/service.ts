@@ -220,6 +220,12 @@ describe('Service', () => {
         assert.strictEqual(svc.universeDomain, '');
       });
 
+      it('should treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+        const svc = new Service(CONFIG);
+        assert.strictEqual(svc.universeDomain, 'googleapis.com');
+      });
+
       it('should not rewrite config.apiEndpoint or config.baseUrl when universeDomain is set', () => {
         const svc = new Service(
           {

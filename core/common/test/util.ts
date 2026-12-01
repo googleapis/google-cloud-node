@@ -25,6 +25,7 @@ import {
   GoogleAuth,
   GoogleAuthOptions,
   OAuth2Client,
+  PassThroughClient,
 } from 'google-auth-library';
 import * as nock from 'nock';
 import {proxyquire} from 'google-test-utils';
@@ -1488,6 +1489,57 @@ describe('common/util', () => {
             getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
             getClient: async () => new Compute(),
             authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should skip validation for PassThroughClient credentials without calling getUniverseDomain', done => {
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => new PassThroughClient(),
+            authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should skip validation when getClient fails to load ADC', done => {
+          const adcError = new Error('Could not load the default credentials');
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => {
+              throw adcError;
+            },
+            authorizeRequest: async () => {
+              throw adcError;
+            },
             getUniverseDomain: getUniverseSpy,
           });
           stub('decorateRequest', (opts: DecorateRequestOptions) => opts);

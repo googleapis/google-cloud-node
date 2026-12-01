@@ -29,6 +29,7 @@ import {
   DEFAULT_UNIVERSE,
   GoogleAuth,
   GoogleAuthOptions,
+  PassThroughClient,
 } from 'google-auth-library';
 import * as retryRequest from 'retry-request';
 import {Duplex, DuplexOptions, Readable, Transform, Writable} from 'stream';
@@ -1202,21 +1203,44 @@ export function joinURIComponents(components: string[]): string {
  * @return {string} The resolved universe domain.
  */
 export function resolveUniverseDomain(universeDomain?: string): string {
+  if (universeDomain !== undefined) {
+    return universeDomain;
+  }
   const envUniverseDomain =
     typeof process === 'object' && typeof process.env === 'object'
       ? process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN
       : undefined;
-  return universeDomain ?? envUniverseDomain ?? DEFAULT_UNIVERSE;
+  // Treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset, while
+  // keeping an explicit empty universeDomain option so validation catches it.
+  if (envUniverseDomain) {
+    return envUniverseDomain;
+  }
+  return DEFAULT_UNIVERSE;
 }
 
-async function isComputeClient(
+async function shouldSkipUniverseValidation(
   authClient: GoogleAuth<AuthClient>,
 ): Promise<boolean> {
-  try {
-    const client = await authClient.getClient?.();
-    return client instanceof Compute || client?.constructor?.name === 'Compute';
-  } catch {
+  if (typeof authClient.getClient !== 'function') {
     return false;
+  }
+  try {
+    const client = await authClient.getClient();
+    // Skip validation for Compute (metadata server credentials) and
+    // PassThroughClient (unauthenticated requests carrying no credentials).
+    // Also check constructor.name in case a separate copy of
+    // google-auth-library is installed.
+    return (
+      client instanceof Compute ||
+      client instanceof PassThroughClient ||
+      client?.constructor?.name === 'Compute' ||
+      client?.constructor?.name === 'PassThroughClient'
+    );
+  } catch {
+    // Skip validation when no credentials can be loaded (e.g., emulators,
+    // API keys, or public endpoints) so authorizeRequest handles or surfaces
+    // the ADC error instead of throwing a misleading universe mismatch.
+    return true;
   }
 }
 
@@ -1224,8 +1248,7 @@ async function validateUniverseDomain(
   authClient: GoogleAuth<AuthClient>,
   universeDomain: string,
 ): Promise<void> {
-  // Skip universe domain validation for GCE metadata credentials.
-  if (await isComputeClient(authClient)) {
+  if (await shouldSkipUniverseValidation(authClient)) {
     return;
   }
   const universeFromAuth =
