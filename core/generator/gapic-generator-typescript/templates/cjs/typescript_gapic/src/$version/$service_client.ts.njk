@@ -161,7 +161,9 @@ export class {{ service.name }}Client {
       throw new Error('Please set either universe_domain or universeDomain, but not both.');
     }
     const universeDomainEnvVar = (typeof process === 'object' && typeof process.env === 'object') ? process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'] : undefined;
-    this._universeDomain = opts?.universeDomain ?? opts?.universe_domain ?? universeDomainEnvVar ?? 'googleapis.com';
+    // Treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset, while
+    // keeping an explicit empty universeDomain option so validation catches it.
+    this._universeDomain = opts?.universeDomain ?? opts?.universe_domain ?? (universeDomainEnvVar || 'googleapis.com');
     {%- if api.hostName.endsWith("googleapis.com") %}
     this._servicePath = '{{ api.shortName }}.' + this._universeDomain;
     {%- else %}
