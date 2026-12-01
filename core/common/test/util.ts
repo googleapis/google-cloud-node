@@ -21,6 +21,7 @@ import {describe, it, before, beforeEach, afterEach} from 'mocha';
 import * as extend from 'extend';
 import {
   AuthClient,
+  Compute,
   GoogleAuth,
   GoogleAuthOptions,
   OAuth2Client,
@@ -1451,6 +1452,55 @@ describe('common/util', () => {
                 err.message,
                 /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
               );
+              done();
+            },
+          });
+        });
+
+        it('should skip validation for Compute credentials without calling getUniverseDomain', done => {
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => new Compute(),
+            authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should skip validation for nested cross-package Compute credentials', done => {
+          class Compute {}
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => ({
+              getClient: async () => new Compute(),
+            }),
+            authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
               done();
             },
           });

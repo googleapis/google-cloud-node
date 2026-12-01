@@ -202,7 +202,25 @@ describe('Service', () => {
         assert.strictEqual(service.universeDomain, 'googleapis.com');
       });
 
-      it('should rewrite .googleapis.com hosts when options.universeDomain is set', () => {
+      it('should use GOOGLE_CLOUD_UNIVERSE_DOMAIN when option is unset', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        const svc = new Service(CONFIG);
+        assert.strictEqual(svc.universeDomain, 'env.example.com');
+      });
+
+      it('should prefer options.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        const svc = new Service(CONFIG, {universeDomain: 'opt.example.com'});
+        assert.strictEqual(svc.universeDomain, 'opt.example.com');
+      });
+
+      it('should preserve an explicit empty universeDomain instead of falling back', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        const svc = new Service(CONFIG, {universeDomain: ''});
+        assert.strictEqual(svc.universeDomain, '');
+      });
+
+      it('should not rewrite config.apiEndpoint or config.baseUrl when universeDomain is set', () => {
         const svc = new Service(
           {
             ...CONFIG,
@@ -212,110 +230,8 @@ describe('Service', () => {
           {universeDomain: 'example.com'},
         );
         assert.strictEqual(svc.universeDomain, 'example.com');
-        assert.strictEqual(svc.apiEndpoint, 'dns.example.com');
-        assert.strictEqual(svc.baseUrl, 'https://dns.example.com/dns/v1');
-      });
-
-      it('should preserve scheme and lack of trailing slash on apiEndpoint', () => {
-        const svc = new Service(
-          {
-            ...CONFIG,
-            apiEndpoint: 'https://bigquery.googleapis.com',
-            baseUrl: 'https://bigquery.googleapis.com:8443/bigquery/v2',
-          },
-          {universeDomain: 'example.com'},
-        );
-        assert.strictEqual(svc.apiEndpoint, 'https://bigquery.example.com');
-        assert.strictEqual(
-          svc.baseUrl,
-          'https://bigquery.example.com:8443/bigquery/v2',
-        );
-      });
-
-      it('should use GOOGLE_CLOUD_UNIVERSE_DOMAIN when option is unset', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
-        const svc = new Service({
-          ...CONFIG,
-          apiEndpoint: 'https://bigquery.googleapis.com',
-          baseUrl: 'https://bigquery.googleapis.com/bigquery/v2',
-        });
-        assert.strictEqual(svc.universeDomain, 'env.example.com');
-        assert.strictEqual(svc.apiEndpoint, 'https://bigquery.env.example.com');
-        assert.strictEqual(
-          svc.baseUrl,
-          'https://bigquery.env.example.com/bigquery/v2',
-        );
-      });
-
-      it('should prefer options.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
-        const svc = new Service(
-          {
-            ...CONFIG,
-            apiEndpoint: 'dns.googleapis.com',
-            baseUrl: 'https://dns.googleapis.com/dns/v1',
-          },
-          {universeDomain: 'opt.example.com'},
-        );
-        assert.strictEqual(svc.universeDomain, 'opt.example.com');
-        assert.strictEqual(svc.apiEndpoint, 'dns.opt.example.com');
-      });
-
-      it('should ignore empty or whitespace universe domain values', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
-        const svc = new Service(
-          {
-            ...CONFIG,
-            apiEndpoint: 'dns.googleapis.com',
-            baseUrl: 'https://dns.googleapis.com/dns/v1',
-          },
-          {universeDomain: ''},
-        );
-        assert.strictEqual(svc.universeDomain, 'googleapis.com');
-        assert.strictEqual(svc.apiEndpoint, 'dns.googleapis.com');
-      });
-
-      it('should not rewrite endpoints when customEndpoint is true', () => {
-        const svc = new Service(
-          {
-            ...CONFIG,
-            customEndpoint: true,
-            apiEndpoint: 'dns.googleapis.com',
-            baseUrl: 'https://dns.googleapis.com/dns/v1',
-          },
-          {universeDomain: 'example.com'},
-        );
         assert.strictEqual(svc.apiEndpoint, 'dns.googleapis.com');
         assert.strictEqual(svc.baseUrl, 'https://dns.googleapis.com/dns/v1');
-      });
-
-      it('should not rewrite non-.googleapis.com hosts or paths containing .googleapis.com', () => {
-        const svc = new Service(
-          {
-            ...CONFIG,
-            apiEndpoint: 'evilgoogleapis.com',
-            baseUrl: 'https://proxy.internal/bigquery.googleapis.com/v2',
-          },
-          {universeDomain: 'example.com'},
-        );
-        assert.strictEqual(svc.apiEndpoint, 'evilgoogleapis.com');
-        assert.strictEqual(
-          svc.baseUrl,
-          'https://proxy.internal/bigquery.googleapis.com/v2',
-        );
-      });
-
-      it('should throw on invalid universeDomain instead of keeping googleapis.com', () => {
-        assert.throws(() => {
-          new Service(
-            {
-              ...CONFIG,
-              apiEndpoint: 'dns.googleapis.com',
-              baseUrl: 'https://dns.googleapis.com/dns/v1',
-            },
-            {universeDomain: 'example.com/evil'},
-          );
-        }, /Invalid universe domain/);
       });
     });
 

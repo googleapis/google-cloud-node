@@ -24,6 +24,7 @@ import * as htmlEntities from 'html-entities';
 import * as extend from 'extend';
 import {
   AuthClient,
+  Compute,
   CredentialBody,
   DEFAULT_UNIVERSE,
   GoogleAuth,
@@ -1202,60 +1203,39 @@ export function resolveUniverseDomain(universeDomain?: string): string {
     typeof process === 'object' && typeof process.env === 'object'
       ? process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN
       : undefined;
-  return (
-    universeDomain?.trim() || envUniverseDomain?.trim() || DEFAULT_UNIVERSE
-  );
+  return universeDomain ?? envUniverseDomain ?? DEFAULT_UNIVERSE;
 }
 
-/**
- * Replaces a trailing `.googleapis.com` hostname suffix on an endpoint or URL
- * with the configured `universeDomain`, preserving scheme, path, query, and
- * trailing slash formatting. Non-`.googleapis.com` endpoints are left unchanged.
- *
- * @param {string|undefined} endpoint - A bare hostname or full URL.
- * @param {string} universeDomain - The target universe domain.
- * @return {string|undefined} The updated endpoint or URL.
- */
-export function replaceDefaultUniverse<T extends string | undefined>(
-  endpoint: T,
-  universeDomain: string,
-): T {
-  if (!endpoint || universeDomain.toLowerCase() === DEFAULT_UNIVERSE) {
-    return endpoint;
-  }
-  const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(endpoint);
-  let url: URL;
-  try {
-    url = new URL(hasScheme ? endpoint : `https://${endpoint}`);
-  } catch {
-    return endpoint;
-  }
-  const suffix = `.${DEFAULT_UNIVERSE}`;
-  if (!url.hostname.toLowerCase().endsWith(suffix)) {
-    return endpoint;
-  }
-  if (/[/?#@:\\\s]/.test(universeDomain)) {
-    throw new Error(`Invalid universe domain: ${universeDomain}`);
-  }
-  const originalHostname = url.hostname;
-  const newHost =
-    originalHostname.slice(0, -DEFAULT_UNIVERSE.length) + universeDomain;
-  url.hostname = newHost;
-  if (url.hostname === originalHostname) {
-    throw new Error(`Invalid universe domain: ${universeDomain}`);
-  }
-  const res = hasScheme
-    ? url.toString()
-    : url.toString().slice('https://'.length);
+function isComputeClient(client: unknown): boolean {
   return (
-    !endpoint.endsWith('/') && res.endsWith('/') ? res.slice(0, -1) : res
-  ) as T;
+    client instanceof Compute ||
+    (typeof client === 'object' &&
+      client !== null &&
+      client.constructor?.name === 'Compute')
+  );
 }
 
 async function validateUniverseDomain(
   authClient: GoogleAuth<AuthClient>,
   universeDomain: string,
 ): Promise<void> {
+  // Skip universe domain validation for GCE metadata credentials.
+  if (typeof authClient.getClient === 'function') {
+    try {
+      let client: unknown = await authClient.getClient();
+      if (
+        typeof (client as Partial<GoogleAuth>)?.getClient === 'function' &&
+        client !== authClient
+      ) {
+        client = await (client as GoogleAuth).getClient();
+      }
+      if (isComputeClient(client)) {
+        return;
+      }
+    } catch {
+      // Defer credential lookup failures to authorizeRequest/getUniverseDomain.
+    }
+  }
   const universeFromAuth =
     typeof authClient.getUniverseDomain === 'function'
       ? await authClient.getUniverseDomain()
