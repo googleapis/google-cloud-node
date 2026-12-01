@@ -53,6 +53,12 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
   protoJson?: protobuf.Root;
   httpRules?: Array<google.api.IHttpRule>;
   numericEnums?: boolean;
+  /**
+   * The default service domain for a given Cloud universe (defaults to
+   * `googleapis.com`). Used to validate against the credentials' universe
+   * domain rather than forwarded to `GoogleAuth`; to override the credentials'
+   * universe domain explicitly, pass `auth` or `clientOptions.universeDomain`.
+   */
   universeDomain?: string;
   servicePath?: string;
   apiEndpoint?: string;
@@ -186,9 +192,9 @@ export class GrpcClient {
   /**
    * A class which keeps the context of gRPC and auth for the gRPC.
    *
-   * @param {Object=} options - The optional parameters. It will be directly
-   *   passed to google-auth-library library, so parameters like keyFile or
-   *   credentials will be valid.
+   * @param {Object=} options - The optional parameters. Forwarded to
+   *   `google-auth-library` (except `universeDomain`, which configures the
+   *   target service universe rather than overriding credential universe).
    * @param {Object=} options.auth - An instance of google-auth-library.
    *   When specified, this auth instance will be used instead of creating
    *   a new one.
