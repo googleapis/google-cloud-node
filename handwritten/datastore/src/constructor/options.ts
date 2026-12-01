@@ -17,7 +17,10 @@ import {DEFAULT_UNIVERSE_DOMAIN, InternalDatastoreOptions} from './constants';
 export function resolveUniverseDomain(
   options: InternalDatastoreOptions,
 ): string {
-  const universeDomain = options.universeDomain?.trim();
+  const universeDomain =
+    typeof options.universeDomain === 'string'
+      ? options.universeDomain.trim()
+      : undefined;
   if (universeDomain === '') {
     throw new Error('The universe domain cannot be an empty string.');
   }
@@ -47,15 +50,21 @@ export function buildClientOptions(
     options,
     {universeDomain},
   );
-  if (mergedOptions.apiEndpoint !== undefined) {
-    const trimmedApiEndpoint = mergedOptions.apiEndpoint.trim();
+  if ('apiEndpoint' in mergedOptions) {
+    const trimmedApiEndpoint =
+      typeof mergedOptions.apiEndpoint === 'string'
+        ? mergedOptions.apiEndpoint.trim()
+        : '';
     if (trimmedApiEndpoint) {
       mergedOptions.apiEndpoint = trimmedApiEndpoint;
     } else {
       delete mergedOptions.apiEndpoint;
     }
   }
-  const servicePath = mergedOptions.servicePath?.trim();
+  const servicePath =
+    typeof mergedOptions.servicePath === 'string'
+      ? mergedOptions.servicePath.trim()
+      : undefined;
   if (servicePath) {
     mergedOptions.servicePath = servicePath;
   } else if (customEndpoint && baseUrl?.trim()) {
@@ -63,7 +72,7 @@ export function buildClientOptions(
   } else {
     delete mergedOptions.servicePath;
   }
-  mergedOptions.port ||= defaultPort;
+  mergedOptions.port ??= defaultPort;
   mergedOptions.scopes ??= scopes;
   if (mergedOptions.fallback === undefined) {
     delete mergedOptions.fallback;
