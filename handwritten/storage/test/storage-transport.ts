@@ -17,7 +17,7 @@ import {
   StorageRequestOptions,
   StorageTransport,
 } from '../src/storage-transport.js';
-import {GoogleAuth} from 'google-auth-library';
+import {AuthClient, GoogleAuth, OAuth2Client} from 'google-auth-library';
 import sinon, {createSandbox} from 'sinon';
 import assert from 'assert';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
@@ -585,13 +585,35 @@ describe('Storage Transport', () => {
       private_key: 'not-a-real-key',
       universe_domain: OTHER_UNIVERSE,
     };
+    let savedUniverseEnv: string | undefined;
 
-    function createTransport(authClient: GoogleAuth, universeDomain?: string) {
+    beforeEach(() => {
+      savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
+
+    afterEach(() => {
+      if (savedUniverseEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
+      }
+    });
+
+    function createTransport(
+      authClient: GoogleAuth | AuthClient | undefined,
+      universeDomain?: string,
+      extraOptions: {
+        universe_domain?: string;
+        clientOptions?: Record<string, unknown>;
+      } = {},
+    ) {
       return new StorageTransport({
         apiEndpoint: baseUrl,
         baseUrl,
         authClient,
         universeDomain,
+        ...extraOptions,
         retryOptions: {
           maxRetries: 3,
           retryDelayMultiplier: 2,
@@ -633,6 +655,78 @@ describe('Storage Transport', () => {
       });
 
       assert.strictEqual(requestStub.calledOnce, true);
+    });
+
+    it('should accept snake_case universe_domain', async () => {
+      const {auth, requestStub} = createAuth();
+
+      await createTransport(auth, undefined, {
+        universe_domain: OTHER_UNIVERSE,
+      }).makeRequest({
+        url: '/bucket/object',
+      });
+
+      assert.strictEqual(requestStub.calledOnce, true);
+    });
+
+    it('should throw if universeDomain and universe_domain differ', () => {
+      const {auth} = createAuth();
+
+      assert.throws(
+        () =>
+          createTransport(auth, OTHER_UNIVERSE, {
+            universe_domain: 'another-universe.test',
+          }),
+        /Please set either universe_domain or universeDomain, but not both\./,
+      );
+    });
+
+    it('should use GOOGLE_CLOUD_UNIVERSE_DOMAIN when no option is provided', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+      const {auth, requestStub} = createAuth();
+
+      await createTransport(auth).makeRequest({url: '/bucket/object'});
+      assert.strictEqual(requestStub.calledOnce, true);
+    });
+
+    it('should resolve universe domain from AuthClient and explicitly configured GoogleAuth', async () => {
+      const oauth2 = new OAuth2Client({universeDomain: OTHER_UNIVERSE});
+      const oauthTransport = createTransport(oauth2);
+      const oauthReqStub = sandbox
+        .stub(oauthTransport.authClient, 'request')
+        .resolves({data: {}, headers: new Map()} as never);
+      sandbox.stub(oauthTransport.authClient, 'getProjectId').resolves('proj');
+
+      await oauthTransport.makeRequest({url: '/bucket/object'});
+      assert.strictEqual(oauthReqStub.calledOnce, true);
+
+      const configuredAuth = new GoogleAuth({
+        universeDomain: OTHER_UNIVERSE,
+        credentials,
+      });
+      const authReqStub = sandbox
+        .stub(configuredAuth, 'request')
+        .resolves({data: {}, headers: new Map()} as never);
+      sandbox.stub(configuredAuth, 'getProjectId').resolves('proj');
+
+      await createTransport(configuredAuth).makeRequest({
+        url: '/bucket/object',
+      });
+      assert.strictEqual(authReqStub.calledOnce, true);
+    });
+
+    it('should not mutate caller clientOptions when setting universeDomain', () => {
+      const frozenClientOptions = Object.freeze({quotaProjectId: 'my-proj'});
+      const transport = createTransport(
+        new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+        undefined,
+        {clientOptions: frozenClientOptions},
+      );
+      assert.ok(transport.authClient);
+      assert.strictEqual(
+        (frozenClientOptions as Record<string, unknown>).universeDomain,
+        undefined,
+      );
     });
 
     it('should verify the credentials on every request', async () => {

@@ -29,7 +29,7 @@ import AsyncRetry from 'async-retry';
 import {RetryOptions, PreconditionOptions} from './storage.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
-import {assertUniverseDomain} from './util.js';
+import {assertUniverseDomain, resolveConfiguredUniverseDomain} from './util.js';
 import {FileExceptionMessages, FileMetadata, RequestError} from './file.js';
 import {HashStreamValidator} from './hash-stream-validator.js';
 
@@ -222,6 +222,12 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   universeDomain?: string;
 
   /**
+   * The service domain for a given Cloud universe.
+   * Alias for `universeDomain`.
+   */
+  universe_domain?: string;
+
+  /**
    * If you already have a resumable URI from a previously-created resumable
    * upload, just pass it in here and we'll use that.
    *
@@ -376,14 +382,44 @@ export class Upload extends Writable {
       );
     }
 
-    cfg.authConfig = cfg.authConfig || {};
-    cfg.authConfig.scopes = [
-      'https://www.googleapis.com/auth/devstorage.full_control',
-    ];
-    this.authClient = cfg.authClient || new GoogleAuth(cfg.authConfig);
-
-    const universe = cfg.universeDomain || DEFAULT_UNIVERSE;
+    const configuredUniverse = resolveConfiguredUniverseDomain({
+      universeDomain: cfg.universeDomain,
+      universe_domain: cfg.universe_domain,
+      authClient:
+        cfg.authClient ||
+        (cfg.authConfig
+          ? {
+              clientOptions: {
+                ...cfg.authConfig.clientOptions,
+                ...(cfg.authConfig.universeDomain
+                  ? {universeDomain: cfg.authConfig.universeDomain}
+                  : {}),
+              },
+              cachedCredential: cfg.authConfig.authClient,
+            }
+          : undefined),
+    });
+    const universe = configuredUniverse || DEFAULT_UNIVERSE;
     this.universeDomain = universe;
+
+    const authClientOptions = cfg.authConfig?.clientOptions
+      ? {...cfg.authConfig.clientOptions}
+      : undefined;
+    const authConfig: GoogleAuthOptions = {
+      ...cfg.authConfig,
+      clientOptions: authClientOptions,
+      scopes: ['https://www.googleapis.com/auth/devstorage.full_control'],
+    };
+    if (configuredUniverse) {
+      if (authClientOptions) {
+        delete (authClientOptions as {universe_domain?: string})
+          .universe_domain;
+      }
+      authConfig.universeDomain = configuredUniverse;
+    } else {
+      delete authConfig.universeDomain;
+    }
+    this.authClient = cfg.authClient || new GoogleAuth(authConfig);
 
     this.apiEndpoint = `https://storage.${universe}`;
     if (cfg.apiEndpoint && cfg.apiEndpoint !== this.apiEndpoint) {

@@ -26,7 +26,7 @@ import {
   GoogleAuth,
   GoogleAuthOptions,
 } from 'google-auth-library';
-import {assertUniverseDomain} from './util.js';
+import {assertUniverseDomain, resolveConfiguredUniverseDomain} from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
@@ -76,6 +76,7 @@ interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   scopes: string | string[];
   timeout?: number;
   token?: string;
+  universe_domain?: string;
   useAuthWithCustomEndpoint?: boolean;
   userAgent?: string;
   gaxiosInstance?: Gaxios;
@@ -109,16 +110,32 @@ export class StorageTransport {
   private universeDomain: string;
 
   constructor(options: TransportParameters) {
+    const configuredUniverse = resolveConfiguredUniverseDomain(options);
+    this.universeDomain = configuredUniverse || DEFAULT_UNIVERSE;
+
     this.gaxiosInstance = options.gaxiosInstance || new Gaxios();
     this.sharedInterceptors = options.interceptors;
     if (options.authClient instanceof GoogleAuth) {
       this.authClient = options.authClient;
     } else {
-      this.authClient = new GoogleAuth({
+      const clientOptions = options.clientOptions
+        ? {...options.clientOptions}
+        : undefined;
+      const authOptions: GoogleAuthOptions = {
         ...options,
         authClient: options.authClient,
-        clientOptions: options.clientOptions,
-      });
+        clientOptions,
+      };
+      delete (authOptions as {universe_domain?: string}).universe_domain;
+      if (configuredUniverse) {
+        if (clientOptions) {
+          delete (clientOptions as {universe_domain?: string}).universe_domain;
+        }
+        authOptions.universeDomain = configuredUniverse;
+      } else {
+        delete authOptions.universeDomain;
+      }
+      this.authClient = new GoogleAuth(authOptions);
     }
     this.providedUserAgent = options.userAgent;
     this.packageJson = getPackageJSON();
@@ -131,7 +148,6 @@ export class StorageTransport {
     this.timeout = options.timeout;
     this.projectId = options.projectId;
     this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
-    this.universeDomain = options.universeDomain || DEFAULT_UNIVERSE;
   }
 
   async makeRequest<T>(

@@ -19,7 +19,7 @@ import {Readable} from 'stream';
 import {Bucket, BucketMetadata} from './bucket.js';
 import {Channel} from './channel.js';
 import {File} from './file.js';
-import {normalize} from './util.js';
+import {normalize, resolveConfiguredUniverseDomain} from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
@@ -122,6 +122,11 @@ export interface StorageOptions extends Omit<GoogleAuthOptions, 'authClient'> {
   timeout?: number; // http.request.options.timeout
   userAgent?: string;
   useAuthWithCustomEndpoint?: boolean;
+  /**
+   * The default service domain for a given Cloud universe.
+   * Alias for `universeDomain`.
+   */
+  universe_domain?: string;
 }
 
 export interface BucketOptions {
@@ -782,6 +787,8 @@ export class Storage {
    * @property {number} [timeout] The amount of time in milliseconds to wait per http request before timing out.
    * @property {object[]} [interceptors_] Array of custom request interceptors to be returned in the order they were assigned.
    * @property {string} [apiEndpoint = storage.google.com] The API endpoint of the service used to make requests.
+   * @property {string} [universeDomain = googleapis.com] The default service domain for a given Cloud universe.
+   * @property {string} [universe_domain = googleapis.com] Alias for `universeDomain`.
    * @property {boolean} [useAuthWithCustomEndpoint = false] Controls whether or not to use authentication when using a custom endpoint.
    * @property {Crc32cGeneratorCallback} [callback] A function that generates a CRC32C Validator. Defaults to {@link CRC32C}
    */
@@ -852,7 +859,8 @@ export class Storage {
    * @param {StorageOptions} [options] Configuration options.
    */
   constructor(options: StorageOptions = {}) {
-    const universe = options.universeDomain || DEFAULT_UNIVERSE;
+    const configuredUniverse = resolveConfiguredUniverseDomain(options);
+    const universe = configuredUniverse || DEFAULT_UNIVERSE;
 
     let apiEndpoint = `https://storage.${universe}`;
     this.projectId = options.projectId;
@@ -928,12 +936,14 @@ export class Storage {
     this.retryOptions = config.retryOptions;
 
     this.interceptors = options.interceptors_ || [];
+    this.universeDomain = universe;
     this.storageTransport = new StorageTransport({
       ...config,
       ...options,
+      universeDomain: configuredUniverse,
+      universe_domain: undefined,
       interceptors: this.interceptors,
     });
-    this.universeDomain = options.universeDomain || DEFAULT_UNIVERSE;
 
     this.getBucketsStream = paginator.streamify('getBuckets');
     this.getHmacKeysStream = paginator.streamify('getHmacKeys');

@@ -20,11 +20,19 @@ import {
   Compute,
   DEFAULT_UNIVERSE,
   GoogleAuth,
+  JWT,
   JWTInput,
   OAuth2Client,
   PassThroughClient,
 } from 'google-auth-library';
-import {assertUniverseDomain, signBlob} from '../src/util.js';
+import {
+  assertUniverseDomain,
+  getUniverseDomainFromAuthClient,
+  resolveConfiguredUniverseDomain,
+  resolveUniverseDomain,
+  signBlob,
+  UNIVERSE_DOMAIN_CONFLICT_ERROR,
+} from '../src/util.js';
 
 const utilPath = require.resolve('../src/util.js');
 
@@ -537,6 +545,254 @@ describe('universe domain', () => {
 
       await assert.rejects(signBlob(auth, DEFAULT_UNIVERSE, 'data'), MISMATCH);
       assert.strictEqual(sign.called, false);
+    });
+  });
+
+  describe('resolveUniverseDomain', () => {
+    let savedEnv: string | undefined;
+
+    beforeEach(() => {
+      savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
+
+    afterEach(() => {
+      if (savedEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+      }
+    });
+
+    it('should default to googleapis.com when nothing is configured', () => {
+      assert.strictEqual(resolveConfiguredUniverseDomain({}), undefined);
+      assert.strictEqual(resolveUniverseDomain({}), DEFAULT_UNIVERSE);
+    });
+
+    it('should resolve camelCase universeDomain and snake_case universe_domain', () => {
+      assert.strictEqual(
+        resolveUniverseDomain({universeDomain: OTHER_UNIVERSE}),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
+        resolveUniverseDomain({universe_domain: OTHER_UNIVERSE}),
+        OTHER_UNIVERSE,
+      );
+    });
+
+    it('should allow setting both universeDomain and universe_domain to the same value', () => {
+      assert.strictEqual(
+        resolveUniverseDomain({
+          universeDomain: OTHER_UNIVERSE,
+          universe_domain: OTHER_UNIVERSE,
+        }),
+        OTHER_UNIVERSE,
+      );
+    });
+
+    it('should throw when universeDomain and universe_domain are set to different values', () => {
+      assert.throws(
+        () =>
+          resolveUniverseDomain({
+            universeDomain: OTHER_UNIVERSE,
+            universe_domain: 'different-universe.test',
+          }),
+        {message: UNIVERSE_DOMAIN_CONFLICT_ERROR},
+      );
+    });
+
+    it('should resolve from GOOGLE_CLOUD_UNIVERSE_DOMAIN when options are unset', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+
+      assert.strictEqual(resolveUniverseDomain({}), OTHER_UNIVERSE);
+    });
+
+    it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+      assert.strictEqual(resolveUniverseDomain({}), DEFAULT_UNIVERSE);
+      assert.strictEqual(
+        resolveUniverseDomain({
+          authClient: new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+        }),
+        OTHER_UNIVERSE,
+      );
+
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+      assert.strictEqual(resolveUniverseDomain({}), DEFAULT_UNIVERSE);
+      assert.strictEqual(
+        resolveUniverseDomain({
+          authClient: new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+        }),
+        OTHER_UNIVERSE,
+      );
+    });
+
+    it('should follow precedence: universeDomain -> universe_domain -> env -> authClient -> default', () => {
+      const authClient = new OAuth2Client({universeDomain: 'auth.test'});
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.test';
+
+      assert.strictEqual(
+        resolveUniverseDomain({
+          universeDomain: 'camel.test',
+          authClient,
+        }),
+        'camel.test',
+      );
+      assert.strictEqual(
+        resolveUniverseDomain({
+          universe_domain: 'snake.test',
+          authClient,
+        }),
+        'snake.test',
+      );
+      assert.strictEqual(resolveUniverseDomain({authClient}), 'env.test');
+
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      assert.strictEqual(resolveUniverseDomain({authClient}), 'auth.test');
+    });
+
+    it('should read universe domain from AuthClient instances', () => {
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+        ),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new JWT({
+            email: 'test@example.iam.gserviceaccount.com',
+            key: 'not-a-real-key',
+            universeDomain: OTHER_UNIVERSE,
+          }),
+        ),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(new PassThroughClient()),
+        DEFAULT_UNIVERSE,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new PassThroughClient({universeDomain: OTHER_UNIVERSE}),
+        ),
+        OTHER_UNIVERSE,
+      );
+    });
+
+    it('should read universe domain from GoogleAuth clientOptions and explicitly wrapped authClient, but not jsonContent or warmed ADC/keyfile credentials', async () => {
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new GoogleAuth({universeDomain: OTHER_UNIVERSE}),
+        ),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new GoogleAuth({clientOptions: {universe_domain: OTHER_UNIVERSE}}),
+        ),
+        OTHER_UNIVERSE,
+      );
+      // Matches GoogleAuth#getUniverseDomain() / originalOrCamelOptions precedence
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new GoogleAuth({
+            clientOptions: {universe_domain: 'snake.test'},
+            universeDomain: 'camel.test',
+          }),
+        ),
+        'snake.test',
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new GoogleAuth({
+            authClient: new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+          }),
+        ),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new GoogleAuth({
+            authClient: new OAuth2Client(),
+            universeDomain: OTHER_UNIVERSE,
+          }),
+        ),
+        OTHER_UNIVERSE,
+      );
+
+      // Unconfigured GoogleAuth with inline credentials must NOT silently adopt
+      // the credentials' universe domain, either before or after getClient().
+      const credsAuth = authFor(serviceAccount(OTHER_UNIVERSE));
+      assert.strictEqual(getUniverseDomainFromAuthClient(credsAuth), undefined);
+      await credsAuth.getClient();
+      assert.strictEqual(getUniverseDomainFromAuthClient(credsAuth), undefined);
+    });
+
+    it('should handle whitespace consistently between resolution and assertUniverseDomain', async () => {
+      const paddedClient = new OAuth2Client({
+        universeDomain: ` ${OTHER_UNIVERSE} `,
+      });
+      assert.strictEqual(
+        resolveUniverseDomain({
+          universeDomain: '   ',
+          universe_domain: OTHER_UNIVERSE,
+        }),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
+        resolveUniverseDomain({
+          universeDomain: ` ${OTHER_UNIVERSE} `,
+          universe_domain: OTHER_UNIVERSE,
+        }),
+        OTHER_UNIVERSE,
+      );
+      const resolved = resolveUniverseDomain({authClient: paddedClient});
+      assert.strictEqual(resolved, OTHER_UNIVERSE);
+      await assertUniverseDomain(paddedClient, resolved);
+
+      const paddedCredsAuth = authFor({
+        type: 'service_account',
+        client_email: 'test@example.iam.gserviceaccount.com',
+        private_key: 'not-a-real-key',
+        universe_domain: '   ',
+        universeDomain: OTHER_UNIVERSE,
+      });
+      await assertUniverseDomain(paddedCredsAuth, OTHER_UNIVERSE);
+    });
+
+    it('should handle Compute, unconfigured GoogleAuth, custom clients, and cycles safely without I/O', () => {
+      const metadataLookup = sandbox.stub(
+        GoogleAuth.prototype,
+        'getUniverseDomainFromMetadataServer',
+      );
+      const getClientSpy = sandbox.spy(GoogleAuth.prototype, 'getClient');
+
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(new Compute()),
+        DEFAULT_UNIVERSE,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(
+          new Compute({universeDomain: OTHER_UNIVERSE}),
+        ),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient(new GoogleAuth()),
+        undefined,
+      );
+      assert.strictEqual(
+        getUniverseDomainFromAuthClient({request: async () => ({})}),
+        undefined,
+      );
+
+      const cyclic: {cachedCredential?: unknown} = {};
+      cyclic.cachedCredential = cyclic;
+      assert.strictEqual(getUniverseDomainFromAuthClient(cyclic), undefined);
+
+      assert.strictEqual(metadataLookup.called, false);
+      assert.strictEqual(getClientSpy.called, false);
     });
   });
 });

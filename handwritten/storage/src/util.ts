@@ -395,6 +395,23 @@ interface CredentialFile {
   source_credentials?: CredentialFile;
 }
 
+export const UNIVERSE_DOMAIN_CONFLICT_ERROR =
+  'Please set either universe_domain or universeDomain, but not both.';
+
+export interface UniverseDomainOptions {
+  universeDomain?: string;
+  universe_domain?: string;
+  authClient?: unknown;
+}
+
+function normalizeUniverseDomain(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 /**
  * Returns the universe domain a credential file belongs to. A file that does
  * not name one belongs to the default universe domain. Credentials given in
@@ -406,11 +423,142 @@ function universeDomainOfFile(
   file?: CredentialFile | null,
 ): string | undefined {
   if (!file) return undefined;
-  const universeDomain = file.universe_domain || file.universeDomain;
+  const universeDomain =
+    normalizeUniverseDomain(file.universe_domain) ||
+    normalizeUniverseDomain(file.universeDomain);
   if (universeDomain) return universeDomain;
   return file.type === 'impersonated_service_account'
     ? universeDomainOfFile(file.source_credentials)
     : DEFAULT_UNIVERSE;
+}
+
+/**
+ * Synchronously reads a universe domain explicitly configured on an
+ * `AuthClient` or `GoogleAuth` instance without performing network or file I/O.
+ *
+ * Precedence for `GoogleAuth` (preserving AIP-4111 and cold/warm determinism):
+ * 1. Explicit `clientOptions.universe_domain` / `clientOptions.universeDomain`
+ *    (matching `GoogleAuth`'s `originalOrCamelOptions` lookup; note that
+ *    `clientOptions` is a TypeScript `private` property on `GoogleAuth` that
+ *    is exposed as a regular runtime property in `google-auth-library`).
+ * 2. Explicitly wrapped `cachedCredential` only when `jsonContent == null`
+ *    (so JSON credentials / ADC / `keyFilename` loaded into `GoogleAuth` cannot
+ *    silently override the configured universe domain or flip behavior between
+ *    cold and warm `GoogleAuth` instances).
+ * 3. Direct `universeDomain` property on an `AuthClient` or custom client.
+ *
+ * Note: For `Compute` (GCE VM) credentials, `compute.universeDomain` defaults
+ * to `googleapis.com` unless explicitly set in `ComputeOptions`; VM metadata
+ * server lookups remain async in `assertUniverseDomain()` so constructors stay
+ * synchronous and never make metadata requests in local/emulator workflows.
+ *
+ * @param authClient The user-supplied `AuthClient` or `GoogleAuth` instance.
+ * @param visited Tracks visited objects to avoid cycles in wrapped clients.
+ */
+export function getUniverseDomainFromAuthClient(
+  authClient: unknown,
+  visited = new Set<object>(),
+): string | undefined {
+  if (!authClient || typeof authClient !== 'object') {
+    return undefined;
+  }
+  if (visited.has(authClient)) {
+    return undefined;
+  }
+  visited.add(authClient);
+
+  const client = authClient as {
+    universeDomain?: unknown;
+    clientOptions?: {
+      universeDomain?: unknown;
+      universe_domain?: unknown;
+    };
+    cachedCredential?: unknown;
+    jsonContent?: CredentialFile | null;
+  };
+
+  // Match GoogleAuth#getUniverseDomain() / originalOrCamelOptions precedence
+  // (`universe_domain` before `universeDomain`).
+  const clientOptsUniverse =
+    normalizeUniverseDomain(client.clientOptions?.universe_domain) ||
+    normalizeUniverseDomain(client.clientOptions?.universeDomain);
+  if (clientOptsUniverse) {
+    return clientOptsUniverse;
+  }
+
+  // Only inspect `cachedCredential` when `jsonContent` is absent so credentials
+  // loaded via `credentials`, `keyFilename`, or ADC (`_cacheClientFromJSON`)
+  // never silently override the client's configured universe domain or flip
+  // behavior after the first `getClient()` call.
+  if (
+    (client.jsonContent === null || client.jsonContent === undefined) &&
+    client.cachedCredential &&
+    typeof client.cachedCredential === 'object'
+  ) {
+    const cachedUniverse = getUniverseDomainFromAuthClient(
+      client.cachedCredential,
+      visited,
+    );
+    if (cachedUniverse) {
+      return cachedUniverse;
+    }
+  }
+
+  return normalizeUniverseDomain(client.universeDomain);
+}
+
+/**
+ * Resolves the configured universe domain without falling back to
+ * `DEFAULT_UNIVERSE`.
+ *
+ * Precedence:
+ * `universeDomain` -> `universe_domain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`
+ * -> `options.authClient` (when `useAuthClient` is enabled).
+ *
+ * Throws if both `universeDomain` and `universe_domain` are set to different
+ * non-empty values.
+ *
+ * @param options Options containing universe domain fields and/or `authClient`.
+ * @param config Controls whether env var and `authClient` fallbacks are checked.
+ */
+export function resolveConfiguredUniverseDomain(
+  options: UniverseDomainOptions = {},
+  {
+    useEnv = true,
+    useAuthClient = true,
+  }: {useEnv?: boolean; useAuthClient?: boolean} = {},
+): string | undefined {
+  const camelUniverse = normalizeUniverseDomain(options.universeDomain);
+  const snakeUniverse = normalizeUniverseDomain(options.universe_domain);
+
+  if (camelUniverse && snakeUniverse && camelUniverse !== snakeUniverse) {
+    throw new Error(UNIVERSE_DOMAIN_CONFLICT_ERROR);
+  }
+
+  const envUniverse =
+    useEnv && typeof process === 'object' && typeof process.env === 'object'
+      ? normalizeUniverseDomain(process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'])
+      : undefined;
+
+  const authClientUniverse = useAuthClient
+    ? getUniverseDomainFromAuthClient(options.authClient)
+    : undefined;
+
+  return camelUniverse || snakeUniverse || envUniverse || authClientUniverse;
+}
+
+/**
+ * Resolves the universe domain, falling back to `DEFAULT_UNIVERSE`
+ * (`'googleapis.com'`).
+ *
+ * @param options Options containing universe domain fields and/or `authClient`.
+ * @param config Controls whether env var and `authClient` fallbacks are checked.
+ */
+export function resolveUniverseDomain(
+  options: UniverseDomainOptions = {},
+  config?: {useEnv?: boolean; useAuthClient?: boolean},
+): string {
+  return resolveConfiguredUniverseDomain(options, config) || DEFAULT_UNIVERSE;
 }
 
 const vmUniverseDomains = new WeakMap<object, Promise<string>>();
@@ -478,16 +626,20 @@ export async function assertUniverseDomain(
   // A pass-through client sends no credentials.
   if (isA(client, PassThroughClient)) return;
   const isVm = isA(client, Compute);
+  const normalizedTarget =
+    normalizeUniverseDomain(universeDomain) || universeDomain;
   const found = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     // Credentials of a VM report the default universe domain wherever the VM
     // is, so the metadata server of the VM is asked instead. Any other client
     // reports its own, and an object that reports none has none to verify.
-    isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
-  ].find(domain => domain && domain !== universeDomain);
+    isVm
+      ? await universeDomainOfVm(client!)
+      : normalizeUniverseDomain(client?.universeDomain),
+  ].find(domain => domain && domain !== normalizedTarget);
   if (found) {
     throw new Error(
-      `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${found}). ` +
+      `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
         "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
     );
   }
