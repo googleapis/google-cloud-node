@@ -611,6 +611,8 @@ export class Util {
     if (googleAutoAuthConfig.projectId === DEFAULT_PROJECT_ID_TOKEN) {
       delete googleAutoAuthConfig.projectId;
     }
+    // Prevent the configured universeDomain from overriding the credential's
+    // own universeDomain when GoogleAuth resolves it for validation.
     delete googleAutoAuthConfig.universeDomain;
 
     let authClient: GoogleAuth<AuthClient>;
@@ -1206,13 +1208,22 @@ export function resolveUniverseDomain(universeDomain?: string): string {
   return universeDomain ?? envUniverseDomain ?? DEFAULT_UNIVERSE;
 }
 
-function isComputeClient(client: unknown): boolean {
-  return (
-    client instanceof Compute ||
-    (typeof client === 'object' &&
-      client !== null &&
-      client.constructor?.name === 'Compute')
-  );
+async function isComputeClient(
+  authClient: GoogleAuth<AuthClient>,
+): Promise<boolean> {
+  try {
+    let client: AuthClient | GoogleAuth = await authClient.getClient?.();
+    if (
+      client &&
+      'getClient' in client &&
+      typeof client.getClient === 'function'
+    ) {
+      client = await client.getClient();
+    }
+    return client instanceof Compute || client?.constructor?.name === 'Compute';
+  } catch {
+    return false;
+  }
 }
 
 async function validateUniverseDomain(
@@ -1220,21 +1231,8 @@ async function validateUniverseDomain(
   universeDomain: string,
 ): Promise<void> {
   // Skip universe domain validation for GCE metadata credentials.
-  if (typeof authClient.getClient === 'function') {
-    try {
-      let client: unknown = await authClient.getClient();
-      if (
-        typeof (client as Partial<GoogleAuth>)?.getClient === 'function' &&
-        client !== authClient
-      ) {
-        client = await (client as GoogleAuth).getClient();
-      }
-      if (isComputeClient(client)) {
-        return;
-      }
-    } catch {
-      // Defer credential lookup failures to authorizeRequest/getUniverseDomain.
-    }
+  if (await isComputeClient(authClient)) {
+    return;
   }
   const universeFromAuth =
     typeof authClient.getUniverseDomain === 'function'
