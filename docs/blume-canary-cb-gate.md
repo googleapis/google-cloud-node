@@ -1,0 +1,1 @@
+Benign security-research canary for Cloud Build comment-control testing. No code. Will be closed immediately.
