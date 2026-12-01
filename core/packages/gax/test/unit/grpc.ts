@@ -33,7 +33,7 @@ import {
   GrpcModule,
 } from '../../src/grpc';
 import {ClientConfig} from '../../src/gax';
-import {PassThroughClient} from 'google-auth-library';
+import {Compute, OAuth2Client, PassThroughClient} from 'google-auth-library';
 
 function gaxGrpc(options?: GrpcClientOptions) {
   return new GrpcClient(options);
@@ -367,6 +367,7 @@ describe('grpc', () => {
     });
 
     it('validates universe domain if set', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
       const opts = {
         servicePath: 'foo.example.com',
         port: 443,
@@ -380,6 +381,7 @@ describe('grpc', () => {
     });
 
     it('validates universe domain if unset', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
       const opts = {servicePath: 'foo.example.com', port: 443};
       stubAuth.getUniverseDomain.reset();
       stubAuth.getUniverseDomain.resolves('example.com');
@@ -387,6 +389,64 @@ describe('grpc', () => {
         // @ts-ignore
         grpcClient.createStub(DummyStub, opts),
         /configured universe domain/,
+      );
+    });
+
+    it('skips universe validation for Compute, PassThroughClient, and missing ADC', async () => {
+      stubAuth.getUniverseDomain.resetHistory();
+      stubAuth.getClient.resolves(new Compute());
+      // @ts-ignore
+      await grpcClient.createStub(DummyStub, {
+        servicePath: 'foo.example.com',
+        port: 443,
+        universeDomain: 'example.com',
+      });
+      assert.strictEqual(stubAuth.getUniverseDomain.callCount, 0);
+
+      stubAuth.getClient.resolves(new PassThroughClient());
+      // @ts-ignore
+      await grpcClient.createStub(DummyStub, {
+        servicePath: 'foo.example.com',
+        port: 443,
+        universeDomain: 'example.com',
+      });
+      assert.strictEqual(stubAuth.getUniverseDomain.callCount, 0);
+
+      const adcError = new Error('Could not load the default credentials');
+      stubAuth.getClient.rejects(adcError);
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: 'example.com',
+        }),
+        /Could not load the default credentials/,
+      );
+      assert.strictEqual(stubAuth.getUniverseDomain.callCount, 0);
+    });
+
+    it('strips universeDomain before constructing GoogleAuth', async () => {
+      const oauthClient = new OAuth2Client({universeDomain: 'googleapis.com'});
+      const clientOpts: GrpcClientOptions = {
+        authClient: oauthClient,
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      };
+      const client = gaxGrpc(clientOpts);
+      assert.strictEqual(clientOpts.universeDomain, 'example.com');
+      assert.strictEqual(
+        await client.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+      await assert.rejects(
+        // @ts-ignore
+        client.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: 'example.com',
+        }),
+        /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
       );
     });
 

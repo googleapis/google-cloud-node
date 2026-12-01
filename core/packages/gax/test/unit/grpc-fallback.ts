@@ -34,7 +34,12 @@ import {
 } from '../../src';
 import {GRPCCall} from '../../src/apitypes';
 import {StreamArrayParser} from '../../src/streamArrayParser';
-import {gaxios, PassThroughClient} from 'google-auth-library';
+import {
+  Compute,
+  gaxios,
+  OAuth2Client,
+  PassThroughClient,
+} from 'google-auth-library';
 import {
   setMockFallbackError,
   setMockFallbackHttpResponse,
@@ -142,21 +147,51 @@ describe('createStub', () => {
   });
 
   it('validates universe domain if set', async () => {
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new OAuth2Client()}),
+    });
     const opts = {...stubOptions, universeDomain: 'example.com'};
     await assert.rejects(
-      gaxGrpc.createStub(echoService, opts),
+      client.createStub(echoService, opts),
       /configured universe domain/,
     );
   });
 
   it('validates universe domain if unset', async () => {
-    authClient.universeDomain = 'example.com';
+    const oauthClient = new OAuth2Client({universeDomain: 'example.com'});
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: oauthClient}),
+    });
     await assert.rejects(
-      gaxGrpc.createStub(echoService, stubOptions),
+      client.createStub(echoService, stubOptions),
       /configured universe domain/,
     );
-    // reset to default value
-    authClient.universeDomain = 'googleapis.com';
+  });
+
+  it('skips universe validation for Compute and PassThroughClient', async () => {
+    const computeClient = new GrpcClient({
+      auth: new GoogleAuth({authClient: new Compute()}),
+    });
+    const computeStub = await computeClient.createStub(echoService, {
+      ...stubOptions,
+      universeDomain: 'example.com',
+    });
+    assert.strictEqual(typeof computeStub.echo, 'function');
+
+    const passThroughStub = await gaxGrpc.createStub(echoService, {
+      ...stubOptions,
+      universeDomain: 'example.com',
+    });
+    assert.strictEqual(typeof passThroughStub.echo, 'function');
+  });
+
+  it('strips universeDomain before constructing GoogleAuth', async () => {
+    const clientOpts = {universeDomain: 'example.com'};
+    const client = new GrpcClient(clientOpts);
+    const auth = client.auth as GoogleAuth;
+    sinon.stub(auth, 'getClient').resolves(new OAuth2Client());
+    assert.strictEqual(clientOpts.universeDomain, 'example.com');
+    assert.strictEqual(await auth.getUniverseDomain(), 'googleapis.com');
   });
 
   it('should support optional parameters', async () => {

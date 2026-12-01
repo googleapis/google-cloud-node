@@ -28,6 +28,7 @@ import objectHash from 'object-hash';
 
 import * as gax from './gax';
 import {setSettingsDefaultDomain} from './observability/contextUtil';
+import {isIgnoredUniverseClient} from './util';
 import {ClientOptions} from '@grpc/grpc-js/build/src/client';
 
 const googleProtoFilesDir = path.join(__dirname, '..', '..', 'build', 'protos');
@@ -197,7 +198,16 @@ export class GrpcClient {
    * @constructor
    */
   constructor(options: GrpcClientOptions = {}) {
-    this.auth = options.auth || new GoogleAuth(options);
+    if (options.auth) {
+      this.auth = options.auth;
+    } else {
+      const authOptions = {...options};
+      // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+      // copies it into clientOptions and getUniverseDomain() returns the client's
+      // own configured value instead of the credential's, making validation a no-op.
+      delete authOptions.universeDomain;
+      this.auth = new GoogleAuth(authOptions);
+    }
     this.fallback = false;
     this._servicePath = options.servicePath || options.apiEndpoint;
     this._port =
@@ -494,7 +504,12 @@ export class GrpcClient {
     if (!options.universeDomain) {
       options.universeDomain = 'googleapis.com';
     }
-    if (options.universeDomain) {
+    // When sslCreds is supplied directly, _getCredentials() bypasses this.auth.
+    if (
+      options.universeDomain &&
+      !opts.sslCreds &&
+      !(await shouldSkipUniverseValidation(this.auth))
+    ) {
       const universeFromAuth = await this.auth.getUniverseDomain();
       if (universeFromAuth && options.universeDomain !== universeFromAuth) {
         throw new Error(
@@ -682,5 +697,21 @@ export class GoogleProtoFilesRoot extends protobuf.Root {
       throw new Error('The include `' + includePath + '` was not found.');
     }
     return path.join(current, includePath);
+  }
+}
+
+async function shouldSkipUniverseValidation(
+  auth: GoogleAuth,
+): Promise<boolean> {
+  if (typeof auth.getClient !== 'function') {
+    return false;
+  }
+  try {
+    return isIgnoredUniverseClient(await auth.getClient());
+  } catch {
+    // Skip validation when no credentials can be loaded (e.g., emulators or
+    // missing ADC) so credential creation surfaces the ADC error instead of
+    // throwing a misleading universe mismatch.
+    return true;
   }
 }

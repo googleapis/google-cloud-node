@@ -32,7 +32,7 @@ import * as fallbackRest from './fallbackRest';
 import {isNodeJS} from './featureDetection';
 import {generateServiceStub} from './fallbackServiceStub';
 import {StreamType} from './streamingCalls/streaming';
-import {toLowerCamelCase} from './util';
+import {isIgnoredUniverseClient, toLowerCamelCase} from './util';
 import {google} from '../protos/http';
 import * as IamProtos from '../protos/iam_service';
 import * as LocationProtos from '../protos/locations';
@@ -149,9 +149,16 @@ export class GrpcClient {
     } else if ('authClient' in options) {
       this.auth = options.authClient;
     } else {
+      const authOptions = {...options};
+      // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+      // copies it into clientOptions and overrides the credential's own
+      // universeDomain, making validation a no-op.
+      if ('universeDomain' in authOptions) {
+        delete authOptions.universeDomain;
+      }
       this.auth = new GoogleAuth({
         authClient: options.auth,
-        ...options,
+        ...authOptions,
       });
     }
 
@@ -360,7 +367,7 @@ export class GrpcClient {
     if (!opts.universeDomain) {
       opts.universeDomain = 'googleapis.com';
     }
-    if (opts.universeDomain) {
+    if (opts.universeDomain && !isIgnoredUniverseClient(this.authClient)) {
       const universeFromAuth = this.authClient.universeDomain;
       if (universeFromAuth && opts.universeDomain !== universeFromAuth) {
         throw new Error(
