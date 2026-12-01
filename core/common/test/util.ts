@@ -1480,15 +1480,13 @@ describe('common/util', () => {
           });
         });
 
-        it('should skip validation for nested cross-package Compute credentials', done => {
+        it('should skip validation for cross-package Compute credentials', done => {
           class Compute {}
           const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
           sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
             getCredentials() {},
             getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
-            getClient: async () => ({
-              getClient: async () => new Compute(),
-            }),
+            getClient: async () => new Compute(),
             authorizeRequest: async (opts: DecorateRequestOptions) => opts,
             getUniverseDomain: getUniverseSpy,
           });

@@ -1212,14 +1212,7 @@ async function isComputeClient(
   authClient: GoogleAuth<AuthClient>,
 ): Promise<boolean> {
   try {
-    let client: AuthClient | GoogleAuth = await authClient.getClient?.();
-    if (
-      client &&
-      'getClient' in client &&
-      typeof client.getClient === 'function'
-    ) {
-      client = await client.getClient();
-    }
+    const client = await authClient.getClient?.();
     return client instanceof Compute || client?.constructor?.name === 'Compute';
   } catch {
     return false;
