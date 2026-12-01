@@ -170,6 +170,8 @@ async.each(
       const NAMESPACE = 'namespace';
 
       const DATASTORE_PROJECT_ID_CACHED = process.env.DATASTORE_PROJECT_ID;
+      const GOOGLE_CLOUD_UNIVERSE_DOMAIN_CACHED =
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
 
       const DEFAULT_OPTIONS = {
         projectId: PROJECT_ID,
@@ -190,6 +192,12 @@ async.each(
             '../../entity.js': {entity: fakeEntity},
           },
         );
+        const authConfigModule = proxyquire(
+          '../src/constructor/auth-configuration.js',
+          {
+            'google-gax': fakeGoogleGax,
+          },
+        );
         Datastore = proxyquire('../src', {
           './entity.js': {entity: fakeEntity},
           './index-class.js': {Index: FakeIndex},
@@ -201,11 +209,14 @@ async.each(
           },
           'google-gax': fakeGoogleGax,
           './utils/entity/buildEntityProto': buildEntityProtoModule,
+          './constructor/auth-configuration': authConfigModule,
         }).Datastore;
       });
 
       beforeEach(() => {
         Object.assign(fakeEntity, fakeEntityInit);
+
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
 
         createInsecureOverride = null;
         googleAuthOverride = null;
@@ -221,6 +232,12 @@ async.each(
           process.env.DATASTORE_PROJECT_ID = DATASTORE_PROJECT_ID_CACHED;
         } else {
           delete process.env.DATASTORE_PROJECT_ID;
+        }
+        if (typeof GOOGLE_CLOUD_UNIVERSE_DOMAIN_CACHED === 'string') {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN =
+            GOOGLE_CLOUD_UNIVERSE_DOMAIN_CACHED;
+        } else {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
         }
       });
 
@@ -292,8 +309,11 @@ async.each(
           } as DatastoreOptions;
 
           const datastore = new Datastore(options);
+          const clientOpts = datastore.options as gax.ClientOptions;
 
           assert.notStrictEqual(datastore.options, options);
+          assert.strictEqual('servicePath' in datastore.options, false);
+          assert.strictEqual(clientOpts.auth, datastore.auth);
 
           assert.deepStrictEqual(
             datastore.options,
@@ -302,9 +322,10 @@ async.each(
                 libName: 'gccl',
                 libVersion: require('../../package.json').version,
                 scopes: v1.DatastoreClient.scopes,
-                servicePath: datastore.baseUrl_,
                 port: 443,
                 projectId: undefined,
+                universeDomain: 'googleapis.com',
+                auth: datastore.auth,
               },
               options,
             ),
