@@ -1,0 +1,1 @@
+Benign security-research canary file for Cloud Build path-filter testing. No code. Will be removed immediately.
