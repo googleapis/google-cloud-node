@@ -504,10 +504,8 @@ export class GrpcClient {
     if (!options.universeDomain) {
       options.universeDomain = 'googleapis.com';
     }
-    // When sslCreds is supplied directly, _getCredentials() bypasses this.auth.
     if (
       options.universeDomain &&
-      !opts.sslCreds &&
       !(await shouldSkipUniverseValidation(this.auth))
     ) {
       const universeFromAuth = await this.auth.getUniverseDomain();
