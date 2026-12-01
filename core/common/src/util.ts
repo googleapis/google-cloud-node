@@ -611,8 +611,9 @@ export class Util {
     if (googleAutoAuthConfig.projectId === DEFAULT_PROJECT_ID_TOKEN) {
       delete googleAutoAuthConfig.projectId;
     }
-    // Prevent the configured universeDomain from overriding the credential's
-    // own universeDomain when GoogleAuth resolves it for validation.
+    // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+    // copies it into clientOptions and getUniverseDomain() returns the client's
+    // own configured value instead of the credential's, making validation a no-op.
     delete googleAutoAuthConfig.universeDomain;
 
     let authClient: GoogleAuth<AuthClient>;
