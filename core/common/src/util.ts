@@ -25,6 +25,7 @@ import * as extend from 'extend';
 import {
   AuthClient,
   CredentialBody,
+  DEFAULT_UNIVERSE,
   GoogleAuth,
   GoogleAuthOptions,
 } from 'google-auth-library';
@@ -604,10 +605,12 @@ export class Util {
   makeAuthenticatedRequestFactory(
     config: MakeAuthenticatedRequestFactoryConfig,
   ) {
+    const universeDomain = resolveUniverseDomain(config.universeDomain);
     const googleAutoAuthConfig = extend({}, config);
     if (googleAutoAuthConfig.projectId === DEFAULT_PROJECT_ID_TOKEN) {
       delete googleAutoAuthConfig.projectId;
     }
+    delete googleAutoAuthConfig.universeDomain;
 
     let authClient: GoogleAuth<AuthClient>;
 
@@ -754,6 +757,14 @@ export class Util {
 
       const prepareRequest = async () => {
         try {
+          const shouldAuthenticate = !(
+            reqConfig.customEndpoint && !reqConfig.useAuthWithCustomEndpoint
+          );
+
+          if (shouldAuthenticate) {
+            await validateUniverseDomain(authClient, universeDomain);
+          }
+
           const getProjectId = async () => {
             if (
               config.projectId &&
@@ -773,10 +784,7 @@ export class Util {
           };
 
           const authorizeRequest = async () => {
-            if (
-              reqConfig.customEndpoint &&
-              !reqConfig.useAuthWithCustomEndpoint
-            ) {
+            if (!shouldAuthenticate) {
               // Using a custom API override. Do not use `google-auth-library` for
               // authentication. (ex: connecting to a local Datastore server)
               return reqOpts;
@@ -1180,6 +1188,84 @@ export function joinURIComponents(components: string[]): string {
       return encodeURIPath(trimmed); // Encode and prevent path traversal.
     })
     .join('/');
+}
+
+/**
+ * Resolves the configured universe domain from an explicit option, the
+ * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, or `DEFAULT_UNIVERSE`.
+ *
+ * @param {string=} universeDomain - Explicitly configured universe domain.
+ * @return {string} The resolved universe domain.
+ */
+export function resolveUniverseDomain(universeDomain?: string): string {
+  const envUniverseDomain =
+    typeof process === 'object' && typeof process.env === 'object'
+      ? process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN
+      : undefined;
+  return (
+    universeDomain?.trim() || envUniverseDomain?.trim() || DEFAULT_UNIVERSE
+  );
+}
+
+/**
+ * Replaces a trailing `.googleapis.com` hostname suffix on an endpoint or URL
+ * with the configured `universeDomain`, preserving scheme, path, query, and
+ * trailing slash formatting. Non-`.googleapis.com` endpoints are left unchanged.
+ *
+ * @param {string|undefined} endpoint - A bare hostname or full URL.
+ * @param {string} universeDomain - The target universe domain.
+ * @return {string|undefined} The updated endpoint or URL.
+ */
+export function replaceDefaultUniverse<T extends string | undefined>(
+  endpoint: T,
+  universeDomain: string,
+): T {
+  if (!endpoint || universeDomain.toLowerCase() === DEFAULT_UNIVERSE) {
+    return endpoint;
+  }
+  const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(endpoint);
+  let url: URL;
+  try {
+    url = new URL(hasScheme ? endpoint : `https://${endpoint}`);
+  } catch {
+    return endpoint;
+  }
+  const suffix = `.${DEFAULT_UNIVERSE}`;
+  if (!url.hostname.toLowerCase().endsWith(suffix)) {
+    return endpoint;
+  }
+  if (/[/?#@:\\\s]/.test(universeDomain)) {
+    throw new Error(`Invalid universe domain: ${universeDomain}`);
+  }
+  const originalHostname = url.hostname;
+  const newHost =
+    originalHostname.slice(0, -DEFAULT_UNIVERSE.length) + universeDomain;
+  url.hostname = newHost;
+  if (url.hostname === originalHostname) {
+    throw new Error(`Invalid universe domain: ${universeDomain}`);
+  }
+  const res = hasScheme
+    ? url.toString()
+    : url.toString().slice('https://'.length);
+  return (
+    !endpoint.endsWith('/') && res.endsWith('/') ? res.slice(0, -1) : res
+  ) as T;
+}
+
+async function validateUniverseDomain(
+  authClient: GoogleAuth<AuthClient>,
+  universeDomain: string,
+): Promise<void> {
+  const universeFromAuth =
+    typeof authClient.getUniverseDomain === 'function'
+      ? await authClient.getUniverseDomain()
+      : undefined;
+  if (universeFromAuth && universeDomain !== universeFromAuth) {
+    throw new Error(
+      `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+    );
+  }
 }
 
 const util = new Util();

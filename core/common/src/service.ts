@@ -29,6 +29,8 @@ import {
   PackageJson,
   encodeAbsoluteURI,
   joinURIComponents,
+  replaceDefaultUniverse,
+  resolveUniverseDomain,
   util,
 } from './util';
 
@@ -62,6 +64,12 @@ export interface ServiceConfig {
    * Reuse an existing `AuthClient` or `GoogleAuth` client instead of creating a new one.
    */
   authClient?: AuthClient | GoogleAuth;
+
+  /**
+   * If true, skip default universe host rewriting and omit authentication
+   * unless `useAuthWithCustomEndpoint` is enabled.
+   */
+  customEndpoint?: boolean;
 }
 
 export interface ServiceOptions extends Omit<GoogleAuthOptions, 'authClient'> {
@@ -86,6 +94,7 @@ export class Service {
   authClient: GoogleAuth<AuthClient>;
   private getCredentials: {};
   readonly apiEndpoint: string;
+  readonly universeDomain: string;
   timeout?: number;
 
   /**
@@ -104,8 +113,13 @@ export class Service {
    * @param {object=} options - [Configuration object](#/docs).
    */
   constructor(config: ServiceConfig, options: ServiceOptions = {}) {
-    this.baseUrl = config.baseUrl;
-    this.apiEndpoint = config.apiEndpoint;
+    this.universeDomain = resolveUniverseDomain(options.universeDomain);
+    this.baseUrl = config.customEndpoint
+      ? config.baseUrl
+      : replaceDefaultUniverse(config.baseUrl, this.universeDomain);
+    this.apiEndpoint = config.customEndpoint
+      ? config.apiEndpoint
+      : replaceDefaultUniverse(config.apiEndpoint, this.universeDomain);
     this.timeout = options.timeout;
     this.globalInterceptors = (arrify as unknown as (arg1: any) => [])(
       options.interceptors_!,
@@ -117,6 +131,8 @@ export class Service {
     this.providedUserAgent = options.userAgent;
 
     const reqCfg = extend({}, config, {
+      baseUrl: this.baseUrl,
+      apiEndpoint: this.apiEndpoint,
       projectIdRequired: this.projectIdRequired,
       projectId: this.projectId,
       authClient: options.authClient,
@@ -124,6 +140,7 @@ export class Service {
       keyFile: options.keyFilename,
       email: options.email,
       token: options.token,
+      universeDomain: this.universeDomain,
     });
 
     this.makeAuthenticatedRequest =
