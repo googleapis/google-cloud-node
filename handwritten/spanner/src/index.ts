@@ -306,13 +306,15 @@ function getUniverseDomain(options: SpannerOptions): string {
     camelCaseUniverseDomain ?? snakeCaseUniverseDomain;
   const universeDomain =
     explicitOptionUniverse ?? trimmedEnvUniverse ?? 'googleapis.com';
-  // Sync the trimmed universe domain onto options whenever configured explicitly
-  // (via universeDomain, universe_domain, or GOOGLE_CLOUD_UNIVERSE_DOMAIN,
-  // including empty/whitespace env values so GAPIC clients also resolve
-  // 'googleapis.com' instead of reading the raw whitespace env value).
+  // Sync the trimmed universe domain onto options only when a non-empty value
+  // was configured explicitly (via universeDomain, universe_domain, or a
+  // non-empty GOOGLE_CLOUD_UNIVERSE_DOMAIN). Leaving options.universeDomain
+  // unset for empty/whitespace env values preserves GoogleAuth's credential
+  // universe-domain mismatch check (e.g., rejecting TPC credentials against
+  // the default googleapis.com endpoint).
   if (
     options &&
-    (explicitOptionUniverse !== undefined || rawEnvUniverse !== undefined)
+    (explicitOptionUniverse !== undefined || trimmedEnvUniverse !== undefined)
   ) {
     options.universeDomain = universeDomain;
   }

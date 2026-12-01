@@ -1254,10 +1254,7 @@ describe('Spanner', () => {
         const envClient = new Spanner({projectId: 'p'});
         assert.strictEqual(envClient.universeDomain, 'googleapis.com');
         assert.strictEqual(asAny(envClient)._metricsEnabled, true);
-        assert.strictEqual(
-          asAny(envClient).options.universeDomain,
-          'googleapis.com',
-        );
+        assert.strictEqual(asAny(envClient).options.universeDomain, undefined);
 
         assert.throws(
           () =>
