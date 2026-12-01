@@ -530,4 +530,18 @@ describe('IAM service', () => {
       assert.strictEqual(callOther['url.domain'], 'cloudkms.googleapis.com');
     });
   });
+
+  it('inherits gaxGrpc servicePath when options do not specify one', async () => {
+    const grpcClient = new GrpcClient({servicePath: 'pubsub.example.com'});
+    const createStubSpy = sinon
+      .stub(grpcClient, 'createStub')
+      .resolves({} as never);
+    const client = new IamClient(grpcClient, {});
+    await client.initialize();
+    assert.strictEqual(
+      createStubSpy.firstCall.args[1].servicePath,
+      'pubsub.example.com',
+    );
+    createStubSpy.restore();
+  });
 });
