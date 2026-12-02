@@ -3421,7 +3421,6 @@ declare namespace FirebaseFirestore {
       | 'Constant'
       | 'Function'
       | 'AggregateFunction'
-      | 'WindowFunction'
       | 'ListOfExprs'
       | 'AliasedExpression'
       | 'Variable'
@@ -6153,7 +6152,7 @@ declare namespace FirebaseFirestore {
      * `over()` on an {@link AggregateFunction}.
      */
     export class WindowFunction {
-      expressionType: ExpressionType;
+      readonly expressionType: 'WindowFunction';
 
       constructor(name: string, params?: Expression[]);
 

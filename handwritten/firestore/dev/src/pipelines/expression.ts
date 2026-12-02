@@ -11432,7 +11432,7 @@ export class WindowSpecInternal implements HasUserData {
 export class WindowFunction
   implements firestore.Pipelines.WindowFunction, HasUserData
 {
-  expressionType: firestore.Pipelines.ExpressionType = 'WindowFunction';
+  readonly expressionType = 'WindowFunction' as const;
 
   /**
    * @internal

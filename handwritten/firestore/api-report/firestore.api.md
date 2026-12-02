@@ -3344,7 +3344,7 @@ class WindowFunction implements firestore.Pipelines.WindowFunction, HasUserData 
     // @internal
     _createdFromLiteral: boolean;
     // (undocumented)
-    expressionType: firestore.Pipelines.ExpressionType;
+    readonly expressionType: "WindowFunction";
     // (undocumented)
     _protoValueType: "ProtoValue";
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
