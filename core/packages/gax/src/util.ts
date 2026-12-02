@@ -14,12 +14,7 @@
  * limitations under the License.
  */
 
-import {
-  AuthClient,
-  Compute,
-  GoogleAuth,
-  PassThroughClient,
-} from 'google-auth-library';
+import {Compute, PassThroughClient} from 'google-auth-library';
 
 const PROTO_TYPE_PREFIX = 'type.googleapis.com/';
 const NUM_OF_PARTS_IN_PROTO_TYPE_NAME = 2;
@@ -187,22 +182,9 @@ export const ignoredClientHeaderTokens = [
 
 /**
  * Returns true when universe domain validation should be skipped for the given
- * `GoogleAuth` instance or resolved credential.
+ * resolved credential.
  */
-export async function shouldSkipUniverseValidation(
-  auth: GoogleAuth | AuthClient,
-): Promise<boolean> {
-  let credential: unknown = auth;
-  if ('getClient' in auth && typeof auth.getClient === 'function') {
-    try {
-      credential = await auth.getClient();
-    } catch {
-      // Skip validation when no credentials can be loaded (e.g., emulators or
-      // missing ADC) so credential creation surfaces the ADC error instead of
-      // throwing a misleading universe mismatch.
-      return true;
-    }
-  }
+export function shouldSkipUniverseValidation(credential: unknown): boolean {
   // Skip validation for Compute (metadata server credentials) and
   // PassThroughClient (unauthenticated requests carrying no credentials).
   // Also check constructor.name in case a separate copy of

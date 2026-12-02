@@ -367,10 +367,7 @@ export class GrpcClient {
     if (!opts.universeDomain) {
       opts.universeDomain = 'googleapis.com';
     }
-    if (
-      opts.universeDomain &&
-      !(await shouldSkipUniverseValidation(this.authClient))
-    ) {
+    if (opts.universeDomain && !shouldSkipUniverseValidation(this.authClient)) {
       const universeFromAuth = this.authClient.universeDomain;
       if (universeFromAuth && opts.universeDomain !== universeFromAuth) {
         throw new Error(

@@ -511,17 +511,16 @@ export class GrpcClient {
       options.universeDomain = 'googleapis.com';
     }
     // When opts.sslCreds is set, skip validating this.auth because this.auth is unused.
-    if (
-      options.universeDomain &&
-      !opts.sslCreds &&
-      !(await shouldSkipUniverseValidation(this.auth))
-    ) {
-      const universeFromAuth = await this.auth.getUniverseDomain();
-      if (universeFromAuth && options.universeDomain !== universeFromAuth) {
-        throw new Error(
-          `The configured universe domain (${options.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
-            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
-        );
+    if (options.universeDomain && !opts.sslCreds) {
+      const authClient = await this.auth.getClient();
+      if (!shouldSkipUniverseValidation(authClient)) {
+        const universeFromAuth = await this.auth.getUniverseDomain();
+        if (universeFromAuth && options.universeDomain !== universeFromAuth) {
+          throw new Error(
+            `The configured universe domain (${options.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+          );
+        }
       }
     }
     const creds = await this._getCredentials(opts);
