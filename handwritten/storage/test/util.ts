@@ -20,16 +20,17 @@ import {
   Compute,
   DEFAULT_UNIVERSE,
   GoogleAuth,
-  JWT,
   JWTInput,
   OAuth2Client,
   PassThroughClient,
 } from 'google-auth-library';
 import {
   assertUniverseDomain,
-  getUniverseDomainFromAuthClient,
+  buildGoogleAuthOptions,
+  isCustomEndpoint,
+  normalizeUniverseDomain,
   resolveConfiguredUniverseDomain,
-  resolveUniverseDomain,
+  sanitizeEndpoint,
   signBlob,
 } from '../src/util.js';
 
@@ -548,6 +549,49 @@ describe('universe domain', () => {
         lookup.resolves(DEFAULT_UNIVERSE);
         await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
       });
+
+      it('should normalize valid VM metadata server responses and still reject whitespace-only ones', async () => {
+        lookup.resolves(` ${OTHER_UNIVERSE}\n`);
+        const auth = new GoogleAuth({authClient: new Compute()});
+
+        await assertUniverseDomain(auth, OTHER_UNIVERSE);
+
+        lookup.resolves('   ');
+        const badVmAuth = new GoogleAuth({authClient: new Compute()});
+        await assert.rejects(
+          assertUniverseDomain(badVmAuth, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+      });
+    });
+
+    it('should reject credentials reporting whitespace-only or padded universe domains', async () => {
+      await assert.rejects(
+        assertUniverseDomain(
+          new OAuth2Client({universeDomain: '   '}),
+          DEFAULT_UNIVERSE,
+        ),
+        MISMATCH,
+      );
+      await assert.rejects(
+        assertUniverseDomain(
+          new OAuth2Client({universeDomain: ` ${OTHER_UNIVERSE} `}),
+          OTHER_UNIVERSE,
+        ),
+        MISMATCH,
+      );
+      await assert.rejects(
+        assertUniverseDomain(
+          authFor({
+            type: 'service_account',
+            client_email: 'test@example.iam.gserviceaccount.com',
+            private_key: 'not-a-real-key',
+            universe_domain: '   ',
+          }),
+          DEFAULT_UNIVERSE,
+        ),
+        MISMATCH,
+      );
     });
   });
 
@@ -559,6 +603,18 @@ describe('universe domain', () => {
       const signature = await signBlob(auth, OTHER_UNIVERSE, 'data');
 
       assert.strictEqual(signature, 'signature');
+      assert.deepStrictEqual(sign.firstCall.args, [
+        'data',
+        `https://iamcredentials.${OTHER_UNIVERSE}/v1/projects/-/serviceAccounts/`,
+      ]);
+    });
+
+    it('should build the IAM endpoint from the normalized universe domain', async () => {
+      const auth = authFor(serviceAccount(OTHER_UNIVERSE));
+      const sign = sandbox.stub(auth, 'sign').resolves('signature');
+
+      await signBlob(auth, ` ${OTHER_UNIVERSE} `, 'data');
+
       assert.deepStrictEqual(sign.firstCall.args, [
         'data',
         `https://iamcredentials.${OTHER_UNIVERSE}/v1/projects/-/serviceAccounts/`,
@@ -606,7 +662,20 @@ describe('universe domain', () => {
     });
   });
 
-  describe('resolveUniverseDomain', () => {
+  describe('normalizeUniverseDomain', () => {
+    it('should trim non-empty strings and return undefined for empty or non-string values', () => {
+      assert.strictEqual(
+        normalizeUniverseDomain(` ${OTHER_UNIVERSE} `),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(normalizeUniverseDomain(''), undefined);
+      assert.strictEqual(normalizeUniverseDomain('   '), undefined);
+      assert.strictEqual(normalizeUniverseDomain(undefined), undefined);
+      assert.strictEqual(normalizeUniverseDomain(null), undefined);
+    });
+  });
+
+  describe('resolveConfiguredUniverseDomain', () => {
     let savedEnv: string | undefined;
 
     beforeEach(() => {
@@ -622,202 +691,103 @@ describe('universe domain', () => {
       }
     });
 
-    it('should default to googleapis.com when nothing is configured', () => {
-      assert.strictEqual(resolveConfiguredUniverseDomain({}), undefined);
-      assert.strictEqual(resolveUniverseDomain({}), DEFAULT_UNIVERSE);
+    it('should return undefined when nothing is configured', () => {
+      assert.strictEqual(resolveConfiguredUniverseDomain(), undefined);
     });
 
-    it('should resolve camelCase universeDomain', () => {
+    it('should resolve explicit universeDomain option and trim whitespace', () => {
       assert.strictEqual(
-        resolveUniverseDomain({universeDomain: OTHER_UNIVERSE}),
+        resolveConfiguredUniverseDomain(` ${OTHER_UNIVERSE} `),
         OTHER_UNIVERSE,
       );
     });
 
-    it('should resolve from GOOGLE_CLOUD_UNIVERSE_DOMAIN when options are unset', () => {
+    it('should resolve from GOOGLE_CLOUD_UNIVERSE_DOMAIN when option is unset', () => {
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
-
-      assert.strictEqual(resolveUniverseDomain({}), OTHER_UNIVERSE);
+      assert.strictEqual(resolveConfiguredUniverseDomain(), OTHER_UNIVERSE);
     });
 
     it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
-      assert.strictEqual(resolveUniverseDomain({}), DEFAULT_UNIVERSE);
-      assert.strictEqual(
-        resolveUniverseDomain({
-          authClient: new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
-        }),
-        OTHER_UNIVERSE,
-      );
+      assert.strictEqual(resolveConfiguredUniverseDomain(), undefined);
 
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
-      assert.strictEqual(resolveUniverseDomain({}), DEFAULT_UNIVERSE);
-      assert.strictEqual(
-        resolveUniverseDomain({
-          authClient: new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
-        }),
-        OTHER_UNIVERSE,
-      );
+      assert.strictEqual(resolveConfiguredUniverseDomain(), undefined);
     });
 
-    it('should follow precedence: universeDomain -> env -> authClient -> default', () => {
-      const authClient = new OAuth2Client({universeDomain: 'auth.test'});
+    it('should prioritize explicit universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.test';
-
       assert.strictEqual(
-        resolveUniverseDomain({
-          universeDomain: 'camel.test',
-          authClient,
-        }),
-        'camel.test',
-      );
-      assert.strictEqual(resolveUniverseDomain({authClient}), 'env.test');
-
-      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-      assert.strictEqual(resolveUniverseDomain({authClient}), 'auth.test');
-    });
-
-    it('should read universe domain from AuthClient instances', () => {
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
-        ),
-        OTHER_UNIVERSE,
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new JWT({
-            email: 'test@example.iam.gserviceaccount.com',
-            key: 'not-a-real-key',
-            universeDomain: OTHER_UNIVERSE,
-          }),
-        ),
-        OTHER_UNIVERSE,
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(new PassThroughClient()),
-        DEFAULT_UNIVERSE,
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new PassThroughClient({universeDomain: OTHER_UNIVERSE}),
-        ),
-        OTHER_UNIVERSE,
+        resolveConfiguredUniverseDomain('explicit.test'),
+        'explicit.test',
       );
     });
 
-    it('should read universe domain from GoogleAuth clientOptions and explicitly wrapped authClient, but not jsonContent or warmed ADC/keyfile credentials', async () => {
+    it('should fall through from whitespace-only option to GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
       assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new GoogleAuth({universeDomain: OTHER_UNIVERSE}),
-        ),
+        resolveConfiguredUniverseDomain('   '),
         OTHER_UNIVERSE,
       );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new GoogleAuth({clientOptions: {universe_domain: OTHER_UNIVERSE}}),
-        ),
-        OTHER_UNIVERSE,
-      );
-      // Matches GoogleAuth#getUniverseDomain() / originalOrCamelOptions precedence
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new GoogleAuth({
-            clientOptions: {universe_domain: 'snake.test'},
-            universeDomain: 'camel.test',
-          }),
-        ),
-        'snake.test',
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new GoogleAuth({
-            authClient: new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
-          }),
-        ),
-        OTHER_UNIVERSE,
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new GoogleAuth({
-            authClient: new OAuth2Client(),
-            universeDomain: OTHER_UNIVERSE,
-          }),
-        ),
-        OTHER_UNIVERSE,
-      );
+    });
+  });
 
-      // Unconfigured GoogleAuth with inline credentials must NOT silently adopt
-      // the credentials' universe domain, either before or after getClient().
-      const credsAuth = authFor(serviceAccount(OTHER_UNIVERSE));
-      assert.strictEqual(getUniverseDomainFromAuthClient(credsAuth), undefined);
-      await credsAuth.getClient();
-      assert.strictEqual(getUniverseDomainFromAuthClient(credsAuth), undefined);
+  describe('sanitizeEndpoint and isCustomEndpoint', () => {
+    it('should prepend https protocol and strip trailing slashes', () => {
+      assert.strictEqual(
+        sanitizeEndpoint('storage.googleapis.com///'),
+        'https://storage.googleapis.com',
+      );
+      assert.strictEqual(
+        sanitizeEndpoint('http://localhost:9000/'),
+        'http://localhost:9000',
+      );
     });
 
-    it('should handle whitespace consistently between resolution and assertUniverseDomain', async () => {
-      const paddedClient = new OAuth2Client({
-        universeDomain: ` ${OTHER_UNIVERSE} `,
-      });
+    it('should compare custom endpoints after sanitizing', () => {
+      assert.strictEqual(isCustomEndpoint(undefined, DEFAULT_UNIVERSE), false);
       assert.strictEqual(
-        resolveUniverseDomain({
+        isCustomEndpoint('storage.googleapis.com/', DEFAULT_UNIVERSE),
+        false,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(`https://storage.${OTHER_UNIVERSE}/`, OTHER_UNIVERSE),
+        false,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(`https://storage.${OTHER_UNIVERSE}`, DEFAULT_UNIVERSE),
+        true,
+      );
+    });
+  });
+
+  describe('buildGoogleAuthOptions', () => {
+    it('should clone clientOptions without mutating frozen caller options', () => {
+      const frozen = Object.freeze({quotaProjectId: 'my-proj'});
+      const result = buildGoogleAuthOptions(
+        {clientOptions: frozen},
+        OTHER_UNIVERSE,
+      );
+
+      assert.notStrictEqual(result.clientOptions, frozen);
+      assert.deepStrictEqual(result.clientOptions, {quotaProjectId: 'my-proj'});
+      assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
+    });
+
+    it('should delete universeDomain when not explicitly configured and preserve clientOptions.universe_domain', () => {
+      const result = buildGoogleAuthOptions(
+        {
           universeDomain: '   ',
-          authClient: paddedClient,
-        }),
-        OTHER_UNIVERSE,
-      );
-      assert.strictEqual(
-        resolveUniverseDomain({
-          universeDomain: ` ${OTHER_UNIVERSE} `,
-        }),
-        OTHER_UNIVERSE,
-      );
-      const resolved = resolveUniverseDomain({authClient: paddedClient});
-      assert.strictEqual(resolved, OTHER_UNIVERSE);
-      await assertUniverseDomain(paddedClient, resolved);
-
-      const paddedCredsAuth = authFor({
-        type: 'service_account',
-        client_email: 'test@example.iam.gserviceaccount.com',
-        private_key: 'not-a-real-key',
-        universe_domain: '   ',
-        universeDomain: OTHER_UNIVERSE,
-      });
-      await assertUniverseDomain(paddedCredsAuth, OTHER_UNIVERSE);
-    });
-
-    it('should handle Compute, unconfigured GoogleAuth, custom clients, and cycles safely without I/O', () => {
-      const metadataLookup = sandbox.stub(
-        GoogleAuth.prototype,
-        'getUniverseDomainFromMetadataServer',
-      );
-      const getClientSpy = sandbox.spy(GoogleAuth.prototype, 'getClient');
-
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(new Compute()),
-        DEFAULT_UNIVERSE,
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(
-          new Compute({universeDomain: OTHER_UNIVERSE}),
-        ),
-        OTHER_UNIVERSE,
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient(new GoogleAuth()),
-        undefined,
-      );
-      assert.strictEqual(
-        getUniverseDomainFromAuthClient({request: async () => ({})}),
+          clientOptions: {universe_domain: OTHER_UNIVERSE},
+        },
         undefined,
       );
 
-      const cyclic: {cachedCredential?: unknown} = {};
-      cyclic.cachedCredential = cyclic;
-      assert.strictEqual(getUniverseDomainFromAuthClient(cyclic), undefined);
-
-      assert.strictEqual(metadataLookup.called, false);
-      assert.strictEqual(getClientSpy.called, false);
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        OTHER_UNIVERSE,
+      );
     });
   });
 });

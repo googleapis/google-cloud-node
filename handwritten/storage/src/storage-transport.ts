@@ -26,14 +26,18 @@ import {
   GoogleAuth,
   GoogleAuthOptions,
 } from 'google-auth-library';
-import {assertUniverseDomain, resolveConfiguredUniverseDomain} from './util.js';
+import {
+  assertUniverseDomain,
+  buildGoogleAuthOptions,
+  isCustomEndpoint,
+  normalizeUniverseDomain,
+} from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
   IdempotencyStrategy,
-  PROTOCOL_REGEX,
   RETRYABLE_ERR_FN_DEFAULT,
   RetryOptions,
 } from './storage.js';
@@ -71,6 +75,7 @@ interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   authClient?: GoogleAuth | AuthClient;
   baseUrl: string;
   customEndpoint?: boolean;
+  showCustomEndpointHint?: boolean;
   email?: string;
   packageJson: PackageJson;
   retryOptions: RetryOptions;
@@ -98,33 +103,28 @@ export interface StorageTransportCallback<T> {
 
 export class StorageTransport {
   authClient: GoogleAuth<AuthClient>;
+  /** @internal */
+  readonly showCustomEndpointHint: boolean;
   private providedUserAgent?: string;
   private packageJson: PackageJson;
   private retryOptions: RetryOptions;
   private baseUrl: string;
   private timeout?: number;
   private projectId?: string;
-  private customEndpoint: boolean;
   private useAuthWithCustomEndpoint?: boolean;
   gaxiosInstance: Gaxios;
   private sharedInterceptors?: GaxiosInterceptor<GaxiosOptionsPrepared>[];
   private universeDomain: string;
 
   constructor(options: TransportParameters) {
-    const configuredUniverse = resolveConfiguredUniverseDomain(options);
+    const configuredUniverse = normalizeUniverseDomain(options.universeDomain);
     this.universeDomain = configuredUniverse || DEFAULT_UNIVERSE;
-    const defaultApiEndpoint = `https://storage.${this.universeDomain}`;
-    const sanitizedApiEndpoint = options.apiEndpoint
-      ? (PROTOCOL_REGEX.test(options.apiEndpoint)
-          ? options.apiEndpoint
-          : `https://${options.apiEndpoint}`
-        ).replace(/\/+$/, '')
-      : undefined;
-    this.customEndpoint =
-      options.customEndpoint !== undefined
-        ? options.customEndpoint
+    this.showCustomEndpointHint =
+      options.showCustomEndpointHint !== undefined
+        ? options.showCustomEndpointHint
         : Boolean(
-            sanitizedApiEndpoint && sanitizedApiEndpoint !== defaultApiEndpoint,
+            !configuredUniverse &&
+            isCustomEndpoint(options.apiEndpoint, this.universeDomain),
           );
 
     this.gaxiosInstance = options.gaxiosInstance || new Gaxios();
@@ -132,23 +132,15 @@ export class StorageTransport {
     if (options.authClient instanceof GoogleAuth) {
       this.authClient = options.authClient;
     } else {
-      const clientOptions = options.clientOptions
-        ? {...options.clientOptions}
-        : undefined;
-      const authOptions: GoogleAuthOptions = {
-        ...options,
-        authClient: options.authClient,
-        clientOptions,
-      };
-      if (configuredUniverse) {
-        if (clientOptions) {
-          delete (clientOptions as {universe_domain?: string}).universe_domain;
-        }
-        authOptions.universeDomain = configuredUniverse;
-      } else {
-        delete authOptions.universeDomain;
-      }
-      this.authClient = new GoogleAuth(authOptions);
+      this.authClient = new GoogleAuth(
+        buildGoogleAuthOptions(
+          {
+            ...options,
+            authClient: options.authClient,
+          },
+          configuredUniverse,
+        ),
+      );
     }
     this.providedUserAgent = options.userAgent;
     this.packageJson = getPackageJSON();
@@ -168,7 +160,7 @@ export class StorageTransport {
     callback?: StorageTransportCallback<T>,
   ): Promise<GaxiosResponse<T>> {
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.customEndpoint,
+      customEndpoint: this.showCustomEndpointHint,
     });
 
     // Project ID Resolution

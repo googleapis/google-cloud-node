@@ -19,7 +19,13 @@ import {Readable} from 'stream';
 import {Bucket, BucketMetadata} from './bucket.js';
 import {Channel} from './channel.js';
 import {File} from './file.js';
-import {normalize, resolveConfiguredUniverseDomain} from './util.js';
+import {
+  isCustomEndpoint,
+  normalize,
+  PROTOCOL_REGEX,
+  resolveConfiguredUniverseDomain,
+  sanitizeEndpoint,
+} from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
@@ -117,8 +123,8 @@ export interface StorageOptions extends Omit<GoogleAuthOptions, 'authClient'> {
    * configure `universeDomain` (nor update IAM signing endpoints,
    * virtual-hosted signed URL hosts, or Pub/Sub notification topic prefixes
    * for non-default universes). To target a non-default universe, set
-   * `universeDomain`, set the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment
-   * variable, or pass a universe-configured `authClient`.
+   * `universeDomain` or the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment
+   * variable.
    */
   apiEndpoint?: string;
   crc32cGenerator?: CRC32CValidatorGenerator;
@@ -280,7 +286,7 @@ export enum StorageExceptionMessages {
 
 export type GetHmacKeysResponse = [HmacKey[]];
 
-export const PROTOCOL_REGEX = /^(\w*):\/\//;
+export {PROTOCOL_REGEX};
 
 /**
  * Default behavior: Automatically retry retriable server errors.
@@ -792,8 +798,8 @@ export class Storage {
    * @property {string} [apiEndpoint = storage.googleapis.com] The API endpoint of the service used to make requests.
    *     Overrides only the Storage API request endpoint and does not configure `universeDomain`
    *     (nor update IAM signing endpoints, virtual-hosted signed URL hosts, or Pub/Sub notification
-   *     topic prefixes for non-default universes; configure `universeDomain`,
-   *     `GOOGLE_CLOUD_UNIVERSE_DOMAIN`, or a universe-configured `authClient` instead).
+   *     topic prefixes for non-default universes; configure `universeDomain` or
+   *     `GOOGLE_CLOUD_UNIVERSE_DOMAIN` instead).
    * @property {string} [universeDomain = googleapis.com] The default service domain for a given Cloud universe.
    * @property {boolean} [useAuthWithCustomEndpoint = false] Controls whether or not to use authentication when using a custom endpoint.
    * @property {Crc32cGeneratorCallback} [callback] A function that generates a CRC32C Validator. Defaults to {@link CRC32C}
@@ -865,11 +871,14 @@ export class Storage {
    * @param {StorageOptions} [options] Configuration options.
    */
   constructor(options: StorageOptions = {}) {
-    const configuredUniverse = resolveConfiguredUniverseDomain(options);
+    const configuredUniverse = resolveConfiguredUniverseDomain(
+      options.universeDomain,
+    );
     const universe = configuredUniverse || DEFAULT_UNIVERSE;
 
     let apiEndpoint = `https://storage.${universe}`;
     this.projectId = options.projectId;
+    let hasCustomApiEndpoint = false;
 
     // Note: EMULATOR_HOST is an experimental configuration variable. Use apiEndpoint instead.
     const EMULATOR_HOST = process.env.STORAGE_EMULATOR_HOST;
@@ -878,9 +887,15 @@ export class Storage {
       this.customEndpoint = true;
     }
 
-    if (options.apiEndpoint && options.apiEndpoint !== apiEndpoint) {
-      apiEndpoint = Storage.sanitizeEndpoint(options.apiEndpoint);
-      this.customEndpoint = true;
+    if (options.apiEndpoint) {
+      const sanitizedEndpoint = Storage.sanitizeEndpoint(options.apiEndpoint);
+      if (sanitizedEndpoint !== apiEndpoint) {
+        apiEndpoint = sanitizedEndpoint;
+      }
+      if (isCustomEndpoint(sanitizedEndpoint, universe)) {
+        this.customEndpoint = true;
+        hasCustomApiEndpoint = true;
+      }
     }
 
     options = Object.assign({}, options, {apiEndpoint});
@@ -947,6 +962,9 @@ export class Storage {
       ...config,
       ...options,
       customEndpoint: this.customEndpoint,
+      showCustomEndpointHint: Boolean(
+        !configuredUniverse && hasCustomApiEndpoint,
+      ),
       universeDomain: configuredUniverse,
       interceptors: this.interceptors,
     });
@@ -956,10 +974,7 @@ export class Storage {
   }
 
   private static sanitizeEndpoint(url: string) {
-    if (!PROTOCOL_REGEX.test(url)) {
-      url = `https://${url}`;
-    }
-    return url.replace(/\/+$/, ''); // Remove trailing slashes
+    return sanitizeEndpoint(url);
   }
 
   /**
