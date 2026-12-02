@@ -758,7 +758,10 @@ describe('universe domain', () => {
         false,
       );
       assert.strictEqual(
-        isCustomEndpoint('HTTPS://STORAGE.GOOGLEAPIS.COM:443/', DEFAULT_UNIVERSE),
+        isCustomEndpoint(
+          'HTTPS://STORAGE.GOOGLEAPIS.COM:443/',
+          DEFAULT_UNIVERSE,
+        ),
         false,
       );
       assert.strictEqual(
