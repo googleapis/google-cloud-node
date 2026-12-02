@@ -60,6 +60,7 @@ import {
   handleContextValidation,
   getMime,
   assertUniverseDomain,
+  assertUniverseDomainIfKnown,
   signBlob,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
@@ -3635,7 +3636,11 @@ class File extends ServiceObject<File, FileMetadata> {
 
     const gaxios = new Gaxios();
     const storageInterceptors = this.storage?.interceptors || [];
-    const fileInterceptors = this.interceptors || [];
+    // This request is sent without credentials and only reads the status of
+    // the response, so the encryption key of the file is not needed.
+    const fileInterceptors = (this.interceptors || []).filter(
+      interceptor => interceptor !== this.encryptionKeyInterceptor,
+    );
     const allInterceptors = storageInterceptors.concat(fileInterceptors);
 
     for (const curInter of allInterceptors) {
@@ -3644,6 +3649,12 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
+        // The request is sent without credentials, but it must still go to
+        // the universe domain that the credentials of the client belong to.
+        await assertUniverseDomainIfKnown(
+          this.storageTransport.authClient,
+          this.storage.universeDomain,
+        );
         await gaxios.request({
           method: 'GET',
           url,

@@ -4302,6 +4302,67 @@ describe('File', () => {
         done();
       });
     });
+
+    it('should not send the encryption key but keep other interceptors', async () => {
+      gaxiosStub.resolves({data: {}});
+      const customInterceptor = {
+        resolved: (reqOpts: GaxiosOptionsPrepared) => {
+          reqOpts.headers.set('x-custom-header', 'custom-value');
+          return Promise.resolve(reqOpts);
+        },
+      };
+      file.interceptors.push(customInterceptor);
+      file.setEncryptionKey('abcdefghijklmnopqrstuvwxyz123456');
+
+      await file.isPublic();
+
+      const gaxios = gaxiosStub.thisValues[0] as Gaxios;
+      let reqOpts = {headers: new Headers()} as GaxiosOptionsPrepared;
+      for (const interceptor of gaxios.interceptors.request) {
+        reqOpts = await interceptor!.resolved!(reqOpts);
+      }
+      assert.strictEqual(
+        reqOpts.headers.get('x-custom-header'),
+        'custom-value',
+      );
+      assert.strictEqual(reqOpts.headers.has('x-goog-encryption-key'), false);
+      assert.strictEqual(
+        reqOpts.headers.has('x-goog-encryption-key-sha256'),
+        false,
+      );
+      assert.strictEqual(
+        reqOpts.headers.has('x-goog-encryption-algorithm'),
+        false,
+      );
+      // The key is still used for the other requests of the file.
+      assert.strictEqual(file.interceptors.length, 2);
+    });
+
+    it('should reject credentials of another universe domain', async () => {
+      gaxiosStub.resolves({data: {}});
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+      });
+      const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+
+      await assert.rejects(otherFile.isPublic(), MISMATCH);
+      assert.strictEqual(gaxiosStub.called, false);
+    });
+
+    it('should send the request when no credentials are found', async () => {
+      gaxiosStub.resolves({data: {}});
+      const storage = new Storage({projectId: PROJECT_ID});
+      sandbox
+        .stub(storage.storageTransport.authClient, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+      const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+
+      const [isPublic] = await otherFile.isPublic();
+
+      assert.strictEqual(isPublic, true);
+      assert.strictEqual(gaxiosStub.calledOnce, true);
+    });
   });
 
   describe('moveFileAtomic', () => {

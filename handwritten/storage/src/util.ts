@@ -452,6 +452,9 @@ function isA(
   return client instanceof type || client?.constructor?.name === type.name;
 }
 
+/** The credentials of a client belong to another universe domain. */
+class UniverseDomainMismatchError extends Error {}
+
 /**
  * Verifies that the credentials of `auth` belong to `universeDomain`. An
  * absent auth object has no credentials to verify.
@@ -486,10 +489,30 @@ export async function assertUniverseDomain(
     isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
   ].find(domain => domain && domain !== universeDomain);
   if (found) {
-    throw new Error(
+    throw new UniverseDomainMismatchError(
       `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${found}). ` +
         "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
     );
+  }
+}
+
+/**
+ * Verifies the credentials of `auth` for a request that is sent without them.
+ * Credentials found to belong to another universe domain are rejected like in
+ * {@link assertUniverseDomain}. The request needs no credentials, so it is not
+ * held back when none are found or their universe domain cannot be read.
+ *
+ * @param auth The auth object of the client.
+ * @param universeDomain The universe domain the client is configured for.
+ */
+export async function assertUniverseDomainIfKnown(
+  auth: object | undefined,
+  universeDomain: string,
+) {
+  try {
+    await assertUniverseDomain(auth, universeDomain);
+  } catch (e) {
+    if (e instanceof UniverseDomainMismatchError) throw e;
   }
 }
 
