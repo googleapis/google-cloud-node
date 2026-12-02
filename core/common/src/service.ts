@@ -19,7 +19,7 @@
 const arrify = require('arrify');
 import * as extend from 'extend';
 import {AuthClient, GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
-import * as r from 'teeny-request';
+import {Request} from 'teeny-request';
 
 import {Interceptor} from './service-object';
 import {
@@ -172,6 +172,7 @@ export class Service {
     if (!callback) {
       return this.getProjectIdAsync();
     }
+    // eslint-disable-next-line promise/catch-or-return
     this.getProjectIdAsync().then(p => callback(null, p), callback);
   }
 
@@ -192,7 +193,7 @@ export class Service {
    * @param {string} reqOpts.uri - A URI relative to the baseUrl.
    * @param {function} callback - The callback function passed to `request`.
    */
-  private request_(reqOpts: StreamRequestOptions): r.Request;
+  private request_(reqOpts: StreamRequestOptions): Request;
   private request_(
     reqOpts: DecorateRequestOptions,
     callback: BodyResponseCallback,
@@ -200,7 +201,7 @@ export class Service {
   private request_(
     reqOpts: DecorateRequestOptions | StreamRequestOptions,
     callback?: BodyResponseCallback,
-  ): void | r.Request {
+  ): void | Request {
     reqOpts = extend(true, {}, reqOpts, {timeout: this.timeout});
     const isAbsoluteUrl = reqOpts.uri.indexOf('http') === 0;
     const uriComponents = [this.baseUrl];
@@ -259,7 +260,7 @@ export class Service {
     });
 
     if (reqOpts.shouldReturnStream) {
-      return this.makeAuthenticatedRequest(reqOpts) as {} as r.Request;
+      return this.makeAuthenticatedRequest(reqOpts) as {} as Request;
     } else {
       this.makeAuthenticatedRequest(reqOpts, callback);
     }
@@ -285,7 +286,7 @@ export class Service {
    * @param {object} reqOpts - Request options that are passed to `request`.
    * @param {string} reqOpts.uri - A URI relative to the baseUrl.
    */
-  requestStream(reqOpts: DecorateRequestOptions): r.Request {
+  requestStream(reqOpts: DecorateRequestOptions): Request {
     const opts = extend(true, reqOpts, {shouldReturnStream: true});
     return (Service.prototype.request_ as Function).call(this, opts);
   }
