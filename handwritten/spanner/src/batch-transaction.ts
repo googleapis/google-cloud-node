@@ -427,7 +427,9 @@ class BatchTransaction extends Snapshot {
       return;
     }
 
-    this.run(partition as ExecuteSqlRequest, cb as RunCallback);
+    this._run(partition as ExecuteSqlRequest, cb as RunCallback, {
+      preEncodedParams: true,
+    });
   }
   /**
    * Executes partition in streaming mode.
@@ -481,7 +483,7 @@ class BatchTransaction extends Snapshot {
     if (isString(partition.table)) {
       return this.createReadStream(partition.table, partition);
     }
-    return this.runStream(partition);
+    return this._runStream(partition, {preEncodedParams: true});
   }
   /**
    * @typedef {object} TransactionIdentifier

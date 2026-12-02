@@ -93,6 +93,8 @@ class FakeTransaction {
   }
 
   run() {}
+  _run() {}
+  _runStream() {}
   read() {}
 }
 
@@ -509,12 +511,13 @@ describe('BatchTransaction', () => {
 
     it('should make query requests for non-read partitions', () => {
       const partition = {sql: 'SELECT * FROM Singers'};
-      const stub = sandbox.stub(batchTransaction, 'run');
+      const stub = sandbox.stub(batchTransaction, '_run');
 
       batchTransaction.execute(partition, assert.ifError);
 
-      const query = stub.lastCall.args[0];
+      const [query, , options] = stub.lastCall.args;
       assert.strictEqual(query, partition);
+      assert.deepStrictEqual(options, {preEncodedParams: true});
     });
 
     it('should make read requests for read partitions with request options', () => {
@@ -538,12 +541,13 @@ describe('BatchTransaction', () => {
         dataBoostEnabled: true,
         directedReadOptions: directedReadOptionsForRequest,
       };
-      const stub = sandbox.stub(batchTransaction, 'run');
+      const stub = sandbox.stub(batchTransaction, '_run');
 
       batchTransaction.execute(partition, assert.ifError);
 
-      const query = stub.lastCall.args[0];
+      const [query, , options] = stub.lastCall.args;
       assert.strictEqual(query, partition);
+      assert.deepStrictEqual(options, {preEncodedParams: true});
     });
 
     it('should make read requests for read partitions using await', async () => {
@@ -578,8 +582,9 @@ describe('BatchTransaction', () => {
     it('should make query streams for query partitions', () => {
       const partition = {sql: 'SELECT * FROM Singers'};
 
-      batchTransaction.runStream = query => {
+      batchTransaction._runStream = (query, options) => {
         assert.strictEqual(query, partition);
+        assert.deepStrictEqual(options, {preEncodedParams: true});
         return STREAM;
       };
 
