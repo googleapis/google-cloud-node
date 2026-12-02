@@ -2313,6 +2313,7 @@ class File extends ServiceObject<File, FileMetadata> {
           await assertUniverseDomain(
             this.storageTransport.authClient,
             this.storage.universeDomain,
+            {customEndpoint: this.storage.customEndpoint},
           );
         }
 
@@ -3096,6 +3097,7 @@ class File extends ServiceObject<File, FileMetadata> {
       this.storage.universeDomain,
       policyBase64,
       options.signingEndpoint,
+      {customEndpoint: this.storage.customEndpoint},
     ).then(
       // eslint-disable-next-line promise/always-return
       signature => {
@@ -3287,6 +3289,7 @@ class File extends ServiceObject<File, FileMetadata> {
           this.storage.universeDomain,
           policyBase64,
           options.signingEndpoint,
+          {customEndpoint: this.storage.customEndpoint},
         );
         const signatureHex = Buffer.from(signature, 'base64').toString('hex');
         const universe = this.parent.storage.universeDomain;

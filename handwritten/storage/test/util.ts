@@ -31,7 +31,6 @@ import {
   resolveConfiguredUniverseDomain,
   resolveUniverseDomain,
   signBlob,
-  UNIVERSE_DOMAIN_CONFLICT_ERROR,
 } from '../src/util.js';
 
 const utilPath = require.resolve('../src/util.js');
@@ -292,7 +291,15 @@ describe('universe domain', () => {
           authFor(serviceAccount(OTHER_UNIVERSE)),
           DEFAULT_UNIVERSE,
         ),
-        MISMATCH,
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain found in the credentials (${OTHER_UNIVERSE}). ` +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+          );
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        },
       );
       await assert.rejects(
         assertUniverseDomain(
@@ -300,6 +307,37 @@ describe('universe domain', () => {
           OTHER_UNIVERSE,
         ),
         MISMATCH,
+      );
+    });
+
+    it('should include custom-endpoint guidance hint only when customEndpoint is true', async () => {
+      await assert.rejects(
+        assertUniverseDomain(
+          authFor(serviceAccount(OTHER_UNIVERSE)),
+          DEFAULT_UNIVERSE,
+          {customEndpoint: true},
+        ),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+          );
+          return true;
+        },
+      );
+
+      await assert.rejects(
+        assertUniverseDomain(
+          authFor(serviceAccount(OTHER_UNIVERSE)),
+          DEFAULT_UNIVERSE,
+          {customEndpoint: false},
+        ),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        },
       );
     });
 
@@ -543,7 +581,27 @@ describe('universe domain', () => {
       const auth = authFor(serviceAccount(OTHER_UNIVERSE));
       const sign = sandbox.stub(auth, 'sign').resolves('signature');
 
-      await assert.rejects(signBlob(auth, DEFAULT_UNIVERSE, 'data'), MISMATCH);
+      await assert.rejects(
+        signBlob(auth, DEFAULT_UNIVERSE, 'data'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        },
+      );
+      await assert.rejects(
+        signBlob(auth, DEFAULT_UNIVERSE, 'data', undefined, {
+          customEndpoint: true,
+        }),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+          );
+          return true;
+        },
+      );
       assert.strictEqual(sign.called, false);
     });
   });
@@ -569,35 +627,10 @@ describe('universe domain', () => {
       assert.strictEqual(resolveUniverseDomain({}), DEFAULT_UNIVERSE);
     });
 
-    it('should resolve camelCase universeDomain and snake_case universe_domain', () => {
+    it('should resolve camelCase universeDomain', () => {
       assert.strictEqual(
         resolveUniverseDomain({universeDomain: OTHER_UNIVERSE}),
         OTHER_UNIVERSE,
-      );
-      assert.strictEqual(
-        resolveUniverseDomain({universe_domain: OTHER_UNIVERSE}),
-        OTHER_UNIVERSE,
-      );
-    });
-
-    it('should allow setting both universeDomain and universe_domain to the same value', () => {
-      assert.strictEqual(
-        resolveUniverseDomain({
-          universeDomain: OTHER_UNIVERSE,
-          universe_domain: OTHER_UNIVERSE,
-        }),
-        OTHER_UNIVERSE,
-      );
-    });
-
-    it('should throw when universeDomain and universe_domain are set to different values', () => {
-      assert.throws(
-        () =>
-          resolveUniverseDomain({
-            universeDomain: OTHER_UNIVERSE,
-            universe_domain: 'different-universe.test',
-          }),
-        {message: UNIVERSE_DOMAIN_CONFLICT_ERROR},
       );
     });
 
@@ -627,7 +660,7 @@ describe('universe domain', () => {
       );
     });
 
-    it('should follow precedence: universeDomain -> universe_domain -> env -> authClient -> default', () => {
+    it('should follow precedence: universeDomain -> env -> authClient -> default', () => {
       const authClient = new OAuth2Client({universeDomain: 'auth.test'});
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.test';
 
@@ -637,13 +670,6 @@ describe('universe domain', () => {
           authClient,
         }),
         'camel.test',
-      );
-      assert.strictEqual(
-        resolveUniverseDomain({
-          universe_domain: 'snake.test',
-          authClient,
-        }),
-        'snake.test',
       );
       assert.strictEqual(resolveUniverseDomain({authClient}), 'env.test');
 
@@ -736,14 +762,13 @@ describe('universe domain', () => {
       assert.strictEqual(
         resolveUniverseDomain({
           universeDomain: '   ',
-          universe_domain: OTHER_UNIVERSE,
+          authClient: paddedClient,
         }),
         OTHER_UNIVERSE,
       );
       assert.strictEqual(
         resolveUniverseDomain({
           universeDomain: ` ${OTHER_UNIVERSE} `,
-          universe_domain: OTHER_UNIVERSE,
         }),
         OTHER_UNIVERSE,
       );

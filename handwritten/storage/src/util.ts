@@ -395,12 +395,8 @@ interface CredentialFile {
   source_credentials?: CredentialFile;
 }
 
-export const UNIVERSE_DOMAIN_CONFLICT_ERROR =
-  'Please set either universe_domain or universeDomain, but not both.';
-
 export interface UniverseDomainOptions {
   universeDomain?: string;
-  universe_domain?: string;
   authClient?: unknown;
 }
 
@@ -512,13 +508,10 @@ export function getUniverseDomainFromAuthClient(
  * `DEFAULT_UNIVERSE`.
  *
  * Precedence:
- * `universeDomain` -> `universe_domain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`
+ * `universeDomain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`
  * -> `options.authClient` (when `useAuthClient` is enabled).
  *
- * Throws if both `universeDomain` and `universe_domain` are set to different
- * non-empty values.
- *
- * @param options Options containing universe domain fields and/or `authClient`.
+ * @param options Options containing `universeDomain` and/or `authClient`.
  * @param config Controls whether env var and `authClient` fallbacks are checked.
  */
 export function resolveConfiguredUniverseDomain(
@@ -528,12 +521,7 @@ export function resolveConfiguredUniverseDomain(
     useAuthClient = true,
   }: {useEnv?: boolean; useAuthClient?: boolean} = {},
 ): string | undefined {
-  const camelUniverse = normalizeUniverseDomain(options.universeDomain);
-  const snakeUniverse = normalizeUniverseDomain(options.universe_domain);
-
-  if (camelUniverse && snakeUniverse && camelUniverse !== snakeUniverse) {
-    throw new Error(UNIVERSE_DOMAIN_CONFLICT_ERROR);
-  }
+  const explicitUniverse = normalizeUniverseDomain(options.universeDomain);
 
   const envUniverse =
     useEnv && typeof process === 'object' && typeof process.env === 'object'
@@ -544,7 +532,7 @@ export function resolveConfiguredUniverseDomain(
     ? getUniverseDomainFromAuthClient(options.authClient)
     : undefined;
 
-  return camelUniverse || snakeUniverse || envUniverse || authClientUniverse;
+  return explicitUniverse || envUniverse || authClientUniverse;
 }
 
 /**
@@ -600,16 +588,22 @@ function isA(
   return client instanceof type || client?.constructor?.name === type.name;
 }
 
+export interface AssertUniverseDomainOptions {
+  customEndpoint?: boolean;
+}
+
 /**
  * Verifies that the credentials of `auth` belong to `universeDomain`. An
  * absent auth object has no credentials to verify.
  *
  * @param auth The auth object used for the request.
  * @param universeDomain The universe domain the client is configured for.
+ * @param options Additional context for error reporting.
  */
 export async function assertUniverseDomain(
   auth: object | undefined,
   universeDomain: string,
+  options?: AssertUniverseDomainOptions,
 ) {
   let googleAuth = auth as Partial<GoogleAuth> | undefined;
   // An object that does not create a client is the client itself.
@@ -638,9 +632,13 @@ export async function assertUniverseDomain(
       : normalizeUniverseDomain(client?.universeDomain),
   ].find(domain => domain && domain !== normalizedTarget);
   if (found) {
+    const customEndpointHint = options?.customEndpoint
+      ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
+      : '';
     throw new Error(
       `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
-        "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default." +
+        customEndpointHint,
     );
   }
 }
@@ -653,14 +651,16 @@ export async function assertUniverseDomain(
  * @param universeDomain The universe domain the client is configured for.
  * @param data The data to sign.
  * @param endpoint A custom signing endpoint.
+ * @param options Additional context for universe domain error reporting.
  */
 export async function signBlob(
   auth: {sign(data: string, endpoint?: string): Promise<string>},
   universeDomain: string,
   data: string,
   endpoint?: string,
+  options?: AssertUniverseDomainOptions,
 ) {
-  await assertUniverseDomain(auth, universeDomain);
+  await assertUniverseDomain(auth, universeDomain, options);
   return auth.sign(
     data,
     endpoint ||

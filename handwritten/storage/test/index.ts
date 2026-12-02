@@ -48,6 +48,7 @@ import {
   Storage,
   StorageExceptionMessages,
 } from '../src/storage.js';
+import {SigningError} from '../src/signer.js';
 import {StorageTransport} from '../src/storage-transport.js';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -1446,8 +1447,6 @@ describe('Storage', () => {
     const OTHER_UNIVERSE = 'example-universe.test';
     const MISMATCH =
       /does not match the universe domain found in the credentials/;
-    const CONFLICT =
-      /Please set either universe_domain or universeDomain, but not both\./;
     const OTHER_UNIVERSE_CREDENTIALS = {
       type: 'service_account',
       client_email: 'test@example.iam.gserviceaccount.com',
@@ -1518,66 +1517,6 @@ describe('Storage', () => {
     });
 
     describe('resolution and precedence', () => {
-      it('should accept snake_case universe_domain and propagate to endpoint and transport', async () => {
-        const s = new Storage({
-          projectId: PROJECT_ID,
-          universe_domain: OTHER_UNIVERSE,
-          credentials: OTHER_UNIVERSE_CREDENTIALS,
-        });
-
-        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
-        assert.strictEqual(s.apiEndpoint, `https://storage.${OTHER_UNIVERSE}`);
-        assert.strictEqual(
-          s.baseUrl,
-          `https://storage.${OTHER_UNIVERSE}/storage/v1`,
-        );
-        assert.strictEqual(s.customEndpoint, false);
-
-        const requestStub = sandbox
-          .stub(s.storageTransport.authClient, 'request')
-          .resolves({data: {items: []}, headers: new Headers()} as never);
-
-        await s.getBuckets();
-        assert.strictEqual(requestStub.calledOnce, true);
-        assert.strictEqual(
-          requestStub.firstCall.args[0].url,
-          `https://storage.${OTHER_UNIVERSE}/storage/v1/b`,
-        );
-      });
-
-      it('should reject default-universe credentials when snake_case universe_domain is configured', async () => {
-        const s = new Storage({
-          projectId: PROJECT_ID,
-          universe_domain: OTHER_UNIVERSE,
-          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
-        });
-
-        await assert.rejects(s.getBuckets(), MISMATCH);
-      });
-
-      it('should allow setting both universeDomain and universe_domain to the same value', () => {
-        const s = new Storage({
-          projectId: PROJECT_ID,
-          universeDomain: OTHER_UNIVERSE,
-          universe_domain: OTHER_UNIVERSE,
-        });
-
-        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
-        assert.strictEqual(s.apiEndpoint, `https://storage.${OTHER_UNIVERSE}`);
-      });
-
-      it('should throw if universeDomain and universe_domain are set to different values', () => {
-        assert.throws(
-          () =>
-            new Storage({
-              projectId: PROJECT_ID,
-              universeDomain: OTHER_UNIVERSE,
-              universe_domain: 'different-universe.test',
-            }),
-          CONFLICT,
-        );
-      });
-
       it('should resolve from GOOGLE_CLOUD_UNIVERSE_DOMAIN when options are unset', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
 
@@ -1638,7 +1577,7 @@ describe('Storage', () => {
         );
       });
 
-      it('should prioritize universeDomain and universe_domain over GOOGLE_CLOUD_UNIVERSE_DOMAIN and authClient', () => {
+      it('should prioritize universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN and authClient', () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
         const authClient = new OAuth2Client({
           universeDomain: 'auth-universe.test',
@@ -1653,17 +1592,6 @@ describe('Storage', () => {
         assert.strictEqual(
           camelStorage.apiEndpoint,
           'https://storage.camel-universe.test',
-        );
-
-        const snakeStorage = new Storage({
-          projectId: PROJECT_ID,
-          universe_domain: 'snake-universe.test',
-          authClient,
-        });
-        assert.strictEqual(snakeStorage.universeDomain, 'snake-universe.test');
-        assert.strictEqual(
-          snakeStorage.apiEndpoint,
-          'https://storage.snake-universe.test',
         );
 
         const envStorage = new Storage({
@@ -1724,7 +1652,7 @@ describe('Storage', () => {
         assert.strictEqual(emulatorStorage.customEndpoint, true);
       });
 
-      it('should allow explicit DEFAULT_UNIVERSE via universeDomain or universe_domain to override GOOGLE_CLOUD_UNIVERSE_DOMAIN and authClient', async () => {
+      it('should allow explicit DEFAULT_UNIVERSE via universeDomain to override GOOGLE_CLOUD_UNIVERSE_DOMAIN and authClient', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
         const tpcClient = new OAuth2Client({universeDomain: OTHER_UNIVERSE});
 
@@ -1739,18 +1667,6 @@ describe('Storage', () => {
           `https://storage.${DEFAULT_UNIVERSE}`,
         );
         await assert.rejects(camelDefault.getBuckets(), MISMATCH);
-
-        const snakeDefault = new Storage({
-          projectId: PROJECT_ID,
-          universe_domain: DEFAULT_UNIVERSE,
-          authClient: tpcClient,
-        });
-        assert.strictEqual(snakeDefault.universeDomain, DEFAULT_UNIVERSE);
-        assert.strictEqual(
-          snakeDefault.apiEndpoint,
-          `https://storage.${DEFAULT_UNIVERSE}`,
-        );
-        await assert.rejects(snakeDefault.getBuckets(), MISMATCH);
       });
 
       it('should not mutate frozen or shared clientOptions and should not let clientOptions.universe_domain shadow resolved universeDomain', async () => {
@@ -1795,9 +1711,25 @@ describe('Storage', () => {
           .resolves({data: {items: []}, headers: new Headers()} as never);
         await sShadow.getBuckets();
         assert.strictEqual(reqShadow.calledOnce, true);
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = DEFAULT_UNIVERSE;
+        const sEnvShadow = new Storage({
+          projectId: PROJECT_ID,
+          clientOptions: {universe_domain: OTHER_UNIVERSE},
+          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+        });
+        const reqEnvShadow = sandbox
+          .stub(sEnvShadow.storageTransport.authClient, 'request')
+          .resolves({data: {items: []}, headers: new Headers()} as never);
+        await sEnvShadow.getBuckets();
+        assert.strictEqual(reqEnvShadow.calledOnce, true);
       });
 
-      it('should keep default universe domain when only apiEndpoint is set', async () => {
+      it('should keep default universe domain when only apiEndpoint is set and include custom-endpoint guidance hint on mismatch', async () => {
+        const CUSTOM_ENDPOINT_HINT =
+          /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
+
+        // 1. Custom apiEndpoint only: universeDomain stays googleapis.com and mismatch includes hint
         const s = new Storage({
           projectId: PROJECT_ID,
           apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -1807,7 +1739,108 @@ describe('Storage', () => {
         assert.strictEqual(s.universeDomain, DEFAULT_UNIVERSE);
         assert.strictEqual(s.apiEndpoint, `https://storage.${OTHER_UNIVERSE}`);
         assert.strictEqual(s.customEndpoint, true);
-        await assert.rejects(s.getBuckets(), MISMATCH);
+        await assert.rejects(s.getBuckets(), (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+          return true;
+        });
+
+        // Simple upload and signing also preserve error types and include hint
+        const testFile = s.bucket(BUCKET_NAME).file('test-file.txt');
+        await assert.rejects(
+          new Promise<void>((resolve, reject) => {
+            const ws = testFile.createWriteStream({resumable: false});
+            ws.on('error', reject);
+            ws.on('finish', resolve);
+            ws.end('hello');
+          }),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            return true;
+          },
+        );
+
+        await assert.rejects(
+          testFile.getSignedUrl({
+            version: 'v4',
+            action: 'read',
+            expires: Date.now() + 60_000,
+          }),
+          (err: Error) => {
+            assert.ok(err instanceof SigningError);
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            return true;
+          },
+        );
+
+        await assert.rejects(
+          testFile.generateSignedPostPolicyV4({
+            expires: Date.now() + 60_000,
+          }),
+          (err: Error) => {
+            assert.ok(err instanceof SigningError);
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            return true;
+          },
+        );
+
+        // Authenticated resumable upload with custom endpoint also includes hint
+        const authCustomStorage = new Storage({
+          projectId: PROJECT_ID,
+          apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          useAuthWithCustomEndpoint: true,
+          credentials: OTHER_UNIVERSE_CREDENTIALS,
+        });
+        await assert.rejects(
+          authCustomStorage
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .createResumableUpload(),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            return true;
+          },
+        );
+
+        // 2. Without custom apiEndpoint (or with default apiEndpoint): standard message without hint
+        const defaultEndpointStorage = new Storage({
+          projectId: PROJECT_ID,
+          credentials: OTHER_UNIVERSE_CREDENTIALS,
+        });
+        await assert.rejects(
+          defaultEndpointStorage.getBuckets(),
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain found in the credentials (${OTHER_UNIVERSE}). ` +
+                "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+            );
+            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            return true;
+          },
+        );
+
+        const explicitDefaultEndpointStorage = new Storage({
+          projectId: PROJECT_ID,
+          apiEndpoint: `https://storage.${DEFAULT_UNIVERSE}`,
+          credentials: OTHER_UNIVERSE_CREDENTIALS,
+        });
+        assert.strictEqual(
+          explicitDefaultEndpointStorage.customEndpoint,
+          false,
+        );
+        await assert.rejects(
+          explicitDefaultEndpointStorage.getBuckets(),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            return true;
+          },
+        );
       });
     });
 

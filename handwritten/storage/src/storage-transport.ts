@@ -33,6 +33,7 @@ import {getPackageJSON} from './package-json-helper.cjs';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
   IdempotencyStrategy,
+  PROTOCOL_REGEX,
   RETRYABLE_ERR_FN_DEFAULT,
   RetryOptions,
 } from './storage.js';
@@ -76,7 +77,6 @@ interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   scopes: string | string[];
   timeout?: number;
   token?: string;
-  universe_domain?: string;
   useAuthWithCustomEndpoint?: boolean;
   userAgent?: string;
   gaxiosInstance?: Gaxios;
@@ -104,6 +104,7 @@ export class StorageTransport {
   private baseUrl: string;
   private timeout?: number;
   private projectId?: string;
+  private customEndpoint: boolean;
   private useAuthWithCustomEndpoint?: boolean;
   gaxiosInstance: Gaxios;
   private sharedInterceptors?: GaxiosInterceptor<GaxiosOptionsPrepared>[];
@@ -112,6 +113,19 @@ export class StorageTransport {
   constructor(options: TransportParameters) {
     const configuredUniverse = resolveConfiguredUniverseDomain(options);
     this.universeDomain = configuredUniverse || DEFAULT_UNIVERSE;
+    const defaultApiEndpoint = `https://storage.${this.universeDomain}`;
+    const sanitizedApiEndpoint = options.apiEndpoint
+      ? (PROTOCOL_REGEX.test(options.apiEndpoint)
+          ? options.apiEndpoint
+          : `https://${options.apiEndpoint}`
+        ).replace(/\/+$/, '')
+      : undefined;
+    this.customEndpoint =
+      options.customEndpoint !== undefined
+        ? options.customEndpoint
+        : Boolean(
+            sanitizedApiEndpoint && sanitizedApiEndpoint !== defaultApiEndpoint,
+          );
 
     this.gaxiosInstance = options.gaxiosInstance || new Gaxios();
     this.sharedInterceptors = options.interceptors;
@@ -126,7 +140,6 @@ export class StorageTransport {
         authClient: options.authClient,
         clientOptions,
       };
-      delete (authOptions as {universe_domain?: string}).universe_domain;
       if (configuredUniverse) {
         if (clientOptions) {
           delete (clientOptions as {universe_domain?: string}).universe_domain;
@@ -154,7 +167,9 @@ export class StorageTransport {
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
   ): Promise<GaxiosResponse<T>> {
-    await assertUniverseDomain(this.authClient, this.universeDomain);
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      customEndpoint: this.customEndpoint,
+    });
 
     // Project ID Resolution
     if (!this.projectId) {

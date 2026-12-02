@@ -2873,38 +2873,12 @@ describe('resumable-upload', () => {
       await assert.rejects(up.createURI(), mismatch);
     });
 
-    it('should resolve universe_domain, GOOGLE_CLOUD_UNIVERSE_DOMAIN, authClient, and authConfig universe domain', async () => {
+    it('should resolve GOOGLE_CLOUD_UNIVERSE_DOMAIN, authClient, and authConfig universe domain', async () => {
       const savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
       delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
       const mismatch =
         /does not match the universe domain found in the credentials/;
       try {
-        const snakeUp = upload({
-          bucket: BUCKET,
-          file: FILE,
-          authConfig: {keyFile},
-          universe_domain: 'snake-universe.test',
-          retryOptions: RETRY_OPTIONS,
-        });
-        assert.strictEqual(
-          snakeUp.apiEndpoint,
-          'https://storage.snake-universe.test',
-        );
-        await assert.rejects(snakeUp.makeRequest(REQ_OPTS), mismatch);
-        await assert.rejects(snakeUp.createURI(), mismatch);
-
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              universeDomain: 'camel-universe.test',
-              universe_domain: 'snake-universe.test',
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /Please set either universe_domain or universeDomain, but not both\./,
-        );
-
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
         const envUp = upload({
           bucket: BUCKET,
@@ -2954,6 +2928,43 @@ describe('resumable-upload', () => {
           'https://storage.auth-config-universe.test',
         );
         await assert.rejects(authConfigUp.makeRequest(REQ_OPTS), mismatch);
+
+        const customEndpointUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          apiEndpoint: 'https://storage.custom-universe.test',
+          useAuthWithCustomEndpoint: true,
+          authClient: new OAuth2Client({
+            universeDomain: 'custom-universe.test',
+          }),
+          retryOptions: RETRY_OPTIONS,
+        });
+        assert.strictEqual(
+          customEndpointUp.apiEndpoint,
+          'https://storage.custom-universe.test',
+        );
+        // authClient universe domain resolves to custom-universe.test; test
+        // mismatch when explicit universeDomain conflicts with custom endpoint
+        const customMismatchUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          apiEndpoint: 'https://storage.custom-universe.test',
+          useAuthWithCustomEndpoint: true,
+          authConfig: {keyFile},
+          universeDomain: 'other-universe.test',
+          retryOptions: RETRY_OPTIONS,
+        });
+        await assert.rejects(
+          customMismatchUp.makeRequest(REQ_OPTS),
+          (err: Error) => {
+            assert.match(err.message, mismatch);
+            assert.match(
+              err.message,
+              /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+            );
+            return true;
+          },
+        );
       } finally {
         if (savedEnv === undefined) {
           delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;

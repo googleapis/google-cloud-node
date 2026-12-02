@@ -222,12 +222,6 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   universeDomain?: string;
 
   /**
-   * The service domain for a given Cloud universe.
-   * Alias for `universeDomain`.
-   */
-  universe_domain?: string;
-
-  /**
    * If you already have a resumable URI from a previously-created resumable
    * upload, just pass it in here and we'll use that.
    *
@@ -360,6 +354,7 @@ export class Upload extends Writable {
   private localWriteCacheByteLength = 0;
   private upstreamEnded = false;
   private universeDomain: string;
+  private customEndpoint: boolean;
   #gcclGcsCmd?: string;
 
   constructor(cfg: UploadConfig) {
@@ -384,7 +379,6 @@ export class Upload extends Writable {
 
     const configuredUniverse = resolveConfiguredUniverseDomain({
       universeDomain: cfg.universeDomain,
-      universe_domain: cfg.universe_domain,
       authClient:
         cfg.authClient ||
         (cfg.authConfig
@@ -421,9 +415,12 @@ export class Upload extends Writable {
     }
     this.authClient = cfg.authClient || new GoogleAuth(authConfig);
 
-    this.apiEndpoint = `https://storage.${universe}`;
+    const defaultApiEndpoint = `https://storage.${universe}`;
+    this.apiEndpoint = defaultApiEndpoint;
+    this.customEndpoint = false;
     if (cfg.apiEndpoint && cfg.apiEndpoint !== this.apiEndpoint) {
       this.apiEndpoint = this.sanitizeEndpoint(cfg.apiEndpoint);
+      this.customEndpoint = this.apiEndpoint !== defaultApiEndpoint;
 
       const hostname = new URL(this.apiEndpoint).hostname;
 
@@ -1400,7 +1397,9 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      customEndpoint: this.customEndpoint,
+    });
     const res = await this.authClient.request<{error?: object}>(
       combinedReqOpts,
     );
@@ -1444,7 +1443,9 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      customEndpoint: this.customEndpoint,
+    });
     const res = await this.authClient.request(combinedReqOpts);
     const successfulRequest = await this.onResponse(res);
     this.removeListener('error', errorCallback);
