@@ -6733,20 +6733,21 @@ describe.skipClassic('Pipeline class', () => {
     }
 
     it('zero result scalar returns null', async () => {
+      const booksCol = getTestRoot();
       const testDocs = {
-        [`${randomCol.path}/book1`]: {title: 'A Book Title'},
+        [`${booksCol.path}/book1`]: {title: 'A Book Title'},
       };
 
       await withSubqueryData(testDocs, async () => {
         const emptyScalar = firestore
           .pipeline()
-          .collection(`${randomCol.path}/book1/reviews`)
+          .collection(`${booksCol.path}/book1/reviews`)
           .where(equal('reviewer', 'Alice'))
           .select(currentDocument().as('data'));
 
         const results = await firestore
           .pipeline()
-          .collection(randomCol.path)
+          .collection(booksCol.path)
           .select(emptyScalar.toScalarExpression().as('firstReviewData'))
           .limit(1)
           .execute();
@@ -6793,11 +6794,11 @@ describe.skipClassic('Pipeline class', () => {
 
         expectResults(
           results,
-          {title: 'Pride and Prejudice', reviewsData: []},
           {
             title: "The Hitchhiker's Guide to the Galaxy",
             reviewsData: ['Alice', 'Bob'],
           },
+          {title: 'Pride and Prejudice', reviewsData: []},
         );
       });
     });
