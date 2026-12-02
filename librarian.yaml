@@ -1666,6 +1666,11 @@ libraries:
         arrify: ^2.0.0
         extend: ^3.0.2
         is-html: ^2.0.0
+  - name: google-cloud-universalledger
+    version: 0.0.0
+    apis:
+      - path: google/cloud/universalledger/v1
+    copyright_year: "2026"
   - name: google-cloud-vectorsearch
     version: 0.15.0
     apis:

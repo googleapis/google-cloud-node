@@ -218,6 +218,7 @@
   "packages/google-cloud-texttospeech": "7.2.0",
   "packages/google-cloud-tpu": "5.2.0",
   "packages/google-cloud-translate": "10.3.0",
+  "packages/google-cloud-universalledger": "0.0.0",
   "packages/google-cloud-vectorsearch": "0.15.0",
   "packages/google-cloud-video-livestream": "3.2.0",
   "packages/google-cloud-video-stitcher": "4.2.0",
