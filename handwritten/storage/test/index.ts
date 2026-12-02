@@ -1857,6 +1857,29 @@ describe('Storage', () => {
           );
         });
 
+        it('should preserve SigningError and include hint on V2 signed URL mismatch when only apiEndpoint is set', async () => {
+          const s = new Storage({
+            projectId: PROJECT_ID,
+            apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            credentials: OTHER_UNIVERSE_CREDENTIALS,
+          });
+          const testFile = s.bucket(BUCKET_NAME).file('test-file.txt');
+
+          await assert.rejects(
+            testFile.getSignedUrl({
+              version: 'v2',
+              action: 'read',
+              expires: Date.now() + 60_000,
+            }),
+            (err: Error) => {
+              assert.ok(err instanceof SigningError);
+              assert.match(err.message, MISMATCH);
+              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              return true;
+            },
+          );
+        });
+
         it('should preserve SigningError and include hint on POST policy mismatch when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
@@ -1867,6 +1890,27 @@ describe('Storage', () => {
 
           await assert.rejects(
             testFile.generateSignedPostPolicyV4({
+              expires: Date.now() + 60_000,
+            }),
+            (err: Error) => {
+              assert.ok(err instanceof SigningError);
+              assert.match(err.message, MISMATCH);
+              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              return true;
+            },
+          );
+        });
+
+        it('should preserve SigningError and include hint on V2 POST policy mismatch when only apiEndpoint is set', async () => {
+          const s = new Storage({
+            projectId: PROJECT_ID,
+            apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            credentials: OTHER_UNIVERSE_CREDENTIALS,
+          });
+          const testFile = s.bucket(BUCKET_NAME).file('test-file.txt');
+
+          await assert.rejects(
+            testFile.generateSignedPostPolicyV2({
               expires: Date.now() + 60_000,
             }),
             (err: Error) => {

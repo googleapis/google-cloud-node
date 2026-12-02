@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {describe, it, before, beforeEach, afterEach} from 'mocha';
+import {describe, it, before, after, beforeEach, afterEach} from 'mocha';
 import assert from 'assert';
 import {
   Bucket,
@@ -116,9 +116,12 @@ describe('File', () => {
   // md5 hash of 'test data'
   const MD5_HASH = '63M6AMDJ0zbmVpGjerVCkw==';
 
+  let savedSuiteUniverseEnv: string | undefined;
   let savedUniverseEnv: string | undefined;
 
   before(() => {
+    savedSuiteUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     sandbox = createSandbox();
     STORAGE = new Storage({projectId: PROJECT_ID});
     storageTransport = sandbox.createStubInstance(StorageTransport);
@@ -127,6 +130,14 @@ describe('File', () => {
       stream: fakeStream,
       zlib: fakeZlib,
     }).File;
+  });
+
+  after(() => {
+    if (savedSuiteUniverseEnv === undefined) {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    } else {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedSuiteUniverseEnv;
+    }
   });
 
   beforeEach(() => {

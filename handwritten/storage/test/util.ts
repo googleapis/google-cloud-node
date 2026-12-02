@@ -565,7 +565,14 @@ describe('universe domain', () => {
       });
     });
 
-    it('should reject credentials reporting whitespace-only or padded universe domains', async () => {
+    it('should reject credentials reporting empty, whitespace-only, or padded universe domains', async () => {
+      await assert.rejects(
+        assertUniverseDomain(
+          new OAuth2Client({universeDomain: ''}),
+          DEFAULT_UNIVERSE,
+        ),
+        MISMATCH,
+      );
       await assert.rejects(
         assertUniverseDomain(
           new OAuth2Client({universeDomain: '   '}),
@@ -751,8 +758,33 @@ describe('universe domain', () => {
         false,
       );
       assert.strictEqual(
+        isCustomEndpoint('HTTPS://STORAGE.GOOGLEAPIS.COM:443/', DEFAULT_UNIVERSE),
+        false,
+      );
+      assert.strictEqual(
         isCustomEndpoint(`https://storage.${OTHER_UNIVERSE}/`, OTHER_UNIVERSE),
         false,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(
+          `https://storage.${OTHER_UNIVERSE}`,
+          OTHER_UNIVERSE.toUpperCase(),
+        ),
+        false,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://user:pass@storage.googleapis.com',
+          DEFAULT_UNIVERSE,
+        ),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://storage.googleapis.com:8443',
+          DEFAULT_UNIVERSE,
+        ),
+        true,
       );
       assert.strictEqual(
         isCustomEndpoint(`https://storage.${OTHER_UNIVERSE}`, DEFAULT_UNIVERSE),
@@ -819,9 +851,10 @@ describe('universe domain', () => {
       );
     });
 
-    it('should skip clientOptions universe conflict check when authClient is provided while still cloning clientOptions', () => {
+    it('should skip clientOptions universe conflict check and strip universe keys when authClient is provided while still cloning clientOptions', () => {
       const frozen = Object.freeze({
         quotaProjectId: 'my-proj',
+        universeDomain: OTHER_UNIVERSE,
         universe_domain: OTHER_UNIVERSE,
       });
       const result = buildGoogleAuthOptions(
@@ -833,10 +866,11 @@ describe('universe domain', () => {
       );
 
       assert.notStrictEqual(result.clientOptions, frozen);
-      assert.deepStrictEqual(result.clientOptions, {
-        quotaProjectId: 'my-proj',
-        universe_domain: OTHER_UNIVERSE,
-      });
+      assert.strictEqual('universeDomain' in result.clientOptions!, false);
+      assert.strictEqual('universe_domain' in result.clientOptions!, false);
+      assert.deepStrictEqual(result.clientOptions, {quotaProjectId: 'my-proj'});
+      assert.strictEqual(frozen.universeDomain, OTHER_UNIVERSE);
+      assert.strictEqual(frozen.universe_domain, OTHER_UNIVERSE);
     });
 
     it('should delete whitespace-only clientOptions universe keys from the clone', () => {

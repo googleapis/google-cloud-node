@@ -116,6 +116,7 @@ describe('resumable-upload', () => {
     retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
   };
   let REQ_OPTS: GaxiosOptions;
+  let savedUniverseEnv: string | undefined;
   const keyFile = path.join(getDirName(), '../../../test/fixtures/keys.json');
 
   before(() => {
@@ -124,6 +125,8 @@ describe('resumable-upload', () => {
   });
 
   beforeEach(() => {
+    savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     REQ_OPTS = {url: 'http://fake.local/'};
     up = upload({
       bucket: BUCKET,
@@ -146,6 +149,11 @@ describe('resumable-upload', () => {
 
   afterEach(() => {
     nock.cleanAll();
+    if (savedUniverseEnv === undefined) {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    } else {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
+    }
   });
 
   after(() => {
@@ -2861,20 +2869,6 @@ describe('resumable-upload', () => {
         /does not match the universe domain found in the credentials/;
       const CUSTOM_ENDPOINT_HINT =
         /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
-      let savedEnv: string | undefined;
-
-      beforeEach(() => {
-        savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-      });
-
-      afterEach(() => {
-        if (savedEnv === undefined) {
-          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-        } else {
-          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
-        }
-      });
 
       it('should not make a request with credentials of another universe domain', async () => {
         up = upload({
@@ -3041,6 +3035,22 @@ describe('resumable-upload', () => {
         assert.strictEqual(unauthUp.apiEndpoint, 'http://localhost:9000');
         assert.strictEqual('getClient' in unauthUp.authClient, false);
         assert.strictEqual(typeof unauthUp.authClient.request, 'function');
+      });
+
+      it('should preserve authClient for in-universe custom apiEndpoint regardless of universeDomain case', () => {
+        const authClient = new OAuth2Client({
+          universeDomain: 'Example-Universe.test',
+        });
+        const inUniverseUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'Example-Universe.test',
+          apiEndpoint: 'https://mtls.storage.example-universe.test',
+          authClient,
+          retryOptions: RETRY_OPTIONS,
+        });
+
+        assert.strictEqual(inUniverseUp.authClient, authClient);
       });
 
       it('should not infer universe domain from authClient when universeDomain and env are unset', async () => {

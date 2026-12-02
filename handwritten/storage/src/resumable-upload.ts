@@ -414,14 +414,15 @@ export class Upload extends Writable {
         this.apiEndpoint = sanitizedEndpoint;
 
         const hostname = new URL(this.apiEndpoint).hostname;
+        const normalizedUniverseHost = universe.toLowerCase();
 
         // check if it is a domain of the configured universe
-        const isDomain = hostname === universe;
+        const isDomain = hostname === normalizedUniverseHost;
 
         // check if it is a subdomain of the configured universe
-        // by checking a last (universe's length + 1) of a hostname
-        const isSubDomainOfUniverse =
-          hostname.slice(-(universe.length + 1)) === `.${universe}`;
+        const isSubDomainOfUniverse = hostname.endsWith(
+          `.${normalizedUniverseHost}`,
+        );
 
         if (!isDomain && !isSubDomainOfUniverse) {
           // a custom, non-universe domain,

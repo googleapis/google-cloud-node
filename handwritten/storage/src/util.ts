@@ -429,11 +429,25 @@ export function isCustomEndpoint(
   if (!apiEndpoint) {
     return false;
   }
-  const normalizedUniverse =
-    normalizeUniverseDomain(universeDomain) || DEFAULT_UNIVERSE;
-  return (
-    sanitizeEndpoint(apiEndpoint) !== `https://storage.${normalizedUniverse}`
-  );
+  const normalizedUniverse = (
+    normalizeUniverseDomain(universeDomain) || DEFAULT_UNIVERSE
+  ).toLowerCase();
+  const sanitized = sanitizeEndpoint(apiEndpoint);
+  try {
+    const parsed = new URL(sanitized);
+    return !(
+      parsed.protocol === 'https:' &&
+      parsed.username === '' &&
+      parsed.password === '' &&
+      parsed.hostname === `storage.${normalizedUniverse}` &&
+      parsed.port === '' &&
+      parsed.pathname === '/' &&
+      parsed.search === '' &&
+      parsed.hash === ''
+    );
+  } catch {
+    return sanitized !== `https://storage.${normalizedUniverse}`;
+  }
 }
 
 /**
@@ -486,8 +500,10 @@ export function resolveConfiguredUniverseDomain(
  *
  * When `options.authClient` is not provided, throws if
  * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
- * with the resolved universe domain. Empty or whitespace-only universe keys
- * are removed from the cloned `clientOptions`.
+ * with the resolved universe domain. When `options.authClient` is provided,
+ * universe keys are stripped from the cloned `clientOptions` so they cannot
+ * override the provided client. Empty or whitespace-only universe keys are
+ * also removed from the cloned `clientOptions`.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -506,13 +522,16 @@ export function buildGoogleAuthOptions(
   const clientOptionsRecord = clientOptions as
     {universeDomain?: unknown; universe_domain?: unknown} | undefined;
   if (clientOptionsRecord) {
-    const clientUniverseDomain = normalizeUniverseDomain(
-      clientOptionsRecord.universeDomain,
-    );
-    const clientUniverseDomainSnake = normalizeUniverseDomain(
-      clientOptionsRecord.universe_domain,
-    );
-    if (!options.authClient) {
+    if (options.authClient) {
+      delete clientOptionsRecord.universeDomain;
+      delete clientOptionsRecord.universe_domain;
+    } else {
+      const clientUniverseDomain = normalizeUniverseDomain(
+        clientOptionsRecord.universeDomain,
+      );
+      const clientUniverseDomainSnake = normalizeUniverseDomain(
+        clientOptionsRecord.universe_domain,
+      );
       const conflictingClientUniverse = [
         clientUniverseDomain,
         clientUniverseDomainSnake,
@@ -526,16 +545,16 @@ export function buildGoogleAuthOptions(
             `${defaultUniverseNote} Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.`,
         );
       }
-    }
-    if (clientUniverseDomain) {
-      clientOptionsRecord.universeDomain = clientUniverseDomain;
-    } else {
-      delete clientOptionsRecord.universeDomain;
-    }
-    if (clientUniverseDomainSnake) {
-      clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
-    } else {
-      delete clientOptionsRecord.universe_domain;
+      if (clientUniverseDomain) {
+        clientOptionsRecord.universeDomain = clientUniverseDomain;
+      } else {
+        delete clientOptionsRecord.universeDomain;
+      }
+      if (clientUniverseDomainSnake) {
+        clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
+      } else {
+        delete clientOptionsRecord.universe_domain;
+      }
     }
   }
 
@@ -655,8 +674,8 @@ export async function assertUniverseDomain(
     // is, so the metadata server of the VM is asked instead. Any other client
     // reports its own, and an object that reports none has none to verify.
     isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
-  ].find(domain => domain && domain !== normalizedTarget);
-  if (found) {
+  ].find(domain => domain !== undefined && domain !== normalizedTarget);
+  if (found !== undefined) {
     const customEndpointHint = options?.showCustomEndpointHint
       ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
       : '';
