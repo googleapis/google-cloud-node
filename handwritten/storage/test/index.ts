@@ -1548,7 +1548,7 @@ describe('Storage', () => {
         await assert.rejects(s.getBuckets(), MISMATCH);
       });
 
-      it('should fall through to googleapis.com when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
+      it('should fall through to googleapis.com when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty', () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
         const emptyEnvStorage = new Storage({projectId: PROJECT_ID});
         assert.strictEqual(emptyEnvStorage.universeDomain, DEFAULT_UNIVERSE);
@@ -1556,7 +1556,9 @@ describe('Storage', () => {
           emptyEnvStorage.apiEndpoint,
           `https://storage.${DEFAULT_UNIVERSE}`,
         );
+      });
 
+      it('should fall through to googleapis.com when GOOGLE_CLOUD_UNIVERSE_DOMAIN is whitespace', () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
         const whitespaceEnvStorage = new Storage({projectId: PROJECT_ID});
         assert.strictEqual(
@@ -1712,7 +1714,7 @@ describe('Storage', () => {
       });
 
       it('should reject conflicting clientOptions.universeDomain when GOOGLE_CLOUD_UNIVERSE_DOMAIN is set', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = DEFAULT_UNIVERSE;
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
         assert.throws(
           () =>
             new Storage({
@@ -1720,12 +1722,12 @@ describe('Storage', () => {
               clientOptions: {universeDomain: OTHER_UNIVERSE},
               credentials: DEFAULT_UNIVERSE_CREDENTIALS,
             }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+          /The configured universe domain \(env-universe\.test\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
         );
       });
 
       it('should reject conflicting clientOptions.universe_domain when GOOGLE_CLOUD_UNIVERSE_DOMAIN is set', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = DEFAULT_UNIVERSE;
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
         assert.throws(
           () =>
             new Storage({
@@ -1733,7 +1735,7 @@ describe('Storage', () => {
               clientOptions: {universe_domain: OTHER_UNIVERSE},
               credentials: DEFAULT_UNIVERSE_CREDENTIALS,
             }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+          /The configured universe domain \(env-universe\.test\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
         );
       });
 
@@ -1759,6 +1761,15 @@ describe('Storage', () => {
             }),
           /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
         );
+      });
+
+      it('should not throw at construction when authClient is provided alongside conflicting clientOptions.universe_domain', () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          authClient: new OAuth2Client(),
+          clientOptions: {universe_domain: OTHER_UNIVERSE},
+        });
+        assert.strictEqual(s.universeDomain, DEFAULT_UNIVERSE);
       });
 
       it('should allow matching clientOptions.universeDomain and clientOptions.universe_domain after trimming', async () => {

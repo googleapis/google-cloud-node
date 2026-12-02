@@ -399,20 +399,9 @@ export class Upload extends Writable {
     const universe = configuredUniverse || DEFAULT_UNIVERSE;
     this.universeDomain = universe;
 
-    this.authClient =
-      cfg.authClient ||
-      new GoogleAuth(
-        buildGoogleAuthOptions(
-          {
-            ...cfg.authConfig,
-            scopes: ['https://www.googleapis.com/auth/devstorage.full_control'],
-          },
-          configuredUniverse,
-        ),
-      );
-
     this.apiEndpoint = `https://storage.${universe}`;
     let hasCustomApiEndpoint = false;
+    let useUnauthenticatedCustomEndpoint = false;
     if (cfg.apiEndpoint) {
       const sanitizedEndpoint = sanitizeEndpoint(cfg.apiEndpoint);
       hasCustomApiEndpoint = isCustomEndpoint(sanitizedEndpoint, universe);
@@ -433,11 +422,26 @@ export class Upload extends Writable {
           // a custom, non-universe domain,
           // use gaxios only if useAuthWithCustomEndpoint is not true
           if (cfg.useAuthWithCustomEndpoint !== true) {
-            this.authClient = gaxios;
+            useUnauthenticatedCustomEndpoint = true;
           }
         }
       }
     }
+
+    this.authClient = useUnauthenticatedCustomEndpoint
+      ? gaxios
+      : cfg.authClient ||
+        new GoogleAuth(
+          buildGoogleAuthOptions(
+            {
+              ...cfg.authConfig,
+              scopes: [
+                'https://www.googleapis.com/auth/devstorage.full_control',
+              ],
+            },
+            configuredUniverse,
+          ),
+        );
     this.showCustomEndpointHint =
       cfg.showCustomEndpointHint !== undefined
         ? cfg.showCustomEndpointHint

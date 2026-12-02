@@ -803,6 +803,22 @@ describe('Storage Transport', () => {
       );
     });
 
+    it('should ignore conflicting clientOptions universe domain when authClient is provided', () => {
+      const frozenClientOptions = Object.freeze({
+        universe_domain: 'conflict.test',
+      });
+      const transport = createTransport(
+        new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+        OTHER_UNIVERSE,
+        {clientOptions: frozenClientOptions},
+      );
+      assert.ok(transport.authClient);
+      assert.strictEqual(
+        (frozenClientOptions as Record<string, unknown>).universeDomain,
+        undefined,
+      );
+    });
+
     it('should verify the credentials on every request', async () => {
       const {auth, requestStub} = createAuth();
       const transport = createTransport(auth, OTHER_UNIVERSE);

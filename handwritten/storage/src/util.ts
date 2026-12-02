@@ -480,8 +480,10 @@ export function resolveConfiguredUniverseDomain(
  * `clientOptions` (so `GoogleAuth` never mutates frozen or shared caller
  * objects) and sets `universeDomain` only when explicitly configured.
  *
- * Throws if `clientOptions.universeDomain` or `clientOptions.universe_domain`
- * conflicts with the resolved universe domain.
+ * When `options.authClient` is not provided, throws if
+ * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
+ * with the resolved universe domain. Empty or whitespace-only universe keys
+ * are removed from the cloned `clientOptions`.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -498,27 +500,37 @@ export function buildGoogleAuthOptions(
   const resolvedUniverse = normalizedConfigured || DEFAULT_UNIVERSE;
   const clientOptionsRecord = clientOptions as
     {universeDomain?: unknown; universe_domain?: unknown} | undefined;
-  const clientUniverseDomain = normalizeUniverseDomain(
-    clientOptionsRecord?.universeDomain,
-  );
-  const clientUniverseDomainSnake = normalizeUniverseDomain(
-    clientOptionsRecord?.universe_domain,
-  );
-  const conflictingClientUniverse = [
-    clientUniverseDomain,
-    clientUniverseDomainSnake,
-  ].find(domain => domain && domain !== resolvedUniverse);
-  if (conflictingClientUniverse) {
-    throw new Error(
-      `The configured universe domain (${resolvedUniverse}) does not match the universe domain in clientOptions (${conflictingClientUniverse}).`,
-    );
-  }
   if (clientOptionsRecord) {
+    const clientUniverseDomain = normalizeUniverseDomain(
+      clientOptionsRecord.universeDomain,
+    );
+    const clientUniverseDomainSnake = normalizeUniverseDomain(
+      clientOptionsRecord.universe_domain,
+    );
+    if (!options.authClient) {
+      const conflictingClientUniverse = [
+        clientUniverseDomain,
+        clientUniverseDomainSnake,
+      ].find(domain => domain && domain !== resolvedUniverse);
+      if (conflictingClientUniverse) {
+        const defaultUniverseNote = normalizedConfigured
+          ? ''
+          : " If you haven't configured the universe domain explicitly, googleapis.com is the default.";
+        throw new Error(
+          `The configured universe domain (${resolvedUniverse}) does not match the universe domain in clientOptions (${conflictingClientUniverse}).` +
+            `${defaultUniverseNote} Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.`,
+        );
+      }
+    }
     if (clientUniverseDomain) {
       clientOptionsRecord.universeDomain = clientUniverseDomain;
+    } else {
+      delete clientOptionsRecord.universeDomain;
     }
     if (clientUniverseDomainSnake) {
       clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
+    } else {
+      delete clientOptionsRecord.universe_domain;
     }
   }
 

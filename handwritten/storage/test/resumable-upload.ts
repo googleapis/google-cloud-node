@@ -3027,6 +3027,22 @@ describe('resumable-upload', () => {
         );
       });
 
+      it('should not reject conflicting authConfig.clientOptions when using an unauthenticated custom apiEndpoint', () => {
+        const unauthUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          apiEndpoint: 'http://localhost:9000',
+          authConfig: {
+            clientOptions: {universeDomain: 'other-universe.test'},
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+
+        assert.strictEqual(unauthUp.apiEndpoint, 'http://localhost:9000');
+        assert.strictEqual('getClient' in unauthUp.authClient, false);
+        assert.strictEqual(typeof unauthUp.authClient.request, 'function');
+      });
+
       it('should not infer universe domain from authClient when universeDomain and env are unset', async () => {
         const authClient = new OAuth2Client({
           universeDomain: 'custom-universe.test',
