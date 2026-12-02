@@ -1452,7 +1452,7 @@ export class Snapshot extends EventEmitter {
   _run(
     queryInput: string | ExecuteSqlRequest,
     callback: RunCallback,
-    options?: {startRunSpan?: boolean},
+    options?: {startRunSpan?: boolean; preEncodedParams?: boolean},
   ): void {
     let query: ExecuteSqlRequest =
       typeof queryInput === 'string' ? {sql: queryInput} : queryInput;
@@ -1483,7 +1483,9 @@ export class Snapshot extends EventEmitter {
     );
 
     const sanitizeRequest = () => {
-      const {params, paramTypes} = Snapshot.encodeParams(query);
+      const {params, paramTypes} = options?.preEncodedParams
+        ? Snapshot.encodeParams(query, {preEncodedParams: true})
+        : Snapshot.encodeParams(query);
       const transaction: spannerClient.spanner.v1.ITransactionSelector = {};
       if (this.id) {
         transaction.id = this.id as Uint8Array;
@@ -1893,6 +1895,18 @@ export class Snapshot extends EventEmitter {
    * ```
    */
   runStream(query: string | ExecuteSqlRequest): PartialResultStream {
+    return this._runStream(query);
+  }
+
+  /**
+   * Internal implementation of {@link Snapshot#runStream}.
+   *
+   * @private
+   */
+  _runStream(
+    query: string | ExecuteSqlRequest,
+    options?: {preEncodedParams?: boolean},
+  ): PartialResultStream {
     const originalQuery: ExecuteSqlRequest =
       typeof query === 'string' ? {sql: query} : query;
 
@@ -1930,7 +1944,9 @@ export class Snapshot extends EventEmitter {
 
     const sanitizeRequest = () => {
       if (!encodedParams) {
-        encodedParams = Snapshot.encodeParams(originalQuery);
+        encodedParams = options?.preEncodedParams
+          ? Snapshot.encodeParams(originalQuery, {preEncodedParams: true})
+          : Snapshot.encodeParams(originalQuery);
       }
       const {params, paramTypes} = encodedParams;
       const transaction: spannerClient.spanner.v1.ITransactionSelector = {};
@@ -2178,7 +2194,10 @@ export class Snapshot extends EventEmitter {
    * @param {ExecuteSqlRequest} request The SQL request.
    * @returns {object}
    */
-  static encodeParams(request: ExecuteSqlRequest) {
+  static encodeParams(
+    request: ExecuteSqlRequest,
+    options?: {preEncodedParams?: boolean},
+  ) {
     if (!request.params && !request.types && !request.paramTypes) {
       return {
         params: {fields: {}},
@@ -2190,12 +2209,14 @@ export class Snapshot extends EventEmitter {
     const typeMap = Object.assign({}, request.types);
 
     const params: p.IStruct = {
-      fields: Object.assign({}, request.params?.fields),
+      fields: {},
     };
     const paramTypes: {[field: string]: spannerClient.spanner.v1.Type} =
       Object.assign({}, request.paramTypes);
 
-    if (request.params && !request.params.fields) {
+    if (options?.preEncodedParams) {
+      params.fields = Object.assign({}, request.params?.fields);
+    } else if (request.params) {
       const fields = {};
 
       Object.keys(request.params).forEach(param => {
