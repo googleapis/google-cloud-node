@@ -56,6 +56,7 @@
   "packages/google-cloud-advisorynotifications": "3.2.0",
   "packages/google-cloud-agentidentity": "0.3.1",
   "packages/google-cloud-agentregistry": "0.6.1",
+  "packages/google-cloud-agentregistryendpoint": "0.0.0",
   "packages/google-cloud-aiplatform": "7.8.0",
   "packages/google-cloud-alloydb": "3.5.0",
   "packages/google-cloud-apigateway": "5.5.0",
