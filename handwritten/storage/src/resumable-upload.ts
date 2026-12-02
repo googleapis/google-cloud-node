@@ -76,7 +76,8 @@ export interface QueryParameters extends PreconditionOptions {
 export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   /**
    * The API endpoint used for the request.
-   * Defaults to `storage.googleapis.com`.
+   * Defaults to `storage.googleapis.com` (or `storage.<universeDomain>` when
+   * a non-default universe domain is configured).
    *
    * **Warning**:
    * If this value does not match the current GCP universe an emulator context
@@ -226,12 +227,16 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
 
   /**
    * The service domain for a given Cloud universe.
+   * Defaults to `authConfig.universeDomain`, then the
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, and finally
+   * `'googleapis.com'`.
    */
   universeDomain?: string;
 
   /**
    * Whether to append custom-endpoint guidance on universe domain mismatch.
    *
+   * @private
    * @internal
    */
   showCustomEndpointHint?: boolean;

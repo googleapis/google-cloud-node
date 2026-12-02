@@ -679,7 +679,10 @@ export class Storage {
   name = '';
   baseUrl = '';
 
-  /** @internal */
+  /**
+   * @private
+   * @internal
+   */
   get showCustomEndpointHint(): boolean {
     return this.storageTransport?.showCustomEndpointHint ?? false;
   }

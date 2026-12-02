@@ -103,7 +103,10 @@ export interface StorageTransportCallback<T> {
 
 export class StorageTransport {
   authClient: GoogleAuth<AuthClient>;
-  /** @internal */
+  /**
+   * @private
+   * @internal
+   */
   readonly showCustomEndpointHint: boolean;
   private providedUserAgent?: string;
   private packageJson: PackageJson;

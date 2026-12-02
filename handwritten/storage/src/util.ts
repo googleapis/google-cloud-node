@@ -403,6 +403,7 @@ export const PROTOCOL_REGEX = /^(\w*):\/\//;
  * trailing slashes.
  *
  * @param url The endpoint URL to sanitize.
+ * @private
  * @internal
  */
 export function sanitizeEndpoint(url: string): string {
@@ -418,6 +419,7 @@ export function sanitizeEndpoint(url: string): string {
  *
  * @param apiEndpoint The candidate endpoint URL.
  * @param universeDomain The universe domain the client is configured for.
+ * @private
  * @internal
  */
 export function isCustomEndpoint(
@@ -439,6 +441,7 @@ export function isCustomEndpoint(
  * non-string or empty/whitespace-only values.
  *
  * @param value The candidate universe domain value.
+ * @private
  * @internal
  */
 export function normalizeUniverseDomain(value: unknown): string | undefined {
@@ -461,6 +464,7 @@ function trimUniverseDomain(universeDomain: string): string {
  * `universeDomain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
  *
  * @param universeDomain Explicit `universeDomain` option, if provided.
+ * @private
  * @internal
  */
 export function resolveConfiguredUniverseDomain(
@@ -487,6 +491,7 @@ export function resolveConfiguredUniverseDomain(
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
+ * @private
  * @internal
  */
 export function buildGoogleAuthOptions(
@@ -604,7 +609,10 @@ function isA(
   return client instanceof type || client?.constructor?.name === type.name;
 }
 
-/** @internal */
+/**
+ * @private
+ * @internal
+ */
 export interface AssertUniverseDomainOptions {
   showCustomEndpointHint?: boolean;
 }
@@ -617,6 +625,7 @@ export interface AssertUniverseDomainOptions {
  * @param universeDomain The universe domain the client is configured for.
  * @param options Additional context for error reporting.
  * @returns The normalized target universe domain.
+ * @private
  * @internal
  */
 export async function assertUniverseDomain(
@@ -669,6 +678,7 @@ export async function assertUniverseDomain(
  * @param data The data to sign.
  * @param endpoint A custom signing endpoint.
  * @param options Additional context for universe domain error reporting.
+ * @private
  * @internal
  */
 export async function signBlob(
