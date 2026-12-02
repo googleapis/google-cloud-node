@@ -11442,6 +11442,16 @@ export class WindowFunction
    */
   _createdFromLiteral = false;
 
+  /**
+   * @private
+   * @internal
+   */
+  constructor(name: string, params?: Expression[]);
+  /**
+   * @private
+   * @internal
+   */
+  constructor(name: string, params?: Expression[], window?: WindowSpecInternal);
   constructor(
     private name: string,
     private params: Expression[] = [],

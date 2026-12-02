@@ -6154,6 +6154,10 @@ declare namespace FirebaseFirestore {
     export class WindowFunction {
       readonly expressionType: 'WindowFunction';
 
+      /**
+       * @private
+       * @internal
+       */
       constructor(name: string, params?: Expression[]);
 
       /**
@@ -12704,7 +12708,7 @@ declare namespace FirebaseFirestore {
        *     sum(field('amount')).as('runningTotal')
        *   );
        *
-       * // 4. Range-based running average using default boundaries ('unbounded' preceding to 'current', including all peers with tied sort values)
+       * // 4. Range-based running average ('unbounded' preceding to 'current', including all peers with tied sort values)
        * firestore.pipeline().collection("products")
        *   .addWindowFields(
        *     {

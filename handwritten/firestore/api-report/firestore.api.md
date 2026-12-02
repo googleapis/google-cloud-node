@@ -3335,9 +3335,15 @@ export class VectorValue implements firestore.VectorValue {
 
 // @public
 class WindowFunction implements firestore.Pipelines.WindowFunction, HasUserData {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    constructor(name: string, params?: Expression[]);
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
     // Warning: (ae-forgotten-export) The symbol "WindowSpecInternal" needs to be exported by the entry point index.d.ts
-    constructor(name: string, params?: Expression[],
-    window?: WindowSpecInternal | undefined);
+    //
+    // @internal
+    constructor(name: string, params?: Expression[], window?: WindowSpecInternal);
     as(name: string): AliasedWindowFunction;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
     //

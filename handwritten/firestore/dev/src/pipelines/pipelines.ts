@@ -563,7 +563,7 @@ export class Pipeline implements firestore.Pipelines.Pipeline {
    *     sum(field('amount')).as('runningTotal')
    *   );
    *
-   * // 4. Range-based running average using default boundaries ('unbounded' preceding to 'current', including all peers with tied sort values)
+   * // 4. Range-based running average ('unbounded' preceding to 'current', including all peers with tied sort values)
    * firestore.pipeline().collection("products")
    *   .addWindowFields(
    *     {
