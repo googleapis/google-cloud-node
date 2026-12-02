@@ -3636,11 +3636,7 @@ class File extends ServiceObject<File, FileMetadata> {
 
     const gaxios = new Gaxios();
     const storageInterceptors = this.storage?.interceptors || [];
-    // This request is sent without credentials and only reads the status of
-    // the response, so the encryption key of the file is not needed.
-    const fileInterceptors = (this.interceptors || []).filter(
-      interceptor => interceptor !== this.encryptionKeyInterceptor,
-    );
+    const fileInterceptors = this.interceptors || [];
     const allInterceptors = storageInterceptors.concat(fileInterceptors);
 
     for (const curInter of allInterceptors) {
@@ -3649,8 +3645,8 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
-        // The request is sent without credentials, but it must still go to
-        // the universe domain that the credentials of the client belong to.
+        // The request is sent without credentials, but credentials of another
+        // universe domain are still reported like for the other requests.
         await assertUniverseDomainIfKnown(
           this.storageTransport.authClient,
           this.storage.universeDomain,

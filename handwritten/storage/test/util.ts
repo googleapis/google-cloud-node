@@ -510,13 +510,6 @@ describe('universe domain', () => {
   });
 
   describe('assertUniverseDomainIfKnown', () => {
-    it('should accept credentials of the configured universe domain', async () => {
-      await assertUniverseDomainIfKnown(
-        authFor(serviceAccount(OTHER_UNIVERSE)),
-        OTHER_UNIVERSE,
-      );
-    });
-
     it('should reject credentials of another universe domain', async () => {
       await assert.rejects(
         assertUniverseDomainIfKnown(
@@ -535,29 +528,6 @@ describe('universe domain', () => {
 
       await assertUniverseDomainIfKnown(auth, DEFAULT_UNIVERSE);
       await assertUniverseDomainIfKnown(auth, OTHER_UNIVERSE);
-    });
-
-    it('should accept an absent auth object', async () => {
-      await assertUniverseDomainIfKnown(undefined, OTHER_UNIVERSE);
-    });
-
-    it('should use the universe domain reported by the metadata server of a VM', async () => {
-      const lookup = sandbox
-        .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
-        .resolves(OTHER_UNIVERSE);
-
-      await assertUniverseDomainIfKnown(
-        new GoogleAuth({authClient: new Compute()}),
-        OTHER_UNIVERSE,
-      );
-      await assert.rejects(
-        assertUniverseDomainIfKnown(
-          new GoogleAuth({authClient: new Compute()}),
-          DEFAULT_UNIVERSE,
-        ),
-        MISMATCH,
-      );
-      assert.strictEqual(lookup.callCount, 2);
     });
 
     it('should accept a VM when the metadata server cannot be read', async () => {

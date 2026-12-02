@@ -513,6 +513,8 @@ export async function assertUniverseDomainIfKnown(
     await assertUniverseDomain(auth, universeDomain);
   } catch (e) {
     if (e instanceof UniverseDomainMismatchError) throw e;
+    // Intentionally ignored: any other error means the universe domain of the
+    // credentials is not known, and the request is sent without them.
   }
 }
 
