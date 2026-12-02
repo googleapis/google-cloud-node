@@ -4802,6 +4802,7 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {object=} options - Configuration object.
    *
    * @private
+   * @internal Required so stripInternal omits this method alongside CreateWriteStreamOptionsInternal.
    */
   startSimpleUpload_(
     dup: Duplexify,
