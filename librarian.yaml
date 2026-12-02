@@ -393,56 +393,6 @@ libraries:
     copyright_year: "2026"
     nodejs:
       default_version: v1
-  - name: google-cloud-beyondcorp-appconnections
-    version: 3.2.0
-    apis:
-      - path: google/cloud/beyondcorp/appconnections/v1
-    copyright_year: "2026"
-    skip_generate: true
-    nodejs:
-      default_version: v1
-      package_name: '@google-cloud/appconnections'
-      metadata_name_override: appconnections
-  - name: google-cloud-beyondcorp-appconnectors
-    version: 3.2.0
-    apis:
-      - path: google/cloud/beyondcorp/appconnectors/v1
-    copyright_year: "2026"
-    skip_generate: true
-    nodejs:
-      default_version: v1
-      package_name: '@google-cloud/appconnectors'
-      metadata_name_override: appconnectors
-  - name: google-cloud-beyondcorp-appgateways
-    version: 3.2.0
-    apis:
-      - path: google/cloud/beyondcorp/appgateways/v1
-    copyright_year: "2026"
-    skip_generate: true
-    nodejs:
-      default_version: v1
-      package_name: '@google-cloud/appgateways'
-      metadata_name_override: appgateways
-  - name: google-cloud-beyondcorp-clientconnectorservices
-    version: 4.2.0
-    apis:
-      - path: google/cloud/beyondcorp/clientconnectorservices/v1
-    copyright_year: "2026"
-    skip_generate: true
-    nodejs:
-      default_version: v1
-      package_name: '@google-cloud/clientconnectorservices'
-      metadata_name_override: clientconnectorservices
-  - name: google-cloud-beyondcorp-clientgateways
-    version: 3.2.0
-    apis:
-      - path: google/cloud/beyondcorp/clientgateways/v1
-    copyright_year: "2026"
-    skip_generate: true
-    nodejs:
-      default_version: v1
-      package_name: '@google-cloud/clientgateways'
-      metadata_name_override: clientgateways
   - name: google-cloud-bigquery-analyticshub
     version: 3.2.0
     apis:
