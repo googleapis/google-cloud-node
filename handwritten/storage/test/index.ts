@@ -1456,13 +1456,10 @@ describe('Storage', () => {
       private_key: 'not-a-real-key',
     };
     let otherStorage: Storage;
-    let savedUniverseEnv: string | undefined;
     let savedEmulatorEnv: string | undefined;
 
     beforeEach(() => {
-      savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
       savedEmulatorEnv = process.env.STORAGE_EMULATOR_HOST;
-      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
       delete process.env.STORAGE_EMULATOR_HOST;
 
       otherStorage = new Storage({
@@ -1472,11 +1469,6 @@ describe('Storage', () => {
     });
 
     afterEach(() => {
-      if (savedUniverseEnv === undefined) {
-        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-      } else {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
-      }
       if (savedEmulatorEnv === undefined) {
         delete process.env.STORAGE_EMULATOR_HOST;
       } else {
@@ -1693,24 +1685,98 @@ describe('Storage', () => {
         assert.strictEqual(req2.calledOnce, true);
       });
 
-      it('should reject conflicting clientOptions.universe_domain when universeDomain is configured', async () => {
-        const s = new Storage({
-          projectId: PROJECT_ID,
-          universeDomain: DEFAULT_UNIVERSE,
-          clientOptions: {universe_domain: OTHER_UNIVERSE},
-          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
-        });
-        await assert.rejects(s.getBuckets(), MISMATCH);
+      it('should reject conflicting clientOptions.universeDomain when universeDomain is configured', () => {
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              universeDomain: DEFAULT_UNIVERSE,
+              clientOptions: {universeDomain: OTHER_UNIVERSE},
+              credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+            }),
+          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+        );
       });
 
-      it('should reject conflicting clientOptions.universe_domain when GOOGLE_CLOUD_UNIVERSE_DOMAIN is set', async () => {
+      it('should reject conflicting clientOptions.universe_domain when universeDomain is configured', () => {
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              universeDomain: DEFAULT_UNIVERSE,
+              clientOptions: {universe_domain: OTHER_UNIVERSE},
+              credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+            }),
+          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+        );
+      });
+
+      it('should reject conflicting clientOptions.universeDomain when GOOGLE_CLOUD_UNIVERSE_DOMAIN is set', () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = DEFAULT_UNIVERSE;
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              clientOptions: {universeDomain: OTHER_UNIVERSE},
+              credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+            }),
+          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+        );
+      });
+
+      it('should reject conflicting clientOptions.universe_domain when GOOGLE_CLOUD_UNIVERSE_DOMAIN is set', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = DEFAULT_UNIVERSE;
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              clientOptions: {universe_domain: OTHER_UNIVERSE},
+              credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+            }),
+          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+        );
+      });
+
+      it('should reject conflicting clientOptions.universeDomain when defaulting to googleapis.com', () => {
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              clientOptions: {universeDomain: OTHER_UNIVERSE},
+              credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+            }),
+          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+        );
+      });
+
+      it('should reject conflicting clientOptions.universe_domain when defaulting to googleapis.com', () => {
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              clientOptions: {universe_domain: OTHER_UNIVERSE},
+              credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+            }),
+          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+        );
+      });
+
+      it('should allow matching clientOptions.universeDomain and clientOptions.universe_domain after trimming', async () => {
         const s = new Storage({
           projectId: PROJECT_ID,
-          clientOptions: {universe_domain: OTHER_UNIVERSE},
-          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+          universeDomain: OTHER_UNIVERSE,
+          clientOptions: {
+            universeDomain: ` ${OTHER_UNIVERSE} `,
+            universe_domain: ` ${OTHER_UNIVERSE} `,
+          },
+          credentials: OTHER_UNIVERSE_CREDENTIALS,
         });
-        await assert.rejects(s.getBuckets(), MISMATCH);
+        const req = sandbox
+          .stub(s.storageTransport.authClient, 'request')
+          .resolves({data: {items: []}, headers: new Headers()} as never);
+
+        await s.getBuckets();
+        assert.strictEqual(req.calledOnce, true);
       });
 
       describe('custom apiEndpoint behavior and mismatch hint', () => {
@@ -1757,7 +1823,7 @@ describe('Storage', () => {
           );
         });
 
-        it('should preserve SigningError and include hint on signed URL and POST policy mismatch when only apiEndpoint is set', async () => {
+        it('should preserve SigningError and include hint on signed URL mismatch when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -1778,6 +1844,15 @@ describe('Storage', () => {
               return true;
             },
           );
+        });
+
+        it('should preserve SigningError and include hint on POST policy mismatch when only apiEndpoint is set', async () => {
+          const s = new Storage({
+            projectId: PROJECT_ID,
+            apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            credentials: OTHER_UNIVERSE_CREDENTIALS,
+          });
+          const testFile = s.bucket(BUCKET_NAME).file('test-file.txt');
 
           await assert.rejects(
             testFile.generateSignedPostPolicyV4({
@@ -1839,7 +1914,7 @@ describe('Storage', () => {
           });
         });
 
-        it('should omit hint when universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN is configured alongside custom apiEndpoint', async () => {
+        it('should omit hint when universeDomain is configured alongside custom apiEndpoint', async () => {
           const withOption = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: 'https://proxy.internal.test',
@@ -1851,7 +1926,9 @@ describe('Storage', () => {
             assert.strictEqual(err.message.includes('apiEndpoint'), false);
             return true;
           });
+        });
 
+        it('should omit hint when GOOGLE_CLOUD_UNIVERSE_DOMAIN is configured alongside custom apiEndpoint', async () => {
           process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'another-universe.test';
           const withEnv = new Storage({
             projectId: PROJECT_ID,
@@ -1881,7 +1958,7 @@ describe('Storage', () => {
       });
 
       describe('authClient non-inference and regression checks', () => {
-        it('should not infer universe domain from AuthClient or GoogleAuth when universeDomain and env are unset', async () => {
+        it('should not infer universe domain from OAuth2Client when universeDomain and env are unset', async () => {
           const oauthStorage = new Storage({
             projectId: PROJECT_ID,
             authClient: new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
@@ -1896,7 +1973,9 @@ describe('Storage', () => {
             assert.strictEqual(err.message.includes('apiEndpoint'), false);
             return true;
           });
+        });
 
+        it('should not infer universe domain from JWT when universeDomain and env are unset', async () => {
           const jwtStorage = new Storage({
             projectId: PROJECT_ID,
             authClient: new JWT({
@@ -1907,7 +1986,9 @@ describe('Storage', () => {
           });
           assert.strictEqual(jwtStorage.universeDomain, DEFAULT_UNIVERSE);
           await assert.rejects(jwtStorage.getBuckets(), MISMATCH);
+        });
 
+        it('should not infer universe domain from GoogleAuth when universeDomain and env are unset', async () => {
           const googleAuthStorage = new Storage({
             projectId: PROJECT_ID,
             authClient: new GoogleAuth({
@@ -1976,7 +2057,7 @@ describe('Storage', () => {
           }
         });
 
-        it('should reject custom apiEndpoint with non-default authClient on resumable Upload (useAuthWithCustomEndpoint: true) when universeDomain and env are unset', async () => {
+        it('should reject custom apiEndpoint with non-default authClient on createResumableUpload when universeDomain and env are unset', async () => {
           const oauth2 = new OAuth2Client({universeDomain: OTHER_UNIVERSE});
           const s = new Storage({
             projectId: PROJECT_ID,
@@ -1998,6 +2079,22 @@ describe('Storage', () => {
               return true;
             },
           );
+          assert.strictEqual(requestStub.called, false);
+        });
+
+        it('should reject custom apiEndpoint with non-default authClient on resumable createWriteStream when universeDomain and env are unset', async () => {
+          const oauth2 = new OAuth2Client({universeDomain: OTHER_UNIVERSE});
+          const s = new Storage({
+            projectId: PROJECT_ID,
+            apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            useAuthWithCustomEndpoint: true,
+            authClient: oauth2,
+          });
+          const requestStub = sandbox.stub(
+            s.storageTransport.authClient,
+            'request',
+          );
+          const testFile = s.bucket(BUCKET_NAME).file('test-file.txt');
 
           await assert.rejects(
             new Promise<void>((resolve, reject) => {
@@ -2018,7 +2115,7 @@ describe('Storage', () => {
           assert.strictEqual(requestStub.called, false);
         });
 
-        it('should allow non-default authClient when matching universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN is configured', async () => {
+        it('should allow non-default authClient when matching universeDomain is configured', async () => {
           const oauth2 = new OAuth2Client({universeDomain: OTHER_UNIVERSE});
           const sOption = new Storage({
             projectId: PROJECT_ID,
@@ -2028,9 +2125,12 @@ describe('Storage', () => {
           const reqOption = sandbox
             .stub(sOption.storageTransport.authClient, 'request')
             .resolves({data: {items: []}, headers: new Headers()} as never);
+
           await sOption.getBuckets();
           assert.strictEqual(reqOption.calledOnce, true);
+        });
 
+        it('should allow non-default authClient when matching GOOGLE_CLOUD_UNIVERSE_DOMAIN is configured', async () => {
           process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
           const sEnv = new Storage({
             projectId: PROJECT_ID,
@@ -2042,11 +2142,12 @@ describe('Storage', () => {
           const reqEnv = sandbox
             .stub(sEnv.storageTransport.authClient, 'request')
             .resolves({data: {items: []}, headers: new Headers()} as never);
+
           await sEnv.getBuckets();
           assert.strictEqual(reqEnv.calledOnce, true);
         });
 
-        it('should validate GCE Compute credentials via VM metadata server without constructor I/O', async () => {
+        it('should reject mismatched GCE Compute credentials via VM metadata server without constructor I/O', async () => {
           const metadataLookup = sandbox.stub(
             GoogleAuth.prototype,
             'getUniverseDomainFromMetadataServer',
@@ -2061,6 +2162,12 @@ describe('Storage', () => {
 
           metadataLookup.resolves(OTHER_UNIVERSE);
           await assert.rejects(computeStorage.getBuckets(), MISMATCH);
+        });
+
+        it('should allow matching GCE Compute credentials via VM metadata server', async () => {
+          sandbox
+            .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+            .resolves(OTHER_UNIVERSE);
 
           const matchingComputeStorage = new Storage({
             projectId: PROJECT_ID,
@@ -2070,6 +2177,7 @@ describe('Storage', () => {
           const requestStub = sandbox
             .stub(matchingComputeStorage.storageTransport.authClient, 'request')
             .resolves({data: {items: []}, headers: new Headers()} as never);
+
           await matchingComputeStorage.getBuckets();
           assert.strictEqual(requestStub.calledOnce, true);
         });
@@ -2132,7 +2240,7 @@ describe('Storage', () => {
         );
       });
 
-      it('should propagate GOOGLE_CLOUD_UNIVERSE_DOMAIN to signed POST policies (V2 and V4)', async () => {
+      it('should propagate GOOGLE_CLOUD_UNIVERSE_DOMAIN to V2 signed POST policies', async () => {
         await testFile.generateSignedPostPolicyV2({
           expires: Date.now() + 60_000,
         });
@@ -2140,7 +2248,9 @@ describe('Storage', () => {
           signStub.lastCall.args[1],
           `https://iamcredentials.${OTHER_UNIVERSE}/v1/projects/-/serviceAccounts/`,
         );
+      });
 
+      it('should propagate GOOGLE_CLOUD_UNIVERSE_DOMAIN to V4 signed POST policies', async () => {
         const [postPolicyV4] = await testFile.generateSignedPostPolicyV4({
           expires: Date.now() + 60_000,
         });
@@ -2169,7 +2279,34 @@ describe('Storage', () => {
         );
       });
 
-      it('should propagate GOOGLE_CLOUD_UNIVERSE_DOMAIN to resumable uploads', async () => {
+      it('should propagate GOOGLE_CLOUD_UNIVERSE_DOMAIN to createResumableUpload', async () => {
+        const seenUrls: string[] = [];
+        sandbox.stub(auth, 'request').callsFake(async reqOpts => {
+          seenUrls.push(String(reqOpts.url));
+          return {
+            status: 200,
+            data: {name: 'test-file.txt'},
+            headers: new Headers({
+              location: `https://storage.${OTHER_UNIVERSE}/upload/session`,
+            }),
+          } as never;
+        });
+
+        const [uri] = await testFile.createResumableUpload();
+        assert.strictEqual(
+          uri,
+          `https://storage.${OTHER_UNIVERSE}/upload/session`,
+        );
+        assert.ok(
+          seenUrls.some(url =>
+            url.startsWith(
+              `https://storage.${OTHER_UNIVERSE}/upload/storage/v1/b/${BUCKET_NAME}/o`,
+            ),
+          ),
+        );
+      });
+
+      it('should propagate GOOGLE_CLOUD_UNIVERSE_DOMAIN to resumable createWriteStream', async () => {
         const seenUrls: string[] = [];
         sandbox.stub(auth, 'request').callsFake(async reqOpts => {
           seenUrls.push(String(reqOpts.url));
@@ -2192,20 +2329,6 @@ describe('Storage', () => {
           } as never;
         });
 
-        const [uri] = await testFile.createResumableUpload();
-        assert.strictEqual(
-          uri,
-          `https://storage.${OTHER_UNIVERSE}/upload/session`,
-        );
-        assert.ok(
-          seenUrls.some(url =>
-            url.startsWith(
-              `https://storage.${OTHER_UNIVERSE}/upload/storage/v1/b/${BUCKET_NAME}/o`,
-            ),
-          ),
-        );
-
-        seenUrls.length = 0;
         await new Promise<void>((resolve, reject) => {
           const stream = testFile.createWriteStream({
             resumable: true,

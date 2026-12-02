@@ -403,6 +403,7 @@ export const PROTOCOL_REGEX = /^(\w*):\/\//;
  * trailing slashes.
  *
  * @param url The endpoint URL to sanitize.
+ * @internal
  */
 export function sanitizeEndpoint(url: string): string {
   if (!PROTOCOL_REGEX.test(url)) {
@@ -417,6 +418,7 @@ export function sanitizeEndpoint(url: string): string {
  *
  * @param apiEndpoint The candidate endpoint URL.
  * @param universeDomain The universe domain the client is configured for.
+ * @internal
  */
 export function isCustomEndpoint(
   apiEndpoint: string | undefined,
@@ -437,6 +439,7 @@ export function isCustomEndpoint(
  * non-string or empty/whitespace-only values.
  *
  * @param value The candidate universe domain value.
+ * @internal
  */
 export function normalizeUniverseDomain(value: unknown): string | undefined {
   if (typeof value !== 'string') {
@@ -444,6 +447,10 @@ export function normalizeUniverseDomain(value: unknown): string | undefined {
   }
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function trimUniverseDomain(universeDomain: string): string {
+  return normalizeUniverseDomain(universeDomain) || universeDomain;
 }
 
 /**
@@ -454,6 +461,7 @@ export function normalizeUniverseDomain(value: unknown): string | undefined {
  * `universeDomain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
  *
  * @param universeDomain Explicit `universeDomain` option, if provided.
+ * @internal
  */
 export function resolveConfiguredUniverseDomain(
   universeDomain?: string,
@@ -472,11 +480,12 @@ export function resolveConfiguredUniverseDomain(
  * `clientOptions` (so `GoogleAuth` never mutates frozen or shared caller
  * objects) and sets `universeDomain` only when explicitly configured.
  *
- * Any caller-supplied `clientOptions.universe_domain` is preserved so
- * conflicting universe settings are rejected by `assertUniverseDomain()`.
+ * Throws if `clientOptions.universeDomain` or `clientOptions.universe_domain`
+ * conflicts with the resolved universe domain.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
+ * @internal
  */
 export function buildGoogleAuthOptions(
   options: GoogleAuthOptions,
@@ -485,12 +494,40 @@ export function buildGoogleAuthOptions(
   const clientOptions = options.clientOptions
     ? {...options.clientOptions}
     : undefined;
+  const normalizedConfigured = normalizeUniverseDomain(configuredUniverse);
+  const resolvedUniverse = normalizedConfigured || DEFAULT_UNIVERSE;
+  const clientOptionsRecord = clientOptions as
+    {universeDomain?: unknown; universe_domain?: unknown} | undefined;
+  const clientUniverseDomain = normalizeUniverseDomain(
+    clientOptionsRecord?.universeDomain,
+  );
+  const clientUniverseDomainSnake = normalizeUniverseDomain(
+    clientOptionsRecord?.universe_domain,
+  );
+  const conflictingClientUniverse = [
+    clientUniverseDomain,
+    clientUniverseDomainSnake,
+  ].find(domain => domain && domain !== resolvedUniverse);
+  if (conflictingClientUniverse) {
+    throw new Error(
+      `The configured universe domain (${resolvedUniverse}) does not match the universe domain in clientOptions (${conflictingClientUniverse}).`,
+    );
+  }
+  if (clientOptionsRecord) {
+    if (clientUniverseDomain) {
+      clientOptionsRecord.universeDomain = clientUniverseDomain;
+    }
+    if (clientUniverseDomainSnake) {
+      clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
+    }
+  }
+
   const authOptions: GoogleAuthOptions = {
     ...options,
     clientOptions,
   };
-  if (configuredUniverse) {
-    authOptions.universeDomain = configuredUniverse;
+  if (normalizedConfigured) {
+    authOptions.universeDomain = normalizedConfigured;
   } else {
     delete authOptions.universeDomain;
   }
@@ -529,7 +566,7 @@ function universeDomainOfVm(client: object) {
   if (!universeDomain) {
     universeDomain = new GoogleAuth()
       .getUniverseDomainFromMetadataServer()
-      .then(domain => normalizeUniverseDomain(domain) || domain)
+      .then(trimUniverseDomain)
       .catch(e => {
         vmUniverseDomains.delete(client);
         throw new Error(
@@ -555,8 +592,9 @@ function isA(
   return client instanceof type || client?.constructor?.name === type.name;
 }
 
+/** @internal */
 export interface AssertUniverseDomainOptions {
-  customEndpoint?: boolean;
+  showCustomEndpointHint?: boolean;
 }
 
 /**
@@ -566,12 +604,15 @@ export interface AssertUniverseDomainOptions {
  * @param auth The auth object used for the request.
  * @param universeDomain The universe domain the client is configured for.
  * @param options Additional context for error reporting.
+ * @returns The normalized target universe domain.
+ * @internal
  */
 export async function assertUniverseDomain(
   auth: object | undefined,
   universeDomain: string,
   options?: AssertUniverseDomainOptions,
-) {
+): Promise<string> {
+  const normalizedTarget = trimUniverseDomain(universeDomain);
   let googleAuth = auth as Partial<GoogleAuth> | undefined;
   // An object that does not create a client is the client itself.
   let client: {universeDomain?: string} | undefined =
@@ -585,10 +626,8 @@ export async function assertUniverseDomain(
     client = await nested.getClient();
   }
   // A pass-through client sends no credentials.
-  if (isA(client, PassThroughClient)) return;
+  if (isA(client, PassThroughClient)) return normalizedTarget;
   const isVm = isA(client, Compute);
-  const normalizedTarget =
-    normalizeUniverseDomain(universeDomain) || universeDomain;
   const found = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     // Credentials of a VM report the default universe domain wherever the VM
@@ -597,7 +636,7 @@ export async function assertUniverseDomain(
     isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
   ].find(domain => domain && domain !== normalizedTarget);
   if (found) {
-    const customEndpointHint = options?.customEndpoint
+    const customEndpointHint = options?.showCustomEndpointHint
       ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
       : '';
     throw new Error(
@@ -606,6 +645,7 @@ export async function assertUniverseDomain(
         customEndpointHint,
     );
   }
+  return normalizedTarget;
 }
 
 /**
@@ -617,6 +657,7 @@ export async function assertUniverseDomain(
  * @param data The data to sign.
  * @param endpoint A custom signing endpoint.
  * @param options Additional context for universe domain error reporting.
+ * @internal
  */
 export async function signBlob(
   auth: {sign(data: string, endpoint?: string): Promise<string>},
@@ -625,9 +666,11 @@ export async function signBlob(
   endpoint?: string,
   options?: AssertUniverseDomainOptions,
 ) {
-  const normalizedUniverse =
-    normalizeUniverseDomain(universeDomain) || universeDomain;
-  await assertUniverseDomain(auth, normalizedUniverse, options);
+  const normalizedUniverse = await assertUniverseDomain(
+    auth,
+    universeDomain,
+    options,
+  );
   return auth.sign(
     data,
     endpoint ||

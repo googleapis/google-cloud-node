@@ -214,8 +214,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     this.authClient =
       bucket.storage.storageTransport.authClient || new GoogleAuth();
     this.universeDomain = bucket.storage.universeDomain;
-    this.showCustomEndpointHint =
-      bucket.storage.storageTransport?.showCustomEndpointHint;
+    this.showCustomEndpointHint = bucket.storage.showCustomEndpointHint;
     this.uploadId = uploadId || '';
     this.bucket = bucket;
     this.fileName = fileName;
@@ -269,7 +268,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     const headersObject = new Headers(headers);
     const url = `${this.baseUrl}?uploads`;
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.showCustomEndpointHint,
+      showCustomEndpointHint: this.showCustomEndpointHint,
     });
     return AsyncRetry(async bail => {
       try {
@@ -324,7 +323,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     }
 
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.showCustomEndpointHint,
+      showCustomEndpointHint: this.showCustomEndpointHint,
     });
     return AsyncRetry(async bail => {
       try {
@@ -365,7 +364,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       parts,
     )}</CompleteMultipartUpload>`;
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.showCustomEndpointHint,
+      showCustomEndpointHint: this.showCustomEndpointHint,
     });
     return AsyncRetry(async bail => {
       try {
@@ -397,7 +396,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
   async abortUpload(): Promise<void> {
     const url = `${this.baseUrl}?uploadId=${this.uploadId}`;
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.showCustomEndpointHint,
+      showCustomEndpointHint: this.showCustomEndpointHint,
     });
     return AsyncRetry(async bail => {
       try {

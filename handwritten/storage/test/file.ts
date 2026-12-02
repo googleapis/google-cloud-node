@@ -3664,6 +3664,49 @@ describe('File', () => {
       );
     });
 
+    it('should treat non-canonical default apiEndpoint as non-custom and use bucket-scoped URL', async () => {
+      const savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      try {
+        for (const apiEndpoint of [
+          'storage.googleapis.com',
+          'https://storage.googleapis.com/',
+        ]) {
+          const storage = new Storage({
+            projectId: PROJECT_ID,
+            apiEndpoint,
+            credentials: {
+              type: 'service_account',
+              client_email: CLIENT_EMAIL,
+              private_key: 'not-a-real-key',
+            },
+          });
+          assert.strictEqual(storage.customEndpoint, false);
+          sandbox
+            .stub(storage.storageTransport.authClient, 'sign')
+            .resolves(SIGNATURE);
+          const targetFile = new File(
+            new Bucket(storage, 'bucket-name'),
+            FILE_NAME,
+          );
+
+          const [response] =
+            await targetFile.generateSignedPostPolicyV4(CONFIG);
+
+          assert.strictEqual(
+            response.url,
+            'https://storage.googleapis.com/bucket-name/',
+          );
+        }
+      } finally {
+        if (savedEnv === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+        }
+      }
+    });
+
     it('should add key condition', () => {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       file.generateSignedPostPolicyV4(CONFIG, (err, res) => {

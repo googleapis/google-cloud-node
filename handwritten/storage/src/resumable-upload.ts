@@ -232,7 +232,7 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   /**
    * Whether to append custom-endpoint guidance on universe domain mismatch.
    *
-   * @private
+   * @internal
    */
   showCustomEndpointHint?: boolean;
 
@@ -414,7 +414,7 @@ export class Upload extends Writable {
     this.apiEndpoint = `https://storage.${universe}`;
     let hasCustomApiEndpoint = false;
     if (cfg.apiEndpoint) {
-      const sanitizedEndpoint = this.sanitizeEndpoint(cfg.apiEndpoint);
+      const sanitizedEndpoint = sanitizeEndpoint(cfg.apiEndpoint);
       hasCustomApiEndpoint = isCustomEndpoint(sanitizedEndpoint, universe);
       if (hasCustomApiEndpoint) {
         this.apiEndpoint = sanitizedEndpoint;
@@ -1400,7 +1400,7 @@ export class Upload extends Writable {
     }
 
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.showCustomEndpointHint,
+      showCustomEndpointHint: this.showCustomEndpointHint,
     });
     const res = await this.authClient.request<{error?: object}>(
       combinedReqOpts,
@@ -1446,7 +1446,7 @@ export class Upload extends Writable {
     }
 
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.showCustomEndpointHint,
+      showCustomEndpointHint: this.showCustomEndpointHint,
     });
     const res = await this.authClient.request(combinedReqOpts);
     const successfulRequest = await this.onResponse(res);
@@ -1537,13 +1537,6 @@ export class Upload extends Writable {
     const maxRetryDelayMs = this.retryOptions.maxRetryDelay! * 1000;
 
     return Math.min(waitTime, maxRetryDelayMs, maxAllowableDelayMs);
-  }
-
-  /*
-   * Prepare user-defined API endpoint for compatibility with our API.
-   */
-  private sanitizeEndpoint(url: string) {
-    return sanitizeEndpoint(url);
   }
 
   /**

@@ -311,12 +311,12 @@ describe('universe domain', () => {
       );
     });
 
-    it('should include custom-endpoint guidance hint only when customEndpoint is true', async () => {
+    it('should include custom-endpoint guidance hint only when showCustomEndpointHint is true', async () => {
       await assert.rejects(
         assertUniverseDomain(
           authFor(serviceAccount(OTHER_UNIVERSE)),
           DEFAULT_UNIVERSE,
-          {customEndpoint: true},
+          {showCustomEndpointHint: true},
         ),
         (err: Error) => {
           assert.match(err.message, MISMATCH);
@@ -332,7 +332,7 @@ describe('universe domain', () => {
         assertUniverseDomain(
           authFor(serviceAccount(OTHER_UNIVERSE)),
           DEFAULT_UNIVERSE,
-          {customEndpoint: false},
+          {showCustomEndpointHint: false},
         ),
         (err: Error) => {
           assert.match(err.message, MISMATCH);
@@ -647,7 +647,7 @@ describe('universe domain', () => {
       );
       await assert.rejects(
         signBlob(auth, DEFAULT_UNIVERSE, 'data', undefined, {
-          customEndpoint: true,
+          showCustomEndpointHint: true,
         }),
         (err: Error) => {
           assert.match(err.message, MISMATCH);
@@ -774,19 +774,86 @@ describe('universe domain', () => {
       assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
     });
 
-    it('should delete universeDomain when not explicitly configured and preserve clientOptions.universe_domain', () => {
+    it('should delete universeDomain when not explicitly configured and normalize matching clientOptions', () => {
       const result = buildGoogleAuthOptions(
         {
           universeDomain: '   ',
-          clientOptions: {universe_domain: OTHER_UNIVERSE},
+          clientOptions: {
+            universeDomain: ` ${DEFAULT_UNIVERSE} `,
+            universe_domain: ` ${DEFAULT_UNIVERSE} `,
+          },
         },
         undefined,
       );
 
       assert.strictEqual('universeDomain' in result, false);
       assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        DEFAULT_UNIVERSE,
+      );
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        DEFAULT_UNIVERSE,
+      );
+    });
+
+    it('should allow matching clientOptions.universeDomain and clientOptions.universe_domain after trimming', () => {
+      const result = buildGoogleAuthOptions(
+        {
+          clientOptions: {
+            universeDomain: ` ${OTHER_UNIVERSE} `,
+            universe_domain: ` ${OTHER_UNIVERSE} `,
+          },
+        },
+        ` ${OTHER_UNIVERSE} `,
+      );
+
+      assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(
         (result.clientOptions as {universe_domain?: string}).universe_domain,
         OTHER_UNIVERSE,
+      );
+    });
+
+    it('should reject conflicting clientOptions.universeDomain', () => {
+      assert.throws(
+        () =>
+          buildGoogleAuthOptions(
+            {clientOptions: {universeDomain: OTHER_UNIVERSE}},
+            undefined,
+          ),
+        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+      );
+      assert.throws(
+        () =>
+          buildGoogleAuthOptions(
+            {clientOptions: {universeDomain: ' another.test '}},
+            OTHER_UNIVERSE,
+          ),
+        /The configured universe domain \(example-universe\.test\) does not match the universe domain in clientOptions \(another\.test\)\./,
+      );
+    });
+
+    it('should reject conflicting clientOptions.universe_domain', () => {
+      assert.throws(
+        () =>
+          buildGoogleAuthOptions(
+            {clientOptions: {universe_domain: OTHER_UNIVERSE}},
+            undefined,
+          ),
+        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+      );
+      assert.throws(
+        () =>
+          buildGoogleAuthOptions(
+            {clientOptions: {universe_domain: ' another.test '}},
+            OTHER_UNIVERSE,
+          ),
+        /The configured universe domain \(example-universe\.test\) does not match the universe domain in clientOptions \(another\.test\)\./,
       );
     });
   });

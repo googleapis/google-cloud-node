@@ -763,18 +763,44 @@ describe('Storage Transport', () => {
       );
     });
 
-    it('should reject conflicting clientOptions.universe_domain', async () => {
-      const transport = createTransport(undefined, 'googleapis.com', {
-        clientOptions: {universe_domain: OTHER_UNIVERSE},
-        credentials: defaultCredentials,
-      });
-      const requestStub = sandbox.stub(transport.authClient, 'request');
+    it('should ignore GOOGLE_CLOUD_UNIVERSE_DOMAIN when universeDomain option is unset', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+      const {auth, requestStub} = createAuth();
 
       await assert.rejects(
-        transport.makeRequest({url: '/bucket/object'}),
-        MISMATCH,
+        createTransport(auth).makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(googleapis\.com\)/,
+          );
+          return true;
+        },
       );
       assert.strictEqual(requestStub.called, false);
+    });
+
+    it('should reject conflicting clientOptions.universeDomain', () => {
+      assert.throws(
+        () =>
+          createTransport(undefined, 'googleapis.com', {
+            clientOptions: {universeDomain: OTHER_UNIVERSE},
+            credentials: defaultCredentials,
+          }),
+        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+      );
+    });
+
+    it('should reject conflicting clientOptions.universe_domain', () => {
+      assert.throws(
+        () =>
+          createTransport(undefined, 'googleapis.com', {
+            clientOptions: {universe_domain: OTHER_UNIVERSE},
+            credentials: defaultCredentials,
+          }),
+        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+      );
     });
 
     it('should verify the credentials on every request', async () => {

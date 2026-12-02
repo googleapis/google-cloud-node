@@ -74,7 +74,7 @@ interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   apiEndpoint: string;
   authClient?: GoogleAuth | AuthClient;
   baseUrl: string;
-  customEndpoint?: boolean;
+  /** @internal */
   showCustomEndpointHint?: boolean;
   email?: string;
   packageJson: PackageJson;
@@ -160,7 +160,7 @@ export class StorageTransport {
     callback?: StorageTransportCallback<T>,
   ): Promise<GaxiosResponse<T>> {
     await assertUniverseDomain(this.authClient, this.universeDomain, {
-      customEndpoint: this.showCustomEndpointHint,
+      showCustomEndpointHint: this.showCustomEndpointHint,
     });
 
     // Project ID Resolution
