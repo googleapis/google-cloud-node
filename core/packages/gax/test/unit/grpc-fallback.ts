@@ -192,6 +192,13 @@ describe('createStub', () => {
     sinon.stub(auth, 'getClient').resolves(new OAuth2Client());
     assert.strictEqual(clientOpts.universeDomain, 'example.com');
     assert.strictEqual(await auth.getUniverseDomain(), 'googleapis.com');
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
   });
 
   it('should support optional parameters', async () => {
