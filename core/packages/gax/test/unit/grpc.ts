@@ -549,6 +549,7 @@ describe('grpc', () => {
       assert(stub instanceof DummyStub);
       assert.strictEqual(stub.address, 'foo.example.com:443');
       assert.deepStrictEqual(stub.creds, customCreds);
+      assert.strictEqual(stubAuth.getClient.callCount, 0);
       const credentials = stubGrpc.credentials;
       assert.strictEqual(credentials.createSsl.callCount, 0);
       assert.strictEqual(credentials.combineChannelCredentials.callCount, 0);

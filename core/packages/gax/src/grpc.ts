@@ -510,8 +510,10 @@ export class GrpcClient {
     if (!options.universeDomain) {
       options.universeDomain = 'googleapis.com';
     }
+    // Skip validating this.auth because when opts.sslCreds is set, this.auth is unused.
     if (
       options.universeDomain &&
+      !opts.sslCreds &&
       !(await shouldSkipUniverseValidation(this.auth))
     ) {
       const universeFromAuth = await this.auth.getUniverseDomain();
