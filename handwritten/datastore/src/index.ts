@@ -113,16 +113,20 @@ export interface LongRunningCallback {
 export type LongRunningResponse = [Operation, google.longrunning.IOperation];
 export type Fallback = boolean | 'rest' | 'proto';
 
-export interface ExportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IExportEntitiesRequest, 'projectId'> {
+export interface ExportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IExportEntitiesRequest,
+  'projectId'
+> {
   bucket?: string | {name: string};
   kinds?: string[];
   namespaces?: string[];
   gaxOptions?: CallOptions;
 }
 
-export interface ImportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IImportEntitiesRequest, 'projectId'> {
+export interface ImportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IImportEntitiesRequest,
+  'projectId'
+> {
   file?: string | {bucket: {name: string}; name: string};
   kinds?: string[];
   namespaces?: string[];
@@ -486,7 +490,7 @@ class Datastore extends DatastoreRequest {
   auth: GoogleAuth;
   constructor(options?: DatastoreOptions) {
     super();
-    options = options || {};
+    options = {...options};
     this.clients_ = new Map();
     this.datastore = this;
 
