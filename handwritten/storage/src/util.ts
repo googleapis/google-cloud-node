@@ -628,6 +628,9 @@ function isA(
   return client instanceof type || client?.constructor?.name === type.name;
 }
 
+/** The credentials of a client belong to another universe domain. */
+class UniverseDomainMismatchError extends Error {}
+
 /**
  * @private
  * @internal
@@ -686,6 +689,28 @@ export async function assertUniverseDomain(
     );
   }
   return normalizedTarget;
+}
+
+/**
+ * Verifies the credentials of `auth` for a request that is sent without them.
+ * Credentials found to belong to another universe domain are rejected like in
+ * {@link assertUniverseDomain}. The request needs no credentials, so it is not
+ * held back when none are found or their universe domain cannot be read.
+ *
+ * @param auth The auth object of the client.
+ * @param universeDomain The universe domain the client is configured for.
+ */
+export async function assertUniverseDomainIfKnown(
+  auth: object | undefined,
+  universeDomain: string,
+) {
+  try {
+    await assertUniverseDomain(auth, universeDomain);
+  } catch (e) {
+    if (e instanceof UniverseDomainMismatchError) throw e;
+    // Intentionally ignored: any other error means the universe domain of the
+    // credentials is not known, and the request is sent without them.
+  }
 }
 
 /**
