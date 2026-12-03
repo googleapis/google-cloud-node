@@ -125,6 +125,7 @@
     "packages/google-cloud-advisorynotifications": {},
     "packages/google-cloud-agentidentity": {},
     "packages/google-cloud-agentregistry": {},
+    "packages/google-cloud-agentregistryendpoint": {},
     "packages/google-cloud-aiplatform": {},
     "packages/google-cloud-alloydb": {},
     "packages/google-cloud-apigateway": {},
