@@ -24,7 +24,11 @@ import {
   OAuth2Client,
   PassThroughClient,
 } from 'google-auth-library';
-import {assertUniverseDomain, signBlob} from '../src/util.js';
+import {
+  assertUniverseDomain,
+  assertUniverseDomainIfKnown,
+  signBlob,
+} from '../src/util.js';
 
 const utilPath = require.resolve('../src/util.js');
 
@@ -502,6 +506,39 @@ describe('universe domain', () => {
         lookup.resolves(DEFAULT_UNIVERSE);
         await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
       });
+    });
+  });
+
+  describe('assertUniverseDomainIfKnown', () => {
+    it('should reject credentials of another universe domain', async () => {
+      await assert.rejects(
+        assertUniverseDomainIfKnown(
+          authFor(serviceAccount(OTHER_UNIVERSE)),
+          DEFAULT_UNIVERSE,
+        ),
+        MISMATCH,
+      );
+    });
+
+    it('should accept an auth object that finds no credentials', async () => {
+      const auth = new GoogleAuth();
+      sandbox
+        .stub(auth, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+
+      await assertUniverseDomainIfKnown(auth, DEFAULT_UNIVERSE);
+      await assertUniverseDomainIfKnown(auth, OTHER_UNIVERSE);
+    });
+
+    it('should accept a VM when the metadata server cannot be read', async () => {
+      sandbox
+        .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+        .rejects(new Error('unavailable'));
+
+      await assertUniverseDomainIfKnown(
+        new GoogleAuth({authClient: new Compute()}),
+        DEFAULT_UNIVERSE,
+      );
     });
   });
 
