@@ -287,7 +287,8 @@
                         "LUTEINIZING_HORMONE_SURGE": 2,
                         "ESTROGEN_SURGE": 3,
                         "POSITIVE": 4,
-                        "INDETERMINATE": 5
+                        "INDETERMINATE": 5,
+                        "OWN_METHOD": 6
                       }
                     },
                     "ActiveZoneMinutes": {
@@ -3954,6 +3955,23 @@
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED"
                           }
+                        },
+                        "testType": {
+                          "type": "TestType",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "TestType": {
+                          "values": {
+                            "TEST_TYPE_UNSPECIFIED": 0,
+                            "STRIP": 1,
+                            "DIGITAL": 2,
+                            "OWN_METHOD": 3
+                          }
                         }
                       }
                     },
@@ -4043,7 +4061,10 @@
                             "SWELLING": 62,
                             "VAGINAL_DRYNESS": 63,
                             "VAGINAL_ITCHING": 64,
-                            "VOMITING": 65
+                            "VOMITING": 65,
+                            "LIMBS_SWELLING": 76,
+                            "FACE_SWELLING": 77,
+                            "NASAL_CONGESTION": 78
                           }
                         }
                       }
@@ -4200,7 +4221,7 @@
                     "DataPointsService": {
                       "options": {
                         "(google.api.default_host)": "health.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
                       },
                       "methods": {
                         "GetDataPoint": {
@@ -5236,6 +5257,13 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "dataSourceFamily": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       }
                     },
@@ -5492,6 +5520,10 @@
                           "rule": "repeated",
                           "type": "DailyRollupDataPoint",
                           "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
                         }
                       }
                     },
@@ -6264,7 +6296,7 @@
                     "HealthProfileService": {
                       "options": {
                         "(google.api.default_host)": "health.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
                       },
                       "methods": {
                         "GetProfile": {
@@ -7269,7 +7301,8 @@
                         "LUTEINIZING_HORMONE_SURGE": 2,
                         "ESTROGEN_SURGE": 3,
                         "POSITIVE": 4,
-                        "INDETERMINATE": 5
+                        "INDETERMINATE": 5,
+                        "OWN_METHOD": 6
                       }
                     },
                     "ActiveZoneMinutes": {
@@ -11034,6 +11067,23 @@
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED"
                           }
+                        },
+                        "testType": {
+                          "type": "TestType",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "TestType": {
+                          "values": {
+                            "TEST_TYPE_UNSPECIFIED": 0,
+                            "STRIP": 1,
+                            "DIGITAL": 2,
+                            "OWN_METHOD": 3
+                          }
                         }
                       }
                     },
@@ -11123,7 +11173,10 @@
                             "SWELLING": 62,
                             "VAGINAL_DRYNESS": 63,
                             "VAGINAL_ITCHING": 64,
-                            "VOMITING": 65
+                            "VOMITING": 65,
+                            "LIMBS_SWELLING": 76,
+                            "FACE_SWELLING": 77,
+                            "NASAL_CONGESTION": 78
                           }
                         }
                       }
@@ -13368,7 +13421,7 @@
                     "HealthProfileService": {
                       "options": {
                         "(google.api.default_host)": "health.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
                       },
                       "methods": {
                         "GetProfile": {

@@ -4597,6 +4597,26 @@
                         }
                       ]
                     },
+                    "UpdateThreadReadState": {
+                      "requestType": "UpdateThreadReadStateRequest",
+                      "responseType": "ThreadReadState",
+                      "options": {
+                        "(google.api.http).patch": "/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}",
+                        "(google.api.http).body": "thread_read_state",
+                        "(google.api.method_signature)": "thread_read_state,update_mask"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "patch": "/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}",
+                            "body": "thread_read_state"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "thread_read_state,update_mask"
+                        }
+                      ]
+                    },
                     "GetThreadReadState": {
                       "requestType": "GetThreadReadStateRequest",
                       "responseType": "ThreadReadState",
@@ -8199,6 +8219,24 @@
                       "options": {
                         "(google.api.field_behavior)": "REQUIRED",
                         "(google.api.resource_reference).type": "chat.googleapis.com/ThreadReadState"
+                      }
+                    }
+                  }
+                },
+                "UpdateThreadReadStateRequest": {
+                  "fields": {
+                    "threadReadState": {
+                      "type": "ThreadReadState",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "updateMask": {
+                      "type": "google.protobuf.FieldMask",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
                       }
                     }
                   }

@@ -65,6 +65,11 @@
                 "getSpecContents"
               ]
             },
+            "FetchAdditionalSpecContent": {
+              "methods": [
+                "fetchAdditionalSpecContent"
+              ]
+            },
             "UpdateSpec": {
               "methods": [
                 "updateSpec"
@@ -160,6 +165,11 @@
                 "deleteExternalApi"
               ]
             },
+            "ConfigureAndDeployServer": {
+              "methods": [
+                "configureAndDeployServer"
+              ]
+            },
             "ListApis": {
               "methods": [
                 "listApis",
@@ -214,6 +224,13 @@
                 "listExternalApis",
                 "listExternalApisStream",
                 "listExternalApisAsync"
+              ]
+            },
+            "RetrieveApiViews": {
+              "methods": [
+                "retrieveApiViews",
+                "retrieveApiViewsStream",
+                "retrieveApiViewsAsync"
               ]
             }
           }
@@ -276,6 +293,11 @@
                 "getSpecContents"
               ]
             },
+            "FetchAdditionalSpecContent": {
+              "methods": [
+                "fetchAdditionalSpecContent"
+              ]
+            },
             "UpdateSpec": {
               "methods": [
                 "updateSpec"
@@ -371,6 +393,11 @@
                 "deleteExternalApi"
               ]
             },
+            "ConfigureAndDeployServer": {
+              "methods": [
+                "configureAndDeployServer"
+              ]
+            },
             "ListApis": {
               "methods": [
                 "listApis",
@@ -425,6 +452,61 @@
                 "listExternalApis",
                 "listExternalApisStream",
                 "listExternalApisAsync"
+              ]
+            },
+            "RetrieveApiViews": {
+              "methods": [
+                "retrieveApiViews",
+                "retrieveApiViewsStream",
+                "retrieveApiViewsAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ApiHubAddon": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "ApiHubAddonClient",
+          "rpcs": {
+            "GetAddon": {
+              "methods": [
+                "getAddon"
+              ]
+            },
+            "ManageAddonConfig": {
+              "methods": [
+                "manageAddonConfig"
+              ]
+            },
+            "ListAddons": {
+              "methods": [
+                "listAddons",
+                "listAddonsStream",
+                "listAddonsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "ApiHubAddonClient",
+          "rpcs": {
+            "GetAddon": {
+              "methods": [
+                "getAddon"
+              ]
+            },
+            "ManageAddonConfig": {
+              "methods": [
+                "manageAddonConfig"
+              ]
+            },
+            "ListAddons": {
+              "methods": [
+                "listAddons",
+                "listAddonsStream",
+                "listAddonsAsync"
               ]
             }
           }
@@ -688,6 +770,11 @@
                 "updatePluginInstance"
               ]
             },
+            "ManagePluginInstanceSourceData": {
+              "methods": [
+                "managePluginInstanceSourceData"
+              ]
+            },
             "DeletePlugin": {
               "methods": [
                 "deletePlugin"
@@ -765,6 +852,11 @@
             "UpdatePluginInstance": {
               "methods": [
                 "updatePluginInstance"
+              ]
+            },
+            "ManagePluginInstanceSourceData": {
+              "methods": [
+                "managePluginInstanceSourceData"
               ]
             },
             "DeletePlugin": {
@@ -941,6 +1033,11 @@
               "methods": [
                 "deleteApiHubInstance"
               ]
+            },
+            "UpdateApiHubInstance": {
+              "methods": [
+                "updateApiHubInstance"
+              ]
             }
           }
         },
@@ -965,6 +1062,11 @@
             "DeleteApiHubInstance": {
               "methods": [
                 "deleteApiHubInstance"
+              ]
+            },
+            "UpdateApiHubInstance": {
+              "methods": [
+                "updateApiHubInstance"
               ]
             }
           }

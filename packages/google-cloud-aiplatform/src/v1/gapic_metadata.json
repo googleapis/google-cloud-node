@@ -5,6 +5,180 @@
   "protoPackage": "google.cloud.aiplatform.v1",
   "libraryPackage": "@google-cloud/aiplatform",
   "services": {
+    "AgentAnomalyDetectionService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "AgentAnomalyDetectionServiceClient",
+          "rpcs": {
+            "GetAgentAnomalyDetectionScope": {
+              "methods": [
+                "getAgentAnomalyDetectionScope"
+              ]
+            },
+            "GetMonitoredAgent": {
+              "methods": [
+                "getMonitoredAgent"
+              ]
+            },
+            "GetAnalyzedSession": {
+              "methods": [
+                "getAnalyzedSession"
+              ]
+            },
+            "GetAnalyzedInvocation": {
+              "methods": [
+                "getAnalyzedInvocation"
+              ]
+            },
+            "EnableMonitoredAgent": {
+              "methods": [
+                "enableMonitoredAgent"
+              ]
+            },
+            "DisableMonitoredAgent": {
+              "methods": [
+                "disableMonitoredAgent"
+              ]
+            },
+            "DeleteAgentAnomalyDetectionScope": {
+              "methods": [
+                "deleteAgentAnomalyDetectionScope"
+              ]
+            },
+            "CreateAgentAnomalyDetectionScope": {
+              "methods": [
+                "createAgentAnomalyDetectionScope"
+              ]
+            },
+            "ClearTrainingData": {
+              "methods": [
+                "clearTrainingData"
+              ]
+            },
+            "ListMonitoredAgents": {
+              "methods": [
+                "listMonitoredAgents",
+                "listMonitoredAgentsStream",
+                "listMonitoredAgentsAsync"
+              ]
+            },
+            "ListAgentAnomalyDetectionScopes": {
+              "methods": [
+                "listAgentAnomalyDetectionScopes",
+                "listAgentAnomalyDetectionScopesStream",
+                "listAgentAnomalyDetectionScopesAsync"
+              ]
+            },
+            "ListAnalyzedSessions": {
+              "methods": [
+                "listAnalyzedSessions",
+                "listAnalyzedSessionsStream",
+                "listAnalyzedSessionsAsync"
+              ]
+            },
+            "ListAnalyzedInvocations": {
+              "methods": [
+                "listAnalyzedInvocations",
+                "listAnalyzedInvocationsStream",
+                "listAnalyzedInvocationsAsync"
+              ]
+            },
+            "AggregateAnalyzedSessions": {
+              "methods": [
+                "aggregateAnalyzedSessions",
+                "aggregateAnalyzedSessionsStream",
+                "aggregateAnalyzedSessionsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "AgentAnomalyDetectionServiceClient",
+          "rpcs": {
+            "GetAgentAnomalyDetectionScope": {
+              "methods": [
+                "getAgentAnomalyDetectionScope"
+              ]
+            },
+            "GetMonitoredAgent": {
+              "methods": [
+                "getMonitoredAgent"
+              ]
+            },
+            "GetAnalyzedSession": {
+              "methods": [
+                "getAnalyzedSession"
+              ]
+            },
+            "GetAnalyzedInvocation": {
+              "methods": [
+                "getAnalyzedInvocation"
+              ]
+            },
+            "EnableMonitoredAgent": {
+              "methods": [
+                "enableMonitoredAgent"
+              ]
+            },
+            "DisableMonitoredAgent": {
+              "methods": [
+                "disableMonitoredAgent"
+              ]
+            },
+            "DeleteAgentAnomalyDetectionScope": {
+              "methods": [
+                "deleteAgentAnomalyDetectionScope"
+              ]
+            },
+            "CreateAgentAnomalyDetectionScope": {
+              "methods": [
+                "createAgentAnomalyDetectionScope"
+              ]
+            },
+            "ClearTrainingData": {
+              "methods": [
+                "clearTrainingData"
+              ]
+            },
+            "ListMonitoredAgents": {
+              "methods": [
+                "listMonitoredAgents",
+                "listMonitoredAgentsStream",
+                "listMonitoredAgentsAsync"
+              ]
+            },
+            "ListAgentAnomalyDetectionScopes": {
+              "methods": [
+                "listAgentAnomalyDetectionScopes",
+                "listAgentAnomalyDetectionScopesStream",
+                "listAgentAnomalyDetectionScopesAsync"
+              ]
+            },
+            "ListAnalyzedSessions": {
+              "methods": [
+                "listAnalyzedSessions",
+                "listAnalyzedSessionsStream",
+                "listAnalyzedSessionsAsync"
+              ]
+            },
+            "ListAnalyzedInvocations": {
+              "methods": [
+                "listAnalyzedInvocations",
+                "listAnalyzedInvocationsStream",
+                "listAnalyzedInvocationsAsync"
+              ]
+            },
+            "AggregateAnalyzedSessions": {
+              "methods": [
+                "aggregateAnalyzedSessions",
+                "aggregateAnalyzedSessionsStream",
+                "aggregateAnalyzedSessionsAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
     "DataFoundryService": {
       "clients": {
         "grpc": {

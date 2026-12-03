@@ -192,6 +192,73 @@ describe('createStub', () => {
     sinon.stub(auth, 'getClient').resolves(new OAuth2Client());
     assert.strictEqual(clientOpts.universeDomain, 'example.com');
     assert.strictEqual(await auth.getUniverseDomain(), 'googleapis.com');
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+  });
+
+  it('validates this.auth even when deprecated authClient is already set', async () => {
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new OAuth2Client()}),
+    });
+    const staleAuthClient = new PassThroughClient();
+    client.authClient = staleAuthClient;
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+    assert.strictEqual(client.authClient, staleAuthClient);
+  });
+
+  it('validates a direct AuthClient on this.auth and prefers it over deprecated authClient', async () => {
+    const directClient = new OAuth2Client();
+    const client = new GrpcClient({authClient: directClient});
+    const staleAuthClient = new PassThroughClient();
+    client.authClient = staleAuthClient;
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+    assert.strictEqual(client.authClient, staleAuthClient);
+
+    client.authClient = undefined;
+    await client.createStub(echoService, stubOptions);
+    assert.strictEqual(client.authClient, directClient);
+  });
+
+  it('falls back to deprecated authClient when this.auth is unset', async () => {
+    const client = new GrpcClient({});
+    client.auth = undefined;
+    client.authClient = new OAuth2Client();
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+    const echoStub = await client.createStub(echoService, stubOptions);
+    assert.strictEqual(typeof echoStub.echo, 'function');
+  });
+
+  it('throws when neither this.auth nor authClient is set', async () => {
+    const client = new GrpcClient({});
+    client.auth = undefined;
+    client.authClient = undefined;
+    await assert.rejects(
+      client.createStub(echoService, stubOptions),
+      /No authentication was provided/,
+    );
   });
 
   it('should support optional parameters', async () => {
