@@ -968,6 +968,7 @@ export class Storage {
     this.storageTransport = new StorageTransport({
       ...config,
       ...options,
+      retryOptions: this.retryOptions,
       showCustomEndpointHint: Boolean(
         !configuredUniverse && hasCustomApiEndpoint,
       ),
