@@ -848,8 +848,9 @@ describe('Spanner', () => {
         () => new Spanner({universeDomain: '   '}),
         /universeDomain cannot be empty/,
       );
-      assert.doesNotThrow(
+      assert.throws(
         () => new Spanner({universeDomain: '   ', disableBuiltInMetrics: true}),
+        /universeDomain cannot be empty/,
       );
 
       let capturedCallback:
@@ -1098,6 +1099,199 @@ describe('Spanner', () => {
       });
       assert.strictEqual(asAny(portClient)._metricsEnabled, false);
       assert.strictEqual(recordedExporterCalls.length, 0);
+    });
+
+    it('should keep built-in metrics enabled when apiEndpoint, servicePath, or port match the default Spanner endpoint', () => {
+      const defaultConfigs = [
+        {apiEndpoint: 'spanner.googleapis.com'},
+        {apiEndpoint: 'spanner.googleapis.com:443'},
+        {apiEndpoint: '  SPANNER.GOOGLEAPIS.COM:443  '},
+        {servicePath: 'spanner.googleapis.com'},
+        {servicePath: 'spanner.googleapis.com:443'},
+        {port: 443},
+        {
+          apiEndpoint: 'spanner.googleapis.com',
+          port: 443,
+        },
+        {
+          universeDomain: 'my-tpc.example',
+          apiEndpoint: 'spanner.my-tpc.example',
+          port: 443,
+        },
+        {
+          universeDomain: 'my-tpc.example',
+          servicePath: 'spanner.my-tpc.example:443',
+        },
+      ];
+      for (const config of defaultConfigs) {
+        const client = new Spanner({
+          projectId: 'default-ep-project',
+          ...config,
+        });
+        assert.strictEqual(
+          asAny(client)._metricsEnabled,
+          true,
+          `Expected metrics enabled for ${JSON.stringify(config)}`,
+        );
+      }
+
+      const customConfigs = [
+        {apiEndpoint: 'spanner.googleapis.com:8443'},
+        {apiEndpoint: 'regional-spanner.googleapis.com'},
+        {servicePath: 'spanner.my-tpc.example'},
+        {
+          universeDomain: 'my-tpc.example',
+          apiEndpoint: 'spanner.googleapis.com',
+        },
+        {apiEndpoint: 'spanner.googleapis.com', port: 9010},
+      ];
+      for (const config of customConfigs) {
+        const client = new Spanner({projectId: 'custom-ep-project', ...config});
+        assert.strictEqual(
+          asAny(client)._metricsEnabled,
+          false,
+          `Expected metrics disabled for ${JSON.stringify(config)}`,
+        );
+      }
+    });
+
+    it('should treat null or empty port as unset and keep built-in metrics enabled, while non-443 ports disable them', () => {
+      for (const port of [null, '', '   ', '443']) {
+        const client = new Spanner(
+          asAny({projectId: 'port-edge-project', port}),
+        );
+        assert.strictEqual(
+          asAny(client)._metricsEnabled,
+          true,
+          `Expected metrics enabled for port ${JSON.stringify(port)}`,
+        );
+      }
+      for (const port of [0, 'abc', 9010]) {
+        const client = new Spanner(
+          asAny({projectId: 'port-edge-project', port}),
+        );
+        assert.strictEqual(
+          asAny(client)._metricsEnabled,
+          false,
+          `Expected metrics disabled for port ${JSON.stringify(port)}`,
+        );
+      }
+    });
+
+    it('should reject empty/whitespace or conflicting universeDomain and universe_domain options', () => {
+      assert.throws(
+        () =>
+          new Spanner({
+            projectId: 'p',
+            universeDomain: '',
+            universe_domain: 'my-tpc.example',
+          }),
+        /universeDomain cannot be empty/,
+      );
+      assert.throws(
+        () =>
+          new Spanner({
+            projectId: 'p',
+            universeDomain: '   ',
+            universe_domain: 'my-tpc.example',
+          }),
+        /universeDomain cannot be empty/,
+      );
+      assert.throws(
+        () =>
+          new Spanner({
+            projectId: 'p',
+            universeDomain: 'my-tpc.example',
+            universe_domain: '   ',
+          }),
+        /universeDomain cannot be empty/,
+      );
+      assert.throws(
+        () =>
+          new Spanner({
+            projectId: 'p',
+            universeDomain: 'my-tpc-a.example',
+            universe_domain: 'my-tpc-b.example',
+          }),
+        /Please set either universe_domain or universeDomain, but not both/,
+      );
+
+      // A null counterpart is treated as unset and does not conflict in either order.
+      const nullCamelClient = new Spanner({
+        projectId: 'p',
+        universeDomain: null as unknown as string,
+        universe_domain: 'my-tpc.example',
+      });
+      assert.strictEqual(nullCamelClient.universeDomain, 'my-tpc.example');
+      assert.strictEqual(
+        asAny(nullCamelClient).options.universeDomain,
+        'my-tpc.example',
+      );
+      const nullSnakeClient = new Spanner({
+        projectId: 'p',
+        universeDomain: 'my-tpc.example',
+        universe_domain: null as unknown as string,
+      });
+      assert.strictEqual(nullSnakeClient.universeDomain, 'my-tpc.example');
+      assert.strictEqual(
+        asAny(nullSnakeClient).options.universeDomain,
+        'my-tpc.example',
+      );
+    });
+
+    it('should fall back to googleapis.com for empty GOOGLE_CLOUD_UNIVERSE_DOMAIN and reject explicit empty options', () => {
+      const prevUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      try {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        const defaultClient = new Spanner({projectId: 'p'});
+        assert.strictEqual(defaultClient.universeDomain, 'googleapis.com');
+        assert.strictEqual(
+          asAny(defaultClient).options.universeDomain,
+          undefined,
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+        const envClient = new Spanner({projectId: 'p'});
+        assert.strictEqual(envClient.universeDomain, 'googleapis.com');
+        assert.strictEqual(asAny(envClient)._metricsEnabled, true);
+        assert.strictEqual(asAny(envClient).options.universeDomain, undefined);
+
+        assert.throws(
+          () =>
+            new Spanner({
+              projectId: 'p',
+              universeDomain: '',
+              disableBuiltInMetrics: true,
+            }),
+          /universeDomain cannot be empty/,
+        );
+        assert.throws(
+          () =>
+            new Spanner({
+              projectId: 'p',
+              universe_domain: '   ',
+              disableBuiltInMetrics: true,
+            }),
+          /universeDomain cannot be empty/,
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '  env-tpc.example  ';
+        const nullOptionClient = new Spanner({
+          projectId: 'p',
+          universeDomain: null as unknown as string,
+        });
+        assert.strictEqual(nullOptionClient.universeDomain, 'env-tpc.example');
+        assert.strictEqual(
+          asAny(nullOptionClient).options.universeDomain,
+          'env-tpc.example',
+        );
+      } finally {
+        if (prevUniverse === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverse;
+        }
+      }
     });
 
     it('should trim universeDomain consistently on Spanner and exporter options', () => {
