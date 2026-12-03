@@ -3682,7 +3682,10 @@ describe('Database', () => {
       const operations: IOperation[] = [{name: 'my-operation'}];
 
       database.instance.getDatabaseOperations = async options => {
-        assert.strictEqual(options.filter, `name:${DATABASE_FORMATTED_NAME}`);
+        assert.strictEqual(
+          options.filter,
+          `name:${DATABASE_FORMATTED_NAME}/operations/`,
+        );
         return [operations, {}];
       };
 
@@ -3696,7 +3699,7 @@ describe('Database', () => {
       database.instance.getDatabaseOperations = async options => {
         assert.strictEqual(
           options.filter,
-          `(name:${DATABASE_FORMATTED_NAME}) AND (someOtherAttribute: aValue)`,
+          `(name:${DATABASE_FORMATTED_NAME}/operations/) AND (someOtherAttribute: aValue)`,
         );
         return [operations, {}];
       };

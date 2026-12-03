@@ -4403,6 +4403,32 @@ describe('File', () => {
         done();
       });
     });
+
+    it('should reject credentials of another universe domain', async () => {
+      gaxiosStub.resolves({data: {}});
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+      });
+      const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+
+      await assert.rejects(otherFile.isPublic(), MISMATCH);
+      assert.strictEqual(gaxiosStub.called, false);
+    });
+
+    it('should send the request when no credentials are found', async () => {
+      gaxiosStub.resolves({data: {}});
+      const storage = new Storage({projectId: PROJECT_ID});
+      sandbox
+        .stub(storage.storageTransport.authClient, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+      const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+
+      const [isPublic] = await otherFile.isPublic();
+
+      assert.strictEqual(isPublic, true);
+      assert.strictEqual(gaxiosStub.calledOnce, true);
+    });
   });
 
   describe('moveFileAtomic', () => {

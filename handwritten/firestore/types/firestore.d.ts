@@ -14283,6 +14283,9 @@ declare namespace FirebaseFirestore {
      * - Only `collection` set: the input document's ID is reused under
      *   `collection`. If the input document has no ID, an ID is generated
      *   automatically.
+     * - Only `documentIdExpression` set: the evaluated ID is used under the input
+     *   document's parent collection. This fails for input documents that have no
+     *   parent collection (e.g. documents from `literals()`).
      * - Both set: the evaluated ID is used under `collection`.
      */
     export type UpsertStageOptions = StageOptions & {
@@ -14293,15 +14296,13 @@ declare namespace FirebaseFirestore {
       additionalFields?: AliasedExpression[];
       /**
        * The collection to upsert documents into. If omitted, each document is
-       * written to the parent collection of its input document. Required when
-       * `documentIdExpression` is set.
+       * written to the parent collection of its input document.
        */
       collection?: string | CollectionReference;
       /**
        * An expression that is evaluated against each input document to produce
        * the ID of the target document. It must evaluate to a document ID
-       * (e.g. `'abc123'`), not a document path or `DocumentReference`. Requires
-       * `collection`.
+       * (e.g. `'abc123'`), not a document path or `DocumentReference`.
        *
        * A string is treated as a field name: `'id'` is equivalent to
        * `field('id')`. To use a fixed document ID, pass `constant('abc123')`.
