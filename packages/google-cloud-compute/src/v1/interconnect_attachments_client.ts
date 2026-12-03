@@ -43,7 +43,7 @@ const version = require('../../../package.json').version;
 /**
  *  The InterconnectAttachments API.
  *
- *  This client uses InterconnectAttachments version 2026-09-01.
+ *  This client uses InterconnectAttachments version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -224,7 +224,7 @@ export class InterconnectAttachmentsClient {
       opts.clientConfig || {},
       {
         'x-goog-api-client': clientHeader.join(' '),
-        'x-goog-api-version': '2026-09-01',
+        'x-goog-api-version': '2026-11-01',
       },
     );
 

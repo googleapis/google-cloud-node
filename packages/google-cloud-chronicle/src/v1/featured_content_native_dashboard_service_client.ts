@@ -212,6 +212,9 @@ export class FeaturedContentNativeDashboardServiceClient {
       contentHubPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/instances/{instance}/contentHub',
       ),
+      curatedRulePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/instances/{instance}/curatedRules/{curatedRule}',
+      ),
       dashboardChartPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/instances/{instance}/dashboardCharts/{chart}',
       ),
@@ -240,6 +243,9 @@ export class FeaturedContentNativeDashboardServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/instances/{instance}/contentHub/featuredContentNativeDashboards/{featured_content_native_dashboard}',
         ),
+      featuredContentRulePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/instances/{instance}/contentHub/featuredContentRules/{featured_content_rule}',
+      ),
       feedPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/instances/{instance}/feeds/{feed}',
       ),
@@ -1239,6 +1245,77 @@ export class FeaturedContentNativeDashboardServiceClient {
   }
 
   /**
+   * Return a fully-qualified curatedRule resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} instance
+   * @param {string} curatedRule
+   * @returns {string} Resource name string.
+   */
+  curatedRulePath(
+    project: string,
+    location: string,
+    instance: string,
+    curatedRule: string,
+  ) {
+    return this.pathTemplates.curatedRulePathTemplate.render({
+      project: project,
+      location: location,
+      instance: instance,
+      curatedRule: curatedRule,
+    });
+  }
+
+  /**
+   * Parse the project from CuratedRule resource.
+   *
+   * @param {string} curatedRuleName
+   *   A fully-qualified path representing CuratedRule resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCuratedRuleName(curatedRuleName: string) {
+    return this.pathTemplates.curatedRulePathTemplate.match(curatedRuleName)
+      .project;
+  }
+
+  /**
+   * Parse the location from CuratedRule resource.
+   *
+   * @param {string} curatedRuleName
+   *   A fully-qualified path representing CuratedRule resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCuratedRuleName(curatedRuleName: string) {
+    return this.pathTemplates.curatedRulePathTemplate.match(curatedRuleName)
+      .location;
+  }
+
+  /**
+   * Parse the instance from CuratedRule resource.
+   *
+   * @param {string} curatedRuleName
+   *   A fully-qualified path representing CuratedRule resource.
+   * @returns {string} A string representing the instance.
+   */
+  matchInstanceFromCuratedRuleName(curatedRuleName: string) {
+    return this.pathTemplates.curatedRulePathTemplate.match(curatedRuleName)
+      .instance;
+  }
+
+  /**
+   * Parse the curatedRule from CuratedRule resource.
+   *
+   * @param {string} curatedRuleName
+   *   A fully-qualified path representing CuratedRule resource.
+   * @returns {string} A string representing the curatedRule.
+   */
+  matchCuratedRuleFromCuratedRuleName(curatedRuleName: string) {
+    return this.pathTemplates.curatedRulePathTemplate.match(curatedRuleName)
+      .curatedRule;
+  }
+
+  /**
    * Return a fully-qualified dashboardChart resource name string.
    *
    * @param {string} project
@@ -1928,6 +2005,83 @@ export class FeaturedContentNativeDashboardServiceClient {
     return this.pathTemplates.featuredContentNativeDashboardPathTemplate.match(
       featuredContentNativeDashboardName,
     ).featured_content_native_dashboard;
+  }
+
+  /**
+   * Return a fully-qualified featuredContentRule resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} instance
+   * @param {string} featured_content_rule
+   * @returns {string} Resource name string.
+   */
+  featuredContentRulePath(
+    project: string,
+    location: string,
+    instance: string,
+    featuredContentRule: string,
+  ) {
+    return this.pathTemplates.featuredContentRulePathTemplate.render({
+      project: project,
+      location: location,
+      instance: instance,
+      featured_content_rule: featuredContentRule,
+    });
+  }
+
+  /**
+   * Parse the project from FeaturedContentRule resource.
+   *
+   * @param {string} featuredContentRuleName
+   *   A fully-qualified path representing FeaturedContentRule resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromFeaturedContentRuleName(featuredContentRuleName: string) {
+    return this.pathTemplates.featuredContentRulePathTemplate.match(
+      featuredContentRuleName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from FeaturedContentRule resource.
+   *
+   * @param {string} featuredContentRuleName
+   *   A fully-qualified path representing FeaturedContentRule resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromFeaturedContentRuleName(featuredContentRuleName: string) {
+    return this.pathTemplates.featuredContentRulePathTemplate.match(
+      featuredContentRuleName,
+    ).location;
+  }
+
+  /**
+   * Parse the instance from FeaturedContentRule resource.
+   *
+   * @param {string} featuredContentRuleName
+   *   A fully-qualified path representing FeaturedContentRule resource.
+   * @returns {string} A string representing the instance.
+   */
+  matchInstanceFromFeaturedContentRuleName(featuredContentRuleName: string) {
+    return this.pathTemplates.featuredContentRulePathTemplate.match(
+      featuredContentRuleName,
+    ).instance;
+  }
+
+  /**
+   * Parse the featured_content_rule from FeaturedContentRule resource.
+   *
+   * @param {string} featuredContentRuleName
+   *   A fully-qualified path representing FeaturedContentRule resource.
+   * @returns {string} A string representing the featured_content_rule.
+   */
+  matchFeaturedContentRuleFromFeaturedContentRuleName(
+    featuredContentRuleName: string,
+  ) {
+    return this.pathTemplates.featuredContentRulePathTemplate.match(
+      featuredContentRuleName,
+    ).featured_content_rule;
   }
 
   /**

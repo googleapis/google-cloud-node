@@ -1959,15 +1959,7 @@
                       },
                       "nested": {
                         "MemoryConfig": {
-                          "fields": {
-                            "storageSizeGib": {
-                              "type": "int32",
-                              "id": 2,
-                              "options": {
-                                "(google.api.field_behavior)": "OUTPUT_ONLY"
-                              }
-                            }
-                          }
+                          "fields": {}
                         },
                         "State": {
                           "values": {
