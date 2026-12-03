@@ -2049,6 +2049,7 @@ class File extends ServiceObject<File, FileMetadata> {
         retryOptions: retryOptions,
         params: options?.preconditionOpts || this.instancePreconditionOpts,
         universeDomain: this.bucket.storage.universeDomain,
+        showCustomEndpointHint: this.storage.showCustomEndpointHint,
         useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
         [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
       },
@@ -2318,6 +2319,7 @@ class File extends ServiceObject<File, FileMetadata> {
           await assertUniverseDomain(
             this.storageTransport.authClient,
             this.storage.universeDomain,
+            {showCustomEndpointHint: this.storage.showCustomEndpointHint},
           );
         }
 
@@ -3101,6 +3103,7 @@ class File extends ServiceObject<File, FileMetadata> {
       this.storage.universeDomain,
       policyBase64,
       options.signingEndpoint,
+      {showCustomEndpointHint: this.storage.showCustomEndpointHint},
     ).then(
       // eslint-disable-next-line promise/always-return
       signature => {
@@ -3292,6 +3295,9 @@ class File extends ServiceObject<File, FileMetadata> {
           this.storage.universeDomain,
           policyBase64,
           options.signingEndpoint,
+          {
+            showCustomEndpointHint: this.storage.showCustomEndpointHint,
+          },
         );
         const signatureHex = Buffer.from(signature, 'base64').toString('hex');
         const universe = this.parent.storage.universeDomain;
@@ -3654,6 +3660,7 @@ class File extends ServiceObject<File, FileMetadata> {
         await assertUniverseDomainIfKnown(
           this.storageTransport.authClient,
           this.storage.universeDomain,
+          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
         );
         await gaxios.request({
           method: 'GET',
@@ -4804,6 +4811,7 @@ class File extends ServiceObject<File, FileMetadata> {
       chunkSize: options?.chunkSize,
       highWaterMark: options?.highWaterMark,
       universeDomain: this.bucket.storage.universeDomain,
+      showCustomEndpointHint: this.storage.showCustomEndpointHint,
       useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
       [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
     };

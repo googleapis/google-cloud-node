@@ -200,6 +200,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
   private authClient?: GoogleAuth;
   private requester: GoogleAuth | Gaxios;
   private universeDomain;
+  private showCustomEndpointHint;
   private xmlParser;
   private xmlBuilder;
   private baseUrl;
@@ -244,6 +245,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       this.requester = requester;
     }
     this.universeDomain = bucket.storage.universeDomain || DEFAULT_UNIVERSE;
+    this.showCustomEndpointHint = bucket.storage.showCustomEndpointHint;
     this.uploadId = uploadId || '';
     this.bucket = bucket;
     this.fileName = fileName;
@@ -263,7 +265,9 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
 
   async #assertAuth(): Promise<void> {
     if (this.authClient) {
-      await assertUniverseDomain(this.authClient, this.universeDomain);
+      await assertUniverseDomain(this.authClient, this.universeDomain, {
+        showCustomEndpointHint: this.showCustomEndpointHint,
+      });
     }
   }
 

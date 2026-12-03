@@ -26,7 +26,12 @@ import {
   GoogleAuth,
   GoogleAuthOptions,
 } from 'google-auth-library';
-import {assertUniverseDomain} from './util.js';
+import {
+  assertUniverseDomain,
+  buildGoogleAuthOptions,
+  isCustomEndpoint,
+  normalizeUniverseDomain,
+} from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
@@ -72,6 +77,8 @@ interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   authClient?: GoogleAuth | AuthClient;
   baseUrl: string;
   customEndpoint?: boolean;
+  /** @internal */
+  showCustomEndpointHint?: boolean;
   email?: string;
   packageJson: PackageJson;
   projectIdRequired?: boolean;
@@ -100,6 +107,11 @@ export interface StorageTransportCallback<T> {
 
 export class StorageTransport {
   authClient: GoogleAuth<AuthClient>;
+  /**
+   * @private
+   * @internal
+   */
+  readonly showCustomEndpointHint: boolean;
   private providedUserAgent?: string;
   private packageJson: PackageJson;
   private retryOptions: RetryOptions;
@@ -114,16 +126,28 @@ export class StorageTransport {
   private universeDomain: string;
 
   constructor(options: TransportParameters) {
+    const configuredUniverse = normalizeUniverseDomain(options.universeDomain);
+    this.universeDomain = configuredUniverse || DEFAULT_UNIVERSE;
+    this.showCustomEndpointHint =
+      options.showCustomEndpointHint !== undefined
+        ? options.showCustomEndpointHint
+        : Boolean(
+            !configuredUniverse &&
+            isCustomEndpoint(options.apiEndpoint, this.universeDomain),
+          );
+
     this.gaxiosInstance = options.gaxiosInstance || new Gaxios();
     this.sharedInterceptors = options.interceptors;
     if (options.authClient instanceof GoogleAuth) {
       this.authClient = options.authClient;
     } else {
-      const authOptions: GoogleAuthOptions = {
-        ...options,
-        authClient: options.authClient,
-        clientOptions: options.clientOptions,
-      };
+      const authOptions = buildGoogleAuthOptions(
+        {
+          ...options,
+          authClient: options.authClient,
+        },
+        configuredUniverse,
+      );
       if (authOptions.projectId === DEFAULT_PROJECT_ID_TOKEN) {
         delete authOptions.projectId;
       }
@@ -145,7 +169,6 @@ export class StorageTransport {
     this.projectIdRequired = options.projectIdRequired !== false;
     this.customEndpoint = Boolean(options.customEndpoint);
     this.useAuthWithCustomEndpoint = Boolean(options.useAuthWithCustomEndpoint);
-    this.universeDomain = options.universeDomain || DEFAULT_UNIVERSE;
   }
 
   async makeRequest<T>(
@@ -155,7 +178,9 @@ export class StorageTransport {
     const useAuth = !this.customEndpoint || this.useAuthWithCustomEndpoint;
 
     if (useAuth) {
-      await assertUniverseDomain(this.authClient, this.universeDomain);
+      await assertUniverseDomain(this.authClient, this.universeDomain, {
+        showCustomEndpointHint: this.showCustomEndpointHint,
+      });
     }
 
     const queryParameters = reqOpts.queryParameters
