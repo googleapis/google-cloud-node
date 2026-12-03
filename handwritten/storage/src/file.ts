@@ -172,6 +172,13 @@ export interface GetSignedUrlConfig extends Pick<
 
   /**
    * The signing version to use.
+   *
+   * Warning: For V2 Signed URLs, query parameters are not used to compute the
+   * signature and can be added, removed, or altered after the URL has been
+   * signed. The `'v4'` signing version is recommended instead, as query
+   * parameters cannot be added, removed, or otherwise altered after a V4
+   * signature is generated.
+   *
    * @default 'v2'
    */
   version?: 'v2' | 'v4';
@@ -245,6 +252,12 @@ export interface GetSignedUrlConfig extends Pick<
 
   /**
    * Additional query parameters to include natively in the generated signed URL.
+   *
+   * Warning: For V2 Signed URLs, it is possible for query parameters to be
+   * altered after the URL has been signed, as the parameters are not used to
+   * compute the signature. The `'v4'` signing version should be preferred when
+   * supplying additional query parameters, as the parameters cannot be added,
+   * removed, or otherwise altered after a V4 signature is generated.
    */
   queryParams?: Query;
 }
@@ -3370,7 +3383,11 @@ class File extends ServiceObject<File, FileMetadata> {
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    *     See [reference]{@link https://cloud.google.com/storage/docs/access-control/signed-urls#example}
    * @param {string} [config.version='v2'] The signing version to use, either
-   *     'v2' or 'v4'.
+   *     'v2' or 'v4'. Warning: For V2 Signed URLs, query parameters are not used
+   *     to compute the signature and can be added, removed, or altered after
+   *     the URL has been signed. The `'v4'` signing version is recommended
+   *     instead, as query parameters cannot be added, removed, or otherwise
+   *     altered after a V4 signature is generated.
    * @param {boolean} [config.virtualHostedStyle=false] Use virtual hosted-style
    *     URLs (e.g. 'https://mybucket.storage.googleapis.com/...') instead of path-style
    *     (e.g. 'https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -3400,7 +3417,12 @@ class File extends ServiceObject<File, FileMetadata> {
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
    * @param {object} [config.queryParams] Additional query parameters to include
-   *     in the signed URL.
+   *     in the signed URL. Warning: For V2 Signed URLs, it is possible for
+   *     query parameters to be altered after the URL has been signed, as the
+   *     parameters are not used to compute the signature. The `'v4'` signing
+   *     version should be preferred when supplying additional query parameters,
+   *     as the parameters cannot be added, removed, or otherwise altered after
+   *     a V4 signature is generated.
    * @param {string} [config.promptSaveAs] The filename to prompt the user to
    *     save the file as when the signed url is accessed. This is ignored if
    *     `config.responseDisposition` is set.
