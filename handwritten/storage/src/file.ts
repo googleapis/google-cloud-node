@@ -3656,6 +3656,7 @@ class File extends ServiceObject<File, FileMetadata> {
         await assertUniverseDomainIfKnown(
           this.storageTransport.authClient,
           this.storage.universeDomain,
+          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
         );
         await gaxios.request({
           method: 'GET',

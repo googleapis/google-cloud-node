@@ -4372,6 +4372,26 @@ describe('File', () => {
       assert.strictEqual(gaxiosStub.called, false);
     });
 
+    it('should include custom-endpoint guidance hint when only apiEndpoint is set', async () => {
+      gaxiosStub.resolves({data: {}});
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        apiEndpoint: `https://storage.${OTHER_UNIVERSE_CREDENTIALS.universe_domain}`,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+      });
+      const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+
+      await assert.rejects(otherFile.isPublic(), (err: Error) => {
+        assert.match(err.message, MISMATCH);
+        assert.match(
+          err.message,
+          /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+        );
+        return true;
+      });
+      assert.strictEqual(gaxiosStub.called, false);
+    });
+
     it('should send the request when no credentials are found', async () => {
       gaxiosStub.resolves({data: {}});
       const storage = new Storage({projectId: PROJECT_ID});

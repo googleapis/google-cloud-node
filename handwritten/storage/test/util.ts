@@ -610,7 +610,29 @@ describe('universe domain', () => {
           authFor(serviceAccount(OTHER_UNIVERSE)),
           DEFAULT_UNIVERSE,
         ),
-        MISMATCH,
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        },
+      );
+    });
+
+    it('should include custom-endpoint guidance hint when showCustomEndpointHint is true', async () => {
+      await assert.rejects(
+        assertUniverseDomainIfKnown(
+          authFor(serviceAccount(OTHER_UNIVERSE)),
+          DEFAULT_UNIVERSE,
+          {showCustomEndpointHint: true},
+        ),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+          );
+          return true;
+        },
       );
     });
 

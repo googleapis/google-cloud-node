@@ -682,7 +682,7 @@ export async function assertUniverseDomain(
     const customEndpointHint = options?.showCustomEndpointHint
       ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
       : '';
-    throw new Error(
+    throw new UniverseDomainMismatchError(
       `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
         "If you haven't configured the universe domain explicitly, googleapis.com is the default." +
         customEndpointHint,
@@ -699,13 +699,17 @@ export async function assertUniverseDomain(
  *
  * @param auth The auth object of the client.
  * @param universeDomain The universe domain the client is configured for.
+ * @param options Additional context for error reporting.
+ * @private
+ * @internal
  */
 export async function assertUniverseDomainIfKnown(
   auth: object | undefined,
   universeDomain: string,
+  options?: AssertUniverseDomainOptions,
 ) {
   try {
-    await assertUniverseDomain(auth, universeDomain);
+    await assertUniverseDomain(auth, universeDomain, options);
   } catch (e) {
     if (e instanceof UniverseDomainMismatchError) throw e;
     // Intentionally ignored: any other error means the universe domain of the
