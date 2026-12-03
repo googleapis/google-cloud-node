@@ -347,9 +347,13 @@ export class PubSub {
     this.isEmulator = false;
     this.determineBaseUrl_();
     this.api = {};
-    this.auth =
-      this.options.auth ||
-      new GoogleAuth(this.options as GoogleAuthOptions<AuthClient>);
+    if (this.options.auth) {
+      this.auth = this.options.auth;
+    } else {
+      const authOptions = {...this.options};
+      delete authOptions.universeDomain;
+      this.auth = new GoogleAuth(authOptions as GoogleAuthOptions<AuthClient>);
+    }
     this.projectId = this.options.projectId || PROJECT_ID_PLACEHOLDER;
     if (this.projectId !== PROJECT_ID_PLACEHOLDER) {
       this.name = PubSub.formatName_(this.projectId);

@@ -340,6 +340,18 @@ describe('PubSub', () => {
       assert.strictEqual(pubsub.auth, fakeGoogleAuthInstance);
     });
 
+    it('should strip universeDomain before constructing GoogleAuth', () => {
+      let passedOptions: pubsubTypes.ClientConfig | undefined;
+      googleAuthOverride = (options_: pubsubTypes.ClientConfig) => {
+        passedOptions = options_;
+        return {};
+      };
+
+      const pubsub = new PubSub({universeDomain: 'example.com'});
+      assert.strictEqual(pubsub.options.universeDomain, 'example.com');
+      assert.strictEqual('universeDomain' in passedOptions!, false);
+    });
+
     it('should reuse an existing GoogleAuth instance if provided in options.auth', () => {
       const existingAuth = {} as gax.GoogleAuth;
       let googleAuthCalled = false;
