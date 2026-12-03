@@ -856,19 +856,19 @@ describe.skipClassic('Pipeline class', () => {
         expect((await targetCol.doc('customId').get()).exists).to.be.false;
       });
 
-      it('upsert with documentIdExpression requires a collection', async () => {
-        let error: Error | undefined;
-        try {
-          await firestore
-            .pipeline()
-            .collection(dmlCol.path)
-            .upsert({documentIdExpression: constant('some_id')})
-            .execute({atomic: true});
-        } catch (e) {
-          error = e as Error;
-        }
-        expect(error?.message).to.contain(
-          "The 'upsert(...)' stage must specify a collection when a document id is provided.",
+      it('upsert with documentIdExpression without collection uses input parent collection', async () => {
+        const res = await firestore
+          .pipeline()
+          .collection(dmlCol.path)
+          .where(equal(field('__name__').documentId(), 'book1'))
+          .upsert({documentIdExpression: constant('upsert_same_col_id')})
+          .execute({atomic: true});
+        expectResults(res, {documents_modified: 1});
+
+        const docSnap = await dmlCol.doc('upsert_same_col_id').get();
+        expect(docSnap.exists).to.be.true;
+        expect(docSnap.get('title')).to.equal(
+          "The Hitchhiker's Guide to the Galaxy",
         );
       });
 
