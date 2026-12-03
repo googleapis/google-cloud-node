@@ -24,6 +24,7 @@ import {
   DataTableServiceClient,
   EntityServiceClient,
   FeaturedContentNativeDashboardServiceClient,
+  FeaturedContentRuleServiceClient,
   FeedsServiceClient,
   FindingsRefinementServiceClient,
   InstanceServiceClient,
@@ -63,6 +64,11 @@ function doStuffWithEntityServiceClient(client: EntityServiceClient) {
 }
 function doStuffWithFeaturedContentNativeDashboardServiceClient(
   client: FeaturedContentNativeDashboardServiceClient,
+) {
+  client.close();
+}
+function doStuffWithFeaturedContentRuleServiceClient(
+  client: FeaturedContentRuleServiceClient,
 ) {
   client.close();
 }
@@ -124,6 +130,10 @@ function main() {
   doStuffWithFeaturedContentNativeDashboardServiceClient(
     featuredContentNativeDashboardServiceClient,
   );
+  // check that the client instance can be created
+  const featuredContentRuleServiceClient =
+    new FeaturedContentRuleServiceClient();
+  doStuffWithFeaturedContentRuleServiceClient(featuredContentRuleServiceClient);
   // check that the client instance can be created
   const feedsServiceClient = new FeedsServiceClient();
   doStuffWithFeedsServiceClient(feedsServiceClient);

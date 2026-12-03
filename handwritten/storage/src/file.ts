@@ -60,6 +60,7 @@ import {
   handleContextValidation,
   getMime,
   assertUniverseDomain,
+  assertUniverseDomainIfKnown,
   signBlob,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
@@ -2048,6 +2049,7 @@ class File extends ServiceObject<File, FileMetadata> {
         retryOptions: retryOptions,
         params: options?.preconditionOpts || this.instancePreconditionOpts,
         universeDomain: this.bucket.storage.universeDomain,
+        showCustomEndpointHint: this.storage.showCustomEndpointHint,
         useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
         [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
       },
@@ -2313,6 +2315,7 @@ class File extends ServiceObject<File, FileMetadata> {
           await assertUniverseDomain(
             this.storageTransport.authClient,
             this.storage.universeDomain,
+            {showCustomEndpointHint: this.storage.showCustomEndpointHint},
           );
         }
 
@@ -3096,6 +3099,7 @@ class File extends ServiceObject<File, FileMetadata> {
       this.storage.universeDomain,
       policyBase64,
       options.signingEndpoint,
+      {showCustomEndpointHint: this.storage.showCustomEndpointHint},
     ).then(
       // eslint-disable-next-line promise/always-return
       signature => {
@@ -3287,6 +3291,9 @@ class File extends ServiceObject<File, FileMetadata> {
           this.storage.universeDomain,
           policyBase64,
           options.signingEndpoint,
+          {
+            showCustomEndpointHint: this.storage.showCustomEndpointHint,
+          },
         );
         const signatureHex = Buffer.from(signature, 'base64').toString('hex');
         const universe = this.parent.storage.universeDomain;
@@ -3644,6 +3651,13 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
+        // The request is sent without credentials, but credentials of another
+        // universe domain are still reported like for the other requests.
+        await assertUniverseDomainIfKnown(
+          this.storageTransport.authClient,
+          this.storage.universeDomain,
+          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
+        );
         await gaxios.request({
           method: 'GET',
           url,
@@ -4793,6 +4807,7 @@ class File extends ServiceObject<File, FileMetadata> {
       chunkSize: options?.chunkSize,
       highWaterMark: options?.highWaterMark,
       universeDomain: this.bucket.storage.universeDomain,
+      showCustomEndpointHint: this.storage.showCustomEndpointHint,
       useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
       [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
     };
