@@ -26,7 +26,12 @@ import {
   GoogleAuth,
   GoogleAuthOptions,
 } from 'google-auth-library';
-import {assertUniverseDomain} from './util.js';
+import {
+  assertUniverseDomain,
+  buildGoogleAuthOptions,
+  isCustomEndpoint,
+  normalizeUniverseDomain,
+} from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
@@ -72,7 +77,8 @@ interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   apiEndpoint: string;
   authClient?: GoogleAuth | AuthClient;
   baseUrl: string;
-  customEndpoint?: boolean;
+  /** @internal */
+  showCustomEndpointHint?: boolean;
   email?: string;
   packageJson: PackageJson;
   retryOptions: RetryOptions;
@@ -100,6 +106,11 @@ export interface StorageTransportCallback<T> {
 
 export class StorageTransport {
   authClient: GoogleAuth<AuthClient>;
+  /**
+   * @private
+   * @internal
+   */
+  readonly showCustomEndpointHint: boolean;
   private providedUserAgent?: string;
   private packageJson: PackageJson;
   retryOptions: RetryOptions;
@@ -112,16 +123,30 @@ export class StorageTransport {
   private universeDomain: string;
 
   constructor(options: TransportParameters) {
+    const configuredUniverse = normalizeUniverseDomain(options.universeDomain);
+    this.universeDomain = configuredUniverse || DEFAULT_UNIVERSE;
+    this.showCustomEndpointHint =
+      options.showCustomEndpointHint !== undefined
+        ? options.showCustomEndpointHint
+        : Boolean(
+            !configuredUniverse &&
+            isCustomEndpoint(options.apiEndpoint, this.universeDomain),
+          );
+
     this.gaxiosInstance = options.gaxiosInstance || new Gaxios();
     this.sharedInterceptors = options.interceptors;
     if (options.authClient instanceof GoogleAuth) {
       this.authClient = options.authClient;
     } else {
-      this.authClient = new GoogleAuth({
-        ...options,
-        authClient: options.authClient,
-        clientOptions: options.clientOptions,
-      });
+      this.authClient = new GoogleAuth(
+        buildGoogleAuthOptions(
+          {
+            ...options,
+            authClient: options.authClient,
+          },
+          configuredUniverse,
+        ),
+      );
     }
     this.providedUserAgent = options.userAgent;
     this.packageJson = getPackageJSON();
@@ -137,14 +162,15 @@ export class StorageTransport {
     this.timeout = options.timeout;
     this.projectId = options.projectId;
     this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
-    this.universeDomain = options.universeDomain || DEFAULT_UNIVERSE;
   }
 
   async makeRequest<T>(
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
   ): Promise<GaxiosResponse<T>> {
-    await assertUniverseDomain(this.authClient, this.universeDomain);
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      showCustomEndpointHint: this.showCustomEndpointHint,
+    });
     const isRetryDisabled =
       this.retryOptions.autoRetry === false ||
       this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
