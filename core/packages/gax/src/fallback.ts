@@ -354,15 +354,22 @@ export class GrpcClient {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     customServicePath?: boolean,
   ) {
+    // Prefer this.auth over the deprecated this.authClient to match
+    // generateServiceStub() (this.auth || this.authClient).
     let authClient = this.authClient;
-    if (this.auth && 'getClient' in this.auth) {
-      authClient = await this.auth.getClient();
-    } else if (this.auth && 'getRequestHeaders' in this.auth) {
-      authClient = this.auth;
+    if (this.auth) {
+      if ('getClient' in this.auth) {
+        // GoogleAuth instance
+        authClient = await this.auth.getClient();
+      } else if ('getRequestHeaders' in this.auth) {
+        // Direct AuthClient instance
+        authClient = this.auth;
+      }
     }
     if (!authClient) {
       throw new Error('No authentication was provided');
     }
+    // Keep deprecated this.authClient populated when unset for backwards compatibility.
     this.authClient ??= authClient;
     if (!opts.universeDomain) {
       opts.universeDomain = 'googleapis.com';
