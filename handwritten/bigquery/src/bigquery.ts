@@ -279,7 +279,7 @@ export interface BigQueryOptions extends GoogleAuthOptions {
 
   /**
    * The Trusted Cloud Domain (TPC) DNS of the service used to make requests.
-   * Defaults to `googleapis.com`.
+   * Defaults to `GOOGLE_CLOUD_UNIVERSE_DOMAIN` or `googleapis.com`.
    */
   universeDomain?: string;
 
@@ -462,11 +462,14 @@ export class BigQuery extends Service {
   }
 
   constructor(options: BigQueryOptions = {}) {
-    let universeDomain = 'googleapis.com';
+    const universeDomain = BigQuery.sanitizeDomain(
+      options.universeDomain ??
+        (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN || 'googleapis.com'),
+    );
     const servicePath = 'bigquery';
 
-    if (options.universeDomain) {
-      universeDomain = BigQuery.sanitizeDomain(options.universeDomain);
+    if (!universeDomain) {
+      throw new Error('The universe domain cannot be an empty string.');
     }
 
     const EMULATOR_HOST = process.env.BIGQUERY_EMULATOR_HOST;
@@ -483,6 +486,7 @@ export class BigQuery extends Service {
 
     options = Object.assign({}, options, {
       apiEndpoint,
+      universeDomain,
     });
 
     const baseUrl = EMULATOR_HOST || `${options.apiEndpoint}/bigquery/v2`;
