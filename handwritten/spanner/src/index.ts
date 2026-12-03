@@ -252,6 +252,111 @@ export type TranslateEnumKeys<
   [P in keyof T]: P extends U ? EnumKey<E> | null | undefined : T[P];
 };
 
+const METRICS_SCOPES = ['https://www.googleapis.com/auth/monitoring.write'];
+
+interface JwtLikeClient {
+  scopes?: string | string[];
+  createScoped(scopes?: string | string[]): GoogleAuthOptions['authClient'];
+}
+
+/**
+ * Checks whether `client` is a `JWT`-compatible auth client supporting
+ * `createScoped()`.
+ *
+ * @param client Candidate auth client.
+ * @returns `true` if `client` supports `createScoped()`.
+ */
+function isJwtLike(client: unknown): client is JwtLikeClient {
+  return (
+    typeof client === 'object' &&
+    client !== null &&
+    typeof (client as JwtLikeClient).createScoped === 'function'
+  );
+}
+
+/**
+ * Returns a fresh copy of a `JWT` auth client with its existing scopes so the
+ * caller's instance is not mutated. Non-JWT clients are returned as-is.
+ *
+ * @param client Auth client to clone if it is a `JWT`.
+ * @returns Cloned `JWT` client, or the original client if not a `JWT`.
+ */
+function cloneAuthClient(
+  client: GoogleAuthOptions['authClient'],
+): GoogleAuthOptions['authClient'] {
+  return isJwtLike(client) ? client.createScoped(client.scopes) : client;
+}
+
+/**
+ * Checks whether `value` is a `GoogleAuth` instance (or a structurally
+ * compatible `GoogleAuth` from another install or realm).
+ *
+ * @param value Candidate auth object.
+ * @returns `true` if `value` is `GoogleAuth`-compatible.
+ */
+function isGoogleAuthLike(value: unknown): value is GoogleAuth {
+  if (value instanceof GoogleAuth) {
+    return true;
+  }
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as {getClient?: unknown}).getClient === 'function' &&
+    typeof (value as {getProjectId?: unknown}).getProjectId === 'function'
+  );
+}
+
+/**
+ * Checks whether `client` is a default GCE/Cloud Run `Compute` metadata client
+ * (`serviceAccountEmail === 'default'`).
+ *
+ * @param client Candidate auth client.
+ * @returns `true` if `client` is a default `Compute` client.
+ */
+function isDefaultCompute(client: unknown): boolean {
+  return (
+    typeof client === 'object' &&
+    client !== null &&
+    (client as {serviceAccountEmail?: unknown}).serviceAccountEmail ===
+      'default'
+  );
+}
+
+/**
+ * Creates a fresh `GoogleAuth` instance with the given `scopes` using the
+ * credential source and `clientOptions` from `auth`, without sharing or
+ * mutating `auth`.
+ *
+ * @param auth Caller-provided `GoogleAuth` instance.
+ * @param scopes OAuth scopes for the cloned `GoogleAuth`.
+ * @returns A new `GoogleAuth` instance.
+ */
+function cloneGoogleAuth(auth: GoogleAuth, scopes: string[]): GoogleAuth {
+  const {keyFilename, clientOptions} = auth as unknown as Pick<
+    GoogleAuthOptions,
+    'keyFilename' | 'clientOptions'
+  >;
+  const authOpts: GoogleAuthOptions = {scopes};
+  if (clientOptions && Object.keys(clientOptions).length > 0) {
+    const copiedClientOptions = {...clientOptions} as Record<string, unknown>;
+    delete copiedClientOptions.scopes;
+    if (Object.keys(copiedClientOptions).length > 0) {
+      authOpts.clientOptions = copiedClientOptions;
+    }
+  }
+  if (auth.jsonContent) {
+    authOpts.credentials = auth.jsonContent;
+  } else if (keyFilename) {
+    authOpts.keyFilename = keyFilename;
+  } else if (
+    auth.cachedCredential &&
+    !isDefaultCompute(auth.cachedCredential)
+  ) {
+    authOpts.authClient = cloneAuthClient(auth.cachedCredential);
+  }
+  return new GoogleAuth(authOpts);
+}
+
 /**
  * Returns `true` when `value` is neither `undefined` nor `null`.
  *
@@ -580,10 +685,9 @@ class Spanner extends GrpcService {
 
     this._isInSecureCredentials = options.sslCreds?._isSecure() === false;
     this.options = options;
-    this.auth =
-      options.auth instanceof GoogleAuth
-        ? options.auth
-        : new GoogleAuth(this.options);
+    this.auth = isGoogleAuthLike(options.auth)
+      ? options.auth
+      : new GoogleAuth(this.options);
     this.clients_ = new Map();
     this.instances_ = new Map();
     this.instanceConfigs_ = new Map();
@@ -1858,6 +1962,28 @@ class Spanner extends GrpcService {
   }
 
   /**
+   * Creates an isolated `GoogleAuth` scoped to `METRICS_SCOPES` for exporting
+   * built-in metrics without mutating caller-provided auth instances.
+   *
+   * @returns A `GoogleAuth` instance for built-in metrics export.
+   */
+  private _createMetricsAuth(): GoogleAuth {
+    const opts = this.options as SpannerOptions;
+
+    if (isGoogleAuthLike(opts.auth)) {
+      return cloneGoogleAuth(opts.auth, METRICS_SCOPES);
+    }
+    if (isJwtLike(opts.authClient)) {
+      return new GoogleAuth({
+        ...opts,
+        authClient: cloneAuthClient(opts.authClient),
+        scopes: METRICS_SCOPES,
+      });
+    }
+    return new GoogleAuth({...opts, scopes: METRICS_SCOPES});
+  }
+
+  /**
    * Attaches the Cloud Monitoring exporter to the `MetricsTracerFactory`
    * scoped to the resolved `(universeDomain, monitoringTargetKey)`.
    *
@@ -1884,12 +2010,21 @@ class Spanner extends GrpcService {
       }
 
       if (!factory.hasMetricReaders()) {
+        const metricsAuth = this._createMetricsAuth();
+        const exporterOptions = {...config.exporterOptions, auth: metricsAuth};
+        const resolvedConfig = {
+          ...config.resolvedConfig,
+          clientOptions: {
+            ...config.resolvedConfig.clientOptions,
+            auth: metricsAuth,
+          },
+        };
         context.with(ROOT_CONTEXT, () => {
           const periodicReader = new PeriodicExportingMetricReader({
             exporter: new CloudMonitoringMetricsExporter(
-              config.exporterOptions,
+              exporterOptions,
               projectId,
-              config.resolvedConfig,
+              resolvedConfig,
             ),
             exportIntervalMillis: 60000,
           });
