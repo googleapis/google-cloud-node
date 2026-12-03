@@ -1604,19 +1604,112 @@ describe('Storage', () => {
         await assert.rejects(defaultStorage.getBuckets(), MISMATCH);
       });
 
-      it('should compare customEndpoint after sanitizing apiEndpoint', () => {
+      it('should reject default-universe credentials when GOOGLE_CLOUD_UNIVERSE_DOMAIN is non-default even with explicit default apiEndpoint', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
 
-        const matchingEndpoint = new Storage({
+        const s = new Storage({
           projectId: PROJECT_ID,
-          apiEndpoint: `storage.${OTHER_UNIVERSE}/`,
+          apiEndpoint: `https://storage.${DEFAULT_UNIVERSE}`,
+          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
         });
-        assert.strictEqual(matchingEndpoint.universeDomain, OTHER_UNIVERSE);
+        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
         assert.strictEqual(
-          matchingEndpoint.apiEndpoint,
-          `https://storage.${OTHER_UNIVERSE}`,
+          s.apiEndpoint,
+          `https://storage.${DEFAULT_UNIVERSE}`,
         );
-        assert.strictEqual(matchingEndpoint.customEndpoint, false);
+        assert.strictEqual(s.customEndpoint, true);
+        await assert.rejects(s.getBuckets(), (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        });
+      });
+
+      it('should allow default-universe credentials with explicit default apiEndpoint when universeDomain is explicitly set to googleapis.com', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          apiEndpoint: `https://storage.${DEFAULT_UNIVERSE}`,
+          universeDomain: DEFAULT_UNIVERSE,
+          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+        });
+        assert.strictEqual(s.universeDomain, DEFAULT_UNIVERSE);
+        assert.strictEqual(
+          s.apiEndpoint,
+          `https://storage.${DEFAULT_UNIVERSE}`,
+        );
+        assert.strictEqual(s.customEndpoint, false);
+
+        const req = sandbox
+          .stub(s.storageTransport.authClient, 'request')
+          .resolves({data: {items: []}, headers: new Headers()} as never);
+
+        await s.getBuckets();
+        assert.strictEqual(req.calledOnce, true);
+      });
+
+      it('should reject apiKey credentials when a non-default universeDomain is configured', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+          universeDomain: OTHER_UNIVERSE,
+        });
+
+        await assert.rejects(s.getBuckets(), MISMATCH);
+      });
+
+      it('should reject apiKey credentials when GOOGLE_CLOUD_UNIVERSE_DOMAIN is non-default', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+        });
+
+        await assert.rejects(s.getBuckets(), MISMATCH);
+      });
+
+      it('should reject PEM keyFilename credentials when a non-default universeDomain is configured', async () => {
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-pem-'));
+        const pemFile = path.join(tmpDir, 'key.pem');
+        try {
+          fs.writeFileSync(
+            pemFile,
+            '-----BEGIN PRIVATE KEY-----\nfake-key\n-----END PRIVATE KEY-----\n',
+          );
+          const s = new Storage({
+            projectId: PROJECT_ID,
+            keyFilename: pemFile,
+            universeDomain: OTHER_UNIVERSE,
+          });
+
+          await assert.rejects(s.getBuckets(), MISMATCH);
+        } finally {
+          fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
+      });
+
+      it('should preserve customEndpoint behavior while omitting custom-endpoint hint for non-canonical default apiEndpoint', async () => {
+        const nonCanonicalDefault = new Storage({
+          projectId: PROJECT_ID,
+          apiEndpoint: `storage.${DEFAULT_UNIVERSE}/`,
+          credentials: OTHER_UNIVERSE_CREDENTIALS,
+        });
+        assert.strictEqual(
+          nonCanonicalDefault.universeDomain,
+          DEFAULT_UNIVERSE,
+        );
+        assert.strictEqual(
+          nonCanonicalDefault.apiEndpoint,
+          `https://storage.${DEFAULT_UNIVERSE}`,
+        );
+        assert.strictEqual(nonCanonicalDefault.customEndpoint, true);
+        assert.strictEqual(nonCanonicalDefault.showCustomEndpointHint, false);
+        await assert.rejects(nonCanonicalDefault.getBuckets(), (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        });
       });
 
       it('should preserve apiEndpoint precedence over resolved universe domain', () => {

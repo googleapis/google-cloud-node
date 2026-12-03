@@ -904,11 +904,11 @@ export class Storage {
     }
 
     if (options.apiEndpoint) {
-      apiEndpoint = sanitizeEndpoint(options.apiEndpoint);
-      if (isCustomEndpoint(apiEndpoint, universe)) {
+      if (options.apiEndpoint !== apiEndpoint) {
+        apiEndpoint = sanitizeEndpoint(options.apiEndpoint);
         this.customEndpoint = true;
-        hasCustomApiEndpoint = true;
       }
+      hasCustomApiEndpoint = isCustomEndpoint(apiEndpoint, universe);
     }
 
     options = Object.assign({}, options, {apiEndpoint});

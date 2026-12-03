@@ -832,6 +832,24 @@ describe('universe domain', () => {
         false,
       );
       assert.strictEqual(
+        isCustomEndpoint('http://storage.googleapis.com', DEFAULT_UNIVERSE),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://user@storage.googleapis.com',
+          DEFAULT_UNIVERSE,
+        ),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://:pass@storage.googleapis.com',
+          DEFAULT_UNIVERSE,
+        ),
+        true,
+      );
+      assert.strictEqual(
         isCustomEndpoint(
           'https://user:pass@storage.googleapis.com',
           DEFAULT_UNIVERSE,
@@ -846,6 +864,35 @@ describe('universe domain', () => {
         true,
       );
       assert.strictEqual(
+        isCustomEndpoint(
+          'https://storage.googleapis.com/custom',
+          DEFAULT_UNIVERSE,
+        ),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://storage.googleapis.com/?foo=bar',
+          DEFAULT_UNIVERSE,
+        ),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://storage.googleapis.com/#section',
+          DEFAULT_UNIVERSE,
+        ),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint('https://[invalid-url', DEFAULT_UNIVERSE),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint('https://storage.bad host', 'bad host'),
+        false,
+      );
+      assert.strictEqual(
         isCustomEndpoint(`https://storage.${OTHER_UNIVERSE}`, DEFAULT_UNIVERSE),
         true,
       );
@@ -853,16 +900,27 @@ describe('universe domain', () => {
   });
 
   describe('buildGoogleAuthOptions', () => {
-    it('should clone clientOptions without mutating frozen caller options', () => {
+    it('should clone clientOptions without mutating frozen caller options and omit universeDomain', () => {
       const frozen = Object.freeze({quotaProjectId: 'my-proj'});
       const result = buildGoogleAuthOptions(
-        {clientOptions: frozen},
+        {clientOptions: frozen, universeDomain: OTHER_UNIVERSE},
         OTHER_UNIVERSE,
       );
 
       assert.notStrictEqual(result.clientOptions, frozen);
       assert.deepStrictEqual(result.clientOptions, {quotaProjectId: 'my-proj'});
-      assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
+      assert.strictEqual('universeDomain' in result, false);
+    });
+
+    it('should not let configured universeDomain overwrite client.universeDomain for apiKey clients', async () => {
+      const auth = new GoogleAuth(
+        buildGoogleAuthOptions({apiKey: 'test-api-key'}, OTHER_UNIVERSE),
+      );
+
+      await assert.rejects(
+        assertUniverseDomain(auth, OTHER_UNIVERSE),
+        MISMATCH,
+      );
     });
 
     it('should delete universeDomain when not explicitly configured and normalize matching clientOptions', () => {
@@ -899,7 +957,7 @@ describe('universe domain', () => {
         ` ${OTHER_UNIVERSE} `,
       );
 
-      assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
+      assert.strictEqual('universeDomain' in result, false);
       assert.strictEqual(
         (result.clientOptions as {universeDomain?: string}).universeDomain,
         OTHER_UNIVERSE,

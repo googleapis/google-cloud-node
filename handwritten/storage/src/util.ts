@@ -496,7 +496,10 @@ export function resolveConfiguredUniverseDomain(
 /**
  * Builds options for `new GoogleAuth(...)` with a shallow-cloned
  * `clientOptions` (so `GoogleAuth` never mutates frozen or shared caller
- * objects) and sets `universeDomain` only when explicitly configured.
+ * objects) and strips top-level `universeDomain` so `GoogleAuth` does not copy
+ * the client's configured universe into `this.clientOptions.universeDomain`
+ * and overwrite credential-derived `client.universeDomain` values (such as
+ * `apiKey` or `.pem`/`.p12` clients where `jsonContent` is `null`).
  *
  * When `options.authClient` is not provided, throws if
  * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
@@ -562,11 +565,7 @@ export function buildGoogleAuthOptions(
     ...options,
     clientOptions,
   };
-  if (normalizedConfigured) {
-    authOptions.universeDomain = normalizedConfigured;
-  } else {
-    delete authOptions.universeDomain;
-  }
+  delete authOptions.universeDomain;
   return authOptions;
 }
 

@@ -3684,43 +3684,6 @@ describe('File', () => {
       );
     });
 
-    const assertNonCustomDefaultPostPolicyUrl = async (apiEndpoint: string) => {
-      const storage = new Storage({
-        projectId: PROJECT_ID,
-        apiEndpoint,
-        credentials: {
-          type: 'service_account',
-          client_email: CLIENT_EMAIL,
-          private_key: 'not-a-real-key',
-        },
-      });
-      assert.strictEqual(storage.customEndpoint, false);
-      sandbox
-        .stub(storage.storageTransport.authClient, 'sign')
-        .resolves(SIGNATURE);
-      const targetFile = new File(
-        new Bucket(storage, 'bucket-name'),
-        FILE_NAME,
-      );
-
-      const [response] = await targetFile.generateSignedPostPolicyV4(CONFIG);
-
-      assert.strictEqual(
-        response.url,
-        'https://storage.googleapis.com/bucket-name/',
-      );
-    };
-
-    it('should treat host-only default apiEndpoint as non-custom and use bucket-scoped URL', async () => {
-      await assertNonCustomDefaultPostPolicyUrl('storage.googleapis.com');
-    });
-
-    it('should treat trailing-slash default apiEndpoint as non-custom and use bucket-scoped URL', async () => {
-      await assertNonCustomDefaultPostPolicyUrl(
-        'https://storage.googleapis.com/',
-      );
-    });
-
     it('should add key condition', () => {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       file.generateSignedPostPolicyV4(CONFIG, (err, res) => {
