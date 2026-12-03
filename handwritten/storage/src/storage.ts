@@ -19,7 +19,13 @@ import {Readable} from 'stream';
 import {Bucket, BucketMetadata} from './bucket.js';
 import {Channel} from './channel.js';
 import {File} from './file.js';
-import {normalize} from './util.js';
+import {
+  isCustomEndpoint,
+  normalize,
+  PROTOCOL_REGEX,
+  resolveConfiguredUniverseDomain,
+  sanitizeEndpoint,
+} from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
@@ -110,7 +116,15 @@ export interface PreconditionOptions {
 export interface StorageOptions extends Omit<GoogleAuthOptions, 'authClient'> {
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `storage.googleapis.com`.
+   * Defaults to `storage.googleapis.com` (or `storage.<universeDomain>` when
+   * a non-default universe domain is configured).
+   *
+   * This option overrides only the Storage API request endpoint and does not
+   * configure `universeDomain` (nor update IAM signing endpoints,
+   * virtual-hosted signed URL hosts, or Pub/Sub notification topic prefixes
+   * for non-default universes). To target a non-default universe, set
+   * `universeDomain` or the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment
+   * variable.
    */
   apiEndpoint?: string;
   crc32cGenerator?: CRC32CValidatorGenerator;
@@ -122,6 +136,12 @@ export interface StorageOptions extends Omit<GoogleAuthOptions, 'authClient'> {
   timeout?: number; // http.request.options.timeout
   userAgent?: string;
   useAuthWithCustomEndpoint?: boolean;
+  /**
+   * The default service domain for a given Cloud universe.
+   * Defaults to the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable if set
+   * to a non-empty value, or `'googleapis.com'`.
+   */
+  universeDomain?: string;
 }
 
 export interface BucketOptions {
@@ -272,7 +292,7 @@ export enum StorageExceptionMessages {
 
 export type GetHmacKeysResponse = [HmacKey[]];
 
-export const PROTOCOL_REGEX = /^(\w*):\/\//;
+export {PROTOCOL_REGEX};
 
 /**
  * Default behavior: Automatically retry retriable server errors.
@@ -659,6 +679,14 @@ export class Storage {
   name = '';
   baseUrl = '';
 
+  /**
+   * @private
+   * @internal
+   */
+  get showCustomEndpointHint(): boolean {
+    return this.storageTransport?.showCustomEndpointHint ?? false;
+  }
+
   getBucketsStream(): Readable {
     // placeholder body, overwritten in constructor
     return new Readable();
@@ -781,7 +809,14 @@ export class Storage {
    * @property {object} [authClient] `AuthClient` or `GoogleAuth` client to reuse instead of creating a new one.
    * @property {number} [timeout] The amount of time in milliseconds to wait per http request before timing out.
    * @property {object[]} [interceptors_] Array of custom request interceptors to be returned in the order they were assigned.
-   * @property {string} [apiEndpoint = storage.google.com] The API endpoint of the service used to make requests.
+   * @property {string} [apiEndpoint = storage.googleapis.com] The API endpoint of the service used to make requests.
+   *     Overrides only the Storage API request endpoint and does not configure `universeDomain`
+   *     (nor update IAM signing endpoints, virtual-hosted signed URL hosts, or Pub/Sub notification
+   *     topic prefixes for non-default universes; configure `universeDomain` or
+   *     `GOOGLE_CLOUD_UNIVERSE_DOMAIN` instead).
+   * @property {string} [universeDomain = googleapis.com] The default service domain for a given Cloud universe.
+   *     If omitted, falls back to the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable,
+   *     and then `'googleapis.com'`.
    * @property {boolean} [useAuthWithCustomEndpoint = false] Controls whether or not to use authentication when using a custom endpoint.
    * @property {Crc32cGeneratorCallback} [callback] A function that generates a CRC32C Validator. Defaults to {@link CRC32C}
    */
@@ -852,21 +887,28 @@ export class Storage {
    * @param {StorageOptions} [options] Configuration options.
    */
   constructor(options: StorageOptions = {}) {
-    const universe = options.universeDomain || DEFAULT_UNIVERSE;
+    const configuredUniverse = resolveConfiguredUniverseDomain(
+      options.universeDomain,
+    );
+    const universe = configuredUniverse || DEFAULT_UNIVERSE;
 
     let apiEndpoint = `https://storage.${universe}`;
     this.projectId = options.projectId;
+    let hasCustomApiEndpoint = false;
 
     // Note: EMULATOR_HOST is an experimental configuration variable. Use apiEndpoint instead.
     const EMULATOR_HOST = process.env.STORAGE_EMULATOR_HOST;
     if (typeof EMULATOR_HOST === 'string') {
-      apiEndpoint = Storage.sanitizeEndpoint(EMULATOR_HOST);
+      apiEndpoint = sanitizeEndpoint(EMULATOR_HOST);
       this.customEndpoint = true;
     }
 
-    if (options.apiEndpoint && options.apiEndpoint !== apiEndpoint) {
-      apiEndpoint = Storage.sanitizeEndpoint(options.apiEndpoint);
-      this.customEndpoint = true;
+    if (options.apiEndpoint) {
+      if (options.apiEndpoint !== apiEndpoint) {
+        apiEndpoint = sanitizeEndpoint(options.apiEndpoint);
+        this.customEndpoint = true;
+      }
+      hasCustomApiEndpoint = isCustomEndpoint(apiEndpoint, universe);
     }
 
     options = Object.assign({}, options, {apiEndpoint});
@@ -902,7 +944,6 @@ export class Storage {
             : IDEMPOTENCY_STRATEGY_DEFAULT,
       },
       baseUrl: this.baseUrl,
-      customEndpoint: this.customEndpoint,
       useAuthWithCustomEndpoint: options?.useAuthWithCustomEndpoint,
       scopes: [
         'https://www.googleapis.com/auth/iam',
@@ -928,22 +969,19 @@ export class Storage {
     this.retryOptions = config.retryOptions;
 
     this.interceptors = options.interceptors_ || [];
+    this.universeDomain = universe;
     this.storageTransport = new StorageTransport({
       ...config,
       ...options,
+      showCustomEndpointHint: Boolean(
+        !configuredUniverse && hasCustomApiEndpoint,
+      ),
+      universeDomain: configuredUniverse,
       interceptors: this.interceptors,
     });
-    this.universeDomain = options.universeDomain || DEFAULT_UNIVERSE;
 
     this.getBucketsStream = paginator.streamify('getBuckets');
     this.getHmacKeysStream = paginator.streamify('getHmacKeys');
-  }
-
-  private static sanitizeEndpoint(url: string) {
-    if (!PROTOCOL_REGEX.test(url)) {
-      url = `https://${url}`;
-    }
-    return url.replace(/\/+$/, ''); // Remove trailing slashes
   }
 
   /**
