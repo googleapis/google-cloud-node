@@ -2333,10 +2333,10 @@ class Database extends common.GrpcServiceObject {
   ): Promise<GetDatabaseOperationsResponse> {
     const options =
       typeof optionsOrCallback === 'object' ? optionsOrCallback : {};
-    // Create a query that lists database operations only on this database from
-    // the instance. Operation name will be prefixed with the database path for
-    // all operations on this database
-    let dbSpecificFilter = `name:${this.formattedName_}`;
+    // List only operations for this database. Include `/operations/` so the
+    // filter doesn't match other databases starting with the same name
+    // (e.g. `db1` vs `db10`).
+    let dbSpecificFilter = `name:${this.formattedName_}/operations/`;
     if (options && options.filter) {
       dbSpecificFilter = `(${dbSpecificFilter}) AND (${options.filter})`;
     }

@@ -60,6 +60,7 @@ import {
   handleContextValidation,
   getMime,
   assertUniverseDomain,
+  assertUniverseDomainIfKnown,
   signBlob,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
@@ -3644,6 +3645,12 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
+        // The request is sent without credentials, but credentials of another
+        // universe domain are still reported like for the other requests.
+        await assertUniverseDomainIfKnown(
+          this.storageTransport.authClient,
+          this.storage.universeDomain,
+        );
         await gaxios.request({
           method: 'GET',
           url,
@@ -4836,6 +4843,7 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {object=} options - Configuration object.
    *
    * @private
+   * @internal Required so stripInternal omits this method alongside CreateWriteStreamOptionsInternal.
    */
   startSimpleUpload_(
     dup: Duplexify,
