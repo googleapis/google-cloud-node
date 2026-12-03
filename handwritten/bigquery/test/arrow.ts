@@ -14,7 +14,7 @@
 
 import * as assert from 'assert';
 import {EventEmitter} from 'events';
-import {describe, it, before, after, beforeEach} from 'mocha';
+import {describe, it, before, after, beforeEach, afterEach} from 'mocha';
 import * as Module from 'module';
 import * as arrow from 'apache-arrow';
 import {
@@ -2797,6 +2797,48 @@ describe('Arrow Support', () => {
         batches[0].schema.fields.map(f => f.name),
         ['id', 'name'],
       );
+    });
+  });
+
+  describe('getStorageReadClient (universeDomain)', () => {
+    let originalEnv: string | undefined;
+
+    before(() => {
+      originalEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
+
+    beforeEach(() => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
+
+    afterEach(() => {
+      if (originalEnv !== undefined) {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = originalEnv;
+      } else {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      }
+    });
+
+    it('should forward GOOGLE_CLOUD_UNIVERSE_DOMAIN to BigQueryReadClient', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com/';
+      const bq = new BigQuery({projectId: 'test-project'});
+      let capturedOpts: Record<string, unknown> | undefined;
+      const storage: StorageModule = {
+        BigQueryReadClient: class {
+          constructor(opts?: Record<string, unknown>) {
+            capturedOpts = opts;
+          }
+          createReadSession = () => {
+            throw new Error('not called');
+          };
+          readRows = () => {
+            throw new Error('not called');
+          };
+        },
+      };
+
+      getStorageReadClient(bq, storage);
+      assert.strictEqual(capturedOpts?.universeDomain, 'env-tpc.example.com');
     });
   });
 });
