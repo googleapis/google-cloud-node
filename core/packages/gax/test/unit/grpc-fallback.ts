@@ -201,6 +201,22 @@ describe('createStub', () => {
     );
   });
 
+  it('validates this.auth even when deprecated authClient is already set', async () => {
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new OAuth2Client()}),
+    });
+    const staleAuthClient = new PassThroughClient();
+    client.authClient = staleAuthClient;
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+    assert.strictEqual(client.authClient, staleAuthClient);
+  });
+
   it('should support optional parameters', async () => {
     const echoStub = await gaxGrpc.createStub(echoService, stubExtraOptions);
 
