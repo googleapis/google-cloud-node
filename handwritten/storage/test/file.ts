@@ -4810,13 +4810,42 @@ describe('File', () => {
     it('should create new File correctly', done => {
       const options = {};
 
-      file.bucket.file = sandbox.stub().callsFake((id: {}, options_: {}) => {
-        assert.strictEqual(id, file.id);
-        assert.strictEqual(options_, options);
-        done();
-      });
+      file.bucket.file = sandbox
+        .stub()
+        .callsFake((name: string, options_: {}) => {
+          assert.strictEqual(name, file.name);
+          assert.strictEqual(options_, options);
+          done();
+        });
 
       file.rotateEncryptionKey(options, assert.ifError);
+    });
+
+    it('should create new File with file.name for nested paths', done => {
+      const expectedPath = `/storage/v1/b/${BUCKET.name}/o/${encodeURIComponent(
+        directoryFile.name,
+      )}/rewriteTo/b/${BUCKET.name}/o/${encodeURIComponent(
+        directoryFile.name,
+      )}`;
+      const bucketFileSpy = sandbox.spy(directoryFile.bucket, 'file');
+      let capturedUrl: string | undefined;
+
+      directoryFile.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((reqOpts, callback) => {
+          capturedUrl = reqOpts.url;
+          callback(null, {done: true}, {});
+          return Promise.resolve();
+        });
+
+      directoryFile.rotateEncryptionKey({}, (err, newFile) => {
+        assert.ifError(err);
+        assert.strictEqual(bucketFileSpy.firstCall.args[0], directoryFile.name);
+        assert.strictEqual(capturedUrl, expectedPath);
+        assert.strictEqual(newFile?.name, directoryFile.name);
+        assert.strictEqual(newFile?.id, directoryFile.id);
+        done();
+      });
     });
 
     it('should default to customer-supplied encryption key', done => {
