@@ -261,6 +261,76 @@ describe('createStub', () => {
     );
   });
 
+  it('validates snake_case universe_domain, GOOGLE_CLOUD_UNIVERSE_DOMAIN, and explicit empty string', async () => {
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new OAuth2Client()}),
+    });
+    const saved = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    try {
+      await assert.rejects(
+        client.createStub(echoService, {
+          ...stubOptions,
+          universe_domain: 'example.com',
+        }),
+        /configured universe domain \(example\.com\)/,
+      );
+
+      await assert.rejects(
+        client.createStub(echoService, {
+          ...stubOptions,
+          universeDomain: '',
+        }),
+        /universe domain cannot be empty/,
+      );
+
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      await assert.rejects(
+        client.createStub(echoService, {...stubOptions}),
+        /configured universe domain \(env\.example\.com\)/,
+      );
+
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+      const echoStub = await client.createStub(echoService, {...stubOptions});
+      assert.strictEqual(typeof echoStub.echo, 'function');
+    } finally {
+      if (saved === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = saved;
+      }
+    }
+  });
+
+  it('applies universeDomain to proto default_host when servicePath is omitted', async () => {
+    const fallbackAuth = new PassThroughClient({universeDomain: 'example.com'});
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: fallbackAuth}),
+    });
+    const prevOptions = echoService.options;
+    echoService.options = {'(google.api.default_host)': 'echo.googleapis.com'};
+    try {
+      const stub = await client.createStub(echoService, {
+        port: 443,
+        universeDomain: 'example.com',
+      });
+      const spy = sinon.stub(fallbackAuth, 'request').resolves({
+        data: Buffer.from([]),
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: {},
+      } as never);
+      await new Promise<void>(resolve => {
+        stub.echo({content: 'hi'}, {}, {}, () => resolve());
+      });
+      assert(spy.calledOnce);
+      const url = String(spy.firstCall.args[0].url);
+      assert(url.startsWith('https://echo.example.com/'), url);
+    } finally {
+      echoService.options = prevOptions;
+    }
+  });
+
   it('should support optional parameters', async () => {
     const echoStub = await gaxGrpc.createStub(echoService, stubExtraOptions);
 

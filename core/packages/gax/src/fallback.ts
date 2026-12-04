@@ -21,7 +21,7 @@ import * as gax from './gax';
 import {setSettingsDefaultDomain} from './observability/contextUtil';
 import * as routingHeader from './routingHeader';
 import {Status} from './status';
-import {GoogleAuth, AuthClient} from 'google-auth-library';
+import {GoogleAuth, AuthClient, DEFAULT_UNIVERSE} from 'google-auth-library';
 import {OperationsClientBuilder} from './operationsClient';
 import type {GrpcClientOptions, ClientStubOptions} from './grpc';
 import {GaxCall, GRPCCall} from './apitypes';
@@ -32,7 +32,11 @@ import * as fallbackRest from './fallbackRest';
 import {isNodeJS} from './featureDetection';
 import {generateServiceStub} from './fallbackServiceStub';
 import {StreamType} from './streamingCalls/streaming';
-import {shouldSkipUniverseValidation, toLowerCamelCase} from './util';
+import {
+  resolveUniverseDomain,
+  shouldSkipUniverseValidation,
+  toLowerCamelCase,
+} from './util';
 import {google} from '../protos/http';
 import * as IamProtos from '../protos/iam_service';
 import * as LocationProtos from '../protos/locations';
@@ -109,6 +113,7 @@ export class GrpcClient {
   numericEnums: boolean;
   minifyJson: boolean;
   private _servicePath?: string;
+  private _universeDomain?: string;
   private _port?: number;
   private _enableTelemetryTracing?: boolean;
   private _enableTelemetryLogging?: boolean;
@@ -167,10 +172,18 @@ export class GrpcClient {
     this.httpRules = (options as GrpcClientOptions).httpRules;
     this.numericEnums = (options as GrpcClientOptions).numericEnums ?? false;
     this.minifyJson = (options as GrpcClientOptions).minifyJson ?? false;
-    this._servicePath =
-      (options as GrpcClientOptions).servicePath ||
-      (options as GrpcClientOptions).apiEndpoint;
-    const rawPort = (options as GrpcClientOptions).port;
+    const grpcOptions = options as GrpcClientOptions;
+    this._servicePath = grpcOptions.servicePath || grpcOptions.apiEndpoint;
+    if (
+      grpcOptions.universeDomain !== undefined ||
+      grpcOptions.universe_domain !== undefined
+    ) {
+      this._universeDomain = resolveUniverseDomain(
+        grpcOptions.universeDomain,
+        grpcOptions.universe_domain,
+      );
+    }
+    const rawPort = grpcOptions.port;
     this._port = typeof rawPort === 'string' ? parseInt(rawPort, 10) : rawPort;
     this._enableTelemetryTracing = (
       options as GrpcClientOptions
@@ -371,14 +384,16 @@ export class GrpcClient {
     }
     // Keep deprecated this.authClient populated when unset for backwards compatibility.
     this.authClient ??= authClient;
-    if (!opts.universeDomain) {
-      opts.universeDomain = 'googleapis.com';
-    }
-    if (opts.universeDomain && !shouldSkipUniverseValidation(authClient)) {
+    const universeDomain = resolveUniverseDomain(
+      opts.universeDomain,
+      opts.universe_domain,
+    );
+    opts.universeDomain = universeDomain;
+    if (!shouldSkipUniverseValidation(authClient)) {
       const universeFromAuth = authClient.universeDomain;
-      if (universeFromAuth && opts.universeDomain !== universeFromAuth) {
+      if (universeFromAuth && universeDomain !== universeFromAuth) {
         throw new Error(
-          `The configured universe domain (${opts.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+          `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
             "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
         );
       }
@@ -394,7 +409,14 @@ export class GrpcClient {
       service.options &&
       service.options['(google.api.default_host)']
     ) {
-      servicePath = service.options['(google.api.default_host)'];
+      const defaultHost: string = service.options['(google.api.default_host)'];
+      // Apply universeDomain only to the proto's default_host, never to an
+      // explicit opts.servicePath override.
+      servicePath =
+        universeDomain !== DEFAULT_UNIVERSE &&
+        defaultHost.endsWith(`.${DEFAULT_UNIVERSE}`)
+          ? defaultHost.slice(0, -DEFAULT_UNIVERSE.length) + universeDomain
+          : defaultHost;
     }
     if (!servicePath) {
       throw new Error(
