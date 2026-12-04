@@ -149,11 +149,20 @@ export class GrpcClient {
     } else if ('authClient' in options) {
       this.auth = options.authClient;
     } else {
-      const authOptions = {...options};
+      const authOptions = {...options} as GrpcClientOptions;
       // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
       // copies it into clientOptions and overrides the credential's own
       // universeDomain, making validation a no-op.
-      if ('universeDomain' in authOptions) {
+      // Keep it when apiKey is the only auth option since API keys have no
+      // embedded universe domain.
+      const isApiKeyOnly = Boolean(
+        authOptions.apiKey &&
+        !authOptions.credentials &&
+        !authOptions.keyFilename &&
+        !authOptions.keyFile &&
+        !authOptions.clientOptions?.universeDomain,
+      );
+      if (!isApiKeyOnly) {
         delete authOptions.universeDomain;
       }
       this.auth = new GoogleAuth({
