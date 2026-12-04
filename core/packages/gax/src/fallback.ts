@@ -159,7 +159,8 @@ export class GrpcClient {
         authOptions.apiKey &&
         !authOptions.credentials &&
         !authOptions.keyFilename &&
-        !authOptions.keyFile,
+        !authOptions.keyFile &&
+        !authOptions.clientOptions?.universeDomain,
       );
       if (!isApiKeyOnly) {
         delete authOptions.universeDomain;

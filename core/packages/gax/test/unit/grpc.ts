@@ -453,6 +453,7 @@ describe('grpc', () => {
     it('preserves universeDomain only when apiKey is the sole auth option', async () => {
       const apiKeyClient = gaxGrpc({
         apiKey: 'my-api-key',
+        projectId: 'test-project',
         universeDomain: 'example.com',
         grpc: stubGrpc as unknown as GrpcModule,
       });
@@ -476,6 +477,18 @@ describe('grpc', () => {
       });
       assert.strictEqual(
         await mixedClient.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+
+      const explicitClientOpts = gaxGrpc({
+        apiKey: 'my-api-key',
+        projectId: 'test-project',
+        clientOptions: {universeDomain: 'googleapis.com'},
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      });
+      assert.strictEqual(
+        await explicitClientOpts.auth.getUniverseDomain(),
         'googleapis.com',
       );
     });
