@@ -622,7 +622,8 @@ export class Util {
       !googleAutoAuthConfig.credentials &&
       !googleAutoAuthConfig.keyFilename &&
       !googleAutoAuthConfig.keyFile &&
-      !googleAutoAuthConfig.authClient,
+      !googleAutoAuthConfig.authClient &&
+      !googleAutoAuthConfig.clientOptions?.universeDomain,
     );
     if (!isApiKeyOnly) {
       delete googleAutoAuthConfig.universeDomain;

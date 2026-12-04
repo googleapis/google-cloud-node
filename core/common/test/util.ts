@@ -1579,6 +1579,16 @@ describe('common/util', () => {
             'universeDomain' in authStub.secondCall.args[0],
             false,
           );
+
+          util.makeAuthenticatedRequestFactory({
+            apiKey: 'my-api-key',
+            clientOptions: {universeDomain: 'googleapis.com'},
+            universeDomain: 'example.com',
+          });
+          assert.strictEqual(
+            'universeDomain' in authStub.thirdCall.args[0],
+            false,
+          );
         });
       });
     });
