@@ -41,7 +41,7 @@ export interface GetZonesCallback {
     err: Error | null,
     zones: Zone[] | null,
     nextQuery?: GetZonesRequest | null,
-    apiResponse?: Metadata
+    apiResponse?: Metadata,
   ): void;
 }
 
@@ -90,13 +90,17 @@ export interface DnsKeySpec {
   kind?: string | null;
 }
 
+const DEFAULT_UNIVERSE = 'googleapis.com';
+const PROTOCOL_REGEX = /^(https?:\/\/)(.*)$/i;
+
 export type CreateZoneResponse = [Zone, Metadata];
 export type CreateZoneCallback = GetZoneCallback;
 
 export interface DNSOptions extends GoogleAuthOptions {
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `dns.googleapis.com`.
+   * Defaults to `dns.googleapis.com` (or `dns.${universeDomain}` when a custom
+   * universe domain is configured).
    */
   apiEndpoint?: string;
 }
@@ -119,6 +123,9 @@ export interface DNSOptions extends GoogleAuthOptions {
  * @property {object} [credentials] Credentials object.
  * @property {string} [credentials.client_email]
  * @property {string} [credentials.private_key]
+ * @property {string} [universeDomain] The Cloud universe domain for the
+ *     service. Defaults to `googleapis.com` (or `GOOGLE_CLOUD_UNIVERSE_DOMAIN`
+ *     if set).
  * @property {boolean} [autoRetry=true] Automatically retry requests if the
  *     response is related to rate limits or certain intermittent server errors.
  *     We will exponentially backoff subsequent requests by default.
@@ -159,19 +166,62 @@ export interface DNSOptions extends GoogleAuthOptions {
  * Full quickstart example:
  */
 class DNS extends Service {
+  readonly universeDomain: string;
   getZonesStream: (query: GetZonesRequest) => Stream;
   constructor(options: DNSOptions = {}) {
-    options.apiEndpoint = options.apiEndpoint || 'dns.googleapis.com';
+    let universeDomain = DEFAULT_UNIVERSE;
+    if (options.universeDomain !== undefined) {
+      if (typeof options.universeDomain !== 'string') {
+        throw new TypeError('The universe domain must be a string.');
+      }
+      const trimmedUniverse = options.universeDomain.trim().replace(/\/+$/, '');
+      if (!trimmedUniverse) {
+        throw new Error('The universe domain cannot be an empty string.');
+      }
+      universeDomain = trimmedUniverse;
+    } else {
+      const envUniverse =
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN?.trim().replace(/\/+$/, '');
+      if (envUniverse) {
+        universeDomain = envUniverse;
+      }
+    }
+
+    const rawEndpoint = options.apiEndpoint?.trim();
+    let apiEndpoint = `dns.${universeDomain}`;
+    let baseUrl = `https://${apiEndpoint}/dns/v1`;
+    if (rawEndpoint) {
+      const protocolMatch = rawEndpoint.match(PROTOCOL_REGEX);
+      if (protocolMatch) {
+        apiEndpoint = protocolMatch[2].replace(/\/+$/, '');
+        if (!apiEndpoint) {
+          throw new Error('The API endpoint cannot be an empty hostname.');
+        }
+        baseUrl = `${protocolMatch[1]}${apiEndpoint}/dns/v1`;
+      } else {
+        apiEndpoint = rawEndpoint.replace(/\/+$/, '');
+        if (!apiEndpoint) {
+          throw new Error('The API endpoint cannot be an empty hostname.');
+        }
+        baseUrl = `https://${apiEndpoint}/dns/v1`;
+      }
+    }
+
+    const serviceOptions: DNSOptions = Object.assign({}, options, {
+      apiEndpoint,
+      universeDomain,
+    });
     const config = {
-      apiEndpoint: options.apiEndpoint,
-      baseUrl: `https://${options.apiEndpoint}/dns/v1`,
+      apiEndpoint,
+      baseUrl,
       scopes: [
         'https://www.googleapis.com/auth/ndev.clouddns.readwrite',
         'https://www.googleapis.com/auth/cloud-platform',
       ],
       packageJson: require('../../package.json'),
     };
-    super(config, options);
+    super(config, serviceOptions);
+    this.universeDomain = universeDomain;
 
     /**
      * Get {@link Zone} objects for all of the zones in your project as
@@ -208,12 +258,12 @@ class DNS extends Service {
 
   createZone(
     name: string,
-    config: CreateZoneRequest
+    config: CreateZoneRequest,
   ): Promise<CreateZoneResponse>;
   createZone(
     name: string,
     config: CreateZoneRequest,
-    callback: GetZoneCallback
+    callback: GetZoneCallback,
   ): void;
   /**
    * Config to set for the zone.
@@ -275,7 +325,7 @@ class DNS extends Service {
   createZone(
     name: string,
     config: CreateZoneRequest,
-    callback?: GetZoneCallback
+    callback?: GetZoneCallback,
   ): void | Promise<CreateZoneResponse> {
     if (!name) {
       throw new Error('A zone name is required.');
@@ -300,7 +350,7 @@ class DNS extends Service {
         const zone = this.zone(resp.name);
         zone.metadata = resp;
         callback!(null, zone, resp);
-      }
+      },
     );
   }
 
@@ -355,7 +405,7 @@ class DNS extends Service {
    */
   getZones(
     queryOrCallback?: GetZonesRequest | GetZonesCallback,
-    callback?: GetZonesCallback
+    callback?: GetZonesCallback,
   ): void | Promise<GetZonesResponse> {
     const query = typeof queryOrCallback === 'object' ? queryOrCallback : {};
     callback =
@@ -383,7 +433,7 @@ class DNS extends Service {
           });
         }
         callback!(null, zones, nextQuery, resp);
-      }
+      },
     );
   }
 
