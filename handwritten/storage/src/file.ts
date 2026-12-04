@@ -659,9 +659,8 @@ export interface RewriteResponse {
 }
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60;
-const GS_UTIL_URL_REGEX = /(gs):\/\/([a-z0-9_.-]+)\/(.+)/g;
 const HTTPS_PUBLIC_URL_REGEX =
-  /(https):\/\/(storage\.googleapis\.com)\/([a-z0-9_.-]+)\/(.+)/g;
+  /^https:\/\/storage\.googleapis\.com\/([a-z0-9_.-]+)\/(.+)$/;
 
 export enum FileExceptionMessages {
   EXPIRATION_TIME_NA = 'An expiration time is not available.',
@@ -2804,20 +2803,17 @@ class File extends ServiceObject<File, FileMetadata> {
     storageInstance: Storage,
     options?: FileOptions,
   ): File {
-    const gsMatches = [...publicUrlOrGsUrl.matchAll(GS_UTIL_URL_REGEX)];
-    const httpsMatches = [...publicUrlOrGsUrl.matchAll(HTTPS_PUBLIC_URL_REGEX)];
-
-    if (gsMatches.length > 0) {
-      const bucket = new Bucket(storageInstance, gsMatches[0][2]);
-      return new File(bucket, gsMatches[0][3], options);
-    } else if (httpsMatches.length > 0) {
-      const bucket = new Bucket(storageInstance, httpsMatches[0][3]);
-      return new File(bucket, httpsMatches[0][4], options);
-    } else {
-      throw new Error(
-        'URL string must be of format gs://bucket/file or https://storage.googleapis.com/bucket/file',
-      );
+    const match =
+      GS_URL_REGEXP.exec(publicUrlOrGsUrl) ??
+      HTTPS_PUBLIC_URL_REGEX.exec(publicUrlOrGsUrl);
+    if (match) {
+      const bucket = new Bucket(storageInstance, match[1]);
+      return new File(bucket, match[2], options);
     }
+
+    throw new Error(
+      'URL string must be of format gs://bucket/file or https://storage.googleapis.com/bucket/file',
+    );
   }
 
   get(options?: GetFileOptions): Promise<GetResponse<File>>;

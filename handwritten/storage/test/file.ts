@@ -6340,5 +6340,42 @@ describe('File', () => {
 
       assert.throws(() => File.from(invalidUrl, STORAGE));
     });
+
+    it('should parse an https url whose object name contains a gs scheme', () => {
+      const httpsUrl =
+        'https://storage.googleapis.com/mybucket/dir/gs://otherbucket/otherfile';
+      const result = File.from(httpsUrl, STORAGE);
+
+      assert(result);
+      assert.strictEqual(result.bucket.name, 'mybucket');
+      assert.strictEqual(result.name, 'dir/gs://otherbucket/otherfile');
+    });
+
+    const expectedInvalidUrlError =
+      /URL string must be of format gs:\/\/bucket\/file or https:\/\/storage\.googleapis\.com\/bucket\/file/;
+    const invalidUrlCases = [
+      {
+        description: 'a leading prefix before a gs:// url',
+        url: 'https://example.com/gs://mybucket/myfile',
+      },
+      {
+        description: 'a leading prefix before an https:// url',
+        url: 'https://example.com/https://storage.googleapis.com/mybucket/myfile',
+      },
+      {
+        description: 'trailing newline content after a gs:// url',
+        url: 'gs://mybucket/myfile\nextra',
+      },
+      {
+        description: 'trailing newline content after an https:// url',
+        url: 'https://storage.googleapis.com/mybucket/myfile\nextra',
+      },
+    ];
+
+    for (const {description, url} of invalidUrlCases) {
+      it(`should reject a url with ${description}`, () => {
+        assert.throws(() => File.from(url, STORAGE), expectedInvalidUrlError);
+      });
+    }
   });
 });
