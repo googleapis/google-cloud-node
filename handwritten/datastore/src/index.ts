@@ -113,16 +113,20 @@ export interface LongRunningCallback {
 export type LongRunningResponse = [Operation, google.longrunning.IOperation];
 export type Fallback = boolean | 'rest' | 'proto';
 
-export interface ExportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IExportEntitiesRequest, 'projectId'> {
+export interface ExportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IExportEntitiesRequest,
+  'projectId'
+> {
   bucket?: string | {name: string};
   kinds?: string[];
   namespaces?: string[];
   gaxOptions?: CallOptions;
 }
 
-export interface ImportEntitiesConfig
-  extends Omit<google.datastore.admin.v1.IImportEntitiesRequest, 'projectId'> {
+export interface ImportEntitiesConfig extends Omit<
+  google.datastore.admin.v1.IImportEntitiesRequest,
+  'projectId'
+> {
   file?: string | {bucket: {name: string}; name: string};
   kinds?: string[];
   namespaces?: string[];
@@ -178,6 +182,8 @@ const urlSafeKey = new entity.URLSafeKey();
  *     to reach Datastore. This is useful for connecting to your local Datastore
  *     server (usually "http://localhost:8080").
  * @param {string} [options.namespace] Namespace to isolate transactions to.
+ * @param {string} [options.universeDomain] The default service domain for a
+ *     given Cloud universe (defaults to "googleapis.com").
  *
  * @example Import the client library
  * ```
@@ -498,7 +504,10 @@ class Datastore extends DatastoreRequest {
 
     options.projectId = options.projectId || process.env.DATASTORE_PROJECT_ID;
 
-    this.defaultBaseUrl_ = 'datastore.googleapis.com';
+    const universeDomain =
+      options.universeDomain ??
+      (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN || 'googleapis.com');
+    this.defaultBaseUrl_ = `datastore.${universeDomain}`;
     this.determineBaseUrl_(options.apiEndpoint);
 
     const scopes: string[] = Array.from(
@@ -513,10 +522,11 @@ class Datastore extends DatastoreRequest {
         libName: 'gccl',
         libVersion: require('../../package.json').version,
         scopes,
-        servicePath: this.baseUrl_,
+        ...(this.customEndpoint_ ? {servicePath: this.baseUrl_} : {}),
         port: typeof this.port_ === 'number' ? this.port_ : 443,
       },
       options,
+      {universeDomain},
     );
     const isUsingLocalhost =
       this.baseUrl_ &&
@@ -529,7 +539,9 @@ class Datastore extends DatastoreRequest {
       this.options.sslCreds ??= grpc.credentials.createInsecure();
     }
 
-    this.auth = new GoogleAuth(this.options);
+    const authOptions = {...this.options};
+    delete authOptions.universeDomain;
+    this.auth = new GoogleAuth(authOptions);
   }
 
   /**
