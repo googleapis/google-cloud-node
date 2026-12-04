@@ -1555,6 +1555,31 @@ describe('common/util', () => {
             },
           });
         });
+
+        it('should preserve universeDomain for GoogleAuth only when apiKey is the sole auth option', () => {
+          const authStub = sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+          });
+
+          util.makeAuthenticatedRequestFactory({
+            apiKey: 'my-api-key',
+            universeDomain: 'example.com',
+          });
+          assert.strictEqual(
+            authStub.firstCall.args[0].universeDomain,
+            'example.com',
+          );
+
+          util.makeAuthenticatedRequestFactory({
+            apiKey: 'my-api-key',
+            keyFilename: '/path/to/key.json',
+            universeDomain: 'example.com',
+          });
+          assert.strictEqual(
+            'universeDomain' in authStub.secondCall.args[0],
+            false,
+          );
+        });
       });
     });
   });

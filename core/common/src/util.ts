@@ -615,7 +615,18 @@ export class Util {
     // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
     // copies it into clientOptions and getUniverseDomain() returns the client's
     // own configured value instead of the credential's, making validation a no-op.
-    delete googleAutoAuthConfig.universeDomain;
+    // Keep it when apiKey is the only auth option since API keys have no
+    // embedded universe domain.
+    const isApiKeyOnly = Boolean(
+      googleAutoAuthConfig.apiKey &&
+      !googleAutoAuthConfig.credentials &&
+      !googleAutoAuthConfig.keyFilename &&
+      !googleAutoAuthConfig.keyFile &&
+      !googleAutoAuthConfig.authClient,
+    );
+    if (!isApiKeyOnly) {
+      delete googleAutoAuthConfig.universeDomain;
+    }
 
     let authClient: GoogleAuth<AuthClient>;
 
