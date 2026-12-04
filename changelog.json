@@ -5,6 +5,32 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "fix",
+          "sha": "4663119236d00dcc044afc0c1a046faa1d8dd390",
+          "message": "Disable stripInternal in tsconfig",
+          "issues": [
+            "9866"
+          ],
+          "scope": "storage-control"
+        }
+      ],
+      "version": "0.15.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage-control",
+      "id": "660284f1-8793-44d0-af54-b7b951886b58",
+      "createTime": "2026-12-04T05:59:37.135Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "433ca868b43c5cb40be11c9104268f860272c296",
           "message": "Remove discontinued Merchant API v1beta",
           "issues": [
@@ -108451,5 +108477,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-03T17:22:31.760Z"
+  "updateTime": "2026-12-04T05:59:37.135Z"
 }
