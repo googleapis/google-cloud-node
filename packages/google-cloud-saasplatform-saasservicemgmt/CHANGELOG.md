@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/googleapis/google-cloud-node/compare/saasservicemgmt-v0.8.0...saasservicemgmt-v0.9.0) (2026-12-04)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [0.8.0](https://github.com/googleapis/google-cloud-node/compare/saasservicemgmt-v0.7.0...saasservicemgmt-v0.8.0) (2026-11-09)
 
 

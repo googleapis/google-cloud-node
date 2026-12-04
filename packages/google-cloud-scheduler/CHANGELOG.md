@@ -4,6 +4,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/scheduler?activeTab=versions
 
+## [6.3.0](https://github.com/googleapis/google-cloud-node/compare/scheduler-v6.2.0...scheduler-v6.3.0) (2026-12-04)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [6.2.0](https://github.com/googleapis/google-cloud-node/compare/scheduler-v6.1.1...scheduler-v6.2.0) (2026-10-08)
 
 

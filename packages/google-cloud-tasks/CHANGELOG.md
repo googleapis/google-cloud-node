@@ -4,6 +4,13 @@
 
 [1]: https://www.npmjs.com/package/nodejs-tasks?activeTab=versions
 
+## [7.4.0](https://github.com/googleapis/google-cloud-node/compare/tasks-v7.3.1...tasks-v7.4.0) (2026-12-04)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [7.3.1](https://github.com/googleapis/google-cloud-node/compare/tasks-v7.3.0...tasks-v7.3.1) (2026-10-23)
 
 
