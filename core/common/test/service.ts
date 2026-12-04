@@ -239,6 +239,22 @@ describe('Service', () => {
         assert.strictEqual(svc.apiEndpoint, 'dns.googleapis.com');
         assert.strictEqual(svc.baseUrl, 'https://dns.googleapis.com/dns/v1');
       });
+
+      it('should allow subclasses to override universeDomain with a getter', () => {
+        class SubService extends Service {
+          private _universeDomain: string;
+          constructor(config: ServiceConfig, options?: ServiceOptions) {
+            super(config, options);
+            this._universeDomain = options?.universeDomain || 'googleapis.com';
+          }
+          get universeDomain() {
+            return this._universeDomain;
+          }
+        }
+
+        const svc = new SubService(CONFIG, {universeDomain: 'sub.example.com'});
+        assert.strictEqual(svc.universeDomain, 'sub.example.com');
+      });
     });
 
     it('should default the timeout to undefined', () => {

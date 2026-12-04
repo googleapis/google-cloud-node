@@ -1230,38 +1230,30 @@ export function resolveUniverseDomain(universeDomain?: string): string {
   return DEFAULT_UNIVERSE;
 }
 
-async function shouldSkipUniverseValidation(
-  authClient: GoogleAuth<AuthClient>,
-): Promise<boolean> {
-  if (typeof authClient.getClient !== 'function') {
-    return false;
-  }
-  try {
-    const client = await authClient.getClient();
-    // Skip validation for Compute (metadata server credentials) and
-    // PassThroughClient (unauthenticated requests carrying no credentials).
-    // Also check constructor.name in case a separate copy of
-    // google-auth-library is installed.
-    return (
-      client instanceof Compute ||
-      client instanceof PassThroughClient ||
-      client?.constructor?.name === 'Compute' ||
-      client?.constructor?.name === 'PassThroughClient'
-    );
-  } catch {
-    // Skip validation when no credentials can be loaded (e.g., emulators,
-    // API keys, or public endpoints) so authorizeRequest handles or surfaces
-    // the ADC error instead of throwing a misleading universe mismatch.
-    return true;
-  }
+function shouldSkipUniverseValidation(credential: unknown): boolean {
+  // Skip validation for Compute (metadata server credentials) and
+  // PassThroughClient (unauthenticated requests carrying no credentials).
+  // Also check constructor.name in case a separate copy of
+  // google-auth-library is installed.
+  return (
+    credential instanceof Compute ||
+    credential instanceof PassThroughClient ||
+    (typeof credential === 'object' &&
+      credential !== null &&
+      (credential.constructor?.name === 'Compute' ||
+        credential.constructor?.name === 'PassThroughClient'))
+  );
 }
 
 async function validateUniverseDomain(
   authClient: GoogleAuth<AuthClient>,
   universeDomain: string,
 ): Promise<void> {
-  if (await shouldSkipUniverseValidation(authClient)) {
-    return;
+  if (typeof authClient.getClient === 'function') {
+    const client = await authClient.getClient();
+    if (shouldSkipUniverseValidation(client)) {
+      return;
+    }
   }
   const universeFromAuth =
     typeof authClient.getUniverseDomain === 'function'
