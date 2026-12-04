@@ -450,6 +450,71 @@ describe('grpc', () => {
       );
     });
 
+    it('validates snake_case universe_domain and rejects conflicting options', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universe_domain: 'example.com',
+        }),
+        /configured universe domain \(example\.com\)/,
+      );
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: 'example.com',
+          universe_domain: 'other.example.com',
+        }),
+        /Please set either universe_domain or universeDomain, but not both/,
+      );
+    });
+
+    it('validates GOOGLE_CLOUD_UNIVERSE_DOMAIN and treats empty env var as unset', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
+      const saved = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      try {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        await assert.rejects(
+          // @ts-ignore
+          grpcClient.createStub(DummyStub, {
+            servicePath: 'foo.example.com',
+            port: 443,
+          }),
+          /configured universe domain \(env\.example\.com\)/,
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+        // @ts-ignore
+        const stub = await grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+        });
+        assert(stub instanceof DummyStub);
+      } finally {
+        if (saved === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = saved;
+        }
+      }
+    });
+
+    it('rejects an explicit empty universeDomain option', async () => {
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: '',
+        }),
+        /universe domain cannot be empty/,
+      );
+    });
+
     it('supports optional parameters', async () => {
       const opts = {
         servicePath: 'foo.example.com',
@@ -853,6 +918,18 @@ describe('grpc', () => {
       );
       assert.strictEqual(servicePath, expected);
     });
+    it('does not rewrite service path for non-default universe domain', () => {
+      process.env.GOOGLE_API_USE_MTLS_ENDPOINT = 'always';
+      const expected = 'https://foo.googleapis.com';
+      const client = gaxGrpc();
+      const servicePath = client._mtlsServicePath(
+        expected,
+        false,
+        true,
+        'example.com',
+      );
+      assert.strictEqual(servicePath, expected);
+    });
     it('returns mTLS service path if certificate found, and GOOGLE_API_USE_MTLS_ENDPOINT=always', () => {
       process.env.GOOGLE_API_USE_MTLS_ENDPOINT = 'always';
       const expected = 'https://foo.mtls.googleapis.com';
@@ -919,6 +996,11 @@ dvorak
       await assert.rejects(
         // @ts-ignore
         client.createStub(DummyStub, {universeDomain: 'example.com'}),
+        /mTLS is not supported outside of googleapis.com universe domain/,
+      );
+      await assert.rejects(
+        // @ts-ignore
+        client.createStub(DummyStub, {universe_domain: 'example.com'}),
         /mTLS is not supported outside of googleapis.com universe domain/,
       );
       await fsp.rm(tmpFolder, {recursive: true, force: true}); // Cleanup.
