@@ -183,12 +183,35 @@ describe('InstanceConfig', () => {
         callback(null);
       };
 
-      cache.set(instanceConfig.id, instanceConfig);
-      assert.strictEqual(cache.get(instanceConfig.id), instanceConfig);
+      cache.set(instanceConfig.formattedName_, instanceConfig);
+      assert.strictEqual(
+        cache.get(instanceConfig.formattedName_),
+        instanceConfig,
+      );
 
       instanceConfig.delete(err => {
         assert.ifError(err);
-        assert.strictEqual(cache.has(instanceConfig.id), false);
+        assert.strictEqual(cache.has(instanceConfig.formattedName_), false);
+        done();
+      });
+    });
+
+    it('should remove only this InstanceConfig from the cache when keyed by formattedName_', done => {
+      const cache = instanceConfig.parent.instanceConfigs_;
+      const otherConfig = {} as typeof instanceConfig;
+      const otherKey = `projects/other-project/instanceConfigs/${instanceConfig.id}`;
+
+      instanceConfig.request = (config, callback) => {
+        callback(null);
+      };
+
+      cache.set(instanceConfig.formattedName_, instanceConfig);
+      cache.set(otherKey, otherConfig);
+
+      instanceConfig.delete(err => {
+        assert.ifError(err);
+        assert.strictEqual(cache.has(instanceConfig.formattedName_), false);
+        assert.strictEqual(cache.get(otherKey), otherConfig);
         done();
       });
     });
