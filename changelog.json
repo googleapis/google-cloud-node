@@ -5,6 +5,41 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "feat",
+          "sha": "232b3acc352454b1587f4973d11f034bc136ac47",
+          "message": "Added support for window functions in Pipelines",
+          "issues": [
+            "9437"
+          ],
+          "scope": "firestore"
+        },
+        {
+          "type": "fix",
+          "sha": "70fa398279636cc5b0725cfaa5f6481f1e6c038b",
+          "message": "Update upsert documentIdExpression test and docs for omitted collection",
+          "issues": [
+            "10023"
+          ],
+          "scope": "firestore"
+        }
+      ],
+      "version": "9.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/firestore",
+      "id": "6aa61c3c-dae3-4ce6-ac95-7fd455b11c25",
+      "createTime": "2026-12-04T05:59:37.349Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "433ca868b43c5cb40be11c9104268f860272c296",
           "message": "Remove discontinued Merchant API v1beta",
           "issues": [
@@ -108451,5 +108486,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-03T17:22:31.760Z"
+  "updateTime": "2026-12-04T05:59:37.349Z"
 }
