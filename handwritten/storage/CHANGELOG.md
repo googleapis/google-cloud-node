@@ -4,6 +4,21 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/storage?activeTab=versions
 
+## [9.1.0](https://github.com/googleapis/google-cloud-node/compare/storage-v9.0.0...storage-v9.1.0) (2026-12-04)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **storage:** Check credentials against the configured universe domain ([#9961](https://github.com/googleapis/google-cloud-node/issues/9961)) ([f0ea01d](https://github.com/googleapis/google-cloud-node/commit/f0ea01dd3c53730e36e9ae779b5fed757945198e))
+* **storage:** Check the universe domain in File.isPublic ([#10012](https://github.com/googleapis/google-cloud-node/issues/10012)) ([571d967](https://github.com/googleapis/google-cloud-node/commit/571d9673d06fcd873c940bd6b9213b3445dac415))
+* **storage:** Omit internal upload helper from emitted declarations ([#10011](https://github.com/googleapis/google-cloud-node/issues/10011)) ([63f3165](https://github.com/googleapis/google-cloud-node/commit/63f316505200a3b4a93dee7c8e70fc93fd68a011))
+* **storage:** Resolve universe domain from options and env ([#10001](https://github.com/googleapis/google-cloud-node/issues/10001)) ([7393449](https://github.com/googleapis/google-cloud-node/commit/73934495029f89f9d30b891b74d0e3612fecbf7c))
+
 ## [9.0.0](https://github.com/googleapis/google-cloud-node/compare/storage-v8.4.0...storage-v9.0.0) (2026-11-03)
 
 
