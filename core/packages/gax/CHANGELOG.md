@@ -5,6 +5,19 @@
 
 [1]: https://www.npmjs.com/package/gax-nodejs?activeTab=versions
 
+## [6.18.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.17.0...google-gax-v6.18.0) (2026-12-04)
+
+
+### Features
+
+* **gax:** Emit top-level OTel log attributes and require google-logging-utils ^2.3.0 ([#9857](https://github.com/googleapis/google-cloud-node/issues/9857)) ([0ee7b45](https://github.com/googleapis/google-cloud-node/commit/0ee7b457816a008287f2d89fd71669fd8b2377f3))
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **gax:** Strip universeDomain before constructing GoogleAuth ([#10008](https://github.com/googleapis/google-cloud-node/issues/10008)) ([12511f8](https://github.com/googleapis/google-cloud-node/commit/12511f837d1c419de36e0909472887ac09acec2d))
+
 ## [6.17.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.16.0...google-gax-v6.17.0) (2026-11-09)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.0](https://github.com/googleapis/google-cloud-node/compare/accounts-v5.0.0...accounts-v5.1.0) (2026-12-04)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [5.0.0](https://github.com/googleapis/google-cloud-node/compare/accounts-v4.1.0...accounts-v5.0.0) (2026-12-03)
 
 
