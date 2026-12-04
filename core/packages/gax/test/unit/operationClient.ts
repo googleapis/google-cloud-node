@@ -970,4 +970,176 @@ describe('operation client', () => {
       }
     });
   });
+
+  describe('universeDomain default host resolution', () => {
+    const savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+
+    afterEach(() => {
+      if (savedEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+      }
+    });
+
+    it('defaults to longrunning.googleapis.com when unset', () => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const grpcClient = new GrpcClient({auth});
+      const createStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(grpcClient).operationsClient({});
+        assert.strictEqual(
+          createStub.firstCall.args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          createStub.firstCall.args[1].universeDomain,
+          'googleapis.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+    });
+
+    it('derives default host from universeDomain, universe_domain, and env var', () => {
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const grpcClient = new GrpcClient({auth});
+      const createStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          universeDomain: 'example.com',
+        });
+        assert.strictEqual(
+          createStub.getCall(0).args[1].servicePath,
+          'longrunning.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(0).args[1].universeDomain,
+          'example.com',
+        );
+
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          universe_domain: 'snake.example.com',
+        });
+        assert.strictEqual(
+          createStub.getCall(1).args[1].servicePath,
+          'longrunning.snake.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(1).args[1].universeDomain,
+          'snake.example.com',
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        new OperationsClientBuilder(grpcClient).operationsClient({});
+        assert.strictEqual(
+          createStub.getCall(2).args[1].servicePath,
+          'longrunning.env.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(2).args[1].universeDomain,
+          'env.example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+    });
+
+    it('inherits universeDomain from gaxGrpc and lro(), with option override', () => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const createStub = sinon
+        .stub(GrpcClient.prototype, 'createStub')
+        .resolves({} as never);
+      try {
+        lro({auth, universeDomain: 'example.com'}).operationsClient({});
+        assert.strictEqual(
+          createStub.getCall(0).args[1].servicePath,
+          'longrunning.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(0).args[1].universeDomain,
+          'example.com',
+        );
+
+        lro({auth, universeDomain: 'example.com'}).operationsClient({
+          universeDomain: 'override.example.com',
+        });
+        assert.strictEqual(
+          createStub.getCall(1).args[1].servicePath,
+          'longrunning.override.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(1).args[1].universeDomain,
+          'override.example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+    });
+
+    it('inherits universeDomain from fallback GrpcClient', () => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const fallbackClient = new fallback.GrpcClient({
+        auth,
+        fallback: true,
+        universeDomain: 'rest.example.com',
+      });
+      const createStub = sinon
+        .stub(fallbackClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(fallbackClient).operationsClient({});
+        assert.strictEqual(
+          createStub.firstCall.args[1].servicePath,
+          'longrunning.rest.example.com',
+        );
+        assert.strictEqual(
+          createStub.firstCall.args[1].universeDomain,
+          'rest.example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+    });
+
+    it('preserves explicit servicePath and rejects invalid universe options', () => {
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const grpcClient = new GrpcClient({auth});
+      const createStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          servicePath: 'custom.example.com',
+          universeDomain: 'example.com',
+        });
+        assert.strictEqual(
+          createStub.firstCall.args[1].servicePath,
+          'custom.example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+
+      assert.throws(() => {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          universeDomain: 'example.com',
+          universe_domain: 'other.example.com',
+        });
+      }, /Please set either universe_domain or universeDomain, but not both/);
+
+      assert.throws(() => {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          universeDomain: '',
+        });
+      }, /universe domain cannot be empty/);
+    });
+  });
 });

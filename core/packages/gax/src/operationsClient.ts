@@ -30,6 +30,7 @@ import {Transform} from 'stream';
 import {CancellablePromise} from './call';
 import operationProtoJson = require('../protos/operations.json');
 import {overrideHttpRules} from './transcoding';
+import {resolveUniverseDomain} from './util';
 
 export const SERVICE_ADDRESS = 'longrunning.googleapis.com';
 const version = require('../../package.json').version;
@@ -75,12 +76,20 @@ export class OperationsClient {
     const gaxGrpcEndpoint = gaxGrpc as unknown as {
       _servicePath?: string;
       _port?: number;
+      _universeDomain?: string;
     };
+    const hasExplicitUniverse =
+      options?.universeDomain !== undefined ||
+      options?.universe_domain !== undefined;
+    const universeDomain = hasExplicitUniverse
+      ? resolveUniverseDomain(options?.universeDomain, options?.universe_domain)
+      : (gaxGrpcEndpoint._universeDomain ?? resolveUniverseDomain());
+    const defaultServicePath = `longrunning.${universeDomain}`;
     const servicePath =
       options?.servicePath ||
       options?.apiEndpoint ||
       gaxGrpcEndpoint._servicePath ||
-      SERVICE_ADDRESS;
+      defaultServicePath;
     const port = options?.port ?? gaxGrpcEndpoint._port ?? DEFAULT_SERVICE_PORT;
     const opts = Object.assign(
       {
@@ -90,6 +99,7 @@ export class OperationsClient {
       {
         servicePath,
         port,
+        universeDomain,
       },
     ) as ClientOptions & ClientStubOptions;
     if (!opts.fallback && gaxGrpc.fallback) {

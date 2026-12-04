@@ -156,6 +156,7 @@ export class GrpcClient {
   private static protoCache = new Map<string, grpc.GrpcObject>();
   httpRules?: Array<google.api.IHttpRule>;
   private _servicePath?: string;
+  private _universeDomain?: string;
   private _port?: number;
   private _enableTelemetryTracing?: boolean;
   private _enableTelemetryLogging?: boolean;
@@ -222,6 +223,15 @@ export class GrpcClient {
     }
     this.fallback = false;
     this._servicePath = options.servicePath || options.apiEndpoint;
+    if (
+      options.universeDomain !== undefined ||
+      options.universe_domain !== undefined
+    ) {
+      this._universeDomain = resolveUniverseDomain(
+        options.universeDomain,
+        options.universe_domain,
+      );
+    }
     this._port =
       typeof options.port === 'string'
         ? parseInt(options.port, 10)

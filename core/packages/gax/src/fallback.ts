@@ -113,6 +113,7 @@ export class GrpcClient {
   numericEnums: boolean;
   minifyJson: boolean;
   private _servicePath?: string;
+  private _universeDomain?: string;
   private _port?: number;
   private _enableTelemetryTracing?: boolean;
   private _enableTelemetryLogging?: boolean;
@@ -171,10 +172,18 @@ export class GrpcClient {
     this.httpRules = (options as GrpcClientOptions).httpRules;
     this.numericEnums = (options as GrpcClientOptions).numericEnums ?? false;
     this.minifyJson = (options as GrpcClientOptions).minifyJson ?? false;
-    this._servicePath =
-      (options as GrpcClientOptions).servicePath ||
-      (options as GrpcClientOptions).apiEndpoint;
-    const rawPort = (options as GrpcClientOptions).port;
+    const grpcOptions = options as GrpcClientOptions;
+    this._servicePath = grpcOptions.servicePath || grpcOptions.apiEndpoint;
+    if (
+      grpcOptions.universeDomain !== undefined ||
+      grpcOptions.universe_domain !== undefined
+    ) {
+      this._universeDomain = resolveUniverseDomain(
+        grpcOptions.universeDomain,
+        grpcOptions.universe_domain,
+      );
+    }
+    const rawPort = grpcOptions.port;
     this._port = typeof rawPort === 'string' ? parseInt(rawPort, 10) : rawPort;
     this._enableTelemetryTracing = (
       options as GrpcClientOptions

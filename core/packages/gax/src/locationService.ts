@@ -18,7 +18,8 @@ import {warn} from './warnings';
 import type {GrpcClient} from './grpc';
 import type {GrpcClient as FallbackGrpcClient} from './fallback';
 import {createApiCall} from './createApiCall';
-import type {GoogleAuth} from 'google-auth-library';
+import {DEFAULT_UNIVERSE, type GoogleAuth} from 'google-auth-library';
+import {resolveUniverseDomain} from './util';
 import * as routingHeader from './routingHeader';
 import * as protos from '../protos/locations';
 import type {
@@ -108,12 +109,24 @@ export class LocationsClient {
     const gaxGrpcEndpoint = gaxGrpc as unknown as {
       _servicePath?: string;
       _port?: number;
+      _universeDomain?: string;
     };
+    const hasExplicitUniverse =
+      opts?.universeDomain !== undefined || opts?.universe_domain !== undefined;
+    const universeDomain = hasExplicitUniverse
+      ? resolveUniverseDomain(opts?.universeDomain, opts?.universe_domain)
+      : (gaxGrpcEndpoint._universeDomain ?? resolveUniverseDomain());
+    const defaultHost = staticMembers.servicePath;
+    const defaultServicePath =
+      universeDomain !== DEFAULT_UNIVERSE &&
+      defaultHost.endsWith(`.${DEFAULT_UNIVERSE}`)
+        ? defaultHost.slice(0, -DEFAULT_UNIVERSE.length) + universeDomain
+        : defaultHost;
     const servicePath =
       opts?.servicePath ||
       opts?.apiEndpoint ||
       gaxGrpcEndpoint._servicePath ||
-      staticMembers.servicePath;
+      defaultServicePath;
     this._providedCustomServicePath = !!(
       opts?.servicePath ||
       opts?.apiEndpoint ||
@@ -125,10 +138,15 @@ export class LocationsClient {
       opts?.fallback ??
       (gaxGrpc.fallback ||
         (typeof window !== 'undefined' && typeof window?.fetch === 'function'));
-    opts = Object.assign({clientConfig}, opts, {servicePath, port, fallback});
+    opts = Object.assign({clientConfig}, opts, {
+      servicePath,
+      port,
+      fallback,
+      universeDomain,
+    });
 
     // If scopes are unset in options and we're connecting to a non-default endpoint, set scopes just in case.
-    if (servicePath !== staticMembers.servicePath && !('scopes' in opts)) {
+    if (servicePath !== defaultServicePath && !('scopes' in opts)) {
       opts['scopes'] = staticMembers.scopes;
     }
 
@@ -139,7 +157,7 @@ export class LocationsClient {
     this.auth = gaxGrpc.auth as GoogleAuth;
 
     // Set the default scopes in auth client if needed.
-    if (servicePath === staticMembers.servicePath) {
+    if (servicePath === defaultServicePath) {
       this.auth.defaultScopes = staticMembers.scopes;
     }
 
