@@ -98,7 +98,7 @@ export interface SignerGetSignedUrlConfig {
    *
    * Warning: For V2 Signed URLs, query parameters are not used to compute the
    * signature and can be added, removed, or altered after the URL has been
-   * signed. The `'v4'` signing version is recommended instead, as query
+   * signed. The 'v4' signing version is recommended instead, as query
    * parameters cannot be added, removed, or otherwise altered after a V4
    * signature is generated.
    *
@@ -112,7 +112,7 @@ export interface SignerGetSignedUrlConfig {
    *
    * Warning: For V2 Signed URLs, it is possible for query parameters to be
    * altered after the URL has been signed, as the parameters are not used to
-   * compute the signature. The `'v4'` signing version should be preferred when
+   * compute the signature. The 'v4' signing version should be preferred when
    * supplying additional query parameters, as the parameters cannot be added,
    * removed, or otherwise altered after a V4 signature is generated.
    */
@@ -186,7 +186,7 @@ export class URLSigner {
    *
    * Warning: For V2 Signed URLs, query parameters are not used to compute the
    * signature and can be added, removed, or altered after the URL has been
-   * signed. The `'v4'` signing version is recommended instead, as query
+   * signed. The 'v4' signing version is recommended instead, as query
    * parameters cannot be added, removed, or otherwise altered after a V4
    * signature is generated.
    */
@@ -257,15 +257,6 @@ export class URLSigner {
     });
   }
 
-  /**
-   * Computes a V2 signed URL query object.
-   *
-   * Warning: For V2 Signed URLs, query parameters are not used to compute the
-   * signature and can be added, removed, or altered after the URL has been
-   * signed. The `'v4'` signing method (`getSignedUrlV4`) should be preferred
-   * when supplying additional query parameters, as query parameters cannot be
-   * added, removed, or otherwise altered after a V4 signature is generated.
-   */
   private getSignedUrlV2(
     config: GetSignedUrlConfigInternal,
   ): Promise<SignedUrlQuery> {

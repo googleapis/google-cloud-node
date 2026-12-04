@@ -469,7 +469,7 @@ export interface GetBucketSignedUrlConfig extends Pick<
    *
    * Warning: For V2 Signed URLs, query parameters are not used to compute the
    * signature and can be added, removed, or altered after the URL has been
-   * signed. The `'v4'` signing version is recommended instead, as query
+   * signed. The 'v4' signing version is recommended instead, as query
    * parameters cannot be added, removed, or otherwise altered after a V4
    * signature is generated.
    *
@@ -485,7 +485,7 @@ export interface GetBucketSignedUrlConfig extends Pick<
    *
    * Warning: For V2 Signed URLs, it is possible for query parameters to be
    * altered after the URL has been signed, as the parameters are not used to
-   * compute the signature. The `'v4'` signing version should be preferred when
+   * compute the signature. The 'v4' signing version should be preferred when
    * supplying additional query parameters, as the parameters cannot be added,
    * removed, or otherwise altered after a V4 signature is generated.
    */
@@ -3327,11 +3327,11 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *     given is passed to `new Date()`.
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    * @property {string} [version='v2'] The signing version to use, either
-   *     'v2' or 'v4'. Warning: For V2 Signed URLs, query parameters are not used
-   *     to compute the signature and can be added, removed, or altered after
-   *     the URL has been signed. The `'v4'` signing version is recommended
-   *     instead, as query parameters cannot be added, removed, or otherwise
-   *     altered after a V4 signature is generated.
+   *     'v2' or 'v4'. Warning: For V2 Signed URLs, query parameters are not
+   *     used to compute the signature and can be added, removed, or altered
+   *     after the URL has been signed. The 'v4' signing version is
+   *     recommended instead, as query parameters cannot be added, removed, or
+   *     otherwise altered after a V4 signature is generated.
    * @property {boolean} [virtualHostedStyle=false] Use virtual hosted-style
    *     URLs ('https://mybucket.storage.googleapis.com/...') instead of path-style
    *     ('https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -3356,10 +3356,10 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @property {object} [queryParams] Additional query parameters to include
    *     in the signed URL. Warning: For V2 Signed URLs, it is possible for
    *     query parameters to be altered after the URL has been signed, as the
-   *     parameters are not used to compute the signature. The `'v4'` signing
-   *     version should be preferred when supplying additional query parameters,
-   *     as the parameters cannot be added, removed, or otherwise altered after
-   *     a V4 signature is generated.
+   *     parameters are not used to compute the signature. The 'v4' signing
+   *     version should be preferred when supplying additional query
+   *     parameters, as the parameters cannot be added, removed, or otherwise
+   *     altered after a V4 signature is generated.
    */
   /**
    * Get a signed URL to allow limited time access to a bucket.
@@ -3383,11 +3383,11 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *     given is passed to `new Date()`.
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    * @param {string} [config.version='v2'] The signing version to use, either
-   *     'v2' or 'v4'. Warning: For V2 Signed URLs, query parameters are not used
-   *     to compute the signature and can be added, removed, or altered after
-   *     the URL has been signed. The `'v4'` signing version is recommended
-   *     instead, as query parameters cannot be added, removed, or otherwise
-   *     altered after a V4 signature is generated.
+   *     'v2' or 'v4'. Warning: For V2 Signed URLs, query parameters are not
+   *     used to compute the signature and can be added, removed, or altered
+   *     after the URL has been signed. The 'v4' signing version is
+   *     recommended instead, as query parameters cannot be added, removed, or
+   *     otherwise altered after a V4 signature is generated.
    * @param {boolean} [config.virtualHostedStyle=false] Use virtual hosted-style
    *     URLs ('https://mybucket.storage.googleapis.com/...') instead of path-style
    *     ('https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -3409,13 +3409,13 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *       no space. Requests made using the signed URL will need to
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
-   * @property {object} [config.queryParams] Additional query parameters to include
-   *     in the signed URL. Warning: For V2 Signed URLs, it is possible for
-   *     query parameters to be altered after the URL has been signed, as the
-   *     parameters are not used to compute the signature. The `'v4'` signing
-   *     version should be preferred when supplying additional query parameters,
-   *     as the parameters cannot be added, removed, or otherwise altered after
-   *     a V4 signature is generated.
+   * @property {object} [config.queryParams] Additional query parameters to
+   *     include in the signed URL. Warning: For V2 Signed URLs, it is
+   *     possible for query parameters to be altered after the URL has been
+   *     signed, as the parameters are not used to compute the signature. The
+   *     'v4' signing version should be preferred when supplying additional
+   *     query parameters, as the parameters cannot be added, removed, or
+   *     otherwise altered after a V4 signature is generated.
    * @param {GetSignedUrlCallback} [callback] Callback function.
    * @returns {Promise<GetSignedUrlResponse>}
    *
