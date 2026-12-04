@@ -2198,7 +2198,11 @@ export class Snapshot extends EventEmitter {
     request: ExecuteSqlRequest,
     options?: {preEncodedParams?: boolean},
   ) {
-    if (!request.params && !request.types && !request.paramTypes) {
+    if (
+      !request.params &&
+      !request.types &&
+      !(options?.preEncodedParams && request.paramTypes)
+    ) {
       return {
         params: {fields: {}},
         paramTypes: {},
@@ -2212,7 +2216,7 @@ export class Snapshot extends EventEmitter {
       fields: {},
     };
     const paramTypes: {[field: string]: spannerClient.spanner.v1.Type} =
-      Object.assign({}, request.paramTypes);
+      options?.preEncodedParams ? Object.assign({}, request.paramTypes) : {};
 
     if (options?.preEncodedParams) {
       params.fields = Object.assign({}, request.params?.fields);
