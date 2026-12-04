@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.9.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.8.0...aiplatform-v7.9.0) (2026-12-04)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [7.8.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.7.0...aiplatform-v7.8.0) (2026-11-09)
 
 
