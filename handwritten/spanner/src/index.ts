@@ -18,7 +18,11 @@
 
 import {GrpcService, GrpcServiceConfig} from './common-grpc/service';
 import {PreciseDate} from '@google-cloud/precise-date';
-import {hasProjectIdToken, replaceProjectIdToken} from './helper';
+import {
+  hasProjectIdToken,
+  replaceProjectIdToken,
+  resolveProjectIdIfKnown,
+} from './helper';
 import {promisifyAll} from '@google-cloud/promisify';
 import * as extend from 'extend';
 import {GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
@@ -873,13 +877,9 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const resolvedName =
-          this.projectId &&
-          this.projectId !== '{{projectId}}' &&
-          formattedName.includes('{{projectId}}')
-            ? replaceProjectIdToken(formattedName, this.projectId)
-            : formattedName;
-        const instance = this.instance(resolvedName);
+        const instance = this.instance(
+          resolveProjectIdIfKnown(formattedName, this.projectId),
+        );
         instance._observabilityOptions = this._observabilityOptions;
         callback!(null, instance, operation, resp);
       },
@@ -1272,13 +1272,9 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const resolvedName =
-          this.projectId &&
-          this.projectId !== '{{projectId}}' &&
-          formattedName.includes('{{projectId}}')
-            ? replaceProjectIdToken(formattedName, this.projectId)
-            : formattedName;
-        const instanceConfig = this.instanceConfig(resolvedName);
+        const instanceConfig = this.instanceConfig(
+          resolveProjectIdIfKnown(formattedName, this.projectId),
+        );
         callback!(null, instanceConfig, operation, resp);
       },
     );

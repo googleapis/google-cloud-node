@@ -27,7 +27,15 @@ describe('cache keys with deferred projectId resolution', () => {
       process.nextTick(() => callback(null, 'resolved-project'));
     }) as typeof spanner.auth.getProjectId;
 
-    const fakeOp = {name: 'operations/fake-op'};
+    const fakeOp = {
+      name: 'operations/fake-op',
+      on(event: string, listener: Function) {
+        if (event === 'complete') {
+          process.nextTick(() => listener({}));
+        }
+        return this;
+      },
+    };
     spanner.clients_.set('SpannerClient', {
       createSession(_reqOpts: unknown, _gaxOpts: unknown, cb: Function) {
         process.nextTick(() =>
@@ -57,6 +65,12 @@ describe('cache keys with deferred projectId resolution', () => {
     spanner.clients_.set('DatabaseAdminClient', {
       createDatabase(_reqOpts: unknown, _gaxOpts: unknown, cb: Function) {
         process.nextTick(() => cb(null, fakeOp));
+      },
+      getDatabase(_reqOpts: unknown, _gaxOpts: unknown, cb: Function) {
+        const notFoundError = Object.assign(new Error('Database not found'), {
+          code: 5,
+        });
+        process.nextTick(() => cb(notFoundError));
       },
     });
     return spanner;
@@ -148,6 +162,48 @@ describe('cache keys with deferred projectId resolution', () => {
         ),
         false,
       );
+    } finally {
+      for (const cachedDatabase of Array.from(instance.databases_.values())) {
+        await cachedDatabase.close();
+      }
+    }
+  });
+
+  it('should not create a duplicate Database in Database.create when poolOptions are set', async () => {
+    const spanner = createSpannerWithDeferredProjectId();
+    const instance = spanner.instance('my-inst');
+    const database = instance.database('my-db', {min: 5});
+
+    try {
+      const [createdDatabase] = await database.create();
+
+      assert.strictEqual(createdDatabase, database);
+      assert.strictEqual(
+        database.formattedName_,
+        'projects/resolved-project/instances/my-inst/databases/my-db',
+      );
+      assert.strictEqual(instance.databases_.size, 1);
+    } finally {
+      for (const cachedDatabase of Array.from(instance.databases_.values())) {
+        await cachedDatabase.close();
+      }
+    }
+  });
+
+  it('should not create a duplicate Database in Database.get with autoCreate', async () => {
+    const spanner = createSpannerWithDeferredProjectId();
+    const instance = spanner.instance('my-inst');
+    const database = instance.database('my-db', {min: 5});
+
+    try {
+      const [fetchedDatabase] = await database.get({autoCreate: true});
+
+      assert.strictEqual(fetchedDatabase, database);
+      assert.strictEqual(
+        database.formattedName_,
+        'projects/resolved-project/instances/my-inst/databases/my-db',
+      );
+      assert.strictEqual(instance.databases_.size, 1);
     } finally {
       for (const cachedDatabase of Array.from(instance.databases_.values())) {
         await cachedDatabase.close();
