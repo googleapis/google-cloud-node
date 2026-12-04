@@ -873,7 +873,13 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const instance = this.instance(formattedName);
+        const resolvedName =
+          this.projectId &&
+          this.projectId !== '{{projectId}}' &&
+          formattedName.includes('{{projectId}}')
+            ? replaceProjectIdToken(formattedName, this.projectId)
+            : formattedName;
+        const instance = this.instance(resolvedName);
         instance._observabilityOptions = this._observabilityOptions;
         callback!(null, instance, operation, resp);
       },
@@ -1266,7 +1272,13 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const instanceConfig = this.instanceConfig(formattedName);
+        const resolvedName =
+          this.projectId &&
+          this.projectId !== '{{projectId}}' &&
+          formattedName.includes('{{projectId}}')
+            ? replaceProjectIdToken(formattedName, this.projectId)
+            : formattedName;
+        const instanceConfig = this.instanceConfig(resolvedName);
         callback!(null, instanceConfig, operation, resp);
       },
     );

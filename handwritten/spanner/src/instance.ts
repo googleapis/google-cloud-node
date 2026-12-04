@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {toArray} from './helper';
+import {replaceProjectIdToken, toArray} from './helper';
 import {ServiceObjectConfig, GetConfig} from '@google-cloud/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const common = require('./common-grpc/service-object');
@@ -928,7 +928,14 @@ class Instance extends common.GrpcServiceObject {
           callback(err, null, null, resp);
           return;
         }
-        const database = this.database(name, poolOptions || poolCtor);
+        const projectId = (this.parent as Spanner)?.projectId;
+        const resolvedName =
+          projectId &&
+          projectId !== '{{projectId}}' &&
+          name.includes('{{projectId}}')
+            ? replaceProjectIdToken(name, projectId)
+            : name;
+        const database = this.database(resolvedName, poolOptions || poolCtor);
         database._observabilityOptions = this._observabilityOptions;
         callback(null, database, operation, resp);
       },
