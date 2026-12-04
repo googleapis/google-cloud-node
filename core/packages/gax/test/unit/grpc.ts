@@ -450,6 +450,36 @@ describe('grpc', () => {
       );
     });
 
+    it('preserves universeDomain only when apiKey is the sole auth option', async () => {
+      const apiKeyClient = gaxGrpc({
+        apiKey: 'my-api-key',
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      });
+      assert.strictEqual(
+        await apiKeyClient.auth.getUniverseDomain(),
+        'example.com',
+      );
+      // @ts-ignore
+      const stub = await apiKeyClient.createStub(DummyStub, {
+        servicePath: 'foo.example.com',
+        port: 443,
+        universeDomain: 'example.com',
+      });
+      assert(stub instanceof DummyStub);
+
+      const mixedClient = gaxGrpc({
+        apiKey: 'my-api-key',
+        authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      });
+      assert.strictEqual(
+        await mixedClient.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+    });
+
     it('supports optional parameters', async () => {
       const opts = {
         servicePath: 'foo.example.com',

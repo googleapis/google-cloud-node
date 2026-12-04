@@ -201,6 +201,27 @@ describe('createStub', () => {
     );
   });
 
+  it('preserves universeDomain only when apiKey is the sole auth option', async () => {
+    const apiKeyClient = new GrpcClient({
+      apiKey: 'my-api-key',
+      universeDomain: 'example.com',
+    });
+    const echoStub = await apiKeyClient.createStub(echoService, {
+      ...stubOptions,
+      universeDomain: 'example.com',
+    });
+    assert.strictEqual(typeof echoStub.echo, 'function');
+
+    const mixedClient = new GrpcClient({
+      apiKey: 'my-api-key',
+      keyFilename: '/path/to/key.json',
+      universeDomain: 'example.com',
+    });
+    const auth = mixedClient.auth as GoogleAuth;
+    sinon.stub(auth, 'getClient').resolves(new OAuth2Client());
+    assert.strictEqual(await auth.getUniverseDomain(), 'googleapis.com');
+  });
+
   it('validates this.auth even when deprecated authClient is already set', async () => {
     const client = new GrpcClient({
       auth: new GoogleAuth({authClient: new OAuth2Client()}),
