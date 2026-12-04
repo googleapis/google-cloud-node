@@ -5,6 +5,19 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/firestore?activeTab=versions
 
+## [9.5.0](https://github.com/googleapis/google-cloud-node/compare/firestore-v9.4.1...firestore-v9.5.0) (2026-12-04)
+
+
+### Features
+
+* **firestore:** Added support for window functions in Pipelines ([#9437](https://github.com/googleapis/google-cloud-node/issues/9437)) ([232b3ac](https://github.com/googleapis/google-cloud-node/commit/232b3acc352454b1587f4973d11f034bc136ac47))
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **firestore:** Update upsert documentIdExpression test and docs for omitted collection ([#10023](https://github.com/googleapis/google-cloud-node/issues/10023)) ([70fa398](https://github.com/googleapis/google-cloud-node/commit/70fa398279636cc5b0725cfaa5f6481f1e6c038b))
+
 ## [9.4.1](https://github.com/googleapis/google-cloud-node/compare/firestore-v9.4.0...firestore-v9.4.1) (2026-11-10)
 
 
