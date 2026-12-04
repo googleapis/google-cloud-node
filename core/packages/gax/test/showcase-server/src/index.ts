@@ -37,9 +37,17 @@ export class ShowcaseServer {
    * @param opts Optional configuration for the server:
    *  - tls: If true, starts the server with TLS enabled.
    *  - port: The port to bind the server to (e.g. ":7443").
+   *  - fallbackPort: Optional fallback port (e.g. ":1337").
    *  - caCertOutputFile: Path where the server should write its CA cert (when TLS is enabled).
+   *  - tlsGroups: Comma-separated TLS key-exchange groups (e.g. "0x0202").
    */
-  async start(opts?: { tls?: boolean; port?: string; caCertOutputFile?: string }) {
+  async start(opts?: {
+    tls?: boolean;
+    port?: string;
+    fallbackPort?: string;
+    caCertOutputFile?: string;
+    tlsGroups?: string;
+  }) {
     const cwd = process.cwd();
     const testDir = path.join(cwd, '.showcase-server-dir');
     const platform = process.platform;
@@ -47,7 +55,12 @@ export class ShowcaseServer {
     const showcaseVersion = process.env['SHOWCASE_VERSION'] || '0.36.2';
     const tarballFilename = `gapic-showcase-${showcaseVersion}-${platform}-${arch}.tar.gz`;
     const fallbackServerUrl = `https://github.com/googleapis/gapic-showcase/releases/download/v${showcaseVersion}/${tarballFilename}`;
-    const binaryName = './gapic-showcase';
+    const customBinary = process.env['SHOWCASE_BIN']?.trim();
+    const binaryName = customBinary
+      ? customBinary.includes('/') || customBinary.includes(path.sep)
+        ? path.resolve(cwd, customBinary)
+        : customBinary
+      : './gapic-showcase';
 
     let resolvedCaCertPath = '';
     if (opts?.caCertOutputFile) {
@@ -58,8 +71,10 @@ export class ShowcaseServer {
     await mkdir(testDir);
     console.log(`Server will be run from ${testDir}.`);
 
-    await download(fallbackServerUrl, testDir);
-    await execa('tar', ['xzf', tarballFilename], {cwd: testDir});
+    if (!customBinary) {
+      await download(fallbackServerUrl, testDir);
+      await execa('tar', ['xzf', tarballFilename], {cwd: testDir});
+    }
 
     const args = ['run'];
     // Pass additional options to gapic-showcase based on opts
@@ -68,6 +83,12 @@ export class ShowcaseServer {
     }
     if (opts?.port) {
       args.push('--port', opts.port);
+    }
+    if (opts?.fallbackPort) {
+      args.push('--fallback-port', opts.fallbackPort);
+    }
+    if (opts?.tlsGroups) {
+      args.push('--tls-groups', opts.tlsGroups);
     }
     if (resolvedCaCertPath) {
       args.push('--ca-cert-output-file', resolvedCaCertPath);
