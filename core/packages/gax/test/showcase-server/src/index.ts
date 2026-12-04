@@ -55,12 +55,7 @@ export class ShowcaseServer {
     const showcaseVersion = process.env['SHOWCASE_VERSION'] || '0.36.2';
     const tarballFilename = `gapic-showcase-${showcaseVersion}-${platform}-${arch}.tar.gz`;
     const fallbackServerUrl = `https://github.com/googleapis/gapic-showcase/releases/download/v${showcaseVersion}/${tarballFilename}`;
-    const customBinary = process.env['SHOWCASE_BIN']?.trim();
-    const binaryName = customBinary
-      ? customBinary.includes('/') || customBinary.includes(path.sep)
-        ? path.resolve(cwd, customBinary)
-        : customBinary
-      : './gapic-showcase';
+    const binaryName = './gapic-showcase';
 
     let resolvedCaCertPath = '';
     if (opts?.caCertOutputFile) {
@@ -71,10 +66,8 @@ export class ShowcaseServer {
     await mkdir(testDir);
     console.log(`Server will be run from ${testDir}.`);
 
-    if (!customBinary) {
-      await download(fallbackServerUrl, testDir);
-      await execa('tar', ['xzf', tarballFilename], {cwd: testDir});
-    }
+    await download(fallbackServerUrl, testDir);
+    await execa('tar', ['xzf', tarballFilename], {cwd: testDir});
 
     const args = ['run'];
     // Pass additional options to gapic-showcase based on opts
