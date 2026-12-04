@@ -5,6 +5,39 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "fix",
+          "sha": "64c3a2bafc62273f7cdc3b9612756d631afc3f97",
+          "message": "Use npm in prepare/compile lifecycle scripts",
+          "issues": [
+            "9587"
+          ]
+        },
+        {
+          "type": "feat",
+          "sha": "1ea27c9c9bf4e4cbf79381321dcb9bce7951a76f",
+          "message": "PNPM workspace",
+          "issues": [
+            "8973"
+          ]
+        }
+      ],
+      "version": "1.0.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/spanner-driver",
+      "id": "64ad45d8-fdd2-4791-bdfb-202b026e4c99",
+      "createTime": "2026-12-04T05:59:36.918Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "433ca868b43c5cb40be11c9104268f860272c296",
           "message": "Remove discontinued Merchant API v1beta",
           "issues": [
@@ -108451,5 +108484,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-03T17:22:31.760Z"
+  "updateTime": "2026-12-04T05:59:36.918Z"
 }
