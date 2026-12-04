@@ -276,7 +276,7 @@
   "packages/google-shopping-merchant-quota": "0.13.0",
   "packages/google-shopping-merchant-reports": "0.19.0",
   "packages/google-shopping-merchant-reviews": "0.10.0",
-  "packages/google-storage-control": "0.14.0",
+  "packages/google-storage-control": "0.15.0",
   "packages/google-storagetransfer": "5.1.0",
   "packages/google-streetview-publish": "0.6.0",
   "packages/grafeas": "7.1.0"
