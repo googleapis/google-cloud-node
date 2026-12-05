@@ -949,6 +949,342 @@ export namespace google {
                      * @returns Promise
                      */
                     public fetchAvailableBindings(request: google.cloud.agentregistry.v1.IFetchAvailableBindingsRequest): Promise<google.cloud.agentregistry.v1.FetchAvailableBindingsResponse>;
+
+                    /**
+                     * Calls CreateSkill.
+                     * @param request CreateSkillRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createSkill(request: google.cloud.agentregistry.v1.ICreateSkillRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.CreateSkillCallback): void;
+
+                    /**
+                     * Calls CreateSkill.
+                     * @param request CreateSkillRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createSkill(request: google.cloud.agentregistry.v1.ICreateSkillRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls GetSkill.
+                     * @param request GetSkillRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Skill
+                     */
+                    public getSkill(request: google.cloud.agentregistry.v1.IGetSkillRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetSkillCallback): void;
+
+                    /**
+                     * Calls GetSkill.
+                     * @param request GetSkillRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getSkill(request: google.cloud.agentregistry.v1.IGetSkillRequest): Promise<google.cloud.agentregistry.v1.Skill>;
+
+                    /**
+                     * Calls UpdateSkill.
+                     * @param request UpdateSkillRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateSkill(request: google.cloud.agentregistry.v1.IUpdateSkillRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.UpdateSkillCallback): void;
+
+                    /**
+                     * Calls UpdateSkill.
+                     * @param request UpdateSkillRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateSkill(request: google.cloud.agentregistry.v1.IUpdateSkillRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls DeleteSkill.
+                     * @param request DeleteSkillRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteSkill(request: google.cloud.agentregistry.v1.IDeleteSkillRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.DeleteSkillCallback): void;
+
+                    /**
+                     * Calls DeleteSkill.
+                     * @param request DeleteSkillRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteSkill(request: google.cloud.agentregistry.v1.IDeleteSkillRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls ListSkills.
+                     * @param request ListSkillsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListSkillsResponse
+                     */
+                    public listSkills(request: google.cloud.agentregistry.v1.IListSkillsRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListSkillsCallback): void;
+
+                    /**
+                     * Calls ListSkills.
+                     * @param request ListSkillsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listSkills(request: google.cloud.agentregistry.v1.IListSkillsRequest): Promise<google.cloud.agentregistry.v1.ListSkillsResponse>;
+
+                    /**
+                     * Calls SearchSkills.
+                     * @param request SearchSkillsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and SearchSkillsResponse
+                     */
+                    public searchSkills(request: google.cloud.agentregistry.v1.ISearchSkillsRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.SearchSkillsCallback): void;
+
+                    /**
+                     * Calls SearchSkills.
+                     * @param request SearchSkillsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public searchSkills(request: google.cloud.agentregistry.v1.ISearchSkillsRequest): Promise<google.cloud.agentregistry.v1.SearchSkillsResponse>;
+
+                    /**
+                     * Calls CreateSkillRevision.
+                     * @param request CreateSkillRevisionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createSkillRevision(request: google.cloud.agentregistry.v1.ICreateSkillRevisionRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.CreateSkillRevisionCallback): void;
+
+                    /**
+                     * Calls CreateSkillRevision.
+                     * @param request CreateSkillRevisionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createSkillRevision(request: google.cloud.agentregistry.v1.ICreateSkillRevisionRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls GetSkillRevision.
+                     * @param request GetSkillRevisionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and SkillRevision
+                     */
+                    public getSkillRevision(request: google.cloud.agentregistry.v1.IGetSkillRevisionRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetSkillRevisionCallback): void;
+
+                    /**
+                     * Calls GetSkillRevision.
+                     * @param request GetSkillRevisionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getSkillRevision(request: google.cloud.agentregistry.v1.IGetSkillRevisionRequest): Promise<google.cloud.agentregistry.v1.SkillRevision>;
+
+                    /**
+                     * Calls DeleteSkillRevision.
+                     * @param request DeleteSkillRevisionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteSkillRevision(request: google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.DeleteSkillRevisionCallback): void;
+
+                    /**
+                     * Calls DeleteSkillRevision.
+                     * @param request DeleteSkillRevisionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteSkillRevision(request: google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls ListSkillRevisions.
+                     * @param request ListSkillRevisionsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListSkillRevisionsResponse
+                     */
+                    public listSkillRevisions(request: google.cloud.agentregistry.v1.IListSkillRevisionsRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListSkillRevisionsCallback): void;
+
+                    /**
+                     * Calls ListSkillRevisions.
+                     * @param request ListSkillRevisionsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listSkillRevisions(request: google.cloud.agentregistry.v1.IListSkillRevisionsRequest): Promise<google.cloud.agentregistry.v1.ListSkillRevisionsResponse>;
+
+                    /**
+                     * Calls GetPublisher.
+                     * @param request GetPublisherRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Publisher
+                     */
+                    public getPublisher(request: google.cloud.agentregistry.v1.IGetPublisherRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetPublisherCallback): void;
+
+                    /**
+                     * Calls GetPublisher.
+                     * @param request GetPublisherRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getPublisher(request: google.cloud.agentregistry.v1.IGetPublisherRequest): Promise<google.cloud.agentregistry.v1.Publisher>;
+
+                    /**
+                     * Calls ListPublishers.
+                     * @param request ListPublishersRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListPublishersResponse
+                     */
+                    public listPublishers(request: google.cloud.agentregistry.v1.IListPublishersRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListPublishersCallback): void;
+
+                    /**
+                     * Calls ListPublishers.
+                     * @param request ListPublishersRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listPublishers(request: google.cloud.agentregistry.v1.IListPublishersRequest): Promise<google.cloud.agentregistry.v1.ListPublishersResponse>;
+
+                    /**
+                     * Calls GetAiApplication.
+                     * @param request GetAiApplicationRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and AiApplication
+                     */
+                    public getAiApplication(request: google.cloud.agentregistry.v1.IGetAiApplicationRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationCallback): void;
+
+                    /**
+                     * Calls GetAiApplication.
+                     * @param request GetAiApplicationRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getAiApplication(request: google.cloud.agentregistry.v1.IGetAiApplicationRequest): Promise<google.cloud.agentregistry.v1.AiApplication>;
+
+                    /**
+                     * Calls ListAiApplications.
+                     * @param request ListAiApplicationsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListAiApplicationsResponse
+                     */
+                    public listAiApplications(request: google.cloud.agentregistry.v1.IListAiApplicationsRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationsCallback): void;
+
+                    /**
+                     * Calls ListAiApplications.
+                     * @param request ListAiApplicationsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listAiApplications(request: google.cloud.agentregistry.v1.IListAiApplicationsRequest): Promise<google.cloud.agentregistry.v1.ListAiApplicationsResponse>;
+
+                    /**
+                     * Calls GetAiApplicationAgent.
+                     * @param request GetAiApplicationAgentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Agent
+                     */
+                    public getAiApplicationAgent(request: google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationAgentCallback): void;
+
+                    /**
+                     * Calls GetAiApplicationAgent.
+                     * @param request GetAiApplicationAgentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getAiApplicationAgent(request: google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest): Promise<google.cloud.agentregistry.v1.Agent>;
+
+                    /**
+                     * Calls ListAiApplicationAgents.
+                     * @param request ListAiApplicationAgentsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListAiApplicationAgentsResponse
+                     */
+                    public listAiApplicationAgents(request: google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationAgentsCallback): void;
+
+                    /**
+                     * Calls ListAiApplicationAgents.
+                     * @param request ListAiApplicationAgentsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listAiApplicationAgents(request: google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest): Promise<google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse>;
+
+                    /**
+                     * Calls GetAiApplicationMcpServer.
+                     * @param request GetAiApplicationMcpServerRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and McpServer
+                     */
+                    public getAiApplicationMcpServer(request: google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationMcpServerCallback): void;
+
+                    /**
+                     * Calls GetAiApplicationMcpServer.
+                     * @param request GetAiApplicationMcpServerRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getAiApplicationMcpServer(request: google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest): Promise<google.cloud.agentregistry.v1.McpServer>;
+
+                    /**
+                     * Calls ListAiApplicationMcpServers.
+                     * @param request ListAiApplicationMcpServersRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListAiApplicationMcpServersResponse
+                     */
+                    public listAiApplicationMcpServers(request: google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationMcpServersCallback): void;
+
+                    /**
+                     * Calls ListAiApplicationMcpServers.
+                     * @param request ListAiApplicationMcpServersRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listAiApplicationMcpServers(request: google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest): Promise<google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse>;
+
+                    /**
+                     * Calls GetFinding.
+                     * @param request GetFindingRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Finding
+                     */
+                    public getFinding(request: google.cloud.agentregistry.v1.IGetFindingRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetFindingCallback): void;
+
+                    /**
+                     * Calls GetFinding.
+                     * @param request GetFindingRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getFinding(request: google.cloud.agentregistry.v1.IGetFindingRequest): Promise<google.cloud.agentregistry.v1.Finding>;
+
+                    /**
+                     * Calls ListFindings.
+                     * @param request ListFindingsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListFindingsResponse
+                     */
+                    public listFindings(request: google.cloud.agentregistry.v1.IListFindingsRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListFindingsCallback): void;
+
+                    /**
+                     * Calls ListFindings.
+                     * @param request ListFindingsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listFindings(request: google.cloud.agentregistry.v1.IListFindingsRequest): Promise<google.cloud.agentregistry.v1.ListFindingsResponse>;
+
+                    /**
+                     * Calls GetAiApplicationEndpoint.
+                     * @param request GetAiApplicationEndpointRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Endpoint
+                     */
+                    public getAiApplicationEndpoint(request: google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetAiApplicationEndpointCallback): void;
+
+                    /**
+                     * Calls GetAiApplicationEndpoint.
+                     * @param request GetAiApplicationEndpointRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getAiApplicationEndpoint(request: google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest): Promise<google.cloud.agentregistry.v1.Endpoint>;
+
+                    /**
+                     * Calls ListAiApplicationEndpoints.
+                     * @param request ListAiApplicationEndpointsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListAiApplicationEndpointsResponse
+                     */
+                    public listAiApplicationEndpoints(request: google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.ListAiApplicationEndpointsCallback): void;
+
+                    /**
+                     * Calls ListAiApplicationEndpoints.
+                     * @param request ListAiApplicationEndpointsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listAiApplicationEndpoints(request: google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest): Promise<google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse>;
+
+                    /**
+                     * Calls GetSkillEncryptionSpec.
+                     * @param request GetSkillEncryptionSpecRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and SkillEncryptionSpec
+                     */
+                    public getSkillEncryptionSpec(request: google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.GetSkillEncryptionSpecCallback): void;
+
+                    /**
+                     * Calls GetSkillEncryptionSpec.
+                     * @param request GetSkillEncryptionSpecRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getSkillEncryptionSpec(request: google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest): Promise<google.cloud.agentregistry.v1.SkillEncryptionSpec>;
+
+                    /**
+                     * Calls UpdateSkillEncryptionSpec.
+                     * @param request UpdateSkillEncryptionSpecRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateSkillEncryptionSpec(request: google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest, callback: google.cloud.agentregistry.v1.AgentRegistry.UpdateSkillEncryptionSpecCallback): void;
+
+                    /**
+                     * Calls UpdateSkillEncryptionSpec.
+                     * @param request UpdateSkillEncryptionSpecRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateSkillEncryptionSpec(request: google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest): Promise<google.longrunning.Operation>;
                 }
 
                 namespace AgentRegistry {
@@ -1085,6 +1421,181 @@ export namespace google {
                      * @param [response] FetchAvailableBindingsResponse
                      */
                     type FetchAvailableBindingsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.FetchAvailableBindingsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|createSkill}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateSkillCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getSkill}.
+                     * @param error Error, if any
+                     * @param [response] Skill
+                     */
+                    type GetSkillCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.Skill) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|updateSkill}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateSkillCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|deleteSkill}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteSkillCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listSkills}.
+                     * @param error Error, if any
+                     * @param [response] ListSkillsResponse
+                     */
+                    type ListSkillsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListSkillsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|searchSkills}.
+                     * @param error Error, if any
+                     * @param [response] SearchSkillsResponse
+                     */
+                    type SearchSkillsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.SearchSkillsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|createSkillRevision}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateSkillRevisionCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getSkillRevision}.
+                     * @param error Error, if any
+                     * @param [response] SkillRevision
+                     */
+                    type GetSkillRevisionCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.SkillRevision) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|deleteSkillRevision}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteSkillRevisionCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listSkillRevisions}.
+                     * @param error Error, if any
+                     * @param [response] ListSkillRevisionsResponse
+                     */
+                    type ListSkillRevisionsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListSkillRevisionsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getPublisher}.
+                     * @param error Error, if any
+                     * @param [response] Publisher
+                     */
+                    type GetPublisherCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.Publisher) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listPublishers}.
+                     * @param error Error, if any
+                     * @param [response] ListPublishersResponse
+                     */
+                    type ListPublishersCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListPublishersResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getAiApplication}.
+                     * @param error Error, if any
+                     * @param [response] AiApplication
+                     */
+                    type GetAiApplicationCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.AiApplication) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listAiApplications}.
+                     * @param error Error, if any
+                     * @param [response] ListAiApplicationsResponse
+                     */
+                    type ListAiApplicationsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListAiApplicationsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getAiApplicationAgent}.
+                     * @param error Error, if any
+                     * @param [response] Agent
+                     */
+                    type GetAiApplicationAgentCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.Agent) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listAiApplicationAgents}.
+                     * @param error Error, if any
+                     * @param [response] ListAiApplicationAgentsResponse
+                     */
+                    type ListAiApplicationAgentsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getAiApplicationMcpServer}.
+                     * @param error Error, if any
+                     * @param [response] McpServer
+                     */
+                    type GetAiApplicationMcpServerCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.McpServer) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listAiApplicationMcpServers}.
+                     * @param error Error, if any
+                     * @param [response] ListAiApplicationMcpServersResponse
+                     */
+                    type ListAiApplicationMcpServersCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getFinding}.
+                     * @param error Error, if any
+                     * @param [response] Finding
+                     */
+                    type GetFindingCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.Finding) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listFindings}.
+                     * @param error Error, if any
+                     * @param [response] ListFindingsResponse
+                     */
+                    type ListFindingsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListFindingsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getAiApplicationEndpoint}.
+                     * @param error Error, if any
+                     * @param [response] Endpoint
+                     */
+                    type GetAiApplicationEndpointCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.Endpoint) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|listAiApplicationEndpoints}.
+                     * @param error Error, if any
+                     * @param [response] ListAiApplicationEndpointsResponse
+                     */
+                    type ListAiApplicationEndpointsCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|getSkillEncryptionSpec}.
+                     * @param error Error, if any
+                     * @param [response] SkillEncryptionSpec
+                     */
+                    type GetSkillEncryptionSpecCallback = (error: (Error|null), response?: google.cloud.agentregistry.v1.SkillEncryptionSpec) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.agentregistry.v1.AgentRegistry|updateSkillEncryptionSpec}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateSkillEncryptionSpecCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+                }
+
+                /** SearchType enum. */
+                enum SearchType {
+                    SEARCH_TYPE_UNSPECIFIED = 0,
+                    KEYWORD = 1,
+                    SEMANTIC = 2
                 }
 
                 /** Properties of a ListAgentsRequest. */
@@ -1626,6 +2137,315 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a GetAiApplicationAgentRequest. */
+                interface IGetAiApplicationAgentRequest {
+
+                    /** GetAiApplicationAgentRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetAiApplicationAgentRequest. */
+                class GetAiApplicationAgentRequest implements IGetAiApplicationAgentRequest {
+
+                    /**
+                     * Constructs a new GetAiApplicationAgentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest);
+
+                    /** GetAiApplicationAgentRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetAiApplicationAgentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetAiApplicationAgentRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest): google.cloud.agentregistry.v1.GetAiApplicationAgentRequest;
+
+                    /**
+                     * Encodes the specified GetAiApplicationAgentRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationAgentRequest.verify|verify} messages.
+                     * @param message GetAiApplicationAgentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetAiApplicationAgentRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationAgentRequest.verify|verify} messages.
+                     * @param message GetAiApplicationAgentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetAiApplicationAgentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetAiApplicationAgentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetAiApplicationAgentRequest;
+
+                    /**
+                     * Decodes a GetAiApplicationAgentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetAiApplicationAgentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetAiApplicationAgentRequest;
+
+                    /**
+                     * Verifies a GetAiApplicationAgentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetAiApplicationAgentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetAiApplicationAgentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetAiApplicationAgentRequest;
+
+                    /**
+                     * Creates a plain object from a GetAiApplicationAgentRequest message. Also converts values to other types if specified.
+                     * @param message GetAiApplicationAgentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetAiApplicationAgentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetAiApplicationAgentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetAiApplicationAgentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationAgentsRequest. */
+                interface IListAiApplicationAgentsRequest {
+
+                    /** ListAiApplicationAgentsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListAiApplicationAgentsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListAiApplicationAgentsRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListAiApplicationAgentsRequest. */
+                class ListAiApplicationAgentsRequest implements IListAiApplicationAgentsRequest {
+
+                    /**
+                     * Constructs a new ListAiApplicationAgentsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest);
+
+                    /** ListAiApplicationAgentsRequest parent. */
+                    public parent: string;
+
+                    /** ListAiApplicationAgentsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListAiApplicationAgentsRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListAiApplicationAgentsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationAgentsRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest): google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest;
+
+                    /**
+                     * Encodes the specified ListAiApplicationAgentsRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest.verify|verify} messages.
+                     * @param message ListAiApplicationAgentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationAgentsRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest.verify|verify} messages.
+                     * @param message ListAiApplicationAgentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationAgentsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationAgentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest;
+
+                    /**
+                     * Decodes a ListAiApplicationAgentsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationAgentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest;
+
+                    /**
+                     * Verifies a ListAiApplicationAgentsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationAgentsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationAgentsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationAgentsRequest message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationAgentsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationAgentsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationAgentsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationAgentsResponse. */
+                interface IListAiApplicationAgentsResponse {
+
+                    /** ListAiApplicationAgentsResponse agents */
+                    agents?: (google.cloud.agentregistry.v1.IAgent[]|null);
+
+                    /** ListAiApplicationAgentsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListAiApplicationAgentsResponse. */
+                class ListAiApplicationAgentsResponse implements IListAiApplicationAgentsResponse {
+
+                    /**
+                     * Constructs a new ListAiApplicationAgentsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse);
+
+                    /** ListAiApplicationAgentsResponse agents. */
+                    public agents: google.cloud.agentregistry.v1.IAgent[];
+
+                    /** ListAiApplicationAgentsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListAiApplicationAgentsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationAgentsResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse): google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse;
+
+                    /**
+                     * Encodes the specified ListAiApplicationAgentsResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse.verify|verify} messages.
+                     * @param message ListAiApplicationAgentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationAgentsResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse.verify|verify} messages.
+                     * @param message ListAiApplicationAgentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationAgentsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationAgentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse;
+
+                    /**
+                     * Decodes a ListAiApplicationAgentsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationAgentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse;
+
+                    /**
+                     * Verifies a ListAiApplicationAgentsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationAgentsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationAgentsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationAgentsResponse message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationAgentsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationAgentsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationAgentsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationAgentsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a ListEndpointsRequest. */
                 interface IListEndpointsRequest {
 
@@ -1935,6 +2755,315 @@ export namespace google {
 
                     /**
                      * Gets the default type url for GetEndpointRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetAiApplicationEndpointRequest. */
+                interface IGetAiApplicationEndpointRequest {
+
+                    /** GetAiApplicationEndpointRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetAiApplicationEndpointRequest. */
+                class GetAiApplicationEndpointRequest implements IGetAiApplicationEndpointRequest {
+
+                    /**
+                     * Constructs a new GetAiApplicationEndpointRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest);
+
+                    /** GetAiApplicationEndpointRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetAiApplicationEndpointRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetAiApplicationEndpointRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest): google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest;
+
+                    /**
+                     * Encodes the specified GetAiApplicationEndpointRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest.verify|verify} messages.
+                     * @param message GetAiApplicationEndpointRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetAiApplicationEndpointRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest.verify|verify} messages.
+                     * @param message GetAiApplicationEndpointRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetAiApplicationEndpointRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetAiApplicationEndpointRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest;
+
+                    /**
+                     * Decodes a GetAiApplicationEndpointRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetAiApplicationEndpointRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest;
+
+                    /**
+                     * Verifies a GetAiApplicationEndpointRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetAiApplicationEndpointRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetAiApplicationEndpointRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest;
+
+                    /**
+                     * Creates a plain object from a GetAiApplicationEndpointRequest message. Also converts values to other types if specified.
+                     * @param message GetAiApplicationEndpointRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetAiApplicationEndpointRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetAiApplicationEndpointRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationEndpointsRequest. */
+                interface IListAiApplicationEndpointsRequest {
+
+                    /** ListAiApplicationEndpointsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListAiApplicationEndpointsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListAiApplicationEndpointsRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListAiApplicationEndpointsRequest. */
+                class ListAiApplicationEndpointsRequest implements IListAiApplicationEndpointsRequest {
+
+                    /**
+                     * Constructs a new ListAiApplicationEndpointsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest);
+
+                    /** ListAiApplicationEndpointsRequest parent. */
+                    public parent: string;
+
+                    /** ListAiApplicationEndpointsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListAiApplicationEndpointsRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListAiApplicationEndpointsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationEndpointsRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest): google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest;
+
+                    /**
+                     * Encodes the specified ListAiApplicationEndpointsRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest.verify|verify} messages.
+                     * @param message ListAiApplicationEndpointsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationEndpointsRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest.verify|verify} messages.
+                     * @param message ListAiApplicationEndpointsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationEndpointsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationEndpointsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest;
+
+                    /**
+                     * Decodes a ListAiApplicationEndpointsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationEndpointsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest;
+
+                    /**
+                     * Verifies a ListAiApplicationEndpointsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationEndpointsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationEndpointsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationEndpointsRequest message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationEndpointsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationEndpointsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationEndpointsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationEndpointsResponse. */
+                interface IListAiApplicationEndpointsResponse {
+
+                    /** ListAiApplicationEndpointsResponse endpoints */
+                    endpoints?: (google.cloud.agentregistry.v1.IEndpoint[]|null);
+
+                    /** ListAiApplicationEndpointsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListAiApplicationEndpointsResponse. */
+                class ListAiApplicationEndpointsResponse implements IListAiApplicationEndpointsResponse {
+
+                    /**
+                     * Constructs a new ListAiApplicationEndpointsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse);
+
+                    /** ListAiApplicationEndpointsResponse endpoints. */
+                    public endpoints: google.cloud.agentregistry.v1.IEndpoint[];
+
+                    /** ListAiApplicationEndpointsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListAiApplicationEndpointsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationEndpointsResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse): google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse;
+
+                    /**
+                     * Encodes the specified ListAiApplicationEndpointsResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse.verify|verify} messages.
+                     * @param message ListAiApplicationEndpointsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationEndpointsResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse.verify|verify} messages.
+                     * @param message ListAiApplicationEndpointsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationEndpointsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationEndpointsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse;
+
+                    /**
+                     * Decodes a ListAiApplicationEndpointsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationEndpointsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse;
+
+                    /**
+                     * Verifies a ListAiApplicationEndpointsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationEndpointsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationEndpointsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationEndpointsResponse message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationEndpointsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationEndpointsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationEndpointsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationEndpointsResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -2474,6 +3603,315 @@ export namespace google {
 
                     /**
                      * Gets the default type url for GetMcpServerRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetAiApplicationMcpServerRequest. */
+                interface IGetAiApplicationMcpServerRequest {
+
+                    /** GetAiApplicationMcpServerRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetAiApplicationMcpServerRequest. */
+                class GetAiApplicationMcpServerRequest implements IGetAiApplicationMcpServerRequest {
+
+                    /**
+                     * Constructs a new GetAiApplicationMcpServerRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest);
+
+                    /** GetAiApplicationMcpServerRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetAiApplicationMcpServerRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetAiApplicationMcpServerRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest): google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest;
+
+                    /**
+                     * Encodes the specified GetAiApplicationMcpServerRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest.verify|verify} messages.
+                     * @param message GetAiApplicationMcpServerRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetAiApplicationMcpServerRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest.verify|verify} messages.
+                     * @param message GetAiApplicationMcpServerRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetAiApplicationMcpServerRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetAiApplicationMcpServerRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest;
+
+                    /**
+                     * Decodes a GetAiApplicationMcpServerRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetAiApplicationMcpServerRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest;
+
+                    /**
+                     * Verifies a GetAiApplicationMcpServerRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetAiApplicationMcpServerRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetAiApplicationMcpServerRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest;
+
+                    /**
+                     * Creates a plain object from a GetAiApplicationMcpServerRequest message. Also converts values to other types if specified.
+                     * @param message GetAiApplicationMcpServerRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetAiApplicationMcpServerRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetAiApplicationMcpServerRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationMcpServersRequest. */
+                interface IListAiApplicationMcpServersRequest {
+
+                    /** ListAiApplicationMcpServersRequest parent */
+                    parent?: (string|null);
+
+                    /** ListAiApplicationMcpServersRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListAiApplicationMcpServersRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListAiApplicationMcpServersRequest. */
+                class ListAiApplicationMcpServersRequest implements IListAiApplicationMcpServersRequest {
+
+                    /**
+                     * Constructs a new ListAiApplicationMcpServersRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest);
+
+                    /** ListAiApplicationMcpServersRequest parent. */
+                    public parent: string;
+
+                    /** ListAiApplicationMcpServersRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListAiApplicationMcpServersRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListAiApplicationMcpServersRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationMcpServersRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest): google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest;
+
+                    /**
+                     * Encodes the specified ListAiApplicationMcpServersRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest.verify|verify} messages.
+                     * @param message ListAiApplicationMcpServersRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationMcpServersRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest.verify|verify} messages.
+                     * @param message ListAiApplicationMcpServersRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationMcpServersRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationMcpServersRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest;
+
+                    /**
+                     * Decodes a ListAiApplicationMcpServersRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationMcpServersRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest;
+
+                    /**
+                     * Verifies a ListAiApplicationMcpServersRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationMcpServersRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationMcpServersRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationMcpServersRequest message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationMcpServersRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationMcpServersRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationMcpServersRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationMcpServersResponse. */
+                interface IListAiApplicationMcpServersResponse {
+
+                    /** ListAiApplicationMcpServersResponse mcpServers */
+                    mcpServers?: (google.cloud.agentregistry.v1.IMcpServer[]|null);
+
+                    /** ListAiApplicationMcpServersResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListAiApplicationMcpServersResponse. */
+                class ListAiApplicationMcpServersResponse implements IListAiApplicationMcpServersResponse {
+
+                    /**
+                     * Constructs a new ListAiApplicationMcpServersResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse);
+
+                    /** ListAiApplicationMcpServersResponse mcpServers. */
+                    public mcpServers: google.cloud.agentregistry.v1.IMcpServer[];
+
+                    /** ListAiApplicationMcpServersResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListAiApplicationMcpServersResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationMcpServersResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse): google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse;
+
+                    /**
+                     * Encodes the specified ListAiApplicationMcpServersResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse.verify|verify} messages.
+                     * @param message ListAiApplicationMcpServersResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationMcpServersResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse.verify|verify} messages.
+                     * @param message ListAiApplicationMcpServersResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationMcpServersResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationMcpServersResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse;
+
+                    /**
+                     * Decodes a ListAiApplicationMcpServersResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationMcpServersResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse;
+
+                    /**
+                     * Verifies a ListAiApplicationMcpServersResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationMcpServersResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationMcpServersResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationMcpServersResponse message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationMcpServersResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationMcpServersResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationMcpServersResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationMcpServersResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -4133,6 +5571,2736 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a CreateSkillRequest. */
+                interface ICreateSkillRequest {
+
+                    /** CreateSkillRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateSkillRequest skillId */
+                    skillId?: (string|null);
+
+                    /** CreateSkillRequest skill */
+                    skill?: (google.cloud.agentregistry.v1.ISkill|null);
+
+                    /** CreateSkillRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a CreateSkillRequest. */
+                class CreateSkillRequest implements ICreateSkillRequest {
+
+                    /**
+                     * Constructs a new CreateSkillRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.ICreateSkillRequest);
+
+                    /** CreateSkillRequest parent. */
+                    public parent: string;
+
+                    /** CreateSkillRequest skillId. */
+                    public skillId: string;
+
+                    /** CreateSkillRequest skill. */
+                    public skill?: (google.cloud.agentregistry.v1.ISkill|null);
+
+                    /** CreateSkillRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new CreateSkillRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateSkillRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.ICreateSkillRequest): google.cloud.agentregistry.v1.CreateSkillRequest;
+
+                    /**
+                     * Encodes the specified CreateSkillRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.CreateSkillRequest.verify|verify} messages.
+                     * @param message CreateSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.ICreateSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateSkillRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.CreateSkillRequest.verify|verify} messages.
+                     * @param message CreateSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.ICreateSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateSkillRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.CreateSkillRequest;
+
+                    /**
+                     * Decodes a CreateSkillRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.CreateSkillRequest;
+
+                    /**
+                     * Verifies a CreateSkillRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateSkillRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateSkillRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.CreateSkillRequest;
+
+                    /**
+                     * Creates a plain object from a CreateSkillRequest message. Also converts values to other types if specified.
+                     * @param message CreateSkillRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.CreateSkillRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateSkillRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateSkillRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetSkillRequest. */
+                interface IGetSkillRequest {
+
+                    /** GetSkillRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetSkillRequest. */
+                class GetSkillRequest implements IGetSkillRequest {
+
+                    /**
+                     * Constructs a new GetSkillRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetSkillRequest);
+
+                    /** GetSkillRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetSkillRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetSkillRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetSkillRequest): google.cloud.agentregistry.v1.GetSkillRequest;
+
+                    /**
+                     * Encodes the specified GetSkillRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetSkillRequest.verify|verify} messages.
+                     * @param message GetSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetSkillRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetSkillRequest.verify|verify} messages.
+                     * @param message GetSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetSkillRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetSkillRequest;
+
+                    /**
+                     * Decodes a GetSkillRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetSkillRequest;
+
+                    /**
+                     * Verifies a GetSkillRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetSkillRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetSkillRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetSkillRequest;
+
+                    /**
+                     * Creates a plain object from a GetSkillRequest message. Also converts values to other types if specified.
+                     * @param message GetSkillRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetSkillRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetSkillRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetSkillRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateSkillRequest. */
+                interface IUpdateSkillRequest {
+
+                    /** UpdateSkillRequest skill */
+                    skill?: (google.cloud.agentregistry.v1.ISkill|null);
+
+                    /** UpdateSkillRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateSkillRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateSkillRequest. */
+                class UpdateSkillRequest implements IUpdateSkillRequest {
+
+                    /**
+                     * Constructs a new UpdateSkillRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IUpdateSkillRequest);
+
+                    /** UpdateSkillRequest skill. */
+                    public skill?: (google.cloud.agentregistry.v1.ISkill|null);
+
+                    /** UpdateSkillRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateSkillRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateSkillRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateSkillRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IUpdateSkillRequest): google.cloud.agentregistry.v1.UpdateSkillRequest;
+
+                    /**
+                     * Encodes the specified UpdateSkillRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.UpdateSkillRequest.verify|verify} messages.
+                     * @param message UpdateSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IUpdateSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateSkillRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.UpdateSkillRequest.verify|verify} messages.
+                     * @param message UpdateSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IUpdateSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateSkillRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.UpdateSkillRequest;
+
+                    /**
+                     * Decodes an UpdateSkillRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.UpdateSkillRequest;
+
+                    /**
+                     * Verifies an UpdateSkillRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateSkillRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateSkillRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.UpdateSkillRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateSkillRequest message. Also converts values to other types if specified.
+                     * @param message UpdateSkillRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.UpdateSkillRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateSkillRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateSkillRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteSkillRequest. */
+                interface IDeleteSkillRequest {
+
+                    /** DeleteSkillRequest name */
+                    name?: (string|null);
+
+                    /** DeleteSkillRequest requestId */
+                    requestId?: (string|null);
+
+                    /** DeleteSkillRequest force */
+                    force?: (boolean|null);
+                }
+
+                /** Represents a DeleteSkillRequest. */
+                class DeleteSkillRequest implements IDeleteSkillRequest {
+
+                    /**
+                     * Constructs a new DeleteSkillRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IDeleteSkillRequest);
+
+                    /** DeleteSkillRequest name. */
+                    public name: string;
+
+                    /** DeleteSkillRequest requestId. */
+                    public requestId: string;
+
+                    /** DeleteSkillRequest force. */
+                    public force: boolean;
+
+                    /**
+                     * Creates a new DeleteSkillRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteSkillRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IDeleteSkillRequest): google.cloud.agentregistry.v1.DeleteSkillRequest;
+
+                    /**
+                     * Encodes the specified DeleteSkillRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.DeleteSkillRequest.verify|verify} messages.
+                     * @param message DeleteSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IDeleteSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteSkillRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.DeleteSkillRequest.verify|verify} messages.
+                     * @param message DeleteSkillRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IDeleteSkillRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteSkillRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.DeleteSkillRequest;
+
+                    /**
+                     * Decodes a DeleteSkillRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteSkillRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.DeleteSkillRequest;
+
+                    /**
+                     * Verifies a DeleteSkillRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteSkillRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteSkillRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.DeleteSkillRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteSkillRequest message. Also converts values to other types if specified.
+                     * @param message DeleteSkillRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.DeleteSkillRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteSkillRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteSkillRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListSkillsRequest. */
+                interface IListSkillsRequest {
+
+                    /** ListSkillsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListSkillsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListSkillsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListSkillsRequest filter */
+                    filter?: (string|null);
+
+                    /** ListSkillsRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListSkillsRequest. */
+                class ListSkillsRequest implements IListSkillsRequest {
+
+                    /**
+                     * Constructs a new ListSkillsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListSkillsRequest);
+
+                    /** ListSkillsRequest parent. */
+                    public parent: string;
+
+                    /** ListSkillsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListSkillsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListSkillsRequest filter. */
+                    public filter: string;
+
+                    /** ListSkillsRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListSkillsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListSkillsRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListSkillsRequest): google.cloud.agentregistry.v1.ListSkillsRequest;
+
+                    /**
+                     * Encodes the specified ListSkillsRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillsRequest.verify|verify} messages.
+                     * @param message ListSkillsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListSkillsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListSkillsRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillsRequest.verify|verify} messages.
+                     * @param message ListSkillsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListSkillsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListSkillsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListSkillsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListSkillsRequest;
+
+                    /**
+                     * Decodes a ListSkillsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListSkillsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListSkillsRequest;
+
+                    /**
+                     * Verifies a ListSkillsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListSkillsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListSkillsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListSkillsRequest;
+
+                    /**
+                     * Creates a plain object from a ListSkillsRequest message. Also converts values to other types if specified.
+                     * @param message ListSkillsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListSkillsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListSkillsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListSkillsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListSkillsResponse. */
+                interface IListSkillsResponse {
+
+                    /** ListSkillsResponse skills */
+                    skills?: (google.cloud.agentregistry.v1.ISkill[]|null);
+
+                    /** ListSkillsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+
+                    /** ListSkillsResponse unreachable */
+                    unreachable?: (string[]|null);
+                }
+
+                /** Represents a ListSkillsResponse. */
+                class ListSkillsResponse implements IListSkillsResponse {
+
+                    /**
+                     * Constructs a new ListSkillsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListSkillsResponse);
+
+                    /** ListSkillsResponse skills. */
+                    public skills: google.cloud.agentregistry.v1.ISkill[];
+
+                    /** ListSkillsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /** ListSkillsResponse unreachable. */
+                    public unreachable: string[];
+
+                    /**
+                     * Creates a new ListSkillsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListSkillsResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListSkillsResponse): google.cloud.agentregistry.v1.ListSkillsResponse;
+
+                    /**
+                     * Encodes the specified ListSkillsResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillsResponse.verify|verify} messages.
+                     * @param message ListSkillsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListSkillsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListSkillsResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillsResponse.verify|verify} messages.
+                     * @param message ListSkillsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListSkillsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListSkillsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListSkillsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListSkillsResponse;
+
+                    /**
+                     * Decodes a ListSkillsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListSkillsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListSkillsResponse;
+
+                    /**
+                     * Verifies a ListSkillsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListSkillsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListSkillsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListSkillsResponse;
+
+                    /**
+                     * Creates a plain object from a ListSkillsResponse message. Also converts values to other types if specified.
+                     * @param message ListSkillsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListSkillsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListSkillsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListSkillsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SearchSkillsRequest. */
+                interface ISearchSkillsRequest {
+
+                    /** SearchSkillsRequest parent */
+                    parent?: (string|null);
+
+                    /** SearchSkillsRequest searchType */
+                    searchType?: (google.cloud.agentregistry.v1.SearchType|keyof typeof google.cloud.agentregistry.v1.SearchType|null);
+
+                    /** SearchSkillsRequest searchString */
+                    searchString?: (string|null);
+
+                    /** SearchSkillsRequest filter */
+                    filter?: (string|null);
+
+                    /** SearchSkillsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** SearchSkillsRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a SearchSkillsRequest. */
+                class SearchSkillsRequest implements ISearchSkillsRequest {
+
+                    /**
+                     * Constructs a new SearchSkillsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.ISearchSkillsRequest);
+
+                    /** SearchSkillsRequest parent. */
+                    public parent: string;
+
+                    /** SearchSkillsRequest searchType. */
+                    public searchType: (google.cloud.agentregistry.v1.SearchType|keyof typeof google.cloud.agentregistry.v1.SearchType);
+
+                    /** SearchSkillsRequest searchString. */
+                    public searchString: string;
+
+                    /** SearchSkillsRequest filter. */
+                    public filter: string;
+
+                    /** SearchSkillsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** SearchSkillsRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new SearchSkillsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SearchSkillsRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.ISearchSkillsRequest): google.cloud.agentregistry.v1.SearchSkillsRequest;
+
+                    /**
+                     * Encodes the specified SearchSkillsRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.SearchSkillsRequest.verify|verify} messages.
+                     * @param message SearchSkillsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.ISearchSkillsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SearchSkillsRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.SearchSkillsRequest.verify|verify} messages.
+                     * @param message SearchSkillsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.ISearchSkillsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SearchSkillsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SearchSkillsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.SearchSkillsRequest;
+
+                    /**
+                     * Decodes a SearchSkillsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SearchSkillsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.SearchSkillsRequest;
+
+                    /**
+                     * Verifies a SearchSkillsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SearchSkillsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SearchSkillsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.SearchSkillsRequest;
+
+                    /**
+                     * Creates a plain object from a SearchSkillsRequest message. Also converts values to other types if specified.
+                     * @param message SearchSkillsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.SearchSkillsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SearchSkillsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SearchSkillsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SearchSkillsResponse. */
+                interface ISearchSkillsResponse {
+
+                    /** SearchSkillsResponse skills */
+                    skills?: (google.cloud.agentregistry.v1.ISkill[]|null);
+
+                    /** SearchSkillsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a SearchSkillsResponse. */
+                class SearchSkillsResponse implements ISearchSkillsResponse {
+
+                    /**
+                     * Constructs a new SearchSkillsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.ISearchSkillsResponse);
+
+                    /** SearchSkillsResponse skills. */
+                    public skills: google.cloud.agentregistry.v1.ISkill[];
+
+                    /** SearchSkillsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new SearchSkillsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SearchSkillsResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.ISearchSkillsResponse): google.cloud.agentregistry.v1.SearchSkillsResponse;
+
+                    /**
+                     * Encodes the specified SearchSkillsResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.SearchSkillsResponse.verify|verify} messages.
+                     * @param message SearchSkillsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.ISearchSkillsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SearchSkillsResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.SearchSkillsResponse.verify|verify} messages.
+                     * @param message SearchSkillsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.ISearchSkillsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SearchSkillsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SearchSkillsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.SearchSkillsResponse;
+
+                    /**
+                     * Decodes a SearchSkillsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SearchSkillsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.SearchSkillsResponse;
+
+                    /**
+                     * Verifies a SearchSkillsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SearchSkillsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SearchSkillsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.SearchSkillsResponse;
+
+                    /**
+                     * Creates a plain object from a SearchSkillsResponse message. Also converts values to other types if specified.
+                     * @param message SearchSkillsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.SearchSkillsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SearchSkillsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SearchSkillsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateSkillRevisionRequest. */
+                interface ICreateSkillRevisionRequest {
+
+                    /** CreateSkillRevisionRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateSkillRevisionRequest skillRevision */
+                    skillRevision?: (google.cloud.agentregistry.v1.ISkillRevision|null);
+
+                    /** CreateSkillRevisionRequest skillRevisionId */
+                    skillRevisionId?: (string|null);
+
+                    /** CreateSkillRevisionRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a CreateSkillRevisionRequest. */
+                class CreateSkillRevisionRequest implements ICreateSkillRevisionRequest {
+
+                    /**
+                     * Constructs a new CreateSkillRevisionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.ICreateSkillRevisionRequest);
+
+                    /** CreateSkillRevisionRequest parent. */
+                    public parent: string;
+
+                    /** CreateSkillRevisionRequest skillRevision. */
+                    public skillRevision?: (google.cloud.agentregistry.v1.ISkillRevision|null);
+
+                    /** CreateSkillRevisionRequest skillRevisionId. */
+                    public skillRevisionId: string;
+
+                    /** CreateSkillRevisionRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new CreateSkillRevisionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateSkillRevisionRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.ICreateSkillRevisionRequest): google.cloud.agentregistry.v1.CreateSkillRevisionRequest;
+
+                    /**
+                     * Encodes the specified CreateSkillRevisionRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.CreateSkillRevisionRequest.verify|verify} messages.
+                     * @param message CreateSkillRevisionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.ICreateSkillRevisionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateSkillRevisionRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.CreateSkillRevisionRequest.verify|verify} messages.
+                     * @param message CreateSkillRevisionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.ICreateSkillRevisionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateSkillRevisionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateSkillRevisionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.CreateSkillRevisionRequest;
+
+                    /**
+                     * Decodes a CreateSkillRevisionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateSkillRevisionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.CreateSkillRevisionRequest;
+
+                    /**
+                     * Verifies a CreateSkillRevisionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateSkillRevisionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateSkillRevisionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.CreateSkillRevisionRequest;
+
+                    /**
+                     * Creates a plain object from a CreateSkillRevisionRequest message. Also converts values to other types if specified.
+                     * @param message CreateSkillRevisionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.CreateSkillRevisionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateSkillRevisionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateSkillRevisionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetSkillRevisionRequest. */
+                interface IGetSkillRevisionRequest {
+
+                    /** GetSkillRevisionRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetSkillRevisionRequest. */
+                class GetSkillRevisionRequest implements IGetSkillRevisionRequest {
+
+                    /**
+                     * Constructs a new GetSkillRevisionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetSkillRevisionRequest);
+
+                    /** GetSkillRevisionRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetSkillRevisionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetSkillRevisionRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetSkillRevisionRequest): google.cloud.agentregistry.v1.GetSkillRevisionRequest;
+
+                    /**
+                     * Encodes the specified GetSkillRevisionRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetSkillRevisionRequest.verify|verify} messages.
+                     * @param message GetSkillRevisionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetSkillRevisionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetSkillRevisionRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetSkillRevisionRequest.verify|verify} messages.
+                     * @param message GetSkillRevisionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetSkillRevisionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetSkillRevisionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetSkillRevisionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetSkillRevisionRequest;
+
+                    /**
+                     * Decodes a GetSkillRevisionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetSkillRevisionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetSkillRevisionRequest;
+
+                    /**
+                     * Verifies a GetSkillRevisionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetSkillRevisionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetSkillRevisionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetSkillRevisionRequest;
+
+                    /**
+                     * Creates a plain object from a GetSkillRevisionRequest message. Also converts values to other types if specified.
+                     * @param message GetSkillRevisionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetSkillRevisionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetSkillRevisionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetSkillRevisionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteSkillRevisionRequest. */
+                interface IDeleteSkillRevisionRequest {
+
+                    /** DeleteSkillRevisionRequest name */
+                    name?: (string|null);
+
+                    /** DeleteSkillRevisionRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a DeleteSkillRevisionRequest. */
+                class DeleteSkillRevisionRequest implements IDeleteSkillRevisionRequest {
+
+                    /**
+                     * Constructs a new DeleteSkillRevisionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest);
+
+                    /** DeleteSkillRevisionRequest name. */
+                    public name: string;
+
+                    /** DeleteSkillRevisionRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new DeleteSkillRevisionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteSkillRevisionRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest): google.cloud.agentregistry.v1.DeleteSkillRevisionRequest;
+
+                    /**
+                     * Encodes the specified DeleteSkillRevisionRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.DeleteSkillRevisionRequest.verify|verify} messages.
+                     * @param message DeleteSkillRevisionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteSkillRevisionRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.DeleteSkillRevisionRequest.verify|verify} messages.
+                     * @param message DeleteSkillRevisionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteSkillRevisionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteSkillRevisionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.DeleteSkillRevisionRequest;
+
+                    /**
+                     * Decodes a DeleteSkillRevisionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteSkillRevisionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.DeleteSkillRevisionRequest;
+
+                    /**
+                     * Verifies a DeleteSkillRevisionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteSkillRevisionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteSkillRevisionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.DeleteSkillRevisionRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteSkillRevisionRequest message. Also converts values to other types if specified.
+                     * @param message DeleteSkillRevisionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.DeleteSkillRevisionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteSkillRevisionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteSkillRevisionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListSkillRevisionsRequest. */
+                interface IListSkillRevisionsRequest {
+
+                    /** ListSkillRevisionsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListSkillRevisionsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListSkillRevisionsRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListSkillRevisionsRequest. */
+                class ListSkillRevisionsRequest implements IListSkillRevisionsRequest {
+
+                    /**
+                     * Constructs a new ListSkillRevisionsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListSkillRevisionsRequest);
+
+                    /** ListSkillRevisionsRequest parent. */
+                    public parent: string;
+
+                    /** ListSkillRevisionsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListSkillRevisionsRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListSkillRevisionsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListSkillRevisionsRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListSkillRevisionsRequest): google.cloud.agentregistry.v1.ListSkillRevisionsRequest;
+
+                    /**
+                     * Encodes the specified ListSkillRevisionsRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillRevisionsRequest.verify|verify} messages.
+                     * @param message ListSkillRevisionsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListSkillRevisionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListSkillRevisionsRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillRevisionsRequest.verify|verify} messages.
+                     * @param message ListSkillRevisionsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListSkillRevisionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListSkillRevisionsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListSkillRevisionsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListSkillRevisionsRequest;
+
+                    /**
+                     * Decodes a ListSkillRevisionsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListSkillRevisionsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListSkillRevisionsRequest;
+
+                    /**
+                     * Verifies a ListSkillRevisionsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListSkillRevisionsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListSkillRevisionsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListSkillRevisionsRequest;
+
+                    /**
+                     * Creates a plain object from a ListSkillRevisionsRequest message. Also converts values to other types if specified.
+                     * @param message ListSkillRevisionsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListSkillRevisionsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListSkillRevisionsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListSkillRevisionsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListSkillRevisionsResponse. */
+                interface IListSkillRevisionsResponse {
+
+                    /** ListSkillRevisionsResponse skillRevisions */
+                    skillRevisions?: (google.cloud.agentregistry.v1.ISkillRevision[]|null);
+
+                    /** ListSkillRevisionsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListSkillRevisionsResponse. */
+                class ListSkillRevisionsResponse implements IListSkillRevisionsResponse {
+
+                    /**
+                     * Constructs a new ListSkillRevisionsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListSkillRevisionsResponse);
+
+                    /** ListSkillRevisionsResponse skillRevisions. */
+                    public skillRevisions: google.cloud.agentregistry.v1.ISkillRevision[];
+
+                    /** ListSkillRevisionsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListSkillRevisionsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListSkillRevisionsResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListSkillRevisionsResponse): google.cloud.agentregistry.v1.ListSkillRevisionsResponse;
+
+                    /**
+                     * Encodes the specified ListSkillRevisionsResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillRevisionsResponse.verify|verify} messages.
+                     * @param message ListSkillRevisionsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListSkillRevisionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListSkillRevisionsResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListSkillRevisionsResponse.verify|verify} messages.
+                     * @param message ListSkillRevisionsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListSkillRevisionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListSkillRevisionsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListSkillRevisionsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListSkillRevisionsResponse;
+
+                    /**
+                     * Decodes a ListSkillRevisionsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListSkillRevisionsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListSkillRevisionsResponse;
+
+                    /**
+                     * Verifies a ListSkillRevisionsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListSkillRevisionsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListSkillRevisionsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListSkillRevisionsResponse;
+
+                    /**
+                     * Creates a plain object from a ListSkillRevisionsResponse message. Also converts values to other types if specified.
+                     * @param message ListSkillRevisionsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListSkillRevisionsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListSkillRevisionsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListSkillRevisionsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetPublisherRequest. */
+                interface IGetPublisherRequest {
+
+                    /** GetPublisherRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetPublisherRequest. */
+                class GetPublisherRequest implements IGetPublisherRequest {
+
+                    /**
+                     * Constructs a new GetPublisherRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetPublisherRequest);
+
+                    /** GetPublisherRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetPublisherRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetPublisherRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetPublisherRequest): google.cloud.agentregistry.v1.GetPublisherRequest;
+
+                    /**
+                     * Encodes the specified GetPublisherRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetPublisherRequest.verify|verify} messages.
+                     * @param message GetPublisherRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetPublisherRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetPublisherRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetPublisherRequest.verify|verify} messages.
+                     * @param message GetPublisherRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetPublisherRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetPublisherRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetPublisherRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetPublisherRequest;
+
+                    /**
+                     * Decodes a GetPublisherRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetPublisherRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetPublisherRequest;
+
+                    /**
+                     * Verifies a GetPublisherRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetPublisherRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetPublisherRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetPublisherRequest;
+
+                    /**
+                     * Creates a plain object from a GetPublisherRequest message. Also converts values to other types if specified.
+                     * @param message GetPublisherRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetPublisherRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetPublisherRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetPublisherRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListPublishersRequest. */
+                interface IListPublishersRequest {
+
+                    /** ListPublishersRequest parent */
+                    parent?: (string|null);
+
+                    /** ListPublishersRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListPublishersRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListPublishersRequest. */
+                class ListPublishersRequest implements IListPublishersRequest {
+
+                    /**
+                     * Constructs a new ListPublishersRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListPublishersRequest);
+
+                    /** ListPublishersRequest parent. */
+                    public parent: string;
+
+                    /** ListPublishersRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListPublishersRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListPublishersRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListPublishersRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListPublishersRequest): google.cloud.agentregistry.v1.ListPublishersRequest;
+
+                    /**
+                     * Encodes the specified ListPublishersRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListPublishersRequest.verify|verify} messages.
+                     * @param message ListPublishersRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListPublishersRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListPublishersRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListPublishersRequest.verify|verify} messages.
+                     * @param message ListPublishersRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListPublishersRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListPublishersRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListPublishersRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListPublishersRequest;
+
+                    /**
+                     * Decodes a ListPublishersRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListPublishersRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListPublishersRequest;
+
+                    /**
+                     * Verifies a ListPublishersRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListPublishersRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListPublishersRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListPublishersRequest;
+
+                    /**
+                     * Creates a plain object from a ListPublishersRequest message. Also converts values to other types if specified.
+                     * @param message ListPublishersRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListPublishersRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListPublishersRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListPublishersRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListPublishersResponse. */
+                interface IListPublishersResponse {
+
+                    /** ListPublishersResponse publishers */
+                    publishers?: (google.cloud.agentregistry.v1.IPublisher[]|null);
+
+                    /** ListPublishersResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListPublishersResponse. */
+                class ListPublishersResponse implements IListPublishersResponse {
+
+                    /**
+                     * Constructs a new ListPublishersResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListPublishersResponse);
+
+                    /** ListPublishersResponse publishers. */
+                    public publishers: google.cloud.agentregistry.v1.IPublisher[];
+
+                    /** ListPublishersResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListPublishersResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListPublishersResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListPublishersResponse): google.cloud.agentregistry.v1.ListPublishersResponse;
+
+                    /**
+                     * Encodes the specified ListPublishersResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListPublishersResponse.verify|verify} messages.
+                     * @param message ListPublishersResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListPublishersResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListPublishersResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListPublishersResponse.verify|verify} messages.
+                     * @param message ListPublishersResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListPublishersResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListPublishersResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListPublishersResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListPublishersResponse;
+
+                    /**
+                     * Decodes a ListPublishersResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListPublishersResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListPublishersResponse;
+
+                    /**
+                     * Verifies a ListPublishersResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListPublishersResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListPublishersResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListPublishersResponse;
+
+                    /**
+                     * Creates a plain object from a ListPublishersResponse message. Also converts values to other types if specified.
+                     * @param message ListPublishersResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListPublishersResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListPublishersResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListPublishersResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetAiApplicationRequest. */
+                interface IGetAiApplicationRequest {
+
+                    /** GetAiApplicationRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetAiApplicationRequest. */
+                class GetAiApplicationRequest implements IGetAiApplicationRequest {
+
+                    /**
+                     * Constructs a new GetAiApplicationRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetAiApplicationRequest);
+
+                    /** GetAiApplicationRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetAiApplicationRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetAiApplicationRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetAiApplicationRequest): google.cloud.agentregistry.v1.GetAiApplicationRequest;
+
+                    /**
+                     * Encodes the specified GetAiApplicationRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationRequest.verify|verify} messages.
+                     * @param message GetAiApplicationRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetAiApplicationRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetAiApplicationRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetAiApplicationRequest.verify|verify} messages.
+                     * @param message GetAiApplicationRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetAiApplicationRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetAiApplicationRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetAiApplicationRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetAiApplicationRequest;
+
+                    /**
+                     * Decodes a GetAiApplicationRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetAiApplicationRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetAiApplicationRequest;
+
+                    /**
+                     * Verifies a GetAiApplicationRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetAiApplicationRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetAiApplicationRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetAiApplicationRequest;
+
+                    /**
+                     * Creates a plain object from a GetAiApplicationRequest message. Also converts values to other types if specified.
+                     * @param message GetAiApplicationRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetAiApplicationRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetAiApplicationRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetAiApplicationRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationsRequest. */
+                interface IListAiApplicationsRequest {
+
+                    /** ListAiApplicationsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListAiApplicationsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListAiApplicationsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListAiApplicationsRequest filter */
+                    filter?: (string|null);
+
+                    /** ListAiApplicationsRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListAiApplicationsRequest. */
+                class ListAiApplicationsRequest implements IListAiApplicationsRequest {
+
+                    /**
+                     * Constructs a new ListAiApplicationsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationsRequest);
+
+                    /** ListAiApplicationsRequest parent. */
+                    public parent: string;
+
+                    /** ListAiApplicationsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListAiApplicationsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListAiApplicationsRequest filter. */
+                    public filter: string;
+
+                    /** ListAiApplicationsRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListAiApplicationsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationsRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationsRequest): google.cloud.agentregistry.v1.ListAiApplicationsRequest;
+
+                    /**
+                     * Encodes the specified ListAiApplicationsRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationsRequest.verify|verify} messages.
+                     * @param message ListAiApplicationsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationsRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationsRequest.verify|verify} messages.
+                     * @param message ListAiApplicationsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationsRequest;
+
+                    /**
+                     * Decodes a ListAiApplicationsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationsRequest;
+
+                    /**
+                     * Verifies a ListAiApplicationsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationsRequest;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationsRequest message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAiApplicationsResponse. */
+                interface IListAiApplicationsResponse {
+
+                    /** ListAiApplicationsResponse aiApplications */
+                    aiApplications?: (google.cloud.agentregistry.v1.IAiApplication[]|null);
+
+                    /** ListAiApplicationsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+
+                    /** ListAiApplicationsResponse unreachable */
+                    unreachable?: (string[]|null);
+                }
+
+                /** Represents a ListAiApplicationsResponse. */
+                class ListAiApplicationsResponse implements IListAiApplicationsResponse {
+
+                    /**
+                     * Constructs a new ListAiApplicationsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListAiApplicationsResponse);
+
+                    /** ListAiApplicationsResponse aiApplications. */
+                    public aiApplications: google.cloud.agentregistry.v1.IAiApplication[];
+
+                    /** ListAiApplicationsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /** ListAiApplicationsResponse unreachable. */
+                    public unreachable: string[];
+
+                    /**
+                     * Creates a new ListAiApplicationsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAiApplicationsResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListAiApplicationsResponse): google.cloud.agentregistry.v1.ListAiApplicationsResponse;
+
+                    /**
+                     * Encodes the specified ListAiApplicationsResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationsResponse.verify|verify} messages.
+                     * @param message ListAiApplicationsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListAiApplicationsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAiApplicationsResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListAiApplicationsResponse.verify|verify} messages.
+                     * @param message ListAiApplicationsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListAiApplicationsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAiApplicationsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAiApplicationsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListAiApplicationsResponse;
+
+                    /**
+                     * Decodes a ListAiApplicationsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAiApplicationsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListAiApplicationsResponse;
+
+                    /**
+                     * Verifies a ListAiApplicationsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAiApplicationsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAiApplicationsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListAiApplicationsResponse;
+
+                    /**
+                     * Creates a plain object from a ListAiApplicationsResponse message. Also converts values to other types if specified.
+                     * @param message ListAiApplicationsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListAiApplicationsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAiApplicationsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAiApplicationsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListFindingsRequest. */
+                interface IListFindingsRequest {
+
+                    /** ListFindingsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListFindingsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListFindingsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListFindingsRequest filter */
+                    filter?: (string|null);
+
+                    /** ListFindingsRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListFindingsRequest. */
+                class ListFindingsRequest implements IListFindingsRequest {
+
+                    /**
+                     * Constructs a new ListFindingsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListFindingsRequest);
+
+                    /** ListFindingsRequest parent. */
+                    public parent: string;
+
+                    /** ListFindingsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListFindingsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListFindingsRequest filter. */
+                    public filter: string;
+
+                    /** ListFindingsRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListFindingsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListFindingsRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListFindingsRequest): google.cloud.agentregistry.v1.ListFindingsRequest;
+
+                    /**
+                     * Encodes the specified ListFindingsRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.ListFindingsRequest.verify|verify} messages.
+                     * @param message ListFindingsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListFindingsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListFindingsRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListFindingsRequest.verify|verify} messages.
+                     * @param message ListFindingsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListFindingsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListFindingsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListFindingsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListFindingsRequest;
+
+                    /**
+                     * Decodes a ListFindingsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListFindingsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListFindingsRequest;
+
+                    /**
+                     * Verifies a ListFindingsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListFindingsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListFindingsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListFindingsRequest;
+
+                    /**
+                     * Creates a plain object from a ListFindingsRequest message. Also converts values to other types if specified.
+                     * @param message ListFindingsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListFindingsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListFindingsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListFindingsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListFindingsResponse. */
+                interface IListFindingsResponse {
+
+                    /** ListFindingsResponse findings */
+                    findings?: (google.cloud.agentregistry.v1.IFinding[]|null);
+
+                    /** ListFindingsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListFindingsResponse. */
+                class ListFindingsResponse implements IListFindingsResponse {
+
+                    /**
+                     * Constructs a new ListFindingsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IListFindingsResponse);
+
+                    /** ListFindingsResponse findings. */
+                    public findings: google.cloud.agentregistry.v1.IFinding[];
+
+                    /** ListFindingsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListFindingsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListFindingsResponse instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IListFindingsResponse): google.cloud.agentregistry.v1.ListFindingsResponse;
+
+                    /**
+                     * Encodes the specified ListFindingsResponse message. Does not implicitly {@link google.cloud.agentregistry.v1.ListFindingsResponse.verify|verify} messages.
+                     * @param message ListFindingsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IListFindingsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListFindingsResponse message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ListFindingsResponse.verify|verify} messages.
+                     * @param message ListFindingsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IListFindingsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListFindingsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListFindingsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ListFindingsResponse;
+
+                    /**
+                     * Decodes a ListFindingsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListFindingsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ListFindingsResponse;
+
+                    /**
+                     * Verifies a ListFindingsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListFindingsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListFindingsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ListFindingsResponse;
+
+                    /**
+                     * Creates a plain object from a ListFindingsResponse message. Also converts values to other types if specified.
+                     * @param message ListFindingsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ListFindingsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListFindingsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListFindingsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetFindingRequest. */
+                interface IGetFindingRequest {
+
+                    /** GetFindingRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetFindingRequest. */
+                class GetFindingRequest implements IGetFindingRequest {
+
+                    /**
+                     * Constructs a new GetFindingRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetFindingRequest);
+
+                    /** GetFindingRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetFindingRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetFindingRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetFindingRequest): google.cloud.agentregistry.v1.GetFindingRequest;
+
+                    /**
+                     * Encodes the specified GetFindingRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetFindingRequest.verify|verify} messages.
+                     * @param message GetFindingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetFindingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetFindingRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetFindingRequest.verify|verify} messages.
+                     * @param message GetFindingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetFindingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetFindingRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetFindingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetFindingRequest;
+
+                    /**
+                     * Decodes a GetFindingRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetFindingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetFindingRequest;
+
+                    /**
+                     * Verifies a GetFindingRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetFindingRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetFindingRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetFindingRequest;
+
+                    /**
+                     * Creates a plain object from a GetFindingRequest message. Also converts values to other types if specified.
+                     * @param message GetFindingRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetFindingRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetFindingRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetFindingRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetSkillEncryptionSpecRequest. */
+                interface IGetSkillEncryptionSpecRequest {
+
+                    /** GetSkillEncryptionSpecRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetSkillEncryptionSpecRequest. */
+                class GetSkillEncryptionSpecRequest implements IGetSkillEncryptionSpecRequest {
+
+                    /**
+                     * Constructs a new GetSkillEncryptionSpecRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest);
+
+                    /** GetSkillEncryptionSpecRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetSkillEncryptionSpecRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetSkillEncryptionSpecRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest): google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest;
+
+                    /**
+                     * Encodes the specified GetSkillEncryptionSpecRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest.verify|verify} messages.
+                     * @param message GetSkillEncryptionSpecRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetSkillEncryptionSpecRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest.verify|verify} messages.
+                     * @param message GetSkillEncryptionSpecRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetSkillEncryptionSpecRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetSkillEncryptionSpecRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest;
+
+                    /**
+                     * Decodes a GetSkillEncryptionSpecRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetSkillEncryptionSpecRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest;
+
+                    /**
+                     * Verifies a GetSkillEncryptionSpecRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetSkillEncryptionSpecRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetSkillEncryptionSpecRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest;
+
+                    /**
+                     * Creates a plain object from a GetSkillEncryptionSpecRequest message. Also converts values to other types if specified.
+                     * @param message GetSkillEncryptionSpecRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetSkillEncryptionSpecRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetSkillEncryptionSpecRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateSkillEncryptionSpecRequest. */
+                interface IUpdateSkillEncryptionSpecRequest {
+
+                    /** UpdateSkillEncryptionSpecRequest skillEncryptionSpec */
+                    skillEncryptionSpec?: (google.cloud.agentregistry.v1.ISkillEncryptionSpec|null);
+
+                    /** UpdateSkillEncryptionSpecRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateSkillEncryptionSpecRequest. */
+                class UpdateSkillEncryptionSpecRequest implements IUpdateSkillEncryptionSpecRequest {
+
+                    /**
+                     * Constructs a new UpdateSkillEncryptionSpecRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest);
+
+                    /** UpdateSkillEncryptionSpecRequest skillEncryptionSpec. */
+                    public skillEncryptionSpec?: (google.cloud.agentregistry.v1.ISkillEncryptionSpec|null);
+
+                    /** UpdateSkillEncryptionSpecRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateSkillEncryptionSpecRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateSkillEncryptionSpecRequest instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest): google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest;
+
+                    /**
+                     * Encodes the specified UpdateSkillEncryptionSpecRequest message. Does not implicitly {@link google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest.verify|verify} messages.
+                     * @param message UpdateSkillEncryptionSpecRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateSkillEncryptionSpecRequest message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest.verify|verify} messages.
+                     * @param message UpdateSkillEncryptionSpecRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateSkillEncryptionSpecRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateSkillEncryptionSpecRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest;
+
+                    /**
+                     * Decodes an UpdateSkillEncryptionSpecRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateSkillEncryptionSpecRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest;
+
+                    /**
+                     * Verifies an UpdateSkillEncryptionSpecRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateSkillEncryptionSpecRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateSkillEncryptionSpecRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateSkillEncryptionSpecRequest message. Also converts values to other types if specified.
+                     * @param message UpdateSkillEncryptionSpecRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateSkillEncryptionSpecRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateSkillEncryptionSpecRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AiApplication. */
+                interface IAiApplication {
+
+                    /** AiApplication name */
+                    name?: (string|null);
+
+                    /** AiApplication displayName */
+                    displayName?: (string|null);
+
+                    /** AiApplication description */
+                    description?: (string|null);
+
+                    /** AiApplication uid */
+                    uid?: (string|null);
+
+                    /** AiApplication createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AiApplication updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AiApplication state */
+                    state?: (google.cloud.agentregistry.v1.AiApplication.State|keyof typeof google.cloud.agentregistry.v1.AiApplication.State|null);
+
+                    /** AiApplication attributes */
+                    attributes?: (google.cloud.apphub.v1.IAttributes|null);
+
+                    /** AiApplication applicationProperties */
+                    applicationProperties?: (google.cloud.apphub.v1.IApplicationProperties|null);
+                }
+
+                /** Represents an AiApplication. */
+                class AiApplication implements IAiApplication {
+
+                    /**
+                     * Constructs a new AiApplication.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IAiApplication);
+
+                    /** AiApplication name. */
+                    public name: string;
+
+                    /** AiApplication displayName. */
+                    public displayName: string;
+
+                    /** AiApplication description. */
+                    public description: string;
+
+                    /** AiApplication uid. */
+                    public uid: string;
+
+                    /** AiApplication createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AiApplication updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AiApplication state. */
+                    public state: (google.cloud.agentregistry.v1.AiApplication.State|keyof typeof google.cloud.agentregistry.v1.AiApplication.State);
+
+                    /** AiApplication attributes. */
+                    public attributes?: (google.cloud.apphub.v1.IAttributes|null);
+
+                    /** AiApplication applicationProperties. */
+                    public applicationProperties?: (google.cloud.apphub.v1.IApplicationProperties|null);
+
+                    /**
+                     * Creates a new AiApplication instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AiApplication instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IAiApplication): google.cloud.agentregistry.v1.AiApplication;
+
+                    /**
+                     * Encodes the specified AiApplication message. Does not implicitly {@link google.cloud.agentregistry.v1.AiApplication.verify|verify} messages.
+                     * @param message AiApplication message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IAiApplication, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AiApplication message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.AiApplication.verify|verify} messages.
+                     * @param message AiApplication message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IAiApplication, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AiApplication message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AiApplication
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.AiApplication;
+
+                    /**
+                     * Decodes an AiApplication message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AiApplication
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.AiApplication;
+
+                    /**
+                     * Verifies an AiApplication message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AiApplication message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AiApplication
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.AiApplication;
+
+                    /**
+                     * Creates a plain object from an AiApplication message. Also converts values to other types if specified.
+                     * @param message AiApplication
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.AiApplication, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AiApplication to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AiApplication
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace AiApplication {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        CREATING = 1,
+                        ACTIVE = 2,
+                        DELETING = 3
+                    }
+                }
+
                 /** Properties of a Binding. */
                 interface IBinding {
 
@@ -4726,6 +8894,273 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Severity enum. */
+                enum Severity {
+                    SEVERITY_UNSPECIFIED = 0,
+                    SEVERITY_CRITICAL = 1,
+                    SEVERITY_HIGH = 2,
+                    SEVERITY_MEDIUM = 3,
+                    SEVERITY_LOW = 4
+                }
+
+                /** Properties of a Finding. */
+                interface IFinding {
+
+                    /** Finding name */
+                    name?: (string|null);
+
+                    /** Finding uid */
+                    uid?: (string|null);
+
+                    /** Finding createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Finding updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Finding severity */
+                    severity?: (google.cloud.agentregistry.v1.Severity|keyof typeof google.cloud.agentregistry.v1.Severity|null);
+
+                    /** Finding findingClass */
+                    findingClass?: (google.cloud.agentregistry.v1.Finding.FindingClass|keyof typeof google.cloud.agentregistry.v1.Finding.FindingClass|null);
+
+                    /** Finding files */
+                    files?: (google.cloud.agentregistry.v1.Finding.IFile[]|null);
+
+                    /** Finding detail */
+                    detail?: (string|null);
+
+                    /** Finding resource */
+                    resource?: (string|null);
+                }
+
+                /** Represents a Finding. */
+                class Finding implements IFinding {
+
+                    /**
+                     * Constructs a new Finding.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IFinding);
+
+                    /** Finding name. */
+                    public name: string;
+
+                    /** Finding uid. */
+                    public uid: string;
+
+                    /** Finding createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Finding updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Finding severity. */
+                    public severity: (google.cloud.agentregistry.v1.Severity|keyof typeof google.cloud.agentregistry.v1.Severity);
+
+                    /** Finding findingClass. */
+                    public findingClass: (google.cloud.agentregistry.v1.Finding.FindingClass|keyof typeof google.cloud.agentregistry.v1.Finding.FindingClass);
+
+                    /** Finding files. */
+                    public files: google.cloud.agentregistry.v1.Finding.IFile[];
+
+                    /** Finding detail. */
+                    public detail: string;
+
+                    /** Finding resource. */
+                    public resource: string;
+
+                    /**
+                     * Creates a new Finding instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Finding instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IFinding): google.cloud.agentregistry.v1.Finding;
+
+                    /**
+                     * Encodes the specified Finding message. Does not implicitly {@link google.cloud.agentregistry.v1.Finding.verify|verify} messages.
+                     * @param message Finding message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IFinding, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Finding message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.Finding.verify|verify} messages.
+                     * @param message Finding message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IFinding, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Finding message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Finding
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.Finding;
+
+                    /**
+                     * Decodes a Finding message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Finding
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.Finding;
+
+                    /**
+                     * Verifies a Finding message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Finding message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Finding
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.Finding;
+
+                    /**
+                     * Creates a plain object from a Finding message. Also converts values to other types if specified.
+                     * @param message Finding
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.Finding, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Finding to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Finding
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Finding {
+
+                    /** Properties of a File. */
+                    interface IFile {
+
+                        /** File path */
+                        path?: (string|null);
+
+                        /** File lineNumber */
+                        lineNumber?: (number|Long|string|null);
+                    }
+
+                    /** Represents a File. */
+                    class File implements IFile {
+
+                        /**
+                         * Constructs a new File.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.agentregistry.v1.Finding.IFile);
+
+                        /** File path. */
+                        public path: string;
+
+                        /** File lineNumber. */
+                        public lineNumber: (number|Long|string);
+
+                        /**
+                         * Creates a new File instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns File instance
+                         */
+                        public static create(properties?: google.cloud.agentregistry.v1.Finding.IFile): google.cloud.agentregistry.v1.Finding.File;
+
+                        /**
+                         * Encodes the specified File message. Does not implicitly {@link google.cloud.agentregistry.v1.Finding.File.verify|verify} messages.
+                         * @param message File message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.agentregistry.v1.Finding.IFile, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified File message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.Finding.File.verify|verify} messages.
+                         * @param message File message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.agentregistry.v1.Finding.IFile, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a File message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns File
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.Finding.File;
+
+                        /**
+                         * Decodes a File message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns File
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.Finding.File;
+
+                        /**
+                         * Verifies a File message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a File message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns File
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.Finding.File;
+
+                        /**
+                         * Creates a plain object from a File message. Also converts values to other types if specified.
+                         * @param message File
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.agentregistry.v1.Finding.File, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this File to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for File
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** FindingClass enum. */
+                    enum FindingClass {
+                        FINDING_CLASS_UNSPECIFIED = 0,
+                        VULNERABILITY = 1,
+                        SECRET = 3
+                    }
+                }
+
                 /** Properties of a McpServer. */
                 interface IMcpServer {
 
@@ -4884,6 +9319,9 @@ export namespace google {
 
                         /** Tool annotations */
                         annotations?: (google.cloud.agentregistry.v1.McpServer.Tool.IAnnotations|null);
+
+                        /** Tool meta */
+                        meta?: (google.protobuf.IStruct|null);
                     }
 
                     /** Represents a Tool. */
@@ -4903,6 +9341,9 @@ export namespace google {
 
                         /** Tool annotations. */
                         public annotations?: (google.cloud.agentregistry.v1.McpServer.Tool.IAnnotations|null);
+
+                        /** Tool meta. */
+                        public meta?: (google.protobuf.IStruct|null);
 
                         /**
                          * Creates a new Tool instance using the specified properties.
@@ -5600,6 +10041,2532 @@ export namespace google {
                             NO_SPEC = 1
                         }
                     }
+                }
+
+                /** Properties of a Skill. */
+                interface ISkill {
+
+                    /** Skill name */
+                    name?: (string|null);
+
+                    /** Skill uid */
+                    uid?: (string|null);
+
+                    /** Skill displayName */
+                    displayName?: (string|null);
+
+                    /** Skill description */
+                    description?: (string|null);
+
+                    /** Skill type */
+                    type?: (google.cloud.agentregistry.v1.Skill.Type|keyof typeof google.cloud.agentregistry.v1.Skill.Type|null);
+
+                    /** Skill state */
+                    state?: (google.cloud.agentregistry.v1.Skill.State|keyof typeof google.cloud.agentregistry.v1.Skill.State|null);
+
+                    /** Skill targetState */
+                    targetState?: (google.cloud.agentregistry.v1.Skill.TargetState|keyof typeof google.cloud.agentregistry.v1.Skill.TargetState|null);
+
+                    /** Skill defaultRevision */
+                    defaultRevision?: (string|null);
+
+                    /** Skill frontmatter */
+                    frontmatter?: (google.cloud.agentregistry.v1.IFrontmatter|null);
+
+                    /** Skill skillId */
+                    skillId?: (string|null);
+
+                    /** Skill createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Skill updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Skill publisher */
+                    publisher?: (string|null);
+
+                    /** Skill initialRevision */
+                    initialRevision?: (google.cloud.agentregistry.v1.ISkillRevision|null);
+
+                    /** Skill scanningConfig */
+                    scanningConfig?: (google.cloud.agentregistry.v1.IScanningConfig|null);
+                }
+
+                /** Represents a Skill. */
+                class Skill implements ISkill {
+
+                    /**
+                     * Constructs a new Skill.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.ISkill);
+
+                    /** Skill name. */
+                    public name: string;
+
+                    /** Skill uid. */
+                    public uid: string;
+
+                    /** Skill displayName. */
+                    public displayName: string;
+
+                    /** Skill description. */
+                    public description: string;
+
+                    /** Skill type. */
+                    public type: (google.cloud.agentregistry.v1.Skill.Type|keyof typeof google.cloud.agentregistry.v1.Skill.Type);
+
+                    /** Skill state. */
+                    public state: (google.cloud.agentregistry.v1.Skill.State|keyof typeof google.cloud.agentregistry.v1.Skill.State);
+
+                    /** Skill targetState. */
+                    public targetState: (google.cloud.agentregistry.v1.Skill.TargetState|keyof typeof google.cloud.agentregistry.v1.Skill.TargetState);
+
+                    /** Skill defaultRevision. */
+                    public defaultRevision: string;
+
+                    /** Skill frontmatter. */
+                    public frontmatter?: (google.cloud.agentregistry.v1.IFrontmatter|null);
+
+                    /** Skill skillId. */
+                    public skillId: string;
+
+                    /** Skill createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Skill updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Skill publisher. */
+                    public publisher: string;
+
+                    /** Skill initialRevision. */
+                    public initialRevision?: (google.cloud.agentregistry.v1.ISkillRevision|null);
+
+                    /** Skill scanningConfig. */
+                    public scanningConfig?: (google.cloud.agentregistry.v1.IScanningConfig|null);
+
+                    /**
+                     * Creates a new Skill instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Skill instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.ISkill): google.cloud.agentregistry.v1.Skill;
+
+                    /**
+                     * Encodes the specified Skill message. Does not implicitly {@link google.cloud.agentregistry.v1.Skill.verify|verify} messages.
+                     * @param message Skill message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.ISkill, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Skill message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.Skill.verify|verify} messages.
+                     * @param message Skill message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.ISkill, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Skill message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Skill
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.Skill;
+
+                    /**
+                     * Decodes a Skill message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Skill
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.Skill;
+
+                    /**
+                     * Verifies a Skill message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Skill message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Skill
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.Skill;
+
+                    /**
+                     * Creates a plain object from a Skill message. Also converts values to other types if specified.
+                     * @param message Skill
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.Skill, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Skill to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Skill
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Skill {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        SIMPLE = 1
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        STATE_CREATING = 1,
+                        STATE_DRAFT = 2,
+                        STATE_ACTIVE = 3,
+                        STATE_DISABLED = 4,
+                        STATE_DEPRECATED = 5,
+                        STATE_DECOMMISSIONED = 6,
+                        STATE_DELETING = 7
+                    }
+
+                    /** TargetState enum. */
+                    enum TargetState {
+                        TARGET_STATE_UNSPECIFIED = 0,
+                        TARGET_STATE_DRAFT = 1,
+                        TARGET_STATE_ACTIVE = 2,
+                        TARGET_STATE_DISABLED = 3,
+                        TARGET_STATE_DEPRECATED = 4,
+                        TARGET_STATE_DECOMMISSIONED = 5
+                    }
+                }
+
+                /** Properties of a ScanningConfig. */
+                interface IScanningConfig {
+
+                    /** ScanningConfig policy */
+                    policy?: (google.cloud.agentregistry.v1.ScanningConfig.Policy|keyof typeof google.cloud.agentregistry.v1.ScanningConfig.Policy|null);
+                }
+
+                /** Represents a ScanningConfig. */
+                class ScanningConfig implements IScanningConfig {
+
+                    /**
+                     * Constructs a new ScanningConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IScanningConfig);
+
+                    /** ScanningConfig policy. */
+                    public policy: (google.cloud.agentregistry.v1.ScanningConfig.Policy|keyof typeof google.cloud.agentregistry.v1.ScanningConfig.Policy);
+
+                    /**
+                     * Creates a new ScanningConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ScanningConfig instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IScanningConfig): google.cloud.agentregistry.v1.ScanningConfig;
+
+                    /**
+                     * Encodes the specified ScanningConfig message. Does not implicitly {@link google.cloud.agentregistry.v1.ScanningConfig.verify|verify} messages.
+                     * @param message ScanningConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IScanningConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ScanningConfig message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ScanningConfig.verify|verify} messages.
+                     * @param message ScanningConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IScanningConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ScanningConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ScanningConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ScanningConfig;
+
+                    /**
+                     * Decodes a ScanningConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ScanningConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ScanningConfig;
+
+                    /**
+                     * Verifies a ScanningConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ScanningConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ScanningConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ScanningConfig;
+
+                    /**
+                     * Creates a plain object from a ScanningConfig message. Also converts values to other types if specified.
+                     * @param message ScanningConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ScanningConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ScanningConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ScanningConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ScanningConfig {
+
+                    /** Policy enum. */
+                    enum Policy {
+                        POLICY_UNSPECIFIED = 0,
+                        DISABLED = 1,
+                        ENABLED_BLOCKING = 2,
+                        ENABLED_NONBLOCKING = 3
+                    }
+                }
+
+                /** Properties of a Frontmatter. */
+                interface IFrontmatter {
+
+                    /** Frontmatter name */
+                    name?: (string|null);
+
+                    /** Frontmatter description */
+                    description?: (string|null);
+
+                    /** Frontmatter license */
+                    license?: (string|null);
+
+                    /** Frontmatter compatibility */
+                    compatibility?: (string|null);
+
+                    /** Frontmatter metadata */
+                    metadata?: ({ [k: string]: string }|null);
+                }
+
+                /** Represents a Frontmatter. */
+                class Frontmatter implements IFrontmatter {
+
+                    /**
+                     * Constructs a new Frontmatter.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IFrontmatter);
+
+                    /** Frontmatter name. */
+                    public name: string;
+
+                    /** Frontmatter description. */
+                    public description: string;
+
+                    /** Frontmatter license. */
+                    public license: string;
+
+                    /** Frontmatter compatibility. */
+                    public compatibility: string;
+
+                    /** Frontmatter metadata. */
+                    public metadata: { [k: string]: string };
+
+                    /**
+                     * Creates a new Frontmatter instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Frontmatter instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IFrontmatter): google.cloud.agentregistry.v1.Frontmatter;
+
+                    /**
+                     * Encodes the specified Frontmatter message. Does not implicitly {@link google.cloud.agentregistry.v1.Frontmatter.verify|verify} messages.
+                     * @param message Frontmatter message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IFrontmatter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Frontmatter message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.Frontmatter.verify|verify} messages.
+                     * @param message Frontmatter message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IFrontmatter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Frontmatter message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Frontmatter
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.Frontmatter;
+
+                    /**
+                     * Decodes a Frontmatter message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Frontmatter
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.Frontmatter;
+
+                    /**
+                     * Verifies a Frontmatter message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Frontmatter message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Frontmatter
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.Frontmatter;
+
+                    /**
+                     * Creates a plain object from a Frontmatter message. Also converts values to other types if specified.
+                     * @param message Frontmatter
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.Frontmatter, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Frontmatter to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Frontmatter
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ArchiveUploadSource. */
+                interface IArchiveUploadSource {
+
+                    /** ArchiveUploadSource archiveContent */
+                    archiveContent?: (Uint8Array|Buffer|string|null);
+                }
+
+                /** Represents an ArchiveUploadSource. */
+                class ArchiveUploadSource implements IArchiveUploadSource {
+
+                    /**
+                     * Constructs a new ArchiveUploadSource.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IArchiveUploadSource);
+
+                    /** ArchiveUploadSource archiveContent. */
+                    public archiveContent: (Uint8Array|Buffer|string);
+
+                    /**
+                     * Creates a new ArchiveUploadSource instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ArchiveUploadSource instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IArchiveUploadSource): google.cloud.agentregistry.v1.ArchiveUploadSource;
+
+                    /**
+                     * Encodes the specified ArchiveUploadSource message. Does not implicitly {@link google.cloud.agentregistry.v1.ArchiveUploadSource.verify|verify} messages.
+                     * @param message ArchiveUploadSource message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IArchiveUploadSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ArchiveUploadSource message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.ArchiveUploadSource.verify|verify} messages.
+                     * @param message ArchiveUploadSource message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IArchiveUploadSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ArchiveUploadSource message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ArchiveUploadSource
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.ArchiveUploadSource;
+
+                    /**
+                     * Decodes an ArchiveUploadSource message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ArchiveUploadSource
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.ArchiveUploadSource;
+
+                    /**
+                     * Verifies an ArchiveUploadSource message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ArchiveUploadSource message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ArchiveUploadSource
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.ArchiveUploadSource;
+
+                    /**
+                     * Creates a plain object from an ArchiveUploadSource message. Also converts values to other types if specified.
+                     * @param message ArchiveUploadSource
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.ArchiveUploadSource, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ArchiveUploadSource to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ArchiveUploadSource
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SkillRevision. */
+                interface ISkillRevision {
+
+                    /** SkillRevision gcsSource */
+                    gcsSource?: (google.cloud.agentregistry.v1.IGcsSource|null);
+
+                    /** SkillRevision archiveUploadSource */
+                    archiveUploadSource?: (google.cloud.agentregistry.v1.IArchiveUploadSource|null);
+
+                    /** SkillRevision name */
+                    name?: (string|null);
+
+                    /** SkillRevision state */
+                    state?: (google.cloud.agentregistry.v1.SkillRevision.State|keyof typeof google.cloud.agentregistry.v1.SkillRevision.State|null);
+
+                    /** SkillRevision sha256Hash */
+                    sha256Hash?: (string|null);
+
+                    /** SkillRevision frontmatter */
+                    frontmatter?: (google.cloud.agentregistry.v1.IFrontmatter|null);
+
+                    /** SkillRevision createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SkillRevision sizeBytes */
+                    sizeBytes?: (number|Long|string|null);
+
+                    /** SkillRevision uid */
+                    uid?: (string|null);
+
+                    /** SkillRevision scanResult */
+                    scanResult?: (google.cloud.agentregistry.v1.SkillRevision.IScanResult|null);
+                }
+
+                /** Represents a SkillRevision. */
+                class SkillRevision implements ISkillRevision {
+
+                    /**
+                     * Constructs a new SkillRevision.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.ISkillRevision);
+
+                    /** SkillRevision gcsSource. */
+                    public gcsSource?: (google.cloud.agentregistry.v1.IGcsSource|null);
+
+                    /** SkillRevision archiveUploadSource. */
+                    public archiveUploadSource?: (google.cloud.agentregistry.v1.IArchiveUploadSource|null);
+
+                    /** SkillRevision name. */
+                    public name: string;
+
+                    /** SkillRevision state. */
+                    public state: (google.cloud.agentregistry.v1.SkillRevision.State|keyof typeof google.cloud.agentregistry.v1.SkillRevision.State);
+
+                    /** SkillRevision sha256Hash. */
+                    public sha256Hash: string;
+
+                    /** SkillRevision frontmatter. */
+                    public frontmatter?: (google.cloud.agentregistry.v1.IFrontmatter|null);
+
+                    /** SkillRevision createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SkillRevision sizeBytes. */
+                    public sizeBytes: (number|Long|string);
+
+                    /** SkillRevision uid. */
+                    public uid: string;
+
+                    /** SkillRevision scanResult. */
+                    public scanResult?: (google.cloud.agentregistry.v1.SkillRevision.IScanResult|null);
+
+                    /** SkillRevision source. */
+                    public source?: ("gcsSource"|"archiveUploadSource");
+
+                    /**
+                     * Creates a new SkillRevision instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SkillRevision instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.ISkillRevision): google.cloud.agentregistry.v1.SkillRevision;
+
+                    /**
+                     * Encodes the specified SkillRevision message. Does not implicitly {@link google.cloud.agentregistry.v1.SkillRevision.verify|verify} messages.
+                     * @param message SkillRevision message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.ISkillRevision, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SkillRevision message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.SkillRevision.verify|verify} messages.
+                     * @param message SkillRevision message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.ISkillRevision, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SkillRevision message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SkillRevision
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.SkillRevision;
+
+                    /**
+                     * Decodes a SkillRevision message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SkillRevision
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.SkillRevision;
+
+                    /**
+                     * Verifies a SkillRevision message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SkillRevision message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SkillRevision
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.SkillRevision;
+
+                    /**
+                     * Creates a plain object from a SkillRevision message. Also converts values to other types if specified.
+                     * @param message SkillRevision
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.SkillRevision, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SkillRevision to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SkillRevision
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace SkillRevision {
+
+                    /** Properties of a ScanResult. */
+                    interface IScanResult {
+
+                        /** ScanResult scanState */
+                        scanState?: (google.cloud.agentregistry.v1.SkillRevision.ScanResult.ScanState|keyof typeof google.cloud.agentregistry.v1.SkillRevision.ScanResult.ScanState|null);
+
+                        /** ScanResult scanTime */
+                        scanTime?: (google.protobuf.ITimestamp|null);
+
+                        /** ScanResult errorMessage */
+                        errorMessage?: (string|null);
+
+                        /** ScanResult findings */
+                        findings?: (string[]|null);
+                    }
+
+                    /** Represents a ScanResult. */
+                    class ScanResult implements IScanResult {
+
+                        /**
+                         * Constructs a new ScanResult.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.agentregistry.v1.SkillRevision.IScanResult);
+
+                        /** ScanResult scanState. */
+                        public scanState: (google.cloud.agentregistry.v1.SkillRevision.ScanResult.ScanState|keyof typeof google.cloud.agentregistry.v1.SkillRevision.ScanResult.ScanState);
+
+                        /** ScanResult scanTime. */
+                        public scanTime?: (google.protobuf.ITimestamp|null);
+
+                        /** ScanResult errorMessage. */
+                        public errorMessage: string;
+
+                        /** ScanResult findings. */
+                        public findings: string[];
+
+                        /**
+                         * Creates a new ScanResult instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns ScanResult instance
+                         */
+                        public static create(properties?: google.cloud.agentregistry.v1.SkillRevision.IScanResult): google.cloud.agentregistry.v1.SkillRevision.ScanResult;
+
+                        /**
+                         * Encodes the specified ScanResult message. Does not implicitly {@link google.cloud.agentregistry.v1.SkillRevision.ScanResult.verify|verify} messages.
+                         * @param message ScanResult message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.agentregistry.v1.SkillRevision.IScanResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified ScanResult message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.SkillRevision.ScanResult.verify|verify} messages.
+                         * @param message ScanResult message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.agentregistry.v1.SkillRevision.IScanResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a ScanResult message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns ScanResult
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.SkillRevision.ScanResult;
+
+                        /**
+                         * Decodes a ScanResult message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns ScanResult
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.SkillRevision.ScanResult;
+
+                        /**
+                         * Verifies a ScanResult message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a ScanResult message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns ScanResult
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.SkillRevision.ScanResult;
+
+                        /**
+                         * Creates a plain object from a ScanResult message. Also converts values to other types if specified.
+                         * @param message ScanResult
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.agentregistry.v1.SkillRevision.ScanResult, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this ScanResult to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for ScanResult
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace ScanResult {
+
+                        /** ScanState enum. */
+                        enum ScanState {
+                            SCAN_STATE_UNSPECIFIED = 0,
+                            FAILED = 1,
+                            UNSUPPORTED_FORMAT = 2,
+                            SUCCEEDED = 3,
+                            DISABLED = 4,
+                            RUNNING = 5
+                        }
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        CREATING = 1,
+                        ACTIVE = 2,
+                        FAILED = 3,
+                        DELETING = 4
+                    }
+                }
+
+                /** Properties of a GcsSource. */
+                interface IGcsSource {
+
+                    /** GcsSource uri */
+                    uri?: (string|null);
+
+                    /** GcsSource generation */
+                    generation?: (number|Long|string|null);
+                }
+
+                /** Represents a GcsSource. */
+                class GcsSource implements IGcsSource {
+
+                    /**
+                     * Constructs a new GcsSource.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IGcsSource);
+
+                    /** GcsSource uri. */
+                    public uri: string;
+
+                    /** GcsSource generation. */
+                    public generation: (number|Long|string);
+
+                    /**
+                     * Creates a new GcsSource instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GcsSource instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IGcsSource): google.cloud.agentregistry.v1.GcsSource;
+
+                    /**
+                     * Encodes the specified GcsSource message. Does not implicitly {@link google.cloud.agentregistry.v1.GcsSource.verify|verify} messages.
+                     * @param message GcsSource message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IGcsSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GcsSource message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.GcsSource.verify|verify} messages.
+                     * @param message GcsSource message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IGcsSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GcsSource message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GcsSource
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.GcsSource;
+
+                    /**
+                     * Decodes a GcsSource message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GcsSource
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.GcsSource;
+
+                    /**
+                     * Verifies a GcsSource message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GcsSource message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GcsSource
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.GcsSource;
+
+                    /**
+                     * Creates a plain object from a GcsSource message. Also converts values to other types if specified.
+                     * @param message GcsSource
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.GcsSource, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GcsSource to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GcsSource
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Publisher. */
+                interface IPublisher {
+
+                    /** Publisher name */
+                    name?: (string|null);
+
+                    /** Publisher verifiedPrefix */
+                    verifiedPrefix?: (string|null);
+
+                    /** Publisher displayName */
+                    displayName?: (string|null);
+
+                    /** Publisher publisherTier */
+                    publisherTier?: (google.cloud.agentregistry.v1.Publisher.PublisherTier|keyof typeof google.cloud.agentregistry.v1.Publisher.PublisherTier|null);
+
+                    /** Publisher documentationUri */
+                    documentationUri?: (string|null);
+
+                    /** Publisher supportUri */
+                    supportUri?: (string|null);
+                }
+
+                /** Represents a Publisher. */
+                class Publisher implements IPublisher {
+
+                    /**
+                     * Constructs a new Publisher.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.IPublisher);
+
+                    /** Publisher name. */
+                    public name: string;
+
+                    /** Publisher verifiedPrefix. */
+                    public verifiedPrefix: string;
+
+                    /** Publisher displayName. */
+                    public displayName: string;
+
+                    /** Publisher publisherTier. */
+                    public publisherTier: (google.cloud.agentregistry.v1.Publisher.PublisherTier|keyof typeof google.cloud.agentregistry.v1.Publisher.PublisherTier);
+
+                    /** Publisher documentationUri. */
+                    public documentationUri: string;
+
+                    /** Publisher supportUri. */
+                    public supportUri: string;
+
+                    /**
+                     * Creates a new Publisher instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Publisher instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.IPublisher): google.cloud.agentregistry.v1.Publisher;
+
+                    /**
+                     * Encodes the specified Publisher message. Does not implicitly {@link google.cloud.agentregistry.v1.Publisher.verify|verify} messages.
+                     * @param message Publisher message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.IPublisher, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Publisher message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.Publisher.verify|verify} messages.
+                     * @param message Publisher message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.IPublisher, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Publisher message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Publisher
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.Publisher;
+
+                    /**
+                     * Decodes a Publisher message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Publisher
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.Publisher;
+
+                    /**
+                     * Verifies a Publisher message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Publisher message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Publisher
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.Publisher;
+
+                    /**
+                     * Creates a plain object from a Publisher message. Also converts values to other types if specified.
+                     * @param message Publisher
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.Publisher, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Publisher to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Publisher
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Publisher {
+
+                    /** PublisherTier enum. */
+                    enum PublisherTier {
+                        PUBLISHER_TIER_UNSPECIFIED = 0,
+                        FIRST_PARTY = 1,
+                        THIRD_PARTY = 2,
+                        PRIVATE = 3
+                    }
+                }
+
+                /** Properties of a SkillEncryptionSpec. */
+                interface ISkillEncryptionSpec {
+
+                    /** SkillEncryptionSpec name */
+                    name?: (string|null);
+
+                    /** SkillEncryptionSpec cryptoKeyName */
+                    cryptoKeyName?: (string|null);
+
+                    /** SkillEncryptionSpec createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SkillEncryptionSpec updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a SkillEncryptionSpec. */
+                class SkillEncryptionSpec implements ISkillEncryptionSpec {
+
+                    /**
+                     * Constructs a new SkillEncryptionSpec.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.agentregistry.v1.ISkillEncryptionSpec);
+
+                    /** SkillEncryptionSpec name. */
+                    public name: string;
+
+                    /** SkillEncryptionSpec cryptoKeyName. */
+                    public cryptoKeyName: string;
+
+                    /** SkillEncryptionSpec createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SkillEncryptionSpec updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new SkillEncryptionSpec instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SkillEncryptionSpec instance
+                     */
+                    public static create(properties?: google.cloud.agentregistry.v1.ISkillEncryptionSpec): google.cloud.agentregistry.v1.SkillEncryptionSpec;
+
+                    /**
+                     * Encodes the specified SkillEncryptionSpec message. Does not implicitly {@link google.cloud.agentregistry.v1.SkillEncryptionSpec.verify|verify} messages.
+                     * @param message SkillEncryptionSpec message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.agentregistry.v1.ISkillEncryptionSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SkillEncryptionSpec message, length delimited. Does not implicitly {@link google.cloud.agentregistry.v1.SkillEncryptionSpec.verify|verify} messages.
+                     * @param message SkillEncryptionSpec message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.agentregistry.v1.ISkillEncryptionSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SkillEncryptionSpec message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SkillEncryptionSpec
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.agentregistry.v1.SkillEncryptionSpec;
+
+                    /**
+                     * Decodes a SkillEncryptionSpec message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SkillEncryptionSpec
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.agentregistry.v1.SkillEncryptionSpec;
+
+                    /**
+                     * Verifies a SkillEncryptionSpec message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SkillEncryptionSpec message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SkillEncryptionSpec
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.agentregistry.v1.SkillEncryptionSpec;
+
+                    /**
+                     * Creates a plain object from a SkillEncryptionSpec message. Also converts values to other types if specified.
+                     * @param message SkillEncryptionSpec
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.agentregistry.v1.SkillEncryptionSpec, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SkillEncryptionSpec to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SkillEncryptionSpec
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+            }
+        }
+
+        /** Namespace apphub. */
+        namespace apphub {
+
+            /** Namespace v1. */
+            namespace v1 {
+
+                /** Properties of an Application. */
+                interface IApplication {
+
+                    /** Application name */
+                    name?: (string|null);
+
+                    /** Application displayName */
+                    displayName?: (string|null);
+
+                    /** Application description */
+                    description?: (string|null);
+
+                    /** Application attributes */
+                    attributes?: (google.cloud.apphub.v1.IAttributes|null);
+
+                    /** Application createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Application updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Application scope */
+                    scope?: (google.cloud.apphub.v1.IScope|null);
+
+                    /** Application uid */
+                    uid?: (string|null);
+
+                    /** Application state */
+                    state?: (google.cloud.apphub.v1.Application.State|keyof typeof google.cloud.apphub.v1.Application.State|null);
+
+                    /** Application applicationProperties */
+                    applicationProperties?: (google.cloud.apphub.v1.IApplicationProperties|null);
+
+                    /** Application applicationType */
+                    applicationType?: (google.cloud.apphub.v1.IApplicationType|null);
+                }
+
+                /** Represents an Application. */
+                class Application implements IApplication {
+
+                    /**
+                     * Constructs a new Application.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IApplication);
+
+                    /** Application name. */
+                    public name: string;
+
+                    /** Application displayName. */
+                    public displayName: string;
+
+                    /** Application description. */
+                    public description: string;
+
+                    /** Application attributes. */
+                    public attributes?: (google.cloud.apphub.v1.IAttributes|null);
+
+                    /** Application createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Application updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Application scope. */
+                    public scope?: (google.cloud.apphub.v1.IScope|null);
+
+                    /** Application uid. */
+                    public uid: string;
+
+                    /** Application state. */
+                    public state: (google.cloud.apphub.v1.Application.State|keyof typeof google.cloud.apphub.v1.Application.State);
+
+                    /** Application applicationProperties. */
+                    public applicationProperties?: (google.cloud.apphub.v1.IApplicationProperties|null);
+
+                    /** Application applicationType. */
+                    public applicationType?: (google.cloud.apphub.v1.IApplicationType|null);
+
+                    /**
+                     * Creates a new Application instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Application instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IApplication): google.cloud.apphub.v1.Application;
+
+                    /**
+                     * Encodes the specified Application message. Does not implicitly {@link google.cloud.apphub.v1.Application.verify|verify} messages.
+                     * @param message Application message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IApplication, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Application message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.Application.verify|verify} messages.
+                     * @param message Application message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IApplication, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Application message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Application
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.Application;
+
+                    /**
+                     * Decodes an Application message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Application
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.Application;
+
+                    /**
+                     * Verifies an Application message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Application message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Application
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.Application;
+
+                    /**
+                     * Creates a plain object from an Application message. Also converts values to other types if specified.
+                     * @param message Application
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.Application, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Application to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Application
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Application {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        CREATING = 1,
+                        ACTIVE = 2,
+                        DELETING = 3
+                    }
+                }
+
+                /** Properties of an ApplicationType. */
+                interface IApplicationType {
+
+                    /** ApplicationType type */
+                    type?: (google.cloud.apphub.v1.ApplicationType.Type|keyof typeof google.cloud.apphub.v1.ApplicationType.Type|null);
+                }
+
+                /** Represents an ApplicationType. */
+                class ApplicationType implements IApplicationType {
+
+                    /**
+                     * Constructs a new ApplicationType.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IApplicationType);
+
+                    /** ApplicationType type. */
+                    public type: (google.cloud.apphub.v1.ApplicationType.Type|keyof typeof google.cloud.apphub.v1.ApplicationType.Type);
+
+                    /**
+                     * Creates a new ApplicationType instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ApplicationType instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IApplicationType): google.cloud.apphub.v1.ApplicationType;
+
+                    /**
+                     * Encodes the specified ApplicationType message. Does not implicitly {@link google.cloud.apphub.v1.ApplicationType.verify|verify} messages.
+                     * @param message ApplicationType message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IApplicationType, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ApplicationType message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.ApplicationType.verify|verify} messages.
+                     * @param message ApplicationType message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IApplicationType, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ApplicationType message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ApplicationType
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.ApplicationType;
+
+                    /**
+                     * Decodes an ApplicationType message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ApplicationType
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.ApplicationType;
+
+                    /**
+                     * Verifies an ApplicationType message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ApplicationType message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ApplicationType
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.ApplicationType;
+
+                    /**
+                     * Creates a plain object from an ApplicationType message. Also converts values to other types if specified.
+                     * @param message ApplicationType
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.ApplicationType, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ApplicationType to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ApplicationType
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ApplicationType {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        AI_APPLICATION = 1
+                    }
+                }
+
+                /** Properties of a Scope. */
+                interface IScope {
+
+                    /** Scope type */
+                    type?: (google.cloud.apphub.v1.Scope.Type|keyof typeof google.cloud.apphub.v1.Scope.Type|null);
+                }
+
+                /** Represents a Scope. */
+                class Scope implements IScope {
+
+                    /**
+                     * Constructs a new Scope.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IScope);
+
+                    /** Scope type. */
+                    public type: (google.cloud.apphub.v1.Scope.Type|keyof typeof google.cloud.apphub.v1.Scope.Type);
+
+                    /**
+                     * Creates a new Scope instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Scope instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IScope): google.cloud.apphub.v1.Scope;
+
+                    /**
+                     * Encodes the specified Scope message. Does not implicitly {@link google.cloud.apphub.v1.Scope.verify|verify} messages.
+                     * @param message Scope message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IScope, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Scope message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.Scope.verify|verify} messages.
+                     * @param message Scope message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IScope, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Scope message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Scope
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.Scope;
+
+                    /**
+                     * Decodes a Scope message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Scope
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.Scope;
+
+                    /**
+                     * Verifies a Scope message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Scope message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Scope
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.Scope;
+
+                    /**
+                     * Creates a plain object from a Scope message. Also converts values to other types if specified.
+                     * @param message Scope
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.Scope, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Scope to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Scope
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Scope {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        REGIONAL = 1,
+                        GLOBAL = 2,
+                        MULTI_REGIONAL = 3
+                    }
+                }
+
+                /** Properties of an ApplicationProperties. */
+                interface IApplicationProperties {
+
+                    /** ApplicationProperties extendedMetadata */
+                    extendedMetadata?: ({ [k: string]: google.cloud.apphub.v1.IExtendedMetadata }|null);
+                }
+
+                /** Represents an ApplicationProperties. */
+                class ApplicationProperties implements IApplicationProperties {
+
+                    /**
+                     * Constructs a new ApplicationProperties.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IApplicationProperties);
+
+                    /** ApplicationProperties extendedMetadata. */
+                    public extendedMetadata: { [k: string]: google.cloud.apphub.v1.IExtendedMetadata };
+
+                    /**
+                     * Creates a new ApplicationProperties instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ApplicationProperties instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IApplicationProperties): google.cloud.apphub.v1.ApplicationProperties;
+
+                    /**
+                     * Encodes the specified ApplicationProperties message. Does not implicitly {@link google.cloud.apphub.v1.ApplicationProperties.verify|verify} messages.
+                     * @param message ApplicationProperties message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IApplicationProperties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ApplicationProperties message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.ApplicationProperties.verify|verify} messages.
+                     * @param message ApplicationProperties message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IApplicationProperties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ApplicationProperties message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ApplicationProperties
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.ApplicationProperties;
+
+                    /**
+                     * Decodes an ApplicationProperties message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ApplicationProperties
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.ApplicationProperties;
+
+                    /**
+                     * Verifies an ApplicationProperties message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ApplicationProperties message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ApplicationProperties
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.ApplicationProperties;
+
+                    /**
+                     * Creates a plain object from an ApplicationProperties message. Also converts values to other types if specified.
+                     * @param message ApplicationProperties
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.ApplicationProperties, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ApplicationProperties to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ApplicationProperties
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an Attributes. */
+                interface IAttributes {
+
+                    /** Attributes criticality */
+                    criticality?: (google.cloud.apphub.v1.ICriticality|null);
+
+                    /** Attributes environment */
+                    environment?: (google.cloud.apphub.v1.IEnvironment|null);
+
+                    /** Attributes developerOwners */
+                    developerOwners?: (google.cloud.apphub.v1.IContactInfo[]|null);
+
+                    /** Attributes operatorOwners */
+                    operatorOwners?: (google.cloud.apphub.v1.IContactInfo[]|null);
+
+                    /** Attributes businessOwners */
+                    businessOwners?: (google.cloud.apphub.v1.IContactInfo[]|null);
+                }
+
+                /** Represents an Attributes. */
+                class Attributes implements IAttributes {
+
+                    /**
+                     * Constructs a new Attributes.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IAttributes);
+
+                    /** Attributes criticality. */
+                    public criticality?: (google.cloud.apphub.v1.ICriticality|null);
+
+                    /** Attributes environment. */
+                    public environment?: (google.cloud.apphub.v1.IEnvironment|null);
+
+                    /** Attributes developerOwners. */
+                    public developerOwners: google.cloud.apphub.v1.IContactInfo[];
+
+                    /** Attributes operatorOwners. */
+                    public operatorOwners: google.cloud.apphub.v1.IContactInfo[];
+
+                    /** Attributes businessOwners. */
+                    public businessOwners: google.cloud.apphub.v1.IContactInfo[];
+
+                    /**
+                     * Creates a new Attributes instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Attributes instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IAttributes): google.cloud.apphub.v1.Attributes;
+
+                    /**
+                     * Encodes the specified Attributes message. Does not implicitly {@link google.cloud.apphub.v1.Attributes.verify|verify} messages.
+                     * @param message Attributes message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Attributes message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.Attributes.verify|verify} messages.
+                     * @param message Attributes message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Attributes message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Attributes
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.Attributes;
+
+                    /**
+                     * Decodes an Attributes message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Attributes
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.Attributes;
+
+                    /**
+                     * Verifies an Attributes message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Attributes message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Attributes
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.Attributes;
+
+                    /**
+                     * Creates a plain object from an Attributes message. Also converts values to other types if specified.
+                     * @param message Attributes
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.Attributes, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Attributes to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Attributes
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Criticality. */
+                interface ICriticality {
+
+                    /** Criticality type */
+                    type?: (google.cloud.apphub.v1.Criticality.Type|keyof typeof google.cloud.apphub.v1.Criticality.Type|null);
+                }
+
+                /** Represents a Criticality. */
+                class Criticality implements ICriticality {
+
+                    /**
+                     * Constructs a new Criticality.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.ICriticality);
+
+                    /** Criticality type. */
+                    public type: (google.cloud.apphub.v1.Criticality.Type|keyof typeof google.cloud.apphub.v1.Criticality.Type);
+
+                    /**
+                     * Creates a new Criticality instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Criticality instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.ICriticality): google.cloud.apphub.v1.Criticality;
+
+                    /**
+                     * Encodes the specified Criticality message. Does not implicitly {@link google.cloud.apphub.v1.Criticality.verify|verify} messages.
+                     * @param message Criticality message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.ICriticality, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Criticality message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.Criticality.verify|verify} messages.
+                     * @param message Criticality message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.ICriticality, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Criticality message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Criticality
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.Criticality;
+
+                    /**
+                     * Decodes a Criticality message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Criticality
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.Criticality;
+
+                    /**
+                     * Verifies a Criticality message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Criticality message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Criticality
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.Criticality;
+
+                    /**
+                     * Creates a plain object from a Criticality message. Also converts values to other types if specified.
+                     * @param message Criticality
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.Criticality, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Criticality to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Criticality
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Criticality {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        MISSION_CRITICAL = 1,
+                        HIGH = 2,
+                        MEDIUM = 3,
+                        LOW = 4
+                    }
+                }
+
+                /** Properties of an Environment. */
+                interface IEnvironment {
+
+                    /** Environment type */
+                    type?: (google.cloud.apphub.v1.Environment.Type|keyof typeof google.cloud.apphub.v1.Environment.Type|null);
+                }
+
+                /** Represents an Environment. */
+                class Environment implements IEnvironment {
+
+                    /**
+                     * Constructs a new Environment.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IEnvironment);
+
+                    /** Environment type. */
+                    public type: (google.cloud.apphub.v1.Environment.Type|keyof typeof google.cloud.apphub.v1.Environment.Type);
+
+                    /**
+                     * Creates a new Environment instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Environment instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IEnvironment): google.cloud.apphub.v1.Environment;
+
+                    /**
+                     * Encodes the specified Environment message. Does not implicitly {@link google.cloud.apphub.v1.Environment.verify|verify} messages.
+                     * @param message Environment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IEnvironment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Environment message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.Environment.verify|verify} messages.
+                     * @param message Environment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IEnvironment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Environment message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Environment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.Environment;
+
+                    /**
+                     * Decodes an Environment message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Environment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.Environment;
+
+                    /**
+                     * Verifies an Environment message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Environment message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Environment
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.Environment;
+
+                    /**
+                     * Creates a plain object from an Environment message. Also converts values to other types if specified.
+                     * @param message Environment
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.Environment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Environment to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Environment
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Environment {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        PRODUCTION = 1,
+                        STAGING = 2,
+                        TEST = 3,
+                        DEVELOPMENT = 4
+                    }
+                }
+
+                /** Properties of a ContactInfo. */
+                interface IContactInfo {
+
+                    /** ContactInfo displayName */
+                    displayName?: (string|null);
+
+                    /** ContactInfo email */
+                    email?: (string|null);
+                }
+
+                /** Represents a ContactInfo. */
+                class ContactInfo implements IContactInfo {
+
+                    /**
+                     * Constructs a new ContactInfo.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IContactInfo);
+
+                    /** ContactInfo displayName. */
+                    public displayName: string;
+
+                    /** ContactInfo email. */
+                    public email: string;
+
+                    /**
+                     * Creates a new ContactInfo instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ContactInfo instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IContactInfo): google.cloud.apphub.v1.ContactInfo;
+
+                    /**
+                     * Encodes the specified ContactInfo message. Does not implicitly {@link google.cloud.apphub.v1.ContactInfo.verify|verify} messages.
+                     * @param message ContactInfo message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IContactInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ContactInfo message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.ContactInfo.verify|verify} messages.
+                     * @param message ContactInfo message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IContactInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ContactInfo message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ContactInfo
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.ContactInfo;
+
+                    /**
+                     * Decodes a ContactInfo message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ContactInfo
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.ContactInfo;
+
+                    /**
+                     * Verifies a ContactInfo message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ContactInfo message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ContactInfo
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.ContactInfo;
+
+                    /**
+                     * Creates a plain object from a ContactInfo message. Also converts values to other types if specified.
+                     * @param message ContactInfo
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.ContactInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ContactInfo to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ContactInfo
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a FunctionalType. */
+                interface IFunctionalType {
+
+                    /** FunctionalType type */
+                    type?: (google.cloud.apphub.v1.FunctionalType.Type|keyof typeof google.cloud.apphub.v1.FunctionalType.Type|null);
+                }
+
+                /** Represents a FunctionalType. */
+                class FunctionalType implements IFunctionalType {
+
+                    /**
+                     * Constructs a new FunctionalType.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IFunctionalType);
+
+                    /** FunctionalType type. */
+                    public type: (google.cloud.apphub.v1.FunctionalType.Type|keyof typeof google.cloud.apphub.v1.FunctionalType.Type);
+
+                    /**
+                     * Creates a new FunctionalType instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns FunctionalType instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IFunctionalType): google.cloud.apphub.v1.FunctionalType;
+
+                    /**
+                     * Encodes the specified FunctionalType message. Does not implicitly {@link google.cloud.apphub.v1.FunctionalType.verify|verify} messages.
+                     * @param message FunctionalType message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IFunctionalType, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified FunctionalType message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.FunctionalType.verify|verify} messages.
+                     * @param message FunctionalType message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IFunctionalType, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a FunctionalType message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns FunctionalType
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.FunctionalType;
+
+                    /**
+                     * Decodes a FunctionalType message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns FunctionalType
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.FunctionalType;
+
+                    /**
+                     * Verifies a FunctionalType message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a FunctionalType message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns FunctionalType
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.FunctionalType;
+
+                    /**
+                     * Creates a plain object from a FunctionalType message. Also converts values to other types if specified.
+                     * @param message FunctionalType
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.FunctionalType, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this FunctionalType to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for FunctionalType
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace FunctionalType {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        AGENT = 1,
+                        MCP_SERVER = 2,
+                        ENDPOINT = 3
+                    }
+                }
+
+                /** Properties of a RegistrationType. */
+                interface IRegistrationType {
+
+                    /** RegistrationType type */
+                    type?: (google.cloud.apphub.v1.RegistrationType.Type|keyof typeof google.cloud.apphub.v1.RegistrationType.Type|null);
+                }
+
+                /** Represents a RegistrationType. */
+                class RegistrationType implements IRegistrationType {
+
+                    /**
+                     * Constructs a new RegistrationType.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IRegistrationType);
+
+                    /** RegistrationType type. */
+                    public type: (google.cloud.apphub.v1.RegistrationType.Type|keyof typeof google.cloud.apphub.v1.RegistrationType.Type);
+
+                    /**
+                     * Creates a new RegistrationType instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RegistrationType instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IRegistrationType): google.cloud.apphub.v1.RegistrationType;
+
+                    /**
+                     * Encodes the specified RegistrationType message. Does not implicitly {@link google.cloud.apphub.v1.RegistrationType.verify|verify} messages.
+                     * @param message RegistrationType message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IRegistrationType, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RegistrationType message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.RegistrationType.verify|verify} messages.
+                     * @param message RegistrationType message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IRegistrationType, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RegistrationType message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RegistrationType
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.RegistrationType;
+
+                    /**
+                     * Decodes a RegistrationType message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RegistrationType
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.RegistrationType;
+
+                    /**
+                     * Verifies a RegistrationType message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RegistrationType message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RegistrationType
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.RegistrationType;
+
+                    /**
+                     * Creates a plain object from a RegistrationType message. Also converts values to other types if specified.
+                     * @param message RegistrationType
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.RegistrationType, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RegistrationType to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RegistrationType
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace RegistrationType {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        EXCLUSIVE = 1,
+                        SHARED = 2
+                    }
+                }
+
+                /** Properties of an ExtendedMetadata. */
+                interface IExtendedMetadata {
+
+                    /** ExtendedMetadata metadataStruct */
+                    metadataStruct?: (google.protobuf.IStruct|null);
+                }
+
+                /** Represents an ExtendedMetadata. */
+                class ExtendedMetadata implements IExtendedMetadata {
+
+                    /**
+                     * Constructs a new ExtendedMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IExtendedMetadata);
+
+                    /** ExtendedMetadata metadataStruct. */
+                    public metadataStruct?: (google.protobuf.IStruct|null);
+
+                    /**
+                     * Creates a new ExtendedMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ExtendedMetadata instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IExtendedMetadata): google.cloud.apphub.v1.ExtendedMetadata;
+
+                    /**
+                     * Encodes the specified ExtendedMetadata message. Does not implicitly {@link google.cloud.apphub.v1.ExtendedMetadata.verify|verify} messages.
+                     * @param message ExtendedMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IExtendedMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ExtendedMetadata message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.ExtendedMetadata.verify|verify} messages.
+                     * @param message ExtendedMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IExtendedMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ExtendedMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ExtendedMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.ExtendedMetadata;
+
+                    /**
+                     * Decodes an ExtendedMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ExtendedMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.ExtendedMetadata;
+
+                    /**
+                     * Verifies an ExtendedMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ExtendedMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ExtendedMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.ExtendedMetadata;
+
+                    /**
+                     * Creates a plain object from an ExtendedMetadata message. Also converts values to other types if specified.
+                     * @param message ExtendedMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.ExtendedMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ExtendedMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ExtendedMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an Identity. */
+                interface IIdentity {
+
+                    /** Identity principal */
+                    principal?: (string|null);
+                }
+
+                /** Represents an Identity. */
+                class Identity implements IIdentity {
+
+                    /**
+                     * Constructs a new Identity.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apphub.v1.IIdentity);
+
+                    /** Identity principal. */
+                    public principal: string;
+
+                    /**
+                     * Creates a new Identity instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Identity instance
+                     */
+                    public static create(properties?: google.cloud.apphub.v1.IIdentity): google.cloud.apphub.v1.Identity;
+
+                    /**
+                     * Encodes the specified Identity message. Does not implicitly {@link google.cloud.apphub.v1.Identity.verify|verify} messages.
+                     * @param message Identity message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apphub.v1.IIdentity, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Identity message, length delimited. Does not implicitly {@link google.cloud.apphub.v1.Identity.verify|verify} messages.
+                     * @param message Identity message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apphub.v1.IIdentity, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Identity message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Identity
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apphub.v1.Identity;
+
+                    /**
+                     * Decodes an Identity message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Identity
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apphub.v1.Identity;
+
+                    /**
+                     * Verifies an Identity message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Identity message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Identity
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apphub.v1.Identity;
+
+                    /**
+                     * Creates a plain object from an Identity message. Also converts values to other types if specified.
+                     * @param message Identity
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apphub.v1.Identity, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Identity to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Identity
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
             }
         }

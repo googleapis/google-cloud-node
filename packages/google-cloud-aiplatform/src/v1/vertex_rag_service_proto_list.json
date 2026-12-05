@@ -1,5 +1,6 @@
 [
   "../../protos/google/cloud/aiplatform/v1/accelerator_type.proto",
+  "../../protos/google/cloud/aiplatform/v1/agent_anomaly_detection_service.proto",
   "../../protos/google/cloud/aiplatform/v1/annotation.proto",
   "../../protos/google/cloud/aiplatform/v1/annotation_spec.proto",
   "../../protos/google/cloud/aiplatform/v1/api_auth.proto",

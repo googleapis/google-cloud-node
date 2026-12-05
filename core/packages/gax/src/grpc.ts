@@ -28,6 +28,7 @@ import objectHash from 'object-hash';
 
 import * as gax from './gax';
 import {setSettingsDefaultDomain} from './observability/contextUtil';
+import {shouldSkipUniverseValidation} from './util';
 import {ClientOptions} from '@grpc/grpc-js/build/src/client';
 
 const googleProtoFilesDir = path.join(__dirname, '..', '..', 'build', 'protos');
@@ -52,6 +53,12 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
   protoJson?: protobuf.Root;
   httpRules?: Array<google.api.IHttpRule>;
   numericEnums?: boolean;
+  /**
+   * The default service domain for a given Cloud universe (defaults to
+   * `googleapis.com`). Used to validate against the credentials' universe
+   * domain rather than forwarded to `GoogleAuth`; to override the credentials'
+   * universe domain explicitly, pass `auth` or `clientOptions.universeDomain`.
+   */
   universeDomain?: string;
   servicePath?: string;
   apiEndpoint?: string;
@@ -185,9 +192,9 @@ export class GrpcClient {
   /**
    * A class which keeps the context of gRPC and auth for the gRPC.
    *
-   * @param {Object=} options - The optional parameters. It will be directly
-   *   passed to google-auth-library library, so parameters like keyFile or
-   *   credentials will be valid.
+   * @param {Object=} options - The optional parameters. Forwarded to
+   *   `google-auth-library` (except `universeDomain`, which configures the
+   *   target service universe rather than overriding credential universe).
    * @param {Object=} options.auth - An instance of google-auth-library.
    *   When specified, this auth instance will be used instead of creating
    *   a new one.
@@ -197,7 +204,16 @@ export class GrpcClient {
    * @constructor
    */
   constructor(options: GrpcClientOptions = {}) {
-    this.auth = options.auth || new GoogleAuth(options);
+    if (options.auth) {
+      this.auth = options.auth;
+    } else {
+      const authOptions = {...options};
+      // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+      // copies it into clientOptions and getUniverseDomain() returns the client's
+      // own configured value instead of the credential's, making validation a no-op.
+      delete authOptions.universeDomain;
+      this.auth = new GoogleAuth(authOptions);
+    }
     this.fallback = false;
     this._servicePath = options.servicePath || options.apiEndpoint;
     this._port =
@@ -494,13 +510,17 @@ export class GrpcClient {
     if (!options.universeDomain) {
       options.universeDomain = 'googleapis.com';
     }
-    if (options.universeDomain) {
-      const universeFromAuth = await this.auth.getUniverseDomain();
-      if (universeFromAuth && options.universeDomain !== universeFromAuth) {
-        throw new Error(
-          `The configured universe domain (${options.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
-            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
-        );
+    // When opts.sslCreds is set, skip validating this.auth because this.auth is unused.
+    if (options.universeDomain && !opts.sslCreds) {
+      const authClient = await this.auth.getClient();
+      if (!shouldSkipUniverseValidation(authClient)) {
+        const universeFromAuth = await this.auth.getUniverseDomain();
+        if (universeFromAuth && options.universeDomain !== universeFromAuth) {
+          throw new Error(
+            `The configured universe domain (${options.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+          );
+        }
       }
     }
     const creds = await this._getCredentials(opts);
