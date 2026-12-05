@@ -90,6 +90,11 @@
         "DeletePluginInstance": {
           "retry_codes_name": "non_idempotent",
           "retry_params_name": "default"
+        },
+        "ManagePluginInstanceSourceData": {
+          "timeout_millis": 60000,
+          "retry_codes_name": "non_idempotent",
+          "retry_params_name": "default"
         }
       }
     }

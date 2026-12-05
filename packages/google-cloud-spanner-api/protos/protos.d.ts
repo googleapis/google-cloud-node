@@ -17414,6 +17414,9 @@ export namespace google {
 
                     /** UpdateCloudDatabaseAction enableDropProtection */
                     enableDropProtection?: (boolean|null);
+
+                    /** UpdateCloudDatabaseAction encryptionConfig */
+                    encryptionConfig?: (google.spanner.admin.database.v1.IEncryptionConfig|null);
                 }
 
                 /** Represents an UpdateCloudDatabaseAction. */
@@ -17436,6 +17439,9 @@ export namespace google {
 
                     /** UpdateCloudDatabaseAction enableDropProtection. */
                     public enableDropProtection: boolean;
+
+                    /** UpdateCloudDatabaseAction encryptionConfig. */
+                    public encryptionConfig?: (google.spanner.admin.database.v1.IEncryptionConfig|null);
 
                     /**
                      * Creates a new UpdateCloudDatabaseAction instance using the specified properties.

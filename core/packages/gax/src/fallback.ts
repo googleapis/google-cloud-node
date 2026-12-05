@@ -32,7 +32,7 @@ import * as fallbackRest from './fallbackRest';
 import {isNodeJS} from './featureDetection';
 import {generateServiceStub} from './fallbackServiceStub';
 import {StreamType} from './streamingCalls/streaming';
-import {toLowerCamelCase} from './util';
+import {shouldSkipUniverseValidation, toLowerCamelCase} from './util';
 import {google} from '../protos/http';
 import * as IamProtos from '../protos/iam_service';
 import * as LocationProtos from '../protos/locations';
@@ -149,9 +149,16 @@ export class GrpcClient {
     } else if ('authClient' in options) {
       this.auth = options.authClient;
     } else {
+      const authOptions = {...options};
+      // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+      // copies it into clientOptions and overrides the credential's own
+      // universeDomain, making validation a no-op.
+      if ('universeDomain' in authOptions) {
+        delete authOptions.universeDomain;
+      }
       this.auth = new GoogleAuth({
         authClient: options.auth,
-        ...options,
+        ...authOptions,
       });
     }
 
@@ -347,21 +354,28 @@ export class GrpcClient {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     customServicePath?: boolean,
   ) {
-    if (!this.authClient) {
-      if (this.auth && 'getClient' in this.auth) {
-        this.authClient = await this.auth.getClient();
-      } else if (this.auth && 'getRequestHeaders' in this.auth) {
-        this.authClient = this.auth;
+    // Prefer this.auth over the deprecated this.authClient to match
+    // generateServiceStub() (this.auth || this.authClient).
+    let authClient = this.authClient;
+    if (this.auth) {
+      if ('getClient' in this.auth) {
+        // GoogleAuth instance
+        authClient = await this.auth.getClient();
+      } else if ('getRequestHeaders' in this.auth) {
+        // Direct AuthClient instance
+        authClient = this.auth;
       }
     }
-    if (!this.authClient) {
+    if (!authClient) {
       throw new Error('No authentication was provided');
     }
+    // Keep deprecated this.authClient populated when unset for backwards compatibility.
+    this.authClient ??= authClient;
     if (!opts.universeDomain) {
       opts.universeDomain = 'googleapis.com';
     }
-    if (opts.universeDomain) {
-      const universeFromAuth = this.authClient.universeDomain;
+    if (opts.universeDomain && !shouldSkipUniverseValidation(authClient)) {
+      const universeFromAuth = authClient.universeDomain;
       if (universeFromAuth && opts.universeDomain !== universeFromAuth) {
         throw new Error(
           `The configured universe domain (${opts.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +

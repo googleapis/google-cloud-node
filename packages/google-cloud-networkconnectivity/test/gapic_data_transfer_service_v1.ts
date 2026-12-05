@@ -4156,6 +4156,105 @@ describe('v1.DataTransferServiceClient', () => {
       });
     });
 
+    describe('gatewayAdvertisedRoute', async () => {
+      const fakePath = '/rendered/path/gatewayAdvertisedRoute';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        spoke: 'spokeValue',
+        gateway_advertised_route: 'gatewayAdvertisedRouteValue',
+      };
+      const client = new datatransferserviceModule.v1.DataTransferServiceClient(
+        {
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        },
+      );
+      await client.initialize();
+      client.pathTemplates.gatewayAdvertisedRoutePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.gatewayAdvertisedRoutePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('gatewayAdvertisedRoutePath', () => {
+        const result = client.gatewayAdvertisedRoutePath(
+          'projectValue',
+          'locationValue',
+          'spokeValue',
+          'gatewayAdvertisedRouteValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchProjectFromGatewayAdvertisedRouteName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchLocationFromGatewayAdvertisedRouteName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSpokeFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchSpokeFromGatewayAdvertisedRouteName(fakePath);
+        assert.strictEqual(result, 'spokeValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'gatewayAdvertisedRouteValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('group', async () => {
       const fakePath = '/rendered/path/group';
       const expectedParameters = {

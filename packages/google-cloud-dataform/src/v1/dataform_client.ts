@@ -413,6 +413,12 @@ export class DataformClient {
     const moveRepositoryMetadata = protoFilesRoot.lookup(
       '.google.cloud.dataform.v1.MoveRepositoryMetadata',
     ) as gax.protobuf.Type;
+    const createWorkspaceLongRunningResponse = protoFilesRoot.lookup(
+      '.google.cloud.dataform.v1.Workspace',
+    ) as gax.protobuf.Type;
+    const createWorkspaceLongRunningMetadata = protoFilesRoot.lookup(
+      '.google.cloud.dataform.v1.CreateWorkspaceMetadata',
+    ) as gax.protobuf.Type;
     const createCompilationResultLongRunningResponse = protoFilesRoot.lookup(
       '.google.cloud.dataform.v1.CompilationResult',
     ) as gax.protobuf.Type;
@@ -440,6 +446,15 @@ export class DataformClient {
         this.operationsClient,
         moveRepositoryResponse.decode.bind(moveRepositoryResponse),
         moveRepositoryMetadata.decode.bind(moveRepositoryMetadata),
+      ),
+      createWorkspaceLongRunning: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createWorkspaceLongRunningResponse.decode.bind(
+          createWorkspaceLongRunningResponse,
+        ),
+        createWorkspaceLongRunningMetadata.decode.bind(
+          createWorkspaceLongRunningMetadata,
+        ),
       ),
       createCompilationResultLongRunning:
         new this._gaxModule.LongrunningDescriptor(
@@ -533,6 +548,7 @@ export class DataformClient {
       'listWorkspaces',
       'getWorkspace',
       'createWorkspace',
+      'createWorkspaceLongRunning',
       'deleteWorkspace',
       'installNpmPackages',
       'pullGitCommits',
@@ -8648,6 +8664,187 @@ export class DataformClient {
     return decodeOperation as LROperation<
       protos.google.protobuf.Empty,
       protos.google.cloud.dataform.v1.MoveRepositoryMetadata
+    >;
+  }
+  /**
+   * Creates a new Workspace in a given Repository asynchronously.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The repository in which to create the workspace. Must be in the
+   *   format `projects/* /locations/* /repositories/*`.
+   * @param {google.cloud.dataform.v1.Workspace} request.workspace
+   *   Required. The workspace to create.
+   * @param {string} request.workspaceId
+   *   Required. The ID to use for the workspace, which will become the final
+   *   component of the workspace's resource name.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/dataform.create_workspace_long_running.js</caption>
+   * region_tag:dataform_v1_generated_Dataform_CreateWorkspaceLongRunning_async
+   */
+  createWorkspaceLongRunning(
+    request?: protos.google.cloud.dataform.v1.ICreateWorkspaceRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.dataform.v1.IWorkspace,
+        protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createWorkspaceLongRunning(
+    request: protos.google.cloud.dataform.v1.ICreateWorkspaceRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.dataform.v1.IWorkspace,
+        protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createWorkspaceLongRunning(
+    request: protos.google.cloud.dataform.v1.ICreateWorkspaceRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.dataform.v1.IWorkspace,
+        protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createWorkspaceLongRunning(
+    request?: protos.google.cloud.dataform.v1.ICreateWorkspaceRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.dataform.v1.IWorkspace,
+            protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.dataform.v1.IWorkspace,
+        protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.dataform.v1.IWorkspace,
+        protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.dataform.v1.IWorkspace,
+            protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'createWorkspaceLongRunning response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createWorkspaceLongRunning request %j', request);
+    return this.innerApiCalls
+      .createWorkspaceLongRunning(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.dataform.v1.IWorkspace,
+            protos.google.cloud.dataform.v1.ICreateWorkspaceMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'createWorkspaceLongRunning response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createWorkspaceLongRunning()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/dataform.create_workspace_long_running.js</caption>
+   * region_tag:dataform_v1_generated_Dataform_CreateWorkspaceLongRunning_async
+   */
+  async checkCreateWorkspaceLongRunningProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.dataform.v1.Workspace,
+      protos.google.cloud.dataform.v1.CreateWorkspaceMetadata
+    >
+  > {
+    this._log.info('createWorkspaceLongRunning long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createWorkspaceLongRunning,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.dataform.v1.Workspace,
+      protos.google.cloud.dataform.v1.CreateWorkspaceMetadata
     >;
   }
   /**
