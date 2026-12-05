@@ -980,6 +980,204 @@ describe('v1.ProvisioningClient', () => {
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
     });
   });
+
+  describe('updateApiHubInstance', () => {
+    it('invokes updateApiHubInstance without error', async () => {
+      const client = new provisioningModule.v1.ProvisioningClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.UpdateApiHubInstanceRequest(),
+      );
+      request.apiHubInstance ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.UpdateApiHubInstanceRequest',
+        ['apiHubInstance', 'name'],
+      );
+      request.apiHubInstance.name = defaultValue1;
+      const expectedHeaderRequestParams = `api_hub_instance.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateApiHubInstance =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateApiHubInstance(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateApiHubInstance without error using callback', async () => {
+      const client = new provisioningModule.v1.ProvisioningClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.UpdateApiHubInstanceRequest(),
+      );
+      request.apiHubInstance ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.UpdateApiHubInstanceRequest',
+        ['apiHubInstance', 'name'],
+      );
+      request.apiHubInstance.name = defaultValue1;
+      const expectedHeaderRequestParams = `api_hub_instance.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateApiHubInstance =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateApiHubInstance(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.apihub.v1.IApiHubInstance,
+              protos.google.cloud.apihub.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.apihub.v1.IApiHubInstance,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateApiHubInstance with call error', async () => {
+      const client = new provisioningModule.v1.ProvisioningClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.UpdateApiHubInstanceRequest(),
+      );
+      request.apiHubInstance ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.UpdateApiHubInstanceRequest',
+        ['apiHubInstance', 'name'],
+      );
+      request.apiHubInstance.name = defaultValue1;
+      const expectedHeaderRequestParams = `api_hub_instance.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateApiHubInstance = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateApiHubInstance(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateApiHubInstance with LRO error', async () => {
+      const client = new provisioningModule.v1.ProvisioningClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.UpdateApiHubInstanceRequest(),
+      );
+      request.apiHubInstance ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.UpdateApiHubInstanceRequest',
+        ['apiHubInstance', 'name'],
+      );
+      request.apiHubInstance.name = defaultValue1;
+      const expectedHeaderRequestParams = `api_hub_instance.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateApiHubInstance = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateApiHubInstance(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateApiHubInstance as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateApiHubInstanceProgress without error', async () => {
+      const client = new provisioningModule.v1.ProvisioningClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkUpdateApiHubInstanceProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateApiHubInstanceProgress with error', async () => {
+      const client = new provisioningModule.v1.ProvisioningClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateApiHubInstanceProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
   describe('getLocation', () => {
     it('invokes getLocation without error', async () => {
       const client = new provisioningModule.v1.ProvisioningClient({
@@ -1495,6 +1693,70 @@ describe('v1.ProvisioningClient', () => {
   });
 
   describe('Path templates', () => {
+    describe('addon', async () => {
+      const fakePath = '/rendered/path/addon';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        addon: 'addonValue',
+      };
+      const client = new provisioningModule.v1.ProvisioningClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.addonPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.addonPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('addonPath', () => {
+        const result = client.addonPath(
+          'projectValue',
+          'locationValue',
+          'addonValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.addonPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromAddonName', () => {
+        const result = client.matchProjectFromAddonName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromAddonName', () => {
+        const result = client.matchLocationFromAddonName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAddonFromAddonName', () => {
+        const result = client.matchAddonFromAddonName(fakePath);
+        assert.strictEqual(result, 'addonValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('api', async () => {
       const fakePath = '/rendered/path/api';
       const expectedParameters = {

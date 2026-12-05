@@ -18,6 +18,8 @@
 
 import * as v1 from './v1';
 
+const ApiHubAddonClient = v1.ApiHubAddonClient;
+type ApiHubAddonClient = v1.ApiHubAddonClient;
 const ApiHubClient = v1.ApiHubClient;
 type ApiHubClient = v1.ApiHubClient;
 const ApiHubCollectClient = v1.ApiHubCollectClient;
@@ -39,7 +41,7 @@ type ProvisioningClient = v1.ProvisioningClient;
 const RuntimeProjectAttachmentServiceClient = v1.RuntimeProjectAttachmentServiceClient;
 type RuntimeProjectAttachmentServiceClient = v1.RuntimeProjectAttachmentServiceClient;
 
-export {v1, ApiHubClient, ApiHubCollectClient, ApiHubCurateClient, ApiHubDependenciesClient, ApiHubDiscoveryClient, ApiHubPluginClient, HostProjectRegistrationServiceClient, LintingServiceClient, ProvisioningClient, RuntimeProjectAttachmentServiceClient};
-export default {v1, ApiHubClient, ApiHubCollectClient, ApiHubCurateClient, ApiHubDependenciesClient, ApiHubDiscoveryClient, ApiHubPluginClient, HostProjectRegistrationServiceClient, LintingServiceClient, ProvisioningClient, RuntimeProjectAttachmentServiceClient};
+export {v1, ApiHubAddonClient, ApiHubClient, ApiHubCollectClient, ApiHubCurateClient, ApiHubDependenciesClient, ApiHubDiscoveryClient, ApiHubPluginClient, HostProjectRegistrationServiceClient, LintingServiceClient, ProvisioningClient, RuntimeProjectAttachmentServiceClient};
+export default {v1, ApiHubAddonClient, ApiHubClient, ApiHubCollectClient, ApiHubCurateClient, ApiHubDependenciesClient, ApiHubDiscoveryClient, ApiHubPluginClient, HostProjectRegistrationServiceClient, LintingServiceClient, ProvisioningClient, RuntimeProjectAttachmentServiceClient};
 import * as protos from '../protos/protos';
 export {protos};
