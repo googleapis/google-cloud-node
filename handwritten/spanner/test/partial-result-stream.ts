@@ -1819,6 +1819,275 @@ describe('PartialResultStream', () => {
         });
     });
 
+    it('should apply exponential backoff and terminate at default timeout on persistent UNAVAILABLE errors', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5); // jitterFactor = 1.0
+
+      const requestTimes: number[] = [];
+      const requestFnStub = sandbox.stub().callsFake(() => {
+        requestTimes.push(Date.now());
+        const reqStream = through.obj();
+        process.nextTick(() => {
+          reqStream.emit(
+            'error',
+            Object.assign(new Error('Service unavailable'), {
+              code: grpc.status.UNAVAILABLE,
+            }) as grpc.ServiceError,
+          );
+        });
+        return reqStream;
+      });
+
+      const stream = partialResultStream(requestFnStub);
+      let caughtError: grpc.ServiceError | undefined;
+      stream.on('data', () => {});
+      stream.on('error', err => {
+        caughtError = err as grpc.ServiceError;
+      });
+
+      // Advance fake clock past the 1-hour default timeout.
+      await clock.tickAsync(3600000 + 1000);
+
+      assert.ok(caughtError, 'Stream must fail with an error');
+      assert.strictEqual(caughtError!.code, grpc.status.DEADLINE_EXCEEDED);
+      // Verify retries used increasing backoff rather than spinning immediately.
+      assert.ok(
+        requestTimes.length > 2 && requestTimes.length < 100,
+        `Expected bounded number of attempts, got ${requestTimes.length}`,
+      );
+      const firstGap = requestTimes[1] - requestTimes[0];
+      const secondGap = requestTimes[2] - requestTimes[1];
+      assert.strictEqual(firstGap, 100);
+      assert.strictEqual(secondGap, 130);
+    });
+
+    it('should respect gaxOptions.maxRetries and gaxOptions.retry = null', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+
+      const makeFailingFn = () =>
+        sandbox.stub().callsFake(() => {
+          const reqStream = through.obj();
+          process.nextTick(() => {
+            reqStream.emit(
+              'error',
+              Object.assign(new Error('Unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }) as grpc.ServiceError,
+            );
+          });
+          return reqStream;
+        });
+
+      // Case 1: maxRetries = 2 -> 1 initial + 2 retries = 3 total attempts
+      const maxRetriesFn = makeFailingFn();
+      let maxRetriesErr: grpc.ServiceError | undefined;
+      const s1 = partialResultStream(maxRetriesFn, {
+        gaxOptions: {maxRetries: 2},
+      });
+      s1.on('data', () => {});
+      s1.on('error', err => {
+        maxRetriesErr = err as grpc.ServiceError;
+      });
+      await clock.tickAsync(1000);
+      assert.strictEqual(maxRetriesFn.callCount, 3);
+      assert.strictEqual(maxRetriesErr?.code, grpc.status.UNAVAILABLE);
+
+      // Case 2: retry = null -> no retries (1 attempt)
+      const noRetryFn = makeFailingFn();
+      let noRetryErr: grpc.ServiceError | undefined;
+      const s2 = partialResultStream(noRetryFn, {
+        gaxOptions: {retry: null},
+      });
+      s2.on('data', () => {});
+      s2.on('error', err => {
+        noRetryErr = err as grpc.ServiceError;
+      });
+      await clock.tickAsync(1000);
+      assert.strictEqual(noRetryFn.callCount, 1);
+      assert.strictEqual(noRetryErr?.code, grpc.status.UNAVAILABLE);
+    });
+
+    it('should clear pending retry timer when userStream is destroyed during backoff', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+
+      const requestFnStub = sandbox.stub().callsFake(() => {
+        const reqStream = through.obj();
+        process.nextTick(() => {
+          reqStream.emit(
+            'error',
+            Object.assign(new Error('Unavailable'), {
+              code: grpc.status.UNAVAILABLE,
+            }) as grpc.ServiceError,
+          );
+        });
+        return reqStream;
+      });
+
+      const stream = partialResultStream(requestFnStub);
+      stream.on('data', () => {});
+      stream.on('error', () => {});
+
+      // Allow initial attempt to fail and schedule its 100ms backoff timer.
+      await clock.tickAsync(10);
+      assert.strictEqual(requestFnStub.callCount, 1);
+
+      // Destroy stream while retry timer is pending.
+      stream.destroy();
+
+      // Advance clock well past backoff delay; no retry should fire.
+      await clock.tickAsync(10000);
+      assert.strictEqual(requestFnStub.callCount, 1);
+    });
+
+    it('should fail with DeadlineError immediately when next backoff delay exceeds remaining timeout', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5); // initial delay = 100ms
+
+      const requestFnStub = sandbox.stub().callsFake(() => {
+        const reqStream = through.obj();
+        process.nextTick(() => {
+          reqStream.emit(
+            'error',
+            Object.assign(new Error('Unavailable'), {
+              code: grpc.status.UNAVAILABLE,
+            }) as grpc.ServiceError,
+          );
+        });
+        return reqStream;
+      });
+
+      let caughtError: grpc.ServiceError | undefined;
+      const stream = partialResultStream(requestFnStub, {
+        gaxOptions: {timeout: 50},
+      });
+      stream.on('data', () => {});
+      stream.on('error', err => {
+        caughtError = err as grpc.ServiceError;
+      });
+
+      await clock.tickAsync(10);
+      assert.strictEqual(requestFnStub.callCount, 1);
+      assert.strictEqual(caughtError?.code, grpc.status.DEADLINE_EXCEEDED);
+    });
+
+    it('should preserve non-retryable error even when timeout has already elapsed', async () => {
+      const clock = sandbox.useFakeTimers();
+
+      const requestFnStub = sandbox.stub().callsFake(() => {
+        const reqStream = through.obj();
+        setTimeout(() => {
+          reqStream.emit(
+            'error',
+            Object.assign(new Error('Permission denied'), {
+              code: grpc.status.PERMISSION_DENIED,
+            }) as grpc.ServiceError,
+          );
+        }, 100);
+        return reqStream;
+      });
+
+      let caughtError: grpc.ServiceError | undefined;
+      const stream = partialResultStream(requestFnStub, {
+        gaxOptions: {timeout: 50},
+      });
+      stream.on('data', () => {});
+      stream.on('error', err => {
+        caughtError = err as grpc.ServiceError;
+      });
+
+      await clock.tickAsync(200);
+      assert.strictEqual(requestFnStub.callCount, 1);
+      assert.strictEqual(caughtError?.code, grpc.status.PERMISSION_DENIED);
+    });
+
+    it('should not reset retryCount or backoff when the same resumeToken is replayed', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5); // jitterFactor = 1.0
+
+      // Case 1: Replaying the exact same resumeToken bytes must NOT reset
+      // retryCount or backoff, so maxRetries and exponential backoff still apply.
+      const replayTimes: number[] = [];
+      const replayFn = sandbox.stub().callsFake(() => {
+        replayTimes.push(Date.now());
+        const reqStream = through.obj();
+        process.nextTick(() => {
+          reqStream.push(
+            Object.assign({}, RESULT, {
+              resumeToken: Buffer.from('replayed-token'),
+            }),
+          );
+          reqStream.emit(
+            'error',
+            Object.assign(new Error('Unavailable'), {
+              code: grpc.status.UNAVAILABLE,
+            }) as grpc.ServiceError,
+          );
+        });
+        return reqStream;
+      });
+
+      let replayErr: grpc.ServiceError | undefined;
+      const s1 = partialResultStream(replayFn, {
+        gaxOptions: {maxRetries: 2},
+      });
+      s1.on('data', () => {});
+      s1.on('error', err => {
+        replayErr = err as grpc.ServiceError;
+      });
+
+      await clock.tickAsync(1000);
+      assert.strictEqual(replayFn.callCount, 3);
+      assert.strictEqual(replayErr?.code, grpc.status.UNAVAILABLE);
+      assert.strictEqual(replayTimes[1] - replayTimes[0], 100);
+      assert.strictEqual(replayTimes[2] - replayTimes[1], 130);
+
+      // Case 2: Advancing to a distinct resumeToken resets retryCount so
+      // genuine forward progress still succeeds even with maxRetries = 1.
+      let callIdx = 0;
+      const progressFn = sandbox.stub().callsFake(() => {
+        const current = callIdx++;
+        const reqStream = through.obj();
+        process.nextTick(() => {
+          reqStream.push(
+            Object.assign({}, RESULT, {
+              resumeToken: Buffer.from(`token-${current}`),
+            }),
+          );
+          if (current < 2) {
+            reqStream.emit(
+              'error',
+              Object.assign(new Error('Unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }) as grpc.ServiceError,
+            );
+          } else {
+            reqStream.end();
+          }
+        });
+        return reqStream;
+      });
+
+      let ended = false;
+      let progressErr: Error | undefined;
+      const s2 = partialResultStream(progressFn, {
+        gaxOptions: {maxRetries: 1},
+      });
+      s2.on('data', () => {});
+      s2.on('error', err => {
+        progressErr = err;
+      });
+      s2.on('end', () => {
+        ended = true;
+      });
+
+      await clock.tickAsync(1000);
+      assert.strictEqual(progressErr, undefined);
+      assert.strictEqual(ended, true);
+      assert.strictEqual(progressFn.callCount, 3);
+    });
+
     it('should immediately flush rows and emit end when chunk.last is true without waiting for gRPC stream end', done => {
       let dataEmitted = false;
 

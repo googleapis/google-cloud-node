@@ -1274,5 +1274,54 @@ describe('batchWriteStream', () => {
         );
       }
     });
+
+    it('should fall back to exponential backoff when RetryInfo delay is below minimum threshold', () => {
+      const RetryInfo = getRetryInfo();
+      for (const retryDelay of [
+        {seconds: 0, nanos: 0},
+        {seconds: 0, nanos: 1},
+        {seconds: -5, nanos: 0},
+      ]) {
+        const encoded = RetryInfo.encode({retryDelay}).finish();
+        const metadata = new grpc.Metadata();
+        metadata.set(RETRY_INFO_BIN, Buffer.from(encoded));
+
+        const err = makeServiceError(
+          grpc.status.UNAVAILABLE,
+          'Unavailable',
+          metadata,
+        );
+        const delayMs = getNextRetryDelayMs(err, 1, {
+          initialRetryDelayMillis: 100,
+          retryDelayMultiplier: 1.3,
+          maxRetryDelayMillis: 32000,
+        });
+        assert.ok(
+          delayMs >= 80 && delayMs <= 120,
+          `Expected exponential backoff in [80, 120], got ${delayMs}`,
+        );
+      }
+    });
+
+    it('should cap server-supplied RetryInfo delay to maxRetryDelayMillis', () => {
+      const RetryInfo = getRetryInfo();
+      const encoded = RetryInfo.encode({
+        retryDelay: {seconds: 999999, nanos: 0},
+      }).finish();
+      const metadata = new grpc.Metadata();
+      metadata.set(RETRY_INFO_BIN, Buffer.from(encoded));
+
+      const err = makeServiceError(
+        grpc.status.UNAVAILABLE,
+        'Unavailable',
+        metadata,
+      );
+      const delayMs = getNextRetryDelayMs(err, 1, {
+        initialRetryDelayMillis: 100,
+        retryDelayMultiplier: 1.3,
+        maxRetryDelayMillis: 32000,
+      });
+      assert.strictEqual(delayMs, 32000);
+    });
   });
 });

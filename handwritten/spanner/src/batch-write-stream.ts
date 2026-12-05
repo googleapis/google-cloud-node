@@ -18,8 +18,12 @@ import {CallOptions, grpc} from 'google-gax';
 import {Readable, Transform} from 'stream';
 import * as through from 'through2';
 import {protos} from '@google-cloud/spanner-api';
-import {DeadlineError, isRetryableInternalError} from './transaction-runner';
-import {getNextRetryDelayMs} from './common';
+import {DeadlineError} from './transaction-runner';
+import {
+  getNextRetryDelayMs,
+  isRetryableStreamError,
+  resolveStreamRetryOptions,
+} from './common';
 
 type IMutationGroup = protos.google.spanner.v1.BatchWriteRequest.IMutationGroup;
 type IBatchWriteResponse = protos.google.spanner.v1.IBatchWriteResponse;
@@ -45,26 +49,6 @@ interface BatchWriteState {
   retryCount: number;
   startTime: number;
   terminated: boolean;
-}
-
-const DEFAULT_TOTAL_TIMEOUT_MS = 3600000; // 1 hour
-
-/**
- * Checks whether an error is eligible for retry.
- */
-function isRetryableError(
-  err: grpc.ServiceError,
-  retry?: CallOptions['retry'],
-): boolean {
-  if (retry === null || !err || typeof err.code !== 'number') {
-    return false;
-  }
-  const retryableCodes = retry?.retryCodes ?? [grpc.status.UNAVAILABLE];
-  const allowsNetworkRetries = retryableCodes.includes(grpc.status.UNAVAILABLE);
-  return (
-    retryableCodes.includes(err.code) ||
-    (allowsNetworkRetries && isRetryableInternalError(err))
-  );
 }
 
 /**
@@ -156,14 +140,9 @@ function handleRetryOrFail(
   }
 
   const gaxOptions = state.options.gaxOptions;
-  const backoffSettings = gaxOptions?.retry?.backoffSettings;
-  const timeout =
-    gaxOptions?.timeout ??
-    backoffSettings?.totalTimeoutMillis ??
-    DEFAULT_TOTAL_TIMEOUT_MS;
-  const maxRetries =
-    gaxOptions?.maxRetries ?? backoffSettings?.maxRetries ?? Infinity;
-  const retryable = isRetryableError(err, gaxOptions?.retry);
+  const {backoffSettings, timeout, maxRetries} =
+    resolveStreamRetryOptions(gaxOptions);
+  const retryable = isRetryableStreamError(err, gaxOptions?.retry);
   const elapsed = Date.now() - state.startTime;
 
   if (
@@ -217,11 +196,7 @@ function startAttempt(state: BatchWriteState): void {
     }
   }
 
-  const gaxOptions = state.options.gaxOptions;
-  const timeout =
-    gaxOptions?.timeout ??
-    gaxOptions?.retry?.backoffSettings?.totalTimeoutMillis ??
-    DEFAULT_TOTAL_TIMEOUT_MS;
+  const {timeout} = resolveStreamRetryOptions(state.options.gaxOptions);
   const elapsed = Date.now() - state.startTime;
   const remainingTimeoutMs = Number.isFinite(timeout)
     ? Math.max(0, timeout - elapsed)
