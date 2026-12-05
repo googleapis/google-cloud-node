@@ -1916,6 +1916,13 @@
                       }
                     },
                     "ClusterConfig": {
+                      "oneofs": {
+                        "provisioningConfig": {
+                          "oneof": [
+                            "schedulingConfig"
+                          ]
+                        }
+                      },
                       "fields": {
                         "clusterType": {
                           "type": "ClusterType",
@@ -2048,6 +2055,13 @@
                           "rule": "repeated",
                           "type": "AuxiliaryNodeGroup",
                           "id": 25,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "schedulingConfig": {
+                          "type": "SchedulingConfig",
+                          "id": 26,
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
@@ -3342,6 +3356,24 @@
                                 "(google.api.field_behavior)": "OPTIONAL"
                               }
                             }
+                          }
+                        }
+                      }
+                    },
+                    "SchedulingConfig": {
+                      "fields": {
+                        "schedulingTimeout": {
+                          "type": "google.protobuf.Duration",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "requestedRunDuration": {
+                          "type": "google.protobuf.Duration",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
                       }

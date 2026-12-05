@@ -11156,6 +11156,103 @@ export namespace google {
              */
             public static getTypeUrl(typeUrlPrefix?: string): string;
         }
+
+        /** Properties of a FieldMask. */
+        interface IFieldMask {
+
+            /** FieldMask paths */
+            paths?: (string[]|null);
+        }
+
+        /** Represents a FieldMask. */
+        class FieldMask implements IFieldMask {
+
+            /**
+             * Constructs a new FieldMask.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IFieldMask);
+
+            /** FieldMask paths. */
+            public paths: string[];
+
+            /**
+             * Creates a new FieldMask instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns FieldMask instance
+             */
+            public static create(properties?: google.protobuf.IFieldMask): google.protobuf.FieldMask;
+
+            /**
+             * Encodes the specified FieldMask message. Does not implicitly {@link google.protobuf.FieldMask.verify|verify} messages.
+             * @param message FieldMask message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IFieldMask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified FieldMask message, length delimited. Does not implicitly {@link google.protobuf.FieldMask.verify|verify} messages.
+             * @param message FieldMask message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IFieldMask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a FieldMask message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns FieldMask
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.FieldMask;
+
+            /**
+             * Decodes a FieldMask message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns FieldMask
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.FieldMask;
+
+            /**
+             * Verifies a FieldMask message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a FieldMask message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns FieldMask
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.FieldMask;
+
+            /**
+             * Creates a plain object from a FieldMask message. Also converts values to other types if specified.
+             * @param message FieldMask
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.FieldMask, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this FieldMask to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for FieldMask
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
     }
 
     /** Namespace cloud. */
@@ -11312,6 +11409,34 @@ export namespace google {
                      * @returns Promise
                      */
                     public getInstallStatus(request: google.cloud.gsuiteaddons.v1.IGetInstallStatusRequest): Promise<google.cloud.gsuiteaddons.v1.InstallStatus>;
+
+                    /**
+                     * Calls GetChatAppConfig.
+                     * @param request GetChatAppConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ChatAppConfig
+                     */
+                    public getChatAppConfig(request: google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest, callback: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfigCallback): void;
+
+                    /**
+                     * Calls GetChatAppConfig.
+                     * @param request GetChatAppConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getChatAppConfig(request: google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest): Promise<google.cloud.gsuiteaddons.v1.ChatAppConfig>;
+
+                    /**
+                     * Calls UpdateChatAppConfig.
+                     * @param request UpdateChatAppConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ChatAppConfig
+                     */
+                    public updateChatAppConfig(request: google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest, callback: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfigCallback): void;
+
+                    /**
+                     * Calls UpdateChatAppConfig.
+                     * @param request UpdateChatAppConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateChatAppConfig(request: google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest): Promise<google.cloud.gsuiteaddons.v1.ChatAppConfig>;
                 }
 
                 namespace GSuiteAddOns {
@@ -11378,6 +11503,20 @@ export namespace google {
                      * @param [response] InstallStatus
                      */
                     type GetInstallStatusCallback = (error: (Error|null), response?: google.cloud.gsuiteaddons.v1.InstallStatus) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.gsuiteaddons.v1.GSuiteAddOns|getChatAppConfig}.
+                     * @param error Error, if any
+                     * @param [response] ChatAppConfig
+                     */
+                    type GetChatAppConfigCallback = (error: (Error|null), response?: google.cloud.gsuiteaddons.v1.ChatAppConfig) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.gsuiteaddons.v1.GSuiteAddOns|updateChatAppConfig}.
+                     * @param error Error, if any
+                     * @param [response] ChatAppConfig
+                     */
+                    type UpdateChatAppConfigCallback = (error: (Error|null), response?: google.cloud.gsuiteaddons.v1.ChatAppConfig) => void;
                 }
 
                 /** Properties of a GetAuthorizationRequest. */
@@ -12846,6 +12985,1513 @@ export namespace google {
 
                     /**
                      * Gets the default type url for AddOns
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetChatAppConfigRequest. */
+                interface IGetChatAppConfigRequest {
+
+                    /** GetChatAppConfigRequest name */
+                    name?: (string|null);
+
+                    /** GetChatAppConfigRequest view */
+                    view?: (google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView|keyof typeof google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView|null);
+                }
+
+                /** Represents a GetChatAppConfigRequest. */
+                class GetChatAppConfigRequest implements IGetChatAppConfigRequest {
+
+                    /**
+                     * Constructs a new GetChatAppConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest);
+
+                    /** GetChatAppConfigRequest name. */
+                    public name: string;
+
+                    /** GetChatAppConfigRequest view. */
+                    public view: (google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView|keyof typeof google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView);
+
+                    /**
+                     * Creates a new GetChatAppConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetChatAppConfigRequest instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest): google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest;
+
+                    /**
+                     * Encodes the specified GetChatAppConfigRequest message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.verify|verify} messages.
+                     * @param message GetChatAppConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetChatAppConfigRequest message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.verify|verify} messages.
+                     * @param message GetChatAppConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetChatAppConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetChatAppConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest;
+
+                    /**
+                     * Decodes a GetChatAppConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetChatAppConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest;
+
+                    /**
+                     * Verifies a GetChatAppConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetChatAppConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetChatAppConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest;
+
+                    /**
+                     * Creates a plain object from a GetChatAppConfigRequest message. Also converts values to other types if specified.
+                     * @param message GetChatAppConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetChatAppConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetChatAppConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace GetChatAppConfigRequest {
+
+                    /** ChatAppConfigView enum. */
+                    enum ChatAppConfigView {
+                        CHAT_APP_CONFIG_VIEW_UNSPECIFIED = 0,
+                        BASIC = 1,
+                        FULL = 2
+                    }
+                }
+
+                /** Properties of an UpdateChatAppConfigRequest. */
+                interface IUpdateChatAppConfigRequest {
+
+                    /** UpdateChatAppConfigRequest chatAppConfig */
+                    chatAppConfig?: (google.cloud.gsuiteaddons.v1.IChatAppConfig|null);
+
+                    /** UpdateChatAppConfigRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateChatAppConfigRequest. */
+                class UpdateChatAppConfigRequest implements IUpdateChatAppConfigRequest {
+
+                    /**
+                     * Constructs a new UpdateChatAppConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest);
+
+                    /** UpdateChatAppConfigRequest chatAppConfig. */
+                    public chatAppConfig?: (google.cloud.gsuiteaddons.v1.IChatAppConfig|null);
+
+                    /** UpdateChatAppConfigRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateChatAppConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateChatAppConfigRequest instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest): google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest;
+
+                    /**
+                     * Encodes the specified UpdateChatAppConfigRequest message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest.verify|verify} messages.
+                     * @param message UpdateChatAppConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateChatAppConfigRequest message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest.verify|verify} messages.
+                     * @param message UpdateChatAppConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateChatAppConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateChatAppConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest;
+
+                    /**
+                     * Decodes an UpdateChatAppConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateChatAppConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest;
+
+                    /**
+                     * Verifies an UpdateChatAppConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateChatAppConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateChatAppConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateChatAppConfigRequest message. Also converts values to other types if specified.
+                     * @param message UpdateChatAppConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateChatAppConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateChatAppConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ChatAppConfig. */
+                interface IChatAppConfig {
+
+                    /** ChatAppConfig name */
+                    name?: (string|null);
+
+                    /** ChatAppConfig displayName */
+                    displayName?: (string|null);
+
+                    /** ChatAppConfig avatarUri */
+                    avatarUri?: (string|null);
+
+                    /** ChatAppConfig description */
+                    description?: (string|null);
+
+                    /** ChatAppConfig state */
+                    state?: (google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState|keyof typeof google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState|null);
+
+                    /** ChatAppConfig interactiveFeatureConfig */
+                    interactiveFeatureConfig?: (google.cloud.gsuiteaddons.v1.IInteractiveFeatureConfig|null);
+
+                    /** ChatAppConfig errorLoggingEnabled */
+                    errorLoggingEnabled?: (boolean|null);
+
+                    /** ChatAppConfig markupSyntax */
+                    markupSyntax?: (google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntax|keyof typeof google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntax|null);
+                }
+
+                /** Represents a ChatAppConfig. */
+                class ChatAppConfig implements IChatAppConfig {
+
+                    /**
+                     * Constructs a new ChatAppConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IChatAppConfig);
+
+                    /** ChatAppConfig name. */
+                    public name: string;
+
+                    /** ChatAppConfig displayName. */
+                    public displayName: string;
+
+                    /** ChatAppConfig avatarUri. */
+                    public avatarUri?: (string|null);
+
+                    /** ChatAppConfig description. */
+                    public description: string;
+
+                    /** ChatAppConfig state. */
+                    public state?: (google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState|keyof typeof google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState|null);
+
+                    /** ChatAppConfig interactiveFeatureConfig. */
+                    public interactiveFeatureConfig?: (google.cloud.gsuiteaddons.v1.IInteractiveFeatureConfig|null);
+
+                    /** ChatAppConfig errorLoggingEnabled. */
+                    public errorLoggingEnabled?: (boolean|null);
+
+                    /** ChatAppConfig markupSyntax. */
+                    public markupSyntax?: (google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntax|keyof typeof google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntax|null);
+
+                    /**
+                     * Creates a new ChatAppConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ChatAppConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IChatAppConfig): google.cloud.gsuiteaddons.v1.ChatAppConfig;
+
+                    /**
+                     * Encodes the specified ChatAppConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.ChatAppConfig.verify|verify} messages.
+                     * @param message ChatAppConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IChatAppConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ChatAppConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.ChatAppConfig.verify|verify} messages.
+                     * @param message ChatAppConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IChatAppConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ChatAppConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ChatAppConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.ChatAppConfig;
+
+                    /**
+                     * Decodes a ChatAppConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ChatAppConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.ChatAppConfig;
+
+                    /**
+                     * Verifies a ChatAppConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ChatAppConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ChatAppConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.ChatAppConfig;
+
+                    /**
+                     * Creates a plain object from a ChatAppConfig message. Also converts values to other types if specified.
+                     * @param message ChatAppConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.ChatAppConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ChatAppConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ChatAppConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ChatAppConfig {
+
+                    /** AppState enum. */
+                    enum AppState {
+                        APP_STATE_UNSPECIFIED = 0,
+                        ACTIVE = 1,
+                        DISABLED = 2
+                    }
+
+                    /** MarkupSyntax enum. */
+                    enum MarkupSyntax {
+                        MARKUP_SYNTAX_UNSPECIFIED = 0,
+                        MARKUP_SYNTAX_CHAT = 1,
+                        MARKUP_SYNTAX_MARKDOWN = 2
+                    }
+                }
+
+                /** Properties of an InteractiveFeatureConfig. */
+                interface IInteractiveFeatureConfig {
+
+                    /** InteractiveFeatureConfig supportsMultiuserSpaces */
+                    supportsMultiuserSpaces?: (boolean|null);
+
+                    /** InteractiveFeatureConfig connectionConfig */
+                    connectionConfig?: (google.cloud.gsuiteaddons.v1.IConnectionConfig|null);
+
+                    /** InteractiveFeatureConfig appCommands */
+                    appCommands?: (google.cloud.gsuiteaddons.v1.IAppCommand[]|null);
+
+                    /** InteractiveFeatureConfig urlPatterns */
+                    urlPatterns?: (google.cloud.gsuiteaddons.v1.IUrlPattern[]|null);
+
+                    /** InteractiveFeatureConfig allowlistedTestingPrincipals */
+                    allowlistedTestingPrincipals?: (string[]|null);
+                }
+
+                /** Represents an InteractiveFeatureConfig. */
+                class InteractiveFeatureConfig implements IInteractiveFeatureConfig {
+
+                    /**
+                     * Constructs a new InteractiveFeatureConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IInteractiveFeatureConfig);
+
+                    /** InteractiveFeatureConfig supportsMultiuserSpaces. */
+                    public supportsMultiuserSpaces?: (boolean|null);
+
+                    /** InteractiveFeatureConfig connectionConfig. */
+                    public connectionConfig?: (google.cloud.gsuiteaddons.v1.IConnectionConfig|null);
+
+                    /** InteractiveFeatureConfig appCommands. */
+                    public appCommands: google.cloud.gsuiteaddons.v1.IAppCommand[];
+
+                    /** InteractiveFeatureConfig urlPatterns. */
+                    public urlPatterns: google.cloud.gsuiteaddons.v1.IUrlPattern[];
+
+                    /** InteractiveFeatureConfig allowlistedTestingPrincipals. */
+                    public allowlistedTestingPrincipals: string[];
+
+                    /**
+                     * Creates a new InteractiveFeatureConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns InteractiveFeatureConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IInteractiveFeatureConfig): google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig;
+
+                    /**
+                     * Encodes the specified InteractiveFeatureConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.verify|verify} messages.
+                     * @param message InteractiveFeatureConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IInteractiveFeatureConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified InteractiveFeatureConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.verify|verify} messages.
+                     * @param message InteractiveFeatureConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IInteractiveFeatureConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an InteractiveFeatureConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns InteractiveFeatureConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig;
+
+                    /**
+                     * Decodes an InteractiveFeatureConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns InteractiveFeatureConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig;
+
+                    /**
+                     * Verifies an InteractiveFeatureConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an InteractiveFeatureConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns InteractiveFeatureConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig;
+
+                    /**
+                     * Creates a plain object from an InteractiveFeatureConfig message. Also converts values to other types if specified.
+                     * @param message InteractiveFeatureConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this InteractiveFeatureConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for InteractiveFeatureConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ConnectionConfig. */
+                interface IConnectionConfig {
+
+                    /** ConnectionConfig httpEndpointConfig */
+                    httpEndpointConfig?: (google.cloud.gsuiteaddons.v1.IHttpEndpointConfig|null);
+
+                    /** ConnectionConfig appsScriptEndpointConfig */
+                    appsScriptEndpointConfig?: (google.cloud.gsuiteaddons.v1.IAppsScriptEndpointConfig|null);
+
+                    /** ConnectionConfig cloudPubSubEndpointConfig */
+                    cloudPubSubEndpointConfig?: (google.cloud.gsuiteaddons.v1.ICloudPubSubEndpointConfig|null);
+
+                    /** ConnectionConfig dialogflowEndpointConfig */
+                    dialogflowEndpointConfig?: (google.cloud.gsuiteaddons.v1.IDialogflowEndpointConfig|null);
+                }
+
+                /** Represents a ConnectionConfig. */
+                class ConnectionConfig implements IConnectionConfig {
+
+                    /**
+                     * Constructs a new ConnectionConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IConnectionConfig);
+
+                    /** ConnectionConfig httpEndpointConfig. */
+                    public httpEndpointConfig?: (google.cloud.gsuiteaddons.v1.IHttpEndpointConfig|null);
+
+                    /** ConnectionConfig appsScriptEndpointConfig. */
+                    public appsScriptEndpointConfig?: (google.cloud.gsuiteaddons.v1.IAppsScriptEndpointConfig|null);
+
+                    /** ConnectionConfig cloudPubSubEndpointConfig. */
+                    public cloudPubSubEndpointConfig?: (google.cloud.gsuiteaddons.v1.ICloudPubSubEndpointConfig|null);
+
+                    /** ConnectionConfig dialogflowEndpointConfig. */
+                    public dialogflowEndpointConfig?: (google.cloud.gsuiteaddons.v1.IDialogflowEndpointConfig|null);
+
+                    /** ConnectionConfig config. */
+                    public config?: ("httpEndpointConfig"|"appsScriptEndpointConfig"|"cloudPubSubEndpointConfig"|"dialogflowEndpointConfig");
+
+                    /**
+                     * Creates a new ConnectionConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ConnectionConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IConnectionConfig): google.cloud.gsuiteaddons.v1.ConnectionConfig;
+
+                    /**
+                     * Encodes the specified ConnectionConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.ConnectionConfig.verify|verify} messages.
+                     * @param message ConnectionConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IConnectionConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ConnectionConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.ConnectionConfig.verify|verify} messages.
+                     * @param message ConnectionConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IConnectionConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ConnectionConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ConnectionConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.ConnectionConfig;
+
+                    /**
+                     * Decodes a ConnectionConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ConnectionConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.ConnectionConfig;
+
+                    /**
+                     * Verifies a ConnectionConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ConnectionConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ConnectionConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.ConnectionConfig;
+
+                    /**
+                     * Creates a plain object from a ConnectionConfig message. Also converts values to other types if specified.
+                     * @param message ConnectionConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.ConnectionConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ConnectionConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ConnectionConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a HttpEndpointConfig. */
+                interface IHttpEndpointConfig {
+
+                    /** HttpEndpointConfig commonUrl */
+                    commonUrl?: (string|null);
+
+                    /** HttpEndpointConfig perEventEndpointConfig */
+                    perEventEndpointConfig?: (google.cloud.gsuiteaddons.v1.IHttpPerEventEndpointConfig|null);
+                }
+
+                /** Represents a HttpEndpointConfig. */
+                class HttpEndpointConfig implements IHttpEndpointConfig {
+
+                    /**
+                     * Constructs a new HttpEndpointConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IHttpEndpointConfig);
+
+                    /** HttpEndpointConfig commonUrl. */
+                    public commonUrl?: (string|null);
+
+                    /** HttpEndpointConfig perEventEndpointConfig. */
+                    public perEventEndpointConfig?: (google.cloud.gsuiteaddons.v1.IHttpPerEventEndpointConfig|null);
+
+                    /** HttpEndpointConfig config. */
+                    public config?: ("commonUrl"|"perEventEndpointConfig");
+
+                    /**
+                     * Creates a new HttpEndpointConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns HttpEndpointConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IHttpEndpointConfig): google.cloud.gsuiteaddons.v1.HttpEndpointConfig;
+
+                    /**
+                     * Encodes the specified HttpEndpointConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.HttpEndpointConfig.verify|verify} messages.
+                     * @param message HttpEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IHttpEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified HttpEndpointConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.HttpEndpointConfig.verify|verify} messages.
+                     * @param message HttpEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IHttpEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a HttpEndpointConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns HttpEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.HttpEndpointConfig;
+
+                    /**
+                     * Decodes a HttpEndpointConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns HttpEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.HttpEndpointConfig;
+
+                    /**
+                     * Verifies a HttpEndpointConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a HttpEndpointConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns HttpEndpointConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.HttpEndpointConfig;
+
+                    /**
+                     * Creates a plain object from a HttpEndpointConfig message. Also converts values to other types if specified.
+                     * @param message HttpEndpointConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.HttpEndpointConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this HttpEndpointConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for HttpEndpointConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a HttpPerEventEndpointConfig. */
+                interface IHttpPerEventEndpointConfig {
+
+                    /** HttpPerEventEndpointConfig appCommandEndpoint */
+                    appCommandEndpoint?: (string|null);
+
+                    /** HttpPerEventEndpointConfig addedToSpaceEndpoint */
+                    addedToSpaceEndpoint?: (string|null);
+
+                    /** HttpPerEventEndpointConfig messageEndpoint */
+                    messageEndpoint?: (string|null);
+
+                    /** HttpPerEventEndpointConfig removedFromSpaceEndpoint */
+                    removedFromSpaceEndpoint?: (string|null);
+                }
+
+                /** Represents a HttpPerEventEndpointConfig. */
+                class HttpPerEventEndpointConfig implements IHttpPerEventEndpointConfig {
+
+                    /**
+                     * Constructs a new HttpPerEventEndpointConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IHttpPerEventEndpointConfig);
+
+                    /** HttpPerEventEndpointConfig appCommandEndpoint. */
+                    public appCommandEndpoint: string;
+
+                    /** HttpPerEventEndpointConfig addedToSpaceEndpoint. */
+                    public addedToSpaceEndpoint: string;
+
+                    /** HttpPerEventEndpointConfig messageEndpoint. */
+                    public messageEndpoint: string;
+
+                    /** HttpPerEventEndpointConfig removedFromSpaceEndpoint. */
+                    public removedFromSpaceEndpoint: string;
+
+                    /**
+                     * Creates a new HttpPerEventEndpointConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns HttpPerEventEndpointConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IHttpPerEventEndpointConfig): google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig;
+
+                    /**
+                     * Encodes the specified HttpPerEventEndpointConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig.verify|verify} messages.
+                     * @param message HttpPerEventEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IHttpPerEventEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified HttpPerEventEndpointConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig.verify|verify} messages.
+                     * @param message HttpPerEventEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IHttpPerEventEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a HttpPerEventEndpointConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns HttpPerEventEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig;
+
+                    /**
+                     * Decodes a HttpPerEventEndpointConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns HttpPerEventEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig;
+
+                    /**
+                     * Verifies a HttpPerEventEndpointConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a HttpPerEventEndpointConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns HttpPerEventEndpointConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig;
+
+                    /**
+                     * Creates a plain object from a HttpPerEventEndpointConfig message. Also converts values to other types if specified.
+                     * @param message HttpPerEventEndpointConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this HttpPerEventEndpointConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for HttpPerEventEndpointConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AppsScriptEndpointConfig. */
+                interface IAppsScriptEndpointConfig {
+
+                    /** AppsScriptEndpointConfig deploymentId */
+                    deploymentId?: (string|null);
+
+                    /** AppsScriptEndpointConfig perEventEndpointConfig */
+                    perEventEndpointConfig?: (google.cloud.gsuiteaddons.v1.IAppsScriptPerEventEndpointConfig|null);
+                }
+
+                /** Represents an AppsScriptEndpointConfig. */
+                class AppsScriptEndpointConfig implements IAppsScriptEndpointConfig {
+
+                    /**
+                     * Constructs a new AppsScriptEndpointConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IAppsScriptEndpointConfig);
+
+                    /** AppsScriptEndpointConfig deploymentId. */
+                    public deploymentId: string;
+
+                    /** AppsScriptEndpointConfig perEventEndpointConfig. */
+                    public perEventEndpointConfig?: (google.cloud.gsuiteaddons.v1.IAppsScriptPerEventEndpointConfig|null);
+
+                    /**
+                     * Creates a new AppsScriptEndpointConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AppsScriptEndpointConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IAppsScriptEndpointConfig): google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig;
+
+                    /**
+                     * Encodes the specified AppsScriptEndpointConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig.verify|verify} messages.
+                     * @param message AppsScriptEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IAppsScriptEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AppsScriptEndpointConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig.verify|verify} messages.
+                     * @param message AppsScriptEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IAppsScriptEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AppsScriptEndpointConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AppsScriptEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig;
+
+                    /**
+                     * Decodes an AppsScriptEndpointConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AppsScriptEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig;
+
+                    /**
+                     * Verifies an AppsScriptEndpointConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AppsScriptEndpointConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AppsScriptEndpointConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig;
+
+                    /**
+                     * Creates a plain object from an AppsScriptEndpointConfig message. Also converts values to other types if specified.
+                     * @param message AppsScriptEndpointConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AppsScriptEndpointConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AppsScriptEndpointConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AppsScriptPerEventEndpointConfig. */
+                interface IAppsScriptPerEventEndpointConfig {
+
+                    /** AppsScriptPerEventEndpointConfig appCommandEndpoint */
+                    appCommandEndpoint?: (string|null);
+
+                    /** AppsScriptPerEventEndpointConfig addedToSpaceEndpoint */
+                    addedToSpaceEndpoint?: (string|null);
+
+                    /** AppsScriptPerEventEndpointConfig messageEndpoint */
+                    messageEndpoint?: (string|null);
+
+                    /** AppsScriptPerEventEndpointConfig removedFromSpaceEndpoint */
+                    removedFromSpaceEndpoint?: (string|null);
+                }
+
+                /** Represents an AppsScriptPerEventEndpointConfig. */
+                class AppsScriptPerEventEndpointConfig implements IAppsScriptPerEventEndpointConfig {
+
+                    /**
+                     * Constructs a new AppsScriptPerEventEndpointConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IAppsScriptPerEventEndpointConfig);
+
+                    /** AppsScriptPerEventEndpointConfig appCommandEndpoint. */
+                    public appCommandEndpoint?: (string|null);
+
+                    /** AppsScriptPerEventEndpointConfig addedToSpaceEndpoint. */
+                    public addedToSpaceEndpoint?: (string|null);
+
+                    /** AppsScriptPerEventEndpointConfig messageEndpoint. */
+                    public messageEndpoint?: (string|null);
+
+                    /** AppsScriptPerEventEndpointConfig removedFromSpaceEndpoint. */
+                    public removedFromSpaceEndpoint?: (string|null);
+
+                    /**
+                     * Creates a new AppsScriptPerEventEndpointConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AppsScriptPerEventEndpointConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IAppsScriptPerEventEndpointConfig): google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig;
+
+                    /**
+                     * Encodes the specified AppsScriptPerEventEndpointConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig.verify|verify} messages.
+                     * @param message AppsScriptPerEventEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IAppsScriptPerEventEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AppsScriptPerEventEndpointConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig.verify|verify} messages.
+                     * @param message AppsScriptPerEventEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IAppsScriptPerEventEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AppsScriptPerEventEndpointConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AppsScriptPerEventEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig;
+
+                    /**
+                     * Decodes an AppsScriptPerEventEndpointConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AppsScriptPerEventEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig;
+
+                    /**
+                     * Verifies an AppsScriptPerEventEndpointConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AppsScriptPerEventEndpointConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AppsScriptPerEventEndpointConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig;
+
+                    /**
+                     * Creates a plain object from an AppsScriptPerEventEndpointConfig message. Also converts values to other types if specified.
+                     * @param message AppsScriptPerEventEndpointConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AppsScriptPerEventEndpointConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AppsScriptPerEventEndpointConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CloudPubSubEndpointConfig. */
+                interface ICloudPubSubEndpointConfig {
+
+                    /** CloudPubSubEndpointConfig topic */
+                    topic?: (string|null);
+                }
+
+                /** Represents a CloudPubSubEndpointConfig. */
+                class CloudPubSubEndpointConfig implements ICloudPubSubEndpointConfig {
+
+                    /**
+                     * Constructs a new CloudPubSubEndpointConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.ICloudPubSubEndpointConfig);
+
+                    /** CloudPubSubEndpointConfig topic. */
+                    public topic: string;
+
+                    /**
+                     * Creates a new CloudPubSubEndpointConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CloudPubSubEndpointConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.ICloudPubSubEndpointConfig): google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig;
+
+                    /**
+                     * Encodes the specified CloudPubSubEndpointConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig.verify|verify} messages.
+                     * @param message CloudPubSubEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.ICloudPubSubEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CloudPubSubEndpointConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig.verify|verify} messages.
+                     * @param message CloudPubSubEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.ICloudPubSubEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CloudPubSubEndpointConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CloudPubSubEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig;
+
+                    /**
+                     * Decodes a CloudPubSubEndpointConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CloudPubSubEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig;
+
+                    /**
+                     * Verifies a CloudPubSubEndpointConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CloudPubSubEndpointConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CloudPubSubEndpointConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig;
+
+                    /**
+                     * Creates a plain object from a CloudPubSubEndpointConfig message. Also converts values to other types if specified.
+                     * @param message CloudPubSubEndpointConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CloudPubSubEndpointConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CloudPubSubEndpointConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DialogflowEndpointConfig. */
+                interface IDialogflowEndpointConfig {
+
+                    /** DialogflowEndpointConfig dialogflowEdition */
+                    dialogflowEdition?: (google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition|keyof typeof google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition|null);
+
+                    /** DialogflowEndpointConfig agent */
+                    agent?: (string|null);
+                }
+
+                /** Represents a DialogflowEndpointConfig. */
+                class DialogflowEndpointConfig implements IDialogflowEndpointConfig {
+
+                    /**
+                     * Constructs a new DialogflowEndpointConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IDialogflowEndpointConfig);
+
+                    /** DialogflowEndpointConfig dialogflowEdition. */
+                    public dialogflowEdition: (google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition|keyof typeof google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition);
+
+                    /** DialogflowEndpointConfig agent. */
+                    public agent?: (string|null);
+
+                    /**
+                     * Creates a new DialogflowEndpointConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DialogflowEndpointConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IDialogflowEndpointConfig): google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig;
+
+                    /**
+                     * Encodes the specified DialogflowEndpointConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.verify|verify} messages.
+                     * @param message DialogflowEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IDialogflowEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DialogflowEndpointConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.verify|verify} messages.
+                     * @param message DialogflowEndpointConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IDialogflowEndpointConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DialogflowEndpointConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DialogflowEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig;
+
+                    /**
+                     * Decodes a DialogflowEndpointConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DialogflowEndpointConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig;
+
+                    /**
+                     * Verifies a DialogflowEndpointConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DialogflowEndpointConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DialogflowEndpointConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig;
+
+                    /**
+                     * Creates a plain object from a DialogflowEndpointConfig message. Also converts values to other types if specified.
+                     * @param message DialogflowEndpointConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DialogflowEndpointConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DialogflowEndpointConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace DialogflowEndpointConfig {
+
+                    /** DialogflowEdition enum. */
+                    enum DialogflowEdition {
+                        DIALOGFLOW_EDITION_UNSPECIFIED = 0,
+                        ES = 1,
+                        CX = 2
+                    }
+                }
+
+                /** Properties of an AppCommand. */
+                interface IAppCommand {
+
+                    /** AppCommand commandType */
+                    commandType?: (google.cloud.gsuiteaddons.v1.AppCommand.CommandType|keyof typeof google.cloud.gsuiteaddons.v1.AppCommand.CommandType|null);
+
+                    /** AppCommand commandId */
+                    commandId?: (number|null);
+
+                    /** AppCommand command */
+                    command?: (string|null);
+
+                    /** AppCommand displayName */
+                    displayName?: (string|null);
+
+                    /** AppCommand description */
+                    description?: (string|null);
+
+                    /** AppCommand dialogEnabled */
+                    dialogEnabled?: (boolean|null);
+
+                    /** AppCommand loadingNotificationMessage */
+                    loadingNotificationMessage?: (string|null);
+                }
+
+                /** Represents an AppCommand. */
+                class AppCommand implements IAppCommand {
+
+                    /**
+                     * Constructs a new AppCommand.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IAppCommand);
+
+                    /** AppCommand commandType. */
+                    public commandType: (google.cloud.gsuiteaddons.v1.AppCommand.CommandType|keyof typeof google.cloud.gsuiteaddons.v1.AppCommand.CommandType);
+
+                    /** AppCommand commandId. */
+                    public commandId: number;
+
+                    /** AppCommand command. */
+                    public command: string;
+
+                    /** AppCommand displayName. */
+                    public displayName: string;
+
+                    /** AppCommand description. */
+                    public description: string;
+
+                    /** AppCommand dialogEnabled. */
+                    public dialogEnabled: boolean;
+
+                    /** AppCommand loadingNotificationMessage. */
+                    public loadingNotificationMessage: string;
+
+                    /**
+                     * Creates a new AppCommand instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AppCommand instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IAppCommand): google.cloud.gsuiteaddons.v1.AppCommand;
+
+                    /**
+                     * Encodes the specified AppCommand message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AppCommand.verify|verify} messages.
+                     * @param message AppCommand message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IAppCommand, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AppCommand message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AppCommand.verify|verify} messages.
+                     * @param message AppCommand message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IAppCommand, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AppCommand message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AppCommand
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.AppCommand;
+
+                    /**
+                     * Decodes an AppCommand message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AppCommand
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.AppCommand;
+
+                    /**
+                     * Verifies an AppCommand message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AppCommand message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AppCommand
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.AppCommand;
+
+                    /**
+                     * Creates a plain object from an AppCommand message. Also converts values to other types if specified.
+                     * @param message AppCommand
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.AppCommand, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AppCommand to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AppCommand
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace AppCommand {
+
+                    /** CommandType enum. */
+                    enum CommandType {
+                        COMMAND_TYPE_UNSPECIFIED = 0,
+                        SLASH_COMMAND = 1,
+                        QUICK_COMMAND = 2,
+                        MESSAGE_ACTION = 3
+                    }
+                }
+
+                /** Properties of an UrlPattern. */
+                interface IUrlPattern {
+
+                    /** UrlPattern hostPattern */
+                    hostPattern?: (string|null);
+
+                    /** UrlPattern pathPrefix */
+                    pathPrefix?: (string|null);
+                }
+
+                /** Represents an UrlPattern. */
+                class UrlPattern implements IUrlPattern {
+
+                    /**
+                     * Constructs a new UrlPattern.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IUrlPattern);
+
+                    /** UrlPattern hostPattern. */
+                    public hostPattern: string;
+
+                    /** UrlPattern pathPrefix. */
+                    public pathPrefix: string;
+
+                    /**
+                     * Creates a new UrlPattern instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UrlPattern instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IUrlPattern): google.cloud.gsuiteaddons.v1.UrlPattern;
+
+                    /**
+                     * Encodes the specified UrlPattern message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.UrlPattern.verify|verify} messages.
+                     * @param message UrlPattern message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IUrlPattern, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UrlPattern message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.UrlPattern.verify|verify} messages.
+                     * @param message UrlPattern message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IUrlPattern, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UrlPattern message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UrlPattern
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.UrlPattern;
+
+                    /**
+                     * Decodes an UrlPattern message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UrlPattern
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.UrlPattern;
+
+                    /**
+                     * Verifies an UrlPattern message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UrlPattern message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UrlPattern
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.UrlPattern;
+
+                    /**
+                     * Creates a plain object from an UrlPattern message. Also converts values to other types if specified.
+                     * @param message UrlPattern
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.UrlPattern, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UrlPattern to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UrlPattern
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
