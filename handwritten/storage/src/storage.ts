@@ -923,21 +923,16 @@ export class Storage {
           options.retryOptions?.autoRetry !== undefined
             ? options.retryOptions?.autoRetry
             : AUTO_RETRY_DEFAULT,
-        maxRetries: options.retryOptions?.maxRetries
-          ? options.retryOptions?.maxRetries
-          : MAX_RETRY_DEFAULT,
-        retryDelayMultiplier: options.retryOptions?.retryDelayMultiplier
-          ? options.retryOptions?.retryDelayMultiplier
-          : RETRY_DELAY_MULTIPLIER_DEFAULT,
-        totalTimeout: options.retryOptions?.totalTimeout
-          ? options.retryOptions?.totalTimeout
-          : TOTAL_TIMEOUT_DEFAULT,
-        maxRetryDelay: options.retryOptions?.maxRetryDelay
-          ? options.retryOptions?.maxRetryDelay
-          : MAX_RETRY_DELAY_DEFAULT,
-        retryableErrorFn: options.retryOptions?.retryableErrorFn
-          ? options.retryOptions?.retryableErrorFn
-          : RETRYABLE_ERR_FN_DEFAULT,
+        maxRetries: options.retryOptions?.maxRetries ?? MAX_RETRY_DEFAULT,
+        retryDelayMultiplier:
+          options.retryOptions?.retryDelayMultiplier ??
+          RETRY_DELAY_MULTIPLIER_DEFAULT,
+        totalTimeout:
+          options.retryOptions?.totalTimeout ?? TOTAL_TIMEOUT_DEFAULT,
+        maxRetryDelay:
+          options.retryOptions?.maxRetryDelay ?? MAX_RETRY_DELAY_DEFAULT,
+        retryableErrorFn:
+          options.retryOptions?.retryableErrorFn ?? RETRYABLE_ERR_FN_DEFAULT,
         idempotencyStrategy:
           options.retryOptions?.idempotencyStrategy !== undefined
             ? options.retryOptions?.idempotencyStrategy
@@ -973,6 +968,7 @@ export class Storage {
     this.storageTransport = new StorageTransport({
       ...config,
       ...options,
+      retryOptions: this.retryOptions,
       showCustomEndpointHint: Boolean(
         !configuredUniverse && hasCustomApiEndpoint,
       ),

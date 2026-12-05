@@ -4368,6 +4368,63 @@ describe('File', () => {
       assert.strictEqual(isPublic, true);
       assert.strictEqual(gaxiosStub.calledOnce, true);
     });
+
+    it('should configure bounded ms-scaled retryConfig and respect autoRetry', done => {
+      gaxiosStub.resolves({data: {}});
+      const originalRetryOptions = {...file.storage.retryOptions};
+      file.storage.retryOptions.maxRetries = 2;
+      file.storage.retryOptions.maxRetryDelay = 64;
+      file.storage.retryOptions.totalTimeout = 600;
+      file.storage.retryOptions.autoRetry = true;
+
+      file.isPublic(err => {
+        try {
+          assert.ifError(err);
+          const {retryConfig} = gaxiosStub.getCall(0).args[0];
+          assert.strictEqual(retryConfig.retry, 2);
+          assert.strictEqual(retryConfig.noResponseRetries, 2);
+          assert.strictEqual(retryConfig.maxRetryDelay, 64_000);
+          assert.strictEqual(retryConfig.totalTimeout, 600_000);
+
+          const err503AtLimit = {
+            response: {status: 503},
+            config: {
+              method: 'GET',
+              url: 'https://storage.googleapis.com/storage/v1/b/b/o/o',
+              retryConfig: {
+                retry: 2,
+                currentRetryAttempt: 2,
+                timeOfFirstRequest: Date.now(),
+              },
+            },
+          } as unknown as GaxiosError;
+          assert.strictEqual(retryConfig.shouldRetry(err503AtLimit), false);
+
+          file.storage.retryOptions.autoRetry = false;
+          file.isPublic(err2 => {
+            try {
+              assert.ifError(err2);
+              const {retryConfig: disabledConfig} =
+                gaxiosStub.getCall(1).args[0];
+              assert.strictEqual(disabledConfig.retry, 0);
+              assert.strictEqual(
+                disabledConfig.shouldRetry({
+                  response: {status: 503},
+                  config: {method: 'GET', url: '/test'},
+                }),
+                false,
+              );
+              done();
+            } finally {
+              Object.assign(file.storage.retryOptions, originalRetryOptions);
+            }
+          });
+        } catch (e) {
+          Object.assign(file.storage.retryOptions, originalRetryOptions);
+          done(e);
+        }
+      });
+    });
   });
 
   describe('moveFileAtomic', () => {

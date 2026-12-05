@@ -17,7 +17,7 @@ import {proxyquire} from 'google-test-utils';
 import assert from 'assert';
 import {describe, it, beforeEach, afterEach} from 'mocha';
 import {util, ServiceObject} from '../src/nodejs-common/index.js';
-import {HmacKeyMetadata, IdempotencyStrategy} from '../src/index.js';
+import {HmacKey, HmacKeyMetadata, IdempotencyStrategy} from '../src/index.js';
 
 const sandbox = sinon.createSandbox();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -104,6 +104,36 @@ describe('HmacKey', () => {
       };
 
       hmacKey.setMetadata({accessId: ACCESS_ID}, done);
+    });
+  });
+
+  describe('setMetadata', () => {
+    it('should disable autoRetry when etag is absent and keep it enabled when etag is provided', async () => {
+      const storage = {
+        projectId: 'my-project',
+        retryOptions: {
+          autoRetry: true,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+        },
+      };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const realHmacKey = new HmacKey(storage as any, ACCESS_ID);
+
+      const seenAutoRetry: Array<boolean | undefined> = [];
+      sandbox
+        .stub(ServiceObject.prototype, 'setMetadata')
+        .callsFake(async () => {
+          seenAutoRetry.push(storage.retryOptions.autoRetry);
+          return [{} as HmacKeyMetadata];
+        });
+
+      await realHmacKey.setMetadata({state: 'INACTIVE'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      await realHmacKey.setMetadata({state: 'INACTIVE', etag: 'test-etag'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      assert.deepStrictEqual(seenAutoRetry, [false, true]);
     });
   });
 });

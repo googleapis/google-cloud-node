@@ -13,15 +13,23 @@
 // limitations under the License.
 
 import {describe} from 'mocha';
+import * as http from 'http';
+import {AddressInfo} from 'net';
+import nock from 'nock';
 import {
   StorageRequestOptions,
   StorageTransport,
+  buildGaxiosRetryConfig,
 } from '../src/storage-transport.js';
-import {AuthClient, GoogleAuth, OAuth2Client} from 'google-auth-library';
+import {AuthClient, GoogleAuth, JWT, OAuth2Client} from 'google-auth-library';
 import sinon, {createSandbox} from 'sinon';
 import assert from 'assert';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
-import {RETRYABLE_ERR_FN_DEFAULT} from '../src/storage.js';
+import {
+  IdempotencyStrategy,
+  RETRYABLE_ERR_FN_DEFAULT,
+  Storage,
+} from '../src/storage.js';
 import {
   Gaxios,
   GaxiosError,
@@ -105,9 +113,10 @@ describe('Storage Transport', () => {
     const calledWith = requestStub.getCall(0).args[0];
 
     assert.strictEqual(calledWith.retryConfig.retry, 3);
+    assert.strictEqual(calledWith.retryConfig.noResponseRetries, 3);
     assert.strictEqual(calledWith.retryConfig.retryDelayMultiplier, 2);
-    assert.strictEqual(calledWith.retryConfig.maxRetryDelay, 100);
-    assert.strictEqual(calledWith.retryConfig.totalTimeout, 1000);
+    assert.strictEqual(calledWith.retryConfig.maxRetryDelay, 100_000);
+    assert.strictEqual(calledWith.retryConfig.totalTimeout, 1_000_000);
   });
 
   it('should append GCCL_GCS_CMD_KEY to x-goog-api-client header if present', async () => {
@@ -833,6 +842,414 @@ describe('Storage Transport', () => {
         MISMATCH,
       );
       assert.strictEqual(requestStub.calledOnce, true);
+    });
+  });
+
+  describe('buildGaxiosRetryConfig', () => {
+    it('should enforce maxRetries and noResponseRetries caps in shouldRetry', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 2,
+        maxRetryDelay: 64,
+        totalTimeout: 600,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+
+      assert.strictEqual(retryConfig.retry, 2);
+      assert.strictEqual(retryConfig.noResponseRetries, 2);
+      assert.strictEqual(retryConfig.maxRetryDelay, 64_000);
+      assert.strictEqual(retryConfig.totalTimeout, 600_000);
+
+      const mkHttpErr = (attempt: number) =>
+        ({
+          response: {status: 503},
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/test',
+            retryConfig: {
+              retry: 2,
+              noResponseRetries: 2,
+              currentRetryAttempt: attempt,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        }) as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(0)), true);
+      assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(1)), true);
+      assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(2)), false);
+
+      const mkNetErr = (attempt: number) =>
+        ({
+          code: 'ECONNREFUSED',
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/test',
+            retryConfig: {
+              retry: 5,
+              noResponseRetries: 1,
+              currentRetryAttempt: attempt,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        }) as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(mkNetErr(0)), true);
+      assert.strictEqual(retryConfig.shouldRetry!(mkNetErr(1)), false);
+    });
+
+    it('should stop retrying once totalTimeout has elapsed or is zero', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 10,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+
+      const expiredErr = {
+        response: {status: 503},
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          retryConfig: {
+            retry: 5,
+            currentRetryAttempt: 0,
+            timeOfFirstRequest: Date.now() - 10_001,
+          },
+        },
+      } as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(expiredErr), false);
+
+      const zeroTimeoutConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 0,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+      assert.strictEqual(
+        zeroTimeoutConfig.shouldRetry!({
+          response: {status: 503},
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/test',
+            retryConfig: {
+              retry: 5,
+              currentRetryAttempt: 0,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        } as unknown as GaxiosError),
+        false,
+      );
+    });
+
+    it('should not retry user-initiated aborts, autoRetry: false, RetryNever, or maxRetries: 0', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 3,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+
+      const controller = new AbortController();
+      controller.abort();
+      const userAbortErr = {
+        code: 'AbortError',
+        message: 'The operation was aborted',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          signal: controller.signal,
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(retryConfig.shouldRetry!(userAbortErr), false);
+
+      const timeoutErr = {
+        code: 'TimeoutError',
+        message: 'The operation was aborted due to timeout',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          signal: {aborted: true, reason: {name: 'TimeoutError'}},
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(retryConfig.shouldRetry!(timeoutErr), true);
+
+      const err503 = {
+        response: {status: 503},
+        config: {method: 'GET', url: 'https://storage.googleapis.com/test'},
+      } as unknown as GaxiosError;
+
+      assert.strictEqual(
+        buildGaxiosRetryConfig({autoRetry: false}).shouldRetry!(err503),
+        false,
+      );
+      assert.strictEqual(
+        buildGaxiosRetryConfig({
+          idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        }).shouldRetry!(err503),
+        false,
+      );
+      assert.strictEqual(
+        buildGaxiosRetryConfig({maxRetries: 0}).shouldRetry!(err503),
+        false,
+      );
+    });
+
+    it('should still cap retries via closure fallback when errors lack config.retryConfig', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 2,
+        retryableErrorFn: () => true,
+      });
+
+      const bareErr = {
+        response: {status: 503},
+      } as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), false);
+    });
+  });
+
+  describe('end-to-end bounded retry behavior (loopback HTTP)', () => {
+    let server: http.Server;
+    let endpoint: string;
+    let hits: number;
+    let statusCode: number;
+    let allowPostSuccess: boolean;
+
+    function createAuthClient() {
+      const auth = new JWT({email: 'test@example.com', key: 'fake'});
+      auth.credentials = {
+        access_token: 'fake-token',
+        expiry_date: Date.now() + 3600_000,
+      };
+      return auth;
+    }
+
+    beforeEach(async () => {
+      nock.enableNetConnect('127.0.0.1');
+      hits = 0;
+      statusCode = 503;
+      allowPostSuccess = false;
+      server = http.createServer((req, res) => {
+        hits++;
+        if (allowPostSuccess && req.method === 'POST') {
+          req.resume();
+          req.on('end', () => {
+            res.writeHead(200, {'content-type': 'application/json'});
+            res.end(JSON.stringify({name: 'o', bucket: 'b', generation: '1'}));
+          });
+          return;
+        }
+        res.writeHead(statusCode, {'content-type': 'application/json'});
+        res.end(
+          JSON.stringify({error: {code: statusCode, message: 'service down'}}),
+        );
+      });
+      await new Promise<void>(resolve =>
+        server.listen(0, '127.0.0.1', resolve),
+      );
+      const addr = server.address() as AddressInfo;
+      endpoint = `http://127.0.0.1:${addr.port}`;
+    });
+
+    afterEach(async () => {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      nock.disableNetConnect();
+    });
+
+    it('should stop after maxRetries+1 attempts with no TimeoutNegativeWarning and single-layer retry checks', async () => {
+      const warnings: string[] = [];
+      const onWarning = (w: Error) => warnings.push(`${w.name}: ${w.message}`);
+      process.on('warning', onWarning);
+
+      const seenAttempts: number[] = [];
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          retryableErrorFn: err => {
+            seenAttempts.push(
+              err?.config?.retryConfig?.currentRetryAttempt ?? -1,
+            );
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
+        },
+      });
+
+      try {
+        await assert.rejects(
+          storage.bucket('b').file('o').getMetadata(),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        // 1 initial attempt + 2 retries = 3 requests
+        assert.strictEqual(hits, 3);
+        // Inner adapter must not re-run retries; retryableErrorFn only runs while attempt < maxRetries
+        assert.deepStrictEqual(seenAttempts, [0, 1]);
+        assert.deepStrictEqual(
+          warnings.filter(w => w.includes('TimeoutNegativeWarning')),
+          [],
+        );
+      } finally {
+        process.removeListener('warning', onWarning);
+      }
+    });
+
+    it('should stop retrying when totalTimeout (in seconds) expires before maxRetries', async () => {
+      const warnings: string[] = [];
+      const onWarning = (w: Error) => warnings.push(`${w.name}: ${w.message}`);
+      process.on('warning', onWarning);
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 10,
+          totalTimeout: 0.25,
+          maxRetryDelay: 64,
+        },
+      });
+
+      try {
+        const t0 = Date.now();
+        await assert.rejects(
+          storage.bucket('b').file('o').getMetadata(),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        const elapsed = Date.now() - t0;
+        assert.ok(hits >= 2 && hits < 10, `Expected bounded hits, got ${hits}`);
+        assert.ok(
+          elapsed < 2000,
+          `Expected quick timeout stop, took ${elapsed}ms`,
+        );
+        assert.deepStrictEqual(
+          warnings.filter(w => w.includes('TimeoutNegativeWarning')),
+          [],
+        );
+      } finally {
+        process.removeListener('warning', onWarning);
+      }
+    });
+
+    it('should bound retries on 429 for idempotent simple uploads and honor maxRetries: 0', async () => {
+      statusCode = 429;
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 0},
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 429);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+    });
+
+    it('should bound retries on File#isPublic and respect autoRetry: false', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 1},
+      });
+
+      await assert.rejects(storage.bucket('b').file('o').isPublic());
+      assert.strictEqual(hits, 2);
+
+      hits = 0;
+      storage.retryOptions.autoRetry = false;
+      await assert.rejects(storage.bucket('b').file('o').isPublic());
+      assert.strictEqual(hits, 1);
+    });
+
+    it('should restore autoRetry after save({resumable: false}) and bound subsequent exists() retries', async () => {
+      allowPostSuccess = true;
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 1},
+      });
+
+      await storage
+        .bucket('b')
+        .file('o')
+        .save('hello', {resumable: false, validation: false});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      hits = 0;
+      await assert.rejects(
+        storage.bucket('b').file('o').exists(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 2);
+    });
+
+    it('should bound retries on refused connections (no response)', async () => {
+      // Grab an unused ephemeral port and immediately close it so connections are refused
+      const closedServer = http.createServer();
+      await new Promise<void>(resolve =>
+        closedServer.listen(0, '127.0.0.1', resolve),
+      );
+      const {port} = closedServer.address() as AddressInfo;
+      await new Promise<void>(resolve => closedServer.close(() => resolve()));
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: `http://127.0.0.1:${port}`,
+        retryOptions: {maxRetries: 1},
+      });
+
+      await assert.rejects(storage.bucket('b').file('o').getMetadata());
+    });
+
+    it('should perform bounded retries via inner Gaxios when custom authClient invokes adapter directly without defaultAdapter', async () => {
+      const customAuth = createAuthClient();
+      customAuth.request = (async (opts: unknown) => {
+        const options = opts as {adapter?: (o: unknown) => Promise<unknown>};
+        return options.adapter!(opts);
+      }) as typeof customAuth.request;
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: customAuth,
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 2},
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 3);
     });
   });
 });
