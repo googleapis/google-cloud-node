@@ -38,14 +38,6 @@ export interface ClientOptions
   apiEndpoint?: string;
   gaxServerStreamingRetries?: boolean;
   /**
-   * An API key to use instead of credentials. Cannot be used with
-   * `credentials`. Because API keys do not include a universe domain, they
-   * cannot be cross-checked against the client's universe domain. Specifying
-   * `universeDomain` explicitly is recommended; if omitted, it defaults to
-   * `googleapis.com`.
-   */
-  apiKey?: string;
-  /**
    * The default service domain for a given Cloud universe (defaults to
    * `googleapis.com`). Used to construct the default endpoint and validate
    * against the credentials' universe domain (forwarded to `GoogleAuth` only

@@ -54,14 +54,6 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
   httpRules?: Array<google.api.IHttpRule>;
   numericEnums?: boolean;
   /**
-   * An API key to use instead of credentials. Cannot be used with
-   * `credentials`. Because API keys do not include a universe domain, they
-   * cannot be cross-checked against the client's universe domain. Specifying
-   * `universeDomain` explicitly is recommended; if omitted, it defaults to
-   * `googleapis.com`.
-   */
-  apiKey?: string;
-  /**
    * The default service domain for a given Cloud universe (defaults to
    * `googleapis.com`). Used to validate against the credentials' universe
    * domain rather than forwarded to `GoogleAuth`, except when `apiKey` is the
