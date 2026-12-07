@@ -438,8 +438,12 @@ class InstanceConfig extends common.GrpcServiceObject {
         headers: this.resourceHeader_,
       },
       (err, resp) => {
-        if (!err && !reqOpts.validateOnly) {
-          this.parent.instanceConfigs_.delete(this.id);
+        if (
+          !err &&
+          !reqOpts.validateOnly &&
+          this.parent.instanceConfigs_.get(this.formattedName_) === this
+        ) {
+          this.parent.instanceConfigs_.delete(this.formattedName_);
         }
         callback!(err, resp!);
       },
