@@ -30,6 +30,7 @@ import {
   DownloadResponse,
   DownloadManyFilesOptions,
 } from '../src/index.js';
+import * as storageIndex from '../src/index.js';
 import assert from 'assert';
 import {describe, it, beforeEach, before, afterEach, after} from 'mocha';
 import * as path from 'path';
@@ -1181,6 +1182,31 @@ describe('Transfer Manager', () => {
       let authClient: GoogleAuth;
       let requestStub: sinon.SinonStub;
 
+      function stubMultipartRequests(
+        stub: sinon.SinonStub,
+        uploadId = 'id-1',
+      ): Array<{method: string; url: string}> {
+        const seenRequests: Array<{method: string; url: string}> = [];
+        stub.callsFake(async (opts: {method?: string; url?: string | URL}) => {
+          const method = opts.method || 'GET';
+          const url = String(opts.url);
+          seenRequests.push({method, url});
+          if (method === 'POST' && url.includes('?uploads')) {
+            return {
+              data: Buffer.from(
+                `<InitiateMultipartUploadResult><UploadId>${uploadId}</UploadId></InitiateMultipartUploadResult>`,
+              ),
+              headers: {},
+            } as unknown as GaxiosResponse;
+          }
+          return {
+            data: '<CompleteMultipartUploadResult/>',
+            headers: {etag: '"etag-1"'},
+          } as unknown as GaxiosResponse;
+        });
+        return seenRequests;
+      }
+
       beforeEach(() => {
         authClient = new GoogleAuth({
           credentials: {
@@ -1189,14 +1215,8 @@ describe('Transfer Manager', () => {
             private_key: 'not-a-real-key',
           },
         });
-        requestStub = sandbox.stub(authClient, 'request').resolves({
-          data: Buffer.from(
-            `<InitiateMultipartUploadResult>
-              <UploadId>upload-1</UploadId>
-            </InitiateMultipartUploadResult>`,
-          ),
-          headers: {},
-        } as unknown as GaxiosResponse);
+        requestStub = sandbox.stub(authClient, 'request');
+        stubMultipartRequests(requestStub, 'upload-1');
         transferManager.bucket.storage.storageTransport.authClient = authClient;
       });
 
@@ -1225,6 +1245,9 @@ describe('Transfer Manager', () => {
         'trailing-underscore_',
         '192.168.1.1',
         'Uppercase-Bucket',
+        'a'.repeat(64),
+        `${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(31)}`,
+        `${'a'.repeat(64)}.b`,
       ];
 
       for (const badBucketName of invalidBucketNames) {
@@ -1238,45 +1261,90 @@ describe('Transfer Manager', () => {
         });
       }
 
-      it('should accept valid bucket names with dots, hyphens, and underscores', async () => {
-        const validBucketName = 'my.valid_bucket-1';
-        transferManager.bucket.name = validBucketName;
-        await transferManager.uploadFileInChunks(filePath, {
-          uploadName: 'file.txt',
-          validation: false,
-        });
+      const validBucketNames = [
+        'my.valid_bucket-1',
+        'abc',
+        'a'.repeat(63),
+        `${'a'.repeat(63)}.b`,
+        `${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(30)}`,
+      ];
 
-        assert.strictEqual(requestStub.callCount, 3);
-        for (const call of requestStub.getCalls()) {
-          const parsedUrl = new URL(call.args[0].url);
-          assert.strictEqual(
-            parsedUrl.hostname,
-            `${validBucketName}.storage.googleapis.com`,
-          );
-          assert.strictEqual(parsedUrl.protocol, 'https:');
+      for (const validBucketName of validBucketNames) {
+        it(`should accept valid bucket name length/format (${validBucketName.length} chars) in virtual-hosted mode`, async () => {
+          transferManager.bucket.name = validBucketName;
+          await transferManager.uploadFileInChunks(filePath, {
+            uploadName: 'file.txt',
+            validation: false,
+          });
+
+          assert.strictEqual(requestStub.callCount, 3);
+          for (const call of requestStub.getCalls()) {
+            const parsedUrl = new URL(String(call.args[0].url));
+            assert.strictEqual(
+              parsedUrl.hostname,
+              `${validBucketName}.storage.googleapis.com`,
+            );
+            assert.strictEqual(parsedUrl.protocol, 'https:');
+          }
+        });
+      }
+
+      it('should accept emulator-style bucket names in path-style mode while still rejecting unsafe path-style bucket names', async () => {
+        const customStorage = new Storage({
+          apiEndpoint: 'http://localhost:4443',
+          retryOptions: {autoRetry: false},
+        });
+        customStorage.storageTransport.authClient = authClient;
+
+        for (const emulatorBucketName of ['MyBucket', 'b1']) {
+          const seenRequests = stubMultipartRequests(requestStub);
+          const customBucket = new Bucket(customStorage, emulatorBucketName);
+          const customTransferManager = new TransferManager(customBucket);
+
+          await customTransferManager.uploadFileInChunks(filePath, {
+            uploadName: 'file.txt',
+            validation: false,
+          });
+
+          assert.strictEqual(seenRequests.length, 3);
+          for (const req of seenRequests) {
+            const parsedUrl = new URL(req.url);
+            assert.strictEqual(parsedUrl.origin, 'http://localhost:4443');
+            assert.strictEqual(
+              parsedUrl.pathname,
+              `/${emulatorBucketName}/file.txt`,
+            );
+          }
         }
+
+        requestStub.resetHistory();
+        for (const badPathBucket of [
+          '.',
+          '..',
+          'bucket/sub',
+          'bucket\\sub',
+          'bucket\0null',
+          'bucket\nnewline',
+        ]) {
+          assert.throws(
+            () =>
+              new XMLMultiPartUploadHelper(
+                new Bucket(customStorage, badPathBucket),
+                'file.txt',
+              ),
+            /Invalid bucket name/,
+          );
+        }
+        assert.strictEqual(requestStub.called, false);
       });
 
       it('should encode special characters in fileName and uploadId across initiate, uploadPart, and complete requests', async () => {
         const specialFileName = 'dir/sub folder/file?a=1#frag&b=2';
         const specialUploadId = 'id?evil=1#frag&partNumber=99 with spaces';
-        const seenRequests: Array<{method: string; url: string}> = [];
-
-        requestStub.callsFake(async (opts: {method: string; url: string}) => {
-          seenRequests.push({method: opts.method, url: opts.url});
-          if (opts.method === 'POST' && opts.url.includes('?uploads')) {
-            return {
-              data: Buffer.from(
-                `<InitiateMultipartUploadResult><UploadId>${specialUploadId}</UploadId></InitiateMultipartUploadResult>`,
-              ),
-              headers: {},
-            } as unknown as GaxiosResponse;
-          }
-          return {
-            data: '<CompleteMultipartUploadResult/>',
-            headers: {etag: '"etag-1"'},
-          } as unknown as GaxiosResponse;
-        });
+        const seenRequests = stubMultipartRequests(
+          requestStub,
+          specialUploadId,
+        );
 
         await transferManager.uploadFileInChunks(filePath, {
           uploadName: specialFileName,
@@ -1367,32 +1435,65 @@ describe('Transfer Manager', () => {
         assert.strictEqual(abortUrl.searchParams.get('other'), null);
       });
 
-      it('should reject empty fileName and dot-segment fileNames against path-style endpoints before calling authClient.request', async () => {
+      it('should encode %, %2e%2e/foo, and backslashes in object names while rejecting empty, dot-segment, and lone-surrogate names', async () => {
         const customStorage = new Storage({
           apiEndpoint: 'http://localhost:4443',
           retryOptions: {autoRetry: false},
         });
         customStorage.storageTransport.authClient = authClient;
         const customBucket = new Bucket(customStorage, 'my-bucket');
+        const customTransferManager = new TransferManager(customBucket);
 
+        const encodedCases = [
+          {fileName: '100%done.txt', expectedPath: '/my-bucket/100%25done.txt'},
+          {
+            fileName: '%2e%2e/foo',
+            expectedPath: '/my-bucket/%252e%252e/foo',
+          },
+          {
+            fileName: 'dir\\file.txt',
+            expectedPath: '/my-bucket/dir%5Cfile.txt',
+          },
+        ];
+        for (const {fileName, expectedPath} of encodedCases) {
+          const seenRequests = stubMultipartRequests(requestStub);
+          await customTransferManager.uploadFileInChunks(filePath, {
+            uploadName: fileName,
+            validation: false,
+          });
+          assert.strictEqual(seenRequests.length, 3);
+          for (const req of seenRequests) {
+            assert.strictEqual(new URL(req.url).pathname, expectedPath);
+          }
+        }
+
+        requestStub.resetHistory();
         assert.throws(
           () => new XMLMultiPartUploadHelper(customBucket, ''),
           /Invalid file name: file name must be a non-empty string/,
         );
+        assert.throws(
+          () => new XMLMultiPartUploadHelper(customBucket, '\uD800'),
+          /Invalid file name/,
+        );
 
-        for (const badFileName of ['../other-bucket/secret.txt', 'a/../b']) {
+        for (const badFileName of [
+          '.',
+          './foo',
+          '../other-bucket/secret.txt',
+          'a/../b',
+        ]) {
           assert.throws(
             () => new XMLMultiPartUploadHelper(customBucket, badFileName),
-            /object name must not contain "\." or "\.\." path segments/,
+            /XML multipart upload does not support "\." or "\.\." path segments; use bucket\.upload\(\) instead/,
           );
         }
 
-        const customTransferManager = new TransferManager(customBucket);
         await assert.rejects(
           customTransferManager.uploadFileInChunks(filePath, {
             uploadName: 'a/../b',
           }),
-          /object name must not contain "\." or "\.\." path segments/,
+          /XML multipart upload does not support "\." or "\.\." path segments/,
         );
         assert.strictEqual(requestStub.called, false);
       });
@@ -1406,31 +1507,16 @@ describe('Transfer Manager', () => {
         const customBucket = new Bucket(customStorage, 'my-bucket');
         const customTransferManager = new TransferManager(customBucket);
 
-        const seenUrls: string[] = [];
-        requestStub.callsFake(async (opts: {method: string; url: string}) => {
-          seenUrls.push(opts.url);
-          if (opts.method === 'POST' && opts.url.includes('?uploads')) {
-            return {
-              data: Buffer.from(
-                '<InitiateMultipartUploadResult><UploadId>id-1</UploadId></InitiateMultipartUploadResult>',
-              ),
-              headers: {},
-            } as unknown as GaxiosResponse;
-          }
-          return {
-            data: '<CompleteMultipartUploadResult/>',
-            headers: {etag: '"etag-1"'},
-          } as unknown as GaxiosResponse;
-        });
+        const seenRequests = stubMultipartRequests(requestStub);
 
         await customTransferManager.uploadFileInChunks(filePath, {
           uploadName: '/leading//repeated.txt',
           validation: false,
         });
 
-        assert.strictEqual(seenUrls.length, 3);
-        for (const rawUrl of seenUrls) {
-          const parsedUrl = new URL(rawUrl);
+        assert.strictEqual(seenRequests.length, 3);
+        for (const req of seenRequests) {
+          const parsedUrl = new URL(req.url);
           assert.strictEqual(parsedUrl.origin, 'http://127.0.0.1:9000');
           assert.strictEqual(
             parsedUrl.pathname,
@@ -1487,31 +1573,16 @@ describe('Transfer Manager', () => {
           const customBucket = new Bucket(customStorage, 'my.bucket_1-test');
           const customTransferManager = new TransferManager(customBucket);
 
-          const seenUrls: string[] = [];
-          requestStub.callsFake(async (opts: {method: string; url: string}) => {
-            seenUrls.push(opts.url);
-            if (opts.method === 'POST' && opts.url.includes('?uploads')) {
-              return {
-                data: Buffer.from(
-                  '<InitiateMultipartUploadResult><UploadId>id-1</UploadId></InitiateMultipartUploadResult>',
-                ),
-                headers: {},
-              } as unknown as GaxiosResponse;
-            }
-            return {
-              data: '<CompleteMultipartUploadResult/>',
-              headers: {etag: '"etag-1"'},
-            } as unknown as GaxiosResponse;
-          });
+          const seenRequests = stubMultipartRequests(requestStub);
 
           await customTransferManager.uploadFileInChunks(filePath, {
             uploadName: 'nested/sub folder/file name.txt',
             validation: false,
           });
 
-          assert.strictEqual(seenUrls.length, 3);
-          for (const rawUrl of seenUrls) {
-            const parsedUrl = new URL(rawUrl);
+          assert.strictEqual(seenRequests.length, 3);
+          for (const req of seenRequests) {
+            const parsedUrl = new URL(req.url);
             assert.strictEqual(parsedUrl.origin, expectedOrigin);
             assert.strictEqual(
               parsedUrl.pathname,
@@ -1520,6 +1591,70 @@ describe('Transfer Manager', () => {
           }
         });
       }
+
+      it('should keep non-canonical default endpoints virtual-hosted', async () => {
+        for (const nonCanonicalDefault of [
+          'storage.googleapis.com',
+          'https://storage.googleapis.com/',
+        ]) {
+          const storage = new Storage({
+            apiEndpoint: nonCanonicalDefault,
+            retryOptions: {autoRetry: false},
+          });
+          storage.storageTransport.authClient = authClient;
+          const seenRequests = stubMultipartRequests(requestStub);
+          const tm = new TransferManager(new Bucket(storage, 'my-bucket'));
+
+          await tm.uploadFileInChunks(filePath, {
+            uploadName: 'folder/t.txt',
+            validation: false,
+          });
+
+          assert.strictEqual(seenRequests.length, 3);
+          for (const req of seenRequests) {
+            const parsedUrl = new URL(req.url);
+            assert.strictEqual(parsedUrl.protocol, 'https:');
+            assert.strictEqual(
+              parsedUrl.hostname,
+              'my-bucket.storage.googleapis.com',
+            );
+            assert.strictEqual(parsedUrl.pathname, '/folder/t.txt');
+          }
+        }
+      });
+
+      it('should use path-style URLs when STORAGE_EMULATOR_HOST is configured', async () => {
+        const originalEmulatorHost = process.env.STORAGE_EMULATOR_HOST;
+        try {
+          process.env.STORAGE_EMULATOR_HOST = 'http://localhost:9023';
+          const emulatorStorage = new Storage({
+            retryOptions: {autoRetry: false},
+          });
+          emulatorStorage.storageTransport.authClient = authClient;
+          const seenRequests = stubMultipartRequests(requestStub);
+          const emulatorTm = new TransferManager(
+            new Bucket(emulatorStorage, 'MyEmulatorBucket'),
+          );
+
+          await emulatorTm.uploadFileInChunks(filePath, {
+            uploadName: 'obj.txt',
+            validation: false,
+          });
+
+          assert.strictEqual(seenRequests.length, 3);
+          for (const req of seenRequests) {
+            const parsedUrl = new URL(req.url);
+            assert.strictEqual(parsedUrl.origin, 'http://localhost:9023');
+            assert.strictEqual(parsedUrl.pathname, '/MyEmulatorBucket/obj.txt');
+          }
+        } finally {
+          if (originalEmulatorHost === undefined) {
+            delete process.env.STORAGE_EMULATOR_HOST;
+          } else {
+            process.env.STORAGE_EMULATOR_HOST = originalEmulatorHost;
+          }
+        }
+      });
 
       it('should use virtual-hosted URLs with exact hostname match for default and universe-domain endpoints', async () => {
         const universeDomain = 'example-universe.test';
@@ -1531,23 +1666,8 @@ describe('Transfer Manager', () => {
             universe_domain: universeDomain,
           },
         });
-        const universeRequestStub = sandbox
-          .stub(universeAuthClient, 'request')
-          .callsFake(async (opts: {method?: string; url?: string | URL}) => {
-            const rawUrl = String(opts.url);
-            if (opts.method === 'POST' && rawUrl.includes('?uploads')) {
-              return {
-                data: Buffer.from(
-                  '<InitiateMultipartUploadResult><UploadId>id-1</UploadId></InitiateMultipartUploadResult>',
-                ),
-                headers: {},
-              } as unknown as GaxiosResponse;
-            }
-            return {
-              data: '<CompleteMultipartUploadResult/>',
-              headers: {etag: '"etag-1"'},
-            } as unknown as GaxiosResponse;
-          });
+        const universeRequestStub = sandbox.stub(universeAuthClient, 'request');
+        stubMultipartRequests(universeRequestStub);
 
         const universeStorage = new Storage({
           universeDomain,
@@ -1574,73 +1694,37 @@ describe('Transfer Manager', () => {
         }
       });
 
-      it('should reject post-construction mutation of bucket.name in virtual-hosted mode before calling authClient.request', async () => {
-        const vhBucket = new Bucket(
-          transferManager.bucket.storage,
-          'valid-bucket-1',
-        );
-        const vhTransferManager = new TransferManager(vhBucket);
-        let mutated = false;
-        requestStub.callsFake(async (opts: {method: string; url: string}) => {
-          if (opts.method === 'POST' && opts.url.includes('?uploads')) {
-            if (!mutated) {
-              mutated = true;
-              vhBucket.name = 'valid-bucket-2';
-            }
-            return {
-              data: Buffer.from(
-                '<InitiateMultipartUploadResult><UploadId>id-1</UploadId></InitiateMultipartUploadResult>',
-              ),
-              headers: {},
-            } as unknown as GaxiosResponse;
-          }
-          return {data: '', headers: {}} as unknown as GaxiosResponse;
+      it('should preserve numeric UploadId values as strings and reject malformed nested UploadId XML', async () => {
+        const seenRequests = stubMultipartRequests(requestStub, '00123');
+        await transferManager.uploadFileInChunks(filePath, {
+          uploadName: 'numeric-id.txt',
+          validation: false,
         });
 
+        assert.strictEqual(seenRequests.length, 3);
+        assert.strictEqual(
+          new URL(seenRequests[1].url).searchParams.get('uploadId'),
+          '00123',
+        );
+        assert.strictEqual(
+          new URL(seenRequests[2].url).searchParams.get('uploadId'),
+          '00123',
+        );
+
+        requestStub.resolves({
+          data: Buffer.from(
+            '<InitiateMultipartUploadResult><UploadId><x/></UploadId></InitiateMultipartUploadResult>',
+          ),
+          headers: {},
+        } as unknown as GaxiosResponse);
+
         await assert.rejects(
-          vhTransferManager.uploadFileInChunks(filePath, {
+          transferManager.uploadFileInChunks(filePath, {
             autoAbortFailure: false,
             validation: false,
           }),
-          /does not match expected bucket/,
+          /Failed to parse UploadId from response/,
         );
-        assert.strictEqual(requestStub.callCount, 1);
-      });
-
-      it('should reject post-construction mutation of bucket.name in path-style mode before calling authClient.request', async () => {
-        const customStorage = new Storage({
-          apiEndpoint: 'http://localhost:4443',
-          retryOptions: {autoRetry: false},
-        });
-        customStorage.storageTransport.authClient = authClient;
-        const pathBucket = new Bucket(customStorage, 'valid-bucket-1');
-        const pathTransferManager = new TransferManager(pathBucket);
-
-        let mutated = false;
-        requestStub.callsFake(async (opts: {method: string; url: string}) => {
-          if (opts.method === 'POST' && opts.url.includes('?uploads')) {
-            if (!mutated) {
-              mutated = true;
-              pathBucket.name = 'valid-bucket-2';
-            }
-            return {
-              data: Buffer.from(
-                '<InitiateMultipartUploadResult><UploadId>id-1</UploadId></InitiateMultipartUploadResult>',
-              ),
-              headers: {},
-            } as unknown as GaxiosResponse;
-          }
-          return {data: '', headers: {}} as unknown as GaxiosResponse;
-        });
-
-        await assert.rejects(
-          pathTransferManager.uploadFileInChunks(filePath, {
-            autoAbortFailure: false,
-            validation: false,
-          }),
-          /does not match expected bucket/,
-        );
-        assert.strictEqual(requestStub.callCount, 1);
       });
 
       it('should reject non-HTTP(S) and credential-bearing apiEndpoint URLs before calling authClient.request', async () => {
@@ -1665,14 +1749,19 @@ describe('Transfer Manager', () => {
         assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject missing or empty uploadId and invalid partNumber values before calling authClient.request', async () => {
-        await assert.rejects(
-          transferManager.uploadFileInChunks(filePath, {
+      it('should reject empty uploadId upfront with a plain Error before reading chunks, and reject invalid partNumber values', async () => {
+        const upfrontErr = await transferManager
+          .uploadFileInChunks(filePath, {
             uploadId: '',
             validation: false,
-          }),
-          /Invalid uploadId/,
-        );
+          })
+          .then(
+            () => assert.fail('Expected uploadFileInChunks to reject'),
+            (err: Error) => err,
+          );
+        assert.strictEqual(upfrontErr.constructor, Error);
+        assert.match(upfrontErr.message, /Invalid uploadId/);
+        assert.strictEqual(readStreamSpy.called, false);
 
         const helper = new XMLMultiPartUploadHelper(bucket, 'object.txt');
         await assert.rejects(
@@ -1695,6 +1784,16 @@ describe('Transfer Manager', () => {
         }
 
         assert.strictEqual(requestStub.called, false);
+      });
+
+      it('should not expose XMLMultiPartUploadHelper from the package entrypoint', () => {
+        assert.strictEqual(
+          Object.prototype.hasOwnProperty.call(
+            storageIndex,
+            'XMLMultiPartUploadHelper',
+          ),
+          false,
+        );
       });
     });
   });

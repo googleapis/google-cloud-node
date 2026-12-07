@@ -32,10 +32,11 @@ import {XMLParser, XMLBuilder} from 'fast-xml-parser';
 import AsyncRetry from 'async-retry';
 import {GaxiosError, GaxiosResponse} from 'gaxios';
 import {createHash} from 'crypto';
-import {isIP, isIPv4} from 'net';
+import {isIPv4} from 'net';
 import {GCCL_GCS_CMD_KEY} from './nodejs-common/util.js';
 import {
   assertUniverseDomain,
+  encodeURI as encodeUriPath,
   getRuntimeTrackingString,
   getUserAgentString,
   getPLimit,
@@ -192,43 +193,63 @@ export class MultiPartUploadError extends Error {
  * Validates a Cloud Storage bucket name before constructing XML API URLs.
  *
  * @param {string} bucketName The bucket name to validate.
+ * @param {boolean} usePathStyle Whether the target endpoint uses path-style URLs.
  */
-function validateBucketName(bucketName: string): void {
+function validateBucketName(bucketName: string, usePathStyle: boolean): void {
   if (typeof bucketName !== 'string' || bucketName.length === 0) {
     throw new Error(
       'Invalid bucket name: bucket name must be a non-empty string.',
     );
   }
+  const safeName = JSON.stringify(bucketName);
   if (/[^\x20-\x7e]/.test(bucketName)) {
     throw new Error(
-      `Invalid bucket name "${bucketName}": bucket name must contain only printable ASCII characters.`,
+      `Invalid bucket name ${safeName}: bucket name must contain only printable ASCII characters.`,
     );
   }
+  if (usePathStyle) {
+    if (
+      bucketName.includes('/') ||
+      bucketName.includes('\\') ||
+      bucketName === '.' ||
+      bucketName === '..'
+    ) {
+      throw new Error(
+        `Invalid bucket name ${safeName}: bucket name must not contain "/" or "\\" or be "." or "..".`,
+      );
+    }
+    return;
+  }
+
   if (/[/\\?#@:\s]/.test(bucketName)) {
     throw new Error(
-      `Invalid bucket name "${bucketName}": bucket name must not contain URL delimiters, authority characters, or whitespace.`,
+      `Invalid bucket name ${safeName}: bucket name must not contain URL delimiters, authority characters, or whitespace.`,
     );
   }
   const maxLength = bucketName.includes('.') ? 222 : 63;
   if (bucketName.length < 3 || bucketName.length > maxLength) {
     throw new Error(
-      `Invalid bucket name "${bucketName}": bucket name length must be between 3 and ${maxLength} characters.`,
+      `Invalid bucket name ${safeName}: bucket name length must be between 3 and ${maxLength} characters.`,
     );
   }
-  if (
-    !/^[a-z0-9][a-z0-9._-]*[a-z0-9]$/.test(bucketName) ||
-    bucketName.includes('..') ||
-    isIPv4(bucketName)
-  ) {
+  if (bucketName.includes('..')) {
     throw new Error(
-      `Invalid bucket name "${bucketName}": Cloud Storage bucket names must contain only lowercase ASCII letters, numbers, hyphens, underscores, and dots, and must start and end with a letter or number.`,
+      `Invalid bucket name ${safeName}: bucket name must not contain consecutive dots ("..").`,
     );
   }
-  if (
-    bucketName.split('.').some(label => label.length === 0 || label.length > 63)
-  ) {
+  if (isIPv4(bucketName)) {
     throw new Error(
-      `Invalid bucket name "${bucketName}": each dot-separated component must be 1 to 63 characters.`,
+      `Invalid bucket name ${safeName}: bucket name must not be formatted as an IPv4 address.`,
+    );
+  }
+  if (!/^[a-z0-9][a-z0-9._-]*[a-z0-9]$/.test(bucketName)) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: Cloud Storage bucket names must contain only lowercase ASCII letters, numbers, hyphens, underscores, and dots, and must start and end with a letter or number.`,
+    );
+  }
+  if (bucketName.split('.').some(label => label.length > 63)) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: each dot-separated component must be at most 63 characters.`,
     );
   }
 }
@@ -244,27 +265,25 @@ function encodeObjectName(fileName: string): string {
   if (typeof fileName !== 'string' || fileName.length === 0) {
     throw new Error('Invalid file name: file name must be a non-empty string.');
   }
-  return fileName
-    .split('/')
-    .map(segment => {
-      if (segment === '.' || segment === '..') {
-        throw new Error(
-          `Invalid file name "${fileName}": object name must not contain "." or ".." path segments.`,
-        );
-      }
-      return encodeURIComponent(segment);
-    })
-    .join('/');
-}
-
-function isLocalhostOrIp(hostname: string): boolean {
-  const normalized = hostname.toLowerCase();
-  const bare = normalized.replace(/^\[|\]$/g, '');
-  return (
-    normalized === 'localhost' ||
-    normalized.endsWith('.localhost') ||
-    isIP(bare) !== 0
-  );
+  if (
+    fileName.split('/').some(segment => segment === '.' || segment === '..')
+  ) {
+    throw new Error(
+      `Invalid file name ${JSON.stringify(
+        fileName,
+      )}: XML multipart upload does not support "." or ".." path segments; use bucket.upload() instead.`,
+    );
+  }
+  try {
+    return encodeUriPath(fileName, false);
+  } catch (err) {
+    if (err instanceof URIError) {
+      throw new Error(
+        `Invalid file name ${JSON.stringify(fileName)}: ${err.message}`,
+      );
+    }
+    throw err;
+  }
 }
 
 /**
@@ -286,20 +305,25 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
   private xmlParser;
   private xmlBuilder;
   private baseUrl: URL;
-  private usePathStyle: boolean;
-  private expectedBucketName: string;
-  private expectedApiHostname: string;
-  private expectedBasePath: string;
-  private expectedOrigin: string;
   private retryOptions;
 
+  /**
+   * @throws {Error} If `bucket.name`, `fileName`, `apiEndpoint`, or a supplied `uploadId` is invalid.
+   */
   constructor(
     bucket: Bucket,
     fileName: string,
     uploadId?: string,
     partsMap?: Map<number, string>,
   ) {
-    validateBucketName(bucket.name);
+    if (uploadId !== undefined) {
+      if (typeof uploadId !== 'string' || uploadId.length === 0) {
+        throw new Error(
+          'Invalid uploadId: uploadId must be a non-empty string.',
+        );
+      }
+    }
+
     this.authClient =
       bucket.storage.storageTransport.authClient || new GoogleAuth();
     this.universeDomain = bucket.storage.universeDomain;
@@ -307,7 +331,6 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     this.uploadId = uploadId || '';
     this.bucket = bucket;
     this.fileName = fileName;
-    this.expectedBucketName = bucket.name;
 
     const sanitizedEndpoint = sanitizeEndpoint(this.bucket.storage.apiEndpoint);
     const apiUrl = new URL(sanitizedEndpoint);
@@ -322,30 +345,30 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       );
     }
 
-    this.expectedApiHostname = apiUrl.hostname;
-    this.expectedBasePath = apiUrl.pathname.replace(/\/+$/, '');
-    this.usePathStyle =
-      Boolean(this.bucket.storage.customEndpoint) ||
-      isCustomEndpoint(sanitizedEndpoint, this.universeDomain) ||
-      isLocalhostOrIp(apiUrl.hostname);
+    const usePathStyle = isCustomEndpoint(
+      sanitizedEndpoint,
+      this.universeDomain,
+    );
+    validateBucketName(bucket.name, usePathStyle);
 
+    const apiBasePath = apiUrl.pathname.replace(/\/+$/, '');
     const baseUrl = new URL(apiUrl.origin);
     const encodedFileName = encodeObjectName(fileName);
-    if (this.usePathStyle) {
-      baseUrl.pathname = `${this.expectedBasePath}/${encodeURIComponent(
+    if (usePathStyle) {
+      baseUrl.pathname = `${apiBasePath}/${encodeURIComponent(
         bucket.name,
       )}/${encodedFileName}`;
     } else {
-      baseUrl.hostname = `${bucket.name}.${apiUrl.hostname}`;
+      const expectedHostname = `${bucket.name}.${apiUrl.hostname}`;
+      baseUrl.hostname = expectedHostname;
       baseUrl.pathname = `/${encodedFileName}`;
-      if (baseUrl.hostname !== `${bucket.name}.${apiUrl.hostname}`) {
+      if (baseUrl.hostname !== expectedHostname) {
         throw new Error(
-          `Constructed URL hostname "${baseUrl.hostname}" does not match expected bucket host "${bucket.name}.${apiUrl.hostname}".`,
+          `Constructed URL hostname "${baseUrl.hostname}" does not match expected bucket host "${expectedHostname}".`,
         );
       }
     }
 
-    this.expectedOrigin = baseUrl.origin;
     this.baseUrl = baseUrl;
     this.xmlBuilder = new XMLBuilder({arrayNodeName: 'Part'});
     this.xmlParser = new XMLParser({parseTagValue: false});
@@ -368,38 +391,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     queryParams: Record<string, string>,
     valuelessFlag?: string,
   ): string {
-    validateBucketName(this.bucket.name);
-    if (this.bucket.name !== this.expectedBucketName) {
-      throw new Error(
-        `Bucket name "${this.bucket.name}" does not match expected bucket "${this.expectedBucketName}".`,
-      );
-    }
     const url = new URL(this.baseUrl.toString());
-    if (this.usePathStyle) {
-      if (url.origin !== this.expectedOrigin) {
-        throw new Error(
-          `Request URL origin "${url.origin}" does not match expected API origin "${this.expectedOrigin}".`,
-        );
-      }
-      const expectedBucketPrefix = `${this.expectedBasePath}/${encodeURIComponent(
-        this.bucket.name,
-      )}/`;
-      if (!url.pathname.startsWith(expectedBucketPrefix)) {
-        throw new Error(
-          `Request URL pathname "${url.pathname}" does not match expected bucket prefix "${expectedBucketPrefix}".`,
-        );
-      }
-    } else {
-      const expectedHostname = `${this.bucket.name}.${this.expectedApiHostname}`;
-      if (
-        url.hostname !== expectedHostname ||
-        url.origin !== this.expectedOrigin
-      ) {
-        throw new Error(
-          `Request URL hostname "${url.hostname}" does not match expected bucket host "${expectedHostname}".`,
-        );
-      }
-    }
     const searchParams = new URLSearchParams(queryParams);
     const serializedParams = searchParams.toString();
     if (valuelessFlag) {
@@ -465,9 +457,13 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
         }
         if (typeof res.data === 'string' || Buffer.isBuffer(res.data)) {
           const parsedXML = this.xmlParser.parse(res.data);
-          this.uploadId = parsedXML?.InitiateMultipartUploadResult?.UploadId;
+          const parsedUploadId =
+            parsedXML?.InitiateMultipartUploadResult?.UploadId;
+          if (typeof parsedUploadId === 'string' && parsedUploadId.length > 0) {
+            this.uploadId = parsedUploadId;
+          }
         }
-        if (!this.uploadId) {
+        if (typeof this.uploadId !== 'string' || this.uploadId.length === 0) {
           throw new Error('Failed to parse UploadId from response');
         }
       } catch (e) {
@@ -484,6 +480,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    * @param {string | false} validation whether or not to include the md5 hash in the headers to cause the server
    * to validate the chunk was not corrupted.
    * @returns {Promise<void>}
+   * @throws {Error} If `uploadId` is empty or `partNumber` is not a positive integer.
    */
   async uploadPart(
     partNumber: number,
@@ -539,6 +536,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    * Sends the final request of the MPU to tell GCS the upload is now complete.
    *
    * @returns {Promise<void>}
+   * @throws {Error} If `uploadId` is empty.
    */
   async completeUpload(): Promise<GaxiosResponse | undefined> {
     this.#assertValidUploadId();
@@ -582,6 +580,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    * and future requests using the upload ID fail.
    *
    * @returns {Promise<void>}
+   * @throws {Error} If `uploadId` is empty.
    */
   async abortUpload(): Promise<void> {
     this.#assertValidUploadId();
@@ -1106,6 +1105,8 @@ export class TransferManager {
    * @param {UploadFileInChunksOptions} [options] Configuration options.
    * @param {MultiPartHelperGenerator} [generator] A function that will return a type that implements the MPU interface. Most users will not need to use this.
    * @returns {Promise<void>} If successful a promise resolving to void, otherwise a error containing the message, uploadId, and parts map.
+   * @throws {Error} If `bucket.name`, `uploadName`, `apiEndpoint`, or a supplied `uploadId` fails upfront validation before reading chunks.
+   * @throws {MultiPartUploadError} If initiating, uploading parts, completing, or aborting the multipart upload fails.
    *
    * @example
    * ```
