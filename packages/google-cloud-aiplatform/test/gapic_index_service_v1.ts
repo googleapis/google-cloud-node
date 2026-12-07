@@ -2477,6 +2477,274 @@ describe('v1.IndexServiceClient', () => {
   });
 
   describe('Path templates', () => {
+    describe('agentAnomalyDetectionScope', async () => {
+      const fakePath = '/rendered/path/agentAnomalyDetectionScope';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        agent_anomaly_detection_scope: 'agentAnomalyDetectionScopeValue',
+      };
+      const client = new indexserviceModule.v1.IndexServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.agentAnomalyDetectionScopePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.agentAnomalyDetectionScopePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('agentAnomalyDetectionScopePath', () => {
+        const result = client.agentAnomalyDetectionScopePath(
+          'projectValue',
+          'locationValue',
+          'agentAnomalyDetectionScopeValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.agentAnomalyDetectionScopePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromAgentAnomalyDetectionScopeName', () => {
+        const result =
+          client.matchProjectFromAgentAnomalyDetectionScopeName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.agentAnomalyDetectionScopePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromAgentAnomalyDetectionScopeName', () => {
+        const result =
+          client.matchLocationFromAgentAnomalyDetectionScopeName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.agentAnomalyDetectionScopePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName', () => {
+        const result =
+          client.matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'agentAnomalyDetectionScopeValue');
+        assert(
+          (
+            client.pathTemplates.agentAnomalyDetectionScopePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('analyzedInvocation', async () => {
+      const fakePath = '/rendered/path/analyzedInvocation';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        monitored_agent: 'monitoredAgentValue',
+        analyzed_session: 'analyzedSessionValue',
+        analyzed_invocation: 'analyzedInvocationValue',
+      };
+      const client = new indexserviceModule.v1.IndexServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.analyzedInvocationPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.analyzedInvocationPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('analyzedInvocationPath', () => {
+        const result = client.analyzedInvocationPath(
+          'projectValue',
+          'locationValue',
+          'monitoredAgentValue',
+          'analyzedSessionValue',
+          'analyzedInvocationValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.analyzedInvocationPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromAnalyzedInvocationName', () => {
+        const result = client.matchProjectFromAnalyzedInvocationName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.analyzedInvocationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromAnalyzedInvocationName', () => {
+        const result = client.matchLocationFromAnalyzedInvocationName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.analyzedInvocationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchMonitoredAgentFromAnalyzedInvocationName', () => {
+        const result =
+          client.matchMonitoredAgentFromAnalyzedInvocationName(fakePath);
+        assert.strictEqual(result, 'monitoredAgentValue');
+        assert(
+          (
+            client.pathTemplates.analyzedInvocationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAnalyzedSessionFromAnalyzedInvocationName', () => {
+        const result =
+          client.matchAnalyzedSessionFromAnalyzedInvocationName(fakePath);
+        assert.strictEqual(result, 'analyzedSessionValue');
+        assert(
+          (
+            client.pathTemplates.analyzedInvocationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAnalyzedInvocationFromAnalyzedInvocationName', () => {
+        const result =
+          client.matchAnalyzedInvocationFromAnalyzedInvocationName(fakePath);
+        assert.strictEqual(result, 'analyzedInvocationValue');
+        assert(
+          (
+            client.pathTemplates.analyzedInvocationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('analyzedSession', async () => {
+      const fakePath = '/rendered/path/analyzedSession';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        monitored_agent: 'monitoredAgentValue',
+        analyzed_session: 'analyzedSessionValue',
+      };
+      const client = new indexserviceModule.v1.IndexServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.analyzedSessionPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.analyzedSessionPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('analyzedSessionPath', () => {
+        const result = client.analyzedSessionPath(
+          'projectValue',
+          'locationValue',
+          'monitoredAgentValue',
+          'analyzedSessionValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.analyzedSessionPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromAnalyzedSessionName', () => {
+        const result = client.matchProjectFromAnalyzedSessionName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.analyzedSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromAnalyzedSessionName', () => {
+        const result = client.matchLocationFromAnalyzedSessionName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.analyzedSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchMonitoredAgentFromAnalyzedSessionName', () => {
+        const result =
+          client.matchMonitoredAgentFromAnalyzedSessionName(fakePath);
+        assert.strictEqual(result, 'monitoredAgentValue');
+        assert(
+          (client.pathTemplates.analyzedSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAnalyzedSessionFromAnalyzedSessionName', () => {
+        const result =
+          client.matchAnalyzedSessionFromAnalyzedSessionName(fakePath);
+        assert.strictEqual(result, 'analyzedSessionValue');
+        assert(
+          (client.pathTemplates.analyzedSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('annotation', async () => {
       const fakePath = '/rendered/path/annotation';
       const expectedParameters = {
@@ -4595,6 +4863,71 @@ describe('v1.IndexServiceClient', () => {
             client.pathTemplates.modelEvaluationSlicePathTemplate
               .match as SinonStub
           )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('monitoredAgent', async () => {
+      const fakePath = '/rendered/path/monitoredAgent';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        monitored_agent: 'monitoredAgentValue',
+      };
+      const client = new indexserviceModule.v1.IndexServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.monitoredAgentPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.monitoredAgentPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('monitoredAgentPath', () => {
+        const result = client.monitoredAgentPath(
+          'projectValue',
+          'locationValue',
+          'monitoredAgentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.monitoredAgentPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromMonitoredAgentName', () => {
+        const result = client.matchProjectFromMonitoredAgentName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.monitoredAgentPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromMonitoredAgentName', () => {
+        const result = client.matchLocationFromMonitoredAgentName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.monitoredAgentPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchMonitoredAgentFromMonitoredAgentName', () => {
+        const result =
+          client.matchMonitoredAgentFromMonitoredAgentName(fakePath);
+        assert.strictEqual(result, 'monitoredAgentValue');
+        assert(
+          (client.pathTemplates.monitoredAgentPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

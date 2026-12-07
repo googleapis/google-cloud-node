@@ -18,6 +18,7 @@
 
 import {
   ApiHubClient,
+  ApiHubAddonClient,
   ApiHubCollectClient,
   ApiHubCurateClient,
   ApiHubDependenciesClient,
@@ -31,6 +32,9 @@ import {
 
 // check that the client class type name can be used
 function doStuffWithApiHubClient(client: ApiHubClient) {
+  client.close();
+}
+function doStuffWithApiHubAddonClient(client: ApiHubAddonClient) {
   client.close();
 }
 function doStuffWithApiHubCollectClient(client: ApiHubCollectClient) {
@@ -69,6 +73,9 @@ function main() {
   // check that the client instance can be created
   const apiHubClient = new ApiHubClient();
   doStuffWithApiHubClient(apiHubClient);
+  // check that the client instance can be created
+  const apiHubAddonClient = new ApiHubAddonClient();
+  doStuffWithApiHubAddonClient(apiHubAddonClient);
   // check that the client instance can be created
   const apiHubCollectClient = new ApiHubCollectClient();
   doStuffWithApiHubCollectClient(apiHubCollectClient);
