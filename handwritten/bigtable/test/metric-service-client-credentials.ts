@@ -294,4 +294,97 @@ describe('Bigtable/MetricServiceClientCredentials', () => {
       /universe domain cannot be empty/,
     );
   });
+
+  it('should disable default metrics for custom endpoints, emulators, and insecure channels unless metricsEnabled is true', () => {
+    const capturedOptions: ClientOptions[] = [];
+    class FakeExporter {
+      constructor(options: ClientOptions) {
+        capturedOptions.push(options);
+      }
+    }
+    const FakeGCPMetricsHandler = proxyquire(
+      '../src/client-side-metrics/gcp-metrics-handler.js',
+      {
+        './exporter': {
+          CloudMonitoringExporter: FakeExporter,
+        },
+      },
+    ).GCPMetricsHandler;
+    const FakeBigtable = proxyquire('../src/index.js', {
+      './client-side-metrics/gcp-metrics-handler': {
+        GCPMetricsHandler: FakeGCPMetricsHandler,
+      },
+    }).Bigtable;
+
+    const savedEmulator = process.env.BIGTABLE_EMULATOR_HOST;
+    try {
+      delete process.env.BIGTABLE_EMULATOR_HOST;
+
+      const apiEndpointBt = new FakeBigtable({apiEndpoint: 'localhost:8086'});
+      assert.strictEqual(
+        apiEndpointBt._metricsConfigManager.metricsHandlers.length,
+        0,
+      );
+
+      const servicePathBt = new FakeBigtable({servicePath: 'localhost'});
+      assert.strictEqual(
+        servicePathBt._metricsConfigManager.metricsHandlers.length,
+        0,
+      );
+
+      const portBt = new FakeBigtable({port: 8086});
+      assert.strictEqual(
+        portBt._metricsConfigManager.metricsHandlers.length,
+        0,
+      );
+
+      const insecureBt = new FakeBigtable({
+        sslCreds: grpc.credentials.createInsecure(),
+      });
+      assert.strictEqual(
+        insecureBt._metricsConfigManager.metricsHandlers.length,
+        0,
+      );
+
+      assert.strictEqual(capturedOptions.length, 0);
+
+      // Secure custom TLS credentials keep default metrics enabled.
+      const secureBt = new FakeBigtable({
+        sslCreds: grpc.credentials.createSsl(),
+      });
+      assert.strictEqual(
+        secureBt._metricsConfigManager.metricsHandlers.length,
+        1,
+      );
+      assert.strictEqual(capturedOptions.length, 1);
+
+      // Emulator env var disables default metrics unless explicitly opted in.
+      process.env.BIGTABLE_EMULATOR_HOST = 'localhost:8086';
+      const emulatorBt = new FakeBigtable({});
+      assert.strictEqual(
+        emulatorBt._metricsConfigManager.metricsHandlers.length,
+        0,
+      );
+      assert.strictEqual(capturedOptions.length, 1);
+
+      const optInBt = new FakeBigtable({
+        metricsEnabled: true,
+        universeDomain: 'my-universe.example.com',
+      });
+      assert.strictEqual(
+        optInBt._metricsConfigManager.metricsHandlers.length,
+        1,
+      );
+      assert.strictEqual(
+        capturedOptions[capturedOptions.length - 1]?.universeDomain,
+        'my-universe.example.com',
+      );
+    } finally {
+      if (savedEmulator !== undefined) {
+        process.env.BIGTABLE_EMULATOR_HOST = savedEmulator;
+      } else {
+        delete process.env.BIGTABLE_EMULATOR_HOST;
+      }
+    }
+  });
 });

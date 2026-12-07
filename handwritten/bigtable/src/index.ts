@@ -591,9 +591,19 @@ export class Bigtable {
     this.projectName = `projects/${this.projectId}`;
     this.shouldReplaceProjectIdToken = this.projectId === '{{projectId}}';
 
+    const clientOptions = options as gax.ClientOptions;
+    const sslCredsOption = clientOptions.sslCreds as
+      {_isSecure?: () => boolean} | undefined;
+    const hasCustomOrInsecureConfig = Boolean(
+      customEndpoint ||
+      clientOptions.servicePath ||
+      clientOptions.port ||
+      sslCredsOption?._isSecure?.() === false,
+    );
+    const metricsEnabled = options.metricsEnabled ?? !hasCustomOrInsecureConfig;
     // Propagate the resolved universeDomain (including nested GAPIC client
     // overrides and GOOGLE_CLOUD_UNIVERSE_DOMAIN) to the metrics exporter.
-    const handlers = !(options.metricsEnabled === false)
+    const handlers = metricsEnabled
       ? [
           new GCPMetricsHandler(
             Object.assign({}, options, universeDomainOptions) as ClientOptions,
