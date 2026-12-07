@@ -203,6 +203,136 @@ describe('InstanceConfig', () => {
 
       instanceConfig.delete(gaxOptions, done);
     });
+
+    it('should preserve validateOnly when etag is omitted and keep cache entry', done => {
+      const cache = instanceConfig.parent.instanceConfigs_;
+      cache.set(instanceConfig.id, instanceConfig);
+
+      instanceConfig.request = (config, callback: Function) => {
+        assert.deepStrictEqual(config.reqOpts, {
+          name: instanceConfig.formattedName_,
+          validateOnly: true,
+        });
+        assert.strictEqual('etag' in config.reqOpts, false);
+        callback(null);
+      };
+
+      instanceConfig.delete({validateOnly: true}, err => {
+        assert.ifError(err);
+        assert.strictEqual(cache.has(instanceConfig.id), true);
+        done();
+      });
+    });
+
+    it('should preserve validateOnly and etag when both are provided', done => {
+      const cache = instanceConfig.parent.instanceConfigs_;
+      cache.set(instanceConfig.id, instanceConfig);
+
+      instanceConfig.request = (config, callback: Function) => {
+        assert.deepStrictEqual(config.reqOpts, {
+          name: instanceConfig.formattedName_,
+          etag: 'test-etag',
+          validateOnly: true,
+        });
+        callback(null);
+      };
+
+      instanceConfig.delete({etag: 'test-etag', validateOnly: true}, err => {
+        assert.ifError(err);
+        assert.strictEqual(cache.has(instanceConfig.id), true);
+        done();
+      });
+    });
+
+    it('should preserve validateOnly=false and remove from cache', done => {
+      const cache = instanceConfig.parent.instanceConfigs_;
+      cache.set(instanceConfig.id, instanceConfig);
+
+      instanceConfig.request = (config, callback: Function) => {
+        assert.deepStrictEqual(config.reqOpts, {
+          name: instanceConfig.formattedName_,
+          validateOnly: false,
+        });
+        callback(null);
+      };
+
+      instanceConfig.delete({validateOnly: false}, err => {
+        assert.ifError(err);
+        assert.strictEqual(cache.has(instanceConfig.id), false);
+        done();
+      });
+    });
+
+    it('should preserve etag when validateOnly is omitted', done => {
+      instanceConfig.request = (config, callback: Function) => {
+        assert.deepStrictEqual(config.reqOpts, {
+          name: instanceConfig.formattedName_,
+          etag: 'test-etag',
+        });
+        assert.strictEqual('validateOnly' in config.reqOpts, false);
+        callback(null);
+      };
+
+      instanceConfig.delete({etag: 'test-etag'}, done);
+    });
+
+    it('should omit null or undefined etag and validateOnly', done => {
+      instanceConfig.request = (config, callback: Function) => {
+        assert.deepStrictEqual(config.reqOpts, {
+          name: instanceConfig.formattedName_,
+        });
+        assert.strictEqual('etag' in config.reqOpts, false);
+        assert.strictEqual('validateOnly' in config.reqOpts, false);
+        callback(null);
+      };
+
+      instanceConfig.delete(
+        {
+          etag: null as unknown as string,
+          validateOnly: undefined,
+        },
+        done,
+      );
+    });
+
+    it('should keep cache entry when request returns an error', done => {
+      const error = new Error('Error.');
+      const cache = instanceConfig.parent.instanceConfigs_;
+      cache.set(instanceConfig.id, instanceConfig);
+
+      instanceConfig.request = (config, callback: Function) => {
+        callback(error);
+      };
+
+      instanceConfig.delete(err => {
+        assert.strictEqual(err, error);
+        assert.strictEqual(cache.has(instanceConfig.id), true);
+        done();
+      });
+    });
+
+    it('should handle null options', done => {
+      instanceConfig.request = (config, callback: Function) => {
+        assert.deepStrictEqual(config.reqOpts, {
+          name: instanceConfig.formattedName_,
+        });
+        assert.deepStrictEqual(config.gaxOpts, {});
+        callback(null);
+      };
+
+      instanceConfig.delete(null as unknown as {}, done);
+    });
+
+    it('should forward non-empty gaxOpts', done => {
+      const gaxOpts = {timeout: 1000};
+
+      instanceConfig.request = (config, callback: Function) => {
+        assert.strictEqual(config.gaxOpts, gaxOpts);
+        callback(null);
+      };
+
+      instanceConfig.delete({gaxOpts}, done);
+    });
   });
 
   describe('exists', () => {
