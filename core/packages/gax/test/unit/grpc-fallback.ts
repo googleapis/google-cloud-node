@@ -337,7 +337,7 @@ describe('createStub', () => {
     }
   });
 
-  it('applies universeDomain to proto default_host when servicePath is omitted', async () => {
+  it('rejects proto default_host fallback outside googleapis.com when servicePath is omitted', async () => {
     const fallbackAuth = new PassThroughClient({universeDomain: 'example.com'});
     const client = new GrpcClient({
       auth: new GoogleAuth({authClient: fallbackAuth}),
@@ -345,23 +345,13 @@ describe('createStub', () => {
     const prevOptions = echoService.options;
     echoService.options = {'(google.api.default_host)': 'echo.googleapis.com'};
     try {
-      const stub = await client.createStub(echoService, {
-        port: 443,
-        universeDomain: 'example.com',
-      });
-      const spy = sinon.stub(fallbackAuth, 'request').resolves({
-        data: Buffer.from([]),
-        status: 200,
-        statusText: 'OK',
-        headers: {},
-        config: {},
-      } as never);
-      await new Promise<void>(resolve => {
-        stub.echo({content: 'hi'}, {}, {}, () => resolve());
-      });
-      assert(spy.calledOnce);
-      const url = String(spy.firstCall.args[0].url);
-      assert(url.startsWith('https://echo.example.com/'), url);
+      await assert.rejects(
+        client.createStub(echoService, {
+          port: 443,
+          universeDomain: 'example.com',
+        }),
+        /Cannot determine service API path/,
+      );
     } finally {
       echoService.options = prevOptions;
     }

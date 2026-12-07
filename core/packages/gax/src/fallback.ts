@@ -406,17 +406,11 @@ export class GrpcClient {
     let servicePath = opts.servicePath;
     if (
       !servicePath &&
+      universeDomain === DEFAULT_UNIVERSE &&
       service.options &&
       service.options['(google.api.default_host)']
     ) {
-      const defaultHost: string = service.options['(google.api.default_host)'];
-      // Apply universeDomain only to the proto's default_host, never to an
-      // explicit opts.servicePath override.
-      servicePath =
-        universeDomain !== DEFAULT_UNIVERSE &&
-        defaultHost.endsWith(`.${DEFAULT_UNIVERSE}`)
-          ? defaultHost.slice(0, -DEFAULT_UNIVERSE.length) + universeDomain
-          : defaultHost;
+      servicePath = service.options['(google.api.default_host)'];
     }
     if (!servicePath) {
       throw new Error(
