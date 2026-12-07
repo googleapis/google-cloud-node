@@ -294,6 +294,45 @@ describe('InstanceConfig', () => {
         done,
       );
     });
+
+    it('should keep cache entry when request returns an error', done => {
+      const error = new Error('Error.');
+      const cache = instanceConfig.parent.instanceConfigs_;
+      cache.set(instanceConfig.id, instanceConfig);
+
+      instanceConfig.request = (config, callback: Function) => {
+        callback(error);
+      };
+
+      instanceConfig.delete(err => {
+        assert.strictEqual(err, error);
+        assert.strictEqual(cache.has(instanceConfig.id), true);
+        done();
+      });
+    });
+
+    it('should handle null options', done => {
+      instanceConfig.request = (config, callback: Function) => {
+        assert.deepStrictEqual(config.reqOpts, {
+          name: instanceConfig.formattedName_,
+        });
+        assert.deepStrictEqual(config.gaxOpts, {});
+        callback(null);
+      };
+
+      instanceConfig.delete(null as unknown as {}, done);
+    });
+
+    it('should forward non-empty gaxOpts', done => {
+      const gaxOpts = {timeout: 1000};
+
+      instanceConfig.request = (config, callback: Function) => {
+        assert.strictEqual(config.gaxOpts, gaxOpts);
+        callback(null);
+      };
+
+      instanceConfig.delete({gaxOpts}, done);
+    });
   });
 
   describe('exists', () => {
