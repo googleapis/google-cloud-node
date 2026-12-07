@@ -3274,7 +3274,9 @@ class Database extends common.GrpcServiceObject {
         this.sessionFactory_.getSession((err, session) => {
           if (err) {
             setSpanError(span, err);
-            proxyStream.destroy(err);
+            if (!proxyStream.destroyed && proxyStream.writable) {
+              proxyStream.destroy(err);
+            }
             span.end();
             return;
           }
@@ -3283,16 +3285,70 @@ class Database extends common.GrpcServiceObject {
 
           const snapshot = session!.snapshot(options, this.queryOptions_);
 
+          if (proxyStream.destroyed || !proxyStream.writable) {
+            // The caller already stopped consuming the stream before the
+            // session was acquired: do not start the query.
+            snapshot.end();
+            return;
+          }
+
+          let dataSettled = false;
+          let snapshotEnded = false;
+          let stopEarlyCalled = false;
           const dataStream = snapshot.runStream(query);
 
-          const endListener = () => {
-            snapshot.end();
+          const endSnapshotOnce = () => {
+            if (!snapshotEnded) {
+              snapshotEnded = true;
+              snapshot.end();
+            }
           };
+
+          const cleanupEarlyStopListeners = () => {
+            proxyStream.removeListener('close', stopEarly);
+            proxyStream.removeListener('finish', stopEarly);
+          };
+
+          const markSettled = () => {
+            dataSettled = true;
+            cleanupEarlyStopListeners();
+          };
+
+          const endListener = () => {
+            markSettled();
+            endSnapshotOnce();
+          };
+
+          // When the caller stops consuming early (`stream.destroy()`, or the
+          // documented `this.end()` inside a 'data' handler), cancel the
+          // underlying query stream as well so the RPC does not stay open and
+          // the session is released promptly.
+          const stopEarly = () => {
+            if (stopEarlyCalled) {
+              return;
+            }
+            stopEarlyCalled = true;
+            cleanupEarlyStopListeners();
+            if (!dataSettled && !dataStream.destroyed) {
+              dataStream.destroy();
+            }
+            if (!dataSettled) {
+              endSnapshotOnce();
+            }
+          };
+          proxyStream.once('close', stopEarly).once('finish', stopEarly);
           dataStream
             .once('error', err => {
               setSpanError(span, err);
-              proxyStream.destroy(err);
-              snapshot.end();
+              markSettled();
+              if (
+                !stopEarlyCalled &&
+                !proxyStream.destroyed &&
+                proxyStream.writable
+              ) {
+                proxyStream.destroy(err);
+              }
+              endSnapshotOnce();
             })
             .on('stats', stats => proxyStream.emit('stats', stats))
             .on('response', response => proxyStream.emit('response', response))

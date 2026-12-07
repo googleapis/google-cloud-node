@@ -2477,18 +2477,126 @@ describe('Database', () => {
       assert.strictEqual(stream, proxyStream);
     });
 
-    it('should end the snapshot on stream end', done => {
+    it('should end the snapshot on stream end and clean up early-stop listeners', done => {
       const endStub = sandbox.stub(fakeSnapshot, 'end');
 
-      database
-        .runStream(QUERY)
-        .on('data', done)
-        .on('end', () => {
-          assert.strictEqual(endStub.callCount, 1);
-          done();
-        });
+      const proxyStream = database.runStream(QUERY);
+      assert.strictEqual(
+        proxyStream.listeners('close').some(fn => fn.name === 'stopEarly'),
+        true,
+      );
+      assert.strictEqual(
+        proxyStream.listeners('finish').some(fn => fn.name === 'stopEarly'),
+        true,
+      );
+      proxyStream.on('data', done).on('end', () => {
+        assert.strictEqual(endStub.callCount, 1);
+        assert.strictEqual(
+          proxyStream.listeners('close').some(fn => fn.name === 'stopEarly'),
+          false,
+        );
+        assert.strictEqual(
+          proxyStream.listeners('finish').some(fn => fn.name === 'stopEarly'),
+          false,
+        );
+        done();
+      });
 
       fakeStream.push(null);
+    });
+
+    it('should cancel the query and end the snapshot when destroyed early', done => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+
+      const proxyStream = database.runStream(QUERY);
+      fakeStream.once('close', () => {
+        assert.strictEqual(fakeStream.destroyed, true);
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
+      proxyStream.destroy();
+    });
+
+    it('should cancel the query and end the snapshot once when ended inside a data handler', done => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.on('data', function (this: Transform) {
+        this.end();
+      });
+      fakeStream.once('close', () => {
+        assert.strictEqual(fakeStream.destroyed, true);
+        assert.strictEqual(endStub.callCount, 1);
+        proxyStream.destroy();
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
+
+      fakeStream.push('row1');
+    });
+
+    it('should not start the query when destroyed before getSession resolves', () => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      let sessionCallback: Function | undefined;
+      getSessionStub.onFirstCall().callsFake(callback => {
+        sessionCallback = callback;
+      });
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.destroy();
+      sessionCallback!(null, fakeSession);
+
+      assert.strictEqual(runStreamStub.callCount, 0);
+      assert.strictEqual(endStub.callCount, 1);
+    });
+
+    it('should not start the query when ended before getSession resolves', () => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      let sessionCallback: Function | undefined;
+      getSessionStub.onFirstCall().callsFake(callback => {
+        sessionCallback = callback;
+      });
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.end();
+      sessionCallback!(null, fakeSession);
+
+      assert.strictEqual(runStreamStub.callCount, 0);
+      assert.strictEqual(endStub.callCount, 1);
+    });
+
+    it('should not emit a spurious error if getSession fails after early destroy', done => {
+      let sessionCallback: Function | undefined;
+      getSessionStub.onFirstCall().callsFake(callback => {
+        sessionCallback = callback;
+      });
+
+      const proxyStream = database.runStream(QUERY);
+      const errorSpy = sandbox.spy();
+      proxyStream.on('error', errorSpy);
+      proxyStream.destroy();
+      sessionCallback!(new Error('session error'));
+
+      setImmediate(() => {
+        assert.strictEqual(errorSpy.callCount, 0);
+        done();
+      });
+    });
+
+    it('should not emit a spurious error if dataStream errors after early destroy', done => {
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      const proxyStream = database.runStream(QUERY);
+      const errorSpy = sandbox.spy();
+      proxyStream.on('error', errorSpy);
+
+      proxyStream.destroy();
+      fakeStream.emit('error', new Error('late stream error'));
+
+      setImmediate(() => {
+        assert.strictEqual(errorSpy.callCount, 0);
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
     });
 
     it('should clean up the stream/transaction on error', done => {
