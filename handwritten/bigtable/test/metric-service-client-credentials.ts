@@ -387,4 +387,61 @@ describe('Bigtable/MetricServiceClientCredentials', () => {
       }
     }
   });
+
+  it('should implement PushMetricExporter without legacy MetricExporter and without mutating caller options', async () => {
+    const capturedClientOptions: ClientOptions[] = [];
+    let closedCount = 0;
+
+    class FakeMetricServiceClient {
+      constructor(options: ClientOptions) {
+        capturedClientOptions.push(options);
+      }
+      async close() {
+        closedCount++;
+      }
+    }
+
+    class FailingLegacyMetricExporter {
+      constructor() {
+        throw new Error('Legacy MetricExporter should not be constructed');
+      }
+    }
+
+    const Exporter = proxyquire('../src/client-side-metrics/exporter.js', {
+      '@google-cloud/monitoring': {
+        MetricServiceClient: FakeMetricServiceClient,
+      },
+      '@google-cloud/opentelemetry-cloud-monitoring-exporter': {
+        MetricExporter: FailingLegacyMetricExporter,
+      },
+    }).CloudMonitoringExporter;
+
+    const callerOptions: ClientOptions = {
+      projectId: 'my-project',
+      universeDomain: 'my-universe.example.com',
+      apiEndpoint: 'localhost:8086',
+      servicePath: 'localhost',
+    };
+    const exporter = new Exporter(callerOptions);
+
+    // Caller's options object must not be mutated.
+    assert.strictEqual(callerOptions.apiEndpoint, 'localhost:8086');
+    assert.strictEqual(callerOptions.servicePath, 'localhost');
+
+    // MetricServiceClient receives cloned options without apiEndpoint/servicePath.
+    assert.deepStrictEqual(capturedClientOptions[0], {
+      projectId: 'my-project',
+      universeDomain: 'my-universe.example.com',
+    });
+
+    await exporter.forceFlush();
+    await exporter.shutdown();
+    assert.strictEqual(closedCount, 1);
+
+    // No-arg constructor works cleanly.
+    const defaultExporter = new Exporter();
+    assert.deepStrictEqual(capturedClientOptions[1], {});
+    await defaultExporter.shutdown();
+    assert.strictEqual(closedCount, 2);
+  });
 });
