@@ -54,10 +54,20 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
   httpRules?: Array<google.api.IHttpRule>;
   numericEnums?: boolean;
   /**
+   * An API key to use instead of credentials. Cannot be used with
+   * `credentials`. Because API keys do not include a universe domain, they
+   * cannot be cross-checked against the client's universe domain. Specifying
+   * `universeDomain` explicitly is recommended; if omitted, it defaults to
+   * `googleapis.com`.
+   */
+  apiKey?: string;
+  /**
    * The default service domain for a given Cloud universe (defaults to
    * `googleapis.com`). Used to validate against the credentials' universe
-   * domain rather than forwarded to `GoogleAuth`; to override the credentials'
-   * universe domain explicitly, pass `auth` or `clientOptions.universeDomain`.
+   * domain rather than forwarded to `GoogleAuth`, except when `apiKey` is the
+   * sole auth option and `clientOptions.universeDomain` is unset. To override
+   * the credentials' universe domain explicitly, pass `auth` or
+   * `clientOptions.universeDomain`.
    */
   universeDomain?: string;
   servicePath?: string;
@@ -194,7 +204,9 @@ export class GrpcClient {
    *
    * @param {Object=} options - The optional parameters. Forwarded to
    *   `google-auth-library` (except `universeDomain`, which configures the
-   *   target service universe rather than overriding credential universe).
+   *   target service universe rather than overriding credential universe,
+   *   unless `apiKey` is the sole auth option and
+   *   `clientOptions.universeDomain` is unset).
    * @param {Object=} options.auth - An instance of google-auth-library.
    *   When specified, this auth instance will be used instead of creating
    *   a new one.
