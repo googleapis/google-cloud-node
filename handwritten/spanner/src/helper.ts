@@ -417,6 +417,26 @@ export function hasProjectIdToken(value: any): boolean {
 }
 
 /**
+ * Replaces the {{projectId}} placeholder in `name` when `projectId` has
+ * already been resolved.
+ */
+export function resolveProjectIdIfKnown(
+  name: string,
+  projectId?: string,
+): string {
+  // replaceProjectIdToken throws MissingProjectIdError if projectId is still
+  // the unresolved placeholder token.
+  if (
+    projectId &&
+    projectId !== PROJECT_ID_TOKEN &&
+    name.includes(PROJECT_ID_TOKEN)
+  ) {
+    return replaceProjectIdToken(name, projectId);
+  }
+  return name;
+}
+
+/**
  * Custom error type for missing project ID errors.
  */
 class MissingProjectIdError extends Error {

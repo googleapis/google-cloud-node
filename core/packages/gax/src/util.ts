@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import {Compute, PassThroughClient} from 'google-auth-library';
+
 const PROTO_TYPE_PREFIX = 'type.googleapis.com/';
 const NUM_OF_PARTS_IN_PROTO_TYPE_NAME = 2;
 
@@ -177,3 +179,22 @@ export const ignoredClientHeaderTokens = [
   'gapic',
   'gccl',
 ];
+
+/**
+ * Returns true when universe domain validation should be skipped for the given
+ * resolved credential.
+ */
+export function shouldSkipUniverseValidation(credential: unknown): boolean {
+  // Skip validation for Compute (metadata server credentials) and
+  // PassThroughClient (unauthenticated requests carrying no credentials).
+  // Also check constructor.name in case a separate copy of
+  // google-auth-library is installed.
+  return (
+    credential instanceof Compute ||
+    credential instanceof PassThroughClient ||
+    (typeof credential === 'object' &&
+      credential !== null &&
+      (credential.constructor?.name === 'Compute' ||
+        credential.constructor?.name === 'PassThroughClient'))
+  );
+}

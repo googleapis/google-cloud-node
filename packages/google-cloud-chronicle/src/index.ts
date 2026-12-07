@@ -32,6 +32,8 @@ const EntityServiceClient = v1.EntityServiceClient;
 type EntityServiceClient = v1.EntityServiceClient;
 const FeaturedContentNativeDashboardServiceClient = v1.FeaturedContentNativeDashboardServiceClient;
 type FeaturedContentNativeDashboardServiceClient = v1.FeaturedContentNativeDashboardServiceClient;
+const FeaturedContentRuleServiceClient = v1.FeaturedContentRuleServiceClient;
+type FeaturedContentRuleServiceClient = v1.FeaturedContentRuleServiceClient;
 const FeedsServiceClient = v1.FeedsServiceClient;
 type FeedsServiceClient = v1.FeedsServiceClient;
 const FindingsRefinementServiceClient = v1.FindingsRefinementServiceClient;
@@ -49,7 +51,7 @@ type RuleServiceClient = v1.RuleServiceClient;
 const SearchServiceClient = v1.SearchServiceClient;
 type SearchServiceClient = v1.SearchServiceClient;
 
-export {v1, BigQueryExportServiceClient, DashboardChartServiceClient, DashboardQueryServiceClient, DataAccessControlServiceClient, DataTableServiceClient, EntityServiceClient, FeaturedContentNativeDashboardServiceClient, FeedsServiceClient, FindingsRefinementServiceClient, InstanceServiceClient, NativeDashboardServiceClient, ReferenceListServiceClient, RuleExecutionErrorServiceClient, RuleServiceClient, SearchServiceClient};
-export default {v1, BigQueryExportServiceClient, DashboardChartServiceClient, DashboardQueryServiceClient, DataAccessControlServiceClient, DataTableServiceClient, EntityServiceClient, FeaturedContentNativeDashboardServiceClient, FeedsServiceClient, FindingsRefinementServiceClient, InstanceServiceClient, NativeDashboardServiceClient, ReferenceListServiceClient, RuleExecutionErrorServiceClient, RuleServiceClient, SearchServiceClient};
+export {v1, BigQueryExportServiceClient, DashboardChartServiceClient, DashboardQueryServiceClient, DataAccessControlServiceClient, DataTableServiceClient, EntityServiceClient, FeaturedContentNativeDashboardServiceClient, FeaturedContentRuleServiceClient, FeedsServiceClient, FindingsRefinementServiceClient, InstanceServiceClient, NativeDashboardServiceClient, ReferenceListServiceClient, RuleExecutionErrorServiceClient, RuleServiceClient, SearchServiceClient};
+export default {v1, BigQueryExportServiceClient, DashboardChartServiceClient, DashboardQueryServiceClient, DataAccessControlServiceClient, DataTableServiceClient, EntityServiceClient, FeaturedContentNativeDashboardServiceClient, FeaturedContentRuleServiceClient, FeedsServiceClient, FindingsRefinementServiceClient, InstanceServiceClient, NativeDashboardServiceClient, ReferenceListServiceClient, RuleExecutionErrorServiceClient, RuleServiceClient, SearchServiceClient};
 import * as protos from '../protos/protos';
 export {protos};

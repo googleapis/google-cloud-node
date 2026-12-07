@@ -222,6 +222,9 @@ export class HubServiceClient {
       destinationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/multicloudDataTransferConfigs/{multicloud_data_transfer_config}/destinations/{destination}',
       ),
+      gatewayAdvertisedRoutePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}',
+      ),
       groupPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/global/hubs/{hub}/groups/{group}',
       ),
@@ -259,6 +262,9 @@ export class HubServiceClient {
       ),
       routeTablePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}',
+      ),
+      sACAttachmentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/sacAttachments/{sac_attachment}',
       ),
       serviceClassPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/serviceClasses/{service_class}',
@@ -318,6 +324,11 @@ export class HubServiceClient {
         'pageToken',
         'nextPageToken',
         'groups',
+      ),
+      listGatewayAdvertisedRoutes: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'gatewayAdvertisedRoutes',
       ),
     };
 
@@ -525,6 +536,24 @@ export class HubServiceClient {
     const updateGroupMetadata = protoFilesRoot.lookup(
       '.google.cloud.networkconnectivity.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const createGatewayAdvertisedRouteResponse = protoFilesRoot.lookup(
+      '.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute',
+    ) as gax.protobuf.Type;
+    const createGatewayAdvertisedRouteMetadata = protoFilesRoot.lookup(
+      '.google.cloud.networkconnectivity.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateGatewayAdvertisedRouteResponse = protoFilesRoot.lookup(
+      '.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute',
+    ) as gax.protobuf.Type;
+    const updateGatewayAdvertisedRouteMetadata = protoFilesRoot.lookup(
+      '.google.cloud.networkconnectivity.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteGatewayAdvertisedRouteResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteGatewayAdvertisedRouteMetadata = protoFilesRoot.lookup(
+      '.google.cloud.networkconnectivity.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
 
     this.descriptors.longrunning = {
       createHub: new this._gaxModule.LongrunningDescriptor(
@@ -581,6 +610,33 @@ export class HubServiceClient {
         this.operationsClient,
         updateGroupResponse.decode.bind(updateGroupResponse),
         updateGroupMetadata.decode.bind(updateGroupMetadata),
+      ),
+      createGatewayAdvertisedRoute: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createGatewayAdvertisedRouteResponse.decode.bind(
+          createGatewayAdvertisedRouteResponse,
+        ),
+        createGatewayAdvertisedRouteMetadata.decode.bind(
+          createGatewayAdvertisedRouteMetadata,
+        ),
+      ),
+      updateGatewayAdvertisedRoute: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateGatewayAdvertisedRouteResponse.decode.bind(
+          updateGatewayAdvertisedRouteResponse,
+        ),
+        updateGatewayAdvertisedRouteMetadata.decode.bind(
+          updateGatewayAdvertisedRouteMetadata,
+        ),
+      ),
+      deleteGatewayAdvertisedRoute: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteGatewayAdvertisedRouteResponse.decode.bind(
+          deleteGatewayAdvertisedRouteResponse,
+        ),
+        deleteGatewayAdvertisedRouteMetadata.decode.bind(
+          deleteGatewayAdvertisedRouteMetadata,
+        ),
       ),
     };
 
@@ -657,6 +713,11 @@ export class HubServiceClient {
       'getGroup',
       'listGroups',
       'updateGroup',
+      'createGatewayAdvertisedRoute',
+      'getGatewayAdvertisedRoute',
+      'listGatewayAdvertisedRoutes',
+      'updateGatewayAdvertisedRoute',
+      'deleteGatewayAdvertisedRoute',
     ];
     for (const methodName of hubServiceStubMethods) {
       const callPromise = this.hubServiceStub.then(
@@ -1442,6 +1503,149 @@ export class HubServiceClient {
           {} | undefined,
         ]) => {
           this._log.debug('getGroup response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Get a GatewayAdvertisedRoute
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the gateway advertised route to get.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute|GatewayAdvertisedRoute}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.get_gateway_advertised_route.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_GetGatewayAdvertisedRoute_async
+   */
+  getGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+      (
+        | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+      | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest,
+    callback: Callback<
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+      | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+          | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+      | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+      (
+        | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getGatewayAdvertisedRoute request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+          | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getGatewayAdvertisedRoute response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getGatewayAdvertisedRoute(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+          (
+            | protos.google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getGatewayAdvertisedRoute response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3535,6 +3739,591 @@ export class HubServiceClient {
     >;
   }
   /**
+   * Create a GatewayAdvertisedRoute
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource.
+   * @param {string} request.gatewayAdvertisedRouteId
+   *   Required. Unique id for the route to create.
+   * @param {google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute} request.gatewayAdvertisedRoute
+   *   Required. Initial values for the new gateway advertised route.
+   * @param {string} [request.requestId]
+   *   Optional. A request ID to identify requests. Specify a unique request ID so
+   *   that if you must retry your request, the server knows to ignore the request
+   *   if it has already been completed. The server guarantees that a request
+   *   doesn't result in creation of duplicate commitments for at least 60
+   *   minutes.
+   *
+   *   For example, consider a situation where you make an initial request and
+   *   the request times out. If you make the request again with the same request
+   *   ID, the server can check to see whether the original operation
+   *   was received. If it was, the server ignores the second request. This
+   *   behavior prevents clients from mistakenly creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID, with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.create_gateway_advertised_route.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_CreateGatewayAdvertisedRoute_async
+   */
+  createGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'createGatewayAdvertisedRoute response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createGatewayAdvertisedRoute request %j', request);
+    return this.innerApiCalls
+      .createGatewayAdvertisedRoute(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'createGatewayAdvertisedRoute response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createGatewayAdvertisedRoute()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.create_gateway_advertised_route.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_CreateGatewayAdvertisedRoute_async
+   */
+  async checkCreateGatewayAdvertisedRouteProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute,
+      protos.google.cloud.networkconnectivity.v1.OperationMetadata
+    >
+  > {
+    this._log.info('createGatewayAdvertisedRoute long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createGatewayAdvertisedRoute,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute,
+      protos.google.cloud.networkconnectivity.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Update a GatewayAdvertisedRoute
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. In the case of an update to an existing group, field mask is used
+   *   to specify the fields to be overwritten. The fields specified in the
+   *   update_mask are relative to the resource, not the full request. A field is
+   *   overwritten if it is in the mask. If the user does not provide a mask, then
+   *   all fields are overwritten.
+   * @param {google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute} request.gatewayAdvertisedRoute
+   *   Required. The gateway advertised route to update.
+   *
+   *   The gateway advertised route's `name` field is used to identify the gateway
+   *   advertised route to update. Format:
+   *   `projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gatewayAdvertisedRoute}`
+   * @param {string} [request.requestId]
+   *   Optional. A request ID to identify requests. Specify a unique request ID so
+   *   that if you must retry your request, the server knows to ignore the request
+   *   if it has already been completed. The server guarantees that a request
+   *   doesn't result in creation of duplicate commitments for at least 60
+   *   minutes.
+   *
+   *   For example, consider a situation where you make an initial request and
+   *   the request times out. If you make the request again with the same request
+   *   ID, the server can check to see whether the original operation
+   *   was received. If it was, the server ignores the second request. This
+   *   behavior prevents clients from mistakenly creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID, with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.update_gateway_advertised_route.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_UpdateGatewayAdvertisedRoute_async
+   */
+  updateGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'gateway_advertised_route.name':
+          request.gatewayAdvertisedRoute!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateGatewayAdvertisedRoute response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateGatewayAdvertisedRoute request %j', request);
+    return this.innerApiCalls
+      .updateGatewayAdvertisedRoute(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateGatewayAdvertisedRoute response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateGatewayAdvertisedRoute()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.update_gateway_advertised_route.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_UpdateGatewayAdvertisedRoute_async
+   */
+  async checkUpdateGatewayAdvertisedRouteProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute,
+      protos.google.cloud.networkconnectivity.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateGatewayAdvertisedRoute long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateGatewayAdvertisedRoute,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute,
+      protos.google.cloud.networkconnectivity.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Delete a GatewayAdvertisedRoute
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the gateway advertised route to delete.
+   * @param {string} [request.requestId]
+   *   Optional. A request ID to identify requests. Specify a unique request ID so
+   *   that if you must retry your request, the server knows to ignore the request
+   *   if it has already been completed. The server guarantees that a request
+   *   doesn't result in creation of duplicate commitments for at least 60
+   *   minutes.
+   *
+   *   For example, consider a situation where you make an initial request and
+   *   the request times out. If you make the request again with the same request
+   *   ID, the server can check to see whether the original operation
+   *   was received. If it was, the server ignores the second request. This
+   *   behavior prevents clients from mistakenly creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID, with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.delete_gateway_advertised_route.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_DeleteGatewayAdvertisedRoute_async
+   */
+  deleteGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteGatewayAdvertisedRoute(
+    request: protos.google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteGatewayAdvertisedRoute(
+    request?: protos.google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'deleteGatewayAdvertisedRoute response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteGatewayAdvertisedRoute request %j', request);
+    return this.innerApiCalls
+      .deleteGatewayAdvertisedRoute(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'deleteGatewayAdvertisedRoute response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteGatewayAdvertisedRoute()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.delete_gateway_advertised_route.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_DeleteGatewayAdvertisedRoute_async
+   */
+  async checkDeleteGatewayAdvertisedRouteProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.networkconnectivity.v1.OperationMetadata
+    >
+  > {
+    this._log.info('deleteGatewayAdvertisedRoute long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteGatewayAdvertisedRoute,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.networkconnectivity.v1.OperationMetadata
+    >;
+  }
+  /**
    * Lists the Network Connectivity Center hubs associated with a given project.
    *
    * @param {Object} request
@@ -5280,6 +6069,256 @@ export class HubServiceClient {
     ) as AsyncIterable<protos.google.cloud.networkconnectivity.v1.IGroup>;
   }
   /**
+   * List GatewayAdvertisedRoutes
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource's name.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of results per page that should be returned.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous
+   *   `ListGatewayAdvertisedRoutes` call. Provide this to retrieve the subsequent
+   *   page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListGatewayAdvertisedRoutes` must match the call that provided the page
+   *   token.
+   * @param {string} request.filter
+   *   An expression that filters the list of results.
+   * @param {string} request.orderBy
+   *   Sort the results by a certain order.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute|GatewayAdvertisedRoute}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listGatewayAdvertisedRoutesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listGatewayAdvertisedRoutes(
+    request?: protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[],
+      protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest | null,
+      protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse,
+    ]
+  >;
+  listGatewayAdvertisedRoutes(
+    request: protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+      | protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse
+      | null
+      | undefined,
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute
+    >,
+  ): void;
+  listGatewayAdvertisedRoutes(
+    request: protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+      | protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse
+      | null
+      | undefined,
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute
+    >,
+  ): void;
+  listGatewayAdvertisedRoutes(
+    request?: protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+          | protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse
+          | null
+          | undefined,
+          protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+      | protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse
+      | null
+      | undefined,
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[],
+      protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest | null,
+      protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+          | protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse
+          | null
+          | undefined,
+          protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listGatewayAdvertisedRoutes values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listGatewayAdvertisedRoutes request %j', request);
+    return this.innerApiCalls
+      .listGatewayAdvertisedRoutes(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[],
+          protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest | null,
+          protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse,
+        ]) => {
+          this._log.debug('listGatewayAdvertisedRoutes values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listGatewayAdvertisedRoutes`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource's name.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of results per page that should be returned.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous
+   *   `ListGatewayAdvertisedRoutes` call. Provide this to retrieve the subsequent
+   *   page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListGatewayAdvertisedRoutes` must match the call that provided the page
+   *   token.
+   * @param {string} request.filter
+   *   An expression that filters the list of results.
+   * @param {string} request.orderBy
+   *   Sort the results by a certain order.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute|GatewayAdvertisedRoute} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listGatewayAdvertisedRoutesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listGatewayAdvertisedRoutesStream(
+    request?: protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listGatewayAdvertisedRoutes'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listGatewayAdvertisedRoutes stream %j', request);
+    return this.descriptors.page.listGatewayAdvertisedRoutes.createStream(
+      this.innerApiCalls.listGatewayAdvertisedRoutes as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listGatewayAdvertisedRoutes`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource's name.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of results per page that should be returned.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous
+   *   `ListGatewayAdvertisedRoutes` call. Provide this to retrieve the subsequent
+   *   page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListGatewayAdvertisedRoutes` must match the call that provided the page
+   *   token.
+   * @param {string} request.filter
+   *   An expression that filters the list of results.
+   * @param {string} request.orderBy
+   *   Sort the results by a certain order.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute|GatewayAdvertisedRoute}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/hub_service.list_gateway_advertised_routes.js</caption>
+   * region_tag:networkconnectivity_v1_generated_HubService_ListGatewayAdvertisedRoutes_async
+   */
+  listGatewayAdvertisedRoutesAsync(
+    request?: protos.google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listGatewayAdvertisedRoutes'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listGatewayAdvertisedRoutes iterate %j', request);
+    return this.descriptors.page.listGatewayAdvertisedRoutes.asyncIterate(
+      this.innerApiCalls['listGatewayAdvertisedRoutes'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute>;
+  }
+  /**
    * Gets the access control policy for a resource. Returns an empty policy
    * if the resource exists and does not have a policy set.
    *
@@ -5792,6 +6831,87 @@ export class HubServiceClient {
   matchDestinationFromDestinationName(destinationName: string) {
     return this.pathTemplates.destinationPathTemplate.match(destinationName)
       .destination;
+  }
+
+  /**
+   * Return a fully-qualified gatewayAdvertisedRoute resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} spoke
+   * @param {string} gateway_advertised_route
+   * @returns {string} Resource name string.
+   */
+  gatewayAdvertisedRoutePath(
+    project: string,
+    location: string,
+    spoke: string,
+    gatewayAdvertisedRoute: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.render({
+      project: project,
+      location: location,
+      spoke: spoke,
+      gateway_advertised_route: gatewayAdvertisedRoute,
+    });
+  }
+
+  /**
+   * Parse the project from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).location;
+  }
+
+  /**
+   * Parse the spoke from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the spoke.
+   */
+  matchSpokeFromGatewayAdvertisedRouteName(gatewayAdvertisedRouteName: string) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).spoke;
+  }
+
+  /**
+   * Parse the gateway_advertised_route from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the gateway_advertised_route.
+   */
+  matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).gateway_advertised_route;
   }
 
   /**
@@ -6408,6 +7528,58 @@ export class HubServiceClient {
   matchRouteTableFromRouteTableName(routeTableName: string) {
     return this.pathTemplates.routeTablePathTemplate.match(routeTableName)
       .route_table;
+  }
+
+  /**
+   * Return a fully-qualified sACAttachment resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} sac_attachment
+   * @returns {string} Resource name string.
+   */
+  sACAttachmentPath(project: string, location: string, sacAttachment: string) {
+    return this.pathTemplates.sACAttachmentPathTemplate.render({
+      project: project,
+      location: location,
+      sac_attachment: sacAttachment,
+    });
+  }
+
+  /**
+   * Parse the project from SACAttachment resource.
+   *
+   * @param {string} sACAttachmentName
+   *   A fully-qualified path representing SACAttachment resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSACAttachmentName(sACAttachmentName: string) {
+    return this.pathTemplates.sACAttachmentPathTemplate.match(sACAttachmentName)
+      .project;
+  }
+
+  /**
+   * Parse the location from SACAttachment resource.
+   *
+   * @param {string} sACAttachmentName
+   *   A fully-qualified path representing SACAttachment resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromSACAttachmentName(sACAttachmentName: string) {
+    return this.pathTemplates.sACAttachmentPathTemplate.match(sACAttachmentName)
+      .location;
+  }
+
+  /**
+   * Parse the sac_attachment from SACAttachment resource.
+   *
+   * @param {string} sACAttachmentName
+   *   A fully-qualified path representing SACAttachment resource.
+   * @returns {string} A string representing the sac_attachment.
+   */
+  matchSacAttachmentFromSACAttachmentName(sACAttachmentName: string) {
+    return this.pathTemplates.sACAttachmentPathTemplate.match(sACAttachmentName)
+      .sac_attachment;
   }
 
   /**

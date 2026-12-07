@@ -77,6 +77,16 @@
           "timeout_millis": 10000,
           "retry_codes_name": "unknown_unavailable",
           "retry_params_name": "ce5b960a6ed052e690863808e4f0deff3dc7d49f"
+        },
+        "GetChatAppConfig": {
+          "timeout_millis": 10000,
+          "retry_codes_name": "unknown_unavailable",
+          "retry_params_name": "ce5b960a6ed052e690863808e4f0deff3dc7d49f"
+        },
+        "UpdateChatAppConfig": {
+          "timeout_millis": 10000,
+          "retry_codes_name": "unknown_unavailable",
+          "retry_params_name": "ce5b960a6ed052e690863808e4f0deff3dc7d49f"
         }
       }
     }

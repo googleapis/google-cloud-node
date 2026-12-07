@@ -5516,6 +5516,9 @@ export namespace google {
                     /** ClusterConfig auxiliaryNodeGroups */
                     auxiliaryNodeGroups?: (google.cloud.dataproc.v1.IAuxiliaryNodeGroup[]|null);
 
+                    /** ClusterConfig schedulingConfig */
+                    schedulingConfig?: (google.cloud.dataproc.v1.ISchedulingConfig|null);
+
                     /** ClusterConfig masterFlexibleConfig */
                     masterFlexibleConfig?: (google.cloud.dataproc.v1.IFlexibleInstanceGroupConfig|null);
 
@@ -5592,6 +5595,9 @@ export namespace google {
                     /** ClusterConfig auxiliaryNodeGroups. */
                     public auxiliaryNodeGroups: google.cloud.dataproc.v1.IAuxiliaryNodeGroup[];
 
+                    /** ClusterConfig schedulingConfig. */
+                    public schedulingConfig?: (google.cloud.dataproc.v1.ISchedulingConfig|null);
+
                     /** ClusterConfig masterFlexibleConfig. */
                     public masterFlexibleConfig?: (google.cloud.dataproc.v1.IFlexibleInstanceGroupConfig|null);
 
@@ -5600,6 +5606,9 @@ export namespace google {
 
                     /** ClusterConfig secondaryWorkerFlexibleConfig. */
                     public secondaryWorkerFlexibleConfig?: (google.cloud.dataproc.v1.IFlexibleInstanceGroupConfig|null);
+
+                    /** ClusterConfig provisioningConfig. */
+                    public provisioningConfig?: "schedulingConfig";
 
                     /**
                      * Creates a new ClusterConfig instance using the specified properties.
@@ -9775,6 +9784,109 @@ export namespace google {
                          */
                         public static getTypeUrl(typeUrlPrefix?: string): string;
                     }
+                }
+
+                /** Properties of a SchedulingConfig. */
+                interface ISchedulingConfig {
+
+                    /** SchedulingConfig schedulingTimeout */
+                    schedulingTimeout?: (google.protobuf.IDuration|null);
+
+                    /** SchedulingConfig requestedRunDuration */
+                    requestedRunDuration?: (google.protobuf.IDuration|null);
+                }
+
+                /** Represents a SchedulingConfig. */
+                class SchedulingConfig implements ISchedulingConfig {
+
+                    /**
+                     * Constructs a new SchedulingConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.dataproc.v1.ISchedulingConfig);
+
+                    /** SchedulingConfig schedulingTimeout. */
+                    public schedulingTimeout?: (google.protobuf.IDuration|null);
+
+                    /** SchedulingConfig requestedRunDuration. */
+                    public requestedRunDuration?: (google.protobuf.IDuration|null);
+
+                    /**
+                     * Creates a new SchedulingConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SchedulingConfig instance
+                     */
+                    public static create(properties?: google.cloud.dataproc.v1.ISchedulingConfig): google.cloud.dataproc.v1.SchedulingConfig;
+
+                    /**
+                     * Encodes the specified SchedulingConfig message. Does not implicitly {@link google.cloud.dataproc.v1.SchedulingConfig.verify|verify} messages.
+                     * @param message SchedulingConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.dataproc.v1.ISchedulingConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SchedulingConfig message, length delimited. Does not implicitly {@link google.cloud.dataproc.v1.SchedulingConfig.verify|verify} messages.
+                     * @param message SchedulingConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.dataproc.v1.ISchedulingConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SchedulingConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SchedulingConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataproc.v1.SchedulingConfig;
+
+                    /**
+                     * Decodes a SchedulingConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SchedulingConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataproc.v1.SchedulingConfig;
+
+                    /**
+                     * Verifies a SchedulingConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SchedulingConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SchedulingConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.dataproc.v1.SchedulingConfig;
+
+                    /**
+                     * Creates a plain object from a SchedulingConfig message. Also converts values to other types if specified.
+                     * @param message SchedulingConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.dataproc.v1.SchedulingConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SchedulingConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SchedulingConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of a CreateClusterRequest. */
