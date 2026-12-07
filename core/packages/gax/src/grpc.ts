@@ -60,8 +60,10 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
   /**
    * The default service domain for a given Cloud universe (defaults to
    * `googleapis.com`). Used to validate against the credentials' universe
-   * domain rather than forwarded to `GoogleAuth`; to override the credentials'
-   * universe domain explicitly, pass `auth` or `clientOptions.universeDomain`.
+   * domain rather than forwarded to `GoogleAuth`, except when `apiKey` is the
+   * sole auth option and `clientOptions.universeDomain` is unset. To override
+   * the credentials' universe domain explicitly, pass `auth` or
+   * `clientOptions.universeDomain`.
    */
   universeDomain?: string;
   universe_domain?: string;
@@ -200,7 +202,9 @@ export class GrpcClient {
    *
    * @param {Object=} options - The optional parameters. Forwarded to
    *   `google-auth-library` (except `universeDomain`, which configures the
-   *   target service universe rather than overriding credential universe).
+   *   target service universe rather than overriding credential universe,
+   *   unless `apiKey` is the sole auth option and
+   *   `clientOptions.universeDomain` is unset).
    * @param {Object=} options.auth - An instance of google-auth-library.
    *   When specified, this auth instance will be used instead of creating
    *   a new one.
@@ -217,7 +221,19 @@ export class GrpcClient {
       // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
       // copies it into clientOptions and getUniverseDomain() returns the client's
       // own configured value instead of the credential's, making validation a no-op.
-      delete authOptions.universeDomain;
+      // Keep it when apiKey is the only auth option since API keys have no
+      // embedded universe domain.
+      const isApiKeyOnly = Boolean(
+        options.apiKey &&
+        !options.credentials &&
+        !options.keyFilename &&
+        !options.keyFile &&
+        !options.authClient &&
+        !options.clientOptions?.universeDomain,
+      );
+      if (!isApiKeyOnly) {
+        delete authOptions.universeDomain;
+      }
       this.auth = new GoogleAuth(authOptions);
     }
     this.fallback = false;
