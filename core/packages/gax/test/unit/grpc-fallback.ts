@@ -34,7 +34,12 @@ import {
 } from '../../src';
 import {GRPCCall} from '../../src/apitypes';
 import {StreamArrayParser} from '../../src/streamArrayParser';
-import {gaxios, PassThroughClient} from 'google-auth-library';
+import {
+  Compute,
+  gaxios,
+  OAuth2Client,
+  PassThroughClient,
+} from 'google-auth-library';
 import {
   setMockFallbackError,
   setMockFallbackHttpResponse,
@@ -142,21 +147,118 @@ describe('createStub', () => {
   });
 
   it('validates universe domain if set', async () => {
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new OAuth2Client()}),
+    });
     const opts = {...stubOptions, universeDomain: 'example.com'};
     await assert.rejects(
-      gaxGrpc.createStub(echoService, opts),
+      client.createStub(echoService, opts),
       /configured universe domain/,
     );
   });
 
   it('validates universe domain if unset', async () => {
-    authClient.universeDomain = 'example.com';
+    const oauthClient = new OAuth2Client({universeDomain: 'example.com'});
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: oauthClient}),
+    });
     await assert.rejects(
-      gaxGrpc.createStub(echoService, stubOptions),
+      client.createStub(echoService, stubOptions),
       /configured universe domain/,
     );
-    // reset to default value
-    authClient.universeDomain = 'googleapis.com';
+  });
+
+  it('skips universe validation for Compute and PassThroughClient', async () => {
+    const computeClient = new GrpcClient({
+      auth: new GoogleAuth({authClient: new Compute()}),
+    });
+    const computeStub = await computeClient.createStub(echoService, {
+      ...stubOptions,
+      universeDomain: 'example.com',
+    });
+    assert.strictEqual(typeof computeStub.echo, 'function');
+
+    const passThroughStub = await gaxGrpc.createStub(echoService, {
+      ...stubOptions,
+      universeDomain: 'example.com',
+    });
+    assert.strictEqual(typeof passThroughStub.echo, 'function');
+  });
+
+  it('strips universeDomain before constructing GoogleAuth', async () => {
+    const clientOpts = {universeDomain: 'example.com'};
+    const client = new GrpcClient(clientOpts);
+    const auth = client.auth as GoogleAuth;
+    sinon.stub(auth, 'getClient').resolves(new OAuth2Client());
+    assert.strictEqual(clientOpts.universeDomain, 'example.com');
+    assert.strictEqual(await auth.getUniverseDomain(), 'googleapis.com');
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+  });
+
+  it('validates this.auth even when deprecated authClient is already set', async () => {
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new OAuth2Client()}),
+    });
+    const staleAuthClient = new PassThroughClient();
+    client.authClient = staleAuthClient;
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+    assert.strictEqual(client.authClient, staleAuthClient);
+  });
+
+  it('validates a direct AuthClient on this.auth and prefers it over deprecated authClient', async () => {
+    const directClient = new OAuth2Client();
+    const client = new GrpcClient({authClient: directClient});
+    const staleAuthClient = new PassThroughClient();
+    client.authClient = staleAuthClient;
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+    assert.strictEqual(client.authClient, staleAuthClient);
+
+    client.authClient = undefined;
+    await client.createStub(echoService, stubOptions);
+    assert.strictEqual(client.authClient, directClient);
+  });
+
+  it('falls back to deprecated authClient when this.auth is unset', async () => {
+    const client = new GrpcClient({});
+    client.auth = undefined;
+    client.authClient = new OAuth2Client();
+    await assert.rejects(
+      client.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+    );
+    const echoStub = await client.createStub(echoService, stubOptions);
+    assert.strictEqual(typeof echoStub.echo, 'function');
+  });
+
+  it('throws when neither this.auth nor authClient is set', async () => {
+    const client = new GrpcClient({});
+    client.auth = undefined;
+    client.authClient = undefined;
+    await assert.rejects(
+      client.createStub(echoService, stubOptions),
+      /No authentication was provided/,
+    );
   });
 
   it('should support optional parameters', async () => {
@@ -325,6 +427,83 @@ describe('grpc-fallback', () => {
     } finally {
       delete process.env.GOOGLE_SDK_NODE_ENABLE_TRACING;
     }
+  });
+
+  it('constructSettings should enable logging when enableTelemetryLogging: true is passed in client options', () => {
+    const gapicConfig = {
+      interfaces: {
+        'google.showcase.v1beta1.Echo': {
+          retry_codes: {},
+          retry_params: {},
+          methods: {
+            Echo: {
+              timeout_millis: 60000,
+            },
+          },
+        },
+      },
+    };
+    const clientWithLogging = new GrpcClient({
+      ...opts,
+      enableTelemetryLogging: true,
+    });
+    const settings = clientWithLogging.constructSettings(
+      'google.showcase.v1beta1.Echo',
+      gapicConfig,
+      {},
+      {},
+    );
+    assert.strictEqual(settings.echo.enableTelemetryLogging, true);
+    assert.strictEqual(settings.echo.otherArgs.internalMethodName, 'Echo');
+  });
+
+  it('constructSettings should preserve GAPIC auth.defaultServicePath as canonical url.domain over emulator servicePath', () => {
+    const {
+      resolveEndpointAndDomain,
+      resolveStaticTraceContext,
+    } = require('../../src/observability/contextUtil');
+    const gapicConfig = {
+      interfaces: {
+        'google.cloud.kms.v1.KeyManagementService': {
+          retry_codes: {},
+          retry_params: {},
+          methods: {
+            GetKeyRing: {
+              timeout_millis: 60000,
+            },
+          },
+        },
+      },
+    };
+    const emulatorClient = new GrpcClient({
+      ...opts,
+      servicePath: '127.0.0.1',
+      port: 8080,
+    });
+    (emulatorClient.auth as {defaultServicePath?: string}).defaultServicePath =
+      'cloudkms.googleapis.com';
+    const settings = emulatorClient.constructSettings(
+      'google.cloud.kms.v1.KeyManagementService',
+      gapicConfig,
+      {},
+      {},
+    );
+    assert.deepStrictEqual(
+      resolveEndpointAndDomain(
+        {
+          clientName: 'KeyManagementServiceClient',
+          methodName: 'GetKeyRing',
+          rpcType: 'http',
+        },
+        resolveStaticTraceContext(settings.getKeyRing.merge()),
+        443,
+      ),
+      {
+        rawAddress: '127.0.0.1',
+        rawPort: 8080,
+        urlDomain: 'cloudkms.googleapis.com',
+      },
+    );
   });
 
   it('should make a request', async () => {
@@ -1431,9 +1610,9 @@ describe('grpc-fallback', () => {
 
     it('should record the http status of a rejected 401', async () => {
       // 401 and 403 are rejected on purpose so the auth client can refresh
-      // credentials, so they never reach the decoder. The status has to be
-      // recorded off the rejection instead, or telemetry reports none at all
-      // for precisely the two statuses an auth problem produces.
+      // credentials, so they never reach `decodeResponse`. Both the HTTP status
+      // and the decoded Google error payload have to be extracted off the
+      // rejection instead.
       setMockFallbackHttpResponse(
         gaxGrpc,
         new Response(
@@ -1449,6 +1628,7 @@ describe('grpc-fallback', () => {
       assert(err instanceof GoogleError);
       assert.strictEqual(err.code, Status.UNAUTHENTICATED);
       assert.strictEqual(err.httpStatusCode, 401);
+      assert.strictEqual(err.message, 'Invalid authentication credentials');
     });
 
     it('should record the http status of a rejected 403', async () => {
@@ -1465,6 +1645,174 @@ describe('grpc-fallback', () => {
       assert(err instanceof GoogleError);
       assert.strictEqual(err.code, Status.PERMISSION_DENIED);
       assert.strictEqual(err.httpStatusCode, 403);
+      assert.strictEqual(err.message, 'Permission denied');
+    });
+
+    it('should promote ErrorInfo and statusDetails on a rejected 403', async () => {
+      const errorInfo = {
+        '@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+        reason: 'SERVICE_DISABLED',
+        domain: 'googleapis.com',
+        metadata: {
+          service: 'translate.googleapis.com',
+          consumer: 'projects/123',
+        },
+      };
+      const help = {
+        '@type': 'type.googleapis.com/google.rpc.Help',
+        links: [
+          {
+            description: 'Google developers console API activation',
+            url: 'https://console.developers.google.com/apis/api/translate.googleapis.com/overview?project=123',
+          },
+        ],
+      };
+      setMockFallbackHttpResponse(
+        gaxGrpc,
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 403,
+              message: 'Cloud Translation API is disabled for project 123.',
+              status: 'PERMISSION_DENIED',
+              details: [help, errorInfo],
+            },
+          }),
+          {status: 403},
+        ),
+      );
+
+      const err = await callEcho();
+
+      assert(err instanceof GoogleError);
+      assert.strictEqual(err.code, Status.PERMISSION_DENIED);
+      assert.strictEqual(err.httpStatusCode, 403);
+      assert.strictEqual(
+        err.message,
+        'Cloud Translation API is disabled for project 123.',
+      );
+      assert.strictEqual(err.reason, errorInfo.reason);
+      assert.strictEqual(err.domain, errorInfo.domain);
+      assert.deepStrictEqual(
+        JSON.parse(JSON.stringify(err.errorInfoMetadata)),
+        errorInfo.metadata,
+      );
+      assert.strictEqual(err.statusDetails?.length, 2);
+      assert(err.cause instanceof Error);
+    });
+
+    it('should promote ErrorInfo on a rejected 401', async () => {
+      const errorInfo = {
+        '@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+        reason: 'ACCESS_TOKEN_EXPIRED',
+        domain: 'googleapis.com',
+        metadata: {
+          service: 'translate.googleapis.com',
+        },
+      };
+      setMockFallbackHttpResponse(
+        gaxGrpc,
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 401,
+              message: 'Request had invalid authentication credentials.',
+              status: 'UNAUTHENTICATED',
+              details: [errorInfo],
+            },
+          }),
+          {status: 401},
+        ),
+      );
+
+      const err = await callEcho();
+
+      assert(err instanceof GoogleError);
+      assert.strictEqual(err.code, Status.UNAUTHENTICATED);
+      assert.strictEqual(err.httpStatusCode, 401);
+      assert.strictEqual(
+        err.message,
+        'Request had invalid authentication credentials.',
+      );
+      assert.strictEqual(err.reason, 'ACCESS_TOKEN_EXPIRED');
+      assert.strictEqual(err.domain, 'googleapis.com');
+      assert.deepStrictEqual(
+        JSON.parse(JSON.stringify(err.errorInfoMetadata)),
+        errorInfo.metadata,
+      );
+    });
+
+    it('should promote ErrorInfo from pre-parsed response.data on a rejected 403 without mutating response.data', async () => {
+      const responseData = {
+        error: {
+          code: 403,
+          message: 'IAM permission denied.',
+          status: 'PERMISSION_DENIED',
+          details: [
+            {
+              '@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+              reason: 'IAM_PERMISSION_DENIED',
+              domain: 'iam.googleapis.com',
+              metadata: {permission: 'resourcemanager.projects.get'},
+            },
+          ],
+        },
+      };
+      const snapshot = JSON.parse(JSON.stringify(responseData));
+      const fetchError = Object.assign(new Error('IAM permission denied.'), {
+        status: 403,
+        response: {status: 403, data: responseData},
+      });
+      setMockFallbackError(gaxGrpc, fetchError);
+
+      const err = await callEcho();
+
+      assert(err instanceof GoogleError);
+      assert.strictEqual(err.code, Status.PERMISSION_DENIED);
+      assert.strictEqual(err.httpStatusCode, 403);
+      assert.strictEqual(err.message, 'IAM permission denied.');
+      assert.strictEqual(err.reason, 'IAM_PERMISSION_DENIED');
+      assert.strictEqual(err.domain, 'iam.googleapis.com');
+      assert.deepStrictEqual(
+        JSON.parse(JSON.stringify(err.errorInfoMetadata)),
+        {permission: 'resourcemanager.projects.get'},
+      );
+      assert.strictEqual(err.cause, fetchError);
+      assert.deepStrictEqual(responseData, snapshot);
+    });
+
+    it('should preserve message and status mapping when a rejected 401 or 403 body is not a Google JSON error', async () => {
+      for (const {status, expectedCode, body} of [
+        {
+          status: 401,
+          expectedCode: Status.UNAUTHENTICATED,
+          body: JSON.stringify({
+            error: 'invalid_token',
+            error_description: 'The access token expired',
+          }),
+        },
+        {
+          status: 403,
+          expectedCode: Status.PERMISSION_DENIED,
+          body: '{}',
+        },
+        {
+          status: 403,
+          expectedCode: Status.PERMISSION_DENIED,
+          body: '<html><title>403 Forbidden</title></html>',
+        },
+      ]) {
+        setMockFallbackHttpResponse(gaxGrpc, new Response(body, {status}));
+
+        const err = await callEcho();
+
+        assert(err instanceof GoogleError);
+        assert.strictEqual(err.code, expectedCode);
+        assert.strictEqual(err.httpStatusCode, status);
+        assert.strictEqual(err.message, body);
+        assert.strictEqual(err.reason, undefined);
+        assert.strictEqual(err.domain, undefined);
+      }
     });
 
     it('should classify an HTML error response by its http status', async () => {

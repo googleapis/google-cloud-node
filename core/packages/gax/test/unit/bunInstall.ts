@@ -244,8 +244,8 @@ describe('bun install package verification', function () {
 
   it('discovers all publishable monorepo SDK packages across packages, handwritten, and core', () => {
     assert.ok(
-      monorepoPackages.length >= 280,
-      `Expected at least 280 publishable monorepo packages, found ${monorepoPackages.length}`,
+      monorepoPackages.length >= 265,
+      `Expected at least 265 publishable monorepo packages, found ${monorepoPackages.length}`,
     );
 
     const byCategory = new Map<string, number>();

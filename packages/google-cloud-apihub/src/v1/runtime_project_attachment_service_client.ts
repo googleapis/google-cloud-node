@@ -216,6 +216,9 @@ export class RuntimeProjectAttachmentServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -437,7 +440,11 @@ export class RuntimeProjectAttachmentServiceClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -563,7 +570,7 @@ export class RuntimeProjectAttachmentServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createRuntimeProjectAttachment request %j', request);
+    this._log.debug('createRuntimeProjectAttachment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IRuntimeProjectAttachment,
@@ -574,7 +581,7 @@ export class RuntimeProjectAttachmentServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'createRuntimeProjectAttachment response %j',
             response,
           );
@@ -592,7 +599,7 @@ export class RuntimeProjectAttachmentServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createRuntimeProjectAttachment response %j',
             response,
           );
@@ -714,7 +721,7 @@ export class RuntimeProjectAttachmentServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getRuntimeProjectAttachment request %j', request);
+    this._log.debug('getRuntimeProjectAttachment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IRuntimeProjectAttachment,
@@ -725,7 +732,7 @@ export class RuntimeProjectAttachmentServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getRuntimeProjectAttachment response %j', response);
+          this._log.debug('getRuntimeProjectAttachment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -740,7 +747,7 @@ export class RuntimeProjectAttachmentServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getRuntimeProjectAttachment response %j', response);
+          this._log.debug('getRuntimeProjectAttachment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -860,7 +867,7 @@ export class RuntimeProjectAttachmentServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteRuntimeProjectAttachment request %j', request);
+    this._log.debug('deleteRuntimeProjectAttachment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -871,7 +878,7 @@ export class RuntimeProjectAttachmentServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'deleteRuntimeProjectAttachment response %j',
             response,
           );
@@ -889,7 +896,7 @@ export class RuntimeProjectAttachmentServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteRuntimeProjectAttachment response %j',
             response,
           );
@@ -1012,7 +1019,7 @@ export class RuntimeProjectAttachmentServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('lookupRuntimeProjectAttachment request %j', request);
+    this._log.debug('lookupRuntimeProjectAttachment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.ILookupRuntimeProjectAttachmentResponse,
@@ -1023,7 +1030,7 @@ export class RuntimeProjectAttachmentServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'lookupRuntimeProjectAttachment response %j',
             response,
           );
@@ -1041,7 +1048,7 @@ export class RuntimeProjectAttachmentServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'lookupRuntimeProjectAttachment response %j',
             response,
           );
@@ -1202,11 +1209,11 @@ export class RuntimeProjectAttachmentServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listRuntimeProjectAttachments values %j', values);
+          this._log.debug('listRuntimeProjectAttachments values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listRuntimeProjectAttachments request %j', request);
+    this._log.debug('listRuntimeProjectAttachments request %j', request);
     return this.innerApiCalls
       .listRuntimeProjectAttachments(request, options, wrappedCallback)
       ?.then(
@@ -1215,7 +1222,7 @@ export class RuntimeProjectAttachmentServiceClient {
           protos.google.cloud.apihub.v1.IListRuntimeProjectAttachmentsRequest | null,
           protos.google.cloud.apihub.v1.IListRuntimeProjectAttachmentsResponse,
         ]) => {
-          this._log.info('listRuntimeProjectAttachments values %j', response);
+          this._log.debug('listRuntimeProjectAttachments values %j', response);
           return [response, input, output];
         },
       );
@@ -1288,7 +1295,7 @@ export class RuntimeProjectAttachmentServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRuntimeProjectAttachments stream %j', request);
+    this._log.debug('listRuntimeProjectAttachments stream %j', request);
     return this.descriptors.page.listRuntimeProjectAttachments.createStream(
       this.innerApiCalls.listRuntimeProjectAttachments as GaxCall,
       request,
@@ -1366,7 +1373,7 @@ export class RuntimeProjectAttachmentServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRuntimeProjectAttachments iterate %j', request);
+    this._log.debug('listRuntimeProjectAttachments iterate %j', request);
     return this.descriptors.page.listRuntimeProjectAttachments.asyncIterate(
       this.innerApiCalls['listRuntimeProjectAttachments'] as GaxCall,
       request as {},
@@ -1454,6 +1461,55 @@ export class RuntimeProjectAttachmentServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

@@ -217,6 +217,15 @@ export class IndexServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      agentAnomalyDetectionScopePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}',
+      ),
+      analyzedInvocationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}',
+      ),
+      analyzedSessionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}',
+      ),
       annotationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/datasets/{dataset}/dataItems/{data_item}/annotations/{annotation}',
       ),
@@ -304,6 +313,9 @@ export class IndexServiceClient {
       ),
       modelEvaluationSlicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/models/{model}/evaluations/{evaluation}/slices/{slice}',
+      ),
+      monitoredAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}',
       ),
       nasJobPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/nasJobs/{nas_job}',
@@ -2360,7 +2372,7 @@ export class IndexServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getIndex request %j', request);
+    this._log.debug('getIndex request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IIndex,
@@ -2369,7 +2381,7 @@ export class IndexServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getIndex response %j', response);
+          this._log.debug('getIndex response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2381,7 +2393,7 @@ export class IndexServiceClient {
           protos.google.cloud.aiplatform.v1.IGetIndexRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getIndex response %j', response);
+          this._log.debug('getIndex response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2504,7 +2516,7 @@ export class IndexServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('upsertDatapoints request %j', request);
+    this._log.debug('upsertDatapoints request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IUpsertDatapointsResponse,
@@ -2515,7 +2527,7 @@ export class IndexServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('upsertDatapoints response %j', response);
+          this._log.debug('upsertDatapoints response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2530,7 +2542,7 @@ export class IndexServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('upsertDatapoints response %j', response);
+          this._log.debug('upsertDatapoints response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2645,7 +2657,7 @@ export class IndexServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeDatapoints request %j', request);
+    this._log.debug('removeDatapoints request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IRemoveDatapointsResponse,
@@ -2656,7 +2668,7 @@ export class IndexServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('removeDatapoints response %j', response);
+          this._log.debug('removeDatapoints response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2671,7 +2683,7 @@ export class IndexServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('removeDatapoints response %j', response);
+          this._log.debug('removeDatapoints response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2809,11 +2821,11 @@ export class IndexServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createIndex response %j', rawResponse);
+          this._log.debug('createIndex response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createIndex request %j', request);
+    this._log.debug('createIndex request %j', request);
     return this.innerApiCalls
       .createIndex(request, options, wrappedCallback)
       ?.then(
@@ -2825,7 +2837,7 @@ export class IndexServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createIndex response %j', rawResponse);
+          this._log.debug('createIndex response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2982,11 +2994,11 @@ export class IndexServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateIndex response %j', rawResponse);
+          this._log.debug('updateIndex response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateIndex request %j', request);
+    this._log.debug('updateIndex request %j', request);
     return this.innerApiCalls
       .updateIndex(request, options, wrappedCallback)
       ?.then(
@@ -2998,7 +3010,7 @@ export class IndexServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateIndex response %j', rawResponse);
+          this._log.debug('updateIndex response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3156,11 +3168,11 @@ export class IndexServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteIndex response %j', rawResponse);
+          this._log.debug('deleteIndex response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteIndex request %j', request);
+    this._log.debug('deleteIndex request %j', request);
     return this.innerApiCalls
       .deleteIndex(request, options, wrappedCallback)
       ?.then(
@@ -3172,7 +3184,7 @@ export class IndexServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteIndex response %j', rawResponse);
+          this._log.debug('deleteIndex response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3323,11 +3335,11 @@ export class IndexServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listIndexes values %j', values);
+          this._log.debug('listIndexes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listIndexes request %j', request);
+    this._log.debug('listIndexes request %j', request);
     return this.innerApiCalls
       .listIndexes(request, options, wrappedCallback)
       ?.then(
@@ -3336,7 +3348,7 @@ export class IndexServiceClient {
           protos.google.cloud.aiplatform.v1.IListIndexesRequest | null,
           protos.google.cloud.aiplatform.v1.IListIndexesResponse,
         ]) => {
-          this._log.info('listIndexes values %j', response);
+          this._log.debug('listIndexes values %j', response);
           return [response, input, output];
         },
       );
@@ -3390,7 +3402,7 @@ export class IndexServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listIndexes stream %j', request);
+    this._log.debug('listIndexes stream %j', request);
     return this.descriptors.page.listIndexes.createStream(
       this.innerApiCalls.listIndexes as GaxCall,
       request,
@@ -3449,7 +3461,7 @@ export class IndexServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listIndexes iterate %j', request);
+    this._log.debug('listIndexes iterate %j', request);
     return this.descriptors.page.listIndexes.asyncIterate(
       this.innerApiCalls['listIndexes'] as GaxCall,
       request as {},
@@ -3897,6 +3909,243 @@ export class IndexServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified agentAnomalyDetectionScope resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent_anomaly_detection_scope
+   * @returns {string} Resource name string.
+   */
+  agentAnomalyDetectionScopePath(
+    project: string,
+    location: string,
+    agentAnomalyDetectionScope: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.render({
+      project: project,
+      location: location,
+      agent_anomaly_detection_scope: agentAnomalyDetectionScope,
+    });
+  }
+
+  /**
+   * Parse the project from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent_anomaly_detection_scope from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the agent_anomaly_detection_scope.
+   */
+  matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).agent_anomaly_detection_scope;
+  }
+
+  /**
+   * Return a fully-qualified analyzedInvocation resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @param {string} analyzed_invocation
+   * @returns {string} Resource name string.
+   */
+  analyzedInvocationPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+    analyzedInvocation: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+      analyzed_invocation: analyzedInvocation,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_session;
+  }
+
+  /**
+   * Parse the analyzed_invocation from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_invocation.
+   */
+  matchAnalyzedInvocationFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_invocation;
+  }
+
+  /**
+   * Return a fully-qualified analyzedSession resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @returns {string} Resource name string.
+   */
+  analyzedSessionPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+  ) {
+    return this.pathTemplates.analyzedSessionPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).analyzed_session;
+  }
 
   /**
    * Return a fully-qualified annotation resource name string.
@@ -5738,6 +5987,65 @@ export class IndexServiceClient {
     return this.pathTemplates.modelEvaluationSlicePathTemplate.match(
       modelEvaluationSliceName,
     ).slice;
+  }
+
+  /**
+   * Return a fully-qualified monitoredAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @returns {string} Resource name string.
+   */
+  monitoredAgentPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+  ) {
+    return this.pathTemplates.monitoredAgentPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+    });
+  }
+
+  /**
+   * Parse the project from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).monitored_agent;
   }
 
   /**

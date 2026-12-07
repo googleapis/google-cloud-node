@@ -76,7 +76,8 @@ export namespace google {
                     OLTP = 1,
                     DW = 2,
                     AJD = 3,
-                    APEX = 4
+                    APEX = 4,
+                    LH = 5
                 }
 
                 /** Properties of an AutonomousDatabase. */
@@ -2361,6 +2362,15 @@ export namespace google {
 
                     /** IdentityConnector connectionState */
                     connectionState?: (google.cloud.oracledatabase.v1.IdentityConnector.ConnectionState|keyof typeof google.cloud.oracledatabase.v1.IdentityConnector.ConnectionState|null);
+
+                    /** IdentityConnector workloadIdentityPool */
+                    workloadIdentityPool?: (string|null);
+
+                    /** IdentityConnector identityConnectorId */
+                    identityConnectorId?: (string|null);
+
+                    /** IdentityConnector lifecycleStateDetails */
+                    lifecycleStateDetails?: (string|null);
                 }
 
                 /** Represents an IdentityConnector. */
@@ -2377,6 +2387,15 @@ export namespace google {
 
                     /** IdentityConnector connectionState. */
                     public connectionState: (google.cloud.oracledatabase.v1.IdentityConnector.ConnectionState|keyof typeof google.cloud.oracledatabase.v1.IdentityConnector.ConnectionState);
+
+                    /** IdentityConnector workloadIdentityPool. */
+                    public workloadIdentityPool: string;
+
+                    /** IdentityConnector identityConnectorId. */
+                    public identityConnectorId: string;
+
+                    /** IdentityConnector lifecycleStateDetails. */
+                    public lifecycleStateDetails: string;
 
                     /**
                      * Creates a new IdentityConnector instance using the specified properties.
@@ -5514,6 +5533,1041 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a DatabaseConnection. */
+                interface IDatabaseConnection {
+
+                    /** DatabaseConnection walletSecretVersion */
+                    walletSecretVersion?: (string|null);
+
+                    /** DatabaseConnection odbNetwork */
+                    odbNetwork?: (string|null);
+
+                    /** DatabaseConnection name */
+                    name?: (string|null);
+
+                    /** DatabaseConnection displayName */
+                    displayName?: (string|null);
+
+                    /** DatabaseConnection username */
+                    username?: (string|null);
+
+                    /** DatabaseConnection passwordSecretVersion */
+                    passwordSecretVersion?: (string|null);
+
+                    /** DatabaseConnection connectionString */
+                    connectionString?: (string|null);
+
+                    /** DatabaseConnection state */
+                    state?: (google.cloud.oracledatabase.v1.DatabaseConnection.State|keyof typeof google.cloud.oracledatabase.v1.DatabaseConnection.State|null);
+
+                    /** DatabaseConnection labels */
+                    labels?: ({ [k: string]: string }|null);
+
+                    /** DatabaseConnection createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DatabaseConnection updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DatabaseConnection lifecycleDetails */
+                    lifecycleDetails?: (string|null);
+                }
+
+                /** Represents a DatabaseConnection. */
+                class DatabaseConnection implements IDatabaseConnection {
+
+                    /**
+                     * Constructs a new DatabaseConnection.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IDatabaseConnection);
+
+                    /** DatabaseConnection walletSecretVersion. */
+                    public walletSecretVersion?: (string|null);
+
+                    /** DatabaseConnection odbNetwork. */
+                    public odbNetwork?: (string|null);
+
+                    /** DatabaseConnection name. */
+                    public name: string;
+
+                    /** DatabaseConnection displayName. */
+                    public displayName: string;
+
+                    /** DatabaseConnection username. */
+                    public username: string;
+
+                    /** DatabaseConnection passwordSecretVersion. */
+                    public passwordSecretVersion: string;
+
+                    /** DatabaseConnection connectionString. */
+                    public connectionString: string;
+
+                    /** DatabaseConnection state. */
+                    public state: (google.cloud.oracledatabase.v1.DatabaseConnection.State|keyof typeof google.cloud.oracledatabase.v1.DatabaseConnection.State);
+
+                    /** DatabaseConnection labels. */
+                    public labels: { [k: string]: string };
+
+                    /** DatabaseConnection createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DatabaseConnection updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DatabaseConnection lifecycleDetails. */
+                    public lifecycleDetails: string;
+
+                    /** DatabaseConnection walletSource. */
+                    public walletSource?: "walletSecretVersion";
+
+                    /** DatabaseConnection networkConfiguration. */
+                    public networkConfiguration?: "odbNetwork";
+
+                    /**
+                     * Creates a new DatabaseConnection instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DatabaseConnection instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IDatabaseConnection): google.cloud.oracledatabase.v1.DatabaseConnection;
+
+                    /**
+                     * Encodes the specified DatabaseConnection message. Does not implicitly {@link google.cloud.oracledatabase.v1.DatabaseConnection.verify|verify} messages.
+                     * @param message DatabaseConnection message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IDatabaseConnection, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DatabaseConnection message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.DatabaseConnection.verify|verify} messages.
+                     * @param message DatabaseConnection message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IDatabaseConnection, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DatabaseConnection message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DatabaseConnection
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.DatabaseConnection;
+
+                    /**
+                     * Decodes a DatabaseConnection message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DatabaseConnection
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.DatabaseConnection;
+
+                    /**
+                     * Verifies a DatabaseConnection message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DatabaseConnection message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DatabaseConnection
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.DatabaseConnection;
+
+                    /**
+                     * Creates a plain object from a DatabaseConnection message. Also converts values to other types if specified.
+                     * @param message DatabaseConnection
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.DatabaseConnection, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DatabaseConnection to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DatabaseConnection
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace DatabaseConnection {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        CREATING = 1,
+                        ACTIVE = 2,
+                        FAILED = 3,
+                        DELETING = 4
+                    }
+                }
+
+                /** Properties of a CreateDatabaseConnectionRequest. */
+                interface ICreateDatabaseConnectionRequest {
+
+                    /** CreateDatabaseConnectionRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateDatabaseConnectionRequest databaseConnectionId */
+                    databaseConnectionId?: (string|null);
+
+                    /** CreateDatabaseConnectionRequest databaseConnection */
+                    databaseConnection?: (google.cloud.oracledatabase.v1.IDatabaseConnection|null);
+
+                    /** CreateDatabaseConnectionRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a CreateDatabaseConnectionRequest. */
+                class CreateDatabaseConnectionRequest implements ICreateDatabaseConnectionRequest {
+
+                    /**
+                     * Constructs a new CreateDatabaseConnectionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest);
+
+                    /** CreateDatabaseConnectionRequest parent. */
+                    public parent: string;
+
+                    /** CreateDatabaseConnectionRequest databaseConnectionId. */
+                    public databaseConnectionId: string;
+
+                    /** CreateDatabaseConnectionRequest databaseConnection. */
+                    public databaseConnection?: (google.cloud.oracledatabase.v1.IDatabaseConnection|null);
+
+                    /** CreateDatabaseConnectionRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new CreateDatabaseConnectionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateDatabaseConnectionRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest): google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest;
+
+                    /**
+                     * Encodes the specified CreateDatabaseConnectionRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message CreateDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateDatabaseConnectionRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message CreateDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateDatabaseConnectionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest;
+
+                    /**
+                     * Decodes a CreateDatabaseConnectionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest;
+
+                    /**
+                     * Verifies a CreateDatabaseConnectionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateDatabaseConnectionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateDatabaseConnectionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest;
+
+                    /**
+                     * Creates a plain object from a CreateDatabaseConnectionRequest message. Also converts values to other types if specified.
+                     * @param message CreateDatabaseConnectionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateDatabaseConnectionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateDatabaseConnectionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteDatabaseConnectionRequest. */
+                interface IDeleteDatabaseConnectionRequest {
+
+                    /** DeleteDatabaseConnectionRequest name */
+                    name?: (string|null);
+
+                    /** DeleteDatabaseConnectionRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a DeleteDatabaseConnectionRequest. */
+                class DeleteDatabaseConnectionRequest implements IDeleteDatabaseConnectionRequest {
+
+                    /**
+                     * Constructs a new DeleteDatabaseConnectionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest);
+
+                    /** DeleteDatabaseConnectionRequest name. */
+                    public name: string;
+
+                    /** DeleteDatabaseConnectionRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new DeleteDatabaseConnectionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteDatabaseConnectionRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest): google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest;
+
+                    /**
+                     * Encodes the specified DeleteDatabaseConnectionRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message DeleteDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteDatabaseConnectionRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message DeleteDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteDatabaseConnectionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest;
+
+                    /**
+                     * Decodes a DeleteDatabaseConnectionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest;
+
+                    /**
+                     * Verifies a DeleteDatabaseConnectionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteDatabaseConnectionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteDatabaseConnectionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteDatabaseConnectionRequest message. Also converts values to other types if specified.
+                     * @param message DeleteDatabaseConnectionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteDatabaseConnectionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteDatabaseConnectionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListDatabaseConnectionsRequest. */
+                interface IListDatabaseConnectionsRequest {
+
+                    /** ListDatabaseConnectionsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListDatabaseConnectionsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListDatabaseConnectionsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListDatabaseConnectionsRequest filter */
+                    filter?: (string|null);
+
+                    /** ListDatabaseConnectionsRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListDatabaseConnectionsRequest. */
+                class ListDatabaseConnectionsRequest implements IListDatabaseConnectionsRequest {
+
+                    /**
+                     * Constructs a new ListDatabaseConnectionsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest);
+
+                    /** ListDatabaseConnectionsRequest parent. */
+                    public parent: string;
+
+                    /** ListDatabaseConnectionsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListDatabaseConnectionsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListDatabaseConnectionsRequest filter. */
+                    public filter: string;
+
+                    /** ListDatabaseConnectionsRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListDatabaseConnectionsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListDatabaseConnectionsRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest): google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest;
+
+                    /**
+                     * Encodes the specified ListDatabaseConnectionsRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest.verify|verify} messages.
+                     * @param message ListDatabaseConnectionsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListDatabaseConnectionsRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest.verify|verify} messages.
+                     * @param message ListDatabaseConnectionsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListDatabaseConnectionsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListDatabaseConnectionsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest;
+
+                    /**
+                     * Decodes a ListDatabaseConnectionsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListDatabaseConnectionsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest;
+
+                    /**
+                     * Verifies a ListDatabaseConnectionsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListDatabaseConnectionsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListDatabaseConnectionsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest;
+
+                    /**
+                     * Creates a plain object from a ListDatabaseConnectionsRequest message. Also converts values to other types if specified.
+                     * @param message ListDatabaseConnectionsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListDatabaseConnectionsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListDatabaseConnectionsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListDatabaseConnectionsResponse. */
+                interface IListDatabaseConnectionsResponse {
+
+                    /** ListDatabaseConnectionsResponse databaseConnections */
+                    databaseConnections?: (google.cloud.oracledatabase.v1.IDatabaseConnection[]|null);
+
+                    /** ListDatabaseConnectionsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+
+                    /** ListDatabaseConnectionsResponse unreachable */
+                    unreachable?: (string[]|null);
+                }
+
+                /** Represents a ListDatabaseConnectionsResponse. */
+                class ListDatabaseConnectionsResponse implements IListDatabaseConnectionsResponse {
+
+                    /**
+                     * Constructs a new ListDatabaseConnectionsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse);
+
+                    /** ListDatabaseConnectionsResponse databaseConnections. */
+                    public databaseConnections: google.cloud.oracledatabase.v1.IDatabaseConnection[];
+
+                    /** ListDatabaseConnectionsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /** ListDatabaseConnectionsResponse unreachable. */
+                    public unreachable: string[];
+
+                    /**
+                     * Creates a new ListDatabaseConnectionsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListDatabaseConnectionsResponse instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse): google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse;
+
+                    /**
+                     * Encodes the specified ListDatabaseConnectionsResponse message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse.verify|verify} messages.
+                     * @param message ListDatabaseConnectionsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListDatabaseConnectionsResponse message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse.verify|verify} messages.
+                     * @param message ListDatabaseConnectionsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListDatabaseConnectionsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListDatabaseConnectionsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse;
+
+                    /**
+                     * Decodes a ListDatabaseConnectionsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListDatabaseConnectionsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse;
+
+                    /**
+                     * Verifies a ListDatabaseConnectionsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListDatabaseConnectionsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListDatabaseConnectionsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse;
+
+                    /**
+                     * Creates a plain object from a ListDatabaseConnectionsResponse message. Also converts values to other types if specified.
+                     * @param message ListDatabaseConnectionsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListDatabaseConnectionsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListDatabaseConnectionsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetDatabaseConnectionRequest. */
+                interface IGetDatabaseConnectionRequest {
+
+                    /** GetDatabaseConnectionRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetDatabaseConnectionRequest. */
+                class GetDatabaseConnectionRequest implements IGetDatabaseConnectionRequest {
+
+                    /**
+                     * Constructs a new GetDatabaseConnectionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest);
+
+                    /** GetDatabaseConnectionRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetDatabaseConnectionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetDatabaseConnectionRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest): google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest;
+
+                    /**
+                     * Encodes the specified GetDatabaseConnectionRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message GetDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetDatabaseConnectionRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message GetDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetDatabaseConnectionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest;
+
+                    /**
+                     * Decodes a GetDatabaseConnectionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest;
+
+                    /**
+                     * Verifies a GetDatabaseConnectionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetDatabaseConnectionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetDatabaseConnectionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest;
+
+                    /**
+                     * Creates a plain object from a GetDatabaseConnectionRequest message. Also converts values to other types if specified.
+                     * @param message GetDatabaseConnectionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetDatabaseConnectionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetDatabaseConnectionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateDatabaseConnectionRequest. */
+                interface IUpdateDatabaseConnectionRequest {
+
+                    /** UpdateDatabaseConnectionRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateDatabaseConnectionRequest databaseConnection */
+                    databaseConnection?: (google.cloud.oracledatabase.v1.IDatabaseConnection|null);
+
+                    /** UpdateDatabaseConnectionRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateDatabaseConnectionRequest. */
+                class UpdateDatabaseConnectionRequest implements IUpdateDatabaseConnectionRequest {
+
+                    /**
+                     * Constructs a new UpdateDatabaseConnectionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest);
+
+                    /** UpdateDatabaseConnectionRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateDatabaseConnectionRequest databaseConnection. */
+                    public databaseConnection?: (google.cloud.oracledatabase.v1.IDatabaseConnection|null);
+
+                    /** UpdateDatabaseConnectionRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateDatabaseConnectionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateDatabaseConnectionRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest): google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest;
+
+                    /**
+                     * Encodes the specified UpdateDatabaseConnectionRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message UpdateDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateDatabaseConnectionRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message UpdateDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateDatabaseConnectionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest;
+
+                    /**
+                     * Decodes an UpdateDatabaseConnectionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest;
+
+                    /**
+                     * Verifies an UpdateDatabaseConnectionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateDatabaseConnectionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateDatabaseConnectionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateDatabaseConnectionRequest message. Also converts values to other types if specified.
+                     * @param message UpdateDatabaseConnectionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateDatabaseConnectionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateDatabaseConnectionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a TestDatabaseConnectionRequest. */
+                interface ITestDatabaseConnectionRequest {
+
+                    /** TestDatabaseConnectionRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a TestDatabaseConnectionRequest. */
+                class TestDatabaseConnectionRequest implements ITestDatabaseConnectionRequest {
+
+                    /**
+                     * Constructs a new TestDatabaseConnectionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest);
+
+                    /** TestDatabaseConnectionRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new TestDatabaseConnectionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns TestDatabaseConnectionRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest): google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest;
+
+                    /**
+                     * Encodes the specified TestDatabaseConnectionRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message TestDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified TestDatabaseConnectionRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest.verify|verify} messages.
+                     * @param message TestDatabaseConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a TestDatabaseConnectionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns TestDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest;
+
+                    /**
+                     * Decodes a TestDatabaseConnectionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns TestDatabaseConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest;
+
+                    /**
+                     * Verifies a TestDatabaseConnectionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a TestDatabaseConnectionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns TestDatabaseConnectionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest;
+
+                    /**
+                     * Creates a plain object from a TestDatabaseConnectionRequest message. Also converts values to other types if specified.
+                     * @param message TestDatabaseConnectionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this TestDatabaseConnectionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for TestDatabaseConnectionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a TestDatabaseConnectionResponse. */
+                interface ITestDatabaseConnectionResponse {
+
+                    /** TestDatabaseConnectionResponse success */
+                    success?: (boolean|null);
+
+                    /** TestDatabaseConnectionResponse errorMessage */
+                    errorMessage?: (string|null);
+                }
+
+                /** Represents a TestDatabaseConnectionResponse. */
+                class TestDatabaseConnectionResponse implements ITestDatabaseConnectionResponse {
+
+                    /**
+                     * Constructs a new TestDatabaseConnectionResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse);
+
+                    /** TestDatabaseConnectionResponse success. */
+                    public success: boolean;
+
+                    /** TestDatabaseConnectionResponse errorMessage. */
+                    public errorMessage: string;
+
+                    /**
+                     * Creates a new TestDatabaseConnectionResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns TestDatabaseConnectionResponse instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse): google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse;
+
+                    /**
+                     * Encodes the specified TestDatabaseConnectionResponse message. Does not implicitly {@link google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse.verify|verify} messages.
+                     * @param message TestDatabaseConnectionResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified TestDatabaseConnectionResponse message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse.verify|verify} messages.
+                     * @param message TestDatabaseConnectionResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a TestDatabaseConnectionResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns TestDatabaseConnectionResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse;
+
+                    /**
+                     * Decodes a TestDatabaseConnectionResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns TestDatabaseConnectionResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse;
+
+                    /**
+                     * Verifies a TestDatabaseConnectionResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a TestDatabaseConnectionResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns TestDatabaseConnectionResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse;
+
+                    /**
+                     * Creates a plain object from a TestDatabaseConnectionResponse message. Also converts values to other types if specified.
+                     * @param message TestDatabaseConnectionResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this TestDatabaseConnectionResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for TestDatabaseConnectionResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a DbNode. */
                 interface IDbNode {
 
@@ -7003,6 +8057,115 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an UpdateDbSystemRequest. */
+                interface IUpdateDbSystemRequest {
+
+                    /** UpdateDbSystemRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateDbSystemRequest dbSystem */
+                    dbSystem?: (google.cloud.oracledatabase.v1.IDbSystem|null);
+
+                    /** UpdateDbSystemRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateDbSystemRequest. */
+                class UpdateDbSystemRequest implements IUpdateDbSystemRequest {
+
+                    /**
+                     * Constructs a new UpdateDbSystemRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateDbSystemRequest);
+
+                    /** UpdateDbSystemRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateDbSystemRequest dbSystem. */
+                    public dbSystem?: (google.cloud.oracledatabase.v1.IDbSystem|null);
+
+                    /** UpdateDbSystemRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateDbSystemRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateDbSystemRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateDbSystemRequest): google.cloud.oracledatabase.v1.UpdateDbSystemRequest;
+
+                    /**
+                     * Encodes the specified UpdateDbSystemRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateDbSystemRequest.verify|verify} messages.
+                     * @param message UpdateDbSystemRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateDbSystemRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateDbSystemRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateDbSystemRequest.verify|verify} messages.
+                     * @param message UpdateDbSystemRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateDbSystemRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateDbSystemRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateDbSystemRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateDbSystemRequest;
+
+                    /**
+                     * Decodes an UpdateDbSystemRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateDbSystemRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateDbSystemRequest;
+
+                    /**
+                     * Verifies an UpdateDbSystemRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateDbSystemRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateDbSystemRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateDbSystemRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateDbSystemRequest message. Also converts values to other types if specified.
+                     * @param message UpdateDbSystemRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateDbSystemRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateDbSystemRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateDbSystemRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a GetDbSystemRequest. */
                 interface IGetDbSystemRequest {
 
@@ -7324,6 +8487,454 @@ export namespace google {
 
                     /**
                      * Gets the default type url for ListDbSystemsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DbSystemComputePerformance. */
+                interface IDbSystemComputePerformance {
+
+                    /** DbSystemComputePerformance name */
+                    name?: (string|null);
+
+                    /** DbSystemComputePerformance shape */
+                    shape?: (string|null);
+
+                    /** DbSystemComputePerformance computePerformances */
+                    computePerformances?: (google.cloud.oracledatabase.v1.IComputePerformance[]|null);
+                }
+
+                /** Represents a DbSystemComputePerformance. */
+                class DbSystemComputePerformance implements IDbSystemComputePerformance {
+
+                    /**
+                     * Constructs a new DbSystemComputePerformance.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IDbSystemComputePerformance);
+
+                    /** DbSystemComputePerformance name. */
+                    public name: string;
+
+                    /** DbSystemComputePerformance shape. */
+                    public shape: string;
+
+                    /** DbSystemComputePerformance computePerformances. */
+                    public computePerformances: google.cloud.oracledatabase.v1.IComputePerformance[];
+
+                    /**
+                     * Creates a new DbSystemComputePerformance instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DbSystemComputePerformance instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IDbSystemComputePerformance): google.cloud.oracledatabase.v1.DbSystemComputePerformance;
+
+                    /**
+                     * Encodes the specified DbSystemComputePerformance message. Does not implicitly {@link google.cloud.oracledatabase.v1.DbSystemComputePerformance.verify|verify} messages.
+                     * @param message DbSystemComputePerformance message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IDbSystemComputePerformance, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DbSystemComputePerformance message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.DbSystemComputePerformance.verify|verify} messages.
+                     * @param message DbSystemComputePerformance message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IDbSystemComputePerformance, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DbSystemComputePerformance message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DbSystemComputePerformance
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.DbSystemComputePerformance;
+
+                    /**
+                     * Decodes a DbSystemComputePerformance message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DbSystemComputePerformance
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.DbSystemComputePerformance;
+
+                    /**
+                     * Verifies a DbSystemComputePerformance message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DbSystemComputePerformance message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DbSystemComputePerformance
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.DbSystemComputePerformance;
+
+                    /**
+                     * Creates a plain object from a DbSystemComputePerformance message. Also converts values to other types if specified.
+                     * @param message DbSystemComputePerformance
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.DbSystemComputePerformance, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DbSystemComputePerformance to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DbSystemComputePerformance
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ComputePerformance. */
+                interface IComputePerformance {
+
+                    /** ComputePerformance cpuCoreCount */
+                    cpuCoreCount?: (number|null);
+
+                    /** ComputePerformance computeModel */
+                    computeModel?: (google.cloud.oracledatabase.v1.ComputeModel|keyof typeof google.cloud.oracledatabase.v1.ComputeModel|null);
+
+                    /** ComputePerformance computeCount */
+                    computeCount?: (number|null);
+
+                    /** ComputePerformance memoryInGbs */
+                    memoryInGbs?: (number|null);
+                }
+
+                /** Represents a ComputePerformance. */
+                class ComputePerformance implements IComputePerformance {
+
+                    /**
+                     * Constructs a new ComputePerformance.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IComputePerformance);
+
+                    /** ComputePerformance cpuCoreCount. */
+                    public cpuCoreCount: number;
+
+                    /** ComputePerformance computeModel. */
+                    public computeModel: (google.cloud.oracledatabase.v1.ComputeModel|keyof typeof google.cloud.oracledatabase.v1.ComputeModel);
+
+                    /** ComputePerformance computeCount. */
+                    public computeCount: number;
+
+                    /** ComputePerformance memoryInGbs. */
+                    public memoryInGbs: number;
+
+                    /**
+                     * Creates a new ComputePerformance instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ComputePerformance instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IComputePerformance): google.cloud.oracledatabase.v1.ComputePerformance;
+
+                    /**
+                     * Encodes the specified ComputePerformance message. Does not implicitly {@link google.cloud.oracledatabase.v1.ComputePerformance.verify|verify} messages.
+                     * @param message ComputePerformance message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IComputePerformance, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ComputePerformance message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ComputePerformance.verify|verify} messages.
+                     * @param message ComputePerformance message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IComputePerformance, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ComputePerformance message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ComputePerformance
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ComputePerformance;
+
+                    /**
+                     * Decodes a ComputePerformance message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ComputePerformance
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ComputePerformance;
+
+                    /**
+                     * Verifies a ComputePerformance message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ComputePerformance message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ComputePerformance
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ComputePerformance;
+
+                    /**
+                     * Creates a plain object from a ComputePerformance message. Also converts values to other types if specified.
+                     * @param message ComputePerformance
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ComputePerformance, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ComputePerformance to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ComputePerformance
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListDbSystemComputePerformancesRequest. */
+                interface IListDbSystemComputePerformancesRequest {
+
+                    /** ListDbSystemComputePerformancesRequest parent */
+                    parent?: (string|null);
+
+                    /** ListDbSystemComputePerformancesRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListDbSystemComputePerformancesRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListDbSystemComputePerformancesRequest filter */
+                    filter?: (string|null);
+                }
+
+                /** Represents a ListDbSystemComputePerformancesRequest. */
+                class ListDbSystemComputePerformancesRequest implements IListDbSystemComputePerformancesRequest {
+
+                    /**
+                     * Constructs a new ListDbSystemComputePerformancesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest);
+
+                    /** ListDbSystemComputePerformancesRequest parent. */
+                    public parent: string;
+
+                    /** ListDbSystemComputePerformancesRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListDbSystemComputePerformancesRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListDbSystemComputePerformancesRequest filter. */
+                    public filter: string;
+
+                    /**
+                     * Creates a new ListDbSystemComputePerformancesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListDbSystemComputePerformancesRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest;
+
+                    /**
+                     * Encodes the specified ListDbSystemComputePerformancesRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest.verify|verify} messages.
+                     * @param message ListDbSystemComputePerformancesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListDbSystemComputePerformancesRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest.verify|verify} messages.
+                     * @param message ListDbSystemComputePerformancesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListDbSystemComputePerformancesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListDbSystemComputePerformancesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest;
+
+                    /**
+                     * Decodes a ListDbSystemComputePerformancesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListDbSystemComputePerformancesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest;
+
+                    /**
+                     * Verifies a ListDbSystemComputePerformancesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListDbSystemComputePerformancesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListDbSystemComputePerformancesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest;
+
+                    /**
+                     * Creates a plain object from a ListDbSystemComputePerformancesRequest message. Also converts values to other types if specified.
+                     * @param message ListDbSystemComputePerformancesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListDbSystemComputePerformancesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListDbSystemComputePerformancesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListDbSystemComputePerformancesResponse. */
+                interface IListDbSystemComputePerformancesResponse {
+
+                    /** ListDbSystemComputePerformancesResponse dbSystemComputePerformances */
+                    dbSystemComputePerformances?: (google.cloud.oracledatabase.v1.IDbSystemComputePerformance[]|null);
+
+                    /** ListDbSystemComputePerformancesResponse nextPageToken */
+                    nextPageToken?: (string|null);
+
+                    /** ListDbSystemComputePerformancesResponse unreachable */
+                    unreachable?: (string[]|null);
+                }
+
+                /** Represents a ListDbSystemComputePerformancesResponse. */
+                class ListDbSystemComputePerformancesResponse implements IListDbSystemComputePerformancesResponse {
+
+                    /**
+                     * Constructs a new ListDbSystemComputePerformancesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse);
+
+                    /** ListDbSystemComputePerformancesResponse dbSystemComputePerformances. */
+                    public dbSystemComputePerformances: google.cloud.oracledatabase.v1.IDbSystemComputePerformance[];
+
+                    /** ListDbSystemComputePerformancesResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /** ListDbSystemComputePerformancesResponse unreachable. */
+                    public unreachable: string[];
+
+                    /**
+                     * Creates a new ListDbSystemComputePerformancesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListDbSystemComputePerformancesResponse instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse;
+
+                    /**
+                     * Encodes the specified ListDbSystemComputePerformancesResponse message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse.verify|verify} messages.
+                     * @param message ListDbSystemComputePerformancesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListDbSystemComputePerformancesResponse message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse.verify|verify} messages.
+                     * @param message ListDbSystemComputePerformancesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListDbSystemComputePerformancesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListDbSystemComputePerformancesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse;
+
+                    /**
+                     * Decodes a ListDbSystemComputePerformancesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListDbSystemComputePerformancesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse;
+
+                    /**
+                     * Verifies a ListDbSystemComputePerformancesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListDbSystemComputePerformancesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListDbSystemComputePerformancesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse;
+
+                    /**
+                     * Creates a plain object from a ListDbSystemComputePerformancesResponse message. Also converts values to other types if specified.
+                     * @param message ListDbSystemComputePerformancesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListDbSystemComputePerformancesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListDbSystemComputePerformancesResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -9597,6 +11208,9 @@ export namespace google {
 
                     /** ExadbVmCluster identityConnector */
                     identityConnector?: (google.cloud.oracledatabase.v1.IIdentityConnector|null);
+
+                    /** ExadbVmCluster identityConnectorDisabled */
+                    identityConnectorDisabled?: (boolean|null);
                 }
 
                 /** Represents an ExadbVmCluster. */
@@ -9640,6 +11254,9 @@ export namespace google {
 
                     /** ExadbVmCluster identityConnector. */
                     public identityConnector?: (google.cloud.oracledatabase.v1.IIdentityConnector|null);
+
+                    /** ExadbVmCluster identityConnectorDisabled. */
+                    public identityConnectorDisabled: boolean;
 
                     /**
                      * Creates a new ExadbVmCluster instance using the specified properties.
@@ -10470,6 +12087,115 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an UpdateExascaleDbStorageVaultRequest. */
+                interface IUpdateExascaleDbStorageVaultRequest {
+
+                    /** UpdateExascaleDbStorageVaultRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateExascaleDbStorageVaultRequest exascaleDbStorageVault */
+                    exascaleDbStorageVault?: (google.cloud.oracledatabase.v1.IExascaleDbStorageVault|null);
+
+                    /** UpdateExascaleDbStorageVaultRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateExascaleDbStorageVaultRequest. */
+                class UpdateExascaleDbStorageVaultRequest implements IUpdateExascaleDbStorageVaultRequest {
+
+                    /**
+                     * Constructs a new UpdateExascaleDbStorageVaultRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest);
+
+                    /** UpdateExascaleDbStorageVaultRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateExascaleDbStorageVaultRequest exascaleDbStorageVault. */
+                    public exascaleDbStorageVault?: (google.cloud.oracledatabase.v1.IExascaleDbStorageVault|null);
+
+                    /** UpdateExascaleDbStorageVaultRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateExascaleDbStorageVaultRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateExascaleDbStorageVaultRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest): google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest;
+
+                    /**
+                     * Encodes the specified UpdateExascaleDbStorageVaultRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest.verify|verify} messages.
+                     * @param message UpdateExascaleDbStorageVaultRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateExascaleDbStorageVaultRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest.verify|verify} messages.
+                     * @param message UpdateExascaleDbStorageVaultRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateExascaleDbStorageVaultRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateExascaleDbStorageVaultRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest;
+
+                    /**
+                     * Decodes an UpdateExascaleDbStorageVaultRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateExascaleDbStorageVaultRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest;
+
+                    /**
+                     * Verifies an UpdateExascaleDbStorageVaultRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateExascaleDbStorageVaultRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateExascaleDbStorageVaultRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateExascaleDbStorageVaultRequest message. Also converts values to other types if specified.
+                     * @param message UpdateExascaleDbStorageVaultRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateExascaleDbStorageVaultRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateExascaleDbStorageVaultRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a GetExascaleDbStorageVaultRequest. */
                 interface IGetExascaleDbStorageVaultRequest {
 
@@ -11009,6 +12735,1356 @@ export namespace google {
 
                     /**
                      * Gets the default type url for DeleteExascaleDbStorageVaultRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ExecuteSqlRequest. */
+                interface IExecuteSqlRequest {
+
+                    /** ExecuteSqlRequest name */
+                    name?: (string|null);
+
+                    /** ExecuteSqlRequest sqlStatement */
+                    sqlStatement?: (string|null);
+
+                    /** ExecuteSqlRequest params */
+                    params?: (google.cloud.oracledatabase.v1.ISqlParameter[]|null);
+                }
+
+                /** Represents an ExecuteSqlRequest. */
+                class ExecuteSqlRequest implements IExecuteSqlRequest {
+
+                    /**
+                     * Constructs a new ExecuteSqlRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IExecuteSqlRequest);
+
+                    /** ExecuteSqlRequest name. */
+                    public name: string;
+
+                    /** ExecuteSqlRequest sqlStatement. */
+                    public sqlStatement: string;
+
+                    /** ExecuteSqlRequest params. */
+                    public params: google.cloud.oracledatabase.v1.ISqlParameter[];
+
+                    /**
+                     * Creates a new ExecuteSqlRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ExecuteSqlRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IExecuteSqlRequest): google.cloud.oracledatabase.v1.ExecuteSqlRequest;
+
+                    /**
+                     * Encodes the specified ExecuteSqlRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.ExecuteSqlRequest.verify|verify} messages.
+                     * @param message ExecuteSqlRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IExecuteSqlRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ExecuteSqlRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ExecuteSqlRequest.verify|verify} messages.
+                     * @param message ExecuteSqlRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IExecuteSqlRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ExecuteSqlRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ExecuteSqlRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ExecuteSqlRequest;
+
+                    /**
+                     * Decodes an ExecuteSqlRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ExecuteSqlRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ExecuteSqlRequest;
+
+                    /**
+                     * Verifies an ExecuteSqlRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ExecuteSqlRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ExecuteSqlRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ExecuteSqlRequest;
+
+                    /**
+                     * Creates a plain object from an ExecuteSqlRequest message. Also converts values to other types if specified.
+                     * @param message ExecuteSqlRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ExecuteSqlRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ExecuteSqlRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ExecuteSqlRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlParameter. */
+                interface ISqlParameter {
+
+                    /** SqlParameter name */
+                    name?: (string|null);
+
+                    /** SqlParameter value */
+                    value?: (google.protobuf.IValue|null);
+
+                    /** SqlParameter typeName */
+                    typeName?: (string|null);
+                }
+
+                /** Represents a SqlParameter. */
+                class SqlParameter implements ISqlParameter {
+
+                    /**
+                     * Constructs a new SqlParameter.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.ISqlParameter);
+
+                    /** SqlParameter name. */
+                    public name: string;
+
+                    /** SqlParameter value. */
+                    public value?: (google.protobuf.IValue|null);
+
+                    /** SqlParameter typeName. */
+                    public typeName: string;
+
+                    /**
+                     * Creates a new SqlParameter instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlParameter instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.ISqlParameter): google.cloud.oracledatabase.v1.SqlParameter;
+
+                    /**
+                     * Encodes the specified SqlParameter message. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlParameter.verify|verify} messages.
+                     * @param message SqlParameter message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.ISqlParameter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlParameter message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlParameter.verify|verify} messages.
+                     * @param message SqlParameter message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.ISqlParameter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlParameter message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlParameter
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.SqlParameter;
+
+                    /**
+                     * Decodes a SqlParameter message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlParameter
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.SqlParameter;
+
+                    /**
+                     * Verifies a SqlParameter message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlParameter message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlParameter
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.SqlParameter;
+
+                    /**
+                     * Creates a plain object from a SqlParameter message. Also converts values to other types if specified.
+                     * @param message SqlParameter
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.SqlParameter, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlParameter to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlParameter
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ExecuteSqlResponse. */
+                interface IExecuteSqlResponse {
+
+                    /** ExecuteSqlResponse sqlResults */
+                    sqlResults?: (google.cloud.oracledatabase.v1.ISqlResult[]|null);
+
+                    /** ExecuteSqlResponse metadata */
+                    metadata?: (google.cloud.oracledatabase.v1.IExecuteSqlMetadata|null);
+                }
+
+                /** Represents an ExecuteSqlResponse. */
+                class ExecuteSqlResponse implements IExecuteSqlResponse {
+
+                    /**
+                     * Constructs a new ExecuteSqlResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IExecuteSqlResponse);
+
+                    /** ExecuteSqlResponse sqlResults. */
+                    public sqlResults: google.cloud.oracledatabase.v1.ISqlResult[];
+
+                    /** ExecuteSqlResponse metadata. */
+                    public metadata?: (google.cloud.oracledatabase.v1.IExecuteSqlMetadata|null);
+
+                    /**
+                     * Creates a new ExecuteSqlResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ExecuteSqlResponse instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IExecuteSqlResponse): google.cloud.oracledatabase.v1.ExecuteSqlResponse;
+
+                    /**
+                     * Encodes the specified ExecuteSqlResponse message. Does not implicitly {@link google.cloud.oracledatabase.v1.ExecuteSqlResponse.verify|verify} messages.
+                     * @param message ExecuteSqlResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IExecuteSqlResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ExecuteSqlResponse message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ExecuteSqlResponse.verify|verify} messages.
+                     * @param message ExecuteSqlResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IExecuteSqlResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ExecuteSqlResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ExecuteSqlResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ExecuteSqlResponse;
+
+                    /**
+                     * Decodes an ExecuteSqlResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ExecuteSqlResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ExecuteSqlResponse;
+
+                    /**
+                     * Verifies an ExecuteSqlResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ExecuteSqlResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ExecuteSqlResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ExecuteSqlResponse;
+
+                    /**
+                     * Creates a plain object from an ExecuteSqlResponse message. Also converts values to other types if specified.
+                     * @param message ExecuteSqlResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ExecuteSqlResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ExecuteSqlResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ExecuteSqlResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlResult. */
+                interface ISqlResult {
+
+                    /** SqlResult columns */
+                    columns?: (google.cloud.oracledatabase.v1.SqlResult.IColumn[]|null);
+
+                    /** SqlResult rows */
+                    rows?: (google.cloud.oracledatabase.v1.SqlResult.IRow[]|null);
+                }
+
+                /** Represents a SqlResult. */
+                class SqlResult implements ISqlResult {
+
+                    /**
+                     * Constructs a new SqlResult.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.ISqlResult);
+
+                    /** SqlResult columns. */
+                    public columns: google.cloud.oracledatabase.v1.SqlResult.IColumn[];
+
+                    /** SqlResult rows. */
+                    public rows: google.cloud.oracledatabase.v1.SqlResult.IRow[];
+
+                    /**
+                     * Creates a new SqlResult instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlResult instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.ISqlResult): google.cloud.oracledatabase.v1.SqlResult;
+
+                    /**
+                     * Encodes the specified SqlResult message. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.verify|verify} messages.
+                     * @param message SqlResult message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.ISqlResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlResult message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.verify|verify} messages.
+                     * @param message SqlResult message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.ISqlResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlResult message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlResult
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.SqlResult;
+
+                    /**
+                     * Decodes a SqlResult message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlResult
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.SqlResult;
+
+                    /**
+                     * Verifies a SqlResult message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlResult message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlResult
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.SqlResult;
+
+                    /**
+                     * Creates a plain object from a SqlResult message. Also converts values to other types if specified.
+                     * @param message SqlResult
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.SqlResult, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlResult to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlResult
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace SqlResult {
+
+                    /** Properties of a Column. */
+                    interface IColumn {
+
+                        /** Column name */
+                        name?: (string|null);
+
+                        /** Column type */
+                        type?: (string|null);
+                    }
+
+                    /** Represents a Column. */
+                    class Column implements IColumn {
+
+                        /**
+                         * Constructs a new Column.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.oracledatabase.v1.SqlResult.IColumn);
+
+                        /** Column name. */
+                        public name: string;
+
+                        /** Column type. */
+                        public type: string;
+
+                        /**
+                         * Creates a new Column instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Column instance
+                         */
+                        public static create(properties?: google.cloud.oracledatabase.v1.SqlResult.IColumn): google.cloud.oracledatabase.v1.SqlResult.Column;
+
+                        /**
+                         * Encodes the specified Column message. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.Column.verify|verify} messages.
+                         * @param message Column message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.oracledatabase.v1.SqlResult.IColumn, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Column message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.Column.verify|verify} messages.
+                         * @param message Column message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.oracledatabase.v1.SqlResult.IColumn, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a Column message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Column
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.SqlResult.Column;
+
+                        /**
+                         * Decodes a Column message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Column
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.SqlResult.Column;
+
+                        /**
+                         * Verifies a Column message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a Column message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Column
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.SqlResult.Column;
+
+                        /**
+                         * Creates a plain object from a Column message. Also converts values to other types if specified.
+                         * @param message Column
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.oracledatabase.v1.SqlResult.Column, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Column to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Column
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a Row. */
+                    interface IRow {
+
+                        /** Row values */
+                        values?: (google.cloud.oracledatabase.v1.SqlResult.IValue[]|null);
+                    }
+
+                    /** Represents a Row. */
+                    class Row implements IRow {
+
+                        /**
+                         * Constructs a new Row.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.oracledatabase.v1.SqlResult.IRow);
+
+                        /** Row values. */
+                        public values: google.cloud.oracledatabase.v1.SqlResult.IValue[];
+
+                        /**
+                         * Creates a new Row instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Row instance
+                         */
+                        public static create(properties?: google.cloud.oracledatabase.v1.SqlResult.IRow): google.cloud.oracledatabase.v1.SqlResult.Row;
+
+                        /**
+                         * Encodes the specified Row message. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.Row.verify|verify} messages.
+                         * @param message Row message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.oracledatabase.v1.SqlResult.IRow, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Row message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.Row.verify|verify} messages.
+                         * @param message Row message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.oracledatabase.v1.SqlResult.IRow, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a Row message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Row
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.SqlResult.Row;
+
+                        /**
+                         * Decodes a Row message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Row
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.SqlResult.Row;
+
+                        /**
+                         * Verifies a Row message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a Row message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Row
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.SqlResult.Row;
+
+                        /**
+                         * Creates a plain object from a Row message. Also converts values to other types if specified.
+                         * @param message Row
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.oracledatabase.v1.SqlResult.Row, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Row to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Row
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a Value. */
+                    interface IValue {
+
+                        /** Value value */
+                        value?: (string|null);
+
+                        /** Value nullValue */
+                        nullValue?: (boolean|null);
+                    }
+
+                    /** Represents a Value. */
+                    class Value implements IValue {
+
+                        /**
+                         * Constructs a new Value.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.oracledatabase.v1.SqlResult.IValue);
+
+                        /** Value value. */
+                        public value: string;
+
+                        /** Value nullValue. */
+                        public nullValue?: (boolean|null);
+
+                        /**
+                         * Creates a new Value instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Value instance
+                         */
+                        public static create(properties?: google.cloud.oracledatabase.v1.SqlResult.IValue): google.cloud.oracledatabase.v1.SqlResult.Value;
+
+                        /**
+                         * Encodes the specified Value message. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.Value.verify|verify} messages.
+                         * @param message Value message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.oracledatabase.v1.SqlResult.IValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Value message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.SqlResult.Value.verify|verify} messages.
+                         * @param message Value message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.oracledatabase.v1.SqlResult.IValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a Value message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Value
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.SqlResult.Value;
+
+                        /**
+                         * Decodes a Value message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Value
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.SqlResult.Value;
+
+                        /**
+                         * Verifies a Value message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a Value message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Value
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.SqlResult.Value;
+
+                        /**
+                         * Creates a plain object from a Value message. Also converts values to other types if specified.
+                         * @param message Value
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.oracledatabase.v1.SqlResult.Value, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Value to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Value
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
+                /** Properties of an ExecuteSqlMetadata. */
+                interface IExecuteSqlMetadata {
+
+                    /** ExecuteSqlMetadata message */
+                    message?: (string|null);
+
+                    /** ExecuteSqlMetadata partialResult */
+                    partialResult?: (boolean|null);
+
+                    /** ExecuteSqlMetadata executionDuration */
+                    executionDuration?: (google.protobuf.IDuration|null);
+
+                    /** ExecuteSqlMetadata status */
+                    status?: (google.cloud.oracledatabase.v1.ExecuteSqlMetadata.Status|keyof typeof google.cloud.oracledatabase.v1.ExecuteSqlMetadata.Status|null);
+                }
+
+                /** Represents an ExecuteSqlMetadata. */
+                class ExecuteSqlMetadata implements IExecuteSqlMetadata {
+
+                    /**
+                     * Constructs a new ExecuteSqlMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IExecuteSqlMetadata);
+
+                    /** ExecuteSqlMetadata message. */
+                    public message: string;
+
+                    /** ExecuteSqlMetadata partialResult. */
+                    public partialResult: boolean;
+
+                    /** ExecuteSqlMetadata executionDuration. */
+                    public executionDuration?: (google.protobuf.IDuration|null);
+
+                    /** ExecuteSqlMetadata status. */
+                    public status: (google.cloud.oracledatabase.v1.ExecuteSqlMetadata.Status|keyof typeof google.cloud.oracledatabase.v1.ExecuteSqlMetadata.Status);
+
+                    /**
+                     * Creates a new ExecuteSqlMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ExecuteSqlMetadata instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IExecuteSqlMetadata): google.cloud.oracledatabase.v1.ExecuteSqlMetadata;
+
+                    /**
+                     * Encodes the specified ExecuteSqlMetadata message. Does not implicitly {@link google.cloud.oracledatabase.v1.ExecuteSqlMetadata.verify|verify} messages.
+                     * @param message ExecuteSqlMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IExecuteSqlMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ExecuteSqlMetadata message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ExecuteSqlMetadata.verify|verify} messages.
+                     * @param message ExecuteSqlMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IExecuteSqlMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ExecuteSqlMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ExecuteSqlMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ExecuteSqlMetadata;
+
+                    /**
+                     * Decodes an ExecuteSqlMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ExecuteSqlMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ExecuteSqlMetadata;
+
+                    /**
+                     * Verifies an ExecuteSqlMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ExecuteSqlMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ExecuteSqlMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ExecuteSqlMetadata;
+
+                    /**
+                     * Creates a plain object from an ExecuteSqlMetadata message. Also converts values to other types if specified.
+                     * @param message ExecuteSqlMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ExecuteSqlMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ExecuteSqlMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ExecuteSqlMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ExecuteSqlMetadata {
+
+                    /** Status enum. */
+                    enum Status {
+                        STATUS_UNSPECIFIED = 0,
+                        OK = 1,
+                        PARTIAL = 2,
+                        ERROR = 3
+                    }
+                }
+
+                /** Properties of a FlexComponent. */
+                interface IFlexComponent {
+
+                    /** FlexComponent name */
+                    name?: (string|null);
+
+                    /** FlexComponent properties */
+                    properties?: (google.cloud.oracledatabase.v1.IFlexComponentProperties|null);
+                }
+
+                /** Represents a FlexComponent. */
+                class FlexComponent implements IFlexComponent {
+
+                    /**
+                     * Constructs a new FlexComponent.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IFlexComponent);
+
+                    /** FlexComponent name. */
+                    public name: string;
+
+                    /** FlexComponent properties. */
+                    public properties?: (google.cloud.oracledatabase.v1.IFlexComponentProperties|null);
+
+                    /**
+                     * Creates a new FlexComponent instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns FlexComponent instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IFlexComponent): google.cloud.oracledatabase.v1.FlexComponent;
+
+                    /**
+                     * Encodes the specified FlexComponent message. Does not implicitly {@link google.cloud.oracledatabase.v1.FlexComponent.verify|verify} messages.
+                     * @param message FlexComponent message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IFlexComponent, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified FlexComponent message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.FlexComponent.verify|verify} messages.
+                     * @param message FlexComponent message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IFlexComponent, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a FlexComponent message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns FlexComponent
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.FlexComponent;
+
+                    /**
+                     * Decodes a FlexComponent message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns FlexComponent
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.FlexComponent;
+
+                    /**
+                     * Verifies a FlexComponent message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a FlexComponent message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns FlexComponent
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.FlexComponent;
+
+                    /**
+                     * Creates a plain object from a FlexComponent message. Also converts values to other types if specified.
+                     * @param message FlexComponent
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.FlexComponent, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this FlexComponent to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for FlexComponent
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a FlexComponentProperties. */
+                interface IFlexComponentProperties {
+
+                    /** FlexComponentProperties name */
+                    name?: (string|null);
+
+                    /** FlexComponentProperties hardwareType */
+                    hardwareType?: (google.cloud.oracledatabase.v1.FlexComponentProperties.HardwareType|keyof typeof google.cloud.oracledatabase.v1.FlexComponentProperties.HardwareType|null);
+
+                    /** FlexComponentProperties shape */
+                    shape?: (string|null);
+
+                    /** FlexComponentProperties availableCoreCount */
+                    availableCoreCount?: (number|null);
+
+                    /** FlexComponentProperties availableMemoryGb */
+                    availableMemoryGb?: (number|null);
+
+                    /** FlexComponentProperties availableLocalStorageGb */
+                    availableLocalStorageGb?: (number|null);
+
+                    /** FlexComponentProperties availableDbNodeStoragePerNodeGb */
+                    availableDbNodeStoragePerNodeGb?: (number|null);
+
+                    /** FlexComponentProperties minimumCoreCount */
+                    minimumCoreCount?: (number|null);
+
+                    /** FlexComponentProperties runtimeMinimumCoreCount */
+                    runtimeMinimumCoreCount?: (number|null);
+
+                    /** FlexComponentProperties descriptionSummary */
+                    descriptionSummary?: (string|null);
+
+                    /** FlexComponentProperties computeModel */
+                    computeModel?: (google.cloud.oracledatabase.v1.ComputeModel|keyof typeof google.cloud.oracledatabase.v1.ComputeModel|null);
+                }
+
+                /** Represents a FlexComponentProperties. */
+                class FlexComponentProperties implements IFlexComponentProperties {
+
+                    /**
+                     * Constructs a new FlexComponentProperties.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IFlexComponentProperties);
+
+                    /** FlexComponentProperties name. */
+                    public name: string;
+
+                    /** FlexComponentProperties hardwareType. */
+                    public hardwareType: (google.cloud.oracledatabase.v1.FlexComponentProperties.HardwareType|keyof typeof google.cloud.oracledatabase.v1.FlexComponentProperties.HardwareType);
+
+                    /** FlexComponentProperties shape. */
+                    public shape: string;
+
+                    /** FlexComponentProperties availableCoreCount. */
+                    public availableCoreCount: number;
+
+                    /** FlexComponentProperties availableMemoryGb. */
+                    public availableMemoryGb: number;
+
+                    /** FlexComponentProperties availableLocalStorageGb. */
+                    public availableLocalStorageGb: number;
+
+                    /** FlexComponentProperties availableDbNodeStoragePerNodeGb. */
+                    public availableDbNodeStoragePerNodeGb: number;
+
+                    /** FlexComponentProperties minimumCoreCount. */
+                    public minimumCoreCount: number;
+
+                    /** FlexComponentProperties runtimeMinimumCoreCount. */
+                    public runtimeMinimumCoreCount: number;
+
+                    /** FlexComponentProperties descriptionSummary. */
+                    public descriptionSummary: string;
+
+                    /** FlexComponentProperties computeModel. */
+                    public computeModel: (google.cloud.oracledatabase.v1.ComputeModel|keyof typeof google.cloud.oracledatabase.v1.ComputeModel);
+
+                    /**
+                     * Creates a new FlexComponentProperties instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns FlexComponentProperties instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IFlexComponentProperties): google.cloud.oracledatabase.v1.FlexComponentProperties;
+
+                    /**
+                     * Encodes the specified FlexComponentProperties message. Does not implicitly {@link google.cloud.oracledatabase.v1.FlexComponentProperties.verify|verify} messages.
+                     * @param message FlexComponentProperties message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IFlexComponentProperties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified FlexComponentProperties message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.FlexComponentProperties.verify|verify} messages.
+                     * @param message FlexComponentProperties message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IFlexComponentProperties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a FlexComponentProperties message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns FlexComponentProperties
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.FlexComponentProperties;
+
+                    /**
+                     * Decodes a FlexComponentProperties message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns FlexComponentProperties
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.FlexComponentProperties;
+
+                    /**
+                     * Verifies a FlexComponentProperties message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a FlexComponentProperties message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns FlexComponentProperties
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.FlexComponentProperties;
+
+                    /**
+                     * Creates a plain object from a FlexComponentProperties message. Also converts values to other types if specified.
+                     * @param message FlexComponentProperties
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.FlexComponentProperties, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this FlexComponentProperties to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for FlexComponentProperties
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace FlexComponentProperties {
+
+                    /** HardwareType enum. */
+                    enum HardwareType {
+                        HARDWARE_TYPE_UNSPECIFIED = 0,
+                        COMPUTE = 1,
+                        CELL = 2
+                    }
+                }
+
+                /** Properties of a ListFlexComponentsRequest. */
+                interface IListFlexComponentsRequest {
+
+                    /** ListFlexComponentsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListFlexComponentsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListFlexComponentsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListFlexComponentsRequest filter */
+                    filter?: (string|null);
+                }
+
+                /** Represents a ListFlexComponentsRequest. */
+                class ListFlexComponentsRequest implements IListFlexComponentsRequest {
+
+                    /**
+                     * Constructs a new ListFlexComponentsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListFlexComponentsRequest);
+
+                    /** ListFlexComponentsRequest parent. */
+                    public parent: string;
+
+                    /** ListFlexComponentsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListFlexComponentsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListFlexComponentsRequest filter. */
+                    public filter: string;
+
+                    /**
+                     * Creates a new ListFlexComponentsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListFlexComponentsRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListFlexComponentsRequest): google.cloud.oracledatabase.v1.ListFlexComponentsRequest;
+
+                    /**
+                     * Encodes the specified ListFlexComponentsRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListFlexComponentsRequest.verify|verify} messages.
+                     * @param message ListFlexComponentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListFlexComponentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListFlexComponentsRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListFlexComponentsRequest.verify|verify} messages.
+                     * @param message ListFlexComponentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListFlexComponentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListFlexComponentsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListFlexComponentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListFlexComponentsRequest;
+
+                    /**
+                     * Decodes a ListFlexComponentsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListFlexComponentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListFlexComponentsRequest;
+
+                    /**
+                     * Verifies a ListFlexComponentsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListFlexComponentsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListFlexComponentsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListFlexComponentsRequest;
+
+                    /**
+                     * Creates a plain object from a ListFlexComponentsRequest message. Also converts values to other types if specified.
+                     * @param message ListFlexComponentsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListFlexComponentsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListFlexComponentsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListFlexComponentsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListFlexComponentsResponse. */
+                interface IListFlexComponentsResponse {
+
+                    /** ListFlexComponentsResponse flexComponents */
+                    flexComponents?: (google.cloud.oracledatabase.v1.IFlexComponent[]|null);
+
+                    /** ListFlexComponentsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+
+                    /** ListFlexComponentsResponse unreachable */
+                    unreachable?: (string[]|null);
+                }
+
+                /** Represents a ListFlexComponentsResponse. */
+                class ListFlexComponentsResponse implements IListFlexComponentsResponse {
+
+                    /**
+                     * Constructs a new ListFlexComponentsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListFlexComponentsResponse);
+
+                    /** ListFlexComponentsResponse flexComponents. */
+                    public flexComponents: google.cloud.oracledatabase.v1.IFlexComponent[];
+
+                    /** ListFlexComponentsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /** ListFlexComponentsResponse unreachable. */
+                    public unreachable: string[];
+
+                    /**
+                     * Creates a new ListFlexComponentsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListFlexComponentsResponse instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListFlexComponentsResponse): google.cloud.oracledatabase.v1.ListFlexComponentsResponse;
+
+                    /**
+                     * Encodes the specified ListFlexComponentsResponse message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListFlexComponentsResponse.verify|verify} messages.
+                     * @param message ListFlexComponentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListFlexComponentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListFlexComponentsResponse message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListFlexComponentsResponse.verify|verify} messages.
+                     * @param message ListFlexComponentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListFlexComponentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListFlexComponentsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListFlexComponentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListFlexComponentsResponse;
+
+                    /**
+                     * Decodes a ListFlexComponentsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListFlexComponentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListFlexComponentsResponse;
+
+                    /**
+                     * Verifies a ListFlexComponentsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListFlexComponentsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListFlexComponentsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListFlexComponentsResponse;
+
+                    /**
+                     * Creates a plain object from a ListFlexComponentsResponse message. Also converts values to other types if specified.
+                     * @param message ListFlexComponentsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListFlexComponentsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListFlexComponentsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListFlexComponentsResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -17201,6 +20277,115 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an UpdateGoldengateConnectionRequest. */
+                interface IUpdateGoldengateConnectionRequest {
+
+                    /** UpdateGoldengateConnectionRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGoldengateConnectionRequest goldengateConnection */
+                    goldengateConnection?: (google.cloud.oracledatabase.v1.IGoldengateConnection|null);
+
+                    /** UpdateGoldengateConnectionRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateGoldengateConnectionRequest. */
+                class UpdateGoldengateConnectionRequest implements IUpdateGoldengateConnectionRequest {
+
+                    /**
+                     * Constructs a new UpdateGoldengateConnectionRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest);
+
+                    /** UpdateGoldengateConnectionRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGoldengateConnectionRequest goldengateConnection. */
+                    public goldengateConnection?: (google.cloud.oracledatabase.v1.IGoldengateConnection|null);
+
+                    /** UpdateGoldengateConnectionRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateGoldengateConnectionRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateGoldengateConnectionRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest;
+
+                    /**
+                     * Encodes the specified UpdateGoldengateConnectionRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest.verify|verify} messages.
+                     * @param message UpdateGoldengateConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateGoldengateConnectionRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest.verify|verify} messages.
+                     * @param message UpdateGoldengateConnectionRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateGoldengateConnectionRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateGoldengateConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest;
+
+                    /**
+                     * Decodes an UpdateGoldengateConnectionRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateGoldengateConnectionRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest;
+
+                    /**
+                     * Verifies an UpdateGoldengateConnectionRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateGoldengateConnectionRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateGoldengateConnectionRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateGoldengateConnectionRequest message. Also converts values to other types if specified.
+                     * @param message UpdateGoldengateConnectionRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateGoldengateConnectionRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateGoldengateConnectionRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a DeleteGoldengateConnectionRequest. */
                 interface IDeleteGoldengateConnectionRequest {
 
@@ -18891,6 +22076,115 @@ export namespace google {
                         FAILED = 2,
                         TIMED_OUT = 3
                     }
+                }
+
+                /** Properties of an UpdateGoldengateConnectionAssignmentRequest. */
+                interface IUpdateGoldengateConnectionAssignmentRequest {
+
+                    /** UpdateGoldengateConnectionAssignmentRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGoldengateConnectionAssignmentRequest goldengateConnectionAssignment */
+                    goldengateConnectionAssignment?: (google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment|null);
+
+                    /** UpdateGoldengateConnectionAssignmentRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateGoldengateConnectionAssignmentRequest. */
+                class UpdateGoldengateConnectionAssignmentRequest implements IUpdateGoldengateConnectionAssignmentRequest {
+
+                    /**
+                     * Constructs a new UpdateGoldengateConnectionAssignmentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest);
+
+                    /** UpdateGoldengateConnectionAssignmentRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGoldengateConnectionAssignmentRequest goldengateConnectionAssignment. */
+                    public goldengateConnectionAssignment?: (google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment|null);
+
+                    /** UpdateGoldengateConnectionAssignmentRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateGoldengateConnectionAssignmentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateGoldengateConnectionAssignmentRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest;
+
+                    /**
+                     * Encodes the specified UpdateGoldengateConnectionAssignmentRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest.verify|verify} messages.
+                     * @param message UpdateGoldengateConnectionAssignmentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateGoldengateConnectionAssignmentRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest.verify|verify} messages.
+                     * @param message UpdateGoldengateConnectionAssignmentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateGoldengateConnectionAssignmentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateGoldengateConnectionAssignmentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest;
+
+                    /**
+                     * Decodes an UpdateGoldengateConnectionAssignmentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateGoldengateConnectionAssignmentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest;
+
+                    /**
+                     * Verifies an UpdateGoldengateConnectionAssignmentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateGoldengateConnectionAssignmentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateGoldengateConnectionAssignmentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateGoldengateConnectionAssignmentRequest message. Also converts values to other types if specified.
+                     * @param message UpdateGoldengateConnectionAssignmentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateGoldengateConnectionAssignmentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateGoldengateConnectionAssignmentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of a DeleteGoldengateConnectionAssignmentRequest. */
@@ -21140,6 +24434,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for CreateGoldengateDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateGoldengateDeploymentRequest. */
+                interface IUpdateGoldengateDeploymentRequest {
+
+                    /** UpdateGoldengateDeploymentRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGoldengateDeploymentRequest goldengateDeployment */
+                    goldengateDeployment?: (google.cloud.oracledatabase.v1.IGoldengateDeployment|null);
+
+                    /** UpdateGoldengateDeploymentRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateGoldengateDeploymentRequest. */
+                class UpdateGoldengateDeploymentRequest implements IUpdateGoldengateDeploymentRequest {
+
+                    /**
+                     * Constructs a new UpdateGoldengateDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest);
+
+                    /** UpdateGoldengateDeploymentRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGoldengateDeploymentRequest goldengateDeployment. */
+                    public goldengateDeployment?: (google.cloud.oracledatabase.v1.IGoldengateDeployment|null);
+
+                    /** UpdateGoldengateDeploymentRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateGoldengateDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateGoldengateDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest): google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest;
+
+                    /**
+                     * Encodes the specified UpdateGoldengateDeploymentRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest.verify|verify} messages.
+                     * @param message UpdateGoldengateDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateGoldengateDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest.verify|verify} messages.
+                     * @param message UpdateGoldengateDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateGoldengateDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateGoldengateDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest;
+
+                    /**
+                     * Decodes an UpdateGoldengateDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateGoldengateDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest;
+
+                    /**
+                     * Verifies an UpdateGoldengateDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateGoldengateDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateGoldengateDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateGoldengateDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message UpdateGoldengateDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateGoldengateDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateGoldengateDeploymentRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -23484,6 +26887,794 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an OdbDnsZone. */
+                interface IOdbDnsZone {
+
+                    /** OdbDnsZone name */
+                    name?: (string|null);
+
+                    /** OdbDnsZone domain */
+                    domain?: (string|null);
+
+                    /** OdbDnsZone labels */
+                    labels?: ({ [k: string]: string }|null);
+
+                    /** OdbDnsZone state */
+                    state?: (google.cloud.oracledatabase.v1.OdbDnsZone.State|keyof typeof google.cloud.oracledatabase.v1.OdbDnsZone.State|null);
+
+                    /** OdbDnsZone createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents an OdbDnsZone. */
+                class OdbDnsZone implements IOdbDnsZone {
+
+                    /**
+                     * Constructs a new OdbDnsZone.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IOdbDnsZone);
+
+                    /** OdbDnsZone name. */
+                    public name: string;
+
+                    /** OdbDnsZone domain. */
+                    public domain: string;
+
+                    /** OdbDnsZone labels. */
+                    public labels: { [k: string]: string };
+
+                    /** OdbDnsZone state. */
+                    public state: (google.cloud.oracledatabase.v1.OdbDnsZone.State|keyof typeof google.cloud.oracledatabase.v1.OdbDnsZone.State);
+
+                    /** OdbDnsZone createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new OdbDnsZone instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns OdbDnsZone instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IOdbDnsZone): google.cloud.oracledatabase.v1.OdbDnsZone;
+
+                    /**
+                     * Encodes the specified OdbDnsZone message. Does not implicitly {@link google.cloud.oracledatabase.v1.OdbDnsZone.verify|verify} messages.
+                     * @param message OdbDnsZone message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IOdbDnsZone, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified OdbDnsZone message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.OdbDnsZone.verify|verify} messages.
+                     * @param message OdbDnsZone message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IOdbDnsZone, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an OdbDnsZone message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns OdbDnsZone
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.OdbDnsZone;
+
+                    /**
+                     * Decodes an OdbDnsZone message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns OdbDnsZone
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.OdbDnsZone;
+
+                    /**
+                     * Verifies an OdbDnsZone message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an OdbDnsZone message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns OdbDnsZone
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.OdbDnsZone;
+
+                    /**
+                     * Creates a plain object from an OdbDnsZone message. Also converts values to other types if specified.
+                     * @param message OdbDnsZone
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.OdbDnsZone, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this OdbDnsZone to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for OdbDnsZone
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace OdbDnsZone {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        PROVISIONING = 1,
+                        AVAILABLE = 2,
+                        INACTIVE = 3,
+                        TERMINATING = 4,
+                        FAILED = 5
+                    }
+                }
+
+                /** Properties of a CreateOdbDnsZoneRequest. */
+                interface ICreateOdbDnsZoneRequest {
+
+                    /** CreateOdbDnsZoneRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateOdbDnsZoneRequest odbDnsZoneId */
+                    odbDnsZoneId?: (string|null);
+
+                    /** CreateOdbDnsZoneRequest odbDnsZone */
+                    odbDnsZone?: (google.cloud.oracledatabase.v1.IOdbDnsZone|null);
+
+                    /** CreateOdbDnsZoneRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a CreateOdbDnsZoneRequest. */
+                class CreateOdbDnsZoneRequest implements ICreateOdbDnsZoneRequest {
+
+                    /**
+                     * Constructs a new CreateOdbDnsZoneRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest);
+
+                    /** CreateOdbDnsZoneRequest parent. */
+                    public parent: string;
+
+                    /** CreateOdbDnsZoneRequest odbDnsZoneId. */
+                    public odbDnsZoneId: string;
+
+                    /** CreateOdbDnsZoneRequest odbDnsZone. */
+                    public odbDnsZone?: (google.cloud.oracledatabase.v1.IOdbDnsZone|null);
+
+                    /** CreateOdbDnsZoneRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new CreateOdbDnsZoneRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateOdbDnsZoneRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest): google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest;
+
+                    /**
+                     * Encodes the specified CreateOdbDnsZoneRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message CreateOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateOdbDnsZoneRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message CreateOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateOdbDnsZoneRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest;
+
+                    /**
+                     * Decodes a CreateOdbDnsZoneRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest;
+
+                    /**
+                     * Verifies a CreateOdbDnsZoneRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateOdbDnsZoneRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateOdbDnsZoneRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest;
+
+                    /**
+                     * Creates a plain object from a CreateOdbDnsZoneRequest message. Also converts values to other types if specified.
+                     * @param message CreateOdbDnsZoneRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateOdbDnsZoneRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateOdbDnsZoneRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteOdbDnsZoneRequest. */
+                interface IDeleteOdbDnsZoneRequest {
+
+                    /** DeleteOdbDnsZoneRequest name */
+                    name?: (string|null);
+
+                    /** DeleteOdbDnsZoneRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a DeleteOdbDnsZoneRequest. */
+                class DeleteOdbDnsZoneRequest implements IDeleteOdbDnsZoneRequest {
+
+                    /**
+                     * Constructs a new DeleteOdbDnsZoneRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest);
+
+                    /** DeleteOdbDnsZoneRequest name. */
+                    public name: string;
+
+                    /** DeleteOdbDnsZoneRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new DeleteOdbDnsZoneRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteOdbDnsZoneRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest): google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest;
+
+                    /**
+                     * Encodes the specified DeleteOdbDnsZoneRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message DeleteOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteOdbDnsZoneRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message DeleteOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteOdbDnsZoneRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest;
+
+                    /**
+                     * Decodes a DeleteOdbDnsZoneRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest;
+
+                    /**
+                     * Verifies a DeleteOdbDnsZoneRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteOdbDnsZoneRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteOdbDnsZoneRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteOdbDnsZoneRequest message. Also converts values to other types if specified.
+                     * @param message DeleteOdbDnsZoneRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteOdbDnsZoneRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteOdbDnsZoneRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListOdbDnsZonesRequest. */
+                interface IListOdbDnsZonesRequest {
+
+                    /** ListOdbDnsZonesRequest parent */
+                    parent?: (string|null);
+
+                    /** ListOdbDnsZonesRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListOdbDnsZonesRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListOdbDnsZonesRequest filter */
+                    filter?: (string|null);
+
+                    /** ListOdbDnsZonesRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListOdbDnsZonesRequest. */
+                class ListOdbDnsZonesRequest implements IListOdbDnsZonesRequest {
+
+                    /**
+                     * Constructs a new ListOdbDnsZonesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest);
+
+                    /** ListOdbDnsZonesRequest parent. */
+                    public parent: string;
+
+                    /** ListOdbDnsZonesRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListOdbDnsZonesRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListOdbDnsZonesRequest filter. */
+                    public filter: string;
+
+                    /** ListOdbDnsZonesRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListOdbDnsZonesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListOdbDnsZonesRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest): google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest;
+
+                    /**
+                     * Encodes the specified ListOdbDnsZonesRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest.verify|verify} messages.
+                     * @param message ListOdbDnsZonesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListOdbDnsZonesRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest.verify|verify} messages.
+                     * @param message ListOdbDnsZonesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListOdbDnsZonesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListOdbDnsZonesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest;
+
+                    /**
+                     * Decodes a ListOdbDnsZonesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListOdbDnsZonesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest;
+
+                    /**
+                     * Verifies a ListOdbDnsZonesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListOdbDnsZonesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListOdbDnsZonesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest;
+
+                    /**
+                     * Creates a plain object from a ListOdbDnsZonesRequest message. Also converts values to other types if specified.
+                     * @param message ListOdbDnsZonesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListOdbDnsZonesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListOdbDnsZonesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListOdbDnsZonesResponse. */
+                interface IListOdbDnsZonesResponse {
+
+                    /** ListOdbDnsZonesResponse odbDnsZones */
+                    odbDnsZones?: (google.cloud.oracledatabase.v1.IOdbDnsZone[]|null);
+
+                    /** ListOdbDnsZonesResponse nextPageToken */
+                    nextPageToken?: (string|null);
+
+                    /** ListOdbDnsZonesResponse unreachable */
+                    unreachable?: (string[]|null);
+                }
+
+                /** Represents a ListOdbDnsZonesResponse. */
+                class ListOdbDnsZonesResponse implements IListOdbDnsZonesResponse {
+
+                    /**
+                     * Constructs a new ListOdbDnsZonesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse);
+
+                    /** ListOdbDnsZonesResponse odbDnsZones. */
+                    public odbDnsZones: google.cloud.oracledatabase.v1.IOdbDnsZone[];
+
+                    /** ListOdbDnsZonesResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /** ListOdbDnsZonesResponse unreachable. */
+                    public unreachable: string[];
+
+                    /**
+                     * Creates a new ListOdbDnsZonesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListOdbDnsZonesResponse instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse): google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse;
+
+                    /**
+                     * Encodes the specified ListOdbDnsZonesResponse message. Does not implicitly {@link google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse.verify|verify} messages.
+                     * @param message ListOdbDnsZonesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListOdbDnsZonesResponse message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse.verify|verify} messages.
+                     * @param message ListOdbDnsZonesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListOdbDnsZonesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListOdbDnsZonesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse;
+
+                    /**
+                     * Decodes a ListOdbDnsZonesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListOdbDnsZonesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse;
+
+                    /**
+                     * Verifies a ListOdbDnsZonesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListOdbDnsZonesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListOdbDnsZonesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse;
+
+                    /**
+                     * Creates a plain object from a ListOdbDnsZonesResponse message. Also converts values to other types if specified.
+                     * @param message ListOdbDnsZonesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListOdbDnsZonesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListOdbDnsZonesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetOdbDnsZoneRequest. */
+                interface IGetOdbDnsZoneRequest {
+
+                    /** GetOdbDnsZoneRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetOdbDnsZoneRequest. */
+                class GetOdbDnsZoneRequest implements IGetOdbDnsZoneRequest {
+
+                    /**
+                     * Constructs a new GetOdbDnsZoneRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest);
+
+                    /** GetOdbDnsZoneRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetOdbDnsZoneRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetOdbDnsZoneRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest): google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest;
+
+                    /**
+                     * Encodes the specified GetOdbDnsZoneRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message GetOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetOdbDnsZoneRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message GetOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetOdbDnsZoneRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest;
+
+                    /**
+                     * Decodes a GetOdbDnsZoneRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest;
+
+                    /**
+                     * Verifies a GetOdbDnsZoneRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetOdbDnsZoneRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetOdbDnsZoneRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest;
+
+                    /**
+                     * Creates a plain object from a GetOdbDnsZoneRequest message. Also converts values to other types if specified.
+                     * @param message GetOdbDnsZoneRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetOdbDnsZoneRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetOdbDnsZoneRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateOdbDnsZoneRequest. */
+                interface IUpdateOdbDnsZoneRequest {
+
+                    /** UpdateOdbDnsZoneRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateOdbDnsZoneRequest odbDnsZone */
+                    odbDnsZone?: (google.cloud.oracledatabase.v1.IOdbDnsZone|null);
+
+                    /** UpdateOdbDnsZoneRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateOdbDnsZoneRequest. */
+                class UpdateOdbDnsZoneRequest implements IUpdateOdbDnsZoneRequest {
+
+                    /**
+                     * Constructs a new UpdateOdbDnsZoneRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest);
+
+                    /** UpdateOdbDnsZoneRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateOdbDnsZoneRequest odbDnsZone. */
+                    public odbDnsZone?: (google.cloud.oracledatabase.v1.IOdbDnsZone|null);
+
+                    /** UpdateOdbDnsZoneRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateOdbDnsZoneRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateOdbDnsZoneRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest): google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest;
+
+                    /**
+                     * Encodes the specified UpdateOdbDnsZoneRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message UpdateOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateOdbDnsZoneRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest.verify|verify} messages.
+                     * @param message UpdateOdbDnsZoneRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateOdbDnsZoneRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest;
+
+                    /**
+                     * Decodes an UpdateOdbDnsZoneRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateOdbDnsZoneRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest;
+
+                    /**
+                     * Verifies an UpdateOdbDnsZoneRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateOdbDnsZoneRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateOdbDnsZoneRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateOdbDnsZoneRequest message. Also converts values to other types if specified.
+                     * @param message UpdateOdbDnsZoneRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateOdbDnsZoneRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateOdbDnsZoneRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of an OdbNetwork. */
                 interface IOdbNetwork {
 
@@ -23507,6 +27698,12 @@ export namespace google {
 
                     /** OdbNetwork gcpOracleZone */
                     gcpOracleZone?: (string|null);
+
+                    /** OdbNetwork serviceConnectivityConfig */
+                    serviceConnectivityConfig?: (google.cloud.oracledatabase.v1.IServiceConnectivityConfig|null);
+
+                    /** OdbNetwork reconciling */
+                    reconciling?: (boolean|null);
                 }
 
                 /** Represents an OdbNetwork. */
@@ -23538,6 +27735,12 @@ export namespace google {
 
                     /** OdbNetwork gcpOracleZone. */
                     public gcpOracleZone: string;
+
+                    /** OdbNetwork serviceConnectivityConfig. */
+                    public serviceConnectivityConfig?: (google.cloud.oracledatabase.v1.IServiceConnectivityConfig|null);
+
+                    /** OdbNetwork reconciling. */
+                    public reconciling: boolean;
 
                     /**
                      * Creates a new OdbNetwork instance using the specified properties.
@@ -23841,6 +28044,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for DeleteOdbNetworkRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateOdbNetworkRequest. */
+                interface IUpdateOdbNetworkRequest {
+
+                    /** UpdateOdbNetworkRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateOdbNetworkRequest odbNetwork */
+                    odbNetwork?: (google.cloud.oracledatabase.v1.IOdbNetwork|null);
+
+                    /** UpdateOdbNetworkRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateOdbNetworkRequest. */
+                class UpdateOdbNetworkRequest implements IUpdateOdbNetworkRequest {
+
+                    /**
+                     * Constructs a new UpdateOdbNetworkRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest);
+
+                    /** UpdateOdbNetworkRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateOdbNetworkRequest odbNetwork. */
+                    public odbNetwork?: (google.cloud.oracledatabase.v1.IOdbNetwork|null);
+
+                    /** UpdateOdbNetworkRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateOdbNetworkRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateOdbNetworkRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest): google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest;
+
+                    /**
+                     * Encodes the specified UpdateOdbNetworkRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest.verify|verify} messages.
+                     * @param message UpdateOdbNetworkRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateOdbNetworkRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest.verify|verify} messages.
+                     * @param message UpdateOdbNetworkRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateOdbNetworkRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateOdbNetworkRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest;
+
+                    /**
+                     * Decodes an UpdateOdbNetworkRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateOdbNetworkRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest;
+
+                    /**
+                     * Verifies an UpdateOdbNetworkRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateOdbNetworkRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateOdbNetworkRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateOdbNetworkRequest message. Also converts values to other types if specified.
+                     * @param message UpdateOdbNetworkRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateOdbNetworkRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateOdbNetworkRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -24174,6 +28486,200 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a PscInterfaceConfig. */
+                interface IPscInterfaceConfig {
+
+                    /** PscInterfaceConfig networkAttachment */
+                    networkAttachment?: (string|null);
+                }
+
+                /** Represents a PscInterfaceConfig. */
+                class PscInterfaceConfig implements IPscInterfaceConfig {
+
+                    /**
+                     * Constructs a new PscInterfaceConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IPscInterfaceConfig);
+
+                    /** PscInterfaceConfig networkAttachment. */
+                    public networkAttachment: string;
+
+                    /**
+                     * Creates a new PscInterfaceConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns PscInterfaceConfig instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IPscInterfaceConfig): google.cloud.oracledatabase.v1.PscInterfaceConfig;
+
+                    /**
+                     * Encodes the specified PscInterfaceConfig message. Does not implicitly {@link google.cloud.oracledatabase.v1.PscInterfaceConfig.verify|verify} messages.
+                     * @param message PscInterfaceConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IPscInterfaceConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified PscInterfaceConfig message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.PscInterfaceConfig.verify|verify} messages.
+                     * @param message PscInterfaceConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IPscInterfaceConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a PscInterfaceConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns PscInterfaceConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.PscInterfaceConfig;
+
+                    /**
+                     * Decodes a PscInterfaceConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns PscInterfaceConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.PscInterfaceConfig;
+
+                    /**
+                     * Verifies a PscInterfaceConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a PscInterfaceConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns PscInterfaceConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.PscInterfaceConfig;
+
+                    /**
+                     * Creates a plain object from a PscInterfaceConfig message. Also converts values to other types if specified.
+                     * @param message PscInterfaceConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.PscInterfaceConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this PscInterfaceConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for PscInterfaceConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ServiceConnectivityConfig. */
+                interface IServiceConnectivityConfig {
+
+                    /** ServiceConnectivityConfig pscInterfaceConfig */
+                    pscInterfaceConfig?: (google.cloud.oracledatabase.v1.IPscInterfaceConfig|null);
+                }
+
+                /** Represents a ServiceConnectivityConfig. */
+                class ServiceConnectivityConfig implements IServiceConnectivityConfig {
+
+                    /**
+                     * Constructs a new ServiceConnectivityConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IServiceConnectivityConfig);
+
+                    /** ServiceConnectivityConfig pscInterfaceConfig. */
+                    public pscInterfaceConfig?: (google.cloud.oracledatabase.v1.IPscInterfaceConfig|null);
+
+                    /**
+                     * Creates a new ServiceConnectivityConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ServiceConnectivityConfig instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IServiceConnectivityConfig): google.cloud.oracledatabase.v1.ServiceConnectivityConfig;
+
+                    /**
+                     * Encodes the specified ServiceConnectivityConfig message. Does not implicitly {@link google.cloud.oracledatabase.v1.ServiceConnectivityConfig.verify|verify} messages.
+                     * @param message ServiceConnectivityConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IServiceConnectivityConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ServiceConnectivityConfig message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.ServiceConnectivityConfig.verify|verify} messages.
+                     * @param message ServiceConnectivityConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IServiceConnectivityConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ServiceConnectivityConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ServiceConnectivityConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.ServiceConnectivityConfig;
+
+                    /**
+                     * Decodes a ServiceConnectivityConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ServiceConnectivityConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.ServiceConnectivityConfig;
+
+                    /**
+                     * Verifies a ServiceConnectivityConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ServiceConnectivityConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ServiceConnectivityConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.ServiceConnectivityConfig;
+
+                    /**
+                     * Creates a plain object from a ServiceConnectivityConfig message. Also converts values to other types if specified.
+                     * @param message ServiceConnectivityConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.ServiceConnectivityConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ServiceConnectivityConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ServiceConnectivityConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of an OdbSubnet. */
                 interface IOdbSubnet {
 
@@ -24429,6 +28935,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for CreateOdbSubnetRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateOdbSubnetRequest. */
+                interface IUpdateOdbSubnetRequest {
+
+                    /** UpdateOdbSubnetRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateOdbSubnetRequest odbSubnet */
+                    odbSubnet?: (google.cloud.oracledatabase.v1.IOdbSubnet|null);
+
+                    /** UpdateOdbSubnetRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateOdbSubnetRequest. */
+                class UpdateOdbSubnetRequest implements IUpdateOdbSubnetRequest {
+
+                    /**
+                     * Constructs a new UpdateOdbSubnetRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest);
+
+                    /** UpdateOdbSubnetRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateOdbSubnetRequest odbSubnet. */
+                    public odbSubnet?: (google.cloud.oracledatabase.v1.IOdbSubnet|null);
+
+                    /** UpdateOdbSubnetRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateOdbSubnetRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateOdbSubnetRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest): google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest;
+
+                    /**
+                     * Encodes the specified UpdateOdbSubnetRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest.verify|verify} messages.
+                     * @param message UpdateOdbSubnetRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateOdbSubnetRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest.verify|verify} messages.
+                     * @param message UpdateOdbSubnetRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateOdbSubnetRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateOdbSubnetRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest;
+
+                    /**
+                     * Decodes an UpdateOdbSubnetRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateOdbSubnetRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest;
+
+                    /**
+                     * Verifies an UpdateOdbSubnetRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateOdbSubnetRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateOdbSubnetRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateOdbSubnetRequest message. Also converts values to other types if specified.
+                     * @param message UpdateOdbSubnetRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateOdbSubnetRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateOdbSubnetRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -24928,6 +29543,20 @@ export namespace google {
                     public createCloudExadataInfrastructure(request: google.cloud.oracledatabase.v1.ICreateCloudExadataInfrastructureRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls UpdateCloudExadataInfrastructure.
+                     * @param request UpdateCloudExadataInfrastructureRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateCloudExadataInfrastructure(request: google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudExadataInfrastructureCallback): void;
+
+                    /**
+                     * Calls UpdateCloudExadataInfrastructure.
+                     * @param request UpdateCloudExadataInfrastructureRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateCloudExadataInfrastructure(request: google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteCloudExadataInfrastructure.
                      * @param request DeleteCloudExadataInfrastructureRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -24998,6 +29627,20 @@ export namespace google {
                     public createCloudVmCluster(request: google.cloud.oracledatabase.v1.ICreateCloudVmClusterRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls UpdateCloudVmCluster.
+                     * @param request UpdateCloudVmClusterRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateCloudVmCluster(request: google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudVmClusterCallback): void;
+
+                    /**
+                     * Calls UpdateCloudVmCluster.
+                     * @param request UpdateCloudVmClusterRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateCloudVmCluster(request: google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteCloudVmCluster.
                      * @param request DeleteCloudVmClusterRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -25012,6 +29655,62 @@ export namespace google {
                     public deleteCloudVmCluster(request: google.cloud.oracledatabase.v1.IDeleteCloudVmClusterRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls EnableCloudVmClusterIdentityConnector.
+                     * @param request EnableCloudVmClusterIdentityConnectorRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public enableCloudVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.EnableCloudVmClusterIdentityConnectorCallback): void;
+
+                    /**
+                     * Calls EnableCloudVmClusterIdentityConnector.
+                     * @param request EnableCloudVmClusterIdentityConnectorRequest message or plain object
+                     * @returns Promise
+                     */
+                    public enableCloudVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls DisableCloudVmClusterIdentityConnector.
+                     * @param request DisableCloudVmClusterIdentityConnectorRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public disableCloudVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.DisableCloudVmClusterIdentityConnectorCallback): void;
+
+                    /**
+                     * Calls DisableCloudVmClusterIdentityConnector.
+                     * @param request DisableCloudVmClusterIdentityConnectorRequest message or plain object
+                     * @returns Promise
+                     */
+                    public disableCloudVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls EnableExadbVmClusterIdentityConnector.
+                     * @param request EnableExadbVmClusterIdentityConnectorRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public enableExadbVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.EnableExadbVmClusterIdentityConnectorCallback): void;
+
+                    /**
+                     * Calls EnableExadbVmClusterIdentityConnector.
+                     * @param request EnableExadbVmClusterIdentityConnectorRequest message or plain object
+                     * @returns Promise
+                     */
+                    public enableExadbVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls DisableExadbVmClusterIdentityConnector.
+                     * @param request DisableExadbVmClusterIdentityConnectorRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public disableExadbVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.DisableExadbVmClusterIdentityConnectorCallback): void;
+
+                    /**
+                     * Calls DisableExadbVmClusterIdentityConnector.
+                     * @param request DisableExadbVmClusterIdentityConnectorRequest message or plain object
+                     * @returns Promise
+                     */
+                    public disableExadbVmClusterIdentityConnector(request: google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls ListEntitlements.
                      * @param request ListEntitlementsRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and ListEntitlementsResponse
@@ -25024,6 +29723,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public listEntitlements(request: google.cloud.oracledatabase.v1.IListEntitlementsRequest): Promise<google.cloud.oracledatabase.v1.ListEntitlementsResponse>;
+
+                    /**
+                     * Calls ListFlexComponents.
+                     * @param request ListFlexComponentsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListFlexComponentsResponse
+                     */
+                    public listFlexComponents(request: google.cloud.oracledatabase.v1.IListFlexComponentsRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.ListFlexComponentsCallback): void;
+
+                    /**
+                     * Calls ListFlexComponents.
+                     * @param request ListFlexComponentsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listFlexComponents(request: google.cloud.oracledatabase.v1.IListFlexComponentsRequest): Promise<google.cloud.oracledatabase.v1.ListFlexComponentsResponse>;
 
                     /**
                      * Calls ListDbServers.
@@ -25376,6 +30089,20 @@ export namespace google {
                     public createOdbNetwork(request: google.cloud.oracledatabase.v1.ICreateOdbNetworkRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls UpdateOdbNetwork.
+                     * @param request UpdateOdbNetworkRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateOdbNetwork(request: google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbNetworkCallback): void;
+
+                    /**
+                     * Calls UpdateOdbNetwork.
+                     * @param request UpdateOdbNetworkRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateOdbNetwork(request: google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteOdbNetwork.
                      * @param request DeleteOdbNetworkRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -25432,6 +30159,20 @@ export namespace google {
                     public createOdbSubnet(request: google.cloud.oracledatabase.v1.ICreateOdbSubnetRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls UpdateOdbSubnet.
+                     * @param request UpdateOdbSubnetRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateOdbSubnet(request: google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbSubnetCallback): void;
+
+                    /**
+                     * Calls UpdateOdbSubnet.
+                     * @param request UpdateOdbSubnetRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateOdbSubnet(request: google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteOdbSubnet.
                      * @param request DeleteOdbSubnetRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -25444,6 +30185,76 @@ export namespace google {
                      * @returns Promise
                      */
                     public deleteOdbSubnet(request: google.cloud.oracledatabase.v1.IDeleteOdbSubnetRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls ListOdbDnsZones.
+                     * @param request ListOdbDnsZonesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListOdbDnsZonesResponse
+                     */
+                    public listOdbDnsZones(request: google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbDnsZonesCallback): void;
+
+                    /**
+                     * Calls ListOdbDnsZones.
+                     * @param request ListOdbDnsZonesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listOdbDnsZones(request: google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest): Promise<google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse>;
+
+                    /**
+                     * Calls GetOdbDnsZone.
+                     * @param request GetOdbDnsZoneRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and OdbDnsZone
+                     */
+                    public getOdbDnsZone(request: google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbDnsZoneCallback): void;
+
+                    /**
+                     * Calls GetOdbDnsZone.
+                     * @param request GetOdbDnsZoneRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getOdbDnsZone(request: google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest): Promise<google.cloud.oracledatabase.v1.OdbDnsZone>;
+
+                    /**
+                     * Calls CreateOdbDnsZone.
+                     * @param request CreateOdbDnsZoneRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createOdbDnsZone(request: google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbDnsZoneCallback): void;
+
+                    /**
+                     * Calls CreateOdbDnsZone.
+                     * @param request CreateOdbDnsZoneRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createOdbDnsZone(request: google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls UpdateOdbDnsZone.
+                     * @param request UpdateOdbDnsZoneRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateOdbDnsZone(request: google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbDnsZoneCallback): void;
+
+                    /**
+                     * Calls UpdateOdbDnsZone.
+                     * @param request UpdateOdbDnsZoneRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateOdbDnsZone(request: google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls DeleteOdbDnsZone.
+                     * @param request DeleteOdbDnsZoneRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteOdbDnsZone(request: google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbDnsZoneCallback): void;
+
+                    /**
+                     * Calls DeleteOdbDnsZone.
+                     * @param request DeleteOdbDnsZoneRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteOdbDnsZone(request: google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest): Promise<google.longrunning.Operation>;
 
                     /**
                      * Calls ListExadbVmClusters.
@@ -25572,6 +30383,20 @@ export namespace google {
                     public createExascaleDbStorageVault(request: google.cloud.oracledatabase.v1.ICreateExascaleDbStorageVaultRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls UpdateExascaleDbStorageVault.
+                     * @param request UpdateExascaleDbStorageVaultRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateExascaleDbStorageVault(request: google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateExascaleDbStorageVaultCallback): void;
+
+                    /**
+                     * Calls UpdateExascaleDbStorageVault.
+                     * @param request UpdateExascaleDbStorageVaultRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateExascaleDbStorageVault(request: google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteExascaleDbStorageVault.
                      * @param request DeleteExascaleDbStorageVaultRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -25598,6 +30423,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public listDbSystemInitialStorageSizes(request: google.cloud.oracledatabase.v1.IListDbSystemInitialStorageSizesRequest): Promise<google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse>;
+
+                    /**
+                     * Calls ListDbSystemComputePerformances.
+                     * @param request ListDbSystemComputePerformancesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListDbSystemComputePerformancesResponse
+                     */
+                    public listDbSystemComputePerformances(request: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemComputePerformancesCallback): void;
+
+                    /**
+                     * Calls ListDbSystemComputePerformances.
+                     * @param request ListDbSystemComputePerformancesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listDbSystemComputePerformances(request: google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest): Promise<google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse>;
 
                     /**
                      * Calls ListDatabases.
@@ -25698,6 +30537,20 @@ export namespace google {
                     public createDbSystem(request: google.cloud.oracledatabase.v1.ICreateDbSystemRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls UpdateDbSystem.
+                     * @param request UpdateDbSystemRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateDbSystem(request: google.cloud.oracledatabase.v1.IUpdateDbSystemRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateDbSystemCallback): void;
+
+                    /**
+                     * Calls UpdateDbSystem.
+                     * @param request UpdateDbSystemRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateDbSystem(request: google.cloud.oracledatabase.v1.IUpdateDbSystemRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteDbSystem.
                      * @param request DeleteDbSystemRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -25752,6 +30605,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public createGoldengateDeployment(request: google.cloud.oracledatabase.v1.ICreateGoldengateDeploymentRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls UpdateGoldengateDeployment.
+                     * @param request UpdateGoldengateDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateGoldengateDeployment(request: google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateDeploymentCallback): void;
+
+                    /**
+                     * Calls UpdateGoldengateDeployment.
+                     * @param request UpdateGoldengateDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateGoldengateDeployment(request: google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest): Promise<google.longrunning.Operation>;
 
                     /**
                      * Calls DeleteGoldengateDeployment.
@@ -25836,6 +30703,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public createGoldengateConnection(request: google.cloud.oracledatabase.v1.ICreateGoldengateConnectionRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls UpdateGoldengateConnection.
+                     * @param request UpdateGoldengateConnectionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateGoldengateConnection(request: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnectionCallback): void;
+
+                    /**
+                     * Calls UpdateGoldengateConnection.
+                     * @param request UpdateGoldengateConnectionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateGoldengateConnection(request: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest): Promise<google.longrunning.Operation>;
 
                     /**
                      * Calls DeleteGoldengateConnection.
@@ -25978,6 +30859,20 @@ export namespace google {
                     public createGoldengateConnectionAssignment(request: google.cloud.oracledatabase.v1.ICreateGoldengateConnectionAssignmentRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls UpdateGoldengateConnectionAssignment.
+                     * @param request UpdateGoldengateConnectionAssignmentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateGoldengateConnectionAssignment(request: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnectionAssignmentCallback): void;
+
+                    /**
+                     * Calls UpdateGoldengateConnectionAssignment.
+                     * @param request UpdateGoldengateConnectionAssignmentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateGoldengateConnectionAssignment(request: google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteGoldengateConnectionAssignment.
                      * @param request DeleteGoldengateConnectionAssignmentRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -26004,6 +30899,104 @@ export namespace google {
                      * @returns Promise
                      */
                     public testGoldengateConnectionAssignment(request: google.cloud.oracledatabase.v1.ITestGoldengateConnectionAssignmentRequest): Promise<google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse>;
+
+                    /**
+                     * Calls ListDatabaseConnections.
+                     * @param request ListDatabaseConnectionsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListDatabaseConnectionsResponse
+                     */
+                    public listDatabaseConnections(request: google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseConnectionsCallback): void;
+
+                    /**
+                     * Calls ListDatabaseConnections.
+                     * @param request ListDatabaseConnectionsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listDatabaseConnections(request: google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest): Promise<google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse>;
+
+                    /**
+                     * Calls GetDatabaseConnection.
+                     * @param request GetDatabaseConnectionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and DatabaseConnection
+                     */
+                    public getDatabaseConnection(request: google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.GetDatabaseConnectionCallback): void;
+
+                    /**
+                     * Calls GetDatabaseConnection.
+                     * @param request GetDatabaseConnectionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getDatabaseConnection(request: google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest): Promise<google.cloud.oracledatabase.v1.DatabaseConnection>;
+
+                    /**
+                     * Calls CreateDatabaseConnection.
+                     * @param request CreateDatabaseConnectionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createDatabaseConnection(request: google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.CreateDatabaseConnectionCallback): void;
+
+                    /**
+                     * Calls CreateDatabaseConnection.
+                     * @param request CreateDatabaseConnectionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createDatabaseConnection(request: google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls UpdateDatabaseConnection.
+                     * @param request UpdateDatabaseConnectionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateDatabaseConnection(request: google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.UpdateDatabaseConnectionCallback): void;
+
+                    /**
+                     * Calls UpdateDatabaseConnection.
+                     * @param request UpdateDatabaseConnectionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateDatabaseConnection(request: google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls DeleteDatabaseConnection.
+                     * @param request DeleteDatabaseConnectionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteDatabaseConnection(request: google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.DeleteDatabaseConnectionCallback): void;
+
+                    /**
+                     * Calls DeleteDatabaseConnection.
+                     * @param request DeleteDatabaseConnectionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteDatabaseConnection(request: google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls TestDatabaseConnection.
+                     * @param request TestDatabaseConnectionRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and TestDatabaseConnectionResponse
+                     */
+                    public testDatabaseConnection(request: google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.TestDatabaseConnectionCallback): void;
+
+                    /**
+                     * Calls TestDatabaseConnection.
+                     * @param request TestDatabaseConnectionRequest message or plain object
+                     * @returns Promise
+                     */
+                    public testDatabaseConnection(request: google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest): Promise<google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse>;
+
+                    /**
+                     * Calls ExecuteSql.
+                     * @param request ExecuteSqlRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ExecuteSqlResponse
+                     */
+                    public executeSql(request: google.cloud.oracledatabase.v1.IExecuteSqlRequest, callback: google.cloud.oracledatabase.v1.OracleDatabase.ExecuteSqlCallback): void;
+
+                    /**
+                     * Calls ExecuteSql.
+                     * @param request ExecuteSqlRequest message or plain object
+                     * @returns Promise
+                     */
+                    public executeSql(request: google.cloud.oracledatabase.v1.IExecuteSqlRequest): Promise<google.cloud.oracledatabase.v1.ExecuteSqlResponse>;
                 }
 
                 namespace OracleDatabase {
@@ -26028,6 +31021,13 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type CreateCloudExadataInfrastructureCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateCloudExadataInfrastructure}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateCloudExadataInfrastructureCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteCloudExadataInfrastructure}.
@@ -26065,6 +31065,13 @@ export namespace google {
                     type CreateCloudVmClusterCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateCloudVmCluster}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateCloudVmClusterCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteCloudVmCluster}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -26072,11 +31079,46 @@ export namespace google {
                     type DeleteCloudVmClusterCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|enableCloudVmClusterIdentityConnector}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type EnableCloudVmClusterIdentityConnectorCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|disableCloudVmClusterIdentityConnector}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DisableCloudVmClusterIdentityConnectorCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|enableExadbVmClusterIdentityConnector}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type EnableExadbVmClusterIdentityConnectorCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|disableExadbVmClusterIdentityConnector}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DisableExadbVmClusterIdentityConnectorCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listEntitlements}.
                      * @param error Error, if any
                      * @param [response] ListEntitlementsResponse
                      */
                     type ListEntitlementsCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.ListEntitlementsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listFlexComponents}.
+                     * @param error Error, if any
+                     * @param [response] ListFlexComponentsResponse
+                     */
+                    type ListFlexComponentsCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.ListFlexComponentsResponse) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listDbServers}.
@@ -26254,6 +31296,13 @@ export namespace google {
                     type CreateOdbNetworkCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateOdbNetwork}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateOdbNetworkCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteOdbNetwork}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -26282,11 +31331,53 @@ export namespace google {
                     type CreateOdbSubnetCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateOdbSubnet}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateOdbSubnetCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteOdbSubnet}.
                      * @param error Error, if any
                      * @param [response] Operation
                      */
                     type DeleteOdbSubnetCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listOdbDnsZones}.
+                     * @param error Error, if any
+                     * @param [response] ListOdbDnsZonesResponse
+                     */
+                    type ListOdbDnsZonesCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|getOdbDnsZone}.
+                     * @param error Error, if any
+                     * @param [response] OdbDnsZone
+                     */
+                    type GetOdbDnsZoneCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.OdbDnsZone) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|createOdbDnsZone}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateOdbDnsZoneCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateOdbDnsZone}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateOdbDnsZoneCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteOdbDnsZone}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteOdbDnsZoneCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listExadbVmClusters}.
@@ -26352,6 +31443,13 @@ export namespace google {
                     type CreateExascaleDbStorageVaultCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateExascaleDbStorageVault}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateExascaleDbStorageVaultCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteExascaleDbStorageVault}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -26364,6 +31462,13 @@ export namespace google {
                      * @param [response] ListDbSystemInitialStorageSizesResponse
                      */
                     type ListDbSystemInitialStorageSizesCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listDbSystemComputePerformances}.
+                     * @param error Error, if any
+                     * @param [response] ListDbSystemComputePerformancesResponse
+                     */
+                    type ListDbSystemComputePerformancesCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listDatabases}.
@@ -26415,6 +31520,13 @@ export namespace google {
                     type CreateDbSystemCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateDbSystem}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateDbSystemCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteDbSystem}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -26441,6 +31553,13 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type CreateGoldengateDeploymentCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateGoldengateDeployment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateGoldengateDeploymentCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteGoldengateDeployment}.
@@ -26483,6 +31602,13 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type CreateGoldengateConnectionCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateGoldengateConnection}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateGoldengateConnectionCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteGoldengateConnection}.
@@ -26555,6 +31681,13 @@ export namespace google {
                     type CreateGoldengateConnectionAssignmentCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateGoldengateConnectionAssignment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateGoldengateConnectionAssignmentCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteGoldengateConnectionAssignment}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -26567,6 +31700,55 @@ export namespace google {
                      * @param [response] TestGoldengateConnectionAssignmentResponse
                      */
                     type TestGoldengateConnectionAssignmentCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|listDatabaseConnections}.
+                     * @param error Error, if any
+                     * @param [response] ListDatabaseConnectionsResponse
+                     */
+                    type ListDatabaseConnectionsCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|getDatabaseConnection}.
+                     * @param error Error, if any
+                     * @param [response] DatabaseConnection
+                     */
+                    type GetDatabaseConnectionCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.DatabaseConnection) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|createDatabaseConnection}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateDatabaseConnectionCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|updateDatabaseConnection}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateDatabaseConnectionCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|deleteDatabaseConnection}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteDatabaseConnectionCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|testDatabaseConnection}.
+                     * @param error Error, if any
+                     * @param [response] TestDatabaseConnectionResponse
+                     */
+                    type TestDatabaseConnectionCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.oracledatabase.v1.OracleDatabase|executeSql}.
+                     * @param error Error, if any
+                     * @param [response] ExecuteSqlResponse
+                     */
+                    type ExecuteSqlCallback = (error: (Error|null), response?: google.cloud.oracledatabase.v1.ExecuteSqlResponse) => void;
                 }
 
                 /** Properties of a ListCloudExadataInfrastructuresRequest. */
@@ -27005,6 +32187,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for CreateCloudExadataInfrastructureRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateCloudExadataInfrastructureRequest. */
+                interface IUpdateCloudExadataInfrastructureRequest {
+
+                    /** UpdateCloudExadataInfrastructureRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCloudExadataInfrastructureRequest cloudExadataInfrastructure */
+                    cloudExadataInfrastructure?: (google.cloud.oracledatabase.v1.ICloudExadataInfrastructure|null);
+
+                    /** UpdateCloudExadataInfrastructureRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateCloudExadataInfrastructureRequest. */
+                class UpdateCloudExadataInfrastructureRequest implements IUpdateCloudExadataInfrastructureRequest {
+
+                    /**
+                     * Constructs a new UpdateCloudExadataInfrastructureRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest);
+
+                    /** UpdateCloudExadataInfrastructureRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCloudExadataInfrastructureRequest cloudExadataInfrastructure. */
+                    public cloudExadataInfrastructure?: (google.cloud.oracledatabase.v1.ICloudExadataInfrastructure|null);
+
+                    /** UpdateCloudExadataInfrastructureRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateCloudExadataInfrastructureRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateCloudExadataInfrastructureRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest): google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest;
+
+                    /**
+                     * Encodes the specified UpdateCloudExadataInfrastructureRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest.verify|verify} messages.
+                     * @param message UpdateCloudExadataInfrastructureRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateCloudExadataInfrastructureRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest.verify|verify} messages.
+                     * @param message UpdateCloudExadataInfrastructureRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateCloudExadataInfrastructureRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateCloudExadataInfrastructureRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest;
+
+                    /**
+                     * Decodes an UpdateCloudExadataInfrastructureRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateCloudExadataInfrastructureRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest;
+
+                    /**
+                     * Verifies an UpdateCloudExadataInfrastructureRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateCloudExadataInfrastructureRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateCloudExadataInfrastructureRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateCloudExadataInfrastructureRequest message. Also converts values to other types if specified.
+                     * @param message UpdateCloudExadataInfrastructureRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateCloudExadataInfrastructureRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateCloudExadataInfrastructureRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -27550,6 +32841,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for CreateCloudVmClusterRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateCloudVmClusterRequest. */
+                interface IUpdateCloudVmClusterRequest {
+
+                    /** UpdateCloudVmClusterRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCloudVmClusterRequest cloudVmCluster */
+                    cloudVmCluster?: (google.cloud.oracledatabase.v1.ICloudVmCluster|null);
+
+                    /** UpdateCloudVmClusterRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateCloudVmClusterRequest. */
+                class UpdateCloudVmClusterRequest implements IUpdateCloudVmClusterRequest {
+
+                    /**
+                     * Constructs a new UpdateCloudVmClusterRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest);
+
+                    /** UpdateCloudVmClusterRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCloudVmClusterRequest cloudVmCluster. */
+                    public cloudVmCluster?: (google.cloud.oracledatabase.v1.ICloudVmCluster|null);
+
+                    /** UpdateCloudVmClusterRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateCloudVmClusterRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateCloudVmClusterRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest): google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest;
+
+                    /**
+                     * Encodes the specified UpdateCloudVmClusterRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest.verify|verify} messages.
+                     * @param message UpdateCloudVmClusterRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateCloudVmClusterRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest.verify|verify} messages.
+                     * @param message UpdateCloudVmClusterRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateCloudVmClusterRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateCloudVmClusterRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest;
+
+                    /**
+                     * Decodes an UpdateCloudVmClusterRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateCloudVmClusterRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest;
+
+                    /**
+                     * Verifies an UpdateCloudVmClusterRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateCloudVmClusterRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateCloudVmClusterRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateCloudVmClusterRequest message. Also converts values to other types if specified.
+                     * @param message UpdateCloudVmClusterRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateCloudVmClusterRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateCloudVmClusterRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -32050,6 +37450,394 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an EnableCloudVmClusterIdentityConnectorRequest. */
+                interface IEnableCloudVmClusterIdentityConnectorRequest {
+
+                    /** EnableCloudVmClusterIdentityConnectorRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents an EnableCloudVmClusterIdentityConnectorRequest. */
+                class EnableCloudVmClusterIdentityConnectorRequest implements IEnableCloudVmClusterIdentityConnectorRequest {
+
+                    /**
+                     * Constructs a new EnableCloudVmClusterIdentityConnectorRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest);
+
+                    /** EnableCloudVmClusterIdentityConnectorRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new EnableCloudVmClusterIdentityConnectorRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns EnableCloudVmClusterIdentityConnectorRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest): google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Encodes the specified EnableCloudVmClusterIdentityConnectorRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message EnableCloudVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified EnableCloudVmClusterIdentityConnectorRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message EnableCloudVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an EnableCloudVmClusterIdentityConnectorRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns EnableCloudVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Decodes an EnableCloudVmClusterIdentityConnectorRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns EnableCloudVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Verifies an EnableCloudVmClusterIdentityConnectorRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an EnableCloudVmClusterIdentityConnectorRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns EnableCloudVmClusterIdentityConnectorRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Creates a plain object from an EnableCloudVmClusterIdentityConnectorRequest message. Also converts values to other types if specified.
+                     * @param message EnableCloudVmClusterIdentityConnectorRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this EnableCloudVmClusterIdentityConnectorRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for EnableCloudVmClusterIdentityConnectorRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an EnableExadbVmClusterIdentityConnectorRequest. */
+                interface IEnableExadbVmClusterIdentityConnectorRequest {
+
+                    /** EnableExadbVmClusterIdentityConnectorRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents an EnableExadbVmClusterIdentityConnectorRequest. */
+                class EnableExadbVmClusterIdentityConnectorRequest implements IEnableExadbVmClusterIdentityConnectorRequest {
+
+                    /**
+                     * Constructs a new EnableExadbVmClusterIdentityConnectorRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest);
+
+                    /** EnableExadbVmClusterIdentityConnectorRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new EnableExadbVmClusterIdentityConnectorRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns EnableExadbVmClusterIdentityConnectorRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest): google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Encodes the specified EnableExadbVmClusterIdentityConnectorRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message EnableExadbVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified EnableExadbVmClusterIdentityConnectorRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message EnableExadbVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an EnableExadbVmClusterIdentityConnectorRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns EnableExadbVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Decodes an EnableExadbVmClusterIdentityConnectorRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns EnableExadbVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Verifies an EnableExadbVmClusterIdentityConnectorRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an EnableExadbVmClusterIdentityConnectorRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns EnableExadbVmClusterIdentityConnectorRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Creates a plain object from an EnableExadbVmClusterIdentityConnectorRequest message. Also converts values to other types if specified.
+                     * @param message EnableExadbVmClusterIdentityConnectorRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this EnableExadbVmClusterIdentityConnectorRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for EnableExadbVmClusterIdentityConnectorRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DisableCloudVmClusterIdentityConnectorRequest. */
+                interface IDisableCloudVmClusterIdentityConnectorRequest {
+
+                    /** DisableCloudVmClusterIdentityConnectorRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a DisableCloudVmClusterIdentityConnectorRequest. */
+                class DisableCloudVmClusterIdentityConnectorRequest implements IDisableCloudVmClusterIdentityConnectorRequest {
+
+                    /**
+                     * Constructs a new DisableCloudVmClusterIdentityConnectorRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest);
+
+                    /** DisableCloudVmClusterIdentityConnectorRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new DisableCloudVmClusterIdentityConnectorRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DisableCloudVmClusterIdentityConnectorRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest): google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Encodes the specified DisableCloudVmClusterIdentityConnectorRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message DisableCloudVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DisableCloudVmClusterIdentityConnectorRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message DisableCloudVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DisableCloudVmClusterIdentityConnectorRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DisableCloudVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Decodes a DisableCloudVmClusterIdentityConnectorRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DisableCloudVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Verifies a DisableCloudVmClusterIdentityConnectorRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DisableCloudVmClusterIdentityConnectorRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DisableCloudVmClusterIdentityConnectorRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Creates a plain object from a DisableCloudVmClusterIdentityConnectorRequest message. Also converts values to other types if specified.
+                     * @param message DisableCloudVmClusterIdentityConnectorRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DisableCloudVmClusterIdentityConnectorRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DisableCloudVmClusterIdentityConnectorRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DisableExadbVmClusterIdentityConnectorRequest. */
+                interface IDisableExadbVmClusterIdentityConnectorRequest {
+
+                    /** DisableExadbVmClusterIdentityConnectorRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a DisableExadbVmClusterIdentityConnectorRequest. */
+                class DisableExadbVmClusterIdentityConnectorRequest implements IDisableExadbVmClusterIdentityConnectorRequest {
+
+                    /**
+                     * Constructs a new DisableExadbVmClusterIdentityConnectorRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest);
+
+                    /** DisableExadbVmClusterIdentityConnectorRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new DisableExadbVmClusterIdentityConnectorRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DisableExadbVmClusterIdentityConnectorRequest instance
+                     */
+                    public static create(properties?: google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest): google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Encodes the specified DisableExadbVmClusterIdentityConnectorRequest message. Does not implicitly {@link google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message DisableExadbVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DisableExadbVmClusterIdentityConnectorRequest message, length delimited. Does not implicitly {@link google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest.verify|verify} messages.
+                     * @param message DisableExadbVmClusterIdentityConnectorRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DisableExadbVmClusterIdentityConnectorRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DisableExadbVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Decodes a DisableExadbVmClusterIdentityConnectorRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DisableExadbVmClusterIdentityConnectorRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Verifies a DisableExadbVmClusterIdentityConnectorRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DisableExadbVmClusterIdentityConnectorRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DisableExadbVmClusterIdentityConnectorRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest;
+
+                    /**
+                     * Creates a plain object from a DisableExadbVmClusterIdentityConnectorRequest message. Also converts values to other types if specified.
+                     * @param message DisableExadbVmClusterIdentityConnectorRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DisableExadbVmClusterIdentityConnectorRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DisableExadbVmClusterIdentityConnectorRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a CloudVmCluster. */
                 interface ICloudVmCluster {
 
@@ -32092,11 +37880,17 @@ export namespace google {
                     /** CloudVmCluster backupOdbSubnet */
                     backupOdbSubnet?: (string|null);
 
+                    /** CloudVmCluster odbDnsZone */
+                    odbDnsZone?: (string|null);
+
                     /** CloudVmCluster identityConnector */
                     identityConnector?: (google.cloud.oracledatabase.v1.IIdentityConnector|null);
 
                     /** CloudVmCluster exascaleDbStorageVault */
                     exascaleDbStorageVault?: (string|null);
+
+                    /** CloudVmCluster identityConnectorDisabled */
+                    identityConnectorDisabled?: (boolean|null);
                 }
 
                 /** Represents a CloudVmCluster. */
@@ -32147,11 +37941,17 @@ export namespace google {
                     /** CloudVmCluster backupOdbSubnet. */
                     public backupOdbSubnet: string;
 
+                    /** CloudVmCluster odbDnsZone. */
+                    public odbDnsZone: string;
+
                     /** CloudVmCluster identityConnector. */
                     public identityConnector?: (google.cloud.oracledatabase.v1.IIdentityConnector|null);
 
                     /** CloudVmCluster exascaleDbStorageVault. */
                     public exascaleDbStorageVault: string;
+
+                    /** CloudVmCluster identityConnectorDisabled. */
+                    public identityConnectorDisabled: boolean;
 
                     /**
                      * Creates a new CloudVmCluster instance using the specified properties.
@@ -40355,6 +46155,432 @@ export namespace google {
             public static getTypeUrl(typeUrlPrefix?: string): string;
         }
 
+        /** Properties of a FieldMask. */
+        interface IFieldMask {
+
+            /** FieldMask paths */
+            paths?: (string[]|null);
+        }
+
+        /** Represents a FieldMask. */
+        class FieldMask implements IFieldMask {
+
+            /**
+             * Constructs a new FieldMask.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IFieldMask);
+
+            /** FieldMask paths. */
+            public paths: string[];
+
+            /**
+             * Creates a new FieldMask instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns FieldMask instance
+             */
+            public static create(properties?: google.protobuf.IFieldMask): google.protobuf.FieldMask;
+
+            /**
+             * Encodes the specified FieldMask message. Does not implicitly {@link google.protobuf.FieldMask.verify|verify} messages.
+             * @param message FieldMask message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IFieldMask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified FieldMask message, length delimited. Does not implicitly {@link google.protobuf.FieldMask.verify|verify} messages.
+             * @param message FieldMask message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IFieldMask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a FieldMask message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns FieldMask
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.FieldMask;
+
+            /**
+             * Decodes a FieldMask message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns FieldMask
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.FieldMask;
+
+            /**
+             * Verifies a FieldMask message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a FieldMask message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns FieldMask
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.FieldMask;
+
+            /**
+             * Creates a plain object from a FieldMask message. Also converts values to other types if specified.
+             * @param message FieldMask
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.FieldMask, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this FieldMask to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for FieldMask
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a Struct. */
+        interface IStruct {
+
+            /** Struct fields */
+            fields?: ({ [k: string]: google.protobuf.IValue }|null);
+        }
+
+        /** Represents a Struct. */
+        class Struct implements IStruct {
+
+            /**
+             * Constructs a new Struct.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IStruct);
+
+            /** Struct fields. */
+            public fields: { [k: string]: google.protobuf.IValue };
+
+            /**
+             * Creates a new Struct instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Struct instance
+             */
+            public static create(properties?: google.protobuf.IStruct): google.protobuf.Struct;
+
+            /**
+             * Encodes the specified Struct message. Does not implicitly {@link google.protobuf.Struct.verify|verify} messages.
+             * @param message Struct message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IStruct, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Struct message, length delimited. Does not implicitly {@link google.protobuf.Struct.verify|verify} messages.
+             * @param message Struct message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IStruct, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a Struct message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Struct
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Struct;
+
+            /**
+             * Decodes a Struct message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Struct
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Struct;
+
+            /**
+             * Verifies a Struct message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a Struct message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Struct
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.Struct;
+
+            /**
+             * Creates a plain object from a Struct message. Also converts values to other types if specified.
+             * @param message Struct
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.Struct, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Struct to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Struct
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a Value. */
+        interface IValue {
+
+            /** Value nullValue */
+            nullValue?: (google.protobuf.NullValue|keyof typeof google.protobuf.NullValue|null);
+
+            /** Value numberValue */
+            numberValue?: (number|null);
+
+            /** Value stringValue */
+            stringValue?: (string|null);
+
+            /** Value boolValue */
+            boolValue?: (boolean|null);
+
+            /** Value structValue */
+            structValue?: (google.protobuf.IStruct|null);
+
+            /** Value listValue */
+            listValue?: (google.protobuf.IListValue|null);
+        }
+
+        /** Represents a Value. */
+        class Value implements IValue {
+
+            /**
+             * Constructs a new Value.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IValue);
+
+            /** Value nullValue. */
+            public nullValue?: (google.protobuf.NullValue|keyof typeof google.protobuf.NullValue|null);
+
+            /** Value numberValue. */
+            public numberValue?: (number|null);
+
+            /** Value stringValue. */
+            public stringValue?: (string|null);
+
+            /** Value boolValue. */
+            public boolValue?: (boolean|null);
+
+            /** Value structValue. */
+            public structValue?: (google.protobuf.IStruct|null);
+
+            /** Value listValue. */
+            public listValue?: (google.protobuf.IListValue|null);
+
+            /** Value kind. */
+            public kind?: ("nullValue"|"numberValue"|"stringValue"|"boolValue"|"structValue"|"listValue");
+
+            /**
+             * Creates a new Value instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Value instance
+             */
+            public static create(properties?: google.protobuf.IValue): google.protobuf.Value;
+
+            /**
+             * Encodes the specified Value message. Does not implicitly {@link google.protobuf.Value.verify|verify} messages.
+             * @param message Value message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Value message, length delimited. Does not implicitly {@link google.protobuf.Value.verify|verify} messages.
+             * @param message Value message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a Value message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Value
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Value;
+
+            /**
+             * Decodes a Value message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Value
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Value;
+
+            /**
+             * Verifies a Value message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a Value message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Value
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.Value;
+
+            /**
+             * Creates a plain object from a Value message. Also converts values to other types if specified.
+             * @param message Value
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.Value, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Value to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Value
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** NullValue enum. */
+        enum NullValue {
+            NULL_VALUE = 0
+        }
+
+        /** Properties of a ListValue. */
+        interface IListValue {
+
+            /** ListValue values */
+            values?: (google.protobuf.IValue[]|null);
+        }
+
+        /** Represents a ListValue. */
+        class ListValue implements IListValue {
+
+            /**
+             * Constructs a new ListValue.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IListValue);
+
+            /** ListValue values. */
+            public values: google.protobuf.IValue[];
+
+            /**
+             * Creates a new ListValue instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns ListValue instance
+             */
+            public static create(properties?: google.protobuf.IListValue): google.protobuf.ListValue;
+
+            /**
+             * Encodes the specified ListValue message. Does not implicitly {@link google.protobuf.ListValue.verify|verify} messages.
+             * @param message ListValue message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IListValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified ListValue message, length delimited. Does not implicitly {@link google.protobuf.ListValue.verify|verify} messages.
+             * @param message ListValue message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IListValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a ListValue message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns ListValue
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.ListValue;
+
+            /**
+             * Decodes a ListValue message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns ListValue
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.ListValue;
+
+            /**
+             * Verifies a ListValue message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a ListValue message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns ListValue
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.ListValue;
+
+            /**
+             * Creates a plain object from a ListValue message. Also converts values to other types if specified.
+             * @param message ListValue
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.ListValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this ListValue to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for ListValue
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
         /** Properties of an Any. */
         interface IAny {
 
@@ -40543,103 +46769,6 @@ export namespace google {
 
             /**
              * Gets the default type url for Empty
-             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-             * @returns The default type url
-             */
-            public static getTypeUrl(typeUrlPrefix?: string): string;
-        }
-
-        /** Properties of a FieldMask. */
-        interface IFieldMask {
-
-            /** FieldMask paths */
-            paths?: (string[]|null);
-        }
-
-        /** Represents a FieldMask. */
-        class FieldMask implements IFieldMask {
-
-            /**
-             * Constructs a new FieldMask.
-             * @param [properties] Properties to set
-             */
-            constructor(properties?: google.protobuf.IFieldMask);
-
-            /** FieldMask paths. */
-            public paths: string[];
-
-            /**
-             * Creates a new FieldMask instance using the specified properties.
-             * @param [properties] Properties to set
-             * @returns FieldMask instance
-             */
-            public static create(properties?: google.protobuf.IFieldMask): google.protobuf.FieldMask;
-
-            /**
-             * Encodes the specified FieldMask message. Does not implicitly {@link google.protobuf.FieldMask.verify|verify} messages.
-             * @param message FieldMask message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encode(message: google.protobuf.IFieldMask, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Encodes the specified FieldMask message, length delimited. Does not implicitly {@link google.protobuf.FieldMask.verify|verify} messages.
-             * @param message FieldMask message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encodeDelimited(message: google.protobuf.IFieldMask, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Decodes a FieldMask message from the specified reader or buffer.
-             * @param reader Reader or buffer to decode from
-             * @param [length] Message length if known beforehand
-             * @returns FieldMask
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.FieldMask;
-
-            /**
-             * Decodes a FieldMask message from the specified reader or buffer, length delimited.
-             * @param reader Reader or buffer to decode from
-             * @returns FieldMask
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.FieldMask;
-
-            /**
-             * Verifies a FieldMask message.
-             * @param message Plain object to verify
-             * @returns `null` if valid, otherwise the reason why it is not
-             */
-            public static verify(message: { [k: string]: any }): (string|null);
-
-            /**
-             * Creates a FieldMask message from a plain object. Also converts values to their respective internal types.
-             * @param object Plain object
-             * @returns FieldMask
-             */
-            public static fromObject(object: { [k: string]: any }): google.protobuf.FieldMask;
-
-            /**
-             * Creates a plain object from a FieldMask message. Also converts values to other types if specified.
-             * @param message FieldMask
-             * @param [options] Conversion options
-             * @returns Plain object
-             */
-            public static toObject(message: google.protobuf.FieldMask, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-            /**
-             * Converts this FieldMask to JSON.
-             * @returns JSON object
-             */
-            public toJSON(): { [k: string]: any };
-
-            /**
-             * Gets the default type url for FieldMask
              * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns The default type url
              */

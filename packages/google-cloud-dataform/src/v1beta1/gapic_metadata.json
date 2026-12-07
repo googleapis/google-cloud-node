@@ -320,6 +320,16 @@
                 "moveRepository"
               ]
             },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "createWorkspaceLongRunning"
+              ]
+            },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "createCompilationResultLongRunning"
+              ]
+            },
             "QueryTeamFolderContents": {
               "methods": [
                 "queryTeamFolderContents",
@@ -381,6 +391,13 @@
                 "fetchWorkspaceBranches",
                 "fetchWorkspaceBranchesStream",
                 "fetchWorkspaceBranchesAsync"
+              ]
+            },
+            "FetchWorkspaceHistory": {
+              "methods": [
+                "fetchWorkspaceHistory",
+                "fetchWorkspaceHistoryStream",
+                "fetchWorkspaceHistoryAsync"
               ]
             },
             "QueryDirectoryContents": {
@@ -754,6 +771,16 @@
                 "moveRepository"
               ]
             },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "createWorkspaceLongRunning"
+              ]
+            },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "createCompilationResultLongRunning"
+              ]
+            },
             "QueryTeamFolderContents": {
               "methods": [
                 "queryTeamFolderContents",
@@ -815,6 +842,13 @@
                 "fetchWorkspaceBranches",
                 "fetchWorkspaceBranchesStream",
                 "fetchWorkspaceBranchesAsync"
+              ]
+            },
+            "FetchWorkspaceHistory": {
+              "methods": [
+                "fetchWorkspaceHistory",
+                "fetchWorkspaceHistoryStream",
+                "fetchWorkspaceHistoryAsync"
               ]
             },
             "QueryDirectoryContents": {

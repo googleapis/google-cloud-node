@@ -18,7 +18,11 @@
 
 import {GrpcService, GrpcServiceConfig} from './common-grpc/service';
 import {PreciseDate} from '@google-cloud/precise-date';
-import {hasProjectIdToken, replaceProjectIdToken} from './helper';
+import {
+  hasProjectIdToken,
+  replaceProjectIdToken,
+  resolveProjectIdIfKnown,
+} from './helper';
 import {promisifyAll} from '@google-cloud/promisify';
 import * as extend from 'extend';
 import {GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
@@ -106,7 +110,13 @@ import {
 } from './request_id_header';
 import {PeriodicExportingMetricReader} from '@opentelemetry/sdk-metrics';
 import {MetricInterceptor} from './metrics/interceptor';
-import {CloudMonitoringMetricsExporter} from './metrics/spanner-metrics-exporter';
+import {
+  CloudMonitoringMetricsExporter,
+  ResolvedExporterConfig,
+  normalizeUniverseDomain,
+  resolveExporterConfig,
+} from './metrics/spanner-metrics-exporter';
+import {ExporterOptions} from './metrics/external-types';
 import {MetricsTracerFactory} from './metrics/metrics-tracer-factory';
 import {MetricsTracer} from './metrics/metrics-tracer';
 import {RequestStreamCoordinator} from './request-stream-coordinator';
@@ -249,6 +259,15 @@ export type TranslateEnumKeys<
 };
 
 /**
+ * Returns `true` when `value` is neither `undefined` nor `null`.
+ *
+ * @param value Candidate value to check.
+ */
+function isSet<T>(value: T | null | undefined): value is T {
+  return value !== undefined && value !== null;
+}
+
+/**
  * Retrieves the universe domain.
  *
  * This function checks for a universe domain in the following order:
@@ -266,25 +285,97 @@ export type TranslateEnumKeys<
  * @returns {string} The universe domain.
  */
 function getUniverseDomain(options: SpannerOptions): string {
-  const universeDomainEnvVar =
+  const snakeCaseUniverseDomain = isSet(options?.universe_domain)
+    ? normalizeUniverseDomain(options.universe_domain)
+    : undefined;
+  const camelCaseUniverseDomain = isSet(options?.universeDomain)
+    ? normalizeUniverseDomain(options.universeDomain)
+    : undefined;
+  if (
+    snakeCaseUniverseDomain !== undefined &&
+    camelCaseUniverseDomain !== undefined &&
+    snakeCaseUniverseDomain !== camelCaseUniverseDomain
+  ) {
+    throw new Error(
+      'Please set either universe_domain or universeDomain, but not both.',
+    );
+  }
+  const rawEnvUniverse =
     typeof process === 'object' && typeof process.env === 'object'
       ? process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN']
       : undefined;
+  const trimmedEnvUniverse =
+    typeof rawEnvUniverse === 'string'
+      ? rawEnvUniverse.trim() || undefined
+      : undefined;
+  const explicitOptionUniverse =
+    camelCaseUniverseDomain ?? snakeCaseUniverseDomain;
   const universeDomain =
-    options?.universeDomain ??
-    options?.universe_domain ??
-    universeDomainEnvVar ??
-    'googleapis.com';
-  // if the options.universe_domain/GOOGLE_CLOUD_UNIVERSE_DOMAIN env variable is set,
-  // set its value to the Spanner `universeDomain` options
-  // to match it with the universe from Auth Client
+    explicitOptionUniverse ?? trimmedEnvUniverse ?? 'googleapis.com';
+  // Sync the trimmed universe domain onto options only when a non-empty value
+  // was configured explicitly (via universeDomain, universe_domain, or a
+  // non-empty GOOGLE_CLOUD_UNIVERSE_DOMAIN). Leaving options.universeDomain
+  // unset for empty/whitespace env values preserves GoogleAuth's credential
+  // universe-domain mismatch check (e.g., rejecting TPC credentials against
+  // the default googleapis.com endpoint).
   if (
-    !options?.universeDomain &&
-    (options?.universe_domain || process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN)
+    options &&
+    (explicitOptionUniverse !== undefined || trimmedEnvUniverse !== undefined)
   ) {
     options.universeDomain = universeDomain;
   }
+  if (options && snakeCaseUniverseDomain !== undefined) {
+    options.universe_domain = universeDomain;
+  }
   return universeDomain;
+}
+
+/**
+ * Checks whether an endpoint string matches the default Spanner endpoint for
+ * the resolved universe domain (`spanner.<universeDomain>` with optional `:443`).
+ *
+ * @param endpoint Raw `apiEndpoint` or `servicePath` option value.
+ * @param universeDomain Resolved, trimmed universe domain.
+ * @returns `true` if `endpoint` points to the default Spanner endpoint.
+ */
+function isDefaultSpannerEndpoint(
+  endpoint: string,
+  universeDomain: string,
+): boolean {
+  const normalized = endpoint.trim().toLowerCase();
+  const defaultHost = `spanner.${universeDomain.toLowerCase()}`;
+  return normalized === defaultHost || normalized === `${defaultHost}:443`;
+}
+
+/**
+ * Returns `true` when `options` directs Spanner RPCs to a non-default endpoint
+ * or port for the resolved `universeDomain`.
+ *
+ * @param options Spanner client options.
+ * @param universeDomain Resolved, trimmed universe domain.
+ * @returns `true` if `apiEndpoint`, `servicePath`, or `port` overrides the default target.
+ */
+function isCustomSpannerEndpoint(
+  options: SpannerOptions,
+  universeDomain: string,
+): boolean {
+  if (
+    options.apiEndpoint &&
+    !isDefaultSpannerEndpoint(options.apiEndpoint, universeDomain)
+  ) {
+    return true;
+  }
+  if (
+    options.servicePath &&
+    !isDefaultSpannerEndpoint(options.servicePath, universeDomain)
+  ) {
+    return true;
+  }
+  return (
+    isSet(options.port) &&
+    String(options.port).trim() !== '' &&
+    Number(options.port) !== 443
+  );
 }
 
 /**
@@ -343,6 +434,8 @@ class Spanner extends GrpcService {
   _observabilityOptions: ObservabilityOptions | undefined;
   sessionLabels: {[key: string]: string} | null;
   private _universeDomain: string;
+  private _metricsUniverseDomain?: string;
+  private _monitoringTargetKey?: string;
   private _isInSecureCredentials: boolean;
   private _metricsEnabled = false;
   readonly _nthClientId: number;
@@ -459,16 +552,6 @@ class Spanner extends GrpcService {
         };
     delete options.defaultTransactionOptions;
 
-    if (
-      options?.universe_domain &&
-      options?.universeDomain &&
-      options?.universe_domain !== options?.universeDomain
-    ) {
-      throw new Error(
-        'Please set either universe_domain or universeDomain, but not both.',
-      );
-    }
-
     const emulatorHost = Spanner.getSpannerEmulatorHost();
     if (
       emulatorHost &&
@@ -503,7 +586,10 @@ class Spanner extends GrpcService {
 
     this._isInSecureCredentials = options.sslCreds?._isSecure() === false;
     this.options = options;
-    this.auth = new GoogleAuth(this.options);
+    this.auth =
+      options.auth instanceof GoogleAuth
+        ? options.auth
+        : new GoogleAuth(this.options);
     this.clients_ = new Map();
     this.instances_ = new Map();
     this.instanceConfigs_ = new Map();
@@ -793,7 +879,9 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const instance = this.instance(formattedName);
+        const instance = this.instance(
+          resolveProjectIdIfKnown(formattedName, this.projectId),
+        );
         instance._observabilityOptions = this._observabilityOptions;
         callback!(null, instance, operation, resp);
       },
@@ -1186,7 +1274,9 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const instanceConfig = this.instanceConfig(formattedName);
+        const instanceConfig = this.instanceConfig(
+          resolveProjectIdIfKnown(formattedName, this.projectId),
+        );
         callback!(null, instanceConfig, operation, resp);
       },
     );
@@ -1640,7 +1730,7 @@ class Spanner extends GrpcService {
     if (!name) {
       throw new GoogleError('A name is required to access an Instance object.');
     }
-    const key = name.split('/').pop()!;
+    const key = Instance.formatName_(this.projectId, name);
     if (!this.instances_.has(key)) {
       this.instances_.set(key, new Instance(this, name));
     }
@@ -1668,7 +1758,7 @@ class Spanner extends GrpcService {
         'A name is required to access an InstanceConfig object.',
       );
     }
-    const key = name.split('/').pop()!;
+    const key = InstanceConfig.formatName_(this.projectId, name);
     if (!this.instanceConfigs_.has(key)) {
       this.instanceConfigs_.set(key, new InstanceConfig(this, name));
     }
@@ -1679,56 +1769,152 @@ class Spanner extends GrpcService {
    * Setup the OpenTelemetry metrics capturing for service metrics to Google Cloud Monitoring.
    */
   configureMetrics_(disableBuiltInMetrics?: boolean) {
-    // Only enable metrics if not explicitly disabled and we are not using
-    // insecure credentials.
+    // Only enable metrics if not explicitly disabled, using secure credentials,
+    // and not confined to a custom Spanner endpoint without an explicit monitoring host.
     const metricsExplicitlyDisabled =
       process.env.SPANNER_DISABLE_BUILTIN_METRICS === 'true' ||
       !!disableBuiltInMetrics;
+    const spannerOptions = this.options as SpannerOptions;
+    const hasCustomEndpoint = isCustomSpannerEndpoint(
+      spannerOptions,
+      this._universeDomain,
+    );
+    const monitoringHost =
+      process.env.SPANNER_MONITORING_HOST?.trim() || undefined;
+    const disabledByCustomEndpoint = hasCustomEndpoint && !monitoringHost;
+
     this._metricsEnabled =
-      !metricsExplicitlyDisabled && !this._isInSecureCredentials;
-    MetricsTracerFactory.enabled = this._metricsEnabled;
+      !metricsExplicitlyDisabled &&
+      !this._isInSecureCredentials &&
+      !disabledByCustomEndpoint;
+
+    // Only enable the process-wide flag when this client has metrics enabled;
+    // never clear it from a disabled client constructor because each Spanner
+    // instance checks its own `this._metricsEnabled` and clearing the global
+    // flag would break sibling clients with active metrics.
     if (this._metricsEnabled) {
-      const initializeMetrics = (projectId: string) => {
-        this.projectId_ = projectId;
-        const factory = MetricsTracerFactory.getInstance(projectId);
-        if (factory && !factory.hasMetricReaders()) {
-          context.with(ROOT_CONTEXT, () => {
-            const periodicReader = new PeriodicExportingMetricReader({
-              exporter: new CloudMonitoringMetricsExporter(
-                {auth: this.auth},
-                projectId,
-              ),
-              exportIntervalMillis: 60000,
-            });
-            factory.getMeterProvider([periodicReader]);
-          });
-        }
-      };
+      MetricsTracerFactory.enabled = true;
+    }
 
-      if (this.projectId_ && this.projectId_ !== '{{projectId}}') {
-        initializeMetrics(this.projectId_);
-      } else {
-        try {
-          this.auth.getProjectId((err, projectId) => {
-            if (err || !projectId) {
-              console.error(
-                'Unable to get Project Id for client side metrics, will skip exporting client' +
-                  ' side metrics' +
-                  err,
-              );
-              return;
-            }
+    if (!this._metricsEnabled) {
+      return;
+    }
 
-            initializeMetrics(projectId);
-          });
-        } catch (err) {
+    // Validate universeDomain and SPANNER_MONITORING_HOST synchronously before
+    // any async getProjectId lookup so invalid configs fail closed at construction.
+    const exporterConfig = this._buildMetricsExporterConfig(monitoringHost);
+    this._metricsUniverseDomain = exporterConfig.universeDomain;
+    this._monitoringTargetKey = exporterConfig.monitoringTargetKey;
+
+    if (this.projectId_ && this.projectId_ !== '{{projectId}}') {
+      this._initializeMetricsForProject(this.projectId_, exporterConfig);
+      return;
+    }
+
+    try {
+      this.auth.getProjectId((err, projectId) => {
+        if (err || !projectId) {
+          this._metricsEnabled = false;
+          const errMsg = err
+            ? ((err as Error)?.message ?? String(err))
+            : 'empty project ID';
           console.error(
-            'Unable to configure client side metrics, will skip exporting client' +
-              ' side metrics' +
-              err,
+            'Unable to get Project Id for client side metrics, will skip exporting client' +
+              ' side metrics: ' +
+              errMsg,
           );
+          return;
         }
+        this._initializeMetricsForProject(projectId, exporterConfig);
+      });
+    } catch (err) {
+      this._metricsEnabled = false;
+      const errMsg = (err as Error)?.message ?? String(err);
+      console.error(
+        'Unable to configure client side metrics, will skip exporting client' +
+          ' side metrics: ' +
+          errMsg,
+      );
+    }
+  }
+
+  /**
+   * Synchronously validates and builds the exporter configuration for built-in metrics.
+   *
+   * @param monitoringHost Optional trimmed `SPANNER_MONITORING_HOST` override.
+   * @returns Validated exporter options, pre-resolved client config, and normalized target key.
+   */
+  private _buildMetricsExporterConfig(monitoringHost?: string): {
+    exporterOptions: ExporterOptions;
+    resolvedConfig: ResolvedExporterConfig;
+    universeDomain: string;
+    monitoringTargetKey?: string;
+  } {
+    const exporterOptions: ExporterOptions = {
+      auth: this.auth,
+      universeDomain: this._universeDomain,
+      // Explicitly pass apiEndpoint (even when undefined) so delayed async
+      // initialization cannot drift if SPANNER_MONITORING_HOST changes later.
+      apiEndpoint: monitoringHost,
+    };
+    const resolvedConfig = resolveExporterConfig(exporterOptions);
+
+    return {
+      exporterOptions,
+      resolvedConfig,
+      universeDomain: resolvedConfig.universeDomain!,
+      monitoringTargetKey: resolvedConfig.monitoringEndpoint,
+    };
+  }
+
+  /**
+   * Attaches the Cloud Monitoring exporter to the `MetricsTracerFactory`
+   * scoped to the resolved `(universeDomain, monitoringTargetKey)`.
+   *
+   * @param projectId Resolved GCP project ID.
+   * @param config Validated exporter configuration and target key.
+   */
+  private _initializeMetricsForProject(
+    projectId: string,
+    config: {
+      exporterOptions: ExporterOptions;
+      resolvedConfig: ResolvedExporterConfig;
+      universeDomain: string;
+      monitoringTargetKey?: string;
+    },
+  ): void {
+    try {
+      const factory = MetricsTracerFactory.getInstance(
+        projectId,
+        config.universeDomain,
+        config.monitoringTargetKey,
+      );
+      if (!factory) {
+        return;
       }
+
+      if (!factory.hasMetricReaders()) {
+        context.with(ROOT_CONTEXT, () => {
+          const periodicReader = new PeriodicExportingMetricReader({
+            exporter: new CloudMonitoringMetricsExporter(
+              config.exporterOptions,
+              projectId,
+              config.resolvedConfig,
+            ),
+            exportIntervalMillis: 60000,
+          });
+          factory.getMeterProvider([periodicReader]);
+        });
+      }
+      this.projectId_ = projectId;
+    } catch (err) {
+      this._metricsEnabled = false;
+      const errMsg = (err as Error)?.message ?? String(err);
+      console.error(
+        'Unable to configure client side metrics, will skip exporting client' +
+          ' side metrics: ' +
+          errMsg,
+      );
     }
   }
 
@@ -1828,7 +2014,25 @@ class Spanner extends GrpcService {
             projectId,
           );
         }
-        this.instances_.forEach(instance => {
+        const rekeyPlaceholder = <T>(
+          map: Map<string, T>,
+          key: string,
+          value: T,
+        ) => {
+          if (key.includes('{{projectId}}')) {
+            const resolvedKey = replaceProjectIdToken(key, projectId);
+            map.delete(key);
+            // If the caller created both a short-name resource and an explicit
+            // full-path resource for the same project before projectId resolved,
+            // keep the existing resolved entry and leave the placeholder object
+            // open (do not close/merge it, as callers may still hold references
+            // to it for in-flight RPCs).
+            if (!map.has(resolvedKey)) {
+              map.set(resolvedKey, value);
+            }
+          }
+        };
+        for (const [key, instance] of Array.from(this.instances_.entries())) {
           instance.formattedName_ = replaceProjectIdToken(
             instance.formattedName_,
             projectId,
@@ -1844,7 +2048,9 @@ class Spanner extends GrpcService {
                 projectId,
               );
           }
-          instance.databases_.forEach(database => {
+          for (const [dbKey, database] of Array.from(
+            instance.databases_.entries(),
+          )) {
             database.formattedName_ = replaceProjectIdToken(
               database.formattedName_,
               projectId,
@@ -1860,8 +2066,30 @@ class Spanner extends GrpcService {
                   projectId,
                 );
             }
-          });
-        });
+            rekeyPlaceholder(instance.databases_, dbKey, database);
+          }
+          rekeyPlaceholder(this.instances_, key, instance);
+        }
+        for (const [key, instanceConfig] of Array.from(
+          this.instanceConfigs_.entries(),
+        )) {
+          instanceConfig.formattedName_ = replaceProjectIdToken(
+            instanceConfig.formattedName_,
+            projectId,
+          );
+          if (
+            instanceConfig.resourceHeader_?.[CLOUD_RESOURCE_HEADER]?.includes(
+              '{{projectId}}',
+            )
+          ) {
+            instanceConfig.resourceHeader_[CLOUD_RESOURCE_HEADER] =
+              replaceProjectIdToken(
+                instanceConfig.resourceHeader_[CLOUD_RESOURCE_HEADER],
+                projectId,
+              );
+          }
+          rekeyPlaceholder(this.instanceConfigs_, key, instanceConfig);
+        }
         this.projectIdReplaced_ = true;
       }
       config.headers = extend(true, {}, config.headers);
@@ -2031,7 +2259,11 @@ class Spanner extends GrpcService {
       this.projectId_ !== '{{projectId}}'
     ) {
       metricsTracer =
-        MetricsTracerFactory?.getInstance(this.projectId_)?.createMetricsTracer(
+        MetricsTracerFactory?.getInstance(
+          this.projectId_,
+          this._metricsUniverseDomain ?? this._universeDomain,
+          this._monitoringTargetKey,
+        )?.createMetricsTracer(
           config.method,
           this._getResourceName(config),
           config.headers?.['x-goog-spanner-request-id'],
@@ -2142,9 +2374,19 @@ class Spanner extends GrpcService {
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   requestStream(config): any {
-    const metricsTracer = this._initMetricsTracer(config);
+    const isExternalTracer =
+      config !== null &&
+      config !== undefined &&
+      Object.prototype.hasOwnProperty.call(config, 'metricsTracer');
+    const metricsTracer = isExternalTracer
+      ? (config.metricsTracer ?? null)
+      : this._initMetricsTracer(config);
     const stream = streamEvents(through.obj());
-    const coordinator = new RequestStreamCoordinator(stream, metricsTracer);
+    const coordinator = new RequestStreamCoordinator(
+      stream,
+      metricsTracer,
+      isExternalTracer,
+    );
     coordinator.setup();
 
     stream.once('reading', () => {

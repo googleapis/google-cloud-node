@@ -217,6 +217,15 @@ export class ModelServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      agentAnomalyDetectionScopePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}',
+      ),
+      analyzedInvocationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}',
+      ),
+      analyzedSessionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}',
+      ),
       annotationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/datasets/{dataset}/dataItems/{data_item}/annotations/{annotation}',
       ),
@@ -304,6 +313,9 @@ export class ModelServiceClient {
       ),
       modelEvaluationSlicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/models/{model}/evaluations/{evaluation}/slices/{slice}',
+      ),
+      monitoredAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}',
       ),
       nasJobPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/nasJobs/{nas_job}',
@@ -2438,7 +2450,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getModel request %j', request);
+    this._log.debug('getModel request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IModel,
@@ -2447,7 +2459,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getModel response %j', response);
+          this._log.debug('getModel response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2459,7 +2471,7 @@ export class ModelServiceClient {
           protos.google.cloud.aiplatform.v1.IGetModelRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getModel response %j', response);
+          this._log.debug('getModel response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2585,7 +2597,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateModel request %j', request);
+    this._log.debug('updateModel request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IModel,
@@ -2596,7 +2608,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateModel response %j', response);
+          this._log.debug('updateModel response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2608,7 +2620,7 @@ export class ModelServiceClient {
           protos.google.cloud.aiplatform.v1.IUpdateModelRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateModel response %j', response);
+          this._log.debug('updateModel response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2735,7 +2747,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('mergeVersionAliases request %j', request);
+    this._log.debug('mergeVersionAliases request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IModel,
@@ -2746,7 +2758,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('mergeVersionAliases response %j', response);
+          this._log.debug('mergeVersionAliases response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2761,7 +2773,7 @@ export class ModelServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('mergeVersionAliases response %j', response);
+          this._log.debug('mergeVersionAliases response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2881,7 +2893,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('importModelEvaluation request %j', request);
+    this._log.debug('importModelEvaluation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IModelEvaluation,
@@ -2892,7 +2904,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('importModelEvaluation response %j', response);
+          this._log.debug('importModelEvaluation response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2907,7 +2919,7 @@ export class ModelServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('importModelEvaluation response %j', response);
+          this._log.debug('importModelEvaluation response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3028,7 +3040,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchImportModelEvaluationSlices request %j', request);
+    this._log.debug('batchImportModelEvaluationSlices request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IBatchImportModelEvaluationSlicesResponse,
@@ -3039,7 +3051,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'batchImportModelEvaluationSlices response %j',
             response,
           );
@@ -3057,7 +3069,7 @@ export class ModelServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'batchImportModelEvaluationSlices response %j',
             response,
           );
@@ -3181,7 +3193,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchImportEvaluatedAnnotations request %j', request);
+    this._log.debug('batchImportEvaluatedAnnotations request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IBatchImportEvaluatedAnnotationsResponse,
@@ -3192,7 +3204,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'batchImportEvaluatedAnnotations response %j',
             response,
           );
@@ -3210,7 +3222,7 @@ export class ModelServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'batchImportEvaluatedAnnotations response %j',
             response,
           );
@@ -3326,7 +3338,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getModelEvaluation request %j', request);
+    this._log.debug('getModelEvaluation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IModelEvaluation,
@@ -3337,7 +3349,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getModelEvaluation response %j', response);
+          this._log.debug('getModelEvaluation response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3352,7 +3364,7 @@ export class ModelServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getModelEvaluation response %j', response);
+          this._log.debug('getModelEvaluation response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3471,7 +3483,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getModelEvaluationSlice request %j', request);
+    this._log.debug('getModelEvaluationSlice request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IModelEvaluationSlice,
@@ -3482,7 +3494,7 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getModelEvaluationSlice response %j', response);
+          this._log.debug('getModelEvaluationSlice response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3497,7 +3509,7 @@ export class ModelServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getModelEvaluationSlice response %j', response);
+          this._log.debug('getModelEvaluationSlice response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3652,11 +3664,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('uploadModel response %j', rawResponse);
+          this._log.debug('uploadModel response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('uploadModel request %j', request);
+    this._log.debug('uploadModel request %j', request);
     return this.innerApiCalls
       .uploadModel(request, options, wrappedCallback)
       ?.then(
@@ -3668,7 +3680,7 @@ export class ModelServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('uploadModel response %j', rawResponse);
+          this._log.debug('uploadModel response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3824,11 +3836,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateExplanationDataset response %j', rawResponse);
+          this._log.debug('updateExplanationDataset response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateExplanationDataset request %j', request);
+    this._log.debug('updateExplanationDataset request %j', request);
     return this.innerApiCalls
       .updateExplanationDataset(request, options, wrappedCallback)
       ?.then(
@@ -3840,7 +3852,7 @@ export class ModelServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateExplanationDataset response %j', rawResponse);
+          this._log.debug('updateExplanationDataset response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4001,11 +4013,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteModel response %j', rawResponse);
+          this._log.debug('deleteModel response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteModel request %j', request);
+    this._log.debug('deleteModel request %j', request);
     return this.innerApiCalls
       .deleteModel(request, options, wrappedCallback)
       ?.then(
@@ -4017,7 +4029,7 @@ export class ModelServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteModel response %j', rawResponse);
+          this._log.debug('deleteModel response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4179,11 +4191,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteModelVersion response %j', rawResponse);
+          this._log.debug('deleteModelVersion response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteModelVersion request %j', request);
+    this._log.debug('deleteModelVersion request %j', request);
     return this.innerApiCalls
       .deleteModelVersion(request, options, wrappedCallback)
       ?.then(
@@ -4195,7 +4207,7 @@ export class ModelServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteModelVersion response %j', rawResponse);
+          this._log.debug('deleteModelVersion response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4355,11 +4367,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('exportModel response %j', rawResponse);
+          this._log.debug('exportModel response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('exportModel request %j', request);
+    this._log.debug('exportModel request %j', request);
     return this.innerApiCalls
       .exportModel(request, options, wrappedCallback)
       ?.then(
@@ -4371,7 +4383,7 @@ export class ModelServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('exportModel response %j', rawResponse);
+          this._log.debug('exportModel response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4558,11 +4570,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('copyModel response %j', rawResponse);
+          this._log.debug('copyModel response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('copyModel request %j', request);
+    this._log.debug('copyModel request %j', request);
     return this.innerApiCalls
       .copyModel(request, options, wrappedCallback)
       ?.then(
@@ -4574,7 +4586,7 @@ export class ModelServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('copyModel response %j', rawResponse);
+          this._log.debug('copyModel response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4753,11 +4765,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listModels values %j', values);
+          this._log.debug('listModels values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listModels request %j', request);
+    this._log.debug('listModels request %j', request);
     return this.innerApiCalls
       .listModels(request, options, wrappedCallback)
       ?.then(
@@ -4766,7 +4778,7 @@ export class ModelServiceClient {
           protos.google.cloud.aiplatform.v1.IListModelsRequest | null,
           protos.google.cloud.aiplatform.v1.IListModelsResponse,
         ]) => {
-          this._log.info('listModels values %j', response);
+          this._log.debug('listModels values %j', response);
           return [response, input, output];
         },
       );
@@ -4848,7 +4860,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModels stream %j', request);
+    this._log.debug('listModels stream %j', request);
     return this.descriptors.page.listModels.createStream(
       this.innerApiCalls.listModels as GaxCall,
       request,
@@ -4935,7 +4947,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModels iterate %j', request);
+    this._log.debug('listModels iterate %j', request);
     return this.descriptors.page.listModels.asyncIterate(
       this.innerApiCalls['listModels'] as GaxCall,
       request as {},
@@ -5077,11 +5089,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listModelVersions values %j', values);
+          this._log.debug('listModelVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listModelVersions request %j', request);
+    this._log.debug('listModelVersions request %j', request);
     return this.innerApiCalls
       .listModelVersions(request, options, wrappedCallback)
       ?.then(
@@ -5090,7 +5102,7 @@ export class ModelServiceClient {
           protos.google.cloud.aiplatform.v1.IListModelVersionsRequest | null,
           protos.google.cloud.aiplatform.v1.IListModelVersionsResponse,
         ]) => {
-          this._log.info('listModelVersions values %j', response);
+          this._log.debug('listModelVersions values %j', response);
           return [response, input, output];
         },
       );
@@ -5162,7 +5174,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelVersions stream %j', request);
+    this._log.debug('listModelVersions stream %j', request);
     return this.descriptors.page.listModelVersions.createStream(
       this.innerApiCalls.listModelVersions as GaxCall,
       request,
@@ -5239,7 +5251,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelVersions iterate %j', request);
+    this._log.debug('listModelVersions iterate %j', request);
     return this.descriptors.page.listModelVersions.asyncIterate(
       this.innerApiCalls['listModelVersions'] as GaxCall,
       request as {},
@@ -5364,11 +5376,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listModelVersionCheckpoints values %j', values);
+          this._log.debug('listModelVersionCheckpoints values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listModelVersionCheckpoints request %j', request);
+    this._log.debug('listModelVersionCheckpoints request %j', request);
     return this.innerApiCalls
       .listModelVersionCheckpoints(request, options, wrappedCallback)
       ?.then(
@@ -5377,7 +5389,7 @@ export class ModelServiceClient {
           protos.google.cloud.aiplatform.v1.IListModelVersionCheckpointsRequest | null,
           protos.google.cloud.aiplatform.v1.IListModelVersionCheckpointsResponse,
         ]) => {
-          this._log.info('listModelVersionCheckpoints values %j', response);
+          this._log.debug('listModelVersionCheckpoints values %j', response);
           return [response, input, output];
         },
       );
@@ -5432,7 +5444,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelVersionCheckpoints stream %j', request);
+    this._log.debug('listModelVersionCheckpoints stream %j', request);
     return this.descriptors.page.listModelVersionCheckpoints.createStream(
       this.innerApiCalls.listModelVersionCheckpoints as GaxCall,
       request,
@@ -5492,7 +5504,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelVersionCheckpoints iterate %j', request);
+    this._log.debug('listModelVersionCheckpoints iterate %j', request);
     return this.descriptors.page.listModelVersionCheckpoints.asyncIterate(
       this.innerApiCalls['listModelVersionCheckpoints'] as GaxCall,
       request as {},
@@ -5616,11 +5628,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listModelEvaluations values %j', values);
+          this._log.debug('listModelEvaluations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listModelEvaluations request %j', request);
+    this._log.debug('listModelEvaluations request %j', request);
     return this.innerApiCalls
       .listModelEvaluations(request, options, wrappedCallback)
       ?.then(
@@ -5629,7 +5641,7 @@ export class ModelServiceClient {
           protos.google.cloud.aiplatform.v1.IListModelEvaluationsRequest | null,
           protos.google.cloud.aiplatform.v1.IListModelEvaluationsResponse,
         ]) => {
-          this._log.info('listModelEvaluations values %j', response);
+          this._log.debug('listModelEvaluations values %j', response);
           return [response, input, output];
         },
       );
@@ -5683,7 +5695,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelEvaluations stream %j', request);
+    this._log.debug('listModelEvaluations stream %j', request);
     return this.descriptors.page.listModelEvaluations.createStream(
       this.innerApiCalls.listModelEvaluations as GaxCall,
       request,
@@ -5742,7 +5754,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelEvaluations iterate %j', request);
+    this._log.debug('listModelEvaluations iterate %j', request);
     return this.descriptors.page.listModelEvaluations.asyncIterate(
       this.innerApiCalls['listModelEvaluations'] as GaxCall,
       request as {},
@@ -5869,11 +5881,11 @@ export class ModelServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listModelEvaluationSlices values %j', values);
+          this._log.debug('listModelEvaluationSlices values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listModelEvaluationSlices request %j', request);
+    this._log.debug('listModelEvaluationSlices request %j', request);
     return this.innerApiCalls
       .listModelEvaluationSlices(request, options, wrappedCallback)
       ?.then(
@@ -5882,7 +5894,7 @@ export class ModelServiceClient {
           protos.google.cloud.aiplatform.v1.IListModelEvaluationSlicesRequest | null,
           protos.google.cloud.aiplatform.v1.IListModelEvaluationSlicesResponse,
         ]) => {
-          this._log.info('listModelEvaluationSlices values %j', response);
+          this._log.debug('listModelEvaluationSlices values %j', response);
           return [response, input, output];
         },
       );
@@ -5939,7 +5951,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelEvaluationSlices stream %j', request);
+    this._log.debug('listModelEvaluationSlices stream %j', request);
     return this.descriptors.page.listModelEvaluationSlices.createStream(
       this.innerApiCalls.listModelEvaluationSlices as GaxCall,
       request,
@@ -6001,7 +6013,7 @@ export class ModelServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelEvaluationSlices iterate %j', request);
+    this._log.debug('listModelEvaluationSlices iterate %j', request);
     return this.descriptors.page.listModelEvaluationSlices.asyncIterate(
       this.innerApiCalls['listModelEvaluationSlices'] as GaxCall,
       request as {},
@@ -6449,6 +6461,243 @@ export class ModelServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified agentAnomalyDetectionScope resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent_anomaly_detection_scope
+   * @returns {string} Resource name string.
+   */
+  agentAnomalyDetectionScopePath(
+    project: string,
+    location: string,
+    agentAnomalyDetectionScope: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.render({
+      project: project,
+      location: location,
+      agent_anomaly_detection_scope: agentAnomalyDetectionScope,
+    });
+  }
+
+  /**
+   * Parse the project from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent_anomaly_detection_scope from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the agent_anomaly_detection_scope.
+   */
+  matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).agent_anomaly_detection_scope;
+  }
+
+  /**
+   * Return a fully-qualified analyzedInvocation resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @param {string} analyzed_invocation
+   * @returns {string} Resource name string.
+   */
+  analyzedInvocationPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+    analyzedInvocation: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+      analyzed_invocation: analyzedInvocation,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_session;
+  }
+
+  /**
+   * Parse the analyzed_invocation from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_invocation.
+   */
+  matchAnalyzedInvocationFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_invocation;
+  }
+
+  /**
+   * Return a fully-qualified analyzedSession resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @returns {string} Resource name string.
+   */
+  analyzedSessionPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+  ) {
+    return this.pathTemplates.analyzedSessionPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).analyzed_session;
+  }
 
   /**
    * Return a fully-qualified annotation resource name string.
@@ -8290,6 +8539,65 @@ export class ModelServiceClient {
     return this.pathTemplates.modelEvaluationSlicePathTemplate.match(
       modelEvaluationSliceName,
     ).slice;
+  }
+
+  /**
+   * Return a fully-qualified monitoredAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @returns {string} Resource name string.
+   */
+  monitoredAgentPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+  ) {
+    return this.pathTemplates.monitoredAgentPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+    });
+  }
+
+  /**
+   * Parse the project from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).monitored_agent;
   }
 
   /**

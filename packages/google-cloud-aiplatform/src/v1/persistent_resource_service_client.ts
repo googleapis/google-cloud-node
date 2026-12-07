@@ -218,6 +218,15 @@ export class PersistentResourceServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      agentAnomalyDetectionScopePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}',
+      ),
+      analyzedInvocationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}',
+      ),
+      analyzedSessionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}',
+      ),
       annotationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/datasets/{dataset}/dataItems/{data_item}/annotations/{annotation}',
       ),
@@ -305,6 +314,9 @@ export class PersistentResourceServiceClient {
       ),
       modelEvaluationSlicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/models/{model}/evaluations/{evaluation}/slices/{slice}',
+      ),
+      monitoredAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}',
       ),
       nasJobPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/nasJobs/{nas_job}',
@@ -2402,7 +2414,7 @@ export class PersistentResourceServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPersistentResource request %j', request);
+    this._log.debug('getPersistentResource request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IPersistentResource,
@@ -2413,7 +2425,7 @@ export class PersistentResourceServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPersistentResource response %j', response);
+          this._log.debug('getPersistentResource response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2428,7 +2440,7 @@ export class PersistentResourceServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getPersistentResource response %j', response);
+          this._log.debug('getPersistentResource response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2572,11 +2584,11 @@ export class PersistentResourceServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createPersistentResource response %j', rawResponse);
+          this._log.debug('createPersistentResource response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createPersistentResource request %j', request);
+    this._log.debug('createPersistentResource request %j', request);
     return this.innerApiCalls
       .createPersistentResource(request, options, wrappedCallback)
       ?.then(
@@ -2588,7 +2600,7 @@ export class PersistentResourceServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createPersistentResource response %j', rawResponse);
+          this._log.debug('createPersistentResource response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2743,11 +2755,11 @@ export class PersistentResourceServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deletePersistentResource response %j', rawResponse);
+          this._log.debug('deletePersistentResource response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deletePersistentResource request %j', request);
+    this._log.debug('deletePersistentResource request %j', request);
     return this.innerApiCalls
       .deletePersistentResource(request, options, wrappedCallback)
       ?.then(
@@ -2759,7 +2771,7 @@ export class PersistentResourceServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deletePersistentResource response %j', rawResponse);
+          this._log.debug('deletePersistentResource response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2919,11 +2931,11 @@ export class PersistentResourceServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updatePersistentResource response %j', rawResponse);
+          this._log.debug('updatePersistentResource response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updatePersistentResource request %j', request);
+    this._log.debug('updatePersistentResource request %j', request);
     return this.innerApiCalls
       .updatePersistentResource(request, options, wrappedCallback)
       ?.then(
@@ -2935,7 +2947,7 @@ export class PersistentResourceServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updatePersistentResource response %j', rawResponse);
+          this._log.debug('updatePersistentResource response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3090,11 +3102,11 @@ export class PersistentResourceServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('rebootPersistentResource response %j', rawResponse);
+          this._log.debug('rebootPersistentResource response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('rebootPersistentResource request %j', request);
+    this._log.debug('rebootPersistentResource request %j', request);
     return this.innerApiCalls
       .rebootPersistentResource(request, options, wrappedCallback)
       ?.then(
@@ -3106,7 +3118,7 @@ export class PersistentResourceServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('rebootPersistentResource response %j', rawResponse);
+          this._log.debug('rebootPersistentResource response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3257,11 +3269,11 @@ export class PersistentResourceServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPersistentResources values %j', values);
+          this._log.debug('listPersistentResources values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPersistentResources request %j', request);
+    this._log.debug('listPersistentResources request %j', request);
     return this.innerApiCalls
       .listPersistentResources(request, options, wrappedCallback)
       ?.then(
@@ -3270,7 +3282,7 @@ export class PersistentResourceServiceClient {
           protos.google.cloud.aiplatform.v1.IListPersistentResourcesRequest | null,
           protos.google.cloud.aiplatform.v1.IListPersistentResourcesResponse,
         ]) => {
-          this._log.info('listPersistentResources values %j', response);
+          this._log.debug('listPersistentResources values %j', response);
           return [response, input, output];
         },
       );
@@ -3318,7 +3330,7 @@ export class PersistentResourceServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPersistentResources stream %j', request);
+    this._log.debug('listPersistentResources stream %j', request);
     return this.descriptors.page.listPersistentResources.createStream(
       this.innerApiCalls.listPersistentResources as GaxCall,
       request,
@@ -3371,7 +3383,7 @@ export class PersistentResourceServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPersistentResources iterate %j', request);
+    this._log.debug('listPersistentResources iterate %j', request);
     return this.descriptors.page.listPersistentResources.asyncIterate(
       this.innerApiCalls['listPersistentResources'] as GaxCall,
       request as {},
@@ -3819,6 +3831,243 @@ export class PersistentResourceServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified agentAnomalyDetectionScope resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent_anomaly_detection_scope
+   * @returns {string} Resource name string.
+   */
+  agentAnomalyDetectionScopePath(
+    project: string,
+    location: string,
+    agentAnomalyDetectionScope: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.render({
+      project: project,
+      location: location,
+      agent_anomaly_detection_scope: agentAnomalyDetectionScope,
+    });
+  }
+
+  /**
+   * Parse the project from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent_anomaly_detection_scope from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the agent_anomaly_detection_scope.
+   */
+  matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).agent_anomaly_detection_scope;
+  }
+
+  /**
+   * Return a fully-qualified analyzedInvocation resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @param {string} analyzed_invocation
+   * @returns {string} Resource name string.
+   */
+  analyzedInvocationPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+    analyzedInvocation: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+      analyzed_invocation: analyzedInvocation,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_session;
+  }
+
+  /**
+   * Parse the analyzed_invocation from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_invocation.
+   */
+  matchAnalyzedInvocationFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_invocation;
+  }
+
+  /**
+   * Return a fully-qualified analyzedSession resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @returns {string} Resource name string.
+   */
+  analyzedSessionPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+  ) {
+    return this.pathTemplates.analyzedSessionPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).analyzed_session;
+  }
 
   /**
    * Return a fully-qualified annotation resource name string.
@@ -5660,6 +5909,65 @@ export class PersistentResourceServiceClient {
     return this.pathTemplates.modelEvaluationSlicePathTemplate.match(
       modelEvaluationSliceName,
     ).slice;
+  }
+
+  /**
+   * Return a fully-qualified monitoredAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @returns {string} Resource name string.
+   */
+  monitoredAgentPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+  ) {
+    return this.pathTemplates.monitoredAgentPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+    });
+  }
+
+  /**
+   * Parse the project from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).monitored_agent;
   }
 
   /**

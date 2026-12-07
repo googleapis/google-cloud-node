@@ -1916,6 +1916,13 @@
                       }
                     },
                     "ClusterConfig": {
+                      "oneofs": {
+                        "provisioningConfig": {
+                          "oneof": [
+                            "schedulingConfig"
+                          ]
+                        }
+                      },
                       "fields": {
                         "clusterType": {
                           "type": "ClusterType",
@@ -2048,6 +2055,13 @@
                           "rule": "repeated",
                           "type": "AuxiliaryNodeGroup",
                           "id": 25,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "schedulingConfig": {
+                          "type": "SchedulingConfig",
+                          "id": 26,
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
@@ -3342,6 +3356,24 @@
                                 "(google.api.field_behavior)": "OPTIONAL"
                               }
                             }
+                          }
+                        }
+                      }
+                    },
+                    "SchedulingConfig": {
+                      "fields": {
+                        "schedulingTimeout": {
+                          "type": "google.protobuf.Duration",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "requestedRunDuration": {
+                          "type": "google.protobuf.Duration",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
                       }
@@ -9164,8 +9196,8 @@
                     "retention": "RETENTION_SOURCE",
                     "targets": "TARGET_TYPE_FILE",
                     "feature_support.edition_introduced": "EDITION_2024",
-                    "edition_defaults.edition": "EDITION_2024",
-                    "edition_defaults.value": "EXPORT_TOP_LEVEL"
+                    "edition_defaults.edition": "EDITION_2026",
+                    "edition_defaults.value": "STRICT"
                   }
                 },
                 "enforceProtoLimits": {

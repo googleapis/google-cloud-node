@@ -218,6 +218,9 @@ export class ApiHubCollectClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -474,7 +477,10 @@ export class ApiHubCollectClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -624,11 +630,11 @@ export class ApiHubCollectClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('collectApiData response %j', rawResponse);
+          this._log.debug('collectApiData response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('collectApiData request %j', request);
+    this._log.debug('collectApiData request %j', request);
     return this.innerApiCalls
       .collectApiData(request, options, wrappedCallback)
       ?.then(
@@ -640,7 +646,7 @@ export class ApiHubCollectClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('collectApiData response %j', rawResponse);
+          this._log.debug('collectApiData response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -984,6 +990,55 @@ export class ApiHubCollectClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

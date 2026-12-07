@@ -615,6 +615,83 @@ describe('v1.DashboardQueryServiceClient', () => {
       });
     });
 
+    describe('curatedRule', async () => {
+      const fakePath = '/rendered/path/curatedRule';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        curatedRule: 'curatedRuleValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.curatedRulePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.curatedRulePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('curatedRulePath', () => {
+        const result = client.curatedRulePath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'curatedRuleValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.curatedRulePathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromCuratedRuleName', () => {
+        const result = client.matchProjectFromCuratedRuleName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.curatedRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromCuratedRuleName', () => {
+        const result = client.matchLocationFromCuratedRuleName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.curatedRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromCuratedRuleName', () => {
+        const result = client.matchInstanceFromCuratedRuleName(fakePath);
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (client.pathTemplates.curatedRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchCuratedRuleFromCuratedRuleName', () => {
+        const result = client.matchCuratedRuleFromCuratedRuleName(fakePath);
+        assert.strictEqual(result, 'curatedRuleValue');
+        assert(
+          (client.pathTemplates.curatedRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('dashboardChart', async () => {
       const fakePath = '/rendered/path/dashboardChart';
       const expectedParameters = {
@@ -1189,6 +1266,83 @@ describe('v1.DashboardQueryServiceClient', () => {
       });
     });
 
+    describe('event', async () => {
+      const fakePath = '/rendered/path/event';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        event: 'eventValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.eventPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.eventPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('eventPath', () => {
+        const result = client.eventPath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'eventValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.eventPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromEventName', () => {
+        const result = client.matchProjectFromEventName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.eventPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromEventName', () => {
+        const result = client.matchLocationFromEventName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.eventPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromEventName', () => {
+        const result = client.matchInstanceFromEventName(fakePath);
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (client.pathTemplates.eventPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchEventFromEventName', () => {
+        const result = client.matchEventFromEventName(fakePath);
+        assert.strictEqual(result, 'eventValue');
+        assert(
+          (client.pathTemplates.eventPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('featuredContentNativeDashboard', async () => {
       const fakePath = '/rendered/path/featuredContentNativeDashboard';
       const expectedParameters = {
@@ -1278,6 +1432,101 @@ describe('v1.DashboardQueryServiceClient', () => {
         assert(
           (
             client.pathTemplates.featuredContentNativeDashboardPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('featuredContentRule', async () => {
+      const fakePath = '/rendered/path/featuredContentRule';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        featured_content_rule: 'featuredContentRuleValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.featuredContentRulePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.featuredContentRulePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('featuredContentRulePath', () => {
+        const result = client.featuredContentRulePath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'featuredContentRuleValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromFeaturedContentRuleName', () => {
+        const result = client.matchProjectFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromFeaturedContentRuleName', () => {
+        const result =
+          client.matchLocationFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromFeaturedContentRuleName', () => {
+        const result =
+          client.matchInstanceFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchFeaturedContentRuleFromFeaturedContentRuleName', () => {
+        const result =
+          client.matchFeaturedContentRuleFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'featuredContentRuleValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
               .match as SinonStub
           )
             .getCall(-1)
@@ -2139,6 +2388,353 @@ describe('v1.DashboardQueryServiceClient', () => {
       });
     });
 
+    describe('projectLocationInstanceAnalyticEntities', async () => {
+      const fakePath = '/rendered/path/projectLocationInstanceAnalyticEntities';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        analytic: 'analyticValue',
+        entity: 'entityValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.projectLocationInstanceAnalyticEntitiesPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationInstanceAnalyticEntitiesPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationInstanceAnalyticEntitiesPath', () => {
+        const result = client.projectLocationInstanceAnalyticEntitiesPath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'analyticValue',
+          'entityValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceAnalyticEntitiesPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationInstanceAnalyticEntitiesName', () => {
+        const result =
+          client.matchProjectFromProjectLocationInstanceAnalyticEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceAnalyticEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationInstanceAnalyticEntitiesName', () => {
+        const result =
+          client.matchLocationFromProjectLocationInstanceAnalyticEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceAnalyticEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromProjectLocationInstanceAnalyticEntitiesName', () => {
+        const result =
+          client.matchInstanceFromProjectLocationInstanceAnalyticEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceAnalyticEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAnalyticFromProjectLocationInstanceAnalyticEntitiesName', () => {
+        const result =
+          client.matchAnalyticFromProjectLocationInstanceAnalyticEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'analyticValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceAnalyticEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchEntityFromProjectLocationInstanceAnalyticEntitiesName', () => {
+        const result =
+          client.matchEntityFromProjectLocationInstanceAnalyticEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'entityValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceAnalyticEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationInstanceEntities', async () => {
+      const fakePath = '/rendered/path/projectLocationInstanceEntities';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        entity: 'entityValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.projectLocationInstanceEntitiesPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationInstanceEntitiesPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationInstanceEntitiesPath', () => {
+        const result = client.projectLocationInstanceEntitiesPath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'entityValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.projectLocationInstanceEntitiesPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationInstanceEntitiesName', () => {
+        const result =
+          client.matchProjectFromProjectLocationInstanceEntitiesName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationInstanceEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationInstanceEntitiesName', () => {
+        const result =
+          client.matchLocationFromProjectLocationInstanceEntitiesName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationInstanceEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromProjectLocationInstanceEntitiesName', () => {
+        const result =
+          client.matchInstanceFromProjectLocationInstanceEntitiesName(fakePath);
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationInstanceEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchEntityFromProjectLocationInstanceEntitiesName', () => {
+        const result =
+          client.matchEntityFromProjectLocationInstanceEntitiesName(fakePath);
+        assert.strictEqual(result, 'entityValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationInstanceEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationInstanceWatchlistEntities', async () => {
+      const fakePath =
+        '/rendered/path/projectLocationInstanceWatchlistEntities';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        watchlist: 'watchlistValue',
+        entity: 'entityValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.projectLocationInstanceWatchlistEntitiesPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationInstanceWatchlistEntitiesPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationInstanceWatchlistEntitiesPath', () => {
+        const result = client.projectLocationInstanceWatchlistEntitiesPath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'watchlistValue',
+          'entityValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceWatchlistEntitiesPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationInstanceWatchlistEntitiesName', () => {
+        const result =
+          client.matchProjectFromProjectLocationInstanceWatchlistEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceWatchlistEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationInstanceWatchlistEntitiesName', () => {
+        const result =
+          client.matchLocationFromProjectLocationInstanceWatchlistEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceWatchlistEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromProjectLocationInstanceWatchlistEntitiesName', () => {
+        const result =
+          client.matchInstanceFromProjectLocationInstanceWatchlistEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceWatchlistEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchWatchlistFromProjectLocationInstanceWatchlistEntitiesName', () => {
+        const result =
+          client.matchWatchlistFromProjectLocationInstanceWatchlistEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'watchlistValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceWatchlistEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchEntityFromProjectLocationInstanceWatchlistEntitiesName', () => {
+        const result =
+          client.matchEntityFromProjectLocationInstanceWatchlistEntitiesName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'entityValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationInstanceWatchlistEntitiesPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('referenceList', async () => {
       const fakePath = '/rendered/path/referenceList';
       const expectedParameters = {
@@ -2546,6 +3142,174 @@ describe('v1.DashboardQueryServiceClient', () => {
             client.pathTemplates.ruleExecutionErrorPathTemplate
               .match as SinonStub
           )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('searchSession', async () => {
+      const fakePath = '/rendered/path/searchSession';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        search_session: 'searchSessionValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.searchSessionPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.searchSessionPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('searchSessionPath', () => {
+        const result = client.searchSessionPath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'searchSessionValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.searchSessionPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSearchSessionName', () => {
+        const result = client.matchProjectFromSearchSessionName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.searchSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromSearchSessionName', () => {
+        const result = client.matchLocationFromSearchSessionName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.searchSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromSearchSessionName', () => {
+        const result = client.matchInstanceFromSearchSessionName(fakePath);
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (client.pathTemplates.searchSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSearchSessionFromSearchSessionName', () => {
+        const result = client.matchSearchSessionFromSearchSessionName(fakePath);
+        assert.strictEqual(result, 'searchSessionValue');
+        assert(
+          (client.pathTemplates.searchSessionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('searchedResult', async () => {
+      const fakePath = '/rendered/path/searchedResult';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        search_session: 'searchSessionValue',
+        searched_result: 'searchedResultValue',
+      };
+      const client =
+        new dashboardqueryserviceModule.v1.DashboardQueryServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.searchedResultPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.searchedResultPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('searchedResultPath', () => {
+        const result = client.searchedResultPath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'searchSessionValue',
+          'searchedResultValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.searchedResultPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSearchedResultName', () => {
+        const result = client.matchProjectFromSearchedResultName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.searchedResultPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromSearchedResultName', () => {
+        const result = client.matchLocationFromSearchedResultName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.searchedResultPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromSearchedResultName', () => {
+        const result = client.matchInstanceFromSearchedResultName(fakePath);
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (client.pathTemplates.searchedResultPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSearchSessionFromSearchedResultName', () => {
+        const result =
+          client.matchSearchSessionFromSearchedResultName(fakePath);
+        assert.strictEqual(result, 'searchSessionValue');
+        assert(
+          (client.pathTemplates.searchedResultPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSearchedResultFromSearchedResultName', () => {
+        const result =
+          client.matchSearchedResultFromSearchedResultName(fakePath);
+        assert.strictEqual(result, 'searchedResultValue');
+        assert(
+          (client.pathTemplates.searchedResultPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

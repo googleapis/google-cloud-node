@@ -527,6 +527,34 @@
         }
       }
     },
+    "FeaturedContentRuleService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "FeaturedContentRuleServiceClient",
+          "rpcs": {
+            "ListFeaturedContentRules": {
+              "methods": [
+                "listFeaturedContentRules",
+                "listFeaturedContentRulesStream",
+                "listFeaturedContentRulesAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "FeaturedContentRuleServiceClient",
+          "rpcs": {
+            "ListFeaturedContentRules": {
+              "methods": [
+                "listFeaturedContentRules",
+                "listFeaturedContentRulesStream",
+                "listFeaturedContentRulesAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
     "FeedsService": {
       "clients": {
         "grpc": {
@@ -1221,6 +1249,44 @@
                 "listRuleDeployments",
                 "listRuleDeploymentsStream",
                 "listRuleDeploymentsAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "SearchService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "SearchServiceClient",
+          "rpcs": {
+            "Search": {
+              "methods": [
+                "search"
+              ]
+            },
+            "ListSearchedResults": {
+              "methods": [
+                "listSearchedResults",
+                "listSearchedResultsStream",
+                "listSearchedResultsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "SearchServiceClient",
+          "rpcs": {
+            "Search": {
+              "methods": [
+                "search"
+              ]
+            },
+            "ListSearchedResults": {
+              "methods": [
+                "listSearchedResults",
+                "listSearchedResultsStream",
+                "listSearchedResultsAsync"
               ]
             }
           }

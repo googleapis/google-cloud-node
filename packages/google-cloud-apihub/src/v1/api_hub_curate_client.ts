@@ -216,6 +216,9 @@ export class ApiHubCurateClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -436,7 +439,11 @@ export class ApiHubCurateClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -557,7 +564,7 @@ export class ApiHubCurateClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createCuration request %j', request);
+    this._log.debug('createCuration request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.ICuration,
@@ -568,7 +575,7 @@ export class ApiHubCurateClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createCuration response %j', response);
+          this._log.debug('createCuration response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -580,7 +587,7 @@ export class ApiHubCurateClient {
           protos.google.cloud.apihub.v1.ICreateCurationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createCuration response %j', response);
+          this._log.debug('createCuration response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -684,7 +691,7 @@ export class ApiHubCurateClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCuration request %j', request);
+    this._log.debug('getCuration request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.ICuration,
@@ -693,7 +700,7 @@ export class ApiHubCurateClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCuration response %j', response);
+          this._log.debug('getCuration response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -705,7 +712,7 @@ export class ApiHubCurateClient {
           protos.google.cloud.apihub.v1.IGetCurationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getCuration response %j', response);
+          this._log.debug('getCuration response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -824,7 +831,7 @@ export class ApiHubCurateClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateCuration request %j', request);
+    this._log.debug('updateCuration request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.ICuration,
@@ -835,7 +842,7 @@ export class ApiHubCurateClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateCuration response %j', response);
+          this._log.debug('updateCuration response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -847,7 +854,7 @@ export class ApiHubCurateClient {
           protos.google.cloud.apihub.v1.IUpdateCurationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateCuration response %j', response);
+          this._log.debug('updateCuration response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -954,7 +961,7 @@ export class ApiHubCurateClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteCuration request %j', request);
+    this._log.debug('deleteCuration request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -965,7 +972,7 @@ export class ApiHubCurateClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteCuration response %j', response);
+          this._log.debug('deleteCuration response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -977,7 +984,7 @@ export class ApiHubCurateClient {
           protos.google.cloud.apihub.v1.IDeleteCurationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteCuration response %j', response);
+          this._log.debug('deleteCuration response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1138,11 +1145,11 @@ export class ApiHubCurateClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCurations values %j', values);
+          this._log.debug('listCurations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCurations request %j', request);
+    this._log.debug('listCurations request %j', request);
     return this.innerApiCalls
       .listCurations(request, options, wrappedCallback)
       ?.then(
@@ -1151,7 +1158,7 @@ export class ApiHubCurateClient {
           protos.google.cloud.apihub.v1.IListCurationsRequest | null,
           protos.google.cloud.apihub.v1.IListCurationsResponse,
         ]) => {
-          this._log.info('listCurations values %j', response);
+          this._log.debug('listCurations values %j', response);
           return [response, input, output];
         },
       );
@@ -1233,7 +1240,7 @@ export class ApiHubCurateClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCurations stream %j', request);
+    this._log.debug('listCurations stream %j', request);
     return this.descriptors.page.listCurations.createStream(
       this.innerApiCalls.listCurations as GaxCall,
       request,
@@ -1320,7 +1327,7 @@ export class ApiHubCurateClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCurations iterate %j', request);
+    this._log.debug('listCurations iterate %j', request);
     return this.descriptors.page.listCurations.asyncIterate(
       this.innerApiCalls['listCurations'] as GaxCall,
       request as {},
@@ -1408,6 +1415,55 @@ export class ApiHubCurateClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

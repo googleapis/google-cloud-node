@@ -216,6 +216,9 @@ export class HostProjectRegistrationServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -435,7 +438,11 @@ export class HostProjectRegistrationServiceClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -461,8 +468,9 @@ export class HostProjectRegistrationServiceClient {
    * Create a host project registration.
    * A Google cloud project can be registered as a host project if it is not
    * attached as a runtime project to another host project.
-   * A project can be registered as a host project only once. Subsequent
-   * register calls for the same project will fail.
+   * A project can have only one host project registration at a time.
+   * Subsequent register calls for the same project will fail until the
+   * existing registration is deleted.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -565,7 +573,7 @@ export class HostProjectRegistrationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createHostProjectRegistration request %j', request);
+    this._log.debug('createHostProjectRegistration request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IHostProjectRegistration,
@@ -576,7 +584,10 @@ export class HostProjectRegistrationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createHostProjectRegistration response %j', response);
+          this._log.debug(
+            'createHostProjectRegistration response %j',
+            response,
+          );
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -591,7 +602,10 @@ export class HostProjectRegistrationServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createHostProjectRegistration response %j', response);
+          this._log.debug(
+            'createHostProjectRegistration response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -709,7 +723,7 @@ export class HostProjectRegistrationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getHostProjectRegistration request %j', request);
+    this._log.debug('getHostProjectRegistration request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IHostProjectRegistration,
@@ -720,7 +734,7 @@ export class HostProjectRegistrationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getHostProjectRegistration response %j', response);
+          this._log.debug('getHostProjectRegistration response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -735,7 +749,7 @@ export class HostProjectRegistrationServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getHostProjectRegistration response %j', response);
+          this._log.debug('getHostProjectRegistration response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -893,11 +907,11 @@ export class HostProjectRegistrationServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listHostProjectRegistrations values %j', values);
+          this._log.debug('listHostProjectRegistrations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listHostProjectRegistrations request %j', request);
+    this._log.debug('listHostProjectRegistrations request %j', request);
     return this.innerApiCalls
       .listHostProjectRegistrations(request, options, wrappedCallback)
       ?.then(
@@ -906,7 +920,7 @@ export class HostProjectRegistrationServiceClient {
           protos.google.cloud.apihub.v1.IListHostProjectRegistrationsRequest | null,
           protos.google.cloud.apihub.v1.IListHostProjectRegistrationsResponse,
         ]) => {
-          this._log.info('listHostProjectRegistrations values %j', response);
+          this._log.debug('listHostProjectRegistrations values %j', response);
           return [response, input, output];
         },
       );
@@ -979,7 +993,7 @@ export class HostProjectRegistrationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listHostProjectRegistrations stream %j', request);
+    this._log.debug('listHostProjectRegistrations stream %j', request);
     return this.descriptors.page.listHostProjectRegistrations.createStream(
       this.innerApiCalls.listHostProjectRegistrations as GaxCall,
       request,
@@ -1057,7 +1071,7 @@ export class HostProjectRegistrationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listHostProjectRegistrations iterate %j', request);
+    this._log.debug('listHostProjectRegistrations iterate %j', request);
     return this.descriptors.page.listHostProjectRegistrations.asyncIterate(
       this.innerApiCalls['listHostProjectRegistrations'] as GaxCall,
       request as {},
@@ -1145,6 +1159,55 @@ export class HostProjectRegistrationServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

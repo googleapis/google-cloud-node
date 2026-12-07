@@ -17,6 +17,7 @@
 // ** All changes to this file may be overwritten. **
 
 import {
+  AgentAnomalyDetectionServiceClient,
   DataFoundryServiceClient,
   DatasetServiceClient,
   DeploymentResourcePoolServiceClient,
@@ -54,6 +55,11 @@ import {
 } from '@google-cloud/aiplatform';
 
 // check that the client class type name can be used
+function doStuffWithAgentAnomalyDetectionServiceClient(
+  client: AgentAnomalyDetectionServiceClient,
+) {
+  client.close();
+}
 function doStuffWithDataFoundryServiceClient(client: DataFoundryServiceClient) {
   client.close();
 }
@@ -182,6 +188,12 @@ function doStuffWithVizierServiceClient(client: VizierServiceClient) {
 }
 
 function main() {
+  // check that the client instance can be created
+  const agentAnomalyDetectionServiceClient =
+    new AgentAnomalyDetectionServiceClient();
+  doStuffWithAgentAnomalyDetectionServiceClient(
+    agentAnomalyDetectionServiceClient,
+  );
   // check that the client instance can be created
   const dataFoundryServiceClient = new DataFoundryServiceClient();
   doStuffWithDataFoundryServiceClient(dataFoundryServiceClient);

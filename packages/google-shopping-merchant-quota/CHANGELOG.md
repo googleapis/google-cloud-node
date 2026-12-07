@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.13.0](https://github.com/googleapis/google-cloud-node/compare/quota-v0.12.0...quota-v0.13.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **merchantapi:** remove discontinued Merchant API v1beta ([#9850](https://github.com/googleapis/google-cloud-node/issues/9850))
+
+### Features
+
+* **merchantapi:** Remove discontinued Merchant API v1beta ([#9850](https://github.com/googleapis/google-cloud-node/issues/9850)) ([433ca86](https://github.com/googleapis/google-cloud-node/commit/433ca868b43c5cb40be11c9104268f860272c296))
+
+## [0.12.0](https://github.com/googleapis/google-cloud-node/compare/quota-v0.11.0...quota-v0.12.0) (2026-11-02)
+
+
+### Features
+
+* Update API sources and regenerate ([#9769](https://github.com/googleapis/google-cloud-node/issues/9769)) ([5437a0b](https://github.com/googleapis/google-cloud-node/commit/5437a0be98cb47e56f549f3e7212014572f2cf2e))
+
 ## [0.11.0](https://github.com/googleapis/google-cloud-node/compare/quota-v0.10.1...quota-v0.11.0) (2026-10-08)
 
 

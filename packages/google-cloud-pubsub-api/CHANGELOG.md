@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.9.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-api-v0.8.1...pubsub-api-v0.9.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
+## [0.8.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-api-v0.8.0...pubsub-api-v0.8.1) (2026-10-21)
+
+
+### Bug Fixes
+
+* Remove compile-protos from prepare script in pubsub-api and developer-knowledge ([#9666](https://github.com/googleapis/google-cloud-node/issues/9666)) ([3fb024d](https://github.com/googleapis/google-cloud-node/commit/3fb024d6f3613c923b0b8dd8bc34b3990017c2c3))
+
+## [0.8.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-api-v0.7.0...pubsub-api-v0.8.0) (2026-10-19)
+
+
+### Features
+
+* Update API sources and regenerate ([#9620](https://github.com/googleapis/google-cloud-node/issues/9620)) ([c812bc3](https://github.com/googleapis/google-cloud-node/commit/c812bc38fd5af3d710057ec9aa4a19eeff621175))
+
 ## [0.7.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-api-v0.6.0...pubsub-api-v0.7.0) (2026-10-08)
 
 

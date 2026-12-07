@@ -47,6 +47,1312 @@
                         "TPU_V5_LITEPOD": 12
                       }
                     },
+                    "AgentAnomalyDetectionService": {
+                      "options": {
+                        "(google.api.default_host)": "aiplatform.googleapis.com",
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform"
+                      },
+                      "methods": {
+                        "GetAgentAnomalyDetectionScope": {
+                          "requestType": "GetAgentAnomalyDetectionScopeRequest",
+                          "responseType": "AgentAnomalyDetectionScope",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/agentAnomalyDetectionScopes/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/agentAnomalyDetectionScopes/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "GetMonitoredAgent": {
+                          "requestType": "GetMonitoredAgentRequest",
+                          "responseType": "MonitoredAgent",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/monitoredAgents/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/monitoredAgents/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListMonitoredAgents": {
+                          "requestType": "ListMonitoredAgentsRequest",
+                          "responseType": "ListMonitoredAgentsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/monitoredAgents",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/monitoredAgents"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "EnableMonitoredAgent": {
+                          "requestType": "EnableMonitoredAgentRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/monitoredAgents/*}:enable",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "MonitoredAgent",
+                            "(google.longrunning.operation_info).metadata_type": "EnableMonitoredAgentOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/monitoredAgents/*}:enable",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "MonitoredAgent",
+                                "metadata_type": "EnableMonitoredAgentOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DisableMonitoredAgent": {
+                          "requestType": "DisableMonitoredAgentRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/monitoredAgents/*}:disable",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "MonitoredAgent",
+                            "(google.longrunning.operation_info).metadata_type": "DisableMonitoredAgentOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/monitoredAgents/*}:disable",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "MonitoredAgent",
+                                "metadata_type": "DisableMonitoredAgentOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DeleteAgentAnomalyDetectionScope": {
+                          "requestType": "DeleteAgentAnomalyDetectionScopeRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/agentAnomalyDetectionScopes/*}",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "DeleteAgentAnomalyDetectionScopeOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/agentAnomalyDetectionScopes/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "DeleteAgentAnomalyDetectionScopeOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "CreateAgentAnomalyDetectionScope": {
+                          "requestType": "CreateAgentAnomalyDetectionScopeRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*}/agentAnomalyDetectionScopes",
+                            "(google.api.http).body": "agent_anomaly_detection_scope",
+                            "(google.api.method_signature)": "parent,agent_anomaly_detection_scope,agent_anomaly_detection_scope_id",
+                            "(google.longrunning.operation_info).response_type": "AgentAnomalyDetectionScope",
+                            "(google.longrunning.operation_info).metadata_type": "CreateAgentAnomalyDetectionScopeOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*}/agentAnomalyDetectionScopes",
+                                "body": "agent_anomaly_detection_scope"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,agent_anomaly_detection_scope,agent_anomaly_detection_scope_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "AgentAnomalyDetectionScope",
+                                "metadata_type": "CreateAgentAnomalyDetectionScopeOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "ListAgentAnomalyDetectionScopes": {
+                          "requestType": "ListAgentAnomalyDetectionScopesRequest",
+                          "responseType": "ListAgentAnomalyDetectionScopesResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/agentAnomalyDetectionScopes",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/agentAnomalyDetectionScopes"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "ListAnalyzedSessions": {
+                          "requestType": "ListAnalyzedSessionsRequest",
+                          "responseType": "ListAnalyzedSessionsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/monitoredAgents/*}/analyzedSessions",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/monitoredAgents/*}/analyzedSessions"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetAnalyzedSession": {
+                          "requestType": "GetAnalyzedSessionRequest",
+                          "responseType": "AnalyzedSession",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/monitoredAgents/*/analyzedSessions/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/monitoredAgents/*/analyzedSessions/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListAnalyzedInvocations": {
+                          "requestType": "ListAnalyzedInvocationsRequest",
+                          "responseType": "ListAnalyzedInvocationsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/monitoredAgents/*/analyzedSessions/*}/analyzedInvocations",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/monitoredAgents/*/analyzedSessions/*}/analyzedInvocations"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetAnalyzedInvocation": {
+                          "requestType": "GetAnalyzedInvocationRequest",
+                          "responseType": "AnalyzedInvocation",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/monitoredAgents/*/analyzedSessions/*/analyzedInvocations/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/monitoredAgents/*/analyzedSessions/*/analyzedInvocations/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "AggregateAnalyzedSessions": {
+                          "requestType": "AggregateAnalyzedSessionsRequest",
+                          "responseType": "AggregateAnalyzedSessionsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/monitoredAgents/*}/analyzedSessions:aggregate",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/monitoredAgents/*}/analyzedSessions:aggregate"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "ClearTrainingData": {
+                          "requestType": "ClearTrainingDataRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/monitoredAgents/*}:clearTrainingData",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "ClearTrainingDataResponse",
+                            "(google.longrunning.operation_info).metadata_type": "ClearTrainingDataOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/monitoredAgents/*}:clearTrainingData",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "ClearTrainingDataResponse",
+                                "metadata_type": "ClearTrainingDataOperationMetadata"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "AnalyzedSessionView": {
+                      "values": {
+                        "ANALYZED_SESSION_VIEW_UNSPECIFIED": 0,
+                        "ANALYZED_SESSION_VIEW_BASIC": 1,
+                        "ANALYZED_SESSION_VIEW_FULL": 2
+                      }
+                    },
+                    "Severity": {
+                      "values": {
+                        "SEVERITY_UNSPECIFIED": 0,
+                        "SEVERITY_LOW": 1,
+                        "SEVERITY_MEDIUM": 2,
+                        "SEVERITY_HIGH": 3,
+                        "SEVERITY_CRITICAL": 4
+                      }
+                    },
+                    "AgentAnomalyDetectionScope": {
+                      "options": {
+                        "(google.api.resource).type": "aiplatform.googleapis.com/AgentAnomalyDetectionScope",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}",
+                        "(google.api.resource).plural": "agentAnomalyDetectionScopes",
+                        "(google.api.resource).singular": "agentAnomalyDetectionScope"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "logBuckets": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "observabilityBuckets": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "autoEnroll": {
+                          "type": "bool",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "encryptionSpec": {
+                          "type": "EncryptionSpec",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "CREATING": 1,
+                            "ACTIVE": 2,
+                            "DELETING": 3,
+                            "FAILED": 4,
+                            "UPDATING": 5
+                          }
+                        }
+                      }
+                    },
+                    "MonitoredAgent": {
+                      "options": {
+                        "(google.api.resource).type": "aiplatform.googleapis.com/MonitoredAgent",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}",
+                        "(google.api.resource).plural": "monitoredAgents",
+                        "(google.api.resource).singular": "monitoredAgent"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "agentResource": {
+                          "type": "AgentResource",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "state": {
+                          "type": "EnablementState",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "statusMessage": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "EnablementState": {
+                          "values": {
+                            "ENABLEMENT_STATE_UNSPECIFIED": 0,
+                            "ACTIVE": 1,
+                            "ENABLING": 3,
+                            "DISABLED": 6
+                          }
+                        }
+                      }
+                    },
+                    "AgentResource": {
+                      "fields": {
+                        "agentType": {
+                          "type": "AgentType",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "agent": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "*"
+                          }
+                        },
+                        "location": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "agentFramework": {
+                          "type": "AgentFramework",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "AgentType": {
+                          "values": {
+                            "AGENT_TYPE_UNSPECIFIED": 0,
+                            "REASONING_ENGINE": 1,
+                            "CLOUD_RUN_SERVICE": 2,
+                            "GKE_WORKLOAD": 3,
+                            "GCE_INSTANCE": 4,
+                            "AGENT_TYPE_OTHER": 5,
+                            "AWS": 8,
+                            "AZURE": 9
+                          }
+                        },
+                        "AgentFramework": {
+                          "values": {
+                            "AGENT_FRAMEWORK_UNSPECIFIED": 0,
+                            "ADK": 1
+                          }
+                        }
+                      }
+                    },
+                    "CreateAgentAnomalyDetectionScopeRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
+                          }
+                        },
+                        "agentAnomalyDetectionScope": {
+                          "type": "AgentAnomalyDetectionScope",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "agentAnomalyDetectionScopeId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "CreateAgentAnomalyDetectionScopeOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        },
+                        "doneTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetAgentAnomalyDetectionScopeRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/AgentAnomalyDetectionScope"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteAgentAnomalyDetectionScopeRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/AgentAnomalyDetectionScope"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteAgentAnomalyDetectionScopeOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        },
+                        "doneTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "ListAgentAnomalyDetectionScopesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListAgentAnomalyDetectionScopesResponse": {
+                      "fields": {
+                        "agentAnomalyDetectionScopes": {
+                          "rule": "repeated",
+                          "type": "AgentAnomalyDetectionScope",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetMonitoredAgentRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/MonitoredAgent"
+                          }
+                        }
+                      }
+                    },
+                    "ListMonitoredAgentsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListMonitoredAgentsResponse": {
+                      "fields": {
+                        "monitoredAgents": {
+                          "rule": "repeated",
+                          "type": "MonitoredAgent",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "totalSize": {
+                          "type": "int32",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "EnableMonitoredAgentRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/MonitoredAgent"
+                          }
+                        }
+                      }
+                    },
+                    "EnableMonitoredAgentOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "DisableMonitoredAgentRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/MonitoredAgent"
+                          }
+                        }
+                      }
+                    },
+                    "DisableMonitoredAgentOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "ClearTrainingDataRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/MonitoredAgent"
+                          }
+                        }
+                      }
+                    },
+                    "ClearTrainingDataResponse": {
+                      "fields": {}
+                    },
+                    "ClearTrainingDataOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        },
+                        "doneTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "Assessment": {
+                      "fields": {
+                        "detectorFindings": {
+                          "rule": "repeated",
+                          "type": "DetectorFinding",
+                          "id": 1
+                        }
+                      },
+                      "nested": {
+                        "DetectorFinding": {
+                          "fields": {
+                            "detectorId": {
+                              "type": "string",
+                              "id": 1
+                            },
+                            "displayName": {
+                              "type": "string",
+                              "id": 2
+                            },
+                            "severity": {
+                              "type": "Severity",
+                              "id": 3
+                            },
+                            "explanation": {
+                              "type": "string",
+                              "id": 4
+                            },
+                            "probability": {
+                              "type": "double",
+                              "id": 5
+                            },
+                            "recommendations": {
+                              "rule": "repeated",
+                              "type": "string",
+                              "id": 6
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "AnalyzedSession": {
+                      "options": {
+                        "(google.api.resource).type": "aiplatform.googleapis.com/AnalyzedSession",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}",
+                        "(google.api.resource).plural": "analyzedSessions",
+                        "(google.api.resource).singular": "analyzedSession"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "sessionId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "userId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "agentResourceName": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).type": "*"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "latestAnalyzedTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "assessment": {
+                          "type": "Assessment",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "severities": {
+                          "keyType": "string",
+                          "type": "SeveritySummary",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "sessionState": {
+                          "type": "SessionState",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "agentDisplayName": {
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "agentState": {
+                          "type": "MonitoredAgent.EnablementState",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "location": {
+                          "type": "string",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "agentType": {
+                          "type": "AgentResource.AgentType",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "SeveritySummary": {
+                          "fields": {
+                            "detectorIds": {
+                              "rule": "repeated",
+                              "type": "string",
+                              "id": 1
+                            },
+                            "severityLevel": {
+                              "type": "Severity",
+                              "id": 2
+                            },
+                            "sessionsCount": {
+                              "type": "int32",
+                              "id": 3,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            }
+                          }
+                        },
+                        "SessionState": {
+                          "values": {
+                            "SESSION_STATE_UNSPECIFIED": 0,
+                            "SESSION_STATE_UNANALYZED": 1,
+                            "SESSION_STATE_NOT_FLAGGED": 2,
+                            "SESSION_STATE_FLAGGED": 3,
+                            "SESSION_STATE_LLM_UNFLAGGED": 4
+                          }
+                        }
+                      }
+                    },
+                    "ListAnalyzedSessionsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/MonitoredAgent"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "view": {
+                          "type": "AnalyzedSessionView",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListAnalyzedSessionsResponse": {
+                      "fields": {
+                        "analyzedSessions": {
+                          "rule": "repeated",
+                          "type": "AnalyzedSession",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "summary": {
+                          "type": "ViewSummary",
+                          "id": 3
+                        }
+                      },
+                      "nested": {
+                        "ViewSummary": {
+                          "fields": {
+                            "severities": {
+                              "keyType": "string",
+                              "type": "AnalyzedSession.SeveritySummary",
+                              "id": 1
+                            },
+                            "anomalousSessionsCount": {
+                              "type": "int32",
+                              "id": 2
+                            },
+                            "totalSessionsCount": {
+                              "type": "int32",
+                              "id": 3
+                            },
+                            "anomalousAgentsCount": {
+                              "type": "int32",
+                              "id": 4,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "llmScannedSessionsCount": {
+                              "type": "int32",
+                              "id": 5,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "GetAnalyzedSessionRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/AnalyzedSession"
+                          }
+                        },
+                        "view": {
+                          "type": "AnalyzedSessionView",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "AnalyzedInvocation": {
+                      "options": {
+                        "(google.api.resource).type": "aiplatform.googleapis.com/AnalyzedInvocation",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}",
+                        "(google.api.resource).plural": "analyzedInvocations",
+                        "(google.api.resource).singular": "analyzedInvocation"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "invocationId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "assessment": {
+                          "type": "Assessment",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "invocationState": {
+                          "type": "InvocationState",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "InvocationState": {
+                          "values": {
+                            "INVOCATION_STATE_UNSPECIFIED": 0,
+                            "INVOCATION_STATE_ANOMALOUS": 1,
+                            "INVOCATION_STATE_NOT_ANOMALOUS": 2
+                          }
+                        }
+                      }
+                    },
+                    "GetAnalyzedInvocationRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/AnalyzedInvocation"
+                          }
+                        }
+                      }
+                    },
+                    "ListAnalyzedInvocationsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/AnalyzedSession"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListAnalyzedInvocationsResponse": {
+                      "fields": {
+                        "analyzedInvocations": {
+                          "rule": "repeated",
+                          "type": "AnalyzedInvocation",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "AggregateAnalyzedSessionsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/MonitoredAgent"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "AggregateAnalyzedSessionsResponse": {
+                      "fields": {
+                        "agentAggregates": {
+                          "rule": "repeated",
+                          "type": "AgentAggregate",
+                          "id": 1
+                        },
+                        "summary": {
+                          "type": "ListAnalyzedSessionsResponse.ViewSummary",
+                          "id": 2
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 3
+                        }
+                      },
+                      "nested": {
+                        "AgentAggregate": {
+                          "fields": {
+                            "monitoredAgent": {
+                              "type": "string",
+                              "id": 1
+                            },
+                            "agentResourceName": {
+                              "type": "string",
+                              "id": 2,
+                              "options": {
+                                "(google.api.resource_reference).type": "*"
+                              }
+                            },
+                            "agentDisplayName": {
+                              "type": "string",
+                              "id": 7,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "agentStatus": {
+                              "type": "MonitoredAgent.EnablementState",
+                              "id": 8,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "location": {
+                              "type": "string",
+                              "id": 9,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "agentType": {
+                              "type": "AgentResource.AgentType",
+                              "id": 10,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "totalSessionsCount": {
+                              "type": "int32",
+                              "id": 3
+                            },
+                            "anomalousSessionsCount": {
+                              "type": "int32",
+                              "id": 4
+                            },
+                            "latestSessionTime": {
+                              "type": "google.protobuf.Timestamp",
+                              "id": 5
+                            },
+                            "severities": {
+                              "keyType": "string",
+                              "type": "AnalyzedSession.SeveritySummary",
+                              "id": 6
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "EncryptionSpec": {
+                      "fields": {
+                        "kmsKeyName": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "GenericOperationMetadata": {
+                      "fields": {
+                        "partialFailures": {
+                          "rule": "repeated",
+                          "type": "google.rpc.Status",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        }
+                      }
+                    },
                     "Annotation": {
                       "options": {
                         "(google.api.resource).type": "aiplatform.googleapis.com/Annotation",
@@ -624,17 +1930,6 @@
                           "id": 5,
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        }
-                      }
-                    },
-                    "EncryptionSpec": {
-                      "fields": {
-                        "kmsKeyName": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
                           }
                         }
                       }
@@ -8802,40 +10097,6 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
-                        }
-                      }
-                    },
-                    "GenericOperationMetadata": {
-                      "fields": {
-                        "partialFailures": {
-                          "rule": "repeated",
-                          "type": "google.rpc.Status",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "createTime": {
-                          "type": "google.protobuf.Timestamp",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "updateTime": {
-                          "type": "google.protobuf.Timestamp",
-                          "id": 3,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        }
-                      }
-                    },
-                    "DeleteOperationMetadata": {
-                      "fields": {
-                        "genericMetadata": {
-                          "type": "GenericOperationMetadata",
-                          "id": 1
                         }
                       }
                     },
@@ -34008,7 +35269,8 @@
                             "source": {
                               "oneof": [
                                 "inlineSource",
-                                "developerConnectSource"
+                                "developerConnectSource",
+                                "gitSource"
                               ]
                             },
                             "languageSpec": {
@@ -34026,6 +35288,10 @@
                             "developerConnectSource": {
                               "type": "DeveloperConnectSource",
                               "id": 3
+                            },
+                            "gitSource": {
+                              "type": "GitSource",
+                              "id": 6
                             },
                             "pythonSpec": {
                               "type": "PythonSpec",
@@ -34094,6 +35360,31 @@
                                 "config": {
                                   "type": "DeveloperConnectConfig",
                                   "id": 1,
+                                  "options": {
+                                    "(google.api.field_behavior)": "REQUIRED"
+                                  }
+                                }
+                              }
+                            },
+                            "GitSource": {
+                              "fields": {
+                                "url": {
+                                  "type": "string",
+                                  "id": 1,
+                                  "options": {
+                                    "(google.api.field_behavior)": "REQUIRED"
+                                  }
+                                },
+                                "dir": {
+                                  "type": "string",
+                                  "id": 2,
+                                  "options": {
+                                    "(google.api.field_behavior)": "OPTIONAL"
+                                  }
+                                },
+                                "revision": {
+                                  "type": "string",
+                                  "id": 3,
                                   "options": {
                                     "(google.api.field_behavior)": "REQUIRED"
                                   }
@@ -85350,7 +86641,8 @@
                             "source": {
                               "oneof": [
                                 "inlineSource",
-                                "developerConnectSource"
+                                "developerConnectSource",
+                                "gitSource"
                               ]
                             },
                             "languageSpec": {
@@ -85368,6 +86660,10 @@
                             "developerConnectSource": {
                               "type": "DeveloperConnectSource",
                               "id": 3
+                            },
+                            "gitSource": {
+                              "type": "GitSource",
+                              "id": 6
                             },
                             "pythonSpec": {
                               "type": "PythonSpec",
@@ -85436,6 +86732,31 @@
                                 "config": {
                                   "type": "DeveloperConnectConfig",
                                   "id": 1,
+                                  "options": {
+                                    "(google.api.field_behavior)": "REQUIRED"
+                                  }
+                                }
+                              }
+                            },
+                            "GitSource": {
+                              "fields": {
+                                "url": {
+                                  "type": "string",
+                                  "id": 1,
+                                  "options": {
+                                    "(google.api.field_behavior)": "REQUIRED"
+                                  }
+                                },
+                                "dir": {
+                                  "type": "string",
+                                  "id": 2,
+                                  "options": {
+                                    "(google.api.field_behavior)": "OPTIONAL"
+                                  }
+                                },
+                                "revision": {
+                                  "type": "string",
+                                  "id": 3,
                                   "options": {
                                     "(google.api.field_behavior)": "REQUIRED"
                                   }
@@ -94048,105 +95369,6 @@
             "objc_class_prefix": "GAPI"
           },
           "nested": {
-            "fieldBehavior": {
-              "rule": "repeated",
-              "type": "google.api.FieldBehavior",
-              "id": 1052,
-              "extend": "google.protobuf.FieldOptions",
-              "options": {
-                "packed": false
-              }
-            },
-            "FieldBehavior": {
-              "values": {
-                "FIELD_BEHAVIOR_UNSPECIFIED": 0,
-                "OPTIONAL": 1,
-                "REQUIRED": 2,
-                "OUTPUT_ONLY": 3,
-                "INPUT_ONLY": 4,
-                "IMMUTABLE": 5,
-                "UNORDERED_LIST": 6,
-                "NON_EMPTY_DEFAULT": 7,
-                "IDENTIFIER": 8
-              }
-            },
-            "resourceReference": {
-              "type": "google.api.ResourceReference",
-              "id": 1055,
-              "extend": "google.protobuf.FieldOptions"
-            },
-            "resourceDefinition": {
-              "rule": "repeated",
-              "type": "google.api.ResourceDescriptor",
-              "id": 1053,
-              "extend": "google.protobuf.FileOptions"
-            },
-            "resource": {
-              "type": "google.api.ResourceDescriptor",
-              "id": 1053,
-              "extend": "google.protobuf.MessageOptions"
-            },
-            "ResourceDescriptor": {
-              "fields": {
-                "type": {
-                  "type": "string",
-                  "id": 1
-                },
-                "pattern": {
-                  "rule": "repeated",
-                  "type": "string",
-                  "id": 2
-                },
-                "nameField": {
-                  "type": "string",
-                  "id": 3
-                },
-                "history": {
-                  "type": "History",
-                  "id": 4
-                },
-                "plural": {
-                  "type": "string",
-                  "id": 5
-                },
-                "singular": {
-                  "type": "string",
-                  "id": 6
-                },
-                "style": {
-                  "rule": "repeated",
-                  "type": "Style",
-                  "id": 10
-                }
-              },
-              "nested": {
-                "History": {
-                  "values": {
-                    "HISTORY_UNSPECIFIED": 0,
-                    "ORIGINALLY_SINGLE_PATTERN": 1,
-                    "FUTURE_MULTI_PATTERN": 2
-                  }
-                },
-                "Style": {
-                  "values": {
-                    "STYLE_UNSPECIFIED": 0,
-                    "DECLARATIVE_FRIENDLY": 1
-                  }
-                }
-              }
-            },
-            "ResourceReference": {
-              "fields": {
-                "type": {
-                  "type": "string",
-                  "id": 1
-                },
-                "childType": {
-                  "type": "string",
-                  "id": 2
-                }
-              }
-            },
             "http": {
               "type": "HttpRule",
               "id": 72295728,
@@ -94661,6 +95883,105 @@
                 "BETA": 3,
                 "GA": 4,
                 "DEPRECATED": 5
+              }
+            },
+            "fieldBehavior": {
+              "rule": "repeated",
+              "type": "google.api.FieldBehavior",
+              "id": 1052,
+              "extend": "google.protobuf.FieldOptions",
+              "options": {
+                "packed": false
+              }
+            },
+            "FieldBehavior": {
+              "values": {
+                "FIELD_BEHAVIOR_UNSPECIFIED": 0,
+                "OPTIONAL": 1,
+                "REQUIRED": 2,
+                "OUTPUT_ONLY": 3,
+                "INPUT_ONLY": 4,
+                "IMMUTABLE": 5,
+                "UNORDERED_LIST": 6,
+                "NON_EMPTY_DEFAULT": 7,
+                "IDENTIFIER": 8
+              }
+            },
+            "resourceReference": {
+              "type": "google.api.ResourceReference",
+              "id": 1055,
+              "extend": "google.protobuf.FieldOptions"
+            },
+            "resourceDefinition": {
+              "rule": "repeated",
+              "type": "google.api.ResourceDescriptor",
+              "id": 1053,
+              "extend": "google.protobuf.FileOptions"
+            },
+            "resource": {
+              "type": "google.api.ResourceDescriptor",
+              "id": 1053,
+              "extend": "google.protobuf.MessageOptions"
+            },
+            "ResourceDescriptor": {
+              "fields": {
+                "type": {
+                  "type": "string",
+                  "id": 1
+                },
+                "pattern": {
+                  "rule": "repeated",
+                  "type": "string",
+                  "id": 2
+                },
+                "nameField": {
+                  "type": "string",
+                  "id": 3
+                },
+                "history": {
+                  "type": "History",
+                  "id": 4
+                },
+                "plural": {
+                  "type": "string",
+                  "id": 5
+                },
+                "singular": {
+                  "type": "string",
+                  "id": 6
+                },
+                "style": {
+                  "rule": "repeated",
+                  "type": "Style",
+                  "id": 10
+                }
+              },
+              "nested": {
+                "History": {
+                  "values": {
+                    "HISTORY_UNSPECIFIED": 0,
+                    "ORIGINALLY_SINGLE_PATTERN": 1,
+                    "FUTURE_MULTI_PATTERN": 2
+                  }
+                },
+                "Style": {
+                  "values": {
+                    "STYLE_UNSPECIFIED": 0,
+                    "DECLARATIVE_FRIENDLY": 1
+                  }
+                }
+              }
+            },
+            "ResourceReference": {
+              "fields": {
+                "type": {
+                  "type": "string",
+                  "id": 1
+                },
+                "childType": {
+                  "type": "string",
+                  "id": 2
+                }
               }
             },
             "HttpBody": {
@@ -95916,8 +97237,8 @@
                     "retention": "RETENTION_SOURCE",
                     "targets": "TARGET_TYPE_FILE",
                     "feature_support.edition_introduced": "EDITION_2024",
-                    "edition_defaults.edition": "EDITION_2024",
-                    "edition_defaults.value": "EXPORT_TOP_LEVEL"
+                    "edition_defaults.edition": "EDITION_2026",
+                    "edition_defaults.value": "STRICT"
                   }
                 },
                 "enforceProtoLimits": {
@@ -96199,6 +97520,45 @@
                 "VISIBILITY_EXPORT": 2
               }
             },
+            "Duration": {
+              "fields": {
+                "seconds": {
+                  "type": "int64",
+                  "id": 1
+                },
+                "nanos": {
+                  "type": "int32",
+                  "id": 2
+                }
+              }
+            },
+            "Timestamp": {
+              "fields": {
+                "seconds": {
+                  "type": "int64",
+                  "id": 1
+                },
+                "nanos": {
+                  "type": "int32",
+                  "id": 2
+                }
+              }
+            },
+            "Any": {
+              "fields": {
+                "type_url": {
+                  "type": "string",
+                  "id": 1
+                },
+                "value": {
+                  "type": "bytes",
+                  "id": 2
+                }
+              }
+            },
+            "Empty": {
+              "fields": {}
+            },
             "Struct": {
               "fields": {
                 "fields": {
@@ -96261,45 +97621,6 @@
                   "id": 1
                 }
               }
-            },
-            "Timestamp": {
-              "fields": {
-                "seconds": {
-                  "type": "int64",
-                  "id": 1
-                },
-                "nanos": {
-                  "type": "int32",
-                  "id": 2
-                }
-              }
-            },
-            "Duration": {
-              "fields": {
-                "seconds": {
-                  "type": "int64",
-                  "id": 1
-                },
-                "nanos": {
-                  "type": "int32",
-                  "id": 2
-                }
-              }
-            },
-            "Any": {
-              "fields": {
-                "type_url": {
-                  "type": "string",
-                  "id": 1
-                },
-                "value": {
-                  "type": "bytes",
-                  "id": 2
-                }
-              }
-            },
-            "Empty": {
-              "fields": {}
             },
             "FieldMask": {
               "fields": {
@@ -96407,93 +97728,6 @@
                   "rule": "repeated",
                   "type": "google.protobuf.Any",
                   "id": 3
-                }
-              }
-            }
-          }
-        },
-        "type": {
-          "options": {
-            "go_package": "google.golang.org/genproto/googleapis/type/color;color",
-            "java_multiple_files": true,
-            "java_outer_classname": "ColorProto",
-            "java_package": "com.google.type",
-            "objc_class_prefix": "GTP"
-          },
-          "nested": {
-            "LatLng": {
-              "fields": {
-                "latitude": {
-                  "type": "double",
-                  "id": 1
-                },
-                "longitude": {
-                  "type": "double",
-                  "id": 2
-                }
-              }
-            },
-            "Date": {
-              "fields": {
-                "year": {
-                  "type": "int32",
-                  "id": 1
-                },
-                "month": {
-                  "type": "int32",
-                  "id": 2
-                },
-                "day": {
-                  "type": "int32",
-                  "id": 3
-                }
-              }
-            },
-            "Money": {
-              "fields": {
-                "currencyCode": {
-                  "type": "string",
-                  "id": 1
-                },
-                "units": {
-                  "type": "int64",
-                  "id": 2
-                },
-                "nanos": {
-                  "type": "int32",
-                  "id": 3
-                }
-              }
-            },
-            "Interval": {
-              "fields": {
-                "startTime": {
-                  "type": "google.protobuf.Timestamp",
-                  "id": 1
-                },
-                "endTime": {
-                  "type": "google.protobuf.Timestamp",
-                  "id": 2
-                }
-              }
-            },
-            "Color": {
-              "fields": {
-                "red": {
-                  "type": "float",
-                  "id": 1
-                },
-                "green": {
-                  "type": "float",
-                  "id": 2
-                },
-                "blue": {
-                  "type": "float",
-                  "id": 3
-                },
-                "alpha": {
-                  "type": "google.protobuf.FloatValue",
-                  "id": 4
                 }
               }
             }
@@ -96722,6 +97956,93 @@
                 "metadataType": {
                   "type": "string",
                   "id": 2
+                }
+              }
+            }
+          }
+        },
+        "type": {
+          "options": {
+            "go_package": "google.golang.org/genproto/googleapis/type/color;color",
+            "java_multiple_files": true,
+            "java_outer_classname": "ColorProto",
+            "java_package": "com.google.type",
+            "objc_class_prefix": "GTP"
+          },
+          "nested": {
+            "LatLng": {
+              "fields": {
+                "latitude": {
+                  "type": "double",
+                  "id": 1
+                },
+                "longitude": {
+                  "type": "double",
+                  "id": 2
+                }
+              }
+            },
+            "Date": {
+              "fields": {
+                "year": {
+                  "type": "int32",
+                  "id": 1
+                },
+                "month": {
+                  "type": "int32",
+                  "id": 2
+                },
+                "day": {
+                  "type": "int32",
+                  "id": 3
+                }
+              }
+            },
+            "Money": {
+              "fields": {
+                "currencyCode": {
+                  "type": "string",
+                  "id": 1
+                },
+                "units": {
+                  "type": "int64",
+                  "id": 2
+                },
+                "nanos": {
+                  "type": "int32",
+                  "id": 3
+                }
+              }
+            },
+            "Interval": {
+              "fields": {
+                "startTime": {
+                  "type": "google.protobuf.Timestamp",
+                  "id": 1
+                },
+                "endTime": {
+                  "type": "google.protobuf.Timestamp",
+                  "id": 2
+                }
+              }
+            },
+            "Color": {
+              "fields": {
+                "red": {
+                  "type": "float",
+                  "id": 1
+                },
+                "green": {
+                  "type": "float",
+                  "id": 2
+                },
+                "blue": {
+                  "type": "float",
+                  "id": 3
+                },
+                "alpha": {
+                  "type": "google.protobuf.FloatValue",
+                  "id": 4
                 }
               }
             }

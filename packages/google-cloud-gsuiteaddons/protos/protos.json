@@ -2367,8 +2367,8 @@
                     "retention": "RETENTION_SOURCE",
                     "targets": "TARGET_TYPE_FILE",
                     "feature_support.edition_introduced": "EDITION_2024",
-                    "edition_defaults.edition": "EDITION_2024",
-                    "edition_defaults.value": "EXPORT_TOP_LEVEL"
+                    "edition_defaults.edition": "EDITION_2026",
+                    "edition_defaults.value": "STRICT"
                   }
                 },
                 "enforceProtoLimits": {
@@ -2799,6 +2799,15 @@
             },
             "Empty": {
               "fields": {}
+            },
+            "FieldMask": {
+              "fields": {
+                "paths": {
+                  "rule": "repeated",
+                  "type": "string",
+                  "id": 1
+                }
+              }
             }
           }
         },
@@ -2814,13 +2823,17 @@
                     "java_outer_classname": "GSuiteAddOnsProto",
                     "java_package": "com.google.cloud.gsuiteaddons.v1",
                     "php_namespace": "Google\\Cloud\\GSuiteAddOns\\V1",
-                    "ruby_package": "Google::Cloud::GSuiteAddOns::V1"
+                    "ruby_package": "Google::Cloud::GSuiteAddOns::V1",
+                    "(google.api.resource_definition).type": "pubsub.googleapis.com/Topic",
+                    "(google.api.resource_definition).pattern": "projects/{project}/topics/{topic}",
+                    "(google.api.resource_definition).plural": "topics",
+                    "(google.api.resource_definition).singular": "topic"
                   },
                   "nested": {
                     "GSuiteAddOns": {
                       "options": {
                         "(google.api.default_host)": "gsuiteaddons.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/cloud-platform.read-only"
                       },
                       "methods": {
                         "GetAuthorization": {
@@ -2990,6 +3003,44 @@
                             },
                             {
                               "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "GetChatAppConfig": {
+                          "requestType": "GetChatAppConfigRequest",
+                          "responseType": "ChatAppConfig",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/chatAppConfig}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/chatAppConfig}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "UpdateChatAppConfig": {
+                          "requestType": "UpdateChatAppConfigRequest",
+                          "responseType": "ChatAppConfig",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{chat_app_config.name=projects/*/chatAppConfig}",
+                            "(google.api.http).body": "chat_app_config",
+                            "(google.api.method_signature)": "chat_app_config,update_mask"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{chat_app_config.name=projects/*/chatAppConfig}",
+                                "body": "chat_app_config"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "chat_app_config,update_mask"
                             }
                           ]
                         }
@@ -3235,6 +3286,502 @@
                         "httpOptions": {
                           "type": "google.apps.script.type.HttpOptions",
                           "id": 15
+                        }
+                      }
+                    },
+                    "GetChatAppConfigRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "gsuiteaddons.googleapis.com/ChatAppConfig"
+                          }
+                        },
+                        "view": {
+                          "type": "ChatAppConfigView",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "ChatAppConfigView": {
+                          "values": {
+                            "CHAT_APP_CONFIG_VIEW_UNSPECIFIED": 0,
+                            "BASIC": 1,
+                            "FULL": 2
+                          }
+                        }
+                      }
+                    },
+                    "UpdateChatAppConfigRequest": {
+                      "fields": {
+                        "chatAppConfig": {
+                          "type": "ChatAppConfig",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ChatAppConfig": {
+                      "options": {
+                        "(google.api.resource).type": "gsuiteaddons.googleapis.com/ChatAppConfig",
+                        "(google.api.resource).pattern": "projects/{project}/chatAppConfig",
+                        "(google.api.resource).plural": "chatAppConfigs",
+                        "(google.api.resource).singular": "chatAppConfig"
+                      },
+                      "oneofs": {
+                        "_avatarUri": {
+                          "oneof": [
+                            "avatarUri"
+                          ]
+                        },
+                        "_state": {
+                          "oneof": [
+                            "state"
+                          ]
+                        },
+                        "_errorLoggingEnabled": {
+                          "oneof": [
+                            "errorLoggingEnabled"
+                          ]
+                        },
+                        "_markupSyntax": {
+                          "oneof": [
+                            "markupSyntax"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "avatarUri": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "state": {
+                          "type": "AppState",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "interactiveFeatureConfig": {
+                          "type": "InteractiveFeatureConfig",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "errorLoggingEnabled": {
+                          "type": "bool",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "markupSyntax": {
+                          "type": "MarkupSyntax",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "AppState": {
+                          "values": {
+                            "APP_STATE_UNSPECIFIED": 0,
+                            "ACTIVE": 1,
+                            "DISABLED": 2
+                          }
+                        },
+                        "MarkupSyntax": {
+                          "values": {
+                            "MARKUP_SYNTAX_UNSPECIFIED": 0,
+                            "MARKUP_SYNTAX_CHAT": 1,
+                            "MARKUP_SYNTAX_MARKDOWN": 2
+                          }
+                        }
+                      }
+                    },
+                    "InteractiveFeatureConfig": {
+                      "oneofs": {
+                        "_supportsMultiuserSpaces": {
+                          "oneof": [
+                            "supportsMultiuserSpaces"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "supportsMultiuserSpaces": {
+                          "type": "bool",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "connectionConfig": {
+                          "type": "ConnectionConfig",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "appCommands": {
+                          "rule": "repeated",
+                          "type": "AppCommand",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "urlPatterns": {
+                          "rule": "repeated",
+                          "type": "UrlPattern",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "allowlistedTestingPrincipals": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ConnectionConfig": {
+                      "oneofs": {
+                        "config": {
+                          "oneof": [
+                            "httpEndpointConfig",
+                            "appsScriptEndpointConfig",
+                            "cloudPubSubEndpointConfig",
+                            "dialogflowEndpointConfig"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "httpEndpointConfig": {
+                          "type": "HttpEndpointConfig",
+                          "id": 1
+                        },
+                        "appsScriptEndpointConfig": {
+                          "type": "AppsScriptEndpointConfig",
+                          "id": 2
+                        },
+                        "cloudPubSubEndpointConfig": {
+                          "type": "CloudPubSubEndpointConfig",
+                          "id": 3
+                        },
+                        "dialogflowEndpointConfig": {
+                          "type": "DialogflowEndpointConfig",
+                          "id": 4
+                        }
+                      }
+                    },
+                    "HttpEndpointConfig": {
+                      "oneofs": {
+                        "config": {
+                          "oneof": [
+                            "commonUrl",
+                            "perEventEndpointConfig"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "commonUrl": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "perEventEndpointConfig": {
+                          "type": "HttpPerEventEndpointConfig",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "HttpPerEventEndpointConfig": {
+                      "fields": {
+                        "appCommandEndpoint": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "addedToSpaceEndpoint": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "messageEndpoint": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "removedFromSpaceEndpoint": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "AppsScriptEndpointConfig": {
+                      "fields": {
+                        "deploymentId": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "perEventEndpointConfig": {
+                          "type": "AppsScriptPerEventEndpointConfig",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "AppsScriptPerEventEndpointConfig": {
+                      "oneofs": {
+                        "_appCommandEndpoint": {
+                          "oneof": [
+                            "appCommandEndpoint"
+                          ]
+                        },
+                        "_addedToSpaceEndpoint": {
+                          "oneof": [
+                            "addedToSpaceEndpoint"
+                          ]
+                        },
+                        "_messageEndpoint": {
+                          "oneof": [
+                            "messageEndpoint"
+                          ]
+                        },
+                        "_removedFromSpaceEndpoint": {
+                          "oneof": [
+                            "removedFromSpaceEndpoint"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "appCommandEndpoint": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "addedToSpaceEndpoint": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "messageEndpoint": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "removedFromSpaceEndpoint": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "CloudPubSubEndpointConfig": {
+                      "fields": {
+                        "topic": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "pubsub.googleapis.com/Topic"
+                          }
+                        }
+                      }
+                    },
+                    "DialogflowEndpointConfig": {
+                      "oneofs": {
+                        "_agent": {
+                          "oneof": [
+                            "agent"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "dialogflowEdition": {
+                          "type": "DialogflowEdition",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "agent": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "DialogflowEdition": {
+                          "values": {
+                            "DIALOGFLOW_EDITION_UNSPECIFIED": 0,
+                            "ES": 1,
+                            "CX": 2
+                          }
+                        }
+                      }
+                    },
+                    "AppCommand": {
+                      "fields": {
+                        "commandType": {
+                          "type": "CommandType",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "commandId": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "command": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "dialogEnabled": {
+                          "type": "bool",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "loadingNotificationMessage": {
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "CommandType": {
+                          "values": {
+                            "COMMAND_TYPE_UNSPECIFIED": 0,
+                            "SLASH_COMMAND": 1,
+                            "QUICK_COMMAND": 2,
+                            "MESSAGE_ACTION": 3
+                          }
+                        }
+                      }
+                    },
+                    "UrlPattern": {
+                      "fields": {
+                        "hostPattern": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "pathPrefix": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       }
                     }

@@ -2287,10 +2287,114 @@ describe('Spanner with mock server', () => {
           .on('data', response => {
             // ensure that response is coming
             assert.notEqual(response.commitTimestamp, null);
+            assert.deepStrictEqual(response.indexes, [0]);
             // multiplexed session will get created by default
             assert.notEqual(multiplexedSession._multiplexedSession, null);
           })
           .on('end', done);
+      });
+
+      it('should retry mid-stream UNAVAILABLE and resume with only unacknowledged mutation groups', done => {
+        const mg0 = new MutationGroup();
+        mg0.upsert('FOO', {Id: '1', Name: 'One'});
+        const mg1 = new MutationGroup();
+        mg1.upsert('FOO', {Id: '2', Name: 'Two'});
+        const mg2 = new MutationGroup();
+        mg2.upsert('FOO', {Id: '3', Name: 'Three'});
+
+        const unavailableErr = {
+          message: 'Stream broken mid-flight',
+          code: grpc.status.UNAVAILABLE,
+          streamIndex: 1,
+          metadata: mock.MockSpanner.createMinimalRetryDelayMetadata(),
+        } as mock.MockError;
+
+        spannerMock.setExecutionTime(
+          spannerMock.batchWrite,
+          mock.SimulatedExecutionTime.ofError(unavailableErr),
+        );
+
+        const database = newTestDatabase({min: 1, max: 1});
+        const responses: protos.google.spanner.v1.IBatchWriteResponse[] = [];
+
+        database
+          .batchWriteAtLeastOnce([mg0, mg1, mg2], {
+            gaxOptions: {
+              retry: {
+                backoffSettings: {
+                  initialRetryDelayMillis: 1,
+                  retryDelayMultiplier: 1.3,
+                  maxRetryDelayMillis: 10,
+                  maxRetries: 3,
+                },
+              },
+            },
+          })
+          .on('error', done)
+          .on(
+            'data',
+            (response: protos.google.spanner.v1.IBatchWriteResponse) => {
+              responses.push(response);
+            },
+          )
+          .on('end', () => {
+            assert.strictEqual(responses.length, 3);
+            assert.deepStrictEqual(responses[0].indexes, [0]);
+            assert.deepStrictEqual(responses[1].indexes, [1]);
+            assert.deepStrictEqual(responses[2].indexes, [2]);
+
+            const batchWriteRequests = spannerMock
+              .getRequests()
+              .filter(
+                req =>
+                  (req as protos.google.spanner.v1.BatchWriteRequest)
+                    .mutationGroups !== undefined,
+              ) as protos.google.spanner.v1.BatchWriteRequest[];
+
+            assert.strictEqual(batchWriteRequests.length, 2);
+            assert.strictEqual(batchWriteRequests[0].mutationGroups.length, 3);
+            assert.strictEqual(batchWriteRequests[1].mutationGroups.length, 2);
+            done();
+          });
+      });
+
+      it('should not retry immediate non-retryable error in google-gax retry-request', done => {
+        const mg0 = new MutationGroup();
+        mg0.upsert('FOO', {Id: '1', Name: 'One'});
+
+        const invalidArgErr = {
+          message: 'Invalid mutation group',
+          code: grpc.status.INVALID_ARGUMENT,
+        } as mock.MockError;
+
+        spannerMock.setExecutionTime(
+          spannerMock.batchWrite,
+          mock.SimulatedExecutionTime.ofErrors([
+            invalidArgErr,
+            invalidArgErr,
+            invalidArgErr,
+          ]),
+        );
+
+        const database = newTestDatabase({min: 1, max: 1});
+
+        database
+          .batchWriteAtLeastOnce([mg0])
+          .on('data', () => {
+            done(new Error('Should not emit data'));
+          })
+          .on('error', (err: ServiceError) => {
+            assert.strictEqual(err.code, grpc.status.INVALID_ARGUMENT);
+            const batchWriteRequests = spannerMock
+              .getRequests()
+              .filter(
+                req =>
+                  (req as protos.google.spanner.v1.BatchWriteRequest)
+                    .mutationGroups !== undefined,
+              ) as protos.google.spanner.v1.BatchWriteRequest[];
+            assert.strictEqual(batchWriteRequests.length, 1);
+            done();
+          });
       });
     });
   });
@@ -3174,6 +3278,225 @@ describe('Spanner with mock server', () => {
           assert.strictEqual(readPartitions.length, 1);
           const [resp] = await transaction.execute(readPartitions[0]);
           assert.strictEqual(resp.length, 3);
+        });
+
+        it('should encode raw params when execute is called directly with an ExecuteSqlRequest', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const [rows] = await transaction.execute({
+              sql,
+              params: {num: 1},
+            });
+            assert.strictEqual(rows.length, 3);
+
+            const request = spannerMock
+              .getRequests()
+              .find(
+                val => (val as v1.ExecuteSqlRequest).sql === sql,
+              ) as v1.ExecuteSqlRequest;
+            assert.ok(request, 'Expected ExecuteSqlRequest on mock server');
+            assert.strictEqual(
+              request.params?.fields?.['num']?.stringValue,
+              '1',
+            );
+            assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should encode raw params when executeStream is called directly with an ExecuteSqlRequest', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const rows: unknown[] = [];
+            await new Promise<void>((resolve, reject) => {
+              transaction
+                .executeStream({
+                  sql,
+                  params: {num: 1},
+                })
+                .on('error', reject)
+                .on('data', row => rows.push(row))
+                .on('end', resolve);
+            });
+            assert.strictEqual(rows.length, 3);
+
+            const request = spannerMock
+              .getRequests()
+              .find(
+                val => (val as v1.ExecuteSqlRequest).sql === sql,
+              ) as v1.ExecuteSqlRequest;
+            assert.ok(request, 'Expected ExecuteSqlRequest on mock server');
+            assert.strictEqual(
+              request.params?.fields?.['num']?.stringValue,
+              '1',
+            );
+            assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should preserve pre-encoded params when run is called with a QueryPartition from createQueryPartitions', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const [queryPartitions] = await transaction.createQueryPartitions({
+              sql,
+              params: {num: 1},
+            });
+            assert.strictEqual(queryPartitions.length, 1);
+
+            const [rows] = await transaction.run(queryPartitions[0]);
+            assert.strictEqual(rows.length, 3);
+
+            const executeSqlRequests = spannerMock
+              .getRequests()
+              .filter(
+                val =>
+                  (val as v1.ExecuteSqlRequest).sql === sql &&
+                  'seqno' in (val as object),
+              ) as v1.ExecuteSqlRequest[];
+            const request = executeSqlRequests[executeSqlRequests.length - 1];
+            assert.ok(request, 'Expected ExecuteSqlRequest on mock server');
+            assert.strictEqual(
+              request.params?.fields?.['num']?.stringValue,
+              '1',
+            );
+            assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should execute and stream JSON round-tripped query partitions including a @fields parameter', async () => {
+          const sql =
+            'SELECT NUM, NAME FROM NUMBERS WHERE NAME = @fields AND NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const [queryPartitions] = await transaction.createQueryPartitions({
+              sql,
+              params: {fields: 'one', num: 1},
+            });
+            assert.strictEqual(queryPartitions.length, 1);
+            const roundTripped = JSON.parse(JSON.stringify(queryPartitions[0]));
+
+            const [rows] = await transaction.execute(roundTripped);
+            assert.strictEqual(rows.length, 3);
+
+            const streamRows: unknown[] = [];
+            await new Promise<void>((resolve, reject) => {
+              transaction
+                .executeStream(roundTripped)
+                .on('error', reject)
+                .on('data', row => streamRows.push(row))
+                .on('end', resolve);
+            });
+            assert.strictEqual(streamRows.length, 3);
+
+            const executeSqlRequests = spannerMock
+              .getRequests()
+              .filter(
+                val =>
+                  (val as v1.ExecuteSqlRequest).sql === sql &&
+                  'seqno' in (val as object),
+              ) as v1.ExecuteSqlRequest[];
+            assert.strictEqual(executeSqlRequests.length, 2);
+            for (const request of executeSqlRequests) {
+              assert.strictEqual(
+                request.params?.fields?.['fields']?.stringValue,
+                'one',
+              );
+              assert.strictEqual(
+                request.params?.fields?.['num']?.stringValue,
+                '1',
+              );
+              assert.strictEqual(
+                request.paramTypes?.['fields']?.code,
+                'STRING',
+              );
+              assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+            }
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should encode params.fields normally alongside sibling parameters in database.run and database.runStream', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          try {
+            const query = {
+              sql,
+              params: {
+                fields: {num: {stringValue: '999'}},
+                num: 1,
+              },
+            };
+
+            const [rows] = await database.run(query);
+            assert.strictEqual(rows.length, 3);
+
+            const streamRows: unknown[] = [];
+            await new Promise<void>((resolve, reject) => {
+              database
+                .runStream(query)
+                .on('error', reject)
+                .on('data', row => streamRows.push(row))
+                .on('end', resolve);
+            });
+            assert.strictEqual(streamRows.length, 3);
+
+            const executeSqlRequests = spannerMock
+              .getRequests()
+              .filter(
+                val =>
+                  (val as v1.ExecuteSqlRequest).sql === sql &&
+                  'seqno' in (val as object),
+              ) as v1.ExecuteSqlRequest[];
+            assert.strictEqual(executeSqlRequests.length, 2);
+            for (const request of executeSqlRequests) {
+              assert.strictEqual(
+                request.params?.fields?.['num']?.stringValue,
+                '1',
+              );
+              assert.ok(request.params?.fields?.['fields']);
+              assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+              assert.strictEqual(request.paramTypes?.['fields']?.code, 'JSON');
+            }
+          } finally {
+            await database.close();
+          }
         });
       });
     });

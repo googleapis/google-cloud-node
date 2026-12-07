@@ -18,6 +18,7 @@ import {OutgoingHttpHeaders} from 'http';
 import objectHash from 'object-hash';
 import * as protobuf from 'protobufjs';
 import * as gax from './gax';
+import {setSettingsDefaultDomain} from './observability/contextUtil';
 import * as routingHeader from './routingHeader';
 import {Status} from './status';
 import {GoogleAuth, AuthClient} from 'google-auth-library';
@@ -31,7 +32,7 @@ import * as fallbackRest from './fallbackRest';
 import {isNodeJS} from './featureDetection';
 import {generateServiceStub} from './fallbackServiceStub';
 import {StreamType} from './streamingCalls/streaming';
-import {toLowerCamelCase} from './util';
+import {shouldSkipUniverseValidation, toLowerCamelCase} from './util';
 import {google} from '../protos/http';
 import * as IamProtos from '../protos/iam_service';
 import * as LocationProtos from '../protos/locations';
@@ -110,6 +111,7 @@ export class GrpcClient {
   private _servicePath?: string;
   private _port?: number;
   private _enableTelemetryTracing?: boolean;
+  private _enableTelemetryLogging?: boolean;
 
   /**
    * In rare cases users might need to deallocate all memory consumed by loaded protos.
@@ -147,9 +149,16 @@ export class GrpcClient {
     } else if ('authClient' in options) {
       this.auth = options.authClient;
     } else {
+      const authOptions = {...options};
+      // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+      // copies it into clientOptions and overrides the credential's own
+      // universeDomain, making validation a no-op.
+      if ('universeDomain' in authOptions) {
+        delete authOptions.universeDomain;
+      }
       this.auth = new GoogleAuth({
         authClient: options.auth,
-        ...options,
+        ...authOptions,
       });
     }
 
@@ -166,6 +175,9 @@ export class GrpcClient {
     this._enableTelemetryTracing = (
       options as GrpcClientOptions
     ).enableTelemetryTracing;
+    this._enableTelemetryLogging = (
+      options as GrpcClientOptions
+    ).enableTelemetryLogging;
   }
 
   /**
@@ -221,6 +233,8 @@ export class GrpcClient {
    * @param {Object} headers - A dictionary of additional HTTP header name to
    *   its value.
    * @param {boolean} [enableTelemetryTracing] - Flag to enable telemetry tracing.
+   * @param {unknown} [_legacyTelemetryInfo] - Unused legacy parameter kept for backward compatibility.
+   * @param {boolean} [enableTelemetryLogging] - Flag to enable telemetry logging.
    * @return {Object} A mapping of method names to CallSettings.
    */
   constructSettings(
@@ -231,6 +245,7 @@ export class GrpcClient {
     enableTelemetryTracing?: boolean,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _legacyTelemetryInfo?: unknown,
+    enableTelemetryLogging?: boolean,
   ) {
     function buildMetadata(abTests: {}, moreHeaders: OutgoingHttpHeaders) {
       const metadata: OutgoingHttpHeaders = {};
@@ -298,14 +313,27 @@ export class GrpcClient {
     if (this._port !== undefined) {
       otherArgs.port = this._port;
     }
-    return gax.constructSettings(
+    const defaults = gax.constructSettings(
       serviceName,
       clientConfig,
       configOverrides,
       Status,
       otherArgs,
       enableTelemetryTracing ?? this._enableTelemetryTracing,
+      _legacyTelemetryInfo,
+      enableTelemetryLogging ?? this._enableTelemetryLogging,
     );
+    const defaultServicePath = (this.auth as {defaultServicePath?: unknown})
+      ?.defaultServicePath;
+    if (
+      typeof defaultServicePath === 'string' &&
+      defaultServicePath.includes('.')
+    ) {
+      for (const methodName of Object.keys(defaults)) {
+        setSettingsDefaultDomain(defaults[methodName], defaultServicePath);
+      }
+    }
+    return defaults;
   }
 
   /**
@@ -326,21 +354,28 @@ export class GrpcClient {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     customServicePath?: boolean,
   ) {
-    if (!this.authClient) {
-      if (this.auth && 'getClient' in this.auth) {
-        this.authClient = await this.auth.getClient();
-      } else if (this.auth && 'getRequestHeaders' in this.auth) {
-        this.authClient = this.auth;
+    // Prefer this.auth over the deprecated this.authClient to match
+    // generateServiceStub() (this.auth || this.authClient).
+    let authClient = this.authClient;
+    if (this.auth) {
+      if ('getClient' in this.auth) {
+        // GoogleAuth instance
+        authClient = await this.auth.getClient();
+      } else if ('getRequestHeaders' in this.auth) {
+        // Direct AuthClient instance
+        authClient = this.auth;
       }
     }
-    if (!this.authClient) {
+    if (!authClient) {
       throw new Error('No authentication was provided');
     }
+    // Keep deprecated this.authClient populated when unset for backwards compatibility.
+    this.authClient ??= authClient;
     if (!opts.universeDomain) {
       opts.universeDomain = 'googleapis.com';
     }
-    if (opts.universeDomain) {
-      const universeFromAuth = this.authClient.universeDomain;
+    if (opts.universeDomain && !shouldSkipUniverseValidation(authClient)) {
+      const universeFromAuth = authClient.universeDomain;
       if (universeFromAuth && opts.universeDomain !== universeFromAuth) {
         throw new Error(
           `The configured universe domain (${opts.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +

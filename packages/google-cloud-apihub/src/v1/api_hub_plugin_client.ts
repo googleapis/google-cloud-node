@@ -218,6 +218,9 @@ export class ApiHubPluginClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -483,6 +486,7 @@ export class ApiHubPluginClient {
       'disablePluginInstanceAction',
       'updatePluginInstance',
       'deletePluginInstance',
+      'managePluginInstanceSourceData',
     ];
     for (const methodName of apiHubPluginStubMethods) {
       const callPromise = this.apiHubPluginStub.then(
@@ -578,7 +582,11 @@ export class ApiHubPluginClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -683,7 +691,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPlugin request %j', request);
+    this._log.debug('getPlugin request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IPlugin,
@@ -692,7 +700,7 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPlugin response %j', response);
+          this._log.debug('getPlugin response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -704,7 +712,7 @@ export class ApiHubPluginClient {
           protos.google.cloud.apihub.v1.IGetPluginRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getPlugin response %j', response);
+          this._log.debug('getPlugin response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -809,7 +817,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('enablePlugin request %j', request);
+    this._log.debug('enablePlugin request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IPlugin,
@@ -818,7 +826,7 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('enablePlugin response %j', response);
+          this._log.debug('enablePlugin response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -830,7 +838,7 @@ export class ApiHubPluginClient {
           protos.google.cloud.apihub.v1.IEnablePluginRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('enablePlugin response %j', response);
+          this._log.debug('enablePlugin response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -937,7 +945,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('disablePlugin request %j', request);
+    this._log.debug('disablePlugin request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IPlugin,
@@ -948,7 +956,7 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('disablePlugin response %j', response);
+          this._log.debug('disablePlugin response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -960,7 +968,7 @@ export class ApiHubPluginClient {
           protos.google.cloud.apihub.v1.IDisablePluginRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('disablePlugin response %j', response);
+          this._log.debug('disablePlugin response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1081,7 +1089,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createPlugin request %j', request);
+    this._log.debug('createPlugin request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IPlugin,
@@ -1090,7 +1098,7 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createPlugin response %j', response);
+          this._log.debug('createPlugin response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1102,7 +1110,7 @@ export class ApiHubPluginClient {
           protos.google.cloud.apihub.v1.ICreatePluginRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createPlugin response %j', response);
+          this._log.debug('createPlugin response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1215,7 +1223,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPluginInstance request %j', request);
+    this._log.debug('getPluginInstance request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IPluginInstance,
@@ -1226,7 +1234,7 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPluginInstance response %j', response);
+          this._log.debug('getPluginInstance response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1238,7 +1246,7 @@ export class ApiHubPluginClient {
           protos.google.cloud.apihub.v1.IGetPluginInstanceRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getPluginInstance response %j', response);
+          this._log.debug('getPluginInstance response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1368,7 +1376,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updatePluginInstance request %j', request);
+    this._log.debug('updatePluginInstance request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IPluginInstance,
@@ -1379,7 +1387,7 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updatePluginInstance response %j', response);
+          this._log.debug('updatePluginInstance response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1394,7 +1402,166 @@ export class ApiHubPluginClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updatePluginInstance response %j', response);
+          this._log.debug('updatePluginInstance response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Manages data for a given plugin instance.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the plugin instance for which data needs to be
+   *   managed. Format:
+   *   `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`
+   * @param {google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataType} request.dataType
+   *   Required. Type of data to be managed.
+   * @param {google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.Action} request.action
+   *   Required. Action to be performed.
+   * @param {string} request.relativePath
+   *   Required. Relative path of data being managed for a given plugin instance.
+   * @param {Buffer} request.data
+   *   Required. Data to be managed.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse|ManagePluginInstanceSourceDataResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/api_hub_plugin.manage_plugin_instance_source_data.js</caption>
+   * region_tag:apihub_v1_generated_ApiHubPlugin_ManagePluginInstanceSourceData_async
+   */
+  managePluginInstanceSourceData(
+    request?: protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+      (
+        | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  managePluginInstanceSourceData(
+    request: protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+      | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  managePluginInstanceSourceData(
+    request: protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest,
+    callback: Callback<
+      protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+      | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  managePluginInstanceSourceData(
+    request?: protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+          | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+      | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+      (
+        | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('managePluginInstanceSourceData request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+          | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'managePluginInstanceSourceData response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .managePluginInstanceSourceData(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse,
+          (
+            | protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'managePluginInstanceSourceData response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -1531,11 +1698,11 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deletePlugin response %j', rawResponse);
+          this._log.debug('deletePlugin response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deletePlugin request %j', request);
+    this._log.debug('deletePlugin request %j', request);
     return this.innerApiCalls
       .deletePlugin(request, options, wrappedCallback)
       ?.then(
@@ -1547,7 +1714,7 @@ export class ApiHubPluginClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deletePlugin response %j', rawResponse);
+          this._log.debug('deletePlugin response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1715,11 +1882,11 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createPluginInstance response %j', rawResponse);
+          this._log.debug('createPluginInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createPluginInstance request %j', request);
+    this._log.debug('createPluginInstance request %j', request);
     return this.innerApiCalls
       .createPluginInstance(request, options, wrappedCallback)
       ?.then(
@@ -1731,7 +1898,7 @@ export class ApiHubPluginClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createPluginInstance response %j', rawResponse);
+          this._log.debug('createPluginInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1888,14 +2055,14 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'executePluginInstanceAction response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('executePluginInstanceAction request %j', request);
+    this._log.debug('executePluginInstanceAction request %j', request);
     return this.innerApiCalls
       .executePluginInstanceAction(request, options, wrappedCallback)
       ?.then(
@@ -1907,7 +2074,7 @@ export class ApiHubPluginClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'executePluginInstanceAction response %j',
             rawResponse,
           );
@@ -2067,11 +2234,14 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('enablePluginInstanceAction response %j', rawResponse);
+          this._log.debug(
+            'enablePluginInstanceAction response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('enablePluginInstanceAction request %j', request);
+    this._log.debug('enablePluginInstanceAction request %j', request);
     return this.innerApiCalls
       .enablePluginInstanceAction(request, options, wrappedCallback)
       ?.then(
@@ -2083,7 +2253,10 @@ export class ApiHubPluginClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('enablePluginInstanceAction response %j', rawResponse);
+          this._log.debug(
+            'enablePluginInstanceAction response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -2240,14 +2413,14 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'disablePluginInstanceAction response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('disablePluginInstanceAction request %j', request);
+    this._log.debug('disablePluginInstanceAction request %j', request);
     return this.innerApiCalls
       .disablePluginInstanceAction(request, options, wrappedCallback)
       ?.then(
@@ -2259,7 +2432,7 @@ export class ApiHubPluginClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'disablePluginInstanceAction response %j',
             rawResponse,
           );
@@ -2417,11 +2590,11 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deletePluginInstance response %j', rawResponse);
+          this._log.debug('deletePluginInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deletePluginInstance request %j', request);
+    this._log.debug('deletePluginInstance request %j', request);
     return this.innerApiCalls
       .deletePluginInstance(request, options, wrappedCallback)
       ?.then(
@@ -2433,7 +2606,7 @@ export class ApiHubPluginClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deletePluginInstance response %j', rawResponse);
+          this._log.debug('deletePluginInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2602,11 +2775,11 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPlugins values %j', values);
+          this._log.debug('listPlugins values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPlugins request %j', request);
+    this._log.debug('listPlugins request %j', request);
     return this.innerApiCalls
       .listPlugins(request, options, wrappedCallback)
       ?.then(
@@ -2615,7 +2788,7 @@ export class ApiHubPluginClient {
           protos.google.cloud.apihub.v1.IListPluginsRequest | null,
           protos.google.cloud.apihub.v1.IListPluginsResponse,
         ]) => {
-          this._log.info('listPlugins values %j', response);
+          this._log.debug('listPlugins values %j', response);
           return [response, input, output];
         },
       );
@@ -2691,7 +2864,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPlugins stream %j', request);
+    this._log.debug('listPlugins stream %j', request);
     return this.descriptors.page.listPlugins.createStream(
       this.innerApiCalls.listPlugins as GaxCall,
       request,
@@ -2772,7 +2945,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPlugins iterate %j', request);
+    this._log.debug('listPlugins iterate %j', request);
     return this.descriptors.page.listPlugins.asyncIterate(
       this.innerApiCalls['listPlugins'] as GaxCall,
       request as {},
@@ -2802,6 +2975,8 @@ export class ApiHubPluginClient {
    *
    *     * `state` - The state of the Plugin Instance. Allowed
    *     comparison operators: `=`.
+   *     * `source_project_id` - The source project id of the Plugin Instance.
+   *     Allowed comparison operators: `=`.
    *
    *   A filter function is also supported in the filter string. The filter
    *   function is `id(name)`. The `id(name)` function returns the id of the
@@ -2928,11 +3103,11 @@ export class ApiHubPluginClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPluginInstances values %j', values);
+          this._log.debug('listPluginInstances values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPluginInstances request %j', request);
+    this._log.debug('listPluginInstances request %j', request);
     return this.innerApiCalls
       .listPluginInstances(request, options, wrappedCallback)
       ?.then(
@@ -2941,7 +3116,7 @@ export class ApiHubPluginClient {
           protos.google.cloud.apihub.v1.IListPluginInstancesRequest | null,
           protos.google.cloud.apihub.v1.IListPluginInstancesResponse,
         ]) => {
-          this._log.info('listPluginInstances values %j', response);
+          this._log.debug('listPluginInstances values %j', response);
           return [response, input, output];
         },
       );
@@ -2968,6 +3143,8 @@ export class ApiHubPluginClient {
    *
    *     * `state` - The state of the Plugin Instance. Allowed
    *     comparison operators: `=`.
+   *     * `source_project_id` - The source project id of the Plugin Instance.
+   *     Allowed comparison operators: `=`.
    *
    *   A filter function is also supported in the filter string. The filter
    *   function is `id(name)`. The `id(name)` function returns the id of the
@@ -3026,7 +3203,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPluginInstances stream %j', request);
+    this._log.debug('listPluginInstances stream %j', request);
     return this.descriptors.page.listPluginInstances.createStream(
       this.innerApiCalls.listPluginInstances as GaxCall,
       request,
@@ -3057,6 +3234,8 @@ export class ApiHubPluginClient {
    *
    *     * `state` - The state of the Plugin Instance. Allowed
    *     comparison operators: `=`.
+   *     * `source_project_id` - The source project id of the Plugin Instance.
+   *     Allowed comparison operators: `=`.
    *
    *   A filter function is also supported in the filter string. The filter
    *   function is `id(name)`. The `id(name)` function returns the id of the
@@ -3116,7 +3295,7 @@ export class ApiHubPluginClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPluginInstances iterate %j', request);
+    this._log.debug('listPluginInstances iterate %j', request);
     return this.descriptors.page.listPluginInstances.asyncIterate(
       this.innerApiCalls['listPluginInstances'] as GaxCall,
       request as {},
@@ -3427,6 +3606,55 @@ export class ApiHubPluginClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

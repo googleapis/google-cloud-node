@@ -44,7 +44,7 @@ import * as gapicConfig from './agent_registry_client_config.json';
 const version = require('../../../package.json').version;
 
 /**
- *  Service for managing Agents, Endpoints, McpServers, Services, and Bindings.
+ *  Service for managing Agent Registry resources.
  * @class
  * @memberof v1
  */
@@ -212,26 +212,59 @@ export class AgentRegistryClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
-      agentPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/agents/{agent}',
+      aiApplicationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/aiApplications/{ai_application}',
+      ),
+      applicationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/applications/{application}',
       ),
       bindingPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/bindings/{binding}',
       ),
-      endpointPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/endpoints/{endpoint}',
+      findingPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/findings/{finding}',
       ),
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      mcpServerPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/mcpServers/{mcp_server}',
-      ),
       projectPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}',
       ),
+      projectLocationAgentsPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agents/{agent}',
+      ),
+      projectLocationAiApplicationAgentsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}',
+        ),
+      projectLocationAiApplicationEndpointsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}',
+        ),
+      projectLocationAiApplicationMcpServersPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}',
+        ),
+      projectLocationEndpointsPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/endpoints/{endpoint}',
+      ),
+      projectLocationMcpServersPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/mcpServers/{mcp_server}',
+      ),
+      publisherPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/publishers/{publisher}',
+      ),
       servicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/services/{service}',
+      ),
+      skillPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/skills/{skill}',
+      ),
+      skillEncryptionSpecPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/skillEncryptionSpec',
+      ),
+      skillRevisionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}',
       ),
     };
 
@@ -278,6 +311,51 @@ export class AgentRegistryClient {
         'pageToken',
         'nextPageToken',
         'bindings',
+      ),
+      listSkills: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'skills',
+      ),
+      searchSkills: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'skills',
+      ),
+      listSkillRevisions: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'skillRevisions',
+      ),
+      listPublishers: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'publishers',
+      ),
+      listAiApplications: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'aiApplications',
+      ),
+      listAiApplicationAgents: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'agents',
+      ),
+      listAiApplicationMcpServers: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'mcpServers',
+      ),
+      listFindings: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'findings',
+      ),
+      listAiApplicationEndpoints: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'endpoints',
       ),
     };
 
@@ -358,6 +436,42 @@ export class AgentRegistryClient {
     const deleteBindingMetadata = protoFilesRoot.lookup(
       '.google.cloud.agentregistry.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const createSkillResponse = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.Skill',
+    ) as gax.protobuf.Type;
+    const createSkillMetadata = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateSkillResponse = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.Skill',
+    ) as gax.protobuf.Type;
+    const updateSkillMetadata = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteSkillResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteSkillMetadata = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const createSkillRevisionResponse = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.SkillRevision',
+    ) as gax.protobuf.Type;
+    const createSkillRevisionMetadata = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteSkillRevisionResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteSkillRevisionMetadata = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateSkillEncryptionSpecResponse = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.SkillEncryptionSpec',
+    ) as gax.protobuf.Type;
+    const updateSkillEncryptionSpecMetadata = protoFilesRoot.lookup(
+      '.google.cloud.agentregistry.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
 
     this.descriptors.longrunning = {
       createService: new this._gaxModule.LongrunningDescriptor(
@@ -389,6 +503,40 @@ export class AgentRegistryClient {
         this.operationsClient,
         deleteBindingResponse.decode.bind(deleteBindingResponse),
         deleteBindingMetadata.decode.bind(deleteBindingMetadata),
+      ),
+      createSkill: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createSkillResponse.decode.bind(createSkillResponse),
+        createSkillMetadata.decode.bind(createSkillMetadata),
+      ),
+      updateSkill: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateSkillResponse.decode.bind(updateSkillResponse),
+        updateSkillMetadata.decode.bind(updateSkillMetadata),
+      ),
+      deleteSkill: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteSkillResponse.decode.bind(deleteSkillResponse),
+        deleteSkillMetadata.decode.bind(deleteSkillMetadata),
+      ),
+      createSkillRevision: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createSkillRevisionResponse.decode.bind(createSkillRevisionResponse),
+        createSkillRevisionMetadata.decode.bind(createSkillRevisionMetadata),
+      ),
+      deleteSkillRevision: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteSkillRevisionResponse.decode.bind(deleteSkillRevisionResponse),
+        deleteSkillRevisionMetadata.decode.bind(deleteSkillRevisionMetadata),
+      ),
+      updateSkillEncryptionSpec: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateSkillEncryptionSpecResponse.decode.bind(
+          updateSkillEncryptionSpecResponse,
+        ),
+        updateSkillEncryptionSpecMetadata.decode.bind(
+          updateSkillEncryptionSpecMetadata,
+        ),
       ),
     };
 
@@ -461,6 +609,30 @@ export class AgentRegistryClient {
       'updateBinding',
       'deleteBinding',
       'fetchAvailableBindings',
+      'createSkill',
+      'getSkill',
+      'updateSkill',
+      'deleteSkill',
+      'listSkills',
+      'searchSkills',
+      'createSkillRevision',
+      'getSkillRevision',
+      'deleteSkillRevision',
+      'listSkillRevisions',
+      'getPublisher',
+      'listPublishers',
+      'getAiApplication',
+      'listAiApplications',
+      'getAiApplicationAgent',
+      'listAiApplicationAgents',
+      'getAiApplicationMcpServer',
+      'listAiApplicationMcpServers',
+      'getFinding',
+      'listFindings',
+      'getAiApplicationEndpoint',
+      'listAiApplicationEndpoints',
+      'getSkillEncryptionSpec',
+      'updateSkillEncryptionSpec',
     ];
     for (const methodName of agentRegistryStubMethods) {
       const callPromise = this.agentRegistryStub.then(
@@ -667,7 +839,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAgent request %j', request);
+    this._log.debug('getAgent request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentregistry.v1.IAgent,
@@ -678,7 +850,7 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAgent response %j', response);
+          this._log.debug('getAgent response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -690,7 +862,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IGetAgentRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getAgent response %j', response);
+          this._log.debug('getAgent response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -802,7 +974,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getEndpoint request %j', request);
+    this._log.debug('getEndpoint request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentregistry.v1.IEndpoint,
@@ -813,7 +985,7 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getEndpoint response %j', response);
+          this._log.debug('getEndpoint response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -825,7 +997,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IGetEndpointRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getEndpoint response %j', response);
+          this._log.debug('getEndpoint response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -936,7 +1108,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getMcpServer request %j', request);
+    this._log.debug('getMcpServer request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentregistry.v1.IMcpServer,
@@ -947,7 +1119,7 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getMcpServer response %j', response);
+          this._log.debug('getMcpServer response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -959,7 +1131,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IGetMcpServerRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getMcpServer response %j', response);
+          this._log.debug('getMcpServer response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1071,7 +1243,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getService request %j', request);
+    this._log.debug('getService request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentregistry.v1.IService,
@@ -1082,7 +1254,7 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getService response %j', response);
+          this._log.debug('getService response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1094,7 +1266,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IGetServiceRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getService response %j', response);
+          this._log.debug('getService response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1206,7 +1378,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBinding request %j', request);
+    this._log.debug('getBinding request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentregistry.v1.IBinding,
@@ -1217,7 +1389,7 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBinding response %j', response);
+          this._log.debug('getBinding response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1229,7 +1401,1264 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IGetBindingRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getBinding response %j', response);
+          this._log.debug('getBinding response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Fetches the active configuration and metadata of a Skill.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Target resource container name.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.Skill|Skill}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_skill.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetSkill_async
+   */
+  getSkill(
+    request?: protos.google.cloud.agentregistry.v1.IGetSkillRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkill,
+      protos.google.cloud.agentregistry.v1.IGetSkillRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getSkill(
+    request: protos.google.cloud.agentregistry.v1.IGetSkillRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.ISkill,
+      protos.google.cloud.agentregistry.v1.IGetSkillRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSkill(
+    request: protos.google.cloud.agentregistry.v1.IGetSkillRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.ISkill,
+      protos.google.cloud.agentregistry.v1.IGetSkillRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSkill(
+    request?: protos.google.cloud.agentregistry.v1.IGetSkillRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.ISkill,
+          | protos.google.cloud.agentregistry.v1.IGetSkillRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.ISkill,
+      protos.google.cloud.agentregistry.v1.IGetSkillRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkill,
+      protos.google.cloud.agentregistry.v1.IGetSkillRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getSkill request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.ISkill,
+          | protos.google.cloud.agentregistry.v1.IGetSkillRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getSkill response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getSkill(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.ISkill,
+          protos.google.cloud.agentregistry.v1.IGetSkillRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('getSkill response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single immutable Revision.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Target revision name.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.SkillRevision|SkillRevision}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_skill_revision.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetSkillRevision_async
+   */
+  getSkillRevision(
+    request?: protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkillRevision,
+      protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getSkillRevision(
+    request: protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.ISkillRevision,
+      | protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSkillRevision(
+    request: protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.ISkillRevision,
+      | protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSkillRevision(
+    request?: protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.ISkillRevision,
+          | protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.ISkillRevision,
+      | protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkillRevision,
+      protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getSkillRevision request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.ISkillRevision,
+          | protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getSkillRevision response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getSkillRevision(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.ISkillRevision,
+          (
+            | protos.google.cloud.agentregistry.v1.IGetSkillRevisionRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getSkillRevision response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Fetches details of a specific Publisher.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Target publisher resource name.
+   *   Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.Publisher|Publisher}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_publisher.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetPublisher_async
+   */
+  getPublisher(
+    request?: protos.google.cloud.agentregistry.v1.IGetPublisherRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IPublisher,
+      protos.google.cloud.agentregistry.v1.IGetPublisherRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getPublisher(
+    request: protos.google.cloud.agentregistry.v1.IGetPublisherRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IPublisher,
+      | protos.google.cloud.agentregistry.v1.IGetPublisherRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getPublisher(
+    request: protos.google.cloud.agentregistry.v1.IGetPublisherRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IPublisher,
+      | protos.google.cloud.agentregistry.v1.IGetPublisherRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getPublisher(
+    request?: protos.google.cloud.agentregistry.v1.IGetPublisherRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IPublisher,
+          | protos.google.cloud.agentregistry.v1.IGetPublisherRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.IPublisher,
+      | protos.google.cloud.agentregistry.v1.IGetPublisherRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IPublisher,
+      protos.google.cloud.agentregistry.v1.IGetPublisherRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getPublisher request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IPublisher,
+          | protos.google.cloud.agentregistry.v1.IGetPublisherRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getPublisher response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getPublisher(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.IPublisher,
+          protos.google.cloud.agentregistry.v1.IGetPublisherRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('getPublisher response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single AI Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Target AI Application resource name.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.AiApplication|AiApplication}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_ai_application.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetAiApplication_async
+   */
+  getAiApplication(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAiApplication,
+      protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getAiApplication(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IAiApplication,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplication(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IAiApplication,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplication(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IAiApplication,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.IAiApplication,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAiApplication,
+      protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getAiApplication request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IAiApplication,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getAiApplication response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getAiApplication(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.IAiApplication,
+          (
+            | protos.google.cloud.agentregistry.v1.IGetAiApplicationRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getAiApplication response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single Agent under an AI Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Name of the resource.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.Agent|Agent}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_ai_application_agent.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetAiApplicationAgent_async
+   */
+  getAiApplicationAgent(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAgent,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getAiApplicationAgent(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IAgent,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplicationAgent(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IAgent,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplicationAgent(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IAgent,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.IAgent,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAgent,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getAiApplicationAgent request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IAgent,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getAiApplicationAgent response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getAiApplicationAgent(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.IAgent,
+          (
+            | protos.google.cloud.agentregistry.v1.IGetAiApplicationAgentRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getAiApplicationAgent response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single McpServer under an AI Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Name of the resource.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.McpServer|McpServer}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_ai_application_mcp_server.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetAiApplicationMcpServer_async
+   */
+  getAiApplicationMcpServer(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IMcpServer,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getAiApplicationMcpServer(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IMcpServer,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplicationMcpServer(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IMcpServer,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplicationMcpServer(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IMcpServer,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.IMcpServer,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IMcpServer,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getAiApplicationMcpServer request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IMcpServer,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getAiApplicationMcpServer response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getAiApplicationMcpServer(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.IMcpServer,
+          (
+            | protos.google.cloud.agentregistry.v1.IGetAiApplicationMcpServerRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getAiApplicationMcpServer response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single Finding.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the Finding to retrieve.
+   *   Format: `projects/{project}/locations/{location}/findings/{finding}`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.Finding|Finding}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_finding.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetFinding_async
+   */
+  getFinding(
+    request?: protos.google.cloud.agentregistry.v1.IGetFindingRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IFinding,
+      protos.google.cloud.agentregistry.v1.IGetFindingRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getFinding(
+    request: protos.google.cloud.agentregistry.v1.IGetFindingRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IFinding,
+      | protos.google.cloud.agentregistry.v1.IGetFindingRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getFinding(
+    request: protos.google.cloud.agentregistry.v1.IGetFindingRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IFinding,
+      | protos.google.cloud.agentregistry.v1.IGetFindingRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getFinding(
+    request?: protos.google.cloud.agentregistry.v1.IGetFindingRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IFinding,
+          | protos.google.cloud.agentregistry.v1.IGetFindingRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.IFinding,
+      | protos.google.cloud.agentregistry.v1.IGetFindingRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IFinding,
+      protos.google.cloud.agentregistry.v1.IGetFindingRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getFinding request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IFinding,
+          | protos.google.cloud.agentregistry.v1.IGetFindingRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getFinding response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getFinding(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.IFinding,
+          protos.google.cloud.agentregistry.v1.IGetFindingRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('getFinding response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single Endpoint under an AI Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Name of the resource.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.Endpoint|Endpoint}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_ai_application_endpoint.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetAiApplicationEndpoint_async
+   */
+  getAiApplicationEndpoint(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IEndpoint,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getAiApplicationEndpoint(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IEndpoint,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplicationEndpoint(
+    request: protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.IEndpoint,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAiApplicationEndpoint(
+    request?: protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IEndpoint,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.IEndpoint,
+      | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IEndpoint,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getAiApplicationEndpoint request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.IEndpoint,
+          | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getAiApplicationEndpoint response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getAiApplicationEndpoint(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.IEndpoint,
+          (
+            | protos.google.cloud.agentregistry.v1.IGetAiApplicationEndpointRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getAiApplicationEndpoint response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * =========================================================================
+   * # Skill Encryption Spec Service Methods
+   *
+   * Gets the customer-managed encryption key (CMEK) configuration for Skills in
+   * a specific project and location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the SkillEncryptionSpec to retrieve.
+   *   Format: `projects/{project}/locations/{location}/skillEncryptionSpec`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.agentregistry.v1.SkillEncryptionSpec|SkillEncryptionSpec}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.get_skill_encryption_spec.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_GetSkillEncryptionSpec_async
+   */
+  getSkillEncryptionSpec(
+    request?: protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getSkillEncryptionSpec(
+    request: protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+      | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSkillEncryptionSpec(
+    request: protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest,
+    callback: Callback<
+      protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+      | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSkillEncryptionSpec(
+    request?: protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+          | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+      | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+      (
+        | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getSkillEncryptionSpec request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+          | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getSkillEncryptionSpec response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getSkillEncryptionSpec(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+          (
+            | protos.google.cloud.agentregistry.v1.IGetSkillEncryptionSpecRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getSkillEncryptionSpec response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1388,11 +2817,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createService response %j', rawResponse);
+          this._log.debug('createService response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createService request %j', request);
+    this._log.debug('createService request %j', request);
     return this.innerApiCalls
       .createService(request, options, wrappedCallback)
       ?.then(
@@ -1404,7 +2833,7 @@ export class AgentRegistryClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createService response %j', rawResponse);
+          this._log.debug('createService response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1579,11 +3008,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateService response %j', rawResponse);
+          this._log.debug('updateService response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateService request %j', request);
+    this._log.debug('updateService request %j', request);
     return this.innerApiCalls
       .updateService(request, options, wrappedCallback)
       ?.then(
@@ -1595,7 +3024,7 @@ export class AgentRegistryClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateService response %j', rawResponse);
+          this._log.debug('updateService response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1763,11 +3192,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteService response %j', rawResponse);
+          this._log.debug('deleteService response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteService request %j', request);
+    this._log.debug('deleteService request %j', request);
     return this.innerApiCalls
       .deleteService(request, options, wrappedCallback)
       ?.then(
@@ -1779,7 +3208,7 @@ export class AgentRegistryClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteService response %j', rawResponse);
+          this._log.debug('deleteService response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1956,11 +3385,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createBinding response %j', rawResponse);
+          this._log.debug('createBinding response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createBinding request %j', request);
+    this._log.debug('createBinding request %j', request);
     return this.innerApiCalls
       .createBinding(request, options, wrappedCallback)
       ?.then(
@@ -1972,7 +3401,7 @@ export class AgentRegistryClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createBinding response %j', rawResponse);
+          this._log.debug('createBinding response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2146,11 +3575,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateBinding response %j', rawResponse);
+          this._log.debug('updateBinding response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateBinding request %j', request);
+    this._log.debug('updateBinding request %j', request);
     return this.innerApiCalls
       .updateBinding(request, options, wrappedCallback)
       ?.then(
@@ -2162,7 +3591,7 @@ export class AgentRegistryClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateBinding response %j', rawResponse);
+          this._log.debug('updateBinding response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2330,11 +3759,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteBinding response %j', rawResponse);
+          this._log.debug('deleteBinding response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteBinding request %j', request);
+    this._log.debug('deleteBinding request %j', request);
     return this.innerApiCalls
       .deleteBinding(request, options, wrappedCallback)
       ?.then(
@@ -2346,7 +3775,7 @@ export class AgentRegistryClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteBinding response %j', rawResponse);
+          this._log.debug('deleteBinding response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2383,6 +3812,1066 @@ export class AgentRegistryClient {
     );
     return decodeOperation as LROperation<
       protos.google.protobuf.Empty,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >;
+  }
+  /**
+   * =========================================================================
+   * # Skills Collection APIs
+   *
+   * Creates a Skill resource container, optionally publishing the initial
+   * SkillRevision inline in a single, atomic CRUD roundtrip.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The project and location location to bootstrap.
+   * @param {string} request.skillId
+   *   Required. Custom, user-defined unique container identifier.
+   *   Must be unique within the parent project and location.
+   *   This value should be 4-64 characters, and valid characters
+   *   are `/{@link protos.0-9|a-z}-/`.
+   * @param {google.cloud.agentregistry.v1.Skill} request.skill
+   *   Required. Skill container body config.
+   * @param {string} [request.requestId]
+   *   Optional. Signed UUID request idempotency token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.create_skill.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_CreateSkill_async
+   */
+  createSkill(
+    request?: protos.google.cloud.agentregistry.v1.ICreateSkillRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createSkill(
+    request: protos.google.cloud.agentregistry.v1.ICreateSkillRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createSkill(
+    request: protos.google.cloud.agentregistry.v1.ICreateSkillRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createSkill(
+    request?: protos.google.cloud.agentregistry.v1.ICreateSkillRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkill,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkill,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('createSkill response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createSkill request %j', request);
+    return this.innerApiCalls
+      .createSkill(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkill,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('createSkill response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createSkill()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.create_skill.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_CreateSkill_async
+   */
+  async checkCreateSkillProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.agentregistry.v1.Skill,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >
+  > {
+    this._log.info('createSkill long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createSkill,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.agentregistry.v1.Skill,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates Skill metadata or overrides active pointers/state using REST
+   * standard PATCH.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.agentregistry.v1.Skill} request.skill
+   *   Required. Mutable Skill container config fields to write.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Standard update target mask mapping relative fields.
+   * @param {string} [request.requestId]
+   *   Optional. Signed UUID request idempotency token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.update_skill.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_UpdateSkill_async
+   */
+  updateSkill(
+    request?: protos.google.cloud.agentregistry.v1.IUpdateSkillRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateSkill(
+    request: protos.google.cloud.agentregistry.v1.IUpdateSkillRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateSkill(
+    request: protos.google.cloud.agentregistry.v1.IUpdateSkillRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateSkill(
+    request?: protos.google.cloud.agentregistry.v1.IUpdateSkillRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkill,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'skill.name': request.skill!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkill,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateSkill response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateSkill request %j', request);
+    return this.innerApiCalls
+      .updateSkill(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkill,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateSkill response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateSkill()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.update_skill.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_UpdateSkill_async
+   */
+  async checkUpdateSkillProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.agentregistry.v1.Skill,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateSkill long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateSkill,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.agentregistry.v1.Skill,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Deletes a Skill container along with all its revisions.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Target Skill container name to remove.
+   * @param {string} [request.requestId]
+   *   Optional. Signed UUID request idempotency token.
+   * @param {boolean} [request.force]
+   *   Optional. If set to true, any child SkillRevisions under this Skill will
+   *   also be deleted. Otherwise, the request will only succeed if the Skill has
+   *   no child SkillRevisions.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.delete_skill.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_DeleteSkill_async
+   */
+  deleteSkill(
+    request?: protos.google.cloud.agentregistry.v1.IDeleteSkillRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteSkill(
+    request: protos.google.cloud.agentregistry.v1.IDeleteSkillRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteSkill(
+    request: protos.google.cloud.agentregistry.v1.IDeleteSkillRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteSkill(
+    request?: protos.google.cloud.agentregistry.v1.IDeleteSkillRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('deleteSkill response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteSkill request %j', request);
+    return this.innerApiCalls
+      .deleteSkill(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('deleteSkill response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteSkill()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.delete_skill.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_DeleteSkill_async
+   */
+  async checkDeleteSkillProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >
+  > {
+    this._log.info('deleteSkill long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteSkill,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Creates a new immutable revision and triggers validation pipelines.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent logical container name.
+   * @param {google.cloud.agentregistry.v1.SkillRevision} request.skillRevision
+   *   Required. Immutable SkillRevision snapshot definition schema.
+   * @param {string} [request.skillRevisionId]
+   *   Optional. Custom, user-defined unique revision identifier.
+   *   Format: 4-63 characters, matching regex `^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`
+   * @param {string} [request.requestId]
+   *   Optional. Signed UUID request idempotency token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.create_skill_revision.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_CreateSkillRevision_async
+   */
+  createSkillRevision(
+    request?: protos.google.cloud.agentregistry.v1.ICreateSkillRevisionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillRevision,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createSkillRevision(
+    request: protos.google.cloud.agentregistry.v1.ICreateSkillRevisionRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillRevision,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createSkillRevision(
+    request: protos.google.cloud.agentregistry.v1.ICreateSkillRevisionRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillRevision,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createSkillRevision(
+    request?: protos.google.cloud.agentregistry.v1.ICreateSkillRevisionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkillRevision,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillRevision,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillRevision,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkillRevision,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('createSkillRevision response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createSkillRevision request %j', request);
+    return this.innerApiCalls
+      .createSkillRevision(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkillRevision,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('createSkillRevision response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createSkillRevision()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.create_skill_revision.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_CreateSkillRevision_async
+   */
+  async checkCreateSkillRevisionProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.agentregistry.v1.SkillRevision,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >
+  > {
+    this._log.info('createSkillRevision long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createSkillRevision,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.agentregistry.v1.SkillRevision,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Deletes a specific revision (restricted to admins to purge accidentally
+   * committed secrets).
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Target revision name to remove.
+   * @param {string} [request.requestId]
+   *   Optional. Signed UUID request idempotency token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.delete_skill_revision.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_DeleteSkillRevision_async
+   */
+  deleteSkillRevision(
+    request?: protos.google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteSkillRevision(
+    request: protos.google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteSkillRevision(
+    request: protos.google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteSkillRevision(
+    request?: protos.google.cloud.agentregistry.v1.IDeleteSkillRevisionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('deleteSkillRevision response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteSkillRevision request %j', request);
+    return this.innerApiCalls
+      .deleteSkillRevision(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('deleteSkillRevision response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteSkillRevision()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.delete_skill_revision.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_DeleteSkillRevision_async
+   */
+  async checkDeleteSkillRevisionProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >
+  > {
+    this._log.info('deleteSkillRevision long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteSkillRevision,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the customer-managed encryption key (CMEK) configuration for Skills
+   * in a specific project and location.
+   *
+   * This method is only allowed when no Skills exist in the target project and
+   * location. If any Skill already exists in the location, the request fails
+   * with `FAILED_PRECONDITION`.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.agentregistry.v1.SkillEncryptionSpec} request.skillEncryptionSpec
+   *   Required. The SkillEncryptionSpec to update.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Field mask is used to specify the fields to be overwritten in the
+   *   SkillEncryptionSpec resource by the update.
+   *   The fields specified in the update_mask are relative to the resource, not
+   *   the full request. A field will be overwritten if it is in the mask. If the
+   *   user does not provide a mask then all fields present in the request will be
+   *   overwritten.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.update_skill_encryption_spec.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_UpdateSkillEncryptionSpec_async
+   */
+  updateSkillEncryptionSpec(
+    request?: protos.google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateSkillEncryptionSpec(
+    request: protos.google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateSkillEncryptionSpec(
+    request: protos.google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateSkillEncryptionSpec(
+    request?: protos.google.cloud.agentregistry.v1.IUpdateSkillEncryptionSpecRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'skill_encryption_spec.name': request.skillEncryptionSpec!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateSkillEncryptionSpec response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateSkillEncryptionSpec request %j', request);
+    return this.innerApiCalls
+      .updateSkillEncryptionSpec(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+            protos.google.cloud.agentregistry.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateSkillEncryptionSpec response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateSkillEncryptionSpec()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.update_skill_encryption_spec.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_UpdateSkillEncryptionSpec_async
+   */
+  async checkUpdateSkillEncryptionSpecProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.agentregistry.v1.SkillEncryptionSpec,
+      protos.google.cloud.agentregistry.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateSkillEncryptionSpec long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateSkillEncryptionSpec,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.agentregistry.v1.SkillEncryptionSpec,
       protos.google.cloud.agentregistry.v1.OperationMetadata
     >;
   }
@@ -2498,11 +4987,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAgents values %j', values);
+          this._log.debug('listAgents values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAgents request %j', request);
+    this._log.debug('listAgents request %j', request);
     return this.innerApiCalls
       .listAgents(request, options, wrappedCallback)
       ?.then(
@@ -2511,7 +5000,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IListAgentsRequest | null,
           protos.google.cloud.agentregistry.v1.IListAgentsResponse,
         ]) => {
-          this._log.info('listAgents values %j', response);
+          this._log.debug('listAgents values %j', response);
           return [response, input, output];
         },
       );
@@ -2560,7 +5049,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAgents stream %j', request);
+    this._log.debug('listAgents stream %j', request);
     return this.descriptors.page.listAgents.createStream(
       this.innerApiCalls.listAgents as GaxCall,
       request,
@@ -2614,7 +5103,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAgents iterate %j', request);
+    this._log.debug('listAgents iterate %j', request);
     return this.descriptors.page.listAgents.asyncIterate(
       this.innerApiCalls['listAgents'] as GaxCall,
       request as {},
@@ -2658,7 +5147,7 @@ export class AgentRegistryClient {
    *
    *   Examples:
    *
-   *   * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+   *   * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
    *     to find the agent with the specified agent ID.
    *   * `name:important` to find agents whose name contains `important` as a
    *     word.
@@ -2774,11 +5263,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('searchAgents values %j', values);
+          this._log.debug('searchAgents values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('searchAgents request %j', request);
+    this._log.debug('searchAgents request %j', request);
     return this.innerApiCalls
       .searchAgents(request, options, wrappedCallback)
       ?.then(
@@ -2787,7 +5276,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.ISearchAgentsRequest | null,
           protos.google.cloud.agentregistry.v1.ISearchAgentsResponse,
         ]) => {
-          this._log.info('searchAgents values %j', response);
+          this._log.debug('searchAgents values %j', response);
           return [response, input, output];
         },
       );
@@ -2829,7 +5318,7 @@ export class AgentRegistryClient {
    *
    *   Examples:
    *
-   *   * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+   *   * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
    *     to find the agent with the specified agent ID.
    *   * `name:important` to find agents whose name contains `important` as a
    *     word.
@@ -2877,7 +5366,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchAgents stream %j', request);
+    this._log.debug('searchAgents stream %j', request);
     return this.descriptors.page.searchAgents.createStream(
       this.innerApiCalls.searchAgents as GaxCall,
       request,
@@ -2923,7 +5412,7 @@ export class AgentRegistryClient {
    *
    *   Examples:
    *
-   *   * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+   *   * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
    *     to find the agent with the specified agent ID.
    *   * `name:important` to find agents whose name contains `important` as a
    *     word.
@@ -2972,7 +5461,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchAgents iterate %j', request);
+    this._log.debug('searchAgents iterate %j', request);
     return this.descriptors.page.searchAgents.asyncIterate(
       this.innerApiCalls['searchAgents'] as GaxCall,
       request as {},
@@ -3102,11 +5591,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listEndpoints values %j', values);
+          this._log.debug('listEndpoints values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listEndpoints request %j', request);
+    this._log.debug('listEndpoints request %j', request);
     return this.innerApiCalls
       .listEndpoints(request, options, wrappedCallback)
       ?.then(
@@ -3115,7 +5604,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IListEndpointsRequest | null,
           protos.google.cloud.agentregistry.v1.IListEndpointsResponse,
         ]) => {
-          this._log.info('listEndpoints values %j', response);
+          this._log.debug('listEndpoints values %j', response);
           return [response, input, output];
         },
       );
@@ -3175,7 +5664,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listEndpoints stream %j', request);
+    this._log.debug('listEndpoints stream %j', request);
     return this.descriptors.page.listEndpoints.createStream(
       this.innerApiCalls.listEndpoints as GaxCall,
       request,
@@ -3240,7 +5729,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listEndpoints iterate %j', request);
+    this._log.debug('listEndpoints iterate %j', request);
     return this.descriptors.page.listEndpoints.asyncIterate(
       this.innerApiCalls['listEndpoints'] as GaxCall,
       request as {},
@@ -3360,11 +5849,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listMcpServers values %j', values);
+          this._log.debug('listMcpServers values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listMcpServers request %j', request);
+    this._log.debug('listMcpServers request %j', request);
     return this.innerApiCalls
       .listMcpServers(request, options, wrappedCallback)
       ?.then(
@@ -3373,7 +5862,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IListMcpServersRequest | null,
           protos.google.cloud.agentregistry.v1.IListMcpServersResponse,
         ]) => {
-          this._log.info('listMcpServers values %j', response);
+          this._log.debug('listMcpServers values %j', response);
           return [response, input, output];
         },
       );
@@ -3423,7 +5912,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMcpServers stream %j', request);
+    this._log.debug('listMcpServers stream %j', request);
     return this.descriptors.page.listMcpServers.createStream(
       this.innerApiCalls.listMcpServers as GaxCall,
       request,
@@ -3478,7 +5967,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMcpServers iterate %j', request);
+    this._log.debug('listMcpServers iterate %j', request);
     return this.descriptors.page.listMcpServers.asyncIterate(
       this.innerApiCalls['listMcpServers'] as GaxCall,
       request as {},
@@ -3635,11 +6124,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('searchMcpServers values %j', values);
+          this._log.debug('searchMcpServers values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('searchMcpServers request %j', request);
+    this._log.debug('searchMcpServers request %j', request);
     return this.innerApiCalls
       .searchMcpServers(request, options, wrappedCallback)
       ?.then(
@@ -3648,7 +6137,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.ISearchMcpServersRequest | null,
           protos.google.cloud.agentregistry.v1.ISearchMcpServersResponse,
         ]) => {
-          this._log.info('searchMcpServers values %j', response);
+          this._log.debug('searchMcpServers values %j', response);
           return [response, input, output];
         },
       );
@@ -3735,7 +6224,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchMcpServers stream %j', request);
+    this._log.debug('searchMcpServers stream %j', request);
     return this.descriptors.page.searchMcpServers.createStream(
       this.innerApiCalls.searchMcpServers as GaxCall,
       request,
@@ -3827,7 +6316,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchMcpServers iterate %j', request);
+    this._log.debug('searchMcpServers iterate %j', request);
     return this.descriptors.page.searchMcpServers.asyncIterate(
       this.innerApiCalls['searchMcpServers'] as GaxCall,
       request as {},
@@ -3956,11 +6445,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listServices values %j', values);
+          this._log.debug('listServices values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listServices request %j', request);
+    this._log.debug('listServices request %j', request);
     return this.innerApiCalls
       .listServices(request, options, wrappedCallback)
       ?.then(
@@ -3969,7 +6458,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IListServicesRequest | null,
           protos.google.cloud.agentregistry.v1.IListServicesResponse,
         ]) => {
-          this._log.info('listServices values %j', response);
+          this._log.debug('listServices values %j', response);
           return [response, input, output];
         },
       );
@@ -4028,7 +6517,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listServices stream %j', request);
+    this._log.debug('listServices stream %j', request);
     return this.descriptors.page.listServices.createStream(
       this.innerApiCalls.listServices as GaxCall,
       request,
@@ -4092,7 +6581,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listServices iterate %j', request);
+    this._log.debug('listServices iterate %j', request);
     return this.descriptors.page.listServices.asyncIterate(
       this.innerApiCalls['listServices'] as GaxCall,
       request as {},
@@ -4214,11 +6703,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBindings values %j', values);
+          this._log.debug('listBindings values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBindings request %j', request);
+    this._log.debug('listBindings request %j', request);
     return this.innerApiCalls
       .listBindings(request, options, wrappedCallback)
       ?.then(
@@ -4227,7 +6716,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IListBindingsRequest | null,
           protos.google.cloud.agentregistry.v1.IListBindingsResponse,
         ]) => {
-          this._log.info('listBindings values %j', response);
+          this._log.debug('listBindings values %j', response);
           return [response, input, output];
         },
       );
@@ -4279,7 +6768,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBindings stream %j', request);
+    this._log.debug('listBindings stream %j', request);
     return this.descriptors.page.listBindings.createStream(
       this.innerApiCalls.listBindings as GaxCall,
       request,
@@ -4336,7 +6825,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBindings iterate %j', request);
+    this._log.debug('listBindings iterate %j', request);
     return this.descriptors.page.listBindings.asyncIterate(
       this.innerApiCalls['listBindings'] as GaxCall,
       request as {},
@@ -4465,11 +6954,11 @@ export class AgentRegistryClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('fetchAvailableBindings values %j', values);
+          this._log.debug('fetchAvailableBindings values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('fetchAvailableBindings request %j', request);
+    this._log.debug('fetchAvailableBindings request %j', request);
     return this.innerApiCalls
       .fetchAvailableBindings(request, options, wrappedCallback)
       ?.then(
@@ -4478,7 +6967,7 @@ export class AgentRegistryClient {
           protos.google.cloud.agentregistry.v1.IFetchAvailableBindingsRequest | null,
           protos.google.cloud.agentregistry.v1.IFetchAvailableBindingsResponse,
         ]) => {
-          this._log.info('fetchAvailableBindings values %j', response);
+          this._log.debug('fetchAvailableBindings values %j', response);
           return [response, input, output];
         },
       );
@@ -4537,7 +7026,7 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('fetchAvailableBindings stream %j', request);
+    this._log.debug('fetchAvailableBindings stream %j', request);
     return this.descriptors.page.fetchAvailableBindings.createStream(
       this.innerApiCalls.fetchAvailableBindings as GaxCall,
       request,
@@ -4601,12 +7090,2317 @@ export class AgentRegistryClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('fetchAvailableBindings iterate %j', request);
+    this._log.debug('fetchAvailableBindings iterate %j', request);
     return this.descriptors.page.fetchAvailableBindings.asyncIterate(
       this.innerApiCalls['fetchAvailableBindings'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.agentregistry.v1.IBinding>;
+  }
+  /**
+   * Lists logical Skills available in a project.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListSkillsRequest
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Use this field to specify filter criteria on list results.
+   *   Filter expressions can be used to restrict results based upon filterable
+   *   fields, where equality operators can be used. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   | Field        | `=` | `<`, `>` |
+   *   |--------------|-----|----------|
+   *   | state        | Yes | No       |
+   *   | targetState  | Yes | No       |
+   *   | createTime   | Yes | Yes      |
+   *   | updateTime   | Yes | Yes      |
+   *
+   *   Examples:
+   *
+   *   * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.Skill|Skill}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listSkillsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listSkills(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkill[],
+      protos.google.cloud.agentregistry.v1.IListSkillsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListSkillsResponse,
+    ]
+  >;
+  listSkills(
+    request: protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+      | protos.google.cloud.agentregistry.v1.IListSkillsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkill
+    >,
+  ): void;
+  listSkills(
+    request: protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+      | protos.google.cloud.agentregistry.v1.IListSkillsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkill
+    >,
+  ): void;
+  listSkills(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+          | protos.google.cloud.agentregistry.v1.IListSkillsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.ISkill
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+      | protos.google.cloud.agentregistry.v1.IListSkillsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkill
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkill[],
+      protos.google.cloud.agentregistry.v1.IListSkillsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListSkillsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+          | protos.google.cloud.agentregistry.v1.IListSkillsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.ISkill
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listSkills values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listSkills request %j', request);
+    return this.innerApiCalls
+      .listSkills(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.ISkill[],
+          protos.google.cloud.agentregistry.v1.IListSkillsRequest | null,
+          protos.google.cloud.agentregistry.v1.IListSkillsResponse,
+        ]) => {
+          this._log.debug('listSkills values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listSkills`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListSkillsRequest
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Use this field to specify filter criteria on list results.
+   *   Filter expressions can be used to restrict results based upon filterable
+   *   fields, where equality operators can be used. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   | Field        | `=` | `<`, `>` |
+   *   |--------------|-----|----------|
+   *   | state        | Yes | No       |
+   *   | targetState  | Yes | No       |
+   *   | createTime   | Yes | Yes      |
+   *   | updateTime   | Yes | Yes      |
+   *
+   *   Examples:
+   *
+   *   * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.Skill|Skill} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listSkillsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listSkillsStream(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listSkills'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listSkills stream %j', request);
+    return this.descriptors.page.listSkills.createStream(
+      this.innerApiCalls.listSkills as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listSkills`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListSkillsRequest
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Use this field to specify filter criteria on list results.
+   *   Filter expressions can be used to restrict results based upon filterable
+   *   fields, where equality operators can be used. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   | Field        | `=` | `<`, `>` |
+   *   |--------------|-----|----------|
+   *   | state        | Yes | No       |
+   *   | targetState  | Yes | No       |
+   *   | createTime   | Yes | Yes      |
+   *   | updateTime   | Yes | Yes      |
+   *
+   *   Examples:
+   *
+   *   * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.Skill|Skill}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_skills.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListSkills_async
+   */
+  listSkillsAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.ISkill> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listSkills'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listSkills iterate %j', request);
+    return this.descriptors.page.listSkills.asyncIterate(
+      this.innerApiCalls['listSkills'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.ISkill>;
+  }
+  /**
+   * Custom deep-search method to filter by frontmatter or query SKILL.md text
+   * blobs.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for SearchSkillsRequest. Format:
+   *   `projects/{project}/locations/{location}`.
+   * @param {google.cloud.agentregistry.v1.SearchType} [request.searchType]
+   *   Optional. The type of search.
+   * @param {string} [request.searchString]
+   *   Optional. Search criteria used to select the Skills to return. If no search
+   *   criteria is specified then all accessible Skills will be returned.
+   *
+   *   Search expressions can be used to restrict results based upon searchable
+   *   fields, where the operators can be used along with the suffix wildcard
+   *   symbol `*`. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   Searchable fields:
+   *
+   *   | Field                     | `=` | `:` | `*` | Keyword Search |
+   *   |---------------------------|-----|-----|-----|----------------|
+   *   | skillId                   | Yes | Yes | Yes | Included       |
+   *   | name                      | No  | Yes | Yes | Included       |
+   *   | displayName               | No  | Yes | Yes | Included       |
+   *   | description               | No  | Yes | No  | Included       |
+   *   | frontmatter.name          | No  | Yes | No  | Included       |
+   *   | frontmatter.description   | No  | Yes | No  | Included       |
+   *   | frontmatter.compatibility | No  | Yes | No  | Included       |
+   *   | frontmatter.license       | No  | Yes | No  | Included       |
+   *
+   *   Examples:
+   *
+   *   * `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
+   *     to find the skill with the specified skill ID.
+   *   * `name:important` to find skills whose name contains `important` as a
+   *     word.
+   *   * `displayName:works*` to find skills whose display name contains words
+   *     that start with `works`.
+   * @param {string} [request.filter]
+   *   Optional. Use this field to specify additional filter criteria on search
+   *   results. Filter expressions can be used to restrict results based upon
+   *   filterable fields, where equality operators can be used. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   | Field        | `=` | `<`, `>` |
+   *   |--------------|-----|----------|
+   *   | state        | Yes | No       |
+   *   | targetState  | Yes | No       |
+   *   | createTime   | Yes | Yes      |
+   *   | updateTime   | Yes | Yes      |
+   *
+   *   Examples:
+   *
+   *   * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of search results to return per page. The page
+   *   size is capped at `100`, even if a larger value is specified. A negative
+   *   value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+   *   `0`, a default value of `20` will be used. The server may return fewer
+   *   results than requested.
+   * @param {string} [request.pageToken]
+   *   Optional. If present, retrieve the next batch of results from the preceding
+   *   call to this method. `page_token` must be the value of `next_page_token`
+   *   from the previous response. The values of all other method parameters, must
+   *   be identical to those in the previous call.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.Skill|Skill}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSkillsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSkills(
+    request?: protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkill[],
+      protos.google.cloud.agentregistry.v1.ISearchSkillsRequest | null,
+      protos.google.cloud.agentregistry.v1.ISearchSkillsResponse,
+    ]
+  >;
+  searchSkills(
+    request: protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+      | protos.google.cloud.agentregistry.v1.ISearchSkillsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkill
+    >,
+  ): void;
+  searchSkills(
+    request: protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+      | protos.google.cloud.agentregistry.v1.ISearchSkillsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkill
+    >,
+  ): void;
+  searchSkills(
+    request?: protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+          | protos.google.cloud.agentregistry.v1.ISearchSkillsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.ISkill
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+      | protos.google.cloud.agentregistry.v1.ISearchSkillsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkill
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkill[],
+      protos.google.cloud.agentregistry.v1.ISearchSkillsRequest | null,
+      protos.google.cloud.agentregistry.v1.ISearchSkillsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+          | protos.google.cloud.agentregistry.v1.ISearchSkillsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.ISkill
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('searchSkills values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('searchSkills request %j', request);
+    return this.innerApiCalls
+      .searchSkills(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.ISkill[],
+          protos.google.cloud.agentregistry.v1.ISearchSkillsRequest | null,
+          protos.google.cloud.agentregistry.v1.ISearchSkillsResponse,
+        ]) => {
+          this._log.debug('searchSkills values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSkills`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for SearchSkillsRequest. Format:
+   *   `projects/{project}/locations/{location}`.
+   * @param {google.cloud.agentregistry.v1.SearchType} [request.searchType]
+   *   Optional. The type of search.
+   * @param {string} [request.searchString]
+   *   Optional. Search criteria used to select the Skills to return. If no search
+   *   criteria is specified then all accessible Skills will be returned.
+   *
+   *   Search expressions can be used to restrict results based upon searchable
+   *   fields, where the operators can be used along with the suffix wildcard
+   *   symbol `*`. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   Searchable fields:
+   *
+   *   | Field                     | `=` | `:` | `*` | Keyword Search |
+   *   |---------------------------|-----|-----|-----|----------------|
+   *   | skillId                   | Yes | Yes | Yes | Included       |
+   *   | name                      | No  | Yes | Yes | Included       |
+   *   | displayName               | No  | Yes | Yes | Included       |
+   *   | description               | No  | Yes | No  | Included       |
+   *   | frontmatter.name          | No  | Yes | No  | Included       |
+   *   | frontmatter.description   | No  | Yes | No  | Included       |
+   *   | frontmatter.compatibility | No  | Yes | No  | Included       |
+   *   | frontmatter.license       | No  | Yes | No  | Included       |
+   *
+   *   Examples:
+   *
+   *   * `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
+   *     to find the skill with the specified skill ID.
+   *   * `name:important` to find skills whose name contains `important` as a
+   *     word.
+   *   * `displayName:works*` to find skills whose display name contains words
+   *     that start with `works`.
+   * @param {string} [request.filter]
+   *   Optional. Use this field to specify additional filter criteria on search
+   *   results. Filter expressions can be used to restrict results based upon
+   *   filterable fields, where equality operators can be used. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   | Field        | `=` | `<`, `>` |
+   *   |--------------|-----|----------|
+   *   | state        | Yes | No       |
+   *   | targetState  | Yes | No       |
+   *   | createTime   | Yes | Yes      |
+   *   | updateTime   | Yes | Yes      |
+   *
+   *   Examples:
+   *
+   *   * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of search results to return per page. The page
+   *   size is capped at `100`, even if a larger value is specified. A negative
+   *   value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+   *   `0`, a default value of `20` will be used. The server may return fewer
+   *   results than requested.
+   * @param {string} [request.pageToken]
+   *   Optional. If present, retrieve the next batch of results from the preceding
+   *   call to this method. `page_token` must be the value of `next_page_token`
+   *   from the previous response. The values of all other method parameters, must
+   *   be identical to those in the previous call.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.Skill|Skill} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSkillsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSkillsStream(
+    request?: protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['searchSkills'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSkills stream %j', request);
+    return this.descriptors.page.searchSkills.createStream(
+      this.innerApiCalls.searchSkills as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSkills`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for SearchSkillsRequest. Format:
+   *   `projects/{project}/locations/{location}`.
+   * @param {google.cloud.agentregistry.v1.SearchType} [request.searchType]
+   *   Optional. The type of search.
+   * @param {string} [request.searchString]
+   *   Optional. Search criteria used to select the Skills to return. If no search
+   *   criteria is specified then all accessible Skills will be returned.
+   *
+   *   Search expressions can be used to restrict results based upon searchable
+   *   fields, where the operators can be used along with the suffix wildcard
+   *   symbol `*`. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   Searchable fields:
+   *
+   *   | Field                     | `=` | `:` | `*` | Keyword Search |
+   *   |---------------------------|-----|-----|-----|----------------|
+   *   | skillId                   | Yes | Yes | Yes | Included       |
+   *   | name                      | No  | Yes | Yes | Included       |
+   *   | displayName               | No  | Yes | Yes | Included       |
+   *   | description               | No  | Yes | No  | Included       |
+   *   | frontmatter.name          | No  | Yes | No  | Included       |
+   *   | frontmatter.description   | No  | Yes | No  | Included       |
+   *   | frontmatter.compatibility | No  | Yes | No  | Included       |
+   *   | frontmatter.license       | No  | Yes | No  | Included       |
+   *
+   *   Examples:
+   *
+   *   * `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
+   *     to find the skill with the specified skill ID.
+   *   * `name:important` to find skills whose name contains `important` as a
+   *     word.
+   *   * `displayName:works*` to find skills whose display name contains words
+   *     that start with `works`.
+   * @param {string} [request.filter]
+   *   Optional. Use this field to specify additional filter criteria on search
+   *   results. Filter expressions can be used to restrict results based upon
+   *   filterable fields, where equality operators can be used. See
+   *   [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+   *   for more details.
+   *
+   *   Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+   *
+   *   | Field        | `=` | `<`, `>` |
+   *   |--------------|-----|----------|
+   *   | state        | Yes | No       |
+   *   | targetState  | Yes | No       |
+   *   | createTime   | Yes | Yes      |
+   *   | updateTime   | Yes | Yes      |
+   *
+   *   Examples:
+   *
+   *   * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of search results to return per page. The page
+   *   size is capped at `100`, even if a larger value is specified. A negative
+   *   value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+   *   `0`, a default value of `20` will be used. The server may return fewer
+   *   results than requested.
+   * @param {string} [request.pageToken]
+   *   Optional. If present, retrieve the next batch of results from the preceding
+   *   call to this method. `page_token` must be the value of `next_page_token`
+   *   from the previous response. The values of all other method parameters, must
+   *   be identical to those in the previous call.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.Skill|Skill}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.search_skills.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_SearchSkills_async
+   */
+  searchSkillsAsync(
+    request?: protos.google.cloud.agentregistry.v1.ISearchSkillsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.ISkill> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['searchSkills'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSkills iterate %j', request);
+    return this.descriptors.page.searchSkills.asyncIterate(
+      this.innerApiCalls['searchSkills'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.ISkill>;
+  }
+  /**
+   * Lists all revisions belonging to a parent Skill.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent logical container name to query.
+   * @param {number} [request.pageSize]
+   *   Optional. Page limit size.
+   * @param {string} [request.pageToken]
+   *   Optional. Page offset token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.SkillRevision|SkillRevision}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listSkillRevisionsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listSkillRevisions(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkillRevision[],
+      protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse,
+    ]
+  >;
+  listSkillRevisions(
+    request: protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+      | protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkillRevision
+    >,
+  ): void;
+  listSkillRevisions(
+    request: protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+      | protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkillRevision
+    >,
+  ): void;
+  listSkillRevisions(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+          | protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.ISkillRevision
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+      | protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.ISkillRevision
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.ISkillRevision[],
+      protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+          | protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.ISkillRevision
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listSkillRevisions values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listSkillRevisions request %j', request);
+    return this.innerApiCalls
+      .listSkillRevisions(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.ISkillRevision[],
+          protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest | null,
+          protos.google.cloud.agentregistry.v1.IListSkillRevisionsResponse,
+        ]) => {
+          this._log.debug('listSkillRevisions values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listSkillRevisions`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent logical container name to query.
+   * @param {number} [request.pageSize]
+   *   Optional. Page limit size.
+   * @param {string} [request.pageToken]
+   *   Optional. Page offset token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.SkillRevision|SkillRevision} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listSkillRevisionsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listSkillRevisionsStream(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listSkillRevisions'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listSkillRevisions stream %j', request);
+    return this.descriptors.page.listSkillRevisions.createStream(
+      this.innerApiCalls.listSkillRevisions as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listSkillRevisions`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent logical container name to query.
+   * @param {number} [request.pageSize]
+   *   Optional. Page limit size.
+   * @param {string} [request.pageToken]
+   *   Optional. Page offset token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.SkillRevision|SkillRevision}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_skill_revisions.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListSkillRevisions_async
+   */
+  listSkillRevisionsAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListSkillRevisionsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.ISkillRevision> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listSkillRevisions'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listSkillRevisions iterate %j', request);
+    return this.descriptors.page.listSkillRevisions.asyncIterate(
+      this.innerApiCalls['listSkillRevisions'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.ISkillRevision>;
+  }
+  /**
+   * Lists all Publishers in a location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent location to query.
+   *   Format: `projects/{project}/locations/{location}`
+   * @param {number} [request.pageSize]
+   *   Optional. Page limit size.
+   * @param {string} [request.pageToken]
+   *   Optional. Page offset token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.Publisher|Publisher}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listPublishersAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listPublishers(
+    request?: protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IPublisher[],
+      protos.google.cloud.agentregistry.v1.IListPublishersRequest | null,
+      protos.google.cloud.agentregistry.v1.IListPublishersResponse,
+    ]
+  >;
+  listPublishers(
+    request: protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+      | protos.google.cloud.agentregistry.v1.IListPublishersResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IPublisher
+    >,
+  ): void;
+  listPublishers(
+    request: protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+      | protos.google.cloud.agentregistry.v1.IListPublishersResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IPublisher
+    >,
+  ): void;
+  listPublishers(
+    request?: protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+          | protos.google.cloud.agentregistry.v1.IListPublishersResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IPublisher
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+      | protos.google.cloud.agentregistry.v1.IListPublishersResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IPublisher
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IPublisher[],
+      protos.google.cloud.agentregistry.v1.IListPublishersRequest | null,
+      protos.google.cloud.agentregistry.v1.IListPublishersResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+          | protos.google.cloud.agentregistry.v1.IListPublishersResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IPublisher
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listPublishers values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listPublishers request %j', request);
+    return this.innerApiCalls
+      .listPublishers(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.IPublisher[],
+          protos.google.cloud.agentregistry.v1.IListPublishersRequest | null,
+          protos.google.cloud.agentregistry.v1.IListPublishersResponse,
+        ]) => {
+          this._log.debug('listPublishers values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listPublishers`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent location to query.
+   *   Format: `projects/{project}/locations/{location}`
+   * @param {number} [request.pageSize]
+   *   Optional. Page limit size.
+   * @param {string} [request.pageToken]
+   *   Optional. Page offset token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.Publisher|Publisher} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listPublishersAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listPublishersStream(
+    request?: protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listPublishers'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listPublishers stream %j', request);
+    return this.descriptors.page.listPublishers.createStream(
+      this.innerApiCalls.listPublishers as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listPublishers`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent location to query.
+   *   Format: `projects/{project}/locations/{location}`
+   * @param {number} [request.pageSize]
+   *   Optional. Page limit size.
+   * @param {string} [request.pageToken]
+   *   Optional. Page offset token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.Publisher|Publisher}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_publishers.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListPublishers_async
+   */
+  listPublishersAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListPublishersRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.IPublisher> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listPublishers'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listPublishers iterate %j', request);
+    return this.descriptors.page.listPublishers.asyncIterate(
+      this.innerApiCalls['listPublishers'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.IPublisher>;
+  }
+  /**
+   * Lists AI Applications in a given project and location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent project and location to query.
+   *   Format: `projects/{project}/locations/{location}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results.
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.AiApplication|AiApplication}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listAiApplicationsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplications(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAiApplication[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse,
+    ]
+  >;
+  listAiApplications(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IAiApplication
+    >,
+  ): void;
+  listAiApplications(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IAiApplication
+    >,
+  ): void;
+  listAiApplications(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IAiApplication
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IAiApplication
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAiApplication[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IAiApplication
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listAiApplications values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listAiApplications request %j', request);
+    return this.innerApiCalls
+      .listAiApplications(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.IAiApplication[],
+          protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest | null,
+          protos.google.cloud.agentregistry.v1.IListAiApplicationsResponse,
+        ]) => {
+          this._log.debug('listAiApplications values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listAiApplications`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent project and location to query.
+   *   Format: `projects/{project}/locations/{location}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results.
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.AiApplication|AiApplication} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listAiApplicationsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplicationsStream(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplications'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplications stream %j', request);
+    return this.descriptors.page.listAiApplications.createStream(
+      this.innerApiCalls.listAiApplications as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listAiApplications`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent project and location to query.
+   *   Format: `projects/{project}/locations/{location}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results.
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.AiApplication|AiApplication}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_ai_applications.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListAiApplications_async
+   */
+  listAiApplicationsAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.IAiApplication> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplications'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplications iterate %j', request);
+    return this.descriptors.page.listAiApplications.asyncIterate(
+      this.innerApiCalls['listAiApplications'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.IAiApplication>;
+  }
+  /**
+   * Lists Agents under an AI Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for ListAiApplicationAgentsRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.Agent|Agent}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listAiApplicationAgentsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplicationAgents(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAgent[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse,
+    ]
+  >;
+  listAiApplicationAgents(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IAgent
+    >,
+  ): void;
+  listAiApplicationAgents(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IAgent
+    >,
+  ): void;
+  listAiApplicationAgents(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IAgent
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IAgent
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IAgent[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IAgent
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listAiApplicationAgents values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listAiApplicationAgents request %j', request);
+    return this.innerApiCalls
+      .listAiApplicationAgents(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.IAgent[],
+          protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest | null,
+          protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsResponse,
+        ]) => {
+          this._log.debug('listAiApplicationAgents values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listAiApplicationAgents`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for ListAiApplicationAgentsRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.Agent|Agent} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listAiApplicationAgentsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplicationAgentsStream(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplicationAgents'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplicationAgents stream %j', request);
+    return this.descriptors.page.listAiApplicationAgents.createStream(
+      this.innerApiCalls.listAiApplicationAgents as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listAiApplicationAgents`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for ListAiApplicationAgentsRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.Agent|Agent}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_ai_application_agents.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListAiApplicationAgents_async
+   */
+  listAiApplicationAgentsAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationAgentsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.IAgent> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplicationAgents'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplicationAgents iterate %j', request);
+    return this.descriptors.page.listAiApplicationAgents.asyncIterate(
+      this.innerApiCalls['listAiApplicationAgents'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.IAgent>;
+  }
+  /**
+   * Lists McpServers under an AI Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for
+   *   ListAiApplicationMcpServersRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.McpServer|McpServer}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listAiApplicationMcpServersAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplicationMcpServers(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IMcpServer[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse,
+    ]
+  >;
+  listAiApplicationMcpServers(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IMcpServer
+    >,
+  ): void;
+  listAiApplicationMcpServers(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IMcpServer
+    >,
+  ): void;
+  listAiApplicationMcpServers(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IMcpServer
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IMcpServer
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IMcpServer[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IMcpServer
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listAiApplicationMcpServers values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listAiApplicationMcpServers request %j', request);
+    return this.innerApiCalls
+      .listAiApplicationMcpServers(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.IMcpServer[],
+          protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest | null,
+          protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersResponse,
+        ]) => {
+          this._log.debug('listAiApplicationMcpServers values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listAiApplicationMcpServers`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for
+   *   ListAiApplicationMcpServersRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.McpServer|McpServer} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listAiApplicationMcpServersAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplicationMcpServersStream(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplicationMcpServers'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplicationMcpServers stream %j', request);
+    return this.descriptors.page.listAiApplicationMcpServers.createStream(
+      this.innerApiCalls.listAiApplicationMcpServers as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listAiApplicationMcpServers`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for
+   *   ListAiApplicationMcpServersRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.McpServer|McpServer}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_ai_application_mcp_servers.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListAiApplicationMcpServers_async
+   */
+  listAiApplicationMcpServersAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationMcpServersRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.IMcpServer> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplicationMcpServers'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplicationMcpServers iterate %j', request);
+    return this.descriptors.page.listAiApplicationMcpServers.asyncIterate(
+      this.innerApiCalls['listAiApplicationMcpServers'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.IMcpServer>;
+  }
+  /**
+   * Lists Findings in a given project and location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListFindingsRequest. Format:
+   *   `projects/{project}/locations/{location}`.
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.Finding|Finding}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listFindingsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listFindings(
+    request?: protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IFinding[],
+      protos.google.cloud.agentregistry.v1.IListFindingsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListFindingsResponse,
+    ]
+  >;
+  listFindings(
+    request: protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+      | protos.google.cloud.agentregistry.v1.IListFindingsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IFinding
+    >,
+  ): void;
+  listFindings(
+    request: protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+      | protos.google.cloud.agentregistry.v1.IListFindingsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IFinding
+    >,
+  ): void;
+  listFindings(
+    request?: protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+          | protos.google.cloud.agentregistry.v1.IListFindingsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IFinding
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+      | protos.google.cloud.agentregistry.v1.IListFindingsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IFinding
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IFinding[],
+      protos.google.cloud.agentregistry.v1.IListFindingsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListFindingsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+          | protos.google.cloud.agentregistry.v1.IListFindingsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IFinding
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listFindings values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listFindings request %j', request);
+    return this.innerApiCalls
+      .listFindings(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.IFinding[],
+          protos.google.cloud.agentregistry.v1.IListFindingsRequest | null,
+          protos.google.cloud.agentregistry.v1.IListFindingsResponse,
+        ]) => {
+          this._log.debug('listFindings values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listFindings`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListFindingsRequest. Format:
+   *   `projects/{project}/locations/{location}`.
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.Finding|Finding} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listFindingsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listFindingsStream(
+    request?: protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listFindings'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listFindings stream %j', request);
+    return this.descriptors.page.listFindings.createStream(
+      this.innerApiCalls.listFindings as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listFindings`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListFindingsRequest. Format:
+   *   `projects/{project}/locations/{location}`.
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.Finding|Finding}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_findings.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListFindings_async
+   */
+  listFindingsAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListFindingsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.IFinding> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listFindings'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listFindings iterate %j', request);
+    return this.descriptors.page.listFindings.asyncIterate(
+      this.innerApiCalls['listFindings'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.IFinding>;
+  }
+  /**
+   * Lists Endpoints under an AI Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for
+   *   ListAiApplicationEndpointsRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.agentregistry.v1.Endpoint|Endpoint}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listAiApplicationEndpointsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplicationEndpoints(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IEndpoint[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse,
+    ]
+  >;
+  listAiApplicationEndpoints(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IEndpoint
+    >,
+  ): void;
+  listAiApplicationEndpoints(
+    request: protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IEndpoint
+    >,
+  ): void;
+  listAiApplicationEndpoints(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IEndpoint
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+      | protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse
+      | null
+      | undefined,
+      protos.google.cloud.agentregistry.v1.IEndpoint
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.agentregistry.v1.IEndpoint[],
+      protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest | null,
+      protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+          | protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse
+          | null
+          | undefined,
+          protos.google.cloud.agentregistry.v1.IEndpoint
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listAiApplicationEndpoints values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listAiApplicationEndpoints request %j', request);
+    return this.innerApiCalls
+      .listAiApplicationEndpoints(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.agentregistry.v1.IEndpoint[],
+          protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest | null,
+          protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsResponse,
+        ]) => {
+          this._log.debug('listAiApplicationEndpoints values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listAiApplicationEndpoints`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for
+   *   ListAiApplicationEndpointsRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.agentregistry.v1.Endpoint|Endpoint} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listAiApplicationEndpointsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAiApplicationEndpointsStream(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplicationEndpoints'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplicationEndpoints stream %j', request);
+    return this.descriptors.page.listAiApplicationEndpoints.createStream(
+      this.innerApiCalls.listAiApplicationEndpoints as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listAiApplicationEndpoints`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value (AI Application) for
+   *   ListAiApplicationEndpointsRequest.
+   *   Format:
+   *   `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.agentregistry.v1.Endpoint|Endpoint}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/agent_registry.list_ai_application_endpoints.js</caption>
+   * region_tag:agentregistry_v1_generated_AgentRegistry_ListAiApplicationEndpoints_async
+   */
+  listAiApplicationEndpointsAsync(
+    request?: protos.google.cloud.agentregistry.v1.IListAiApplicationEndpointsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.agentregistry.v1.IEndpoint> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAiApplicationEndpoints'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAiApplicationEndpoints iterate %j', request);
+    return this.descriptors.page.listAiApplicationEndpoints.asyncIterate(
+      this.innerApiCalls['listAiApplicationEndpoints'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.agentregistry.v1.IEndpoint>;
   }
 
   /**
@@ -4914,52 +9708,107 @@ export class AgentRegistryClient {
   // --------------------
 
   /**
-   * Return a fully-qualified agent resource name string.
+   * Return a fully-qualified aiApplication resource name string.
    *
    * @param {string} project
    * @param {string} location
-   * @param {string} agent
+   * @param {string} ai_application
    * @returns {string} Resource name string.
    */
-  agentPath(project: string, location: string, agent: string) {
-    return this.pathTemplates.agentPathTemplate.render({
+  aiApplicationPath(project: string, location: string, aiApplication: string) {
+    return this.pathTemplates.aiApplicationPathTemplate.render({
       project: project,
       location: location,
-      agent: agent,
+      ai_application: aiApplication,
     });
   }
 
   /**
-   * Parse the project from Agent resource.
+   * Parse the project from AiApplication resource.
    *
-   * @param {string} agentName
-   *   A fully-qualified path representing Agent resource.
+   * @param {string} aiApplicationName
+   *   A fully-qualified path representing AiApplication resource.
    * @returns {string} A string representing the project.
    */
-  matchProjectFromAgentName(agentName: string) {
-    return this.pathTemplates.agentPathTemplate.match(agentName).project;
+  matchProjectFromAiApplicationName(aiApplicationName: string) {
+    return this.pathTemplates.aiApplicationPathTemplate.match(aiApplicationName)
+      .project;
   }
 
   /**
-   * Parse the location from Agent resource.
+   * Parse the location from AiApplication resource.
    *
-   * @param {string} agentName
-   *   A fully-qualified path representing Agent resource.
+   * @param {string} aiApplicationName
+   *   A fully-qualified path representing AiApplication resource.
    * @returns {string} A string representing the location.
    */
-  matchLocationFromAgentName(agentName: string) {
-    return this.pathTemplates.agentPathTemplate.match(agentName).location;
+  matchLocationFromAiApplicationName(aiApplicationName: string) {
+    return this.pathTemplates.aiApplicationPathTemplate.match(aiApplicationName)
+      .location;
   }
 
   /**
-   * Parse the agent from Agent resource.
+   * Parse the ai_application from AiApplication resource.
    *
-   * @param {string} agentName
-   *   A fully-qualified path representing Agent resource.
-   * @returns {string} A string representing the agent.
+   * @param {string} aiApplicationName
+   *   A fully-qualified path representing AiApplication resource.
+   * @returns {string} A string representing the ai_application.
    */
-  matchAgentFromAgentName(agentName: string) {
-    return this.pathTemplates.agentPathTemplate.match(agentName).agent;
+  matchAiApplicationFromAiApplicationName(aiApplicationName: string) {
+    return this.pathTemplates.aiApplicationPathTemplate.match(aiApplicationName)
+      .ai_application;
+  }
+
+  /**
+   * Return a fully-qualified application resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  applicationPath(project: string, location: string, application: string) {
+    return this.pathTemplates.applicationPathTemplate.render({
+      project: project,
+      location: location,
+      application: application,
+    });
+  }
+
+  /**
+   * Parse the project from Application resource.
+   *
+   * @param {string} applicationName
+   *   A fully-qualified path representing Application resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromApplicationName(applicationName: string) {
+    return this.pathTemplates.applicationPathTemplate.match(applicationName)
+      .project;
+  }
+
+  /**
+   * Parse the location from Application resource.
+   *
+   * @param {string} applicationName
+   *   A fully-qualified path representing Application resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromApplicationName(applicationName: string) {
+    return this.pathTemplates.applicationPathTemplate.match(applicationName)
+      .location;
+  }
+
+  /**
+   * Parse the application from Application resource.
+   *
+   * @param {string} applicationName
+   *   A fully-qualified path representing Application resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromApplicationName(applicationName: string) {
+    return this.pathTemplates.applicationPathTemplate.match(applicationName)
+      .application;
   }
 
   /**
@@ -5012,52 +9861,52 @@ export class AgentRegistryClient {
   }
 
   /**
-   * Return a fully-qualified endpoint resource name string.
+   * Return a fully-qualified finding resource name string.
    *
    * @param {string} project
    * @param {string} location
-   * @param {string} endpoint
+   * @param {string} finding
    * @returns {string} Resource name string.
    */
-  endpointPath(project: string, location: string, endpoint: string) {
-    return this.pathTemplates.endpointPathTemplate.render({
+  findingPath(project: string, location: string, finding: string) {
+    return this.pathTemplates.findingPathTemplate.render({
       project: project,
       location: location,
-      endpoint: endpoint,
+      finding: finding,
     });
   }
 
   /**
-   * Parse the project from Endpoint resource.
+   * Parse the project from Finding resource.
    *
-   * @param {string} endpointName
-   *   A fully-qualified path representing Endpoint resource.
+   * @param {string} findingName
+   *   A fully-qualified path representing Finding resource.
    * @returns {string} A string representing the project.
    */
-  matchProjectFromEndpointName(endpointName: string) {
-    return this.pathTemplates.endpointPathTemplate.match(endpointName).project;
+  matchProjectFromFindingName(findingName: string) {
+    return this.pathTemplates.findingPathTemplate.match(findingName).project;
   }
 
   /**
-   * Parse the location from Endpoint resource.
+   * Parse the location from Finding resource.
    *
-   * @param {string} endpointName
-   *   A fully-qualified path representing Endpoint resource.
+   * @param {string} findingName
+   *   A fully-qualified path representing Finding resource.
    * @returns {string} A string representing the location.
    */
-  matchLocationFromEndpointName(endpointName: string) {
-    return this.pathTemplates.endpointPathTemplate.match(endpointName).location;
+  matchLocationFromFindingName(findingName: string) {
+    return this.pathTemplates.findingPathTemplate.match(findingName).location;
   }
 
   /**
-   * Parse the endpoint from Endpoint resource.
+   * Parse the finding from Finding resource.
    *
-   * @param {string} endpointName
-   *   A fully-qualified path representing Endpoint resource.
-   * @returns {string} A string representing the endpoint.
+   * @param {string} findingName
+   *   A fully-qualified path representing Finding resource.
+   * @returns {string} A string representing the finding.
    */
-  matchEndpointFromEndpointName(endpointName: string) {
-    return this.pathTemplates.endpointPathTemplate.match(endpointName).endpoint;
+  matchFindingFromFindingName(findingName: string) {
+    return this.pathTemplates.findingPathTemplate.match(findingName).finding;
   }
 
   /**
@@ -5097,58 +9946,6 @@ export class AgentRegistryClient {
   }
 
   /**
-   * Return a fully-qualified mcpServer resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} mcp_server
-   * @returns {string} Resource name string.
-   */
-  mcpServerPath(project: string, location: string, mcpServer: string) {
-    return this.pathTemplates.mcpServerPathTemplate.render({
-      project: project,
-      location: location,
-      mcp_server: mcpServer,
-    });
-  }
-
-  /**
-   * Parse the project from McpServer resource.
-   *
-   * @param {string} mcpServerName
-   *   A fully-qualified path representing McpServer resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMcpServerName(mcpServerName: string) {
-    return this.pathTemplates.mcpServerPathTemplate.match(mcpServerName)
-      .project;
-  }
-
-  /**
-   * Parse the location from McpServer resource.
-   *
-   * @param {string} mcpServerName
-   *   A fully-qualified path representing McpServer resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMcpServerName(mcpServerName: string) {
-    return this.pathTemplates.mcpServerPathTemplate.match(mcpServerName)
-      .location;
-  }
-
-  /**
-   * Parse the mcp_server from McpServer resource.
-   *
-   * @param {string} mcpServerName
-   *   A fully-qualified path representing McpServer resource.
-   * @returns {string} A string representing the mcp_server.
-   */
-  matchMcpServerFromMcpServerName(mcpServerName: string) {
-    return this.pathTemplates.mcpServerPathTemplate.match(mcpServerName)
-      .mcp_server;
-  }
-
-  /**
    * Return a fully-qualified project resource name string.
    *
    * @param {string} project
@@ -5169,6 +9966,500 @@ export class AgentRegistryClient {
    */
   matchProjectFromProjectName(projectName: string) {
     return this.pathTemplates.projectPathTemplate.match(projectName).project;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationAgents resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent
+   * @returns {string} Resource name string.
+   */
+  projectLocationAgentsPath(project: string, location: string, agent: string) {
+    return this.pathTemplates.projectLocationAgentsPathTemplate.render({
+      project: project,
+      location: location,
+      agent: agent,
+    });
+  }
+
+  /**
+   * Parse the project from ProjectLocationAgents resource.
+   *
+   * @param {string} projectLocationAgentsName
+   *   A fully-qualified path representing project_location_agents resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationAgentsName(projectLocationAgentsName: string) {
+    return this.pathTemplates.projectLocationAgentsPathTemplate.match(
+      projectLocationAgentsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationAgents resource.
+   *
+   * @param {string} projectLocationAgentsName
+   *   A fully-qualified path representing project_location_agents resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationAgentsName(
+    projectLocationAgentsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAgentsPathTemplate.match(
+      projectLocationAgentsName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent from ProjectLocationAgents resource.
+   *
+   * @param {string} projectLocationAgentsName
+   *   A fully-qualified path representing project_location_agents resource.
+   * @returns {string} A string representing the agent.
+   */
+  matchAgentFromProjectLocationAgentsName(projectLocationAgentsName: string) {
+    return this.pathTemplates.projectLocationAgentsPathTemplate.match(
+      projectLocationAgentsName,
+    ).agent;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationAiApplicationAgents resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} ai_application
+   * @param {string} agent
+   * @returns {string} Resource name string.
+   */
+  projectLocationAiApplicationAgentsPath(
+    project: string,
+    location: string,
+    aiApplication: string,
+    agent: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationAgentsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        ai_application: aiApplication,
+        agent: agent,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationAiApplicationAgents resource.
+   *
+   * @param {string} projectLocationAiApplicationAgentsName
+   *   A fully-qualified path representing project_location_ai_application_agents resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationAiApplicationAgentsName(
+    projectLocationAiApplicationAgentsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationAgentsPathTemplate.match(
+      projectLocationAiApplicationAgentsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationAiApplicationAgents resource.
+   *
+   * @param {string} projectLocationAiApplicationAgentsName
+   *   A fully-qualified path representing project_location_ai_application_agents resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationAiApplicationAgentsName(
+    projectLocationAiApplicationAgentsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationAgentsPathTemplate.match(
+      projectLocationAiApplicationAgentsName,
+    ).location;
+  }
+
+  /**
+   * Parse the ai_application from ProjectLocationAiApplicationAgents resource.
+   *
+   * @param {string} projectLocationAiApplicationAgentsName
+   *   A fully-qualified path representing project_location_ai_application_agents resource.
+   * @returns {string} A string representing the ai_application.
+   */
+  matchAiApplicationFromProjectLocationAiApplicationAgentsName(
+    projectLocationAiApplicationAgentsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationAgentsPathTemplate.match(
+      projectLocationAiApplicationAgentsName,
+    ).ai_application;
+  }
+
+  /**
+   * Parse the agent from ProjectLocationAiApplicationAgents resource.
+   *
+   * @param {string} projectLocationAiApplicationAgentsName
+   *   A fully-qualified path representing project_location_ai_application_agents resource.
+   * @returns {string} A string representing the agent.
+   */
+  matchAgentFromProjectLocationAiApplicationAgentsName(
+    projectLocationAiApplicationAgentsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationAgentsPathTemplate.match(
+      projectLocationAiApplicationAgentsName,
+    ).agent;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationAiApplicationEndpoints resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} ai_application
+   * @param {string} endpoint
+   * @returns {string} Resource name string.
+   */
+  projectLocationAiApplicationEndpointsPath(
+    project: string,
+    location: string,
+    aiApplication: string,
+    endpoint: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationEndpointsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        ai_application: aiApplication,
+        endpoint: endpoint,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationAiApplicationEndpoints resource.
+   *
+   * @param {string} projectLocationAiApplicationEndpointsName
+   *   A fully-qualified path representing project_location_ai_application_endpoints resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationAiApplicationEndpointsName(
+    projectLocationAiApplicationEndpointsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationEndpointsPathTemplate.match(
+      projectLocationAiApplicationEndpointsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationAiApplicationEndpoints resource.
+   *
+   * @param {string} projectLocationAiApplicationEndpointsName
+   *   A fully-qualified path representing project_location_ai_application_endpoints resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationAiApplicationEndpointsName(
+    projectLocationAiApplicationEndpointsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationEndpointsPathTemplate.match(
+      projectLocationAiApplicationEndpointsName,
+    ).location;
+  }
+
+  /**
+   * Parse the ai_application from ProjectLocationAiApplicationEndpoints resource.
+   *
+   * @param {string} projectLocationAiApplicationEndpointsName
+   *   A fully-qualified path representing project_location_ai_application_endpoints resource.
+   * @returns {string} A string representing the ai_application.
+   */
+  matchAiApplicationFromProjectLocationAiApplicationEndpointsName(
+    projectLocationAiApplicationEndpointsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationEndpointsPathTemplate.match(
+      projectLocationAiApplicationEndpointsName,
+    ).ai_application;
+  }
+
+  /**
+   * Parse the endpoint from ProjectLocationAiApplicationEndpoints resource.
+   *
+   * @param {string} projectLocationAiApplicationEndpointsName
+   *   A fully-qualified path representing project_location_ai_application_endpoints resource.
+   * @returns {string} A string representing the endpoint.
+   */
+  matchEndpointFromProjectLocationAiApplicationEndpointsName(
+    projectLocationAiApplicationEndpointsName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationEndpointsPathTemplate.match(
+      projectLocationAiApplicationEndpointsName,
+    ).endpoint;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationAiApplicationMcpServers resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} ai_application
+   * @param {string} mcp_server
+   * @returns {string} Resource name string.
+   */
+  projectLocationAiApplicationMcpServersPath(
+    project: string,
+    location: string,
+    aiApplication: string,
+    mcpServer: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationMcpServersPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        ai_application: aiApplication,
+        mcp_server: mcpServer,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationAiApplicationMcpServers resource.
+   *
+   * @param {string} projectLocationAiApplicationMcpServersName
+   *   A fully-qualified path representing project_location_ai_application_mcpServers resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationAiApplicationMcpServersName(
+    projectLocationAiApplicationMcpServersName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationMcpServersPathTemplate.match(
+      projectLocationAiApplicationMcpServersName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationAiApplicationMcpServers resource.
+   *
+   * @param {string} projectLocationAiApplicationMcpServersName
+   *   A fully-qualified path representing project_location_ai_application_mcpServers resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationAiApplicationMcpServersName(
+    projectLocationAiApplicationMcpServersName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationMcpServersPathTemplate.match(
+      projectLocationAiApplicationMcpServersName,
+    ).location;
+  }
+
+  /**
+   * Parse the ai_application from ProjectLocationAiApplicationMcpServers resource.
+   *
+   * @param {string} projectLocationAiApplicationMcpServersName
+   *   A fully-qualified path representing project_location_ai_application_mcpServers resource.
+   * @returns {string} A string representing the ai_application.
+   */
+  matchAiApplicationFromProjectLocationAiApplicationMcpServersName(
+    projectLocationAiApplicationMcpServersName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationMcpServersPathTemplate.match(
+      projectLocationAiApplicationMcpServersName,
+    ).ai_application;
+  }
+
+  /**
+   * Parse the mcp_server from ProjectLocationAiApplicationMcpServers resource.
+   *
+   * @param {string} projectLocationAiApplicationMcpServersName
+   *   A fully-qualified path representing project_location_ai_application_mcpServers resource.
+   * @returns {string} A string representing the mcp_server.
+   */
+  matchMcpServerFromProjectLocationAiApplicationMcpServersName(
+    projectLocationAiApplicationMcpServersName: string,
+  ) {
+    return this.pathTemplates.projectLocationAiApplicationMcpServersPathTemplate.match(
+      projectLocationAiApplicationMcpServersName,
+    ).mcp_server;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationEndpoints resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} endpoint
+   * @returns {string} Resource name string.
+   */
+  projectLocationEndpointsPath(
+    project: string,
+    location: string,
+    endpoint: string,
+  ) {
+    return this.pathTemplates.projectLocationEndpointsPathTemplate.render({
+      project: project,
+      location: location,
+      endpoint: endpoint,
+    });
+  }
+
+  /**
+   * Parse the project from ProjectLocationEndpoints resource.
+   *
+   * @param {string} projectLocationEndpointsName
+   *   A fully-qualified path representing project_location_endpoints resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationEndpointsName(
+    projectLocationEndpointsName: string,
+  ) {
+    return this.pathTemplates.projectLocationEndpointsPathTemplate.match(
+      projectLocationEndpointsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationEndpoints resource.
+   *
+   * @param {string} projectLocationEndpointsName
+   *   A fully-qualified path representing project_location_endpoints resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationEndpointsName(
+    projectLocationEndpointsName: string,
+  ) {
+    return this.pathTemplates.projectLocationEndpointsPathTemplate.match(
+      projectLocationEndpointsName,
+    ).location;
+  }
+
+  /**
+   * Parse the endpoint from ProjectLocationEndpoints resource.
+   *
+   * @param {string} projectLocationEndpointsName
+   *   A fully-qualified path representing project_location_endpoints resource.
+   * @returns {string} A string representing the endpoint.
+   */
+  matchEndpointFromProjectLocationEndpointsName(
+    projectLocationEndpointsName: string,
+  ) {
+    return this.pathTemplates.projectLocationEndpointsPathTemplate.match(
+      projectLocationEndpointsName,
+    ).endpoint;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMcpServers resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} mcp_server
+   * @returns {string} Resource name string.
+   */
+  projectLocationMcpServersPath(
+    project: string,
+    location: string,
+    mcpServer: string,
+  ) {
+    return this.pathTemplates.projectLocationMcpServersPathTemplate.render({
+      project: project,
+      location: location,
+      mcp_server: mcpServer,
+    });
+  }
+
+  /**
+   * Parse the project from ProjectLocationMcpServers resource.
+   *
+   * @param {string} projectLocationMcpServersName
+   *   A fully-qualified path representing project_location_mcpServers resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMcpServersName(
+    projectLocationMcpServersName: string,
+  ) {
+    return this.pathTemplates.projectLocationMcpServersPathTemplate.match(
+      projectLocationMcpServersName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMcpServers resource.
+   *
+   * @param {string} projectLocationMcpServersName
+   *   A fully-qualified path representing project_location_mcpServers resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMcpServersName(
+    projectLocationMcpServersName: string,
+  ) {
+    return this.pathTemplates.projectLocationMcpServersPathTemplate.match(
+      projectLocationMcpServersName,
+    ).location;
+  }
+
+  /**
+   * Parse the mcp_server from ProjectLocationMcpServers resource.
+   *
+   * @param {string} projectLocationMcpServersName
+   *   A fully-qualified path representing project_location_mcpServers resource.
+   * @returns {string} A string representing the mcp_server.
+   */
+  matchMcpServerFromProjectLocationMcpServersName(
+    projectLocationMcpServersName: string,
+  ) {
+    return this.pathTemplates.projectLocationMcpServersPathTemplate.match(
+      projectLocationMcpServersName,
+    ).mcp_server;
+  }
+
+  /**
+   * Return a fully-qualified publisher resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} publisher
+   * @returns {string} Resource name string.
+   */
+  publisherPath(project: string, location: string, publisher: string) {
+    return this.pathTemplates.publisherPathTemplate.render({
+      project: project,
+      location: location,
+      publisher: publisher,
+    });
+  }
+
+  /**
+   * Parse the project from Publisher resource.
+   *
+   * @param {string} publisherName
+   *   A fully-qualified path representing Publisher resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromPublisherName(publisherName: string) {
+    return this.pathTemplates.publisherPathTemplate.match(publisherName)
+      .project;
+  }
+
+  /**
+   * Parse the location from Publisher resource.
+   *
+   * @param {string} publisherName
+   *   A fully-qualified path representing Publisher resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromPublisherName(publisherName: string) {
+    return this.pathTemplates.publisherPathTemplate.match(publisherName)
+      .location;
+  }
+
+  /**
+   * Parse the publisher from Publisher resource.
+   *
+   * @param {string} publisherName
+   *   A fully-qualified path representing Publisher resource.
+   * @returns {string} A string representing the publisher.
+   */
+  matchPublisherFromPublisherName(publisherName: string) {
+    return this.pathTemplates.publisherPathTemplate.match(publisherName)
+      .publisher;
   }
 
   /**
@@ -5218,6 +10509,166 @@ export class AgentRegistryClient {
    */
   matchServiceFromServiceName(serviceName: string) {
     return this.pathTemplates.servicePathTemplate.match(serviceName).service;
+  }
+
+  /**
+   * Return a fully-qualified skill resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} skill
+   * @returns {string} Resource name string.
+   */
+  skillPath(project: string, location: string, skill: string) {
+    return this.pathTemplates.skillPathTemplate.render({
+      project: project,
+      location: location,
+      skill: skill,
+    });
+  }
+
+  /**
+   * Parse the project from Skill resource.
+   *
+   * @param {string} skillName
+   *   A fully-qualified path representing Skill resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSkillName(skillName: string) {
+    return this.pathTemplates.skillPathTemplate.match(skillName).project;
+  }
+
+  /**
+   * Parse the location from Skill resource.
+   *
+   * @param {string} skillName
+   *   A fully-qualified path representing Skill resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromSkillName(skillName: string) {
+    return this.pathTemplates.skillPathTemplate.match(skillName).location;
+  }
+
+  /**
+   * Parse the skill from Skill resource.
+   *
+   * @param {string} skillName
+   *   A fully-qualified path representing Skill resource.
+   * @returns {string} A string representing the skill.
+   */
+  matchSkillFromSkillName(skillName: string) {
+    return this.pathTemplates.skillPathTemplate.match(skillName).skill;
+  }
+
+  /**
+   * Return a fully-qualified skillEncryptionSpec resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @returns {string} Resource name string.
+   */
+  skillEncryptionSpecPath(project: string, location: string) {
+    return this.pathTemplates.skillEncryptionSpecPathTemplate.render({
+      project: project,
+      location: location,
+    });
+  }
+
+  /**
+   * Parse the project from SkillEncryptionSpec resource.
+   *
+   * @param {string} skillEncryptionSpecName
+   *   A fully-qualified path representing SkillEncryptionSpec resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSkillEncryptionSpecName(skillEncryptionSpecName: string) {
+    return this.pathTemplates.skillEncryptionSpecPathTemplate.match(
+      skillEncryptionSpecName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from SkillEncryptionSpec resource.
+   *
+   * @param {string} skillEncryptionSpecName
+   *   A fully-qualified path representing SkillEncryptionSpec resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromSkillEncryptionSpecName(skillEncryptionSpecName: string) {
+    return this.pathTemplates.skillEncryptionSpecPathTemplate.match(
+      skillEncryptionSpecName,
+    ).location;
+  }
+
+  /**
+   * Return a fully-qualified skillRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} skill
+   * @param {string} revision
+   * @returns {string} Resource name string.
+   */
+  skillRevisionPath(
+    project: string,
+    location: string,
+    skill: string,
+    revision: string,
+  ) {
+    return this.pathTemplates.skillRevisionPathTemplate.render({
+      project: project,
+      location: location,
+      skill: skill,
+      revision: revision,
+    });
+  }
+
+  /**
+   * Parse the project from SkillRevision resource.
+   *
+   * @param {string} skillRevisionName
+   *   A fully-qualified path representing SkillRevision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSkillRevisionName(skillRevisionName: string) {
+    return this.pathTemplates.skillRevisionPathTemplate.match(skillRevisionName)
+      .project;
+  }
+
+  /**
+   * Parse the location from SkillRevision resource.
+   *
+   * @param {string} skillRevisionName
+   *   A fully-qualified path representing SkillRevision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromSkillRevisionName(skillRevisionName: string) {
+    return this.pathTemplates.skillRevisionPathTemplate.match(skillRevisionName)
+      .location;
+  }
+
+  /**
+   * Parse the skill from SkillRevision resource.
+   *
+   * @param {string} skillRevisionName
+   *   A fully-qualified path representing SkillRevision resource.
+   * @returns {string} A string representing the skill.
+   */
+  matchSkillFromSkillRevisionName(skillRevisionName: string) {
+    return this.pathTemplates.skillRevisionPathTemplate.match(skillRevisionName)
+      .skill;
+  }
+
+  /**
+   * Parse the revision from SkillRevision resource.
+   *
+   * @param {string} skillRevisionName
+   *   A fully-qualified path representing SkillRevision resource.
+   * @returns {string} A string representing the revision.
+   */
+  matchRevisionFromSkillRevisionName(skillRevisionName: string) {
+    return this.pathTemplates.skillRevisionPathTemplate.match(skillRevisionName)
+      .revision;
   }
 
   /**

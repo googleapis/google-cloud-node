@@ -615,6 +615,11 @@
                             "externalIpv6PrefixLength"
                           ]
                         },
+                        "_ipCollection": {
+                          "oneof": [
+                            "ipCollection"
+                          ]
+                        },
                         "_kind": {
                           "oneof": [
                             "kind"
@@ -667,6 +672,13 @@
                         "externalIpv6PrefixLength": {
                           "type": "int32",
                           "id": 425672143,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "ipCollection": {
+                          "type": "string",
+                          "id": 176818358,
                           "options": {
                             "proto3_optional": true
                           }
@@ -1932,6 +1944,11 @@
                             "network"
                           ]
                         },
+                        "_networkAttachment": {
+                          "oneof": [
+                            "networkAttachment"
+                          ]
+                        },
                         "_networkTier": {
                           "oneof": [
                             "networkTier"
@@ -1955,6 +1972,11 @@
                         "_selfLink": {
                           "oneof": [
                             "selfLink"
+                          ]
+                        },
+                        "_serviceClassId": {
+                          "oneof": [
+                            "serviceClassId"
                           ]
                         },
                         "_status": {
@@ -2058,6 +2080,13 @@
                             "proto3_optional": true
                           }
                         },
+                        "networkAttachment": {
+                          "type": "string",
+                          "id": 224644052,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "networkTier": {
                           "type": "string",
                           "id": 517397843,
@@ -2089,6 +2118,13 @@
                         "selfLink": {
                           "type": "string",
                           "id": 456214797,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "serviceClassId": {
+                          "type": "string",
+                          "id": 422763404,
                           "options": {
                             "proto3_optional": true
                           }
@@ -2153,6 +2189,8 @@
                             "GCE_ENDPOINT": 230515243,
                             "IPSEC_INTERCONNECT": 340437251,
                             "NAT_AUTO": 163666477,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0": 119932186,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1": 119932187,
                             "PRIVATE_SERVICE_CONNECT": 48134724,
                             "SERVERLESS": 270492508,
                             "SHARED_LOADBALANCER_VIP": 294447572,
@@ -10124,6 +10162,11 @@
                             "description"
                           ]
                         },
+                        "_dynamicForwarding": {
+                          "oneof": [
+                            "dynamicForwarding"
+                          ]
+                        },
                         "_edgeSecurityPolicy": {
                           "oneof": [
                             "edgeSecurityPolicy"
@@ -10375,6 +10418,13 @@
                         "description": {
                           "type": "string",
                           "id": 422937596,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "dynamicForwarding": {
+                          "type": "BackendServiceDynamicForwarding",
+                          "id": 719613,
                           "options": {
                             "proto3_optional": true
                           }
@@ -10673,6 +10723,7 @@
                             "UNDEFINED_LOAD_BALANCING_SCHEME": 0,
                             "EXTERNAL": 35607499,
                             "EXTERNAL_MANAGED": 512006923,
+                            "EXTERNAL_PASSTHROUGH": 216895232,
                             "INTERNAL": 279295677,
                             "INTERNAL_MANAGED": 37350397,
                             "INTERNAL_SELF_MANAGED": 236211150,
@@ -11084,6 +11135,93 @@
                         "name": {
                           "type": "string",
                           "id": 3373707,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "BackendServiceDynamicForwarding": {
+                      "oneofs": {
+                        "_forwardProxy": {
+                          "oneof": [
+                            "forwardProxy"
+                          ]
+                        },
+                        "_ipPortSelection": {
+                          "oneof": [
+                            "ipPortSelection"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "forwardProxy": {
+                          "type": "BackendServiceDynamicForwardingForwardProxy",
+                          "id": 483776628,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "ipPortSelection": {
+                          "type": "BackendServiceDynamicForwardingIpPortSelection",
+                          "id": 527934822,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "BackendServiceDynamicForwardingForwardProxy": {
+                      "oneofs": {
+                        "_enabled": {
+                          "oneof": [
+                            "enabled"
+                          ]
+                        },
+                        "_proxyMode": {
+                          "oneof": [
+                            "proxyMode"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "enabled": {
+                          "type": "bool",
+                          "id": 1018689,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "proxyMode": {
+                          "type": "string",
+                          "id": 286358740,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "ProxyMode": {
+                          "values": {
+                            "UNDEFINED_PROXY_MODE": 0,
+                            "CLOUD_RUN": 214253889,
+                            "DIRECT_FORWARDING": 492448019
+                          }
+                        }
+                      }
+                    },
+                    "BackendServiceDynamicForwardingIpPortSelection": {
+                      "oneofs": {
+                        "_enabled": {
+                          "oneof": [
+                            "enabled"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "enabled": {
+                          "type": "bool",
+                          "id": 1018689,
                           "options": {
                             "proto3_optional": true
                           }
@@ -13008,9 +13146,24 @@
                     },
                     "CacheInvalidationRule": {
                       "oneofs": {
+                        "_backendService": {
+                          "oneof": [
+                            "backendService"
+                          ]
+                        },
+                        "_contentType": {
+                          "oneof": [
+                            "contentType"
+                          ]
+                        },
                         "_host": {
                           "oneof": [
                             "host"
+                          ]
+                        },
+                        "_httpStatus": {
+                          "oneof": [
+                            "httpStatus"
                           ]
                         },
                         "_path": {
@@ -13020,14 +13173,35 @@
                         }
                       },
                       "fields": {
+                        "backendService": {
+                          "type": "string",
+                          "id": 306946058,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "cacheTags": {
                           "rule": "repeated",
                           "type": "string",
                           "id": 29073078
                         },
+                        "contentType": {
+                          "type": "string",
+                          "id": 294975296,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "host": {
                           "type": "string",
                           "id": 3208616,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "httpStatus": {
+                          "type": "int32",
+                          "id": 468949897,
                           "options": {
                             "proto3_optional": true
                           }
@@ -13218,6 +13392,7 @@
                         "CacheMode": {
                           "values": {
                             "UNDEFINED_CACHE_MODE": 0,
+                            "BYPASS_CACHE": 372518219,
                             "CACHE_ALL_STATIC": 355027945,
                             "FORCE_CACHE_ALL": 486026928,
                             "USE_ORIGIN_HEADERS": 55380261
@@ -14774,6 +14949,8 @@
                             "MEMORY_OPTIMIZED": 281753417,
                             "MEMORY_OPTIMIZED_M3": 276301372,
                             "MEMORY_OPTIMIZED_M4": 276301373,
+                            "MEMORY_OPTIMIZED_M4N": 512278961,
+                            "MEMORY_OPTIMIZED_M4N_6TB": 69895574,
                             "MEMORY_OPTIMIZED_M4_6TB": 210543650,
                             "MEMORY_OPTIMIZED_X4_1440_24T": 206669823,
                             "MEMORY_OPTIMIZED_X4_16TB": 183089120,
@@ -14784,6 +14961,11 @@
                             "MEMORY_OPTIMIZED_X4_480_8T": 478547804,
                             "MEMORY_OPTIMIZED_X4_960_12T": 424752410,
                             "MEMORY_OPTIMIZED_X4_960_16T": 424752534,
+                            "MEMORY_OPTIMIZED_X5_1376_24T": 287823040,
+                            "MEMORY_OPTIMIZED_X5_1376_32T": 287823939,
+                            "MEMORY_OPTIMIZED_X5_2064_48T": 411390009,
+                            "MEMORY_OPTIMIZED_X5_688_12T": 314400670,
+                            "MEMORY_OPTIMIZED_X5_688_16T": 314400794,
                             "NETWORK_OPTIMIZED_C4N": 147027572,
                             "NETWORK_OPTIMIZED_U4C": 147044859,
                             "NETWORK_OPTIMIZED_U4P": 147044872,
@@ -15388,6 +15570,11 @@
                             "confidentialInstanceType"
                           ]
                         },
+                        "_confidentialParavisorConfig": {
+                          "oneof": [
+                            "confidentialParavisorConfig"
+                          ]
+                        },
                         "_enableConfidentialCompute": {
                           "oneof": [
                             "enableConfidentialCompute"
@@ -15398,6 +15585,13 @@
                         "confidentialInstanceType": {
                           "type": "string",
                           "id": 43484717,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "confidentialParavisorConfig": {
+                          "type": "ConfidentialParavisorConfig",
+                          "id": 99055285,
                           "options": {
                             "proto3_optional": true
                           }
@@ -15420,6 +15614,54 @@
                             "SEV": 81988,
                             "SEV_SNP": 21753562,
                             "TDX": 82920
+                          }
+                        }
+                      }
+                    },
+                    "ConfidentialParavisorConfig": {
+                      "oneofs": {
+                        "_confidentialTpmType": {
+                          "oneof": [
+                            "confidentialTpmType"
+                          ]
+                        },
+                        "_sevSnpIrqMode": {
+                          "oneof": [
+                            "sevSnpIrqMode"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "confidentialTpmType": {
+                          "type": "string",
+                          "id": 61175327,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "sevSnpIrqMode": {
+                          "type": "string",
+                          "id": 195957407,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "ConfidentialTpmType": {
+                          "values": {
+                            "UNDEFINED_CONFIDENTIAL_TPM_TYPE": 0,
+                            "CONFIDENTIAL_TPM_TYPE_UNSPECIFIED": 93357335,
+                            "EPHEMERAL": 128756093,
+                            "NO_CC_TPM": 318240048
+                          }
+                        },
+                        "SevSnpIrqMode": {
+                          "values": {
+                            "UNDEFINED_SEV_SNP_IRQ_MODE": 0,
+                            "RESTRICTED": 261551195,
+                            "SEV_SNP_IRQ_MODE_UNSPECIFIED": 516327895,
+                            "UNRESTRICTED": 457266100
                           }
                         }
                       }
@@ -21116,6 +21358,26 @@
                             "sourceInstantSnapshotId"
                           ]
                         },
+                        "_sourceMachineImage": {
+                          "oneof": [
+                            "sourceMachineImage"
+                          ]
+                        },
+                        "_sourceMachineImageDiskDeviceName": {
+                          "oneof": [
+                            "sourceMachineImageDiskDeviceName"
+                          ]
+                        },
+                        "_sourceMachineImageEncryptionKey": {
+                          "oneof": [
+                            "sourceMachineImageEncryptionKey"
+                          ]
+                        },
+                        "_sourceMachineImageId": {
+                          "oneof": [
+                            "sourceMachineImageId"
+                          ]
+                        },
                         "_sourceSnapshot": {
                           "oneof": [
                             "sourceSnapshot"
@@ -21427,6 +21689,34 @@
                         "sourceInstantSnapshotId": {
                           "type": "string",
                           "id": 287582708,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "sourceMachineImage": {
+                          "type": "string",
+                          "id": 21769791,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "sourceMachineImageDiskDeviceName": {
+                          "type": "string",
+                          "id": 68623666,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "sourceMachineImageEncryptionKey": {
+                          "type": "CustomerEncryptionKey",
+                          "id": 192839075,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "sourceMachineImageId": {
+                          "type": "string",
+                          "id": 3876635,
                           "options": {
                             "proto3_optional": true
                           }
@@ -22420,6 +22710,33 @@
                           "id": 359484031,
                           "options": {
                             "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "DynamicCompressionPolicy": {
+                      "oneofs": {
+                        "_compressionMode": {
+                          "oneof": [
+                            "compressionMode"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "compressionMode": {
+                          "type": "string",
+                          "id": 95520988,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "CompressionMode": {
+                          "values": {
+                            "UNDEFINED_COMPRESSION_MODE": 0,
+                            "AUTOMATIC": 165298699,
+                            "DISABLED": 516696700
                           }
                         }
                       }
@@ -23591,6 +23908,11 @@
                             "parent"
                           ]
                         },
+                        "_policySource": {
+                          "oneof": [
+                            "policySource"
+                          ]
+                        },
                         "_policyType": {
                           "oneof": [
                             "policyType"
@@ -23689,6 +24011,13 @@
                             "proto3_optional": true
                           }
                         },
+                        "policySource": {
+                          "type": "string",
+                          "id": 232383432,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "policyType": {
                           "type": "string",
                           "id": 18158119,
@@ -23738,6 +24067,13 @@
                         }
                       },
                       "nested": {
+                        "PolicySource": {
+                          "values": {
+                            "UNDEFINED_POLICY_SOURCE": 0,
+                            "SYSTEM": 313484847,
+                            "USER_DEFINED": 491485557
+                          }
+                        },
                         "PolicyType": {
                           "values": {
                             "UNDEFINED_POLICY_TYPE": 0,
@@ -24409,6 +24745,11 @@
                             "allowPscGlobalAccess"
                           ]
                         },
+                        "_availabilityGroup": {
+                          "oneof": [
+                            "availabilityGroup"
+                          ]
+                        },
                         "_backendService": {
                           "oneof": [
                             "backendService"
@@ -24499,6 +24840,11 @@
                             "noAutomateDnsZone"
                           ]
                         },
+                        "_parentForwardingRule": {
+                          "oneof": [
+                            "parentForwardingRule"
+                          ]
+                        },
                         "_portRange": {
                           "oneof": [
                             "portRange"
@@ -24558,6 +24904,11 @@
                             "proto3_optional": true
                           }
                         },
+                        "IPAddresses": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 498656157
+                        },
                         "IPProtocol": {
                           "type": "string",
                           "id": 488094525,
@@ -24591,6 +24942,13 @@
                           "type": "ForwardingRuleAttachedExtension",
                           "id": 385226127
                         },
+                        "availabilityGroup": {
+                          "type": "string",
+                          "id": 62963355,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "backendService": {
                           "type": "string",
                           "id": 306946058,
@@ -24604,6 +24962,11 @@
                           "options": {
                             "proto3_optional": true
                           }
+                        },
+                        "childForwardingRules": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 334878200
                         },
                         "creationTimestamp": {
                           "type": "string",
@@ -24727,6 +25090,13 @@
                             "proto3_optional": true
                           }
                         },
+                        "parentForwardingRule": {
+                          "type": "string",
+                          "id": 329325929,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "portRange": {
                           "type": "string",
                           "id": 217518079,
@@ -24814,6 +25184,14 @@
                         }
                       },
                       "nested": {
+                        "AvailabilityGroup": {
+                          "values": {
+                            "UNDEFINED_AVAILABILITY_GROUP": 0,
+                            "AVAILABILITY_GROUP0": 79044885,
+                            "AVAILABILITY_GROUP1": 79044886,
+                            "AVAILABILITY_GROUP_UNSPECIFIED": 510741331
+                          }
+                        },
                         "ExternalManagedBackendBucketMigrationState": {
                           "values": {
                             "UNDEFINED_EXTERNAL_MANAGED_BACKEND_BUCKET_MIGRATION_STATE": 0,
@@ -24847,6 +25225,7 @@
                             "UNDEFINED_LOAD_BALANCING_SCHEME": 0,
                             "EXTERNAL": 35607499,
                             "EXTERNAL_MANAGED": 512006923,
+                            "EXTERNAL_PASSTHROUGH": 216895232,
                             "INTERNAL": 279295677,
                             "INTERNAL_MANAGED": 37350397,
                             "INTERNAL_SELF_MANAGED": 236211150,
@@ -28842,6 +29221,45 @@
                         }
                       }
                     },
+                    "GetIamPolicyRegionSslPolicyRequest": {
+                      "oneofs": {
+                        "_optionsRequestedPolicyVersion": {
+                          "oneof": [
+                            "optionsRequestedPolicyVersion"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "optionsRequestedPolicyVersion": {
+                          "type": "int32",
+                          "id": 499220029,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "project": {
+                          "type": "string",
+                          "id": 227560217,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "region": {
+                          "type": "string",
+                          "id": 138946292,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "resource": {
+                          "type": "string",
+                          "id": 195806222,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
                     "GetIamPolicyReservationBlockRequest": {
                       "oneofs": {
                         "_optionsRequestedPolicyVersion": {
@@ -29052,6 +29470,38 @@
                       }
                     },
                     "GetIamPolicySnapshotRequest": {
+                      "oneofs": {
+                        "_optionsRequestedPolicyVersion": {
+                          "oneof": [
+                            "optionsRequestedPolicyVersion"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "optionsRequestedPolicyVersion": {
+                          "type": "int32",
+                          "id": 499220029,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "project": {
+                          "type": "string",
+                          "id": 227560217,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "resource": {
+                          "type": "string",
+                          "id": 195806222,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "GetIamPolicySslPolicyRequest": {
                       "oneofs": {
                         "_optionsRequestedPolicyVersion": {
                           "oneof": [
@@ -36515,9 +36965,19 @@
                             "corsPolicy"
                           ]
                         },
+                        "_dynamicCompressionPolicy": {
+                          "oneof": [
+                            "dynamicCompressionPolicy"
+                          ]
+                        },
                         "_faultInjectionPolicy": {
                           "oneof": [
                             "faultInjectionPolicy"
+                          ]
+                        },
+                        "_imageOptimizationPolicy": {
+                          "oneof": [
+                            "imageOptimizationPolicy"
                           ]
                         },
                         "_maxStreamDuration": {
@@ -36561,9 +37021,23 @@
                             "proto3_optional": true
                           }
                         },
+                        "dynamicCompressionPolicy": {
+                          "type": "DynamicCompressionPolicy",
+                          "id": 356626987,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "faultInjectionPolicy": {
                           "type": "HttpFaultInjection",
                           "id": 412781079,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "imageOptimizationPolicy": {
+                          "type": "ImageOptimizationPolicy",
+                          "id": 86640480,
                           "options": {
                             "proto3_optional": true
                           }
@@ -37287,6 +37761,34 @@
                           "id": 50704284,
                           "options": {
                             "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "ImageOptimizationPolicy": {
+                      "oneofs": {
+                        "_queryParameterInterpretation": {
+                          "oneof": [
+                            "queryParameterInterpretation"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "queryParameterInterpretation": {
+                          "type": "string",
+                          "id": 298574069,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "QueryParameterInterpretation": {
+                          "values": {
+                            "UNDEFINED_QUERY_PARAMETER_INTERPRETATION": 0,
+                            "DISABLED": 516696700,
+                            "ENABLED": 182130465,
+                            "QUERY_PARAMETER_INTERPRETATION_UNSPECIFIED": 417522445
                           }
                         }
                       }
@@ -43654,6 +44156,7 @@
                             "UNDEFINED_STATE": 0,
                             "ACTIVATING": 378825968,
                             "ACTIVE": 314733318,
+                            "ACTIVE_DEGRADED": 471128135,
                             "DEACTIVATING": 57182257,
                             "FAILED": 455706685,
                             "INCOMPLETE": 11941214,
@@ -62984,6 +63487,16 @@
                     },
                     "MachineImageParams": {
                       "fields": {
+                        "excludedDisks": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 301656001
+                        },
+                        "includedDisks": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 139709747
+                        },
                         "resourceManagerTags": {
                           "keyType": "string",
                           "type": "string",
@@ -64579,6 +65092,11 @@
                             "proto3_optional": true
                           }
                         },
+                        "additionalTags": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 418903345
+                        },
                         "autoCreateSubnetworks": {
                           "type": "bool",
                           "id": 256156690,
@@ -65061,6 +65579,7 @@
                             "NEEDS_ATTENTION": 344491452,
                             "PENDING": 35394935,
                             "REJECTED": 174130302,
+                            "RESERVED": 432241448,
                             "STATUS_UNSPECIFIED": 42133066
                           }
                         }
@@ -67616,6 +68135,8 @@
                             "GCE_ENDPOINT": 230515243,
                             "IPSEC_INTERCONNECT": 340437251,
                             "NAT_AUTO": 163666477,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0": 119932186,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1": 119932187,
                             "PRIVATE_SERVICE_CONNECT": 48134724,
                             "SERVERLESS": 270492508,
                             "SHARED_LOADBALANCER_VIP": 294447572,
@@ -76745,6 +77266,11 @@
                             "parentPrefix"
                           ]
                         },
+                        "_purpose": {
+                          "oneof": [
+                            "purpose"
+                          ]
+                        },
                         "_region": {
                           "oneof": [
                             "region"
@@ -76865,6 +77391,13 @@
                           "type": "PublicDelegatedPrefixPublicDelegatedSubPrefix",
                           "id": 188940044
                         },
+                        "purpose": {
+                          "type": "string",
+                          "id": 316407070,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "region": {
                           "type": "string",
                           "id": 138946292,
@@ -76909,6 +77442,14 @@
                             "EXTERNAL_IPV6_FORWARDING_RULE_CREATION": 398684356,
                             "EXTERNAL_IPV6_SUBNETWORK_CREATION": 61198284,
                             "INTERNAL_IPV6_SUBNETWORK_CREATION": 153239834
+                          }
+                        },
+                        "Purpose": {
+                          "values": {
+                            "UNDEFINED_PURPOSE": 0,
+                            "APPLICATION_AND_PROXY_LOAD_BALANCERS": 480371116,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0": 119932186,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1": 119932187
                           }
                         },
                         "Status": {
@@ -77119,6 +77660,11 @@
                             "name"
                           ]
                         },
+                        "_purpose": {
+                          "oneof": [
+                            "purpose"
+                          ]
+                        },
                         "_region": {
                           "oneof": [
                             "region"
@@ -77194,6 +77740,13 @@
                             "proto3_optional": true
                           }
                         },
+                        "purpose": {
+                          "type": "string",
+                          "id": 316407070,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "region": {
                           "type": "string",
                           "id": 138946292,
@@ -77224,6 +77777,14 @@
                             "EXTERNAL_IPV6_FORWARDING_RULE_CREATION": 398684356,
                             "EXTERNAL_IPV6_SUBNETWORK_CREATION": 61198284,
                             "INTERNAL_IPV6_SUBNETWORK_CREATION": 153239834
+                          }
+                        },
+                        "Purpose": {
+                          "values": {
+                            "UNDEFINED_PURPOSE": 0,
+                            "APPLICATION_AND_PROXY_LOAD_BALANCERS": 480371116,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0": 119932186,
+                            "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1": 119932187
                           }
                         },
                         "Status": {
@@ -84141,6 +84702,11 @@
                             "gracefulShutdownTimestamp"
                           ]
                         },
+                        "_protectionTier": {
+                          "oneof": [
+                            "protectionTier"
+                          ]
+                        },
                         "_terminationTimestamp": {
                           "oneof": [
                             "terminationTimestamp"
@@ -84162,11 +84728,28 @@
                             "proto3_optional": true
                           }
                         },
+                        "protectionTier": {
+                          "type": "string",
+                          "id": 503959432,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "terminationTimestamp": {
                           "type": "string",
                           "id": 364180891,
                           "options": {
                             "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "ProtectionTier": {
+                          "values": {
+                            "UNDEFINED_PROTECTION_TIER": 0,
+                            "PROTECTION_TIER_CAPACITY_OPTIMIZED": 59631065,
+                            "PROTECTION_TIER_STANDARD": 312368532,
+                            "PROTECTION_TIER_UNSPECIFIED": 262261984
                           }
                         }
                       }
@@ -87584,6 +88167,11 @@
                             "bfdStatus"
                           ]
                         },
+                        "_depreferenced": {
+                          "oneof": [
+                            "depreferenced"
+                          ]
+                        },
                         "_enableIpv4": {
                           "oneof": [
                             "enableIpv4"
@@ -87684,6 +88272,13 @@
                         "bfdStatus": {
                           "type": "BfdStatus",
                           "id": 395631729,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "depreferenced": {
+                          "type": "bool",
+                          "id": 182429640,
                           "options": {
                             "proto3_optional": true
                           }
@@ -88859,6 +89454,11 @@
                             "preemptionNoticeDuration"
                           ]
                         },
+                        "_protectionTier": {
+                          "oneof": [
+                            "protectionTier"
+                          ]
+                        },
                         "_provisioningModel": {
                           "oneof": [
                             "provisioningModel"
@@ -88979,6 +89579,13 @@
                             "proto3_optional": true
                           }
                         },
+                        "protectionTier": {
+                          "type": "string",
+                          "id": 503959432,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "provisioningModel": {
                           "type": "string",
                           "id": 494423,
@@ -89015,6 +89622,14 @@
                             "UNDEFINED_ON_HOST_MAINTENANCE": 0,
                             "MIGRATE": 165699979,
                             "TERMINATE": 527617601
+                          }
+                        },
+                        "ProtectionTier": {
+                          "values": {
+                            "UNDEFINED_PROTECTION_TIER": 0,
+                            "PROTECTION_TIER_CAPACITY_OPTIMIZED": 59631065,
+                            "PROTECTION_TIER_STANDARD": 312368532,
+                            "PROTECTION_TIER_UNSPECIFIED": 262261984
                           }
                         },
                         "ProvisioningModel": {
@@ -92859,6 +93474,38 @@
                         }
                       }
                     },
+                    "SetIamPolicyRegionSslPolicyRequest": {
+                      "fields": {
+                        "project": {
+                          "type": "string",
+                          "id": 227560217,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "region": {
+                          "type": "string",
+                          "id": 138946292,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "regionSetPolicyRequestResource": {
+                          "type": "RegionSetPolicyRequest",
+                          "id": 276489091,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "resource": {
+                          "type": "string",
+                          "id": 195806222,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
                     "SetIamPolicyReservationBlockRequest": {
                       "fields": {
                         "parentResource": {
@@ -93034,6 +93681,31 @@
                       }
                     },
                     "SetIamPolicySnapshotRequest": {
+                      "fields": {
+                        "globalSetPolicyRequestResource": {
+                          "type": "GlobalSetPolicyRequest",
+                          "id": 337048498,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "project": {
+                          "type": "string",
+                          "id": 227560217,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "resource": {
+                          "type": "string",
+                          "id": 195806222,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "SetIamPolicySslPolicyRequest": {
                       "fields": {
                         "globalSetPolicyRequestResource": {
                           "type": "GlobalSetPolicyRequest",
@@ -105193,6 +105865,38 @@
                         }
                       }
                     },
+                    "TestIamPermissionsRegionSslPolicyRequest": {
+                      "fields": {
+                        "project": {
+                          "type": "string",
+                          "id": 227560217,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "region": {
+                          "type": "string",
+                          "id": 138946292,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "resource": {
+                          "type": "string",
+                          "id": 195806222,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "testPermissionsRequestResource": {
+                          "type": "TestPermissionsRequest",
+                          "id": 439214758,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
                     "TestIamPermissionsReservationBlockRequest": {
                       "fields": {
                         "parentResource": {
@@ -105393,6 +106097,31 @@
                       }
                     },
                     "TestIamPermissionsSnapshotRequest": {
+                      "fields": {
+                        "project": {
+                          "type": "string",
+                          "id": 227560217,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "resource": {
+                          "type": "string",
+                          "id": 195806222,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "testPermissionsRequestResource": {
+                          "type": "TestPermissionsRequest",
+                          "id": 439214758,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "TestIamPermissionsSslPolicyRequest": {
                       "fields": {
                         "project": {
                           "type": "string",
@@ -105828,6 +106557,7 @@
                         "MaintenanceReasons": {
                           "values": {
                             "UNDEFINED_MAINTENANCE_REASONS": 0,
+                            "FAILURE_CUSTOMER_REPORTED": 42889343,
                             "FAILURE_DISK": 8573778,
                             "FAILURE_GPU": 467876919,
                             "FAILURE_GPU_MULTIPLE_FAULTY_HOSTS_CUSTOMER_REPORTED": 223284959,
@@ -107791,6 +108521,11 @@
                           "oneof": [
                             "selfLink"
                           ]
+                        },
+                        "_status": {
+                          "oneof": [
+                            "status"
+                          ]
                         }
                       },
                       "fields": {
@@ -107895,6 +108630,13 @@
                             "proto3_optional": true
                           }
                         },
+                        "status": {
+                          "type": "UrlMapStatus",
+                          "id": 181260274,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
                         "tests": {
                           "rule": "repeated",
                           "type": "UrlMapTest",
@@ -107973,6 +108715,36 @@
                         }
                       }
                     },
+                    "UrlMapQuotaUsage": {
+                      "oneofs": {
+                        "_forwardingRules": {
+                          "oneof": [
+                            "forwardingRules"
+                          ]
+                        },
+                        "_units": {
+                          "oneof": [
+                            "units"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "forwardingRules": {
+                          "type": "int32",
+                          "id": 315821365,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "units": {
+                          "type": "int64",
+                          "id": 111433583,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
                     "UrlMapReference": {
                       "oneofs": {
                         "_urlMap": {
@@ -107985,6 +108757,24 @@
                         "urlMap": {
                           "type": "string",
                           "id": 367020684,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "UrlMapStatus": {
+                      "oneofs": {
+                        "_quotaUsage": {
+                          "oneof": [
+                            "quotaUsage"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "quotaUsage": {
+                          "type": "UrlMapQuotaUsage",
+                          "id": 238511386,
                           "options": {
                             "proto3_optional": true
                           }
@@ -108111,6 +108901,11 @@
                             "loadSucceeded"
                           ]
                         },
+                        "_quotaUsage": {
+                          "oneof": [
+                            "quotaUsage"
+                          ]
+                        },
                         "_testPassed": {
                           "oneof": [
                             "testPassed"
@@ -108126,6 +108921,13 @@
                         "loadSucceeded": {
                           "type": "bool",
                           "id": 128326216,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "quotaUsage": {
+                          "type": "UrlMapQuotaUsage",
+                          "id": 238511386,
                           "options": {
                             "proto3_optional": true
                           }
@@ -111181,6 +111983,11 @@
                           "oneof": [
                             "faultResponse"
                           ]
+                        },
+                        "_flowManagement": {
+                          "oneof": [
+                            "flowManagement"
+                          ]
                         }
                       },
                       "fields": {
@@ -111204,6 +112011,13 @@
                           "options": {
                             "proto3_optional": true
                           }
+                        },
+                        "flowManagement": {
+                          "type": "string",
+                          "id": 183886836,
+                          "options": {
+                            "proto3_optional": true
+                          }
                         }
                       },
                       "nested": {
@@ -111219,6 +112033,13 @@
                             "UNDEFINED_FAULT_RESPONSE": 0,
                             "DISABLE_PORT": 287086488,
                             "NONE": 2402104
+                          }
+                        },
+                        "FlowManagement": {
+                          "values": {
+                            "UNDEFINED_FLOW_MANAGEMENT": 0,
+                            "DYNAMIC_PATH": 243852357,
+                            "FIXED_PATH": 74947120
                           }
                         }
                       }
@@ -111308,6 +112129,11 @@
                           "oneof": [
                             "identityCertificateEnabled"
                           ]
+                        },
+                        "_identityType": {
+                          "oneof": [
+                            "identityType"
+                          ]
                         }
                       },
                       "fields": {
@@ -111323,6 +112149,23 @@
                           "id": 342892440,
                           "options": {
                             "proto3_optional": true
+                          }
+                        },
+                        "identityType": {
+                          "type": "string",
+                          "id": 25665051,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "IdentityType": {
+                          "values": {
+                            "UNDEFINED_IDENTITY_TYPE": 0,
+                            "AGENT_IDENTITY": 71547096,
+                            "IDENTITY_TYPE_UNSPECIFIED": 157537011,
+                            "SERVICE_ACCOUNT": 178301539
                           }
                         }
                       }
@@ -111766,7 +112609,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -111829,7 +112672,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -112006,7 +112849,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "CalendarMode": {
@@ -112075,7 +112918,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -112252,7 +113095,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddSignedUrlKey": {
@@ -112555,7 +113398,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddSignedUrlKey": {
@@ -112920,7 +113763,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -113035,7 +113878,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -113098,7 +113941,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddResourcePolicies": {
@@ -113551,7 +114394,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -113686,7 +114529,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddAssociation": {
@@ -114073,7 +114916,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -114232,7 +115075,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -114413,7 +115256,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -114568,7 +115411,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -114727,7 +115570,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -114890,7 +115733,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -114937,7 +115780,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AttachNetworkEndpoints": {
@@ -115094,7 +115937,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -115197,7 +116040,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -115264,7 +116107,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -115379,7 +116222,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -115514,7 +116357,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -115691,7 +116534,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -115760,7 +116603,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -115787,7 +116630,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -115832,7 +116675,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -116071,7 +116914,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Cancel": {
@@ -116184,7 +117027,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AbandonInstances": {
@@ -116729,7 +117572,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddInstances": {
@@ -116950,7 +117793,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -117001,7 +117844,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -117168,7 +118011,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddAccessConfig": {
@@ -118301,7 +119144,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -118450,7 +119293,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -118641,7 +119484,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -118832,7 +119675,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -118989,7 +119832,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "CreateMembers": {
@@ -119204,7 +120047,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -119249,7 +120092,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -119294,7 +120137,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -119493,7 +120336,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -119578,7 +120421,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -119751,7 +120594,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -119924,7 +120767,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -119987,7 +120830,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -120032,7 +120875,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -120223,7 +121066,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -120338,7 +121181,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -120535,7 +121378,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddAssociation": {
@@ -120988,7 +121831,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -121033,7 +121876,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddPeering": {
@@ -121326,7 +122169,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddNodes": {
@@ -121655,7 +122498,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -121822,7 +122665,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -121885,7 +122728,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddAssociation": {
@@ -122232,7 +123075,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -122385,7 +123228,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -122454,7 +123297,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -122481,7 +123324,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "DisableXpnHost": {
@@ -122800,7 +123643,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Announce": {
@@ -122959,7 +123802,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -123136,7 +123979,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -123295,7 +124138,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -123486,7 +124329,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -123745,7 +124588,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -123856,7 +124699,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -124027,7 +124870,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -124072,7 +124915,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddResourcePolicies": {
@@ -124483,7 +125326,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -124636,7 +125479,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -124789,7 +125632,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -124948,7 +125791,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -125119,7 +125962,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Cancel": {
@@ -125232,7 +126075,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AbandonInstances": {
@@ -125759,7 +126602,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -125868,7 +126711,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -125959,7 +126802,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "BulkInsert": {
@@ -125992,7 +126835,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -126141,7 +126984,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -126314,7 +127157,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AttachNetworkEndpoints": {
@@ -126471,7 +127314,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddAssociation": {
@@ -126860,7 +127703,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -126989,7 +127832,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -127074,7 +127917,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddRule": {
@@ -127301,7 +128144,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -127352,7 +128195,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -127549,7 +128392,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -127640,7 +128483,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -127680,6 +128523,24 @@
                             },
                             {
                               "(google.api.method_signature)": "project,region,ssl_policy"
+                            }
+                          ]
+                        },
+                        "GetIamPolicy": {
+                          "requestType": "GetIamPolicyRegionSslPolicyRequest",
+                          "responseType": "Policy",
+                          "options": {
+                            "(google.api.http).get": "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/getIamPolicy",
+                            "(google.api.method_signature)": "project,region,resource"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/getIamPolicy"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "project,region,resource"
                             }
                           ]
                         },
@@ -127766,6 +128627,46 @@
                               "(google.cloud.operation_service)": "RegionOperations"
                             }
                           ]
+                        },
+                        "SetIamPolicy": {
+                          "requestType": "SetIamPolicyRegionSslPolicyRequest",
+                          "responseType": "Policy",
+                          "options": {
+                            "(google.api.http).body": "region_set_policy_request_resource",
+                            "(google.api.http).post": "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/setIamPolicy",
+                            "(google.api.method_signature)": "project,region,resource,region_set_policy_request_resource"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "body": "region_set_policy_request_resource",
+                                "post": "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/setIamPolicy"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "project,region,resource,region_set_policy_request_resource"
+                            }
+                          ]
+                        },
+                        "TestIamPermissions": {
+                          "requestType": "TestIamPermissionsRegionSslPolicyRequest",
+                          "responseType": "TestPermissionsResponse",
+                          "options": {
+                            "(google.api.http).body": "test_permissions_request_resource",
+                            "(google.api.http).post": "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/testIamPermissions",
+                            "(google.api.method_signature)": "project,region,resource,test_permissions_request_resource"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "body": "test_permissions_request_resource",
+                                "post": "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/testIamPermissions"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "project,region,resource,test_permissions_request_resource"
+                            }
+                          ]
                         }
                       }
                     },
@@ -127773,7 +128674,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -127888,7 +128789,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -128051,7 +128952,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -128142,7 +129043,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -128301,7 +129202,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "List": {
@@ -128328,7 +129229,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -128373,7 +129274,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -128418,7 +129319,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -128545,7 +129446,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -128660,7 +129561,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -128833,7 +129734,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -129072,7 +129973,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -129263,7 +130164,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -129354,7 +130255,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Advance": {
@@ -129509,7 +130410,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -129970,7 +130871,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -130081,7 +130982,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddRule": {
@@ -130344,7 +131245,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -130535,7 +131436,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -130586,7 +131487,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -130783,7 +131684,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -130892,7 +131793,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -130950,6 +131851,24 @@
                             },
                             {
                               "(google.api.method_signature)": "project,ssl_policy"
+                            }
+                          ]
+                        },
+                        "GetIamPolicy": {
+                          "requestType": "GetIamPolicySslPolicyRequest",
+                          "responseType": "Policy",
+                          "options": {
+                            "(google.api.http).get": "/compute/v1/projects/{project}/global/sslPolicies/{resource}/getIamPolicy",
+                            "(google.api.method_signature)": "project,resource"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/compute/v1/projects/{project}/global/sslPolicies/{resource}/getIamPolicy"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "project,resource"
                             }
                           ]
                         },
@@ -131036,6 +131955,46 @@
                               "(google.cloud.operation_service)": "GlobalOperations"
                             }
                           ]
+                        },
+                        "SetIamPolicy": {
+                          "requestType": "SetIamPolicySslPolicyRequest",
+                          "responseType": "Policy",
+                          "options": {
+                            "(google.api.http).body": "global_set_policy_request_resource",
+                            "(google.api.http).post": "/compute/v1/projects/{project}/global/sslPolicies/{resource}/setIamPolicy",
+                            "(google.api.method_signature)": "project,resource,global_set_policy_request_resource"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "body": "global_set_policy_request_resource",
+                                "post": "/compute/v1/projects/{project}/global/sslPolicies/{resource}/setIamPolicy"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "project,resource,global_set_policy_request_resource"
+                            }
+                          ]
+                        },
+                        "TestIamPermissions": {
+                          "requestType": "TestIamPermissionsSslPolicyRequest",
+                          "responseType": "TestPermissionsResponse",
+                          "options": {
+                            "(google.api.http).body": "test_permissions_request_resource",
+                            "(google.api.http).post": "/compute/v1/projects/{project}/global/sslPolicies/{resource}/testIamPermissions",
+                            "(google.api.method_signature)": "project,resource,test_permissions_request_resource"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "body": "test_permissions_request_resource",
+                                "post": "/compute/v1/projects/{project}/global/sslPolicies/{resource}/testIamPermissions"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "project,resource,test_permissions_request_resource"
+                            }
+                          ]
                         }
                       }
                     },
@@ -131043,7 +132002,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -131106,7 +132065,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -131315,7 +132274,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -131572,7 +132531,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -131687,7 +132646,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -131844,7 +132803,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -132097,7 +133056,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -132250,7 +133209,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AddHealthCheck": {
@@ -132543,7 +133502,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -132774,7 +133733,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -132951,7 +133910,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -133084,7 +134043,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -133305,7 +134264,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -133476,7 +134435,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "AggregatedList": {
@@ -133609,7 +134568,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -133724,7 +134683,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -133809,7 +134768,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Delete": {
@@ -133924,7 +134883,7 @@
                       "options": {
                         "(google.api.default_host)": "compute.googleapis.com",
                         "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/compute.readonly,https://www.googleapis.com/auth/compute,https://www.googleapis.com/auth/cloud-platform",
-                        "(google.api.api_version)": "2026-09-01"
+                        "(google.api.api_version)": "2026-11-01"
                       },
                       "methods": {
                         "Get": {
@@ -150261,6 +151220,7 @@
                             "COMPUTE_OPTIMIZED_C3D": 383246484,
                             "COMPUTE_OPTIMIZED_H3": 428004939,
                             "COMPUTE_OPTIMIZED_H4D": 383251320,
+                            "COMPUTE_OPTIMIZED_H4D_3TB": 443379866,
                             "GENERAL_PURPOSE": 299793543,
                             "GENERAL_PURPOSE_C4": 301911817,
                             "GENERAL_PURPOSE_C4A": 232460888,
@@ -230915,6 +231875,11 @@
                             "ipv6NexthopAddress"
                           ]
                         },
+                        "_linkedCustomHardware": {
+                          "oneof": [
+                            "linkedCustomHardware"
+                          ]
+                        },
                         "_managementType": {
                           "oneof": [
                             "managementType"
@@ -231055,6 +232020,13 @@
                         "ipv6NexthopAddress": {
                           "type": "string",
                           "id": 27968211,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "linkedCustomHardware": {
+                          "type": "string",
+                          "id": 139494608,
                           "options": {
                             "proto3_optional": true
                           }
@@ -232022,6 +232994,11 @@
                             "ipv6NexthopAddress"
                           ]
                         },
+                        "_linkedCustomHardware": {
+                          "oneof": [
+                            "linkedCustomHardware"
+                          ]
+                        },
                         "_linkedVpnTunnel": {
                           "oneof": [
                             "linkedVpnTunnel"
@@ -232139,6 +233116,13 @@
                         "ipv6NexthopAddress": {
                           "type": "string",
                           "id": 27968211,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        },
+                        "linkedCustomHardware": {
+                          "type": "string",
+                          "id": 139494608,
                           "options": {
                             "proto3_optional": true
                           }
@@ -258168,6 +259152,11 @@
                           "oneof": [
                             "identityCertificateEnabled"
                           ]
+                        },
+                        "_identityType": {
+                          "oneof": [
+                            "identityType"
+                          ]
                         }
                       },
                       "fields": {
@@ -258183,6 +259172,23 @@
                           "id": 342892440,
                           "options": {
                             "proto3_optional": true
+                          }
+                        },
+                        "identityType": {
+                          "type": "string",
+                          "id": 25665051,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "IdentityType": {
+                          "values": {
+                            "UNDEFINED_IDENTITY_TYPE": 0,
+                            "AGENT_IDENTITY": 71547096,
+                            "IDENTITY_TYPE_UNSPECIFIED": 157537011,
+                            "SERVICE_ACCOUNT": 178301539
                           }
                         }
                       }
@@ -286323,8 +287329,8 @@
                     "retention": "RETENTION_SOURCE",
                     "targets": "TARGET_TYPE_FILE",
                     "feature_support.edition_introduced": "EDITION_2024",
-                    "edition_defaults.edition": "EDITION_2024",
-                    "edition_defaults.value": "EXPORT_TOP_LEVEL"
+                    "edition_defaults.edition": "EDITION_2026",
+                    "edition_defaults.value": "STRICT"
                   }
                 },
                 "enforceProtoLimits": {

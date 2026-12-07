@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.16.0](https://github.com/googleapis/google-cloud-node/compare/geminidataanalytics-v0.15.0...geminidataanalytics-v0.16.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
+## [0.15.0](https://github.com/googleapis/google-cloud-node/compare/geminidataanalytics-v0.14.0...geminidataanalytics-v0.15.0) (2026-11-02)
+
+
+### Features
+
+* Update API sources and regenerate ([#9769](https://github.com/googleapis/google-cloud-node/issues/9769)) ([5437a0b](https://github.com/googleapis/google-cloud-node/commit/5437a0be98cb47e56f549f3e7212014572f2cf2e))
+
 ## [0.14.0](https://github.com/googleapis/google-cloud-node/compare/geminidataanalytics-v0.13.1...geminidataanalytics-v0.14.0) (2026-10-08)
 
 

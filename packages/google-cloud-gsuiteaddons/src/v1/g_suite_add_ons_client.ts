@@ -40,34 +40,7 @@ import * as gapicConfig from './g_suite_add_ons_client_config.json';
 const version = require('../../../package.json').version;
 
 /**
- *  A service for managing Google Workspace add-ons deployments.
- *
- *  A Google Workspace add-on is a third-party embedded component that can be
- *  installed in Google Workspace Applications like Gmail, Calendar, Drive, and
- *  the Google Docs, Sheets, and Slides editors. Google Workspace add-ons can
- *  display UI cards, receive contextual information from the host application,
- *  and perform actions in the host application (See:
- *  https://developers.google.com/gsuite/add-ons/overview for more information).
- *
- *  A Google Workspace add-on deployment resource specifies metadata about the
- *  add-on, including a specification of the entry points in the host application
- *  that trigger add-on executions (see:
- *  https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests).
- *  Add-on deployments defined via the Google Workspace add-ons API define their
- *  entrypoints using HTTPS URLs (See:
- *  https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes),
- *
- *  A Google Workspace add-on deployment can be installed in developer mode,
- *  which allows an add-on developer to test the experience an end-user would see
- *  when installing and running the add-on in their G Suite applications.  When
- *  running in developer mode, more detailed error messages are exposed in the
- *  add-on UI to aid in debugging.
- *
- *  A Google Workspace add-on deployment can be published to Google Workspace
- *  Marketplace, which allows other Google Workspace users to discover and
- *  install the add-on.  See:
- *  https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview
- *  for details.
+ *  A service for managing Google Workspace add-ons.
  * @class
  * @memberof v1
  */
@@ -232,6 +205,9 @@ export class GSuiteAddOnsClient {
       authorizationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/authorization',
       ),
+      chatAppConfigPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/chatAppConfig',
+      ),
       deploymentPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/deployments/{deployment}',
       ),
@@ -240,6 +216,9 @@ export class GSuiteAddOnsClient {
       ),
       projectPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}',
+      ),
+      topicPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/topics/{topic}',
       ),
     };
 
@@ -313,6 +292,8 @@ export class GSuiteAddOnsClient {
       'installDeployment',
       'uninstallDeployment',
       'getInstallStatus',
+      'getChatAppConfig',
+      'updateChatAppConfig',
     ];
     for (const methodName of gSuiteAddOnsStubMethods) {
       const callPromise = this.gSuiteAddOnsStub.then(
@@ -405,7 +386,10 @@ export class GSuiteAddOnsClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/cloud-platform',
+      'https://www.googleapis.com/auth/cloud-platform.read-only',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -520,7 +504,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAuthorization request %j', request);
+    this._log.debug('getAuthorization request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.gsuiteaddons.v1.IAuthorization,
@@ -531,7 +515,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAuthorization response %j', response);
+          this._log.debug('getAuthorization response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -546,7 +530,7 @@ export class GSuiteAddOnsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAuthorization response %j', response);
+          this._log.debug('getAuthorization response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -664,7 +648,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createDeployment request %j', request);
+    this._log.debug('createDeployment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.gsuiteaddons.v1.IDeployment,
@@ -675,7 +659,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createDeployment response %j', response);
+          this._log.debug('createDeployment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -690,7 +674,7 @@ export class GSuiteAddOnsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createDeployment response %j', response);
+          this._log.debug('createDeployment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -801,7 +785,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('replaceDeployment request %j', request);
+    this._log.debug('replaceDeployment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.gsuiteaddons.v1.IDeployment,
@@ -812,7 +796,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('replaceDeployment response %j', response);
+          this._log.debug('replaceDeployment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -827,7 +811,7 @@ export class GSuiteAddOnsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('replaceDeployment response %j', response);
+          this._log.debug('replaceDeployment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -940,7 +924,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDeployment request %j', request);
+    this._log.debug('getDeployment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.gsuiteaddons.v1.IDeployment,
@@ -951,7 +935,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDeployment response %j', response);
+          this._log.debug('getDeployment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -963,7 +947,7 @@ export class GSuiteAddOnsClient {
           protos.google.cloud.gsuiteaddons.v1.IGetDeploymentRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getDeployment response %j', response);
+          this._log.debug('getDeployment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1079,7 +1063,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteDeployment request %j', request);
+    this._log.debug('deleteDeployment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1090,7 +1074,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteDeployment response %j', response);
+          this._log.debug('deleteDeployment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1105,7 +1089,7 @@ export class GSuiteAddOnsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteDeployment response %j', response);
+          this._log.debug('deleteDeployment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1220,7 +1204,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('installDeployment request %j', request);
+    this._log.debug('installDeployment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1231,7 +1215,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('installDeployment response %j', response);
+          this._log.debug('installDeployment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1246,7 +1230,7 @@ export class GSuiteAddOnsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('installDeployment response %j', response);
+          this._log.debug('installDeployment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1367,7 +1351,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('uninstallDeployment request %j', request);
+    this._log.debug('uninstallDeployment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1378,7 +1362,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('uninstallDeployment response %j', response);
+          this._log.debug('uninstallDeployment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1393,7 +1377,7 @@ export class GSuiteAddOnsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('uninstallDeployment response %j', response);
+          this._log.debug('uninstallDeployment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1506,7 +1490,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getInstallStatus request %j', request);
+    this._log.debug('getInstallStatus request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.gsuiteaddons.v1.IInstallStatus,
@@ -1517,7 +1501,7 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getInstallStatus response %j', response);
+          this._log.debug('getInstallStatus response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1532,7 +1516,310 @@ export class GSuiteAddOnsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getInstallStatus response %j', response);
+          this._log.debug('getInstallStatus response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets the Chat app configuration of a project. Only Chat apps built as
+   * Google Workspace add-ons are supported. Each Google Cloud project has
+   * exactly one Chat app configuration.
+   *
+   * Requires authenticating and authorizing with user credentials and the
+   * `gsuiteaddons.chatAppConfigs.get` and `chat.bots.get` IAM permissions on
+   * the project.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Resource name of the Chat app configuration.
+   *
+   *   Format: `projects/{project}/chatAppConfig`, where `{project}` is the Google
+   *   Cloud project number.
+   * @param {google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView} [request.view]
+   *   Optional. The view of the ChatAppConfig to return. If unspecified, defaults
+   *   to `BASIC`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.gsuiteaddons.v1.ChatAppConfig|ChatAppConfig}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/g_suite_add_ons.get_chat_app_config.js</caption>
+   * region_tag:gsuiteaddons_v1_generated_GSuiteAddOns_GetChatAppConfig_async
+   */
+  getChatAppConfig(
+    request?: protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getChatAppConfig(
+    request: protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      | protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getChatAppConfig(
+    request: protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest,
+    callback: Callback<
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      | protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getChatAppConfig(
+    request?: protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+          | protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      | protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getChatAppConfig request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+          | protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getChatAppConfig response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getChatAppConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+          (
+            | protos.google.cloud.gsuiteaddons.v1.IGetChatAppConfigRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getChatAppConfig response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Updates the Chat app configuration of a project. Only Chat apps built as
+   * Google Workspace add-ons are supported. Each Google Cloud project has
+   * exactly one Chat app configuration.
+   *
+   * Requires authenticating and authorizing with user credentials and the
+   * `gsuiteaddons.chatAppConfigs.update`, `chat.bots.update` and
+   * `chat.bots.get` IAM permissions on the project.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.gsuiteaddons.v1.ChatAppConfig} request.chatAppConfig
+   *   Required. The app configuration to update.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. The list of fields to update.
+   *
+   *   If omitted, only the fields with non-empty values in the provided Chat app
+   *   configuration are updated.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.gsuiteaddons.v1.ChatAppConfig|ChatAppConfig}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/g_suite_add_ons.update_chat_app_config.js</caption>
+   * region_tag:gsuiteaddons_v1_generated_GSuiteAddOns_UpdateChatAppConfig_async
+   */
+  updateChatAppConfig(
+    request?: protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      (
+        | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  updateChatAppConfig(
+    request: protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateChatAppConfig(
+    request: protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest,
+    callback: Callback<
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateChatAppConfig(
+    request?: protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+          | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+      (
+        | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'chat_app_config.name': request.chatAppConfig!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('updateChatAppConfig request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+          | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('updateChatAppConfig response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .updateChatAppConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.gsuiteaddons.v1.IChatAppConfig,
+          (
+            | protos.google.cloud.gsuiteaddons.v1.IUpdateChatAppConfigRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateChatAppConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1670,11 +1957,11 @@ export class GSuiteAddOnsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDeployments values %j', values);
+          this._log.debug('listDeployments values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDeployments request %j', request);
+    this._log.debug('listDeployments request %j', request);
     return this.innerApiCalls
       .listDeployments(request, options, wrappedCallback)
       ?.then(
@@ -1683,7 +1970,7 @@ export class GSuiteAddOnsClient {
           protos.google.cloud.gsuiteaddons.v1.IListDeploymentsRequest | null,
           protos.google.cloud.gsuiteaddons.v1.IListDeploymentsResponse,
         ]) => {
-          this._log.info('listDeployments values %j', response);
+          this._log.debug('listDeployments values %j', response);
           return [response, input, output];
         },
       );
@@ -1736,7 +2023,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDeployments stream %j', request);
+    this._log.debug('listDeployments stream %j', request);
     return this.descriptors.page.listDeployments.createStream(
       this.innerApiCalls.listDeployments as GaxCall,
       request,
@@ -1794,7 +2081,7 @@ export class GSuiteAddOnsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDeployments iterate %j', request);
+    this._log.debug('listDeployments iterate %j', request);
     return this.descriptors.page.listDeployments.asyncIterate(
       this.innerApiCalls['listDeployments'] as GaxCall,
       request as {},
@@ -1826,6 +2113,30 @@ export class GSuiteAddOnsClient {
    */
   matchProjectFromAuthorizationName(authorizationName: string) {
     return this.pathTemplates.authorizationPathTemplate.match(authorizationName)
+      .project;
+  }
+
+  /**
+   * Return a fully-qualified chatAppConfig resource name string.
+   *
+   * @param {string} project
+   * @returns {string} Resource name string.
+   */
+  chatAppConfigPath(project: string) {
+    return this.pathTemplates.chatAppConfigPathTemplate.render({
+      project: project,
+    });
+  }
+
+  /**
+   * Parse the project from ChatAppConfig resource.
+   *
+   * @param {string} chatAppConfigName
+   *   A fully-qualified path representing ChatAppConfig resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromChatAppConfigName(chatAppConfigName: string) {
+    return this.pathTemplates.chatAppConfigPathTemplate.match(chatAppConfigName)
       .project;
   }
 
@@ -1926,6 +2237,42 @@ export class GSuiteAddOnsClient {
    */
   matchProjectFromProjectName(projectName: string) {
     return this.pathTemplates.projectPathTemplate.match(projectName).project;
+  }
+
+  /**
+   * Return a fully-qualified topic resource name string.
+   *
+   * @param {string} project
+   * @param {string} topic
+   * @returns {string} Resource name string.
+   */
+  topicPath(project: string, topic: string) {
+    return this.pathTemplates.topicPathTemplate.render({
+      project: project,
+      topic: topic,
+    });
+  }
+
+  /**
+   * Parse the project from Topic resource.
+   *
+   * @param {string} topicName
+   *   A fully-qualified path representing Topic resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromTopicName(topicName: string) {
+    return this.pathTemplates.topicPathTemplate.match(topicName).project;
+  }
+
+  /**
+   * Parse the topic from Topic resource.
+   *
+   * @param {string} topicName
+   *   A fully-qualified path representing Topic resource.
+   * @returns {string} A string representing the topic.
+   */
+  matchTopicFromTopicName(topicName: string) {
+    return this.pathTemplates.topicPathTemplate.match(topicName).topic;
   }
 
   /**

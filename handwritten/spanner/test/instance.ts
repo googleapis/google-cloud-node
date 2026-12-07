@@ -20,7 +20,7 @@ import * as assert from 'assert';
 import {before, beforeEach, afterEach, describe, it} from 'mocha';
 import {ApiError} from '@google-cloud/common';
 import {grpc} from 'google-gax';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as pfy from '@google-cloud/promisify';
 import * as sinon from 'sinon';
 import snakeCase = require('lodash.snakecase');
@@ -49,6 +49,9 @@ class FakeDatabase {
   calledWith_: IArguments;
   constructor() {
     this.calledWith_ = arguments;
+  }
+  static formatName_(instanceName: string, name: string) {
+    return name;
   }
 }
 
@@ -537,6 +540,56 @@ describe('Instance', () => {
       assert.strictEqual(dbRole1.calledWith_[4], 'role1');
       assert.strictEqual(dbRole2.calledWith_[4], 'role2');
     });
+
+    it('should not collide when full paths in different projects or instances share the same database ID', () => {
+      const origFormatName = FakeDatabase.formatName_;
+      FakeDatabase.formatName_ = (instanceName: string, name: string) =>
+        name.includes('/') ? name : `${instanceName}/databases/${name}`;
+      try {
+        const dbOther = instance.database(
+          'projects/proj-b/instances/i2/databases/shared',
+        );
+        const dbLocal = instance.database('shared');
+
+        assert.notStrictEqual(dbOther, dbLocal);
+        assert.strictEqual(instance.databases_.size, 2);
+        assert.strictEqual(
+          instance.databases_.get(
+            'projects/proj-b/instances/i2/databases/shared',
+          ),
+          dbOther,
+        );
+        assert.strictEqual(
+          instance.databases_.get(
+            `${instance.formattedName_}/databases/shared`,
+          ),
+          dbLocal,
+        );
+      } finally {
+        FakeDatabase.formatName_ = origFormatName;
+      }
+    });
+
+    it('should re-use the same cached Database for short name and matching full path', () => {
+      const origFormatName = FakeDatabase.formatName_;
+      FakeDatabase.formatName_ = (instanceName: string, name: string) =>
+        name.includes('/') ? name : `${instanceName}/databases/${name}`;
+      try {
+        const dbShort = instance.database('shared');
+        const dbFull = instance.database(
+          `${instance.formattedName_}/databases/shared`,
+        );
+        const dbOther = instance.database(
+          'projects/proj-b/instances/i2/databases/shared',
+        );
+
+        assert.strictEqual(dbShort, dbFull);
+        assert.notStrictEqual(dbShort, dbOther);
+        assert.strictEqual(instance.databases_.size, 2);
+      } finally {
+        FakeDatabase.formatName_ = origFormatName;
+      }
+    });
   });
 
   describe('delete', () => {
@@ -599,12 +652,32 @@ describe('Instance', () => {
         callback(null);
       };
 
-      cache.set(instance.id, instance);
-      assert.strictEqual(cache.get(instance.id), instance);
+      cache.set(instance.formattedName_, instance);
+      assert.strictEqual(cache.get(instance.formattedName_), instance);
 
       instance.delete(err => {
         assert.ifError(err);
-        assert.strictEqual(cache.has(instance.id), false);
+        assert.strictEqual(cache.has(instance.formattedName_), false);
+        done();
+      });
+    });
+
+    it('should remove only this Instance from the cache when keyed by formattedName_', done => {
+      const cache = instance.parent.instances_;
+      const otherInstance = {} as typeof instance;
+      const otherKey = `projects/other-project/instances/${instance.id}`;
+
+      instance.request = (config, callback) => {
+        callback(null);
+      };
+
+      cache.set(instance.formattedName_, instance);
+      cache.set(otherKey, otherInstance);
+
+      instance.delete(err => {
+        assert.ifError(err);
+        assert.strictEqual(cache.has(instance.formattedName_), false);
+        assert.strictEqual(cache.get(otherKey), otherInstance);
         done();
       });
     });

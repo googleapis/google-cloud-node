@@ -215,6 +215,9 @@ export class SecretManagerServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      backupPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/backups/{backup}',
+      ),
       projectPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}',
       ),
@@ -551,7 +554,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createSecret request %j', request);
+    this._log.debug('createSecret request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecret,
@@ -562,7 +565,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createSecret response %j', response);
+          this._log.debug('createSecret response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -574,7 +577,7 @@ export class SecretManagerServiceClient {
           protos.google.cloud.secretmanager.v1.ICreateSecretRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createSecret response %j', response);
+          this._log.debug('createSecret response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -693,7 +696,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addSecretVersion request %j', request);
+    this._log.debug('addSecretVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecretVersion,
@@ -704,7 +707,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('addSecretVersion response %j', response);
+          this._log.debug('addSecretVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -719,7 +722,7 @@ export class SecretManagerServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('addSecretVersion response %j', response);
+          this._log.debug('addSecretVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -826,7 +829,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSecret request %j', request);
+    this._log.debug('getSecret request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecret,
@@ -837,7 +840,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getSecret response %j', response);
+          this._log.debug('getSecret response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -849,7 +852,7 @@ export class SecretManagerServiceClient {
           protos.google.cloud.secretmanager.v1.IGetSecretRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getSecret response %j', response);
+          this._log.debug('getSecret response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -964,7 +967,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateSecret request %j', request);
+    this._log.debug('updateSecret request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecret,
@@ -975,7 +978,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateSecret response %j', response);
+          this._log.debug('updateSecret response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -987,7 +990,7 @@ export class SecretManagerServiceClient {
           protos.google.cloud.secretmanager.v1.IUpdateSecretRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateSecret response %j', response);
+          this._log.debug('updateSecret response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1104,7 +1107,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteSecret request %j', request);
+    this._log.debug('deleteSecret request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1115,7 +1118,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteSecret response %j', response);
+          this._log.debug('deleteSecret response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1127,7 +1130,7 @@ export class SecretManagerServiceClient {
           protos.google.cloud.secretmanager.v1.IDeleteSecretRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteSecret response %j', response);
+          this._log.debug('deleteSecret response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1250,7 +1253,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSecretVersion request %j', request);
+    this._log.debug('getSecretVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecretVersion,
@@ -1261,7 +1264,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getSecretVersion response %j', response);
+          this._log.debug('getSecretVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1276,7 +1279,7 @@ export class SecretManagerServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getSecretVersion response %j', response);
+          this._log.debug('getSecretVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1405,7 +1408,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('accessSecretVersion request %j', request);
+    this._log.debug('accessSecretVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.IAccessSecretVersionResponse,
@@ -1416,7 +1419,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('accessSecretVersion response %j', response);
+          this._log.debug('accessSecretVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1431,7 +1434,7 @@ export class SecretManagerServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('accessSecretVersion response %j', response);
+          this._log.debug('accessSecretVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1560,7 +1563,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('disableSecretVersion request %j', request);
+    this._log.debug('disableSecretVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecretVersion,
@@ -1571,7 +1574,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('disableSecretVersion response %j', response);
+          this._log.debug('disableSecretVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1586,7 +1589,7 @@ export class SecretManagerServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('disableSecretVersion response %j', response);
+          this._log.debug('disableSecretVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1715,7 +1718,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('enableSecretVersion request %j', request);
+    this._log.debug('enableSecretVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecretVersion,
@@ -1726,7 +1729,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('enableSecretVersion response %j', response);
+          this._log.debug('enableSecretVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1741,7 +1744,7 @@ export class SecretManagerServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('enableSecretVersion response %j', response);
+          this._log.debug('enableSecretVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1871,7 +1874,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('destroySecretVersion request %j', request);
+    this._log.debug('destroySecretVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecretVersion,
@@ -1882,7 +1885,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('destroySecretVersion response %j', response);
+          this._log.debug('destroySecretVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1897,7 +1900,7 @@ export class SecretManagerServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('destroySecretVersion response %j', response);
+          this._log.debug('destroySecretVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2018,7 +2021,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setIamPolicy request %j', request);
+    this._log.debug('setIamPolicy request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.iam.v1.IPolicy,
@@ -2027,7 +2030,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('setIamPolicy response %j', response);
+          this._log.debug('setIamPolicy response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2039,7 +2042,7 @@ export class SecretManagerServiceClient {
           protos.google.iam.v1.ISetIamPolicyRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('setIamPolicy response %j', response);
+          this._log.debug('setIamPolicy response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2147,7 +2150,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getIamPolicy request %j', request);
+    this._log.debug('getIamPolicy request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.iam.v1.IPolicy,
@@ -2156,7 +2159,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getIamPolicy response %j', response);
+          this._log.debug('getIamPolicy response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2168,7 +2171,7 @@ export class SecretManagerServiceClient {
           protos.google.iam.v1.IGetIamPolicyRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getIamPolicy response %j', response);
+          this._log.debug('getIamPolicy response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2283,7 +2286,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('testIamPermissions request %j', request);
+    this._log.debug('testIamPermissions request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.iam.v1.ITestIamPermissionsResponse,
@@ -2292,7 +2295,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('testIamPermissions response %j', response);
+          this._log.debug('testIamPermissions response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2304,7 +2307,7 @@ export class SecretManagerServiceClient {
           protos.google.iam.v1.ITestIamPermissionsRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('testIamPermissions response %j', response);
+          this._log.debug('testIamPermissions response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2339,7 +2342,7 @@ export class SecretManagerServiceClient {
    *   {@link protos.google.cloud.secretmanager.v1.Secret|Secret} to associate with the
    *   {@link protos.google.cloud.secretmanager.v1.SecretVersion|SecretVersion} in the format
    *   `projects/* /secrets/*` or `projects/* /locations/* /secrets/*`.
-   * @param {google.cloud.secretmanager.v1.EnableManagedRotationRequest.CloudSQLSingleUserCredentials} request.cloudSqlSingleUserCredentials
+   * @param {google.cloud.secretmanager.v1.CloudSqlSingleUserCredentials} request.cloudSqlSingleUserCredentials
    *   Credentials required for Cloud SQL DB for Single user Managed Rotation.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -2430,7 +2433,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('enableManagedRotation request %j', request);
+    this._log.debug('enableManagedRotation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecretVersion,
@@ -2441,7 +2444,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('enableManagedRotation response %j', response);
+          this._log.debug('enableManagedRotation response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2456,7 +2459,7 @@ export class SecretManagerServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('enableManagedRotation response %j', response);
+          this._log.debug('enableManagedRotation response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2572,7 +2575,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('rotateSecret request %j', request);
+    this._log.debug('rotateSecret request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.secretmanager.v1.ISecretVersion,
@@ -2583,7 +2586,7 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('rotateSecret response %j', response);
+          this._log.debug('rotateSecret response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2595,7 +2598,7 @@ export class SecretManagerServiceClient {
           protos.google.cloud.secretmanager.v1.IRotateSecretRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('rotateSecret response %j', response);
+          this._log.debug('rotateSecret response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2735,11 +2738,11 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listSecrets values %j', values);
+          this._log.debug('listSecrets values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listSecrets request %j', request);
+    this._log.debug('listSecrets request %j', request);
     return this.innerApiCalls
       .listSecrets(request, options, wrappedCallback)
       ?.then(
@@ -2748,7 +2751,7 @@ export class SecretManagerServiceClient {
           protos.google.cloud.secretmanager.v1.IListSecretsRequest | null,
           protos.google.cloud.secretmanager.v1.IListSecretsResponse,
         ]) => {
-          this._log.info('listSecrets values %j', response);
+          this._log.debug('listSecrets values %j', response);
           return [response, input, output];
         },
       );
@@ -2803,7 +2806,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSecrets stream %j', request);
+    this._log.debug('listSecrets stream %j', request);
     return this.descriptors.page.listSecrets.createStream(
       this.innerApiCalls.listSecrets as GaxCall,
       request,
@@ -2863,7 +2866,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSecrets iterate %j', request);
+    this._log.debug('listSecrets iterate %j', request);
     return this.descriptors.page.listSecrets.asyncIterate(
       this.innerApiCalls['listSecrets'] as GaxCall,
       request as {},
@@ -2990,11 +2993,11 @@ export class SecretManagerServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listSecretVersions values %j', values);
+          this._log.debug('listSecretVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listSecretVersions request %j', request);
+    this._log.debug('listSecretVersions request %j', request);
     return this.innerApiCalls
       .listSecretVersions(request, options, wrappedCallback)
       ?.then(
@@ -3003,7 +3006,7 @@ export class SecretManagerServiceClient {
           protos.google.cloud.secretmanager.v1.IListSecretVersionsRequest | null,
           protos.google.cloud.secretmanager.v1.IListSecretVersionsResponse,
         ]) => {
-          this._log.info('listSecretVersions values %j', response);
+          this._log.debug('listSecretVersions values %j', response);
           return [response, input, output];
         },
       );
@@ -3059,7 +3062,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSecretVersions stream %j', request);
+    this._log.debug('listSecretVersions stream %j', request);
     return this.descriptors.page.listSecretVersions.createStream(
       this.innerApiCalls.listSecretVersions as GaxCall,
       request,
@@ -3120,7 +3123,7 @@ export class SecretManagerServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSecretVersions iterate %j', request);
+    this._log.debug('listSecretVersions iterate %j', request);
     return this.descriptors.page.listSecretVersions.asyncIterate(
       this.innerApiCalls['listSecretVersions'] as GaxCall,
       request as {},
@@ -3208,6 +3211,55 @@ export class SecretManagerServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified backup resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} backup
+   * @returns {string} Resource name string.
+   */
+  backupPath(project: string, location: string, backup: string) {
+    return this.pathTemplates.backupPathTemplate.render({
+      project: project,
+      location: location,
+      backup: backup,
+    });
+  }
+
+  /**
+   * Parse the project from Backup resource.
+   *
+   * @param {string} backupName
+   *   A fully-qualified path representing Backup resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromBackupName(backupName: string) {
+    return this.pathTemplates.backupPathTemplate.match(backupName).project;
+  }
+
+  /**
+   * Parse the location from Backup resource.
+   *
+   * @param {string} backupName
+   *   A fully-qualified path representing Backup resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromBackupName(backupName: string) {
+    return this.pathTemplates.backupPathTemplate.match(backupName).location;
+  }
+
+  /**
+   * Parse the backup from Backup resource.
+   *
+   * @param {string} backupName
+   *   A fully-qualified path representing Backup resource.
+   * @returns {string} A string representing the backup.
+   */
+  matchBackupFromBackupName(backupName: string) {
+    return this.pathTemplates.backupPathTemplate.match(backupName).backup;
+  }
 
   /**
    * Return a fully-qualified project resource name string.

@@ -229,6 +229,13 @@ export class AuthProviderServiceClient {
       projectPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}',
       ),
+      projectLocationSecretSecretVersionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/secrets/{secret}/versions/{secret_version}',
+        ),
+      projectSecretSecretVersionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/secrets/{secret}/versions/{secret_version}',
+      ),
     };
 
     // Some of the methods on this service return "paged" results,
@@ -533,7 +540,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAuthProvider request %j', request);
+    this._log.debug('getAuthProvider request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAuthProvider,
@@ -544,7 +551,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAuthProvider response %j', response);
+          this._log.debug('getAuthProvider response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -559,7 +566,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAuthProvider response %j', response);
+          this._log.debug('getAuthProvider response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -699,7 +706,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createAuthProvider request %j', request);
+    this._log.debug('createAuthProvider request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAuthProvider,
@@ -710,7 +717,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createAuthProvider response %j', response);
+          this._log.debug('createAuthProvider response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -725,7 +732,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createAuthProvider response %j', response);
+          this._log.debug('createAuthProvider response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -864,7 +871,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateAuthProvider request %j', request);
+    this._log.debug('updateAuthProvider request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAuthProvider,
@@ -875,7 +882,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateAuthProvider response %j', response);
+          this._log.debug('updateAuthProvider response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -890,7 +897,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateAuthProvider response %j', response);
+          this._log.debug('updateAuthProvider response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1021,7 +1028,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteAuthProvider request %j', request);
+    this._log.debug('deleteAuthProvider request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1032,7 +1039,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteAuthProvider response %j', response);
+          this._log.debug('deleteAuthProvider response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1047,7 +1054,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteAuthProvider response %j', response);
+          this._log.debug('deleteAuthProvider response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1174,7 +1181,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('undeleteAuthProvider request %j', request);
+    this._log.debug('undeleteAuthProvider request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAuthProvider,
@@ -1185,7 +1192,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('undeleteAuthProvider response %j', response);
+          this._log.debug('undeleteAuthProvider response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1200,7 +1207,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('undeleteAuthProvider response %j', response);
+          this._log.debug('undeleteAuthProvider response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1311,7 +1318,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAuthorization request %j', request);
+    this._log.debug('getAuthorization request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAuthorization,
@@ -1322,7 +1329,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAuthorization response %j', response);
+          this._log.debug('getAuthorization response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1337,7 +1344,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAuthorization response %j', response);
+          this._log.debug('getAuthorization response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1470,7 +1477,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteAuthorization request %j', request);
+    this._log.debug('deleteAuthorization request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1481,7 +1488,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteAuthorization response %j', response);
+          this._log.debug('deleteAuthorization response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1496,7 +1503,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteAuthorization response %j', response);
+          this._log.debug('deleteAuthorization response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1607,7 +1614,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAccessSummary request %j', request);
+    this._log.debug('getAccessSummary request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAccessSummary,
@@ -1618,7 +1625,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAccessSummary response %j', response);
+          this._log.debug('getAccessSummary response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1633,7 +1640,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAccessSummary response %j', response);
+          this._log.debug('getAccessSummary response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1756,7 +1763,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('revokeAuthorization request %j', request);
+    this._log.debug('revokeAuthorization request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IRevokeAuthorizationResponse,
@@ -1767,7 +1774,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('revokeAuthorization response %j', response);
+          this._log.debug('revokeAuthorization response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1782,7 +1789,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('revokeAuthorization response %j', response);
+          this._log.debug('revokeAuthorization response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1909,7 +1916,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('enableAuthProvider request %j', request);
+    this._log.debug('enableAuthProvider request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAuthProvider,
@@ -1920,7 +1927,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('enableAuthProvider response %j', response);
+          this._log.debug('enableAuthProvider response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1935,7 +1942,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('enableAuthProvider response %j', response);
+          this._log.debug('enableAuthProvider response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2062,7 +2069,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('disableAuthProvider request %j', request);
+    this._log.debug('disableAuthProvider request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.agentidentity.v1.IAuthProvider,
@@ -2073,7 +2080,7 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('disableAuthProvider response %j', response);
+          this._log.debug('disableAuthProvider response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2088,7 +2095,7 @@ export class AuthProviderServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('disableAuthProvider response %j', response);
+          this._log.debug('disableAuthProvider response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2230,11 +2237,11 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAuthProviders values %j', values);
+          this._log.debug('listAuthProviders values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAuthProviders request %j', request);
+    this._log.debug('listAuthProviders request %j', request);
     return this.innerApiCalls
       .listAuthProviders(request, options, wrappedCallback)
       ?.then(
@@ -2243,7 +2250,7 @@ export class AuthProviderServiceClient {
           protos.google.cloud.agentidentity.v1.IListAuthProvidersRequest | null,
           protos.google.cloud.agentidentity.v1.IListAuthProvidersResponse,
         ]) => {
-          this._log.info('listAuthProviders values %j', response);
+          this._log.debug('listAuthProviders values %j', response);
           return [response, input, output];
         },
       );
@@ -2300,7 +2307,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuthProviders stream %j', request);
+    this._log.debug('listAuthProviders stream %j', request);
     return this.descriptors.page.listAuthProviders.createStream(
       this.innerApiCalls.listAuthProviders as GaxCall,
       request,
@@ -2362,7 +2369,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuthProviders iterate %j', request);
+    this._log.debug('listAuthProviders iterate %j', request);
     return this.descriptors.page.listAuthProviders.asyncIterate(
       this.innerApiCalls['listAuthProviders'] as GaxCall,
       request as {},
@@ -2487,11 +2494,11 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('queryAuthProviders values %j', values);
+          this._log.debug('queryAuthProviders values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('queryAuthProviders request %j', request);
+    this._log.debug('queryAuthProviders request %j', request);
     return this.innerApiCalls
       .queryAuthProviders(request, options, wrappedCallback)
       ?.then(
@@ -2500,7 +2507,7 @@ export class AuthProviderServiceClient {
           protos.google.cloud.agentidentity.v1.IQueryAuthProvidersRequest | null,
           protos.google.cloud.agentidentity.v1.IQueryAuthProvidersResponse,
         ]) => {
-          this._log.info('queryAuthProviders values %j', response);
+          this._log.debug('queryAuthProviders values %j', response);
           return [response, input, output];
         },
       );
@@ -2555,7 +2562,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('queryAuthProviders stream %j', request);
+    this._log.debug('queryAuthProviders stream %j', request);
     return this.descriptors.page.queryAuthProviders.createStream(
       this.innerApiCalls.queryAuthProviders as GaxCall,
       request,
@@ -2615,7 +2622,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('queryAuthProviders iterate %j', request);
+    this._log.debug('queryAuthProviders iterate %j', request);
     return this.descriptors.page.queryAuthProviders.asyncIterate(
       this.innerApiCalls['queryAuthProviders'] as GaxCall,
       request as {},
@@ -2735,11 +2742,11 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('queryWorkloads values %j', values);
+          this._log.debug('queryWorkloads values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('queryWorkloads request %j', request);
+    this._log.debug('queryWorkloads request %j', request);
     return this.innerApiCalls
       .queryWorkloads(request, options, wrappedCallback)
       ?.then(
@@ -2748,7 +2755,7 @@ export class AuthProviderServiceClient {
           protos.google.cloud.agentidentity.v1.IQueryWorkloadsRequest | null,
           protos.google.cloud.agentidentity.v1.IQueryWorkloadsResponse,
         ]) => {
-          this._log.info('queryWorkloads values %j', response);
+          this._log.debug('queryWorkloads values %j', response);
           return [response, input, output];
         },
       );
@@ -2798,7 +2805,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('queryWorkloads stream %j', request);
+    this._log.debug('queryWorkloads stream %j', request);
     return this.descriptors.page.queryWorkloads.createStream(
       this.innerApiCalls.queryWorkloads as GaxCall,
       request,
@@ -2853,7 +2860,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('queryWorkloads iterate %j', request);
+    this._log.debug('queryWorkloads iterate %j', request);
     return this.descriptors.page.queryWorkloads.asyncIterate(
       this.innerApiCalls['queryWorkloads'] as GaxCall,
       request as {},
@@ -2980,11 +2987,11 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAuthorizations values %j', values);
+          this._log.debug('listAuthorizations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAuthorizations request %j', request);
+    this._log.debug('listAuthorizations request %j', request);
     return this.innerApiCalls
       .listAuthorizations(request, options, wrappedCallback)
       ?.then(
@@ -2993,7 +3000,7 @@ export class AuthProviderServiceClient {
           protos.google.cloud.agentidentity.v1.IListAuthorizationsRequest | null,
           protos.google.cloud.agentidentity.v1.IListAuthorizationsResponse,
         ]) => {
-          this._log.info('listAuthorizations values %j', response);
+          this._log.debug('listAuthorizations values %j', response);
           return [response, input, output];
         },
       );
@@ -3050,7 +3057,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuthorizations stream %j', request);
+    this._log.debug('listAuthorizations stream %j', request);
     return this.descriptors.page.listAuthorizations.createStream(
       this.innerApiCalls.listAuthorizations as GaxCall,
       request,
@@ -3112,7 +3119,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuthorizations iterate %j', request);
+    this._log.debug('listAuthorizations iterate %j', request);
     return this.descriptors.page.listAuthorizations.asyncIterate(
       this.innerApiCalls['listAuthorizations'] as GaxCall,
       request as {},
@@ -3241,11 +3248,11 @@ export class AuthProviderServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAccessSummaries values %j', values);
+          this._log.debug('listAccessSummaries values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAccessSummaries request %j', request);
+    this._log.debug('listAccessSummaries request %j', request);
     return this.innerApiCalls
       .listAccessSummaries(request, options, wrappedCallback)
       ?.then(
@@ -3254,7 +3261,7 @@ export class AuthProviderServiceClient {
           protos.google.cloud.agentidentity.v1.IListAccessSummariesRequest | null,
           protos.google.cloud.agentidentity.v1.IListAccessSummariesResponse,
         ]) => {
-          this._log.info('listAccessSummaries values %j', response);
+          this._log.debug('listAccessSummaries values %j', response);
           return [response, input, output];
         },
       );
@@ -3310,7 +3317,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAccessSummaries stream %j', request);
+    this._log.debug('listAccessSummaries stream %j', request);
     return this.descriptors.page.listAccessSummaries.createStream(
       this.innerApiCalls.listAccessSummaries as GaxCall,
       request,
@@ -3371,7 +3378,7 @@ export class AuthProviderServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAccessSummaries iterate %j', request);
+    this._log.debug('listAccessSummaries iterate %j', request);
     return this.descriptors.page.listAccessSummaries.asyncIterate(
       this.innerApiCalls['listAccessSummaries'] as GaxCall,
       request as {},
@@ -3829,6 +3836,156 @@ export class AuthProviderServiceClient {
    */
   matchProjectFromProjectName(projectName: string) {
     return this.pathTemplates.projectPathTemplate.match(projectName).project;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationSecretSecretVersion resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} secret
+   * @param {string} secret_version
+   * @returns {string} Resource name string.
+   */
+  projectLocationSecretSecretVersionPath(
+    project: string,
+    location: string,
+    secret: string,
+    secretVersion: string,
+  ) {
+    return this.pathTemplates.projectLocationSecretSecretVersionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        secret: secret,
+        secret_version: secretVersion,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationSecretSecretVersion resource.
+   *
+   * @param {string} projectLocationSecretSecretVersionName
+   *   A fully-qualified path representing project_location_secret_secret_version resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationSecretSecretVersionName(
+    projectLocationSecretSecretVersionName: string,
+  ) {
+    return this.pathTemplates.projectLocationSecretSecretVersionPathTemplate.match(
+      projectLocationSecretSecretVersionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationSecretSecretVersion resource.
+   *
+   * @param {string} projectLocationSecretSecretVersionName
+   *   A fully-qualified path representing project_location_secret_secret_version resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationSecretSecretVersionName(
+    projectLocationSecretSecretVersionName: string,
+  ) {
+    return this.pathTemplates.projectLocationSecretSecretVersionPathTemplate.match(
+      projectLocationSecretSecretVersionName,
+    ).location;
+  }
+
+  /**
+   * Parse the secret from ProjectLocationSecretSecretVersion resource.
+   *
+   * @param {string} projectLocationSecretSecretVersionName
+   *   A fully-qualified path representing project_location_secret_secret_version resource.
+   * @returns {string} A string representing the secret.
+   */
+  matchSecretFromProjectLocationSecretSecretVersionName(
+    projectLocationSecretSecretVersionName: string,
+  ) {
+    return this.pathTemplates.projectLocationSecretSecretVersionPathTemplate.match(
+      projectLocationSecretSecretVersionName,
+    ).secret;
+  }
+
+  /**
+   * Parse the secret_version from ProjectLocationSecretSecretVersion resource.
+   *
+   * @param {string} projectLocationSecretSecretVersionName
+   *   A fully-qualified path representing project_location_secret_secret_version resource.
+   * @returns {string} A string representing the secret_version.
+   */
+  matchSecretVersionFromProjectLocationSecretSecretVersionName(
+    projectLocationSecretSecretVersionName: string,
+  ) {
+    return this.pathTemplates.projectLocationSecretSecretVersionPathTemplate.match(
+      projectLocationSecretSecretVersionName,
+    ).secret_version;
+  }
+
+  /**
+   * Return a fully-qualified projectSecretSecretVersion resource name string.
+   *
+   * @param {string} project
+   * @param {string} secret
+   * @param {string} secret_version
+   * @returns {string} Resource name string.
+   */
+  projectSecretSecretVersionPath(
+    project: string,
+    secret: string,
+    secretVersion: string,
+  ) {
+    return this.pathTemplates.projectSecretSecretVersionPathTemplate.render({
+      project: project,
+      secret: secret,
+      secret_version: secretVersion,
+    });
+  }
+
+  /**
+   * Parse the project from ProjectSecretSecretVersion resource.
+   *
+   * @param {string} projectSecretSecretVersionName
+   *   A fully-qualified path representing project_secret_secret_version resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectSecretSecretVersionName(
+    projectSecretSecretVersionName: string,
+  ) {
+    return this.pathTemplates.projectSecretSecretVersionPathTemplate.match(
+      projectSecretSecretVersionName,
+    ).project;
+  }
+
+  /**
+   * Parse the secret from ProjectSecretSecretVersion resource.
+   *
+   * @param {string} projectSecretSecretVersionName
+   *   A fully-qualified path representing project_secret_secret_version resource.
+   * @returns {string} A string representing the secret.
+   */
+  matchSecretFromProjectSecretSecretVersionName(
+    projectSecretSecretVersionName: string,
+  ) {
+    return this.pathTemplates.projectSecretSecretVersionPathTemplate.match(
+      projectSecretSecretVersionName,
+    ).secret;
+  }
+
+  /**
+   * Parse the secret_version from ProjectSecretSecretVersion resource.
+   *
+   * @param {string} projectSecretSecretVersionName
+   *   A fully-qualified path representing project_secret_secret_version resource.
+   * @returns {string} A string representing the secret_version.
+   */
+  matchSecretVersionFromProjectSecretSecretVersionName(
+    projectSecretSecretVersionName: string,
+  ) {
+    return this.pathTemplates.projectSecretSecretVersionPathTemplate.match(
+      projectSecretSecretVersionName,
+    ).secret_version;
   }
 
   /**

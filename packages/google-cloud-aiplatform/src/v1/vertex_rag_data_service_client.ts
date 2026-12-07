@@ -217,6 +217,15 @@ export class VertexRagDataServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      agentAnomalyDetectionScopePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}',
+      ),
+      analyzedInvocationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}',
+      ),
+      analyzedSessionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}',
+      ),
       annotationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/datasets/{dataset}/dataItems/{data_item}/annotations/{annotation}',
       ),
@@ -304,6 +313,9 @@ export class VertexRagDataServiceClient {
       ),
       modelEvaluationSlicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/models/{model}/evaluations/{evaluation}/slices/{slice}',
+      ),
+      monitoredAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}',
       ),
       nasJobPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/nasJobs/{nas_job}',
@@ -2409,7 +2421,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getRagCorpus request %j', request);
+    this._log.debug('getRagCorpus request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IRagCorpus,
@@ -2420,7 +2432,7 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getRagCorpus response %j', response);
+          this._log.debug('getRagCorpus response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2432,7 +2444,7 @@ export class VertexRagDataServiceClient {
           protos.google.cloud.aiplatform.v1.IGetRagCorpusRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getRagCorpus response %j', response);
+          this._log.debug('getRagCorpus response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2550,7 +2562,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('uploadRagFile request %j', request);
+    this._log.debug('uploadRagFile request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IUploadRagFileResponse,
@@ -2561,7 +2573,7 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('uploadRagFile response %j', response);
+          this._log.debug('uploadRagFile response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2573,7 +2585,7 @@ export class VertexRagDataServiceClient {
           protos.google.cloud.aiplatform.v1.IUploadRagFileRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('uploadRagFile response %j', response);
+          this._log.debug('uploadRagFile response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2680,7 +2692,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getRagFile request %j', request);
+    this._log.debug('getRagFile request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IRagFile,
@@ -2691,7 +2703,7 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getRagFile response %j', response);
+          this._log.debug('getRagFile response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2703,7 +2715,7 @@ export class VertexRagDataServiceClient {
           protos.google.cloud.aiplatform.v1.IGetRagFileRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getRagFile response %j', response);
+          this._log.debug('getRagFile response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2816,7 +2828,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getRagEngineConfig request %j', request);
+    this._log.debug('getRagEngineConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IRagEngineConfig,
@@ -2827,7 +2839,7 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getRagEngineConfig response %j', response);
+          this._log.debug('getRagEngineConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2842,7 +2854,7 @@ export class VertexRagDataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getRagEngineConfig response %j', response);
+          this._log.debug('getRagEngineConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2980,11 +2992,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createRagCorpus response %j', rawResponse);
+          this._log.debug('createRagCorpus response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createRagCorpus request %j', request);
+    this._log.debug('createRagCorpus request %j', request);
     return this.innerApiCalls
       .createRagCorpus(request, options, wrappedCallback)
       ?.then(
@@ -2996,7 +3008,7 @@ export class VertexRagDataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createRagCorpus response %j', rawResponse);
+          this._log.debug('createRagCorpus response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3149,11 +3161,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateRagCorpus response %j', rawResponse);
+          this._log.debug('updateRagCorpus response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateRagCorpus request %j', request);
+    this._log.debug('updateRagCorpus request %j', request);
     return this.innerApiCalls
       .updateRagCorpus(request, options, wrappedCallback)
       ?.then(
@@ -3165,7 +3177,7 @@ export class VertexRagDataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateRagCorpus response %j', rawResponse);
+          this._log.debug('updateRagCorpus response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3324,11 +3336,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteRagCorpus response %j', rawResponse);
+          this._log.debug('deleteRagCorpus response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteRagCorpus request %j', request);
+    this._log.debug('deleteRagCorpus request %j', request);
     return this.innerApiCalls
       .deleteRagCorpus(request, options, wrappedCallback)
       ?.then(
@@ -3340,7 +3352,7 @@ export class VertexRagDataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteRagCorpus response %j', rawResponse);
+          this._log.debug('deleteRagCorpus response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3499,11 +3511,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('importRagFiles response %j', rawResponse);
+          this._log.debug('importRagFiles response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('importRagFiles request %j', request);
+    this._log.debug('importRagFiles request %j', request);
     return this.innerApiCalls
       .importRagFiles(request, options, wrappedCallback)
       ?.then(
@@ -3515,7 +3527,7 @@ export class VertexRagDataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('importRagFiles response %j', rawResponse);
+          this._log.debug('importRagFiles response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3670,11 +3682,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteRagFile response %j', rawResponse);
+          this._log.debug('deleteRagFile response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteRagFile request %j', request);
+    this._log.debug('deleteRagFile request %j', request);
     return this.innerApiCalls
       .deleteRagFile(request, options, wrappedCallback)
       ?.then(
@@ -3686,7 +3698,7 @@ export class VertexRagDataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteRagFile response %j', rawResponse);
+          this._log.debug('deleteRagFile response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3842,11 +3854,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateRagEngineConfig response %j', rawResponse);
+          this._log.debug('updateRagEngineConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateRagEngineConfig request %j', request);
+    this._log.debug('updateRagEngineConfig request %j', request);
     return this.innerApiCalls
       .updateRagEngineConfig(request, options, wrappedCallback)
       ?.then(
@@ -3858,7 +3870,7 @@ export class VertexRagDataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateRagEngineConfig response %j', rawResponse);
+          this._log.debug('updateRagEngineConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4011,11 +4023,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listRagCorpora values %j', values);
+          this._log.debug('listRagCorpora values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listRagCorpora request %j', request);
+    this._log.debug('listRagCorpora request %j', request);
     return this.innerApiCalls
       .listRagCorpora(request, options, wrappedCallback)
       ?.then(
@@ -4024,7 +4036,7 @@ export class VertexRagDataServiceClient {
           protos.google.cloud.aiplatform.v1.IListRagCorporaRequest | null,
           protos.google.cloud.aiplatform.v1.IListRagCorporaResponse,
         ]) => {
-          this._log.info('listRagCorpora values %j', response);
+          this._log.debug('listRagCorpora values %j', response);
           return [response, input, output];
         },
       );
@@ -4074,7 +4086,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRagCorpora stream %j', request);
+    this._log.debug('listRagCorpora stream %j', request);
     return this.descriptors.page.listRagCorpora.createStream(
       this.innerApiCalls.listRagCorpora as GaxCall,
       request,
@@ -4129,7 +4141,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRagCorpora iterate %j', request);
+    this._log.debug('listRagCorpora iterate %j', request);
     return this.descriptors.page.listRagCorpora.asyncIterate(
       this.innerApiCalls['listRagCorpora'] as GaxCall,
       request as {},
@@ -4250,11 +4262,11 @@ export class VertexRagDataServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listRagFiles values %j', values);
+          this._log.debug('listRagFiles values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listRagFiles request %j', request);
+    this._log.debug('listRagFiles request %j', request);
     return this.innerApiCalls
       .listRagFiles(request, options, wrappedCallback)
       ?.then(
@@ -4263,7 +4275,7 @@ export class VertexRagDataServiceClient {
           protos.google.cloud.aiplatform.v1.IListRagFilesRequest | null,
           protos.google.cloud.aiplatform.v1.IListRagFilesResponse,
         ]) => {
-          this._log.info('listRagFiles values %j', response);
+          this._log.debug('listRagFiles values %j', response);
           return [response, input, output];
         },
       );
@@ -4314,7 +4326,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRagFiles stream %j', request);
+    this._log.debug('listRagFiles stream %j', request);
     return this.descriptors.page.listRagFiles.createStream(
       this.innerApiCalls.listRagFiles as GaxCall,
       request,
@@ -4370,7 +4382,7 @@ export class VertexRagDataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRagFiles iterate %j', request);
+    this._log.debug('listRagFiles iterate %j', request);
     return this.descriptors.page.listRagFiles.asyncIterate(
       this.innerApiCalls['listRagFiles'] as GaxCall,
       request as {},
@@ -4818,6 +4830,243 @@ export class VertexRagDataServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified agentAnomalyDetectionScope resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent_anomaly_detection_scope
+   * @returns {string} Resource name string.
+   */
+  agentAnomalyDetectionScopePath(
+    project: string,
+    location: string,
+    agentAnomalyDetectionScope: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.render({
+      project: project,
+      location: location,
+      agent_anomaly_detection_scope: agentAnomalyDetectionScope,
+    });
+  }
+
+  /**
+   * Parse the project from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent_anomaly_detection_scope from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the agent_anomaly_detection_scope.
+   */
+  matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).agent_anomaly_detection_scope;
+  }
+
+  /**
+   * Return a fully-qualified analyzedInvocation resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @param {string} analyzed_invocation
+   * @returns {string} Resource name string.
+   */
+  analyzedInvocationPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+    analyzedInvocation: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+      analyzed_invocation: analyzedInvocation,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_session;
+  }
+
+  /**
+   * Parse the analyzed_invocation from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_invocation.
+   */
+  matchAnalyzedInvocationFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_invocation;
+  }
+
+  /**
+   * Return a fully-qualified analyzedSession resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @returns {string} Resource name string.
+   */
+  analyzedSessionPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+  ) {
+    return this.pathTemplates.analyzedSessionPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).analyzed_session;
+  }
 
   /**
    * Return a fully-qualified annotation resource name string.
@@ -6659,6 +6908,65 @@ export class VertexRagDataServiceClient {
     return this.pathTemplates.modelEvaluationSlicePathTemplate.match(
       modelEvaluationSliceName,
     ).slice;
+  }
+
+  /**
+   * Return a fully-qualified monitoredAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @returns {string} Resource name string.
+   */
+  monitoredAgentPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+  ) {
+    return this.pathTemplates.monitoredAgentPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+    });
+  }
+
+  /**
+   * Parse the project from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).monitored_agent;
   }
 
   /**

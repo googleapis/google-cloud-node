@@ -13,13 +13,23 @@
 // limitations under the License.
 
 import * as assert from 'assert';
+import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import {before, beforeEach, after, afterEach, describe, it} from 'mocha';
 import * as gax from 'google-gax';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import {PassThrough, Readable} from 'stream';
 
 import * as ds from '../src';
-import {AggregateField, Datastore, DatastoreOptions} from '../src';
+import {
+  AggregateField,
+  Datastore,
+  DatastoreAdminClient,
+  DatastoreClient,
+  DatastoreOptions,
+} from '../src';
 import {Datastore as OriginalDatastore} from '../src';
 import {
   entity,
@@ -170,6 +180,8 @@ async.each(
       const NAMESPACE = 'namespace';
 
       const DATASTORE_PROJECT_ID_CACHED = process.env.DATASTORE_PROJECT_ID;
+      const GOOGLE_CLOUD_UNIVERSE_DOMAIN_CACHED =
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
 
       const DEFAULT_OPTIONS = {
         projectId: PROJECT_ID,
@@ -206,6 +218,7 @@ async.each(
 
       beforeEach(() => {
         Object.assign(fakeEntity, fakeEntityInit);
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
 
         createInsecureOverride = null;
         googleAuthOverride = null;
@@ -221,6 +234,12 @@ async.each(
           process.env.DATASTORE_PROJECT_ID = DATASTORE_PROJECT_ID_CACHED;
         } else {
           delete process.env.DATASTORE_PROJECT_ID;
+        }
+        if (typeof GOOGLE_CLOUD_UNIVERSE_DOMAIN_CACHED === 'string') {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN =
+            GOOGLE_CLOUD_UNIVERSE_DOMAIN_CACHED;
+        } else {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
         }
       });
 
@@ -294,6 +313,7 @@ async.each(
           const datastore = new Datastore(options);
 
           assert.notStrictEqual(datastore.options, options);
+          assert.strictEqual('servicePath' in datastore.options, false);
 
           assert.deepStrictEqual(
             datastore.options,
@@ -302,9 +322,9 @@ async.each(
                 libName: 'gccl',
                 libVersion: require('../../package.json').version,
                 scopes: v1.DatastoreClient.scopes,
-                servicePath: datastore.baseUrl_,
                 port: 443,
                 projectId: undefined,
+                universeDomain: 'googleapis.com',
               },
               options,
             ),
@@ -469,13 +489,22 @@ async.each(
 
         it('should cache a local GoogleAuth instance', () => {
           const fakeGoogleAuthInstance = {};
+          let passedAuthOptions: Record<string, unknown> | undefined;
 
-          googleAuthOverride = () => {
+          googleAuthOverride = (opts: Record<string, unknown>) => {
+            passedAuthOptions = opts;
             return fakeGoogleAuthInstance;
           };
 
-          const datastore = new Datastore({});
+          const datastore = new Datastore({
+            universeDomain: 'my-tpc.example.com',
+          });
           assert.strictEqual(datastore.auth, fakeGoogleAuthInstance);
+          assert.strictEqual(
+            datastore.options.universeDomain,
+            'my-tpc.example.com',
+          );
+          assert.strictEqual('universeDomain' in passedAuthOptions!, false);
         });
       });
 
@@ -2746,3 +2775,188 @@ async.each(
     });
   },
 );
+
+describe('Datastore universeDomain', () => {
+  const PROJECT_ID = 'test-project';
+  const CUSTOM_UNIVERSE = 'my-tpc.example.com';
+  const ENV_VARS = [
+    'GOOGLE_CLOUD_UNIVERSE_DOMAIN',
+    'DATASTORE_EMULATOR_HOST',
+    'GOOGLE_API_USE_CLIENT_CERTIFICATE',
+    'CLOUDSDK_CONFIG',
+    'http_proxy',
+    'https_proxy',
+    'HTTP_PROXY',
+    'HTTPS_PROXY',
+    'grpc_proxy',
+    'GRPC_PROXY',
+  ] as const;
+
+  let sandbox: sinon.SinonSandbox;
+  let savedEnv: Record<string, string | undefined>;
+  let gduCreds: Record<string, string>;
+  let tpcCreds: Record<string, string>;
+  let clientsToClose: Array<{close(): Promise<void>}>;
+  let tempDirs: string[];
+
+  function assertGrpcTarget(stub: unknown, expectedHostPort: string) {
+    const target = (stub as {getChannel(): {getTarget(): string}})
+      .getChannel()
+      .getTarget()
+      .replace(/^dns:(\/\/\/)?/, '');
+    assert.strictEqual(target, expectedHostPort);
+  }
+
+  function makeClient<T extends DatastoreClient | DatastoreAdminClient>(
+    Ctor: new (opts: gax.ClientOptions) => T,
+    dsInstance: OriginalDatastore,
+  ): T {
+    const client = new Ctor(dsInstance.options as gax.ClientOptions);
+    clientsToClose.push(client);
+    return client;
+  }
+
+  before(() => {
+    const privateKey = crypto
+      .generateKeyPairSync('rsa', {modulusLength: 2048})
+      .privateKey.export({type: 'pkcs8', format: 'pem'})
+      .toString();
+    gduCreds = {
+      type: 'service_account',
+      project_id: PROJECT_ID,
+      client_email: `sa@${PROJECT_ID}.iam.gserviceaccount.com`,
+      private_key: privateKey,
+    };
+    tpcCreds = {...gduCreds, universe_domain: CUSTOM_UNIVERSE};
+  });
+
+  beforeEach(() => {
+    sandbox = sinon.createSandbox();
+    clientsToClose = [];
+    tempDirs = [];
+    savedEnv = {};
+    for (const key of ENV_VARS) {
+      savedEnv[key] = process.env[key];
+      delete process.env[key];
+    }
+    const emptyConfigDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'datastore-gcloud-'),
+    );
+    tempDirs.push(emptyConfigDir);
+    process.env.CLOUDSDK_CONFIG = emptyConfigDir;
+  });
+
+  afterEach(async () => {
+    sandbox.restore();
+    for (const client of clientsToClose) {
+      await client.close().catch(() => {});
+    }
+    for (const dir of tempDirs) {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+    for (const key of ENV_VARS) {
+      if (savedEnv[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = savedEnv[key];
+      }
+    }
+  });
+
+  it('resolves universeDomain from option, env var, or default', () => {
+    assert.strictEqual(
+      new OriginalDatastore({projectId: PROJECT_ID}).defaultBaseUrl_,
+      'datastore.googleapis.com',
+    );
+
+    process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = CUSTOM_UNIVERSE;
+    const fromEnv = new OriginalDatastore({projectId: PROJECT_ID});
+    assert.strictEqual(fromEnv.options.universeDomain, CUSTOM_UNIVERSE);
+    assert.strictEqual(fromEnv.defaultBaseUrl_, `datastore.${CUSTOM_UNIVERSE}`);
+
+    const fromOpt = new OriginalDatastore({
+      projectId: PROJECT_ID,
+      universeDomain: 'override.example.com',
+    });
+    assert.strictEqual(fromOpt.options.universeDomain, 'override.example.com');
+    assert.strictEqual(
+      fromOpt.defaultBaseUrl_,
+      'datastore.override.example.com',
+    );
+  });
+
+  it('strips universeDomain from local GoogleAuth', async () => {
+    const dsInstance = new OriginalDatastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      credentials: gduCreds,
+    });
+    assert.strictEqual(dsInstance.options.universeDomain, CUSTOM_UNIVERSE);
+    assert.strictEqual(
+      await dsInstance.auth.getUniverseDomain(),
+      'googleapis.com',
+    );
+  });
+
+  it('routes DatastoreClient, DatastoreAdminClient, REST fallback, and custom apiEndpoint', async () => {
+    process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = CUSTOM_UNIVERSE;
+    const dsInstance = new OriginalDatastore({
+      projectId: PROJECT_ID,
+      credentials: tpcCreds,
+    });
+    assert.strictEqual('servicePath' in dsInstance.options, false);
+
+    assertGrpcTarget(
+      await makeClient(DatastoreClient, dsInstance).initialize(),
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+    const adminClient = makeClient(DatastoreAdminClient, dsInstance);
+    assertGrpcTarget(
+      await adminClient.initialize(),
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+    assertGrpcTarget(
+      await adminClient.operationsClient.operationsStub,
+      `datastore.${CUSTOM_UNIVERSE}:443`,
+    );
+
+    const restDs = new OriginalDatastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      credentials: tpcCreds,
+      fallback: true,
+    });
+    const restClient = makeClient(DatastoreClient, restDs);
+    const urls: string[] = [];
+    sandbox.stub(restClient.auth, 'fetch').callsFake((async (
+      url: string | URL,
+    ) => {
+      urls.push(String(url));
+      throw new Error('intercepted');
+    }) as typeof restClient.auth.fetch);
+    const restStub = await restClient.initialize();
+    await new Promise<void>(resolve =>
+      restStub.lookup({projectId: PROJECT_ID, keys: []}, {}, {}, () =>
+        resolve(),
+      ),
+    );
+    assert.ok(urls[0]?.startsWith(`https://datastore.${CUSTOM_UNIVERSE}:443/`));
+
+    const customDs = new OriginalDatastore({
+      projectId: PROJECT_ID,
+      universeDomain: CUSTOM_UNIVERSE,
+      apiEndpoint: 'https://regional.example.com:8443',
+      credentials: tpcCreds,
+    });
+    assertGrpcTarget(
+      await makeClient(DatastoreClient, customDs).initialize(),
+      'regional.example.com:8443',
+    );
+
+    process.env.GOOGLE_API_USE_CLIENT_CERTIFICATE = 'true';
+    await assert.rejects(
+      () => makeClient(DatastoreClient, dsInstance).initialize(),
+      /mTLS is not supported outside of googleapis\.com/,
+    );
+  });
+});

@@ -219,6 +219,15 @@ export class FeatureOnlineStoreAdminServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      agentAnomalyDetectionScopePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}',
+      ),
+      analyzedInvocationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}',
+      ),
+      analyzedSessionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}',
+      ),
       annotationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/datasets/{dataset}/dataItems/{data_item}/annotations/{annotation}',
       ),
@@ -306,6 +315,9 @@ export class FeatureOnlineStoreAdminServiceClient {
       ),
       modelEvaluationSlicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/models/{model}/evaluations/{evaluation}/slices/{slice}',
+      ),
+      monitoredAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}',
       ),
       nasJobPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/nasJobs/{nas_job}',
@@ -2439,7 +2451,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeatureOnlineStore request %j', request);
+    this._log.debug('getFeatureOnlineStore request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IFeatureOnlineStore,
@@ -2450,7 +2462,7 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeatureOnlineStore response %j', response);
+          this._log.debug('getFeatureOnlineStore response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2465,7 +2477,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getFeatureOnlineStore response %j', response);
+          this._log.debug('getFeatureOnlineStore response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2578,7 +2590,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeatureView request %j', request);
+    this._log.debug('getFeatureView request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IFeatureView,
@@ -2589,7 +2601,7 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeatureView response %j', response);
+          this._log.debug('getFeatureView response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2601,7 +2613,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.cloud.aiplatform.v1.IGetFeatureViewRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getFeatureView response %j', response);
+          this._log.debug('getFeatureView response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2713,7 +2725,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('syncFeatureView request %j', request);
+    this._log.debug('syncFeatureView request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.ISyncFeatureViewResponse,
@@ -2724,7 +2736,7 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('syncFeatureView response %j', response);
+          this._log.debug('syncFeatureView response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2736,7 +2748,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.cloud.aiplatform.v1.ISyncFeatureViewRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('syncFeatureView response %j', response);
+          this._log.debug('syncFeatureView response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2849,7 +2861,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeatureViewSync request %j', request);
+    this._log.debug('getFeatureViewSync request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IFeatureViewSync,
@@ -2860,7 +2872,7 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeatureViewSync response %j', response);
+          this._log.debug('getFeatureViewSync response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2875,7 +2887,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getFeatureViewSync response %j', response);
+          this._log.debug('getFeatureViewSync response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3022,11 +3034,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createFeatureOnlineStore response %j', rawResponse);
+          this._log.debug('createFeatureOnlineStore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createFeatureOnlineStore request %j', request);
+    this._log.debug('createFeatureOnlineStore request %j', request);
     return this.innerApiCalls
       .createFeatureOnlineStore(request, options, wrappedCallback)
       ?.then(
@@ -3038,7 +3050,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createFeatureOnlineStore response %j', rawResponse);
+          this._log.debug('createFeatureOnlineStore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3209,11 +3221,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateFeatureOnlineStore response %j', rawResponse);
+          this._log.debug('updateFeatureOnlineStore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateFeatureOnlineStore request %j', request);
+    this._log.debug('updateFeatureOnlineStore request %j', request);
     return this.innerApiCalls
       .updateFeatureOnlineStore(request, options, wrappedCallback)
       ?.then(
@@ -3225,7 +3237,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateFeatureOnlineStore response %j', rawResponse);
+          this._log.debug('updateFeatureOnlineStore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3385,11 +3397,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeatureOnlineStore response %j', rawResponse);
+          this._log.debug('deleteFeatureOnlineStore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeatureOnlineStore request %j', request);
+    this._log.debug('deleteFeatureOnlineStore request %j', request);
     return this.innerApiCalls
       .deleteFeatureOnlineStore(request, options, wrappedCallback)
       ?.then(
@@ -3401,7 +3413,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeatureOnlineStore response %j', rawResponse);
+          this._log.debug('deleteFeatureOnlineStore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3571,11 +3583,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createFeatureView response %j', rawResponse);
+          this._log.debug('createFeatureView response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createFeatureView request %j', request);
+    this._log.debug('createFeatureView request %j', request);
     return this.innerApiCalls
       .createFeatureView(request, options, wrappedCallback)
       ?.then(
@@ -3587,7 +3599,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createFeatureView response %j', rawResponse);
+          this._log.debug('createFeatureView response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3763,11 +3775,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateFeatureView response %j', rawResponse);
+          this._log.debug('updateFeatureView response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateFeatureView request %j', request);
+    this._log.debug('updateFeatureView request %j', request);
     return this.innerApiCalls
       .updateFeatureView(request, options, wrappedCallback)
       ?.then(
@@ -3779,7 +3791,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateFeatureView response %j', rawResponse);
+          this._log.debug('updateFeatureView response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3934,11 +3946,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeatureView response %j', rawResponse);
+          this._log.debug('deleteFeatureView response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeatureView request %j', request);
+    this._log.debug('deleteFeatureView request %j', request);
     return this.innerApiCalls
       .deleteFeatureView(request, options, wrappedCallback)
       ?.then(
@@ -3950,7 +3962,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeatureView response %j', rawResponse);
+          this._log.debug('deleteFeatureView response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4133,11 +4145,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatureOnlineStores values %j', values);
+          this._log.debug('listFeatureOnlineStores values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatureOnlineStores request %j', request);
+    this._log.debug('listFeatureOnlineStores request %j', request);
     return this.innerApiCalls
       .listFeatureOnlineStores(request, options, wrappedCallback)
       ?.then(
@@ -4146,7 +4158,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.cloud.aiplatform.v1.IListFeatureOnlineStoresRequest | null,
           protos.google.cloud.aiplatform.v1.IListFeatureOnlineStoresResponse,
         ]) => {
-          this._log.info('listFeatureOnlineStores values %j', response);
+          this._log.debug('listFeatureOnlineStores values %j', response);
           return [response, input, output];
         },
       );
@@ -4226,7 +4238,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureOnlineStores stream %j', request);
+    this._log.debug('listFeatureOnlineStores stream %j', request);
     return this.descriptors.page.listFeatureOnlineStores.createStream(
       this.innerApiCalls.listFeatureOnlineStores as GaxCall,
       request,
@@ -4311,7 +4323,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureOnlineStores iterate %j', request);
+    this._log.debug('listFeatureOnlineStores iterate %j', request);
     return this.descriptors.page.listFeatureOnlineStores.asyncIterate(
       this.innerApiCalls['listFeatureOnlineStores'] as GaxCall,
       request as {},
@@ -4464,11 +4476,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatureViews values %j', values);
+          this._log.debug('listFeatureViews values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatureViews request %j', request);
+    this._log.debug('listFeatureViews request %j', request);
     return this.innerApiCalls
       .listFeatureViews(request, options, wrappedCallback)
       ?.then(
@@ -4477,7 +4489,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.cloud.aiplatform.v1.IListFeatureViewsRequest | null,
           protos.google.cloud.aiplatform.v1.IListFeatureViewsResponse,
         ]) => {
-          this._log.info('listFeatureViews values %j', response);
+          this._log.debug('listFeatureViews values %j', response);
           return [response, input, output];
         },
       );
@@ -4560,7 +4572,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureViews stream %j', request);
+    this._log.debug('listFeatureViews stream %j', request);
     return this.descriptors.page.listFeatureViews.createStream(
       this.innerApiCalls.listFeatureViews as GaxCall,
       request,
@@ -4648,7 +4660,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureViews iterate %j', request);
+    this._log.debug('listFeatureViews iterate %j', request);
     return this.descriptors.page.listFeatureViews.asyncIterate(
       this.innerApiCalls['listFeatureViews'] as GaxCall,
       request as {},
@@ -4791,11 +4803,11 @@ export class FeatureOnlineStoreAdminServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatureViewSyncs values %j', values);
+          this._log.debug('listFeatureViewSyncs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatureViewSyncs request %j', request);
+    this._log.debug('listFeatureViewSyncs request %j', request);
     return this.innerApiCalls
       .listFeatureViewSyncs(request, options, wrappedCallback)
       ?.then(
@@ -4804,7 +4816,7 @@ export class FeatureOnlineStoreAdminServiceClient {
           protos.google.cloud.aiplatform.v1.IListFeatureViewSyncsRequest | null,
           protos.google.cloud.aiplatform.v1.IListFeatureViewSyncsResponse,
         ]) => {
-          this._log.info('listFeatureViewSyncs values %j', response);
+          this._log.debug('listFeatureViewSyncs values %j', response);
           return [response, input, output];
         },
       );
@@ -4877,7 +4889,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureViewSyncs stream %j', request);
+    this._log.debug('listFeatureViewSyncs stream %j', request);
     return this.descriptors.page.listFeatureViewSyncs.createStream(
       this.innerApiCalls.listFeatureViewSyncs as GaxCall,
       request,
@@ -4955,7 +4967,7 @@ export class FeatureOnlineStoreAdminServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureViewSyncs iterate %j', request);
+    this._log.debug('listFeatureViewSyncs iterate %j', request);
     return this.descriptors.page.listFeatureViewSyncs.asyncIterate(
       this.innerApiCalls['listFeatureViewSyncs'] as GaxCall,
       request as {},
@@ -5403,6 +5415,243 @@ export class FeatureOnlineStoreAdminServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified agentAnomalyDetectionScope resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent_anomaly_detection_scope
+   * @returns {string} Resource name string.
+   */
+  agentAnomalyDetectionScopePath(
+    project: string,
+    location: string,
+    agentAnomalyDetectionScope: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.render({
+      project: project,
+      location: location,
+      agent_anomaly_detection_scope: agentAnomalyDetectionScope,
+    });
+  }
+
+  /**
+   * Parse the project from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent_anomaly_detection_scope from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the agent_anomaly_detection_scope.
+   */
+  matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).agent_anomaly_detection_scope;
+  }
+
+  /**
+   * Return a fully-qualified analyzedInvocation resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @param {string} analyzed_invocation
+   * @returns {string} Resource name string.
+   */
+  analyzedInvocationPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+    analyzedInvocation: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+      analyzed_invocation: analyzedInvocation,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_session;
+  }
+
+  /**
+   * Parse the analyzed_invocation from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_invocation.
+   */
+  matchAnalyzedInvocationFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_invocation;
+  }
+
+  /**
+   * Return a fully-qualified analyzedSession resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @returns {string} Resource name string.
+   */
+  analyzedSessionPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+  ) {
+    return this.pathTemplates.analyzedSessionPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).analyzed_session;
+  }
 
   /**
    * Return a fully-qualified annotation resource name string.
@@ -7244,6 +7493,65 @@ export class FeatureOnlineStoreAdminServiceClient {
     return this.pathTemplates.modelEvaluationSlicePathTemplate.match(
       modelEvaluationSliceName,
     ).slice;
+  }
+
+  /**
+   * Return a fully-qualified monitoredAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @returns {string} Resource name string.
+   */
+  monitoredAgentPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+  ) {
+    return this.pathTemplates.monitoredAgentPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+    });
+  }
+
+  /**
+   * Parse the project from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).monitored_agent;
   }
 
   /**

@@ -396,17 +396,25 @@ export class HealthProfileServiceClient {
   static get scopes() {
     return [
       'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',
+      'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly',
       'https://www.googleapis.com/auth/googlehealth.ecg.readonly',
       'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly',
+      'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly',
       'https://www.googleapis.com/auth/googlehealth.irn.readonly',
+      'https://www.googleapis.com/auth/googlehealth.location.readonly',
       'https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly',
+      'https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly',
       'https://www.googleapis.com/auth/googlehealth.mindfulness.readonly',
+      'https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly',
+      'https://www.googleapis.com/auth/googlehealth.nutrition.writeonly',
       'https://www.googleapis.com/auth/googlehealth.profile.readonly',
       'https://www.googleapis.com/auth/googlehealth.profile.writeonly',
       'https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly',
+      'https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly',
       'https://www.googleapis.com/auth/googlehealth.settings.readonly',
       'https://www.googleapis.com/auth/googlehealth.settings.writeonly',
       'https://www.googleapis.com/auth/googlehealth.sleep.readonly',
+      'https://www.googleapis.com/auth/googlehealth.sleep.writeonly',
     ];
   }
 
@@ -526,7 +534,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getProfile request %j', request);
+    this._log.debug('getProfile request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.devicesandservices.health.v4beta.IProfile,
@@ -537,7 +545,7 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getProfile response %j', response);
+          this._log.debug('getProfile response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -552,7 +560,7 @@ export class HealthProfileServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getProfile response %j', response);
+          this._log.debug('getProfile response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -671,7 +679,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateProfile request %j', request);
+    this._log.debug('updateProfile request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.devicesandservices.health.v4beta.IProfile,
@@ -682,7 +690,7 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateProfile response %j', response);
+          this._log.debug('updateProfile response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -697,7 +705,7 @@ export class HealthProfileServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateProfile response %j', response);
+          this._log.debug('updateProfile response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -815,7 +823,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSettings request %j', request);
+    this._log.debug('getSettings request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.devicesandservices.health.v4beta.ISettings,
@@ -826,7 +834,7 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getSettings response %j', response);
+          this._log.debug('getSettings response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -841,7 +849,7 @@ export class HealthProfileServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getSettings response %j', response);
+          this._log.debug('getSettings response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -960,7 +968,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateSettings request %j', request);
+    this._log.debug('updateSettings request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.devicesandservices.health.v4beta.ISettings,
@@ -971,7 +979,7 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateSettings response %j', response);
+          this._log.debug('updateSettings response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -986,7 +994,7 @@ export class HealthProfileServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateSettings response %j', response);
+          this._log.debug('updateSettings response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1107,7 +1115,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getIdentity request %j', request);
+    this._log.debug('getIdentity request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.devicesandservices.health.v4beta.IIdentity,
@@ -1118,7 +1126,7 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getIdentity response %j', response);
+          this._log.debug('getIdentity response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1133,7 +1141,7 @@ export class HealthProfileServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getIdentity response %j', response);
+          this._log.debug('getIdentity response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1256,7 +1264,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getIrnProfile request %j', request);
+    this._log.debug('getIrnProfile request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.devicesandservices.health.v4beta.IIrnProfile,
@@ -1267,7 +1275,7 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getIrnProfile response %j', response);
+          this._log.debug('getIrnProfile response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1282,7 +1290,7 @@ export class HealthProfileServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getIrnProfile response %j', response);
+          this._log.debug('getIrnProfile response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1400,7 +1408,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPairedDevice request %j', request);
+    this._log.debug('getPairedDevice request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.devicesandservices.health.v4beta.IPairedDevice,
@@ -1411,7 +1419,7 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPairedDevice response %j', response);
+          this._log.debug('getPairedDevice response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1426,7 +1434,7 @@ export class HealthProfileServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getPairedDevice response %j', response);
+          this._log.debug('getPairedDevice response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1562,11 +1570,11 @@ export class HealthProfileServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPairedDevices values %j', values);
+          this._log.debug('listPairedDevices values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPairedDevices request %j', request);
+    this._log.debug('listPairedDevices request %j', request);
     return this.innerApiCalls
       .listPairedDevices(request, options, wrappedCallback)
       ?.then(
@@ -1575,7 +1583,7 @@ export class HealthProfileServiceClient {
           protos.google.devicesandservices.health.v4beta.IListPairedDevicesRequest | null,
           protos.google.devicesandservices.health.v4beta.IListPairedDevicesResponse,
         ]) => {
-          this._log.info('listPairedDevices values %j', response);
+          this._log.debug('listPairedDevices values %j', response);
           return [response, input, output];
         },
       );
@@ -1626,7 +1634,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPairedDevices stream %j', request);
+    this._log.debug('listPairedDevices stream %j', request);
     return this.descriptors.page.listPairedDevices.createStream(
       this.innerApiCalls.listPairedDevices as GaxCall,
       request,
@@ -1682,7 +1690,7 @@ export class HealthProfileServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPairedDevices iterate %j', request);
+    this._log.debug('listPairedDevices iterate %j', request);
     return this.descriptors.page.listPairedDevices.asyncIterate(
       this.innerApiCalls['listPairedDevices'] as GaxCall,
       request as {},

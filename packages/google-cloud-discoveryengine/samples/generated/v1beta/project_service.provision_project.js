@@ -51,6 +51,31 @@ function main(name, acceptDataUseTerms, dataUseTermsVersion) {
    *  Optional. Parameters for Agentspace.
    */
   // const saasParams = {}
+  /**
+   *  Optional. The caller states whether the provisioning is for the new or the
+   *  classic Gemini Enterprise experience.
+   */
+  // const provisionIntent = {}
+  /**
+   *  Optional. The identity provider for this location. When provided, the
+   *  location's AclConfig google.cloud.discoveryengine.v1beta.AclConfig  is
+   *  set from it as part of provisioning.
+   */
+  // const idpConfig = {}
+  /**
+   *  Optional. Runs only the common project-level pre-provisioning steps
+   *  (service agents, agent identity pools, project-scoped extension bindings,
+   *  App Hub registry, Sobi agent default identity, and Sobi default Model Armor
+   *  template) without reading or writing the Customer, Collection, or UserStore
+   *  tables, CapabilityConfig, tenant project, default engine, or trial licenses
+   *  when `true`.
+   *  Assumes no customer exists yet. Customer-level or non-SOBI fields
+   *  (`accept_data_use_terms`, `data_use_terms_version`, `saas_params`,
+   *  `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected with
+   *  `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+   *  response.
+   */
+  // const preProvisionMode = true
 
   // Imports the Discoveryengine library
   const {ProjectServiceClient} = require('@google-cloud/discoveryengine').v1beta;

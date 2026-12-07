@@ -40,7 +40,7 @@ const version = require('../../../package.json').version;
 /**
  *  The GlobalFrontendSettings API.
  *
- *  This client uses GlobalFrontendSettingsService version 2026-09-01.
+ *  This client uses GlobalFrontendSettingsService version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -205,7 +205,7 @@ export class GlobalFrontendSettingsServiceClient {
       opts.clientConfig || {},
       {
         'x-goog-api-client': clientHeader.join(' '),
-        'x-goog-api-version': '2026-09-01',
+        'x-goog-api-version': '2026-11-01',
       },
     );
 
@@ -464,7 +464,7 @@ export class GlobalFrontendSettingsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IGlobalFrontendSettings,
@@ -475,7 +475,7 @@ export class GlobalFrontendSettingsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -490,7 +490,7 @@ export class GlobalFrontendSettingsServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -613,7 +613,7 @@ export class GlobalFrontendSettingsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patch request %j', request);
+    this._log.debug('patch request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IGlobalFrontendSettingsPatchResponse,
@@ -624,7 +624,7 @@ export class GlobalFrontendSettingsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('patch response %j', response);
+          this._log.debug('patch response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -639,7 +639,7 @@ export class GlobalFrontendSettingsServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('patch response %j', response);
+          this._log.debug('patch response %j', response);
           return [response, options, rawResponse];
         },
       )
