@@ -17,7 +17,11 @@
 import * as grpcProtoLoader from '@grpc/proto-loader';
 import {execFile} from 'child_process';
 import * as fs from 'fs';
-import {GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
+import {
+  DEFAULT_UNIVERSE,
+  GoogleAuth,
+  GoogleAuthOptions,
+} from 'google-auth-library';
 import * as grpc from '@grpc/grpc-js';
 import * as os from 'os';
 import {join} from 'path';
@@ -28,7 +32,7 @@ import objectHash from 'object-hash';
 
 import * as gax from './gax';
 import {setSettingsDefaultDomain} from './observability/contextUtil';
-import {shouldSkipUniverseValidation} from './util';
+import {resolveUniverseDomain, shouldSkipUniverseValidation} from './util';
 import {ClientOptions} from '@grpc/grpc-js/build/src/client';
 
 const googleProtoFilesDir = path.join(__dirname, '..', '..', 'build', 'protos');
@@ -56,8 +60,10 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
   /**
    * The default service domain for a given Cloud universe (defaults to
    * `googleapis.com`). Used to validate against the credentials' universe
-   * domain rather than forwarded to `GoogleAuth`; to override the credentials'
-   * universe domain explicitly, pass `auth` or `clientOptions.universeDomain`.
+   * domain rather than forwarded to `GoogleAuth`, except when `apiKey` is the
+   * sole auth option and `clientOptions.universeDomain` is unset. To override
+   * the credentials' universe domain explicitly, pass `auth` or
+   * `clientOptions.universeDomain`.
    */
   universeDomain?: string;
   servicePath?: string;
@@ -194,7 +200,9 @@ export class GrpcClient {
    *
    * @param {Object=} options - The optional parameters. Forwarded to
    *   `google-auth-library` (except `universeDomain`, which configures the
-   *   target service universe rather than overriding credential universe).
+   *   target service universe rather than overriding credential universe,
+   *   unless `apiKey` is the sole auth option and
+   *   `clientOptions.universeDomain` is unset).
    * @param {Object=} options.auth - An instance of google-auth-library.
    *   When specified, this auth instance will be used instead of creating
    *   a new one.
@@ -211,7 +219,19 @@ export class GrpcClient {
       // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
       // copies it into clientOptions and getUniverseDomain() returns the client's
       // own configured value instead of the credential's, making validation a no-op.
-      delete authOptions.universeDomain;
+      // Keep it when apiKey is the only auth option since API keys have no
+      // embedded universe domain.
+      const isApiKeyOnly = Boolean(
+        options.apiKey &&
+        !options.credentials &&
+        !options.keyFilename &&
+        !options.keyFile &&
+        !options.authClient &&
+        !options.clientOptions?.universeDomain,
+      );
+      if (!isApiKeyOnly) {
+        delete authOptions.universeDomain;
+      }
       this.auth = new GoogleAuth(authOptions);
     }
     this.fallback = false;
@@ -496,28 +516,32 @@ export class GrpcClient {
       'grpc.channelFactoryOverride',
       'grpc.gcpApiConfig',
     ];
+    // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
+    const universeDomain = resolveUniverseDomain(
+      options.universeDomain,
+      (options as {universe_domain?: string}).universe_domain,
+    );
     const [cert, key] = await this._detectClientCertificate(
       options,
-      options.universeDomain,
+      universeDomain,
     );
     const servicePath = this._mtlsServicePath(
       options.servicePath,
       customServicePath,
       cert && key,
+      universeDomain,
     );
     const opts = Object.assign({}, options, {cert, key, servicePath});
     const serviceAddress = servicePath + ':' + opts.port;
-    if (!options.universeDomain) {
-      options.universeDomain = 'googleapis.com';
-    }
+    options.universeDomain = universeDomain;
     // When opts.sslCreds is set, skip validating this.auth because this.auth is unused.
-    if (options.universeDomain && !opts.sslCreds) {
+    if (!opts.sslCreds) {
       const authClient = await this.auth.getClient();
       if (!shouldSkipUniverseValidation(authClient)) {
         const universeFromAuth = await this.auth.getUniverseDomain();
-        if (universeFromAuth && options.universeDomain !== universeFromAuth) {
+        if (universeFromAuth && universeDomain !== universeFromAuth) {
           throw new Error(
-            `The configured universe domain (${options.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+            `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
               "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
           );
         }
@@ -566,7 +590,7 @@ export class GrpcClient {
    */
   async _detectClientCertificate(
     opts?: ClientOptions,
-    universeDomain?: string,
+    universeDomain = DEFAULT_UNIVERSE,
   ) {
     const certRegex =
       /(?<cert>-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----)/s;
@@ -577,7 +601,7 @@ export class GrpcClient {
       typeof process !== 'undefined' &&
       process?.env?.GOOGLE_API_USE_CLIENT_CERTIFICATE === 'true'
     ) {
-      if (universeDomain && universeDomain !== 'googleapis.com') {
+      if (universeDomain !== DEFAULT_UNIVERSE) {
         throw new Error(
           'mTLS is not supported outside of googleapis.com universe domain.',
         );
@@ -626,10 +650,15 @@ export class GrpcClient {
     servicePath: string | undefined,
     customServicePath: boolean | undefined,
     hasCertificate: boolean,
+    universeDomain = DEFAULT_UNIVERSE,
   ): string | undefined {
     // If user provides a custom service path, return the current service
     // path and do not attempt to add mtls subdomain:
     if (customServicePath || !servicePath) return servicePath;
+    // mTLS endpoint rewriting only applies to the default universe domain.
+    if (universeDomain !== DEFAULT_UNIVERSE) {
+      return servicePath;
+    }
     if (
       typeof process !== 'undefined' &&
       process?.env?.GOOGLE_API_USE_MTLS_ENDPOINT === 'never'
