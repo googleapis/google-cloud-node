@@ -37,6 +37,7 @@ import {GCCL_GCS_CMD_KEY} from './nodejs-common/util.js';
 import {
   assertUniverseDomain,
   encodeURI as encodeUriPath,
+  fixedEncodeURIComponent,
   getRuntimeTrackingString,
   getUserAgentString,
   getPLimit,
@@ -350,9 +351,8 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     const baseUrl = new URL(apiUrl.origin);
     const encodedFileName = encodeObjectName(fileName);
     if (usePathStyle) {
-      baseUrl.pathname = `${apiBasePath}/${encodeUriPath(
+      baseUrl.pathname = `${apiBasePath}/${fixedEncodeURIComponent(
         bucket.name,
-        false,
       )}/${encodedFileName}`;
     } else {
       const expectedHostname = `${bucket.name}.${apiUrl.hostname}`;

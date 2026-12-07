@@ -1309,16 +1309,50 @@ describe('Transfer Manager', () => {
         });
       }
 
-      it('should reject an invalid xn-- Punycode bucket label via the post-hostname guard before calling authClient.request', async () => {
+      it('should throw when the URL hostname setter does not apply the bucket host', () => {
+        const descriptor = Object.getOwnPropertyDescriptor(
+          URL.prototype,
+          'hostname',
+        )!;
+        Object.defineProperty(URL.prototype, 'hostname', {
+          ...descriptor,
+          set() {},
+        });
+        try {
+          assert.throws(
+            () =>
+              new XMLMultiPartUploadHelper(transferManager.bucket, 'file.txt'),
+            /does not match expected bucket host/,
+          );
+        } finally {
+          Object.defineProperty(URL.prototype, 'hostname', descriptor);
+        }
+        assert.strictEqual(requestStub.called, false);
+      });
+
+      // Node 22 rejects the `xn--a` host; Node 24+ accepts it. Both outcomes are
+      // safe: the guard throws before any request, or every request targets the bucket host.
+      it('should never send requests to an unexpected host for an xn-- bucket label', async () => {
         transferManager.bucket.name = 'xn--a';
-        await assert.rejects(
-          transferManager.uploadFileInChunks(filePath, {
+        const expectedPrefix = 'https://xn--a.storage.googleapis.com/';
+        const error = await transferManager
+          .uploadFileInChunks(filePath, {
             uploadName: 'file.txt',
             validation: false,
-          }),
-          /does not match expected bucket host/,
-        );
-        assert.strictEqual(requestStub.called, false);
+          })
+          .then(
+            () => undefined,
+            (err: Error) => err,
+          );
+        if (error) {
+          assert.match(error.message, /does not match expected bucket host/);
+          assert.strictEqual(requestStub.called, false);
+        } else {
+          assert.strictEqual(requestStub.callCount, 3);
+          for (const call of requestStub.getCalls()) {
+            assert.ok(String(call.args[0].url).startsWith(expectedPrefix));
+          }
+        }
       });
 
       it('should accept emulator-style bucket names in path-style mode', async () => {
@@ -1837,6 +1871,26 @@ describe('Transfer Manager', () => {
           requestStub.getCalls().some(call => call.args[0].method === 'DELETE'),
           false,
         );
+      });
+
+      it('should preserve existing uploadId if initiateUpload fails to parse UploadId from response', async () => {
+        requestStub.resolves({
+          data: Buffer.from(
+            '<InitiateMultipartUploadResult><UploadId><x/></UploadId></InitiateMultipartUploadResult>',
+          ),
+          headers: {},
+        } as unknown as GaxiosResponse);
+
+        const helper = new XMLMultiPartUploadHelper(
+          bucket,
+          'object.txt',
+          'old-id',
+        );
+        await assert.rejects(
+          helper.initiateUpload(),
+          /Failed to parse UploadId/,
+        );
+        assert.strictEqual(helper.uploadId, 'old-id');
       });
 
       it('should reject non-HTTP(S) and credential-bearing apiEndpoint URLs before calling authClient.request', async () => {
