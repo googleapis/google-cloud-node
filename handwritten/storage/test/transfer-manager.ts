@@ -1220,57 +1220,77 @@ describe('Transfer Manager', () => {
         transferManager.bucket.storage.storageTransport.authClient = authClient;
       });
 
-      const invalidBucketNames = [
-        'example.invalid/path#',
-        'bucket/sub',
-        'bucket\\sub',
-        'bucket?query=1',
-        'bucket#fragment',
-        'user@evil.invalid',
-        'evil.invalid:8080',
-        'bucket with spaces',
-        'bucket\twith\ttabs',
-        'bucket\nnewline',
-        'bucket\0null',
-        'bucket\uFF0Fhomoglyph',
-        '',
-        'ab',
-        '.leading-dot',
-        'trailing-dot.',
-        'double..dot',
-        'a..b',
-        '-leading-dash',
-        'trailing-dash-',
-        '_leading-underscore',
-        'trailing-underscore_',
-        '192.168.1.1',
-        'Uppercase-Bucket',
-        'a'.repeat(64),
-        `${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(31)}`,
-        `${'a'.repeat(64)}.b`,
+      const invalidBucketCases: Array<{
+        name: string;
+        message: RegExp;
+        label?: string;
+      }> = [
+        {name: 'example.invalid/path#', message: /Invalid bucket name/},
+        {name: 'bucket/sub', message: /Invalid bucket name/},
+        {name: 'bucket\\sub', message: /Invalid bucket name/},
+        {name: 'bucket?query=1', message: /Invalid bucket name/},
+        {name: 'bucket#fragment', message: /Invalid bucket name/},
+        {name: 'user@evil.invalid', message: /Invalid bucket name/},
+        {name: 'evil.invalid:8080', message: /Invalid bucket name/},
+        {name: 'bucket with spaces', message: /Invalid bucket name/},
+        {name: 'bucket\twith\ttabs', message: /printable ASCII/},
+        {name: 'bucket\nnewline', message: /printable ASCII/},
+        {name: 'bucket\0null', message: /printable ASCII/},
+        {name: 'bucket\uFF0Fhomoglyph', message: /printable ASCII/},
+        {name: '', message: /non-empty string/},
+        {name: 'ab', message: /length must be between 3 and 63/},
+        {name: '.leading-dot', message: /Cloud Storage bucket names/},
+        {name: 'trailing-dot.', message: /Cloud Storage bucket names/},
+        {name: 'double..dot', message: /consecutive dots/},
+        {name: 'a..b', message: /consecutive dots/},
+        {name: '-leading-dash', message: /Cloud Storage bucket names/},
+        {name: 'trailing-dash-', message: /Cloud Storage bucket names/},
+        {name: '_leading-underscore', message: /Cloud Storage bucket names/},
+        {name: 'trailing-underscore_', message: /Cloud Storage bucket names/},
+        {name: '192.168.1.1', message: /IPv4 address/},
+        {name: 'Uppercase-Bucket', message: /Cloud Storage bucket names/},
+        {
+          name: 'a'.repeat(64),
+          message: /length must be between 3 and 63/,
+          label: '64-char name without dots',
+        },
+        {
+          name: `${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(31)}`,
+          message: /length must be between 3 and 222/,
+          label: '223-char dotted name',
+        },
+        {
+          name: `${'a'.repeat(64)}.b`,
+          message: /at most 63 characters/,
+          label: '64-char dotted label',
+        },
       ];
 
-      for (const badBucketName of invalidBucketNames) {
-        it(`should reject bucket name ${JSON.stringify(badBucketName)} before calling authClient.request`, async () => {
-          transferManager.bucket.name = badBucketName;
+      for (const {name, message, label} of invalidBucketCases) {
+        const displayName = label ?? JSON.stringify(name);
+        it(`should reject bucket name ${displayName} before calling authClient.request`, async () => {
+          transferManager.bucket.name = name;
           await assert.rejects(
             transferManager.uploadFileInChunks(filePath),
-            /Invalid bucket name/,
+            message,
           );
           assert.strictEqual(requestStub.called, false);
         });
       }
 
       const validBucketNames = [
-        'my.valid_bucket-1',
-        'abc',
-        'a'.repeat(63),
-        `${'a'.repeat(63)}.b`,
-        `${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(30)}`,
+        {name: 'my.valid_bucket-1', label: 'dots, hyphens, and underscores'},
+        {name: 'abc', label: '3-char minimum'},
+        {name: 'a'.repeat(63), label: '63-char maximum without dots'},
+        {name: `${'a'.repeat(63)}.b`, label: '63-char dotted label'},
+        {
+          name: `${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(30)}`,
+          label: '222-char dotted maximum',
+        },
       ];
 
-      for (const validBucketName of validBucketNames) {
-        it(`should accept valid bucket name length/format (${validBucketName.length} chars) in virtual-hosted mode`, async () => {
+      for (const {name: validBucketName, label} of validBucketNames) {
+        it(`should accept valid bucket name (${label}) in virtual-hosted mode`, async () => {
           transferManager.bucket.name = validBucketName;
           await transferManager.uploadFileInChunks(filePath, {
             uploadName: 'file.txt',
@@ -1289,7 +1309,19 @@ describe('Transfer Manager', () => {
         });
       }
 
-      it('should accept emulator-style bucket names in path-style mode while still rejecting unsafe path-style bucket names', async () => {
+      it('should reject an invalid xn-- Punycode bucket label via the post-hostname guard before calling authClient.request', async () => {
+        transferManager.bucket.name = 'xn--a';
+        await assert.rejects(
+          transferManager.uploadFileInChunks(filePath, {
+            uploadName: 'file.txt',
+            validation: false,
+          }),
+          /does not match expected bucket host/,
+        );
+        assert.strictEqual(requestStub.called, false);
+      });
+
+      it('should accept emulator-style bucket names in path-style mode', async () => {
         const customStorage = new Storage({
           apiEndpoint: 'http://localhost:4443',
           retryOptions: {autoRetry: false},
@@ -1316,8 +1348,15 @@ describe('Transfer Manager', () => {
             );
           }
         }
+      });
 
-        requestStub.resetHistory();
+      it('should reject unsafe bucket names in path-style mode before calling authClient.request', () => {
+        const customStorage = new Storage({
+          apiEndpoint: 'http://localhost:4443',
+          retryOptions: {autoRetry: false},
+        });
+        customStorage.storageTransport.authClient = authClient;
+
         for (const badPathBucket of [
           '.',
           '..',
@@ -1336,6 +1375,61 @@ describe('Transfer Manager', () => {
           );
         }
         assert.strictEqual(requestStub.called, false);
+      });
+
+      it('should safely encode URL metacharacters in path-style bucket names without altering origin or query params', async () => {
+        const customStorage = new Storage({
+          apiEndpoint: 'http://localhost:4443',
+          retryOptions: {autoRetry: false},
+        });
+        customStorage.storageTransport.authClient = authClient;
+
+        const bucketCases = [
+          {name: 'a?b#c', encodedPrefix: '/a%3Fb%23c/'},
+          {name: '%2e%2e', encodedPrefix: '/%252e%252e/'},
+          {name: 'a b@c:d', encodedPrefix: '/a%20b%40c%3Ad/'},
+        ];
+
+        for (const {name, encodedPrefix} of bucketCases) {
+          const seenRequests = stubMultipartRequests(requestStub);
+          const customTransferManager = new TransferManager(
+            new Bucket(customStorage, name),
+          );
+
+          await customTransferManager.uploadFileInChunks(filePath, {
+            uploadName: 'file.txt',
+            validation: false,
+          });
+
+          assert.strictEqual(seenRequests.length, 3);
+          const [initiateReq, partReq, completeReq] = seenRequests;
+
+          for (const req of seenRequests) {
+            const parsedUrl = new URL(req.url);
+            assert.strictEqual(parsedUrl.origin, 'http://localhost:4443');
+            assert.strictEqual(parsedUrl.hash, '');
+            assert.strictEqual(parsedUrl.pathname, `${encodedPrefix}file.txt`);
+          }
+
+          const initiateUrl = new URL(initiateReq.url);
+          assert.strictEqual(initiateUrl.search, '?uploads');
+          assert.deepStrictEqual(
+            [...initiateUrl.searchParams.keys()],
+            ['uploads'],
+          );
+
+          const partUrl = new URL(partReq.url);
+          assert.deepStrictEqual(
+            [...partUrl.searchParams.keys()],
+            ['partNumber', 'uploadId'],
+          );
+
+          const completeUrl = new URL(completeReq.url);
+          assert.deepStrictEqual(
+            [...completeUrl.searchParams.keys()],
+            ['uploadId'],
+          );
+        }
       });
 
       it('should encode special characters in fileName and uploadId across initiate, uploadPart, and complete requests', async () => {
@@ -1435,7 +1529,7 @@ describe('Transfer Manager', () => {
         assert.strictEqual(abortUrl.searchParams.get('other'), null);
       });
 
-      it('should encode %, %2e%2e/foo, and backslashes in object names while rejecting empty, dot-segment, and lone-surrogate names', async () => {
+      it('should encode %, %2e%2e/foo, and backslashes in object names', async () => {
         const customStorage = new Storage({
           apiEndpoint: 'http://localhost:4443',
           retryOptions: {autoRetry: false},
@@ -1466,8 +1560,17 @@ describe('Transfer Manager', () => {
             assert.strictEqual(new URL(req.url).pathname, expectedPath);
           }
         }
+      });
 
-        requestStub.resetHistory();
+      it('should reject empty, dot-segment, and lone-surrogate object names before calling authClient.request', async () => {
+        const customStorage = new Storage({
+          apiEndpoint: 'http://localhost:4443',
+          retryOptions: {autoRetry: false},
+        });
+        customStorage.storageTransport.authClient = authClient;
+        const customBucket = new Bucket(customStorage, 'my-bucket');
+        const customTransferManager = new TransferManager(customBucket);
+
         assert.throws(
           () => new XMLMultiPartUploadHelper(customBucket, ''),
           /Invalid file name: file name must be a non-empty string/,
@@ -1694,7 +1797,7 @@ describe('Transfer Manager', () => {
         }
       });
 
-      it('should preserve numeric UploadId values as strings and reject malformed nested UploadId XML', async () => {
+      it('should preserve numeric UploadId values as strings', async () => {
         const seenRequests = stubMultipartRequests(requestStub, '00123');
         await transferManager.uploadFileInChunks(filePath, {
           uploadName: 'numeric-id.txt',
@@ -1710,7 +1813,10 @@ describe('Transfer Manager', () => {
           new URL(seenRequests[2].url).searchParams.get('uploadId'),
           '00123',
         );
+      });
 
+      it('should reject malformed nested UploadId XML without sending a DELETE abort request', async () => {
+        requestStub.resetHistory();
         requestStub.resolves({
           data: Buffer.from(
             '<InitiateMultipartUploadResult><UploadId><x/></UploadId></InitiateMultipartUploadResult>',
@@ -1720,10 +1826,16 @@ describe('Transfer Manager', () => {
 
         await assert.rejects(
           transferManager.uploadFileInChunks(filePath, {
-            autoAbortFailure: false,
             validation: false,
           }),
           /Failed to parse UploadId from response/,
+        );
+
+        assert.strictEqual(requestStub.callCount, 1);
+        assert.strictEqual(requestStub.firstCall.args[0].method, 'POST');
+        assert.strictEqual(
+          requestStub.getCalls().some(call => call.args[0].method === 'DELETE'),
+          false,
         );
       });
 
@@ -1749,7 +1861,7 @@ describe('Transfer Manager', () => {
         assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject empty uploadId upfront with a plain Error before reading chunks, and reject invalid partNumber values', async () => {
+      it('should reject empty uploadId upfront with a plain Error before reading chunks', async () => {
         const upfrontErr = await transferManager
           .uploadFileInChunks(filePath, {
             uploadId: '',
@@ -1762,7 +1874,10 @@ describe('Transfer Manager', () => {
         assert.strictEqual(upfrontErr.constructor, Error);
         assert.match(upfrontErr.message, /Invalid uploadId/);
         assert.strictEqual(readStreamSpy.called, false);
+        assert.strictEqual(requestStub.called, false);
+      });
 
+      it('should reject missing uploadId and invalid partNumber values on helper methods before calling authClient.request', async () => {
         const helper = new XMLMultiPartUploadHelper(bucket, 'object.txt');
         await assert.rejects(
           helper.uploadPart(1, Buffer.from('a')),

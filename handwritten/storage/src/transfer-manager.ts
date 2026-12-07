@@ -221,11 +221,6 @@ function validateBucketName(bucketName: string, usePathStyle: boolean): void {
     return;
   }
 
-  if (/[/\\?#@:\s]/.test(bucketName)) {
-    throw new Error(
-      `Invalid bucket name ${safeName}: bucket name must not contain URL delimiters, authority characters, or whitespace.`,
-    );
-  }
   const maxLength = bucketName.includes('.') ? 222 : 63;
   if (bucketName.length < 3 || bucketName.length > maxLength) {
     throw new Error(
@@ -328,7 +323,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       bucket.storage.storageTransport.authClient || new GoogleAuth();
     this.universeDomain = bucket.storage.universeDomain;
     this.showCustomEndpointHint = bucket.storage.showCustomEndpointHint;
-    this.uploadId = uploadId || '';
+    this.uploadId = uploadId ?? '';
     this.bucket = bucket;
     this.fileName = fileName;
 
@@ -355,8 +350,9 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     const baseUrl = new URL(apiUrl.origin);
     const encodedFileName = encodeObjectName(fileName);
     if (usePathStyle) {
-      baseUrl.pathname = `${apiBasePath}/${encodeURIComponent(
+      baseUrl.pathname = `${apiBasePath}/${encodeUriPath(
         bucket.name,
+        false,
       )}/${encodedFileName}`;
     } else {
       const expectedHostname = `${bucket.name}.${apiUrl.hostname}`;
@@ -387,20 +383,9 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     }
   }
 
-  #buildRequestUrl(
-    queryParams: Record<string, string>,
-    valuelessFlag?: string,
-  ): string {
+  #buildRequestUrl(queryParams: Record<string, string>): string {
     const url = new URL(this.baseUrl.toString());
-    const searchParams = new URLSearchParams(queryParams);
-    const serializedParams = searchParams.toString();
-    if (valuelessFlag) {
-      url.search = serializedParams
-        ? `${encodeURIComponent(valuelessFlag)}&${serializedParams}`
-        : encodeURIComponent(valuelessFlag);
-    } else {
-      url.search = serializedParams;
-    }
+    url.search = new URLSearchParams(queryParams).toString();
     return url.toString();
   }
 
@@ -438,7 +423,9 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    */
   async initiateUpload(headers?: {[key: string]: string}): Promise<void> {
     const headersObject = new Headers(headers);
-    const url = this.#buildRequestUrl({}, 'uploads');
+    const initiateUrl = new URL(this.baseUrl.toString());
+    initiateUrl.search = 'uploads';
+    const url = initiateUrl.toString();
     await assertUniverseDomain(this.authClient, this.universeDomain, {
       showCustomEndpointHint: this.showCustomEndpointHint,
     });
@@ -455,17 +442,15 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
         if ((res?.data as MultiPartUploadErrorResponse)?.error) {
           throw (res.data as MultiPartUploadErrorResponse).error;
         }
+        let parsedUploadId: unknown;
         if (typeof res.data === 'string' || Buffer.isBuffer(res.data)) {
           const parsedXML = this.xmlParser.parse(res.data);
-          const parsedUploadId =
-            parsedXML?.InitiateMultipartUploadResult?.UploadId;
-          if (typeof parsedUploadId === 'string' && parsedUploadId.length > 0) {
-            this.uploadId = parsedUploadId;
-          }
+          parsedUploadId = parsedXML?.InitiateMultipartUploadResult?.UploadId;
         }
-        if (typeof this.uploadId !== 'string' || this.uploadId.length === 0) {
+        if (typeof parsedUploadId !== 'string' || parsedUploadId.length === 0) {
           throw new Error('Failed to parse UploadId from response');
         }
+        this.uploadId = parsedUploadId;
       } catch (e) {
         this.#handleErrorResponse(e as Error, bail);
       }
