@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
-import type {GoogleAuth, AuthClient} from 'google-auth-library';
+import {
+  DEFAULT_UNIVERSE,
+  type GoogleAuth,
+  type AuthClient,
+} from 'google-auth-library';
 import {ProjectIdCallback} from 'google-auth-library/build/src/auth/googleauth';
 import type {ClientOptions, Callback} from './clientInterface';
 
@@ -30,6 +34,7 @@ import {Transform} from 'stream';
 import {CancellablePromise} from './call';
 import operationProtoJson = require('../protos/operations.json');
 import {overrideHttpRules} from './transcoding';
+import {resolveUniverseDomain} from './util';
 
 export const SERVICE_ADDRESS = 'longrunning.googleapis.com';
 const version = require('../../package.json').version;
@@ -75,12 +80,27 @@ export class OperationsClient {
     const gaxGrpcEndpoint = gaxGrpc as unknown as {
       _servicePath?: string;
       _port?: number;
+      _universeDomain?: string;
     };
-    const servicePath =
+    const hasExplicitUniverse =
+      options?.universeDomain !== undefined ||
+      options?.universe_domain !== undefined;
+    const universeDomain = hasExplicitUniverse
+      ? resolveUniverseDomain(options?.universeDomain, options?.universe_domain)
+      : (gaxGrpcEndpoint._universeDomain ?? resolveUniverseDomain());
+    const explicitServicePath =
       options?.servicePath ||
       options?.apiEndpoint ||
-      gaxGrpcEndpoint._servicePath ||
-      SERVICE_ADDRESS;
+      gaxGrpcEndpoint._servicePath;
+    const servicePath =
+      explicitServicePath ||
+      (universeDomain === DEFAULT_UNIVERSE ? SERVICE_ADDRESS : undefined);
+    if (!servicePath) {
+      throw new Error(
+        'Cannot determine service API path for service Operations. ' +
+          'Provide servicePath or apiEndpoint when using a non-default universe domain.',
+      );
+    }
     const port = options?.port ?? gaxGrpcEndpoint._port ?? DEFAULT_SERVICE_PORT;
     const opts = Object.assign(
       {
@@ -90,6 +110,7 @@ export class OperationsClient {
       {
         servicePath,
         port,
+        universeDomain,
       },
     ) as ClientOptions & ClientStubOptions;
     if (!opts.fallback && gaxGrpc.fallback) {

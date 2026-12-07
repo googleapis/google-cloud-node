@@ -18,7 +18,8 @@ import {warn} from './warnings';
 import type {GrpcClient} from './grpc';
 import type {GrpcClient as FallbackGrpcClient} from './fallback';
 import {createApiCall} from './createApiCall';
-import type {GoogleAuth} from 'google-auth-library';
+import {DEFAULT_UNIVERSE, type GoogleAuth} from 'google-auth-library';
+import {resolveUniverseDomain} from './util';
 import * as routingHeader from './routingHeader';
 import * as protos from '../protos/locations';
 import type {
@@ -108,24 +109,39 @@ export class LocationsClient {
     const gaxGrpcEndpoint = gaxGrpc as unknown as {
       _servicePath?: string;
       _port?: number;
+      _universeDomain?: string;
     };
+    const hasExplicitUniverse =
+      opts?.universeDomain !== undefined || opts?.universe_domain !== undefined;
+    const universeDomain = hasExplicitUniverse
+      ? resolveUniverseDomain(opts?.universeDomain, opts?.universe_domain)
+      : (gaxGrpcEndpoint._universeDomain ?? resolveUniverseDomain());
+    const explicitServicePath =
+      opts?.servicePath || opts?.apiEndpoint || gaxGrpcEndpoint._servicePath;
     const servicePath =
-      opts?.servicePath ||
-      opts?.apiEndpoint ||
-      gaxGrpcEndpoint._servicePath ||
-      staticMembers.servicePath;
-    this._providedCustomServicePath = !!(
-      opts?.servicePath ||
-      opts?.apiEndpoint ||
-      gaxGrpcEndpoint._servicePath
-    );
+      explicitServicePath ||
+      (universeDomain === DEFAULT_UNIVERSE
+        ? staticMembers.servicePath
+        : undefined);
+    if (!servicePath) {
+      throw new Error(
+        'Cannot determine service API path for service Locations. ' +
+          'Provide servicePath or apiEndpoint when using a non-default universe domain.',
+      );
+    }
+    this._providedCustomServicePath = !!explicitServicePath;
     const port = opts?.port ?? gaxGrpcEndpoint._port ?? staticMembers.port;
     const clientConfig = opts?.clientConfig ?? {};
     const fallback =
       opts?.fallback ??
       (gaxGrpc.fallback ||
         (typeof window !== 'undefined' && typeof window?.fetch === 'function'));
-    opts = Object.assign({clientConfig}, opts, {servicePath, port, fallback});
+    opts = Object.assign({clientConfig}, opts, {
+      servicePath,
+      port,
+      fallback,
+      universeDomain,
+    });
 
     // If scopes are unset in options and we're connecting to a non-default endpoint, set scopes just in case.
     if (servicePath !== staticMembers.servicePath && !('scopes' in opts)) {

@@ -538,4 +538,169 @@ describe('LocationsClient', () => {
       );
     });
   });
+
+  describe('universeDomain default host resolution', () => {
+    const savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+
+    afterEach(() => {
+      if (savedEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+      }
+    });
+
+    it('defaults to cloud.googleapis.com when unset', async () => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      const grpcClient = new GrpcClient();
+      const createStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        const client = new LocationsClient(grpcClient, {});
+        await client.initialize();
+        assert.strictEqual(
+          createStub.firstCall.args[1].servicePath,
+          'cloud.googleapis.com',
+        );
+        assert.strictEqual(
+          createStub.firstCall.args[1].universeDomain,
+          'googleapis.com',
+        );
+        assert.deepStrictEqual(
+          grpcClient.auth.defaultScopes,
+          LocationsClient.scopes,
+        );
+      } finally {
+        createStub.restore();
+      }
+    });
+
+    it('rejects default host fallback outside googleapis.com for universeDomain, universe_domain, and env var', () => {
+      const grpcClient = new GrpcClient();
+      assert.throws(() => {
+        new LocationsClient(grpcClient, {
+          universeDomain: 'example.com',
+        });
+      }, /Cannot determine service API path/);
+
+      assert.throws(() => {
+        new LocationsClient(grpcClient, {
+          universe_domain: 'snake.example.com',
+        });
+      }, /Cannot determine service API path/);
+
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      assert.throws(() => {
+        new LocationsClient(grpcClient, {});
+      }, /Cannot determine service API path/);
+    });
+
+    it('inherits universeDomain from gaxGrpc and fallback GrpcClient, with option override', async () => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      const grpcClient = new GrpcClient({universeDomain: 'example.com'});
+      assert.throws(() => {
+        new LocationsClient(grpcClient, {});
+      }, /Cannot determine service API path/);
+
+      const createStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        const overridden = new LocationsClient(grpcClient, {
+          universeDomain: 'googleapis.com',
+        });
+        await overridden.initialize();
+        assert.strictEqual(
+          createStub.getCall(0).args[1].servicePath,
+          'cloud.googleapis.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(0).args[1].universeDomain,
+          'googleapis.com',
+        );
+
+        const explicit = new LocationsClient(grpcClient, {
+          servicePath: 'secretmanager.example.com',
+        });
+        await explicit.initialize();
+        assert.strictEqual(
+          createStub.getCall(1).args[1].servicePath,
+          'secretmanager.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(1).args[1].universeDomain,
+          'example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const fallbackClient = new fallback.GrpcClient({
+        auth,
+        fallback: true,
+        universeDomain: 'rest.example.com',
+      });
+      assert.throws(() => {
+        new LocationsClient(fallbackClient, {});
+      }, /Cannot determine service API path/);
+
+      const fbStub = sinon
+        .stub(fallbackClient, 'createStub')
+        .resolves({} as never);
+      try {
+        const restClient = new LocationsClient(fallbackClient, {
+          servicePath: 'secretmanager.rest.example.com',
+        });
+        await restClient.initialize();
+        assert.strictEqual(
+          fbStub.firstCall.args[1].servicePath,
+          'secretmanager.rest.example.com',
+        );
+        assert.strictEqual(
+          fbStub.firstCall.args[1].universeDomain,
+          'rest.example.com',
+        );
+      } finally {
+        fbStub.restore();
+      }
+    });
+
+    it('preserves explicit servicePath and rejects invalid universe options', async () => {
+      const grpcClient = new GrpcClient();
+      const createStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        const client = new LocationsClient(grpcClient, {
+          servicePath: 'custom.example.com',
+          universeDomain: 'example.com',
+        });
+        await client.initialize();
+        assert.strictEqual(
+          createStub.firstCall.args[1].servicePath,
+          'custom.example.com',
+        );
+        assert.deepStrictEqual(
+          createStub.firstCall.args[1].scopes,
+          LocationsClient.scopes,
+        );
+        assert.strictEqual(createStub.firstCall.args[2], true);
+      } finally {
+        createStub.restore();
+      }
+
+      assert.throws(() => {
+        new LocationsClient(grpcClient, {
+          universeDomain: 'example.com',
+          universe_domain: 'other.example.com',
+        });
+      }, /Please set either universe_domain or universeDomain, but not both/);
+
+      assert.throws(() => {
+        new LocationsClient(grpcClient, {universeDomain: ''});
+      }, /universe domain cannot be empty/);
+    });
+  });
 });
