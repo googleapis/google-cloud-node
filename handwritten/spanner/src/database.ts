@@ -471,6 +471,7 @@ class Database extends common.GrpcServiceObject {
     };
 
     const formattedName_ = Database.formatName_(instance.formattedName_, name);
+    const databaseRef: {current?: Database} = {};
 
     super({
       parent: instance,
@@ -478,13 +479,30 @@ class Database extends common.GrpcServiceObject {
       methods,
       createMethod: (
         _: {},
-        options: CreateDatabaseOptions,
-        callback: CreateDatabaseCallback,
+        options: CreateDatabaseOptions | CreateDatabaseCallback,
+        callback?: CreateDatabaseCallback,
       ) => {
-        return instance.createDatabase(formattedName_, options, callback);
+        const cb = typeof options === 'function' ? options : callback!;
+        const opts = typeof options === 'object' ? options : {};
+        if (typeof instance.createDatabaseRequest_ === 'function') {
+          const database = databaseRef.current!;
+          return instance.createDatabaseRequest_(
+            database.formattedName_,
+            opts,
+            (err, operation, resp) => {
+              if (err) {
+                cb(err, null, null, resp);
+                return;
+              }
+              cb(null, database, operation!, resp!);
+            },
+          );
+        }
+        return instance.createDatabase(formattedName_, opts, cb);
       },
     } as {} as ServiceObjectConfig);
 
+    databaseRef.current = this;
     this.formattedName_ = formattedName_;
     this.instance = instance;
 
