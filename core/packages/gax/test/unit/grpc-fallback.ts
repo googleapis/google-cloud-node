@@ -307,7 +307,7 @@ describe('createStub', () => {
         client.createStub(echoService, {
           ...stubOptions,
           universe_domain: 'example.com',
-        }),
+        } as ClientStubOptions),
         /configured universe domain \(example\.com\)/,
       );
 

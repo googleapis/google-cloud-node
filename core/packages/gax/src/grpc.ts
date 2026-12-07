@@ -66,7 +66,6 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
    * `clientOptions.universeDomain`.
    */
   universeDomain?: string;
-  universe_domain?: string;
   servicePath?: string;
   apiEndpoint?: string;
   port?: number | string;
@@ -143,7 +142,6 @@ export interface ClientStubOptions {
   cert?: string;
   key?: string;
   universeDomain?: string;
-  universe_domain?: string;
 }
 
 export class ClientStub extends grpc.Client {
@@ -518,9 +516,10 @@ export class GrpcClient {
       'grpc.channelFactoryOverride',
       'grpc.gcpApiConfig',
     ];
+    // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
     const universeDomain = resolveUniverseDomain(
       options.universeDomain,
-      options.universe_domain,
+      (options as {universe_domain?: string}).universe_domain,
     );
     const [cert, key] = await this._detectClientCertificate(
       options,

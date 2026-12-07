@@ -384,9 +384,10 @@ export class GrpcClient {
     }
     // Keep deprecated this.authClient populated when unset for backwards compatibility.
     this.authClient ??= authClient;
+    // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
     const universeDomain = resolveUniverseDomain(
       opts.universeDomain,
-      opts.universe_domain,
+      (opts as {universe_domain?: string}).universe_domain,
     );
     opts.universeDomain = universeDomain;
     if (!shouldSkipUniverseValidation(authClient)) {
