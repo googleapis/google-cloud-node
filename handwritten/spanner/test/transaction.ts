@@ -552,14 +552,18 @@ describe('Transaction', () => {
         assert.deepStrictEqual(reqOpts, expectedRequest);
       });
 
-      it('should pass along `gaxOpts`', () => {
-        const fakeOptions = {};
+      it('should pass along `gaxOpts` with transport retries disabled', () => {
+        const fakeOptions = {timeout: 5000};
 
         snapshot.createReadStream(TABLE, {gaxOptions: fakeOptions});
 
         const {gaxOpts, reqOpts} = REQUEST_STREAM.lastCall.args[0];
 
-        assert.strictEqual(gaxOpts, fakeOptions);
+        assert.deepStrictEqual(gaxOpts, {
+          timeout: 5000,
+          retryRequestOptions: {noResponseRetries: 0, retries: 0},
+        });
+        assert.deepStrictEqual(fakeOptions, {timeout: 5000});
         assert.strictEqual(reqOpts.gaxOptions, undefined);
       });
 
@@ -1714,7 +1718,21 @@ describe('Transaction', () => {
         });
 
         snapshot.run(
-          {sql: 'SELECT 1', gaxOptions: {timeout: 5000}},
+          {
+            sql: 'SELECT 1',
+            gaxOptions: {
+              timeout: 5000,
+              retry: {
+                retryCodes: [grpc.status.UNAVAILABLE],
+                backoffSettings: {
+                  initialRetryDelayMillis: 1,
+                  retryDelayMultiplier: 1,
+                  maxRetryDelayMillis: 1,
+                  totalTimeoutMillis: 5000,
+                },
+              },
+            },
+          },
           (err, rows) => {
             try {
               assert.ifError(err);
@@ -1957,15 +1975,20 @@ describe('Transaction', () => {
         assert.strictEqual(reqOpts.sql, QUERY.sql);
       });
 
-      it('should pass along `gaxOpts`', () => {
-        const fakeQuery = Object.assign({gaxOptions: {}}, QUERY);
+      it('should pass along `gaxOpts` with transport retries disabled', () => {
+        const fakeGaxOptions = {timeout: 5000};
+        const fakeQuery = Object.assign({gaxOptions: fakeGaxOptions}, QUERY);
 
         snapshot.runStream(fakeQuery);
 
         const {gaxOpts, reqOpts} = REQUEST_STREAM.lastCall.args[0];
 
         assert.strictEqual(reqOpts.gaxOptions, undefined);
-        assert.strictEqual(gaxOpts, fakeQuery.gaxOptions);
+        assert.deepStrictEqual(gaxOpts, {
+          timeout: 5000,
+          retryRequestOptions: {noResponseRetries: 0, retries: 0},
+        });
+        assert.deepStrictEqual(fakeGaxOptions, {timeout: 5000});
       });
 
       it('should update the `seqno` for each call', () => {

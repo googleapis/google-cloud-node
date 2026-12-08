@@ -215,3 +215,22 @@ export function getNextRetryDelayMs(
   const jitterFactor = 0.8 + Math.random() * 0.4;
   return Math.floor(cappedDelay * jitterFactor);
 }
+
+/**
+ * Disables transport-level `retry-request` retries for streaming RPCs whose
+ * retry, backoff, and resumption semantics are managed directly by the Spanner
+ * client. Without this, cancelling a stream before response headers arrive
+ * causes `retry-request` to schedule delayed phantom re-executions, and
+ * non-retryable headerless errors are needlessly retried.
+ */
+export function disableTransportRetries(gaxOptions?: CallOptions): CallOptions {
+  const retryRequestOptions = Object.assign(
+    {},
+    gaxOptions?.retryRequestOptions,
+    {
+      noResponseRetries: 0,
+      retries: 0,
+    },
+  );
+  return Object.assign({}, gaxOptions, {retryRequestOptions});
+}

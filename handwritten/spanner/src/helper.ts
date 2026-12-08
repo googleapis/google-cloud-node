@@ -284,6 +284,21 @@ export function isError(value: any): boolean {
   );
 }
 
+/**
+ * Checks if an error represents an intentional early stream stop, such as
+ * `ABORT_ERR` (passed when breaking out of a `for await ... of` loop) or
+ * `ERR_STREAM_PREMATURE_CLOSE` (passed by `stream.pipeline()` when a
+ * downstream destination is destroyed early without an error).
+ *
+ * @param {unknown} error The error to inspect.
+ * @returns {boolean} `true` if `error` represents an intentional early stop,
+ *     otherwise `false`.
+ */
+export function isEarlyStopError(error: unknown): boolean {
+  const code = (error as NodeJS.ErrnoException | null | undefined)?.code;
+  return code === 'ABORT_ERR' || code === 'ERR_STREAM_PREMATURE_CLOSE';
+}
+
 const UUID_REGEX =
   /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i;
 

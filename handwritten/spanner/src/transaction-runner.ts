@@ -16,7 +16,7 @@
 
 import {promisify} from '@google-cloud/promisify';
 import {grpc} from 'google-gax';
-import * as through from 'through2';
+import {PassThrough} from 'stream';
 
 import {Session} from './session';
 import {Transaction} from './transaction';
@@ -306,8 +306,17 @@ export class TransactionRunner extends Runner<void> {
     const requestStream = transaction.requestStream;
 
     transaction.requestStream = (config: object) => {
-      const proxyStream = through.obj();
       const stream = requestStream(config);
+      const proxyStream = new PassThrough({
+        objectMode: true,
+        destroy(err, callback) {
+          stream.unpipe(proxyStream);
+          if (!stream.destroyed) {
+            stream.destroy();
+          }
+          callback(err);
+        },
+      });
 
       stream
         .on('error', (err: grpc.ServiceError) => {

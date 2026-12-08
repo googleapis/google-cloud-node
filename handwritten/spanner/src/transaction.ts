@@ -16,12 +16,12 @@
 
 import {DateStruct, PreciseDate} from '@google-cloud/precise-date';
 import {promisifyAll} from '@google-cloud/promisify';
-import {isEmpty, toArray} from './helper';
+import {isEarlyStopError, isEmpty, toArray} from './helper';
 import Long = require('long');
 import {EventEmitter} from 'events';
 import {grpc, CallOptions, ServiceError, Status, GoogleError} from 'google-gax';
 import {common as p} from 'protobufjs';
-import {finished, Readable, PassThrough, Stream} from 'stream';
+import {Readable, PassThrough} from 'stream';
 
 import {codec, Json, JSONOptions, Type, Value} from './codec';
 import {
@@ -42,7 +42,12 @@ import {
   traceConfig,
   getQueryTraceConfig,
 } from './instrument';
-import {NormalCallback, addLeaderAwareRoutingHeader} from './common';
+import {
+  NormalCallback,
+  addLeaderAwareRoutingHeader,
+  disableTransportRetries,
+  getNextRetryDelayMs,
+} from './common';
 import {protos} from '@google-cloud/spanner-api';
 import spannerClient = protos.google;
 import google = protos.google;
@@ -982,6 +987,7 @@ export class Snapshot extends EventEmitter {
       let attempt = 0;
       const database = this.session.parent as Database;
       const nthRequest = nextNthRequest(database);
+      const streamGaxOpts = disableTransportRetries(gaxOptions);
       const makeRequest = (resumeToken?: ResumeToken): Readable => {
         if (this.id && transaction.begin) {
           delete transaction.begin;
@@ -1007,7 +1013,7 @@ export class Snapshot extends EventEmitter {
           client: 'SpannerClient',
           method: 'streamingRead',
           reqOpts: Object.assign({}, reqOpts, {resumeToken}),
-          gaxOpts: gaxOptions,
+          gaxOpts: streamGaxOpts,
           headers: injectRequestIDIntoHeaders(
             this.commonHeaders_,
             this.session,
@@ -1017,8 +1023,11 @@ export class Snapshot extends EventEmitter {
         });
       };
 
+      let ownsInlineBegin = false;
       const resultStream = partialResultStream(
-        this._wrapWithIdWaiter(makeRequest),
+        this._wrapWithIdWaiter(makeRequest, () => {
+          ownsInlineBegin = true;
+        }),
         {
           json,
           jsonOptions,
@@ -1026,46 +1035,90 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
-      )
-        ?.on('response', response => {
-          this._updatePrecommitToken(response);
-          if (response.metadata && response.metadata!.transaction && !this.id) {
-            this._update(response.metadata!.transaction, span);
-          }
-        })
-        .on('error', err => {
-          setSpanError(span, err);
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
-            void this.begin();
-          } else {
-            if (wasAborted) {
-              span.addEvent('Stream broken. Not safe to retry', {
-                'transaction.id': this.id?.toString(),
-              });
-            }
-          }
-          span.end();
-        })
-        .on('end', err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
+      );
+      return this._attachStreamLifecycle(
+        resultStream,
+        span,
+        () => ownsInlineBegin,
+      );
+    });
+  }
 
-      if (resultStream instanceof Stream) {
-        finished(resultStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
+  /**
+   * Recovers inline-begin state when the owning statement finishes, errors, or
+   * stops early before receiving a transaction ID. If parallel statements are
+   * queued, starts an explicit `BeginTransaction` to unblock them; otherwise
+   * releases the inline-begin lock so the next sequential statement starts a
+   * fresh transaction inline without an extra RPC.
+   *
+   * Note: if the server already began a transaction before cancellation took
+   * effect, that orphaned server-side transaction will expire on idle without
+   * affecting data consistency (no rows can reach the client before the
+   * transaction ID metadata arrives).
+   *
+   * @private
+   */
+  private _recoverInlineBegin(ownsInlineBegin: boolean): void {
+    if (!ownsInlineBegin || this.id || this.ended) {
+      return;
+    }
+    if (this._waitingRequests.length > 0) {
+      this.begin(() => {});
+    } else {
+      this._inlineBeginStarted = false;
+    }
+  }
+
+  private _attachStreamLifecycle(
+    resultStream: PartialResultStream,
+    span: Span,
+    isInlineBeginOwner: () => boolean,
+  ): PartialResultStream {
+    let isFinished = false;
+
+    const finishStream = (error?: Error | null) => {
+      if (isFinished) {
+        return;
+      }
+      isFinished = true;
+
+      if (error && !isEarlyStopError(error)) {
+        const wasAborted = isErrorAborted(error as grpc.ServiceError);
+        if (!this.id && this._useInRunner && !wasAborted) {
+          span.addEvent('Stream broken. Safe to retry');
+          // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
+          this.begin(() => {});
+        } else if (wasAborted) {
+          span.addEvent('Stream broken. Not safe to retry', {
+            'transaction.id': this.id?.toString(),
+          });
+        } else {
+          this._recoverInlineBegin(isInlineBeginOwner());
+        }
+        setSpanError(span, error);
+      } else {
+        this._recoverInlineBegin(isInlineBeginOwner());
       }
 
-      return resultStream;
+      span.end();
+    };
+
+    resultStream?.on('response', response => {
+      this._updatePrecommitToken(response);
+      if (response.metadata && response.metadata!.transaction && !this.id) {
+        this._update(response.metadata!.transaction, span);
+      }
     });
+
+    if (resultStream && typeof resultStream._onTeardown === 'function') {
+      resultStream._onTeardown(finishStream);
+    } else {
+      resultStream
+        ?.on('error', err => finishStream(err as Error))
+        .on('end', () => finishStream());
+    }
+
+    return resultStream;
   }
 
   /**
@@ -1541,6 +1594,8 @@ export class Snapshot extends EventEmitter {
       let attempt = 0;
       const database = this.session.parent as Database;
       const nthRequest = nextNthRequest(database);
+      const streamGaxOpts = disableTransportRetries(gaxOptions);
+      let retryTimer: NodeJS.Timeout | null = null;
 
       let completed = false;
       const complete = (
@@ -1553,6 +1608,10 @@ export class Snapshot extends EventEmitter {
           return;
         }
         completed = true;
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
         if (err) {
           setSpanError(streamSpan, err);
         }
@@ -1618,15 +1677,20 @@ export class Snapshot extends EventEmitter {
           reqOpts: Object.assign({}, formattedRequest, {
             resumeToken,
           }),
-          gaxOpts: gaxOptions,
+          gaxOpts: streamGaxOpts,
           headers: injectedHeaders,
         });
       };
 
       const retryableCodes = [grpc.status.UNAVAILABLE];
-      const wrappedMakeRequest = this._wrapWithIdWaiter(makeRequest);
+      let ownsInlineBegin = false;
+      const wrappedMakeRequest = this._wrapWithIdWaiter(makeRequest, () => {
+        ownsInlineBegin = true;
+      });
+      const backoffSettings = gaxOptions?.retry?.backoffSettings;
       const startTime = Date.now();
-      const timeout = gaxOptions?.timeout ?? Infinity;
+      const timeout =
+        gaxOptions?.timeout ?? backoffSettings?.totalTimeoutMillis ?? Infinity;
 
       const executeRequest = () => {
         const requestStream = this.id ? makeRequest() : wrappedMakeRequest();
@@ -1639,37 +1703,48 @@ export class Snapshot extends EventEmitter {
           } else if (timeout === Infinity) {
             maxRetries = 10;
           }
-          if (
-            elapsed < timeout &&
-            attempt <= maxRetries &&
+          const isRetryable = Boolean(
             err.code &&
-            (retryableCodes.includes(err.code) || isRetryableInternalError(err))
-          ) {
-            requestStream.removeAllListeners();
-            requestStream.on('error', () => {});
-            requestStream.destroy();
-            setImmediate(() => {
-              executeRequest();
-            });
-            return;
+            (retryableCodes.includes(err.code) ||
+              isRetryableInternalError(err)),
+          );
+          let deadlineExceeded = elapsed >= timeout;
+          if (!deadlineExceeded && attempt <= maxRetries && isRetryable) {
+            const delayMs = getNextRetryDelayMs(err, attempt, backoffSettings);
+            if (elapsed + delayMs < timeout) {
+              requestStream.removeAllListeners();
+              requestStream.on('error', () => {});
+              requestStream.destroy();
+              retryTimer = setTimeout(() => {
+                retryTimer = null;
+                if (!completed) {
+                  executeRequest();
+                }
+              }, delayMs);
+              return;
+            }
+            deadlineExceeded = true;
           }
 
           const wasAborted = isErrorAborted(err);
           if (!this.id && this._useInRunner && !wasAborted) {
             streamSpan.addEvent('Stream broken. Safe to retry');
-            void this.begin();
+            this.begin(() => {});
           } else if (wasAborted) {
             streamSpan.addEvent('Stream broken. Not safe to retry', {
               'transaction.id': this.id?.toString(),
             });
+          } else {
+            this._recoverInlineBegin(ownsInlineBegin);
           }
 
-          const finalError = elapsed >= timeout ? new DeadlineError(err) : err;
+          const finalError = deadlineExceeded ? new DeadlineError(err) : err;
           complete(finalError);
         };
 
         const onEnd = () => {
           requestStream.removeListener('error', onError);
+          this._recoverInlineBegin(ownsInlineBegin);
           complete(null, []);
         };
 
@@ -1986,6 +2061,7 @@ export class Snapshot extends EventEmitter {
       let attempt = 0;
       const database = this.session.parent as Database;
       const nthRequest = nextNthRequest(database);
+      const streamGaxOpts = disableTransportRetries(gaxOptions);
       const makeRequest = (resumeToken?: ResumeToken): Readable => {
         attempt++;
 
@@ -2008,7 +2084,6 @@ export class Snapshot extends EventEmitter {
           } catch (e) {
             const errorStream = new PassThrough();
             setSpanErrorAndException(span, e as Error);
-            span.end();
             setImmediate(() => errorStream.destroy(e as Error));
             return errorStream;
           }
@@ -2018,7 +2093,7 @@ export class Snapshot extends EventEmitter {
           client: 'SpannerClient',
           method: 'executeStreamingSql',
           reqOpts: Object.assign({}, reqOpts, {resumeToken}),
-          gaxOpts: gaxOptions,
+          gaxOpts: streamGaxOpts,
           headers: injectRequestIDIntoHeaders(
             this.commonHeaders_,
             this.session,
@@ -2028,8 +2103,11 @@ export class Snapshot extends EventEmitter {
         });
       };
 
+      let ownsInlineBegin = false;
       const resultStream = partialResultStream(
-        this._wrapWithIdWaiter(makeRequest),
+        this._wrapWithIdWaiter(makeRequest, () => {
+          ownsInlineBegin = true;
+        }),
         {
           json,
           jsonOptions,
@@ -2037,46 +2115,12 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
-      )
-        .on('response', response => {
-          this._updatePrecommitToken(response);
-          if (response.metadata && response.metadata!.transaction && !this.id) {
-            this._update(response.metadata!.transaction, span);
-          }
-        })
-        .on('error', err => {
-          setSpanError(span, err as Error);
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            span.addEvent('Stream broken. Safe to retry');
-            // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
-            void this.begin();
-          } else {
-            if (wasAborted) {
-              span.addEvent('Stream broken. Not safe to retry', {
-                'transaction.id': this.id?.toString(),
-              });
-            }
-          }
-          span.end();
-        })
-        .on('end', err => {
-          if (err) {
-            setSpanError(span, err as Error);
-          }
-          span.end();
-        });
-
-      if (resultStream instanceof Stream) {
-        finished(resultStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-      }
-
-      return resultStream;
+      );
+      return this._attachStreamLifecycle(
+        resultStream,
+        span,
+        () => ownsInlineBegin,
+      );
     });
   }
 
@@ -2311,18 +2355,21 @@ export class Snapshot extends EventEmitter {
    */
   private _wrapWithIdWaiter(
     makeRequest: (resumeToken?: ResumeToken) => Readable,
+    onClaimInlineBegin?: () => void,
   ): (resumeToken?: ResumeToken) => Readable {
     if (this.id || !this._options.readWrite) {
       return makeRequest;
     }
-    if (!this._inlineBeginStarted) {
-      this._inlineBeginStarted = true;
-      return makeRequest;
-    }
 
-    // Queue subsequent requests.
+    let ownsInlineBegin = false;
     return (resumeToken?: ResumeToken): Readable => {
       if (this.id) {
+        return makeRequest(resumeToken);
+      }
+      if (ownsInlineBegin || !this._inlineBeginStarted) {
+        ownsInlineBegin = true;
+        this._inlineBeginStarted = true;
+        onClaimInlineBegin?.();
         return makeRequest(resumeToken);
       }
       const streamProxy = new Readable({
@@ -2330,6 +2377,9 @@ export class Snapshot extends EventEmitter {
       });
 
       this._waitingRequests.push((err?: Error) => {
+        if (streamProxy.destroyed) {
+          return;
+        }
         if (err) {
           streamProxy.destroy(err);
           return;

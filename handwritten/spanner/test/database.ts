@@ -2503,6 +2503,44 @@ describe('Database', () => {
 
       fakeStream.destroy(fakeError);
     });
+
+    it('should not forward stats or response events after cold-path proxyStream is destroyed', () => {
+      const statsSpy = sandbox.spy();
+      const responseSpy = sandbox.spy();
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.on('stats', statsSpy);
+      proxyStream.on('response', responseSpy);
+      proxyStream.destroy();
+
+      fakeStream.emit('stats', {rowCountExact: '1'});
+      fakeStream.emit('response', {values: []});
+
+      assert.strictEqual(statsSpy.callCount, 0);
+      assert.strictEqual(responseSpy.callCount, 0);
+    });
+
+    it('should end snapshot when snapshot.runStream throws synchronously on warm path', () => {
+      const syncError = new Error('sync-warm-failure');
+      sandbox.stub(fakeSessionFactory, 'getSessionSync').returns(fakeSession);
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      runStreamStub.throws(syncError);
+
+      assert.throws(() => database.runStream(QUERY), /sync-warm-failure/);
+      assert.strictEqual(endStub.callCount, 1);
+    });
+
+    it('should end snapshot and emit error when snapshot.runStream throws synchronously on cold path', done => {
+      const syncError = new Error('sync-cold-failure');
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      runStreamStub.throws(syncError);
+
+      database.runStream(QUERY).on('error', err => {
+        assert.strictEqual(err, syncError);
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
+    });
   });
 
   describe('table', () => {

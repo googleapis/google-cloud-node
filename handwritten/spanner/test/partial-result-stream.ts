@@ -20,7 +20,7 @@ import {before, beforeEach, afterEach, describe, it} from 'mocha';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const concat = require('concat-stream');
 import * as sinon from 'sinon';
-import {Transform, finished} from 'stream';
+import {Readable, Transform, finished} from 'stream';
 import * as through from 'through2';
 
 import {codec} from '../src/codec';
@@ -4657,6 +4657,412 @@ describe('PartialResultStream', () => {
       const rows = prs.decodeRowsDirect(chunk, {json: true});
       assert.deepStrictEqual(rows[0], {mocked: true});
       assert.strictEqual(stub.callCount, 1);
+    });
+  });
+
+  describe('early stop and teardown lifecycle', () => {
+    it('should emit finish, end, and invoke end(cb) when end() is called under backpressure', async () => {
+      const requestStream = new Readable({objectMode: true, read() {}});
+      const stream = partialResultStream(() => requestStream);
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const values = Array.from({length: 100}, (_, index) =>
+        convertToIValue(String(index + 1)),
+      );
+
+      let rowsReceived = 0;
+      let resolveEndCallback!: () => void;
+      const endCallbackPromise = new Promise<void>(resolve => {
+        resolveEndCallback = resolve;
+      });
+      const finishPromise = new Promise<void>((resolve, reject) => {
+        stream.on('error', reject);
+        stream.on('finish', () => resolve());
+      });
+      const endedPromise = new Promise<void>((resolve, reject) => {
+        stream.on('error', reject);
+        stream.on('end', () => resolve());
+      });
+
+      stream.once('paused', () => {
+        stream.end(() => {
+          resolveEndCallback();
+        });
+        stream.resume();
+      });
+
+      stream.on('data', () => {
+        rowsReceived++;
+        if (rowsReceived === 1) {
+          stream.pause();
+        }
+      });
+
+      requestStream.push({
+        metadata: {rowType: {fields}},
+        values,
+        resumeToken: Buffer.from('token-1'),
+      });
+
+      await Promise.all([endCallbackPromise, finishPromise, endedPromise]);
+      assert.strictEqual(rowsReceived, 100);
+      assert.strictEqual(requestStream.destroyed, true);
+    });
+
+    it('should stop during chunked value merge loop when end() is called inside data handler', done => {
+      const requestStream = new Readable({objectMode: true, read() {}});
+      const stream = partialResultStream(() => requestStream);
+      const fields = [{name: 'val', type: {code: 'FLOAT64'}}];
+      let rowsReceived = 0;
+
+      stream.on('error', done);
+      stream.on('data', function (this: Transform) {
+        rowsReceived++;
+        this.end();
+      });
+      stream.on('end', () => {
+        assert.strictEqual(rowsReceived, 1);
+        assert.strictEqual(requestStream.destroyed, true);
+        done();
+      });
+
+      // Chunk 1 ends with a chunked FLOAT64 numberValue (non-string -> merge produces [head, tail] = 2 values).
+      requestStream.push({
+        metadata: {rowType: {fields}},
+        values: [convertToIValue(1)],
+        chunkedValue: true,
+        resumeToken: Buffer.from('token-1'),
+      });
+      requestStream.push({
+        values: [convertToIValue(2), convertToIValue(3)],
+        resumeToken: Buffer.from('token-2'),
+      });
+    });
+
+    it('should not emit late error when end() is called while flushAndDestroy flushes queued chunks', done => {
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const stream = partialResultStream(() => {
+        const requestStream = new Readable({objectMode: true, read() {}});
+        // Push two chunks without resumeTokens so they sit in chunkQueue until non-retryable error flushes them.
+        setImmediate(() => {
+          requestStream.push({
+            metadata: {rowType: {fields}},
+            values: [convertToIValue('1')],
+          });
+          requestStream.push({
+            values: [convertToIValue('2')],
+          });
+          requestStream.emit(
+            'error',
+            Object.assign(new Error('non-retryable'), {
+              code: grpc.status.INVALID_ARGUMENT,
+            }),
+          );
+        });
+        return requestStream;
+      });
+      const errorSpy = sandbox.spy();
+      let rowsReceived = 0;
+
+      stream.on('error', errorSpy);
+      stream.on('data', function (this: Transform) {
+        rowsReceived++;
+        this.end();
+      });
+      stream.on('end', () => {
+        setImmediate(() => {
+          assert.strictEqual(rowsReceived, 1);
+          assert.strictEqual(errorSpy.callCount, 0);
+          done();
+        });
+      });
+    });
+
+    it('should stop after chunked string merge completes a row before holding next chunked value', done => {
+      const requestStream = new Readable({objectMode: true, read() {}});
+      const stream = partialResultStream(() => requestStream);
+      const fields = [{name: 'text', type: {code: 'STRING'}}];
+      let rowsReceived = 0;
+
+      stream.on('error', done);
+      stream.on('data', function (this: Transform) {
+        rowsReceived++;
+        this.end();
+      });
+      stream.on('end', () => {
+        assert.strictEqual(rowsReceived, 1);
+        assert.strictEqual(requestStream.destroyed, true);
+        done();
+      });
+
+      requestStream.push({
+        metadata: {rowType: {fields}},
+        values: [convertToIValue('part-')],
+        chunkedValue: true,
+        resumeToken: Buffer.from('token-1'),
+      });
+      requestStream.push({
+        values: [convertToIValue('tail'), convertToIValue('row2-part-')],
+        chunkedValue: true,
+        resumeToken: Buffer.from('token-2'),
+      });
+    });
+
+    it('should still report premature EOF when end() is called mid-row on an unmanaged PartialResultStream', done => {
+      const stream = new PartialResultStream({});
+      const fields = [
+        {name: 'id', type: {code: 'INT64'}},
+        {name: 'name', type: {code: 'STRING'}},
+      ];
+
+      stream.on('error', error => {
+        assert.ok(error.message.includes('Stream ended prematurely'));
+        done();
+      });
+      stream.on('data', () => {});
+
+      stream.write({
+        metadata: {rowType: {fields}},
+        values: [convertToIValue('1')],
+      });
+      stream.end();
+    });
+
+    it('should invoke remaining teardown callbacks even if an earlier teardown callback throws', done => {
+      const managedStream = partialResultStream(
+        () => new Readable({objectMode: true, read() {}}),
+      );
+      let secondOnEndCalled = false;
+
+      managedStream._onTeardown(() => {
+        throw new Error('teardown-end-failure');
+      });
+      managedStream._onTeardown(() => {
+        secondOnEndCalled = true;
+      });
+
+      assert.throws(() => managedStream.end(), /teardown-end-failure/);
+      assert.strictEqual(secondOnEndCalled, true);
+
+      const destroyedStream = new PartialResultStream({});
+      let secondOnDestroyCalled = false;
+
+      destroyedStream._onTeardown(() => {
+        throw new Error('teardown-destroy-failure');
+      });
+      destroyedStream._onTeardown(() => {
+        secondOnDestroyCalled = true;
+      });
+      destroyedStream.on('error', error => {
+        assert.strictEqual(error.message, 'teardown-destroy-failure');
+        assert.strictEqual(secondOnDestroyCalled, true);
+        done();
+      });
+
+      destroyedStream.destroy();
+    });
+
+    it('should not emit late error from flushAndDestroy when paused stream is ended before draining', done => {
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const stream = partialResultStream(() => {
+        const requestStream = new Readable({objectMode: true, read() {}});
+        setImmediate(() => {
+          requestStream.push({
+            metadata: {rowType: {fields}},
+            values: [convertToIValue('1'), convertToIValue('2')],
+          });
+          requestStream.emit(
+            'error',
+            Object.assign(new Error('non-retryable-paused'), {
+              code: grpc.status.INVALID_ARGUMENT,
+            }),
+          );
+        });
+        return requestStream;
+      });
+      const errorSpy = sandbox.spy();
+
+      stream.on('error', errorSpy);
+      stream.on('data', function (this: Transform) {
+        // Pause so row 2 stays buffered and autoDestroy has not destroyed the stream yet.
+        this.pause();
+        this.end();
+        setImmediate(() => {
+          setImmediate(() => {
+            assert.strictEqual(errorSpy.callCount, 0);
+            done();
+          });
+        });
+      });
+    });
+
+    it('should skip already-buffered writable chunks at _transform entry when end() is called under backpressure', async () => {
+      const stream = new PartialResultStream({}, {cancelOnEnd: true});
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const chunk1Values = Array.from({length: 100}, (_, index) =>
+        convertToIValue(String(index + 1)),
+      );
+      const chunk2Values = [convertToIValue('101'), convertToIValue('102')];
+
+      let rowsReceived = 0;
+      const endedPromise = new Promise<void>((resolve, reject) => {
+        stream.on('error', reject);
+        stream.on('end', () => resolve());
+      });
+
+      stream.once('paused', () => {
+        // Buffer a second chunk on the Writable side while chunk 1 is paused, then end early.
+        stream.write({values: chunk2Values});
+        stream.end();
+        stream.resume();
+      });
+
+      stream.on('data', () => {
+        rowsReceived++;
+        if (rowsReceived === 1) {
+          stream.pause();
+        }
+      });
+
+      stream.write({
+        metadata: {rowType: {fields}},
+        values: chunk1Values,
+      });
+
+      await endedPromise;
+      // Only chunk 1's 100 rows should be emitted; buffered chunk 2 is discarded at _transform entry.
+      assert.strictEqual(rowsReceived, 100);
+    });
+
+    it('should clear pending retry backoff timer when destroyed during retry delay', async () => {
+      let requestCount = 0;
+      let resolveBackoff!: (handle: ReturnType<typeof setTimeout>) => void;
+      let rejectBackoff!: (error: Error) => void;
+      const backoffScheduled = new Promise<ReturnType<typeof setTimeout>>(
+        (resolve, reject) => {
+          resolveBackoff = resolve;
+          rejectBackoff = reject;
+        },
+      );
+
+      const realSetTimeout = global.setTimeout;
+      sandbox.stub(global, 'setTimeout').callsFake(((
+        callback: (...args: unknown[]) => void,
+        delay?: number,
+        ...args: unknown[]
+      ) => {
+        const handle = realSetTimeout(callback, delay, ...args);
+        if (typeof delay === 'number' && delay >= 350 && delay <= 650) {
+          resolveBackoff(handle);
+        }
+        return handle;
+      }) as typeof setTimeout);
+
+      const stream = partialResultStream(
+        () => {
+          requestCount++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          if (requestCount >= 3) {
+            stream.destroy();
+            rejectBackoff(
+              new Error(
+                `Expected backoff timer before retrying; saw ${requestCount} immediate attempts`,
+              ),
+            );
+            return requestStream;
+          }
+          setImmediate(() => {
+            requestStream.emit(
+              'error',
+              Object.assign(new Error('Transient unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }),
+            );
+          });
+          return requestStream;
+        },
+        {
+          gaxOptions: {
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 500,
+                retryDelayMultiplier: 1.3,
+                maxRetryDelayMillis: 500,
+                totalTimeoutMillis: 60000,
+              },
+            },
+          },
+        },
+      );
+
+      stream.on('data', () => {});
+      stream.on('error', () => {});
+
+      const clearTimeoutSpy = sandbox.spy(global, 'clearTimeout');
+      const handle = await backoffScheduled;
+      stream.destroy();
+      assert.strictEqual(requestCount, 1);
+      assert.strictEqual(clearTimeoutSpy.calledWith(handle), true);
+    });
+
+    it('should emit DeadlineError without sleeping when backoff delay exceeds remaining timeout', done => {
+      let requestCount = 0;
+      let settled = false;
+      const stream = partialResultStream(
+        () => {
+          requestCount++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          if (requestCount >= 3) {
+            if (!settled) {
+              settled = true;
+              stream.destroy();
+              done(
+                new Error(
+                  `Expected DeadlineError without retrying past timeout; saw ${requestCount} attempts`,
+                ),
+              );
+            }
+            return requestStream;
+          }
+          setImmediate(() => {
+            requestStream.emit(
+              'error',
+              Object.assign(new Error('Transient unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }),
+            );
+          });
+          return requestStream;
+        },
+        {
+          gaxOptions: {
+            timeout: 100,
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 5000,
+                retryDelayMultiplier: 1.3,
+                maxRetryDelayMillis: 5000,
+                totalTimeoutMillis: 60000,
+              },
+            },
+          },
+        },
+      );
+
+      stream.on('data', () => {});
+      stream.on('error', error => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        assert.strictEqual(
+          (error as grpc.ServiceError).code,
+          grpc.status.DEADLINE_EXCEEDED,
+        );
+        assert.strictEqual(requestCount, 1);
+        done();
+      });
     });
   });
 });
