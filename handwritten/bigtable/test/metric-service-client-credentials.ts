@@ -118,4 +118,180 @@ describe('Bigtable/MetricServiceClientCredentials', () => {
     }).Bigtable;
     new FakeBigtable(clientOptions);
   });
+
+  it('should propagate consistent nested client and env universe domain to all clients and exporter', () => {
+    const capturedOptions: ClientOptions[] = [];
+    class FakeExporter {
+      constructor(options: ClientOptions) {
+        capturedOptions.push(options);
+      }
+    }
+    const FakeGCPMetricsHandler = proxyquire(
+      '../src/client-side-metrics/gcp-metrics-handler.js',
+      {
+        './exporter': {
+          CloudMonitoringExporter: FakeExporter,
+        },
+      },
+    ).GCPMetricsHandler;
+    const FakeBigtable = proxyquire('../src/index.js', {
+      './client-side-metrics/gcp-metrics-handler': {
+        GCPMetricsHandler: FakeGCPMetricsHandler,
+      },
+    }).Bigtable;
+
+    const savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    try {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+
+      // Single nested BigtableClient override propagates everywhere.
+      const btDataOnly = new FakeBigtable({
+        metricsEnabled: true,
+        BigtableClient: {universeDomain: 'nested-universe.example.com'},
+      });
+      assert.strictEqual(
+        capturedOptions[0]?.universeDomain,
+        'nested-universe.example.com',
+      );
+      assert.strictEqual(
+        btDataOnly.options.BigtableClient.universeDomain,
+        'nested-universe.example.com',
+      );
+      assert.strictEqual(
+        btDataOnly.options.BigtableInstanceAdminClient.universeDomain,
+        'nested-universe.example.com',
+      );
+      assert.strictEqual(
+        btDataOnly.options.BigtableTableAdminClient.universeDomain,
+        'nested-universe.example.com',
+      );
+
+      // Admin-only nested universeDomain works even when BigtableClient has other
+      // options and GOOGLE_CLOUD_UNIVERSE_DOMAIN is set to another value.
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.example.com';
+      const btAdminOnly = new FakeBigtable({
+        metricsEnabled: true,
+        BigtableClient: {projectId: 'p'},
+        BigtableInstanceAdminClient: {
+          universeDomain: 'admin-universe.example.com',
+        },
+      });
+      assert.strictEqual(
+        capturedOptions[1]?.universeDomain,
+        'admin-universe.example.com',
+      );
+      assert.strictEqual(
+        btAdminOnly.options.BigtableClient.servicePath,
+        'bigtable.admin-universe.example.com',
+      );
+      assert.strictEqual(
+        btAdminOnly.options.BigtableTableAdminClient.servicePath,
+        'bigtableadmin.admin-universe.example.com',
+      );
+
+      // Matching universe domains across top-level and nested clients succeed.
+      const btMatching = new FakeBigtable({
+        metricsEnabled: true,
+        universeDomain: 'shared-universe.example.com',
+        BigtableClient: {universeDomain: 'shared-universe.example.com'},
+        BigtableTableAdminClient: {
+          universe_domain: 'shared-universe.example.com',
+        },
+      });
+      assert.strictEqual(
+        capturedOptions[2]?.universeDomain,
+        'shared-universe.example.com',
+      );
+      assert.strictEqual(
+        btMatching.options.BigtableInstanceAdminClient.universeDomain,
+        'shared-universe.example.com',
+      );
+
+      // Environment variable propagates when no explicit universeDomain is set.
+      const btEnv = new FakeBigtable({metricsEnabled: true});
+      assert.strictEqual(
+        capturedOptions[3]?.universeDomain,
+        'env-universe.example.com',
+      );
+      assert.strictEqual(
+        btEnv.options.BigtableClient.servicePath,
+        'bigtable.env-universe.example.com',
+      );
+
+      // Empty GOOGLE_CLOUD_UNIVERSE_DOMAIN falls back to default without throwing.
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+      const btEmptyEnv = new FakeBigtable({metricsEnabled: true});
+      assert.strictEqual(capturedOptions[4]?.universeDomain, undefined);
+      assert.strictEqual(
+        btEmptyEnv.options.BigtableClient.servicePath,
+        'bigtable.googleapis.com',
+      );
+    } finally {
+      if (savedEnv !== undefined) {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+      } else {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      }
+    }
+  });
+
+  it('should throw on conflicting or empty explicit universe domains', () => {
+    class FakeExporter {
+      constructor() {}
+    }
+    const FakeGCPMetricsHandler = proxyquire(
+      '../src/client-side-metrics/gcp-metrics-handler.js',
+      {
+        './exporter': {
+          CloudMonitoringExporter: FakeExporter,
+        },
+      },
+    ).GCPMetricsHandler;
+    const FakeBigtable = proxyquire('../src/index.js', {
+      './client-side-metrics/gcp-metrics-handler': {
+        GCPMetricsHandler: FakeGCPMetricsHandler,
+      },
+    }).Bigtable;
+
+    assert.throws(
+      () =>
+        new FakeBigtable({
+          universeDomain: 'universe-a.example.com',
+          BigtableClient: {universeDomain: 'universe-b.example.com'},
+        }),
+      /Conflicting universe domains/,
+    );
+
+    assert.throws(
+      () =>
+        new FakeBigtable({
+          BigtableClient: {universeDomain: 'universe-a.example.com'},
+          BigtableInstanceAdminClient: {
+            universeDomain: 'universe-b.example.com',
+          },
+        }),
+      /Conflicting universe domains/,
+    );
+
+    assert.throws(
+      () =>
+        new FakeBigtable({
+          BigtableTableAdminClient: {
+            universeDomain: 'universe-a.example.com',
+            universe_domain: 'universe-b.example.com',
+          },
+        }),
+      /Conflicting universe domains/,
+    );
+
+    assert.throws(
+      () => new FakeBigtable({universeDomain: ''}),
+      /universe domain cannot be empty/,
+    );
+
+    assert.throws(
+      () => new FakeBigtable({BigtableClient: {universeDomain: ''}}),
+      /universe domain cannot be empty/,
+    );
+  });
 });
