@@ -25,11 +25,13 @@ import {Credentials} from './credentials';
 import {
   AuthClient,
   AuthClientOptions,
+  DEFAULT_UNIVERSE,
   GetAccessTokenResponse,
   BodyResponseCallback,
 } from './authclient';
 
 import * as sts from './stscredentials';
+import {originalOrCamelOptions} from '../util';
 
 /**
  * The required token exchange grant_type: rfc8693#section-2.1
@@ -124,7 +126,8 @@ export class DownscopedClient extends AuthClient {
   private readonly authClient: AuthClient;
   private readonly credentialAccessBoundary: CredentialAccessBoundary;
   private cachedDownscopedAccessToken: CredentialsWithResponse | null;
-  private readonly stsCredential: sts.StsCredentials;
+  private stsCredential: sts.StsCredentials;
+  private stsUniverseDomain: string;
 
   /**
    * Instantiates a downscoped client object using the provided source
@@ -189,8 +192,20 @@ export class DownscopedClient extends AuthClient {
       }
     }
 
+    const usingExplicitUniverseDomain =
+      !(options instanceof AuthClient) &&
+      !!originalOrCamelOptions(options).get('universe_domain');
+
+    if (!usingExplicitUniverseDomain) {
+      // Override the default universe with the source's universe.
+      this.universeDomain = this.authClient.universeDomain || DEFAULT_UNIVERSE;
+    } else {
+      this.assertMatchingUniverseDomain();
+    }
+
+    this.stsUniverseDomain = this.universeDomain;
     this.stsCredential = new sts.StsCredentials({
-      tokenExchangeEndpoint: `https://sts.${this.universeDomain}/v1/token`,
+      tokenExchangeEndpoint: `https://sts.${this.stsUniverseDomain}/v1/token`,
     });
 
     this.cachedDownscopedAccessToken = null;
@@ -263,7 +278,7 @@ export class DownscopedClient extends AuthClient {
     callback?: BodyResponseCallback<T>,
   ): GaxiosPromise<T> | void {
     if (callback) {
-      this.requestAsync<T>(opts).then(
+      void this.requestAsync<T>(opts).then(
         r => callback(null, r),
         e => {
           return callback(e, e.response);
@@ -319,6 +334,15 @@ export class DownscopedClient extends AuthClient {
     return response;
   }
 
+  private assertMatchingUniverseDomain(): void {
+    const sourceUniverse = this.authClient.universeDomain || DEFAULT_UNIVERSE;
+    if (sourceUniverse !== this.universeDomain) {
+      throw new RangeError(
+        `Universe domain ${sourceUniverse} in source credentials does not match ${this.universeDomain} universe domain set for downscoped credentials.`,
+      );
+    }
+  }
+
   /**
    * Forces token refresh, even if unexpired tokens are currently cached.
    * GCP access tokens are retrieved from authclient object/source credential.
@@ -327,8 +351,20 @@ export class DownscopedClient extends AuthClient {
    * @return A promise that resolves with the fresh downscoped access token.
    */
   protected async refreshAccessTokenAsync(): Promise<CredentialsWithResponse> {
+    this.assertMatchingUniverseDomain();
+
     // Retrieve GCP access token from source credential.
     const subjectToken = (await this.authClient.getAccessToken()).token;
+
+    // Re-check in case authClient lazily updated its universeDomain.
+    this.assertMatchingUniverseDomain();
+
+    if (this.stsUniverseDomain !== this.universeDomain) {
+      this.stsUniverseDomain = this.universeDomain;
+      this.stsCredential = new sts.StsCredentials({
+        tokenExchangeEndpoint: `https://sts.${this.stsUniverseDomain}/v1/token`,
+      });
+    }
 
     // Construct the STS credentials options.
     const stsCredentialsOptions: sts.StsCredentialsOptions = {
