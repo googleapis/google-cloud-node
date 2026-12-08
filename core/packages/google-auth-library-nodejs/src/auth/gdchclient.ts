@@ -83,7 +83,7 @@ export class GdchClient extends OAuth2Client {
   createWithGdchAudience(apiAudience: string): GdchClient {
     if (!apiAudience) {
       throw new Error(
-        'Audience cannot be null or empty for GDCH service account credentials.'
+        'Audience cannot be null or empty for GDCH service account credentials.',
       );
     }
     return new GdchClient({
@@ -102,33 +102,39 @@ export class GdchClient extends OAuth2Client {
   fromJSON(json: GdchCredentialsInput): void {
     if (!json) {
       throw new Error(
-        'Must pass in a JSON object containing the GDCH credentials settings.'
+        'Must pass in a JSON object containing the GDCH credentials settings.',
       );
     }
     if (json.type !== GDCH_SERVICE_ACCOUNT_TYPE) {
       throw new Error(
-        `The incoming JSON object does not have the "${GDCH_SERVICE_ACCOUNT_TYPE}" type`
+        `The incoming JSON object does not have the "${GDCH_SERVICE_ACCOUNT_TYPE}" type`,
       );
     }
     if (json.format_version !== '1') {
       throw new Error('Only format version 1 is supported.');
     }
     if (!json.project) {
-      throw new Error('The incoming JSON object does not contain a project field');
+      throw new Error(
+        'The incoming JSON object does not contain a project field',
+      );
     }
     if (!json.private_key_id) {
       throw new Error(
-        'The incoming JSON object does not contain a private_key_id field'
+        'The incoming JSON object does not contain a private_key_id field',
       );
     }
     if (!json.private_key) {
-      throw new Error('The incoming JSON object does not contain a private_key field');
+      throw new Error(
+        'The incoming JSON object does not contain a private_key field',
+      );
     }
     if (!json.name) {
       throw new Error('The incoming JSON object does not contain a name field');
     }
     if (!json.token_uri) {
-      throw new Error('The incoming JSON object does not contain a token_uri field');
+      throw new Error(
+        'The incoming JSON object does not contain a token_uri field',
+      );
     }
 
     this.projectId = json.project;
@@ -153,7 +159,7 @@ export class GdchClient extends OAuth2Client {
     if (!this.apiAudience) {
       throw new Error(
         'Audience cannot be null or empty for GDCH service account credentials. ' +
-          'Specify the audience by calling createWithGdchAudience.'
+          'Specify the audience by calling createWithGdchAudience.',
       );
     }
     if (!this.privateKey) {
@@ -166,10 +172,14 @@ export class GdchClient extends OAuth2Client {
       throw new Error('Project is not configured for GDCH credentials.');
     }
     if (!this.serviceIdentityName) {
-      throw new Error('Service identity name is not configured for GDCH credentials.');
+      throw new Error(
+        'Service identity name is not configured for GDCH credentials.',
+      );
     }
     if (!this.tokenServerUri) {
-      throw new Error('Token server URI is not configured for GDCH credentials.');
+      throw new Error(
+        'Token server URI is not configured for GDCH credentials.',
+      );
     }
 
     const assertion = this.createAssertion();
@@ -204,7 +214,8 @@ export class GdchClient extends OAuth2Client {
     }
 
     try {
-      const res = await this.transporter.request<CredentialRequest>(requestOpts);
+      const res =
+        await this.transporter.request<CredentialRequest>(requestOpts);
       const tokenResponse = res.data;
       if (!tokenResponse.access_token) {
         throw new Error('Token response did not contain an access_token.');
@@ -229,10 +240,15 @@ export class GdchClient extends OAuth2Client {
               parsedData.subject_token = '***REDACTED***';
               e.config.data = JSON.stringify(parsedData);
             }
-          } else if (typeof e.config.data === 'object' && e.config.data.subject_token) {
+          } else if (
+            typeof e.config.data === 'object' &&
+            e.config.data.subject_token
+          ) {
             e.config.data.subject_token = '***REDACTED***';
           }
-        } catch {}
+        } catch {
+          // Ignore JSON parse errors while redacting sensitive request fields.
+        }
       }
       if (e instanceof Error) {
         e.message = `Error getting access token for GDCH service account: ${e.message}, iss: ${this.serviceIdentityName}`;
@@ -262,27 +278,42 @@ export class GdchClient extends OAuth2Client {
     const encodedPayload = this.base64UrlEncode(JSON.stringify(payload));
     const signingInput = `${encodedHeader}.${encodedPayload}`;
 
-    const signature = crypto.sign(
-      'sha256',
-      Buffer.from(signingInput),
-      {
-        key: this.privateKey!,
-        dsaEncoding: 'ieee-p1363',
-      }
-    );
+    const signature = crypto.sign('sha256', Buffer.from(signingInput), {
+      key: this.privateKey!,
+      dsaEncoding: 'ieee-p1363',
+    });
 
     const encodedSignature = this.base64UrlEncode(signature);
     return `${signingInput}.${encodedSignature}`;
   }
 
+  private isHostOrSubdomain(hostname: string, domain: string): boolean {
+    return hostname === domain || hostname.endsWith(`.${domain}`);
+  }
 
   override async requestAsync<T>(
     opts: GaxiosOptions,
-    retry = false
+    retry = false,
   ): Promise<GaxiosResponse<T>> {
     if (this.caCertPath && !opts.agent) {
       const url = (opts.url || '').toString();
-      if (!url.includes('googleapis.com') && !url.includes('google.com')) {
+      let isPublicGoogleHost = false;
+      if (url || opts.baseURL) {
+        try {
+          const parsedUrl = opts.baseURL
+            ? new URL(url, opts.baseURL.toString())
+            : new URL(url);
+          const hostname = parsedUrl.hostname.toLowerCase().replace(/\.$/, '');
+          isPublicGoogleHost =
+            !this.isHostOrSubdomain(hostname, 'gdch.google.com') &&
+            !this.isHostOrSubdomain(hostname, 'gdc.google.com') &&
+            (this.isHostOrSubdomain(hostname, 'googleapis.com') ||
+              this.isHostOrSubdomain(hostname, 'google.com'));
+        } catch {
+          isPublicGoogleHost = false;
+        }
+      }
+      if (!isPublicGoogleHost) {
         opts.agent = await this.getCaAgent();
       }
     }
@@ -340,9 +371,15 @@ export class GdchClient extends OAuth2Client {
       gdchOptions: this.gdchOptions
         ? {
             ...this.gdchOptions,
-            privateKey: this.gdchOptions.privateKey ? '***REDACTED***' : undefined,
-            clientSecret: this.gdchOptions.clientSecret ? '***REDACTED***' : undefined,
-            client_secret: this.gdchOptions.client_secret ? '***REDACTED***' : undefined,
+            privateKey: this.gdchOptions.privateKey
+              ? '***REDACTED***'
+              : undefined,
+            clientSecret: this.gdchOptions.clientSecret
+              ? '***REDACTED***'
+              : undefined,
+            client_secret: this.gdchOptions.client_secret
+              ? '***REDACTED***'
+              : undefined,
             apiKey: this.gdchOptions.apiKey ? '***REDACTED***' : undefined,
             credentials: this.gdchOptions.credentials
               ? {
@@ -359,8 +396,12 @@ export class GdchClient extends OAuth2Client {
         : undefined,
       credentials: {
         ...this.credentials,
-        access_token: this.credentials?.access_token ? '***REDACTED***' : undefined,
-        refresh_token: this.credentials?.refresh_token ? '***REDACTED***' : undefined,
+        access_token: this.credentials?.access_token
+          ? '***REDACTED***'
+          : undefined,
+        refresh_token: this.credentials?.refresh_token
+          ? '***REDACTED***'
+          : undefined,
       },
     };
   }
