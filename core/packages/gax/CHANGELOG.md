@@ -5,6 +5,21 @@
 
 [1]: https://www.npmjs.com/package/gax-nodejs?activeTab=versions
 
+## [6.18.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.17.0...google-gax-v6.18.0) (2026-12-07)
+
+
+### Features
+
+* **gax:** Emit top-level OTel log attributes and require google-logging-utils ^2.3.0 ([#9857](https://github.com/googleapis/google-cloud-node/issues/9857)) ([0ee7b45](https://github.com/googleapis/google-cloud-node/commit/0ee7b457816a008287f2d89fd71669fd8b2377f3))
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **gax:** Preserve universeDomain for apiKey-only options ([#10040](https://github.com/googleapis/google-cloud-node/issues/10040)) ([5d545c1](https://github.com/googleapis/google-cloud-node/commit/5d545c1a9f8c6b29447d0d8d2b0f40b68a5040c0))
+* **gax:** Resolve universeDomain in createStub, mTLS, and fallback default_host ([#10038](https://github.com/googleapis/google-cloud-node/issues/10038)) ([b51f488](https://github.com/googleapis/google-cloud-node/commit/b51f488ac293b427fa9ec1f1f76fada7190b948e))
+* **gax:** Strip universeDomain before constructing GoogleAuth ([#10008](https://github.com/googleapis/google-cloud-node/issues/10008)) ([12511f8](https://github.com/googleapis/google-cloud-node/commit/12511f837d1c419de36e0909472887ac09acec2d))
+
 ## [6.17.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.16.0...google-gax-v6.17.0) (2026-11-09)
 
 
