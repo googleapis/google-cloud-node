@@ -25,6 +25,7 @@ import * as sinon from 'sinon';
 import {
   CodeChallengeMethod,
   Credentials,
+  JWT,
   OAuth2Client,
   ClientAuthentication,
 } from '../src';
@@ -1788,6 +1789,109 @@ describe('oauth2', () => {
       assert.strict.deepEqual(await client.getAccessToken(), {
         token: credentials.access_token,
       });
+    });
+  });
+
+  describe('non-default universeDomain endpoints', () => {
+    const customUniverse = 'example.com';
+
+    it('should allow pre-fetched access_token usage in non-default universe without custom endpoints', async () => {
+      const client = new OAuth2Client({universeDomain: customUniverse});
+      client.setCredentials({
+        access_token: 'my-universe-token',
+        expiry_date: Date.now() + 3600 * 1000,
+      });
+      const headers = await client.getRequestHeaders();
+      assert.strictEqual(
+        headers.get('authorization'),
+        'Bearer my-universe-token',
+      );
+    });
+
+    it('should fail closed on unoverridden default credential endpoints in non-default universe', async () => {
+      const client = new OAuth2Client({
+        clientId: CLIENT_ID,
+        clientSecret: CLIENT_SECRET,
+        redirectUri: REDIRECT_URI,
+        universeDomain: customUniverse,
+      });
+      client.setCredentials({refresh_token: 'refresh-tok'});
+
+      assert.throws(() => client.generateAuthUrl(), RangeError);
+      assert.throws(() => client.getRevokeTokenURL('tok'), RangeError);
+      await assert.rejects(client.getToken('code'), RangeError);
+      await assert.rejects(client.refreshAccessToken(), RangeError);
+      await assert.rejects(client.revokeToken('tok'), RangeError);
+      await new Promise<void>(resolve => {
+        client.revokeToken('tok', err => {
+          assert(err instanceof RangeError);
+          resolve();
+        });
+      });
+      await assert.rejects(client.getTokenInfo('tok'), RangeError);
+    });
+
+    it('should continue allowing public cert fetches in non-default universe', async () => {
+      const scopes = [
+        nock('https://www.googleapis.com')
+          .get('/oauth2/v1/certs')
+          .reply(200, {kid1: 'cert'}),
+        nock('https://www.gstatic.com')
+          .get('/iap/verify/public_key')
+          .reply(200, {kid1: 'pubkey1'}),
+      ];
+      const client = new OAuth2Client({
+        clientId: CLIENT_ID,
+        universeDomain: customUniverse,
+      });
+
+      const certs = await client.getFederatedSignonCertsAsync();
+      assert.deepStrictEqual(certs.certs, {kid1: 'cert'});
+      const iapKeys = await client.getIapPublicKeysAsync();
+      assert.deepStrictEqual(iapKeys.pubkeys, {kid1: 'pubkey1'});
+      scopes.forEach(s => s.done());
+    });
+
+    it('should allow explicitly overridden credential endpoints in non-default universe while blocking others', async () => {
+      const customTokenUrl = 'https://oauth.example.com/token';
+      const scope = nock('https://oauth.example.com')
+        .post('/token')
+        .reply(200, {access_token: 'custom-tok', expires_in: 3600});
+
+      const client = new OAuth2Client({
+        clientId: CLIENT_ID,
+        clientSecret: CLIENT_SECRET,
+        universeDomain: customUniverse,
+        endpoints: {
+          oauth2TokenUrl: customTokenUrl,
+        },
+      });
+      client.setCredentials({refresh_token: 'refresh-tok'});
+
+      const refreshed = await client.refreshAccessToken();
+      assert.strictEqual(refreshed.credentials.access_token, 'custom-tok');
+
+      // Unoverridden credential endpoints still fail closed
+      await assert.rejects(client.getTokenInfo('tok'), RangeError);
+      await assert.rejects(client.revokeToken('tok'), RangeError);
+      scope.done();
+    });
+
+    it('should still enforce default endpoint blocking after JWT.createScoped', async () => {
+      const scopedJwt = new JWT({
+        email: 'foo@serviceaccount.com',
+        key: privateKey,
+        universeDomain: customUniverse,
+        endpoints: {
+          oauth2TokenUrl: 'https://oauth.example.com/token',
+        },
+      }).createScoped(['scope1']);
+      await assert.rejects(scopedJwt.getTokenInfo('tok'), RangeError);
+      await assert.rejects(scopedJwt.revokeToken('tok'), RangeError);
+      assert.strictEqual(
+        scopedJwt.endpoints.oauth2TokenUrl,
+        'https://oauth.example.com/token',
+      );
     });
   });
 });
