@@ -33,7 +33,7 @@
     "precompile": "gts clean"
   },
   "dependencies": {
-    "@google-cloud/common": "^8.2.2",
+    "@google-cloud/common": "^8.3.0",
     "console-log-level": "^1.4.1"
   },
   "devDependencies": {
