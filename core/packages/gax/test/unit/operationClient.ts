@@ -1604,13 +1604,13 @@ describe('operation client', () => {
         }),
         fallback: true,
       });
-      const snakeOps = new OperationsClientBuilder(
+      const legacyOps = new OperationsClientBuilder(
         matchingFallbackClient,
       ).operationsClient({
         servicePath: 'kms.rest.example.com',
         universe_domain: 'rest.example.com',
       });
-      const stub = await snakeOps.operationsStub;
+      const stub = await legacyOps.operationsStub;
       assert.ok(stub);
     });
   });

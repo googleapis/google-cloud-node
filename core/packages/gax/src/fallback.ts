@@ -150,15 +150,15 @@ export class GrpcClient {
     } = {},
   ) {
     const grpcOptions = options as GrpcClientOptions;
-    const universeDomainSnake = (grpcOptions as {universe_domain?: string})
+    const legacyUniverseDomain = (grpcOptions as {universe_domain?: string})
       .universe_domain;
     if (
       grpcOptions.universeDomain !== undefined ||
-      universeDomainSnake !== undefined
+      legacyUniverseDomain !== undefined
     ) {
       this._universeDomain = resolveUniverseDomain(
         grpcOptions.universeDomain,
-        universeDomainSnake,
+        legacyUniverseDomain,
       );
     }
     if (options.auth) {
@@ -394,12 +394,12 @@ export class GrpcClient {
     // Keep deprecated this.authClient populated when unset for backwards compatibility.
     this.authClient ??= authClient;
     // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
-    const universeDomainSnake = (opts as {universe_domain?: string})
+    const legacyUniverseDomain = (opts as {universe_domain?: string})
       .universe_domain;
     const hasExplicitUniverse =
-      opts.universeDomain !== undefined || universeDomainSnake !== undefined;
+      opts.universeDomain !== undefined || legacyUniverseDomain !== undefined;
     const universeDomain = hasExplicitUniverse
-      ? resolveUniverseDomain(opts.universeDomain, universeDomainSnake)
+      ? resolveUniverseDomain(opts.universeDomain, legacyUniverseDomain)
       : (this._universeDomain ?? resolveUniverseDomain());
     opts.universeDomain = universeDomain;
     if (!shouldSkipUniverseValidation(authClient)) {

@@ -933,10 +933,10 @@ describe('LocationsClient', () => {
         );
         assert.strictEqual(defaultGrpcStub.getCall(0).args[2], false);
 
-        const snakeOverride = new LocationsClient(defaultGrpc, {
+        const legacyOverride = new LocationsClient(defaultGrpc, {
           universe_domain: 'googleapis.com',
         });
-        await snakeOverride.initialize();
+        await legacyOverride.initialize();
         assert.strictEqual(
           defaultGrpcStub.getCall(1).args[1].servicePath,
           'cloud.googleapis.com',
@@ -1045,11 +1045,11 @@ describe('LocationsClient', () => {
         }),
         fallback: true,
       });
-      const snakeLocations = new LocationsClient(matchingFallbackClient, {
+      const legacyLocations = new LocationsClient(matchingFallbackClient, {
         servicePath: 'secretmanager.rest.example.com',
         universe_domain: 'rest.example.com',
       });
-      const stub = await snakeLocations.initialize();
+      const stub = await legacyLocations.initialize();
       assert.ok(stub);
     });
   });

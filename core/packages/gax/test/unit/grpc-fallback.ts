@@ -374,23 +374,23 @@ describe('createStub', () => {
     });
 
     it('accepts snake_case universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
-      const snakeClient = new GrpcClient({
+      const legacyClient = new GrpcClient({
         auth: new GoogleAuth({authClient: new OAuth2Client()}),
         fallback: true,
         universe_domain: 'example.com',
       } as ConstructorParameters<typeof GrpcClient>[0]);
       await assert.rejects(
-        snakeClient.createStub(echoService, {...stubOptions}),
+        legacyClient.createStub(echoService, {...stubOptions}),
         /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
       );
 
-      const apiKeySnakeClient = new GrpcClient({
+      const apiKeyLegacyClient = new GrpcClient({
         apiKey: 'my-api-key',
         projectId: 'test-project',
         fallback: true,
         universe_domain: 'example.com',
       } as ConstructorParameters<typeof GrpcClient>[0]);
-      const echoStub = await apiKeySnakeClient.createStub(echoService, {
+      const echoStub = await apiKeyLegacyClient.createStub(echoService, {
         ...stubOptions,
       });
       assert.strictEqual(typeof echoStub.echo, 'function');
@@ -472,13 +472,13 @@ describe('createStub', () => {
           /Cannot determine service API path for service Echo\./,
         );
 
-        const snakeClient = new GrpcClient({
+        const legacyClient = new GrpcClient({
           auth: new GoogleAuth({authClient: new PassThroughClient()}),
           fallback: true,
           universe_domain: 'example.com',
         } as ConstructorParameters<typeof GrpcClient>[0]);
         await assert.rejects(
-          snakeClient.createStub(echoService, {port: 443}),
+          legacyClient.createStub(echoService, {port: 443}),
           /Cannot determine service API path for service Echo\./,
         );
       } finally {
@@ -527,11 +527,11 @@ describe('createStub', () => {
         });
         assert.strictEqual(typeof camelStub.echo, 'function');
 
-        const snakeStub = await client.createStub(echoService, {
+        const legacyStub = await client.createStub(echoService, {
           port: 443,
           universe_domain: 'googleapis.com',
         } as ClientStubOptions);
-        assert.strictEqual(typeof snakeStub.echo, 'function');
+        assert.strictEqual(typeof legacyStub.echo, 'function');
       } finally {
         echoService.options = prevOptions;
       }

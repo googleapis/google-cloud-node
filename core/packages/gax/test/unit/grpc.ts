@@ -593,32 +593,32 @@ describe('grpc', () => {
       it('accepts snake_case universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
         stubAuth.getClient.resolves(new OAuth2Client());
         stubAuth.getUniverseDomain.resolves('googleapis.com');
-        const snakeClient = gaxGrpc({
+        const legacyClient = gaxGrpc({
           auth: stubAuth,
           grpc: stubGrpc,
           universe_domain: 'example.com',
         } as unknown as GrpcClientOptions);
         await assert.rejects(
           // @ts-ignore
-          snakeClient.createStub(DummyStub, {
+          legacyClient.createStub(DummyStub, {
             servicePath: 'foo.example.com',
             port: 443,
           }),
           /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
         );
 
-        const apiKeySnakeClient = gaxGrpc({
+        const apiKeyLegacyClient = gaxGrpc({
           apiKey: 'my-api-key',
           projectId: 'test-project',
           universe_domain: 'example.com',
           grpc: stubGrpc,
         } as unknown as GrpcClientOptions);
         assert.strictEqual(
-          await apiKeySnakeClient.auth.getUniverseDomain(),
+          await apiKeyLegacyClient.auth.getUniverseDomain(),
           'example.com',
         );
         // @ts-ignore
-        const stub = await apiKeySnakeClient.createStub(DummyStub, {
+        const stub = await apiKeyLegacyClient.createStub(DummyStub, {
           servicePath: 'foo.example.com',
           port: 443,
         });
@@ -788,12 +788,12 @@ describe('grpc', () => {
         assert(camelStub instanceof DummyStub);
 
         // @ts-ignore
-        const snakeStub = await client.createStub(DummyStub, {
+        const legacyStub = await client.createStub(DummyStub, {
           servicePath: 'foo.googleapis.com',
           port: 443,
           universe_domain: 'googleapis.com',
         });
-        assert(snakeStub instanceof DummyStub);
+        assert(legacyStub instanceof DummyStub);
       });
 
       it('allows explicit constructor universeDomain googleapis.com to override GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', async () => {

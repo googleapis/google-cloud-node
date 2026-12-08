@@ -638,14 +638,14 @@ describe('IAM service', () => {
         /Cannot determine service API path for service IAMPolicy\./,
       );
 
-      const snakeFallbackClient = new fallback.GrpcClient({
+      const legacyFallbackClient = new fallback.GrpcClient({
         auth: new GoogleAuth({authClient: new PassThroughClient()}),
         fallback: true,
         universe_domain: 'example.com',
       } as ConstructorParameters<typeof fallback.GrpcClient>[0]);
-      const snakeClient = new IamClient(snakeFallbackClient, {});
+      const legacyClient = new IamClient(legacyFallbackClient, {});
       await assert.rejects(
-        snakeClient.initialize(),
+        legacyClient.initialize(),
         /Cannot determine service API path for service IAMPolicy\./,
       );
     });
@@ -718,11 +718,11 @@ describe('IAM service', () => {
       const camelStub = await camelClient.initialize();
       assert.strictEqual(typeof camelStub.getIamPolicy, 'function');
 
-      const snakeClient = new IamClient(fallbackClient, {
+      const legacyClient = new IamClient(fallbackClient, {
         universe_domain: 'googleapis.com',
       });
-      const snakeStub = await snakeClient.initialize();
-      assert.strictEqual(typeof snakeStub.getIamPolicy, 'function');
+      const legacyStub = await legacyClient.initialize();
+      assert.strictEqual(typeof legacyStub.getIamPolicy, 'function');
 
       const grpcClient = new OriginalGrpcClient({
         auth: new GoogleAuth({authClient: new OAuth2Client()}),
