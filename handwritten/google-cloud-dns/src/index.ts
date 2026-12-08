@@ -91,7 +91,6 @@ export interface DnsKeySpec {
 }
 
 const DEFAULT_UNIVERSE = 'googleapis.com';
-const PROTOCOL_REGEX = /^(https?:\/\/)(.*)$/i;
 
 export type CreateZoneResponse = [Zone, Metadata];
 export type CreateZoneCallback = GetZoneCallback;
@@ -166,51 +165,13 @@ export interface DNSOptions extends GoogleAuthOptions {
  * Full quickstart example:
  */
 class DNS extends Service {
-  readonly universeDomain: string;
   getZonesStream: (query: GetZonesRequest) => Stream;
   constructor(options: DNSOptions = {}) {
-    let universeDomain = DEFAULT_UNIVERSE;
-    if (options.universeDomain !== undefined) {
-      if (typeof options.universeDomain !== 'string') {
-        throw new TypeError('The universe domain must be a string.');
-      }
-      const trimmedUniverse = options.universeDomain.trim().replace(/\/+$/, '');
-      if (!trimmedUniverse) {
-        throw new Error('The universe domain cannot be an empty string.');
-      }
-      universeDomain = trimmedUniverse;
-    } else {
-      const envUniverse =
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN?.trim().replace(/\/+$/, '');
-      if (envUniverse) {
-        universeDomain = envUniverse;
-      }
-    }
-
-    const rawEndpoint = options.apiEndpoint?.trim();
-    let apiEndpoint = `dns.${universeDomain}`;
-    let baseUrl = `https://${apiEndpoint}/dns/v1`;
-    if (rawEndpoint) {
-      const protocolMatch = rawEndpoint.match(PROTOCOL_REGEX);
-      if (protocolMatch) {
-        apiEndpoint = protocolMatch[2].replace(/\/+$/, '');
-        if (!apiEndpoint) {
-          throw new Error('The API endpoint cannot be an empty hostname.');
-        }
-        baseUrl = `${protocolMatch[1]}${apiEndpoint}/dns/v1`;
-      } else {
-        apiEndpoint = rawEndpoint.replace(/\/+$/, '');
-        if (!apiEndpoint) {
-          throw new Error('The API endpoint cannot be an empty hostname.');
-        }
-        baseUrl = `https://${apiEndpoint}/dns/v1`;
-      }
-    }
-
-    const serviceOptions: DNSOptions = Object.assign({}, options, {
-      apiEndpoint,
-      universeDomain,
-    });
+    const universeDomain =
+      options.universeDomain ??
+      (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN || DEFAULT_UNIVERSE);
+    const apiEndpoint = options.apiEndpoint || `dns.${universeDomain}`;
+    const baseUrl = `https://${apiEndpoint}/dns/v1`;
     const config = {
       apiEndpoint,
       baseUrl,
@@ -220,8 +181,7 @@ class DNS extends Service {
       ],
       packageJson: require('../../package.json'),
     };
-    super(config, serviceOptions);
-    this.universeDomain = universeDomain;
+    super(config, options);
 
     /**
      * Get {@link Zone} objects for all of the zones in your project as

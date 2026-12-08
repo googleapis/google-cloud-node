@@ -2425,8 +2425,8 @@ importers:
   handwritten/google-cloud-dns:
     dependencies:
       '@google-cloud/common':
-        specifier: ^8.2.2
-        version: 8.2.2
+        specifier: ^8.3.0
+        version: 8.3.0
       '@google-cloud/paginator':
         specifier: ^7.2.0
         version: 7.2.0

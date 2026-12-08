@@ -167,7 +167,7 @@ describe('DNS', () => {
 
       it('should default universeDomain to googleapis.com', () => {
         dns = new DNS({projectId: PROJECT_ID});
-        const [calledConfig, calledOptions] = dns.calledWith_;
+        const calledConfig = dns.calledWith_[0];
         assert.strictEqual(dns.universeDomain, 'googleapis.com');
         assert.strictEqual(calledConfig.apiEndpoint, 'dns.googleapis.com');
         assert.strictEqual(
@@ -175,7 +175,6 @@ describe('DNS', () => {
           'https://dns.googleapis.com/dns/v1',
         );
         assert.strictEqual(calledConfig.universeDomain, undefined);
-        assert.strictEqual(calledOptions.universeDomain, 'googleapis.com');
       });
 
       it('should derive apiEndpoint and baseUrl from universeDomain option', () => {
@@ -199,11 +198,9 @@ describe('DNS', () => {
         );
       });
 
-      it('should trim whitespace and trailing slashes from universeDomain', () => {
-        dns = new DNS({
-          projectId: PROJECT_ID,
-          universeDomain: '  my-universe.com/// ',
-        });
+      it('should read universeDomain from GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'my-universe.com';
+        dns = new DNS({projectId: PROJECT_ID});
         const calledConfig = dns.calledWith_[0];
         assert.strictEqual(dns.universeDomain, 'my-universe.com');
         assert.strictEqual(calledConfig.apiEndpoint, 'dns.my-universe.com');
@@ -211,19 +208,6 @@ describe('DNS', () => {
           calledConfig.baseUrl,
           'https://dns.my-universe.com/dns/v1',
         );
-      });
-
-      it('should read universeDomain from GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'my-universe.com/';
-        dns = new DNS({projectId: PROJECT_ID});
-        const [calledConfig, calledOptions] = dns.calledWith_;
-        assert.strictEqual(dns.universeDomain, 'my-universe.com');
-        assert.strictEqual(calledConfig.apiEndpoint, 'dns.my-universe.com');
-        assert.strictEqual(
-          calledConfig.baseUrl,
-          'https://dns.my-universe.com/dns/v1',
-        );
-        assert.strictEqual(calledOptions.universeDomain, 'my-universe.com');
       });
 
       it('should prioritize explicit universeDomain option over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
@@ -268,29 +252,6 @@ describe('DNS', () => {
         );
       });
 
-      it('should throw when explicit universeDomain is empty or whitespace', () => {
-        assert.throws(() => {
-          new DNS({projectId: PROJECT_ID, universeDomain: ''});
-        }, /The universe domain cannot be an empty string\./);
-
-        assert.throws(() => {
-          new DNS({projectId: PROJECT_ID, universeDomain: '   '});
-        }, /The universe domain cannot be an empty string\./);
-
-        assert.throws(() => {
-          new DNS({projectId: PROJECT_ID, universeDomain: '/'});
-        }, /The universe domain cannot be an empty string\./);
-      });
-
-      it('should throw when universeDomain is not a string', () => {
-        assert.throws(() => {
-          new DNS({
-            projectId: PROJECT_ID,
-            universeDomain: 123 as unknown as string,
-          });
-        }, /The universe domain must be a string\./);
-      });
-
       it('should prioritize explicit apiEndpoint over universeDomain and env var', () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.com';
         dns = new DNS({
@@ -306,25 +267,6 @@ describe('DNS', () => {
           'https://custom.dns.endpoint/dns/v1',
         );
         assert.strictEqual(calledOptions.universeDomain, 'my-universe.com');
-      });
-
-      it('should support protocol-prefixed apiEndpoint values', () => {
-        dns = new DNS({
-          projectId: PROJECT_ID,
-          apiEndpoint: 'http://localhost:8080/',
-        });
-        const calledConfig = dns.calledWith_[0];
-        assert.strictEqual(calledConfig.apiEndpoint, 'localhost:8080');
-        assert.strictEqual(
-          calledConfig.baseUrl,
-          'http://localhost:8080/dns/v1',
-        );
-      });
-
-      it('should throw when protocol-prefixed apiEndpoint has an empty hostname', () => {
-        assert.throws(() => {
-          new DNS({projectId: PROJECT_ID, apiEndpoint: 'https://'});
-        }, /The API endpoint cannot be an empty hostname\./);
       });
     });
   });
