@@ -407,21 +407,24 @@ class InstanceConfig extends common.GrpcServiceObject {
     cb?: DeleteInstanceConfigCallback,
   ): void | Promise<DeleteInstanceConfigResponse> {
     const config =
-      typeof optionsOrCallback === 'object' ? optionsOrCallback : {};
+      optionsOrCallback && typeof optionsOrCallback === 'object'
+        ? optionsOrCallback
+        : {};
     const callback =
       typeof optionsOrCallback === 'function' ? optionsOrCallback : cb!;
 
-    const reqOpts = {
-      name: this.formattedName_,
-      etag: config.etag,
-      validateOnly: config.validateOnly,
-    };
+    const reqOpts: instanceAdmin.spanner.admin.instance.v1.IDeleteInstanceConfigRequest =
+      {
+        name: this.formattedName_,
+      };
 
     // etag/validateOnly need not be passed in if null or undefined.
-    if (reqOpts.etag === null || reqOpts.etag === undefined)
-      delete reqOpts.etag;
-    if (reqOpts.validateOnly === null || reqOpts.etag === undefined)
-      delete reqOpts.validateOnly;
+    if (config.etag !== null && config.etag !== undefined) {
+      reqOpts.etag = config.etag;
+    }
+    if (config.validateOnly !== null && config.validateOnly !== undefined) {
+      reqOpts.validateOnly = config.validateOnly;
+    }
 
     this.request<instanceAdmin.protobuf.IEmpty>(
       {
@@ -435,8 +438,12 @@ class InstanceConfig extends common.GrpcServiceObject {
         headers: this.resourceHeader_,
       },
       (err, resp) => {
-        if (!err) {
-          this.parent.instanceConfigs_.delete(this.id);
+        if (
+          !err &&
+          !reqOpts.validateOnly &&
+          this.parent.instanceConfigs_.get(this.formattedName_) === this
+        ) {
+          this.parent.instanceConfigs_.delete(this.formattedName_);
         }
         callback!(err, resp!);
       },

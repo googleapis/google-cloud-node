@@ -16,11 +16,19 @@
 // ** https://github.com/googleapis/gapic-generator-typescript **
 // ** All changes to this file may be overwritten. **
 
-import {SecretManagerServiceClient} from '@google-cloud/secret-manager';
+import {
+  SecretManagerServiceClient,
+  SecretOperationsServiceClient,
+} from '@google-cloud/secret-manager';
 
 // check that the client class type name can be used
 function doStuffWithSecretManagerServiceClient(
   client: SecretManagerServiceClient,
+) {
+  client.close();
+}
+function doStuffWithSecretOperationsServiceClient(
+  client: SecretOperationsServiceClient,
 ) {
   client.close();
 }
@@ -29,6 +37,9 @@ function main() {
   // check that the client instance can be created
   const secretManagerServiceClient = new SecretManagerServiceClient();
   doStuffWithSecretManagerServiceClient(secretManagerServiceClient);
+  // check that the client instance can be created
+  const secretOperationsServiceClient = new SecretOperationsServiceClient();
+  doStuffWithSecretOperationsServiceClient(secretOperationsServiceClient);
 }
 
 main();

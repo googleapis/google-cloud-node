@@ -22,6 +22,7 @@ const apihub = require('@google-cloud/apihub');
 
 function main() {
   const apiHubClient = new apihub.ApiHubClient();
+  const apiHubAddonClient = new apihub.ApiHubAddonClient();
   const apiHubCollectClient = new apihub.ApiHubCollectClient();
   const apiHubCurateClient = new apihub.ApiHubCurateClient();
   const apiHubDependenciesClient = new apihub.ApiHubDependenciesClient();

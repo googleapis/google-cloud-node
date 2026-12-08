@@ -21,9 +21,11 @@ import {describe, it, before, beforeEach, afterEach} from 'mocha';
 import * as extend from 'extend';
 import {
   AuthClient,
+  Compute,
   GoogleAuth,
   GoogleAuthOptions,
   OAuth2Client,
+  PassThroughClient,
 } from 'google-auth-library';
 import * as nock from 'nock';
 import {proxyquire} from 'google-test-utils';
@@ -1261,6 +1263,332 @@ describe('common/util', () => {
           });
           const mar = util.makeAuthenticatedRequestFactory({});
           const stream = mar(reqOpts);
+        });
+      });
+
+      describe('universeDomain validation', () => {
+        let savedEnv: string | undefined;
+
+        before(() => {
+          savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        });
+
+        beforeEach(() => {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        });
+
+        afterEach(() => {
+          if (savedEnv === undefined) {
+            delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+          } else {
+            process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+          }
+        });
+
+        it('should strip universeDomain before passing config to GoogleAuth without mutating input', done => {
+          const config: MakeAuthenticatedRequestFactoryConfig = {
+            universeDomain: 'example.com',
+          };
+
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').callsFake(config_ => {
+            assert.strictEqual(config_.universeDomain, undefined);
+            assert.strictEqual(config.universeDomain, 'example.com');
+            setImmediate(done);
+            return authClient;
+          });
+
+          util.makeAuthenticatedRequestFactory(config);
+        });
+
+        it('should reject requests when credential universe does not match config.universeDomain', done => {
+          const authorizeSpy = sandbox.spy();
+          const getProjectIdSpy = sandbox.spy();
+          const makeRequestSpy = sandbox.spy();
+          stub('makeRequest', makeRequestSpy);
+
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: getProjectIdSpy,
+            authorizeRequest: authorizeSpy,
+            getUniverseDomain: async () => 'googleapis.com',
+          });
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+
+          mar(fakeReqOpts, err => {
+            assert(err instanceof Error);
+            assert.match(
+              err.message,
+              /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+            );
+            assert(authorizeSpy.notCalled);
+            assert(getProjectIdSpy.notCalled);
+            assert(makeRequestSpy.notCalled);
+            done();
+          });
+        });
+
+        it('should reject default-universe requests using non-default credentials', done => {
+          const authorizeSpy = sandbox.spy();
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            authorizeRequest: authorizeSpy,
+            getUniverseDomain: async () => 'example.com',
+          });
+
+          const mar = util.makeAuthenticatedRequestFactory({});
+
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert(err instanceof Error);
+              assert.match(
+                err.message,
+                /configured universe domain \(googleapis\.com\) does not match.*\(example\.com\)/,
+              );
+              assert(authorizeSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should destroy stream on universe domain mismatch', done => {
+          const authorizeSpy = sandbox.spy();
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            authorizeRequest: authorizeSpy,
+            getUniverseDomain: async () => 'example.com',
+          });
+
+          const mar = util.makeAuthenticatedRequestFactory({});
+          const reqStream = mar(fakeReqOpts);
+          reqStream.on('error', err => {
+            assert.match(err.message, /does not match/);
+            assert(authorizeSpy.notCalled);
+            done();
+          });
+        });
+
+        it('should allow requests matching GOOGLE_CLOUD_UNIVERSE_DOMAIN', done => {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: async () => 'env.example.com',
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({});
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              done();
+            },
+          });
+        });
+
+        it('should skip validation for unauthenticated customEndpoint requests', done => {
+          const getUniverseSpy = sandbox.stub().resolves('other.example.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            customEndpoint: true,
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should validate universeDomain for authenticated customEndpoint requests', done => {
+          const authorizeSpy = sandbox.spy();
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            authorizeRequest: authorizeSpy,
+            getUniverseDomain: async () => 'other.example.com',
+          });
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            customEndpoint: true,
+            useAuthWithCustomEndpoint: true,
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert(err instanceof Error);
+              assert.match(err.message, /does not match/);
+              assert(authorizeSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should detect mismatch with a real AuthClient even when config.universeDomain is set', done => {
+          const customAuthClient = new fakeGoogleAuth.AuthClient({
+            universeDomain: 'googleapis.com',
+          });
+          const mar = util.makeAuthenticatedRequestFactory({
+            authClient: customAuthClient,
+            universeDomain: 'example.com',
+            projectIdRequired: false,
+          });
+
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert(err instanceof Error);
+              assert.match(
+                err.message,
+                /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+              );
+              done();
+            },
+          });
+        });
+
+        it('should skip validation for Compute credentials without calling getUniverseDomain', done => {
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => new Compute(),
+            authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should skip validation for cross-package Compute credentials', done => {
+          class Compute {}
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => new Compute(),
+            authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should skip validation for PassThroughClient credentials without calling getUniverseDomain', done => {
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => new PassThroughClient(),
+            authorizeRequest: async (opts: DecorateRequestOptions) => opts,
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should skip validation when getClient fails to load ADC', done => {
+          const adcError = new Error('Could not load the default credentials');
+          const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
+          sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+            getProjectId: async () => AUTH_CLIENT_PROJECT_ID,
+            getClient: async () => {
+              throw adcError;
+            },
+            authorizeRequest: async () => {
+              throw adcError;
+            },
+            getUniverseDomain: getUniverseSpy,
+          });
+          stub('decorateRequest', (opts: DecorateRequestOptions) => opts);
+
+          const mar = util.makeAuthenticatedRequestFactory({
+            universeDomain: 'example.com',
+          });
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert.ifError(err);
+              assert(getUniverseSpy.notCalled);
+              done();
+            },
+          });
+        });
+
+        it('should preserve universeDomain for GoogleAuth only when apiKey is the sole auth option', () => {
+          const authStub = sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({
+            getCredentials() {},
+          });
+
+          util.makeAuthenticatedRequestFactory({
+            apiKey: 'my-api-key',
+            universeDomain: 'example.com',
+          });
+          assert.strictEqual(
+            authStub.firstCall.args[0].universeDomain,
+            'example.com',
+          );
+
+          util.makeAuthenticatedRequestFactory({
+            apiKey: 'my-api-key',
+            keyFilename: '/path/to/key.json',
+            universeDomain: 'example.com',
+          });
+          assert.strictEqual(
+            'universeDomain' in authStub.secondCall.args[0],
+            false,
+          );
+
+          util.makeAuthenticatedRequestFactory({
+            apiKey: 'my-api-key',
+            clientOptions: {universeDomain: 'googleapis.com'},
+            universeDomain: 'example.com',
+          });
+          assert.strictEqual(
+            'universeDomain' in authStub.thirdCall.args[0],
+            false,
+          );
         });
       });
     });

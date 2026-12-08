@@ -216,6 +216,9 @@ export class HostProjectRegistrationServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -435,7 +438,11 @@ export class HostProjectRegistrationServiceClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -461,8 +468,9 @@ export class HostProjectRegistrationServiceClient {
    * Create a host project registration.
    * A Google cloud project can be registered as a host project if it is not
    * attached as a runtime project to another host project.
-   * A project can be registered as a host project only once. Subsequent
-   * register calls for the same project will fail.
+   * A project can have only one host project registration at a time.
+   * Subsequent register calls for the same project will fail until the
+   * existing registration is deleted.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1151,6 +1159,55 @@ export class HostProjectRegistrationServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

@@ -183,6 +183,7 @@ import {afterEach, describe, it} from 'mocha';
 import '../test/util/mocha_extensions';
 import {verifyInstance, isRest} from '../test/util/helpers';
 import {getTestDb, getTestRoot} from './firestore';
+import {expectResults} from './pipeline_helpers';
 
 import {Firestore as InternalFirestore} from '../src';
 import {ServiceError} from 'google-gax';
@@ -207,26 +208,6 @@ async function testCollectionWithDocs(
   }
   endDocCreation = new Date().valueOf();
   return targetCol;
-}
-
-function expectResults(result: PipelineSnapshot, ...docs: string[]): void;
-function expectResults(result: PipelineSnapshot, ...data: DocumentData[]): void;
-function expectResults(
-  result: PipelineSnapshot,
-  ...data: DocumentData[] | string[]
-): void {
-  if (data.length > 0) {
-    if (typeof data[0] === 'string') {
-      const actualIds = result.results.map(result => result.id);
-      expect(actualIds).to.deep.equal(data);
-    } else {
-      result.results.forEach(r => {
-        expect(r.data()).to.deep.equal(data.shift());
-      });
-    }
-  } else {
-    expect(result.results.length).to.equal(data.length);
-  }
 }
 
 describe.skipClassic('Pipeline class', () => {
@@ -6752,20 +6733,21 @@ describe.skipClassic('Pipeline class', () => {
     }
 
     it('zero result scalar returns null', async () => {
+      const booksCol = getTestRoot();
       const testDocs = {
-        [`${randomCol.path}/book1`]: {title: 'A Book Title'},
+        [`${booksCol.path}/book1`]: {title: 'A Book Title'},
       };
 
       await withSubqueryData(testDocs, async () => {
         const emptyScalar = firestore
           .pipeline()
-          .collection(`${randomCol.path}/book1/reviews`)
+          .collection(`${booksCol.path}/book1/reviews`)
           .where(equal('reviewer', 'Alice'))
           .select(currentDocument().as('data'));
 
         const results = await firestore
           .pipeline()
-          .collection(randomCol.path)
+          .collection(booksCol.path)
           .select(emptyScalar.toScalarExpression().as('firstReviewData'))
           .limit(1)
           .execute();
@@ -6812,11 +6794,11 @@ describe.skipClassic('Pipeline class', () => {
 
         expectResults(
           results,
-          {title: 'Pride and Prejudice', reviewsData: []},
           {
             title: "The Hitchhiker's Guide to the Galaxy",
             reviewsData: ['Alice', 'Bob'],
           },
+          {title: 'Pride and Prejudice', reviewsData: []},
         );
       });
     });

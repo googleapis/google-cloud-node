@@ -3057,6 +3057,101 @@ describe('v1.FindingsRefinementServiceClient', () => {
       });
     });
 
+    describe('featuredContentRule', async () => {
+      const fakePath = '/rendered/path/featuredContentRule';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        instance: 'instanceValue',
+        featured_content_rule: 'featuredContentRuleValue',
+      };
+      const client =
+        new findingsrefinementserviceModule.v1.FindingsRefinementServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.featuredContentRulePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.featuredContentRulePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('featuredContentRulePath', () => {
+        const result = client.featuredContentRulePath(
+          'projectValue',
+          'locationValue',
+          'instanceValue',
+          'featuredContentRuleValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromFeaturedContentRuleName', () => {
+        const result = client.matchProjectFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromFeaturedContentRuleName', () => {
+        const result =
+          client.matchLocationFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInstanceFromFeaturedContentRuleName', () => {
+        const result =
+          client.matchInstanceFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'instanceValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchFeaturedContentRuleFromFeaturedContentRuleName', () => {
+        const result =
+          client.matchFeaturedContentRuleFromFeaturedContentRuleName(fakePath);
+        assert.strictEqual(result, 'featuredContentRuleValue');
+        assert(
+          (
+            client.pathTemplates.featuredContentRulePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('feed', async () => {
       const fakePath = '/rendered/path/feed';
       const expectedParameters = {

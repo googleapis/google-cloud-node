@@ -890,6 +890,84 @@ describe('Transaction', () => {
         });
       });
 
+      it('should pass preEncodedParams through _run without double-encoding', done => {
+        const fakeRequestStream = through.obj();
+        REQUEST_STREAM.returns(fakeRequestStream);
+        const encodeParamsSpy = sandbox.spy(Snapshot, 'encodeParams');
+        const partition = {
+          sql: 'SELECT * FROM `MyTable` WHERE id = @id',
+          params: {fields: {id: {stringValue: '1'}}},
+          paramTypes: {id: {code: google.spanner.v1.TypeCode.STRING}},
+        };
+
+        snapshot._run(
+          partition,
+          err => {
+            try {
+              assert.ifError(err);
+              const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+              assert.strictEqual(encodeParamsSpy.callCount, 1);
+              assert.deepStrictEqual(encodeParamsSpy.lastCall.args[1], {
+                preEncodedParams: true,
+              });
+              assert.deepStrictEqual(reqOpts.params, partition.params);
+              assert.deepStrictEqual(reqOpts.paramTypes, partition.paramTypes);
+              done();
+            } catch (assertionError) {
+              done(assertionError);
+            }
+          },
+          {preEncodedParams: true},
+        );
+
+        fakeRequestStream.push({
+          metadata: {
+            rowType: {
+              fields: [{name: 'col1', type: {code: 'STRING'}}],
+            },
+          },
+          values: [convertToIValue('val1')],
+          last: true,
+        });
+      });
+
+      it('should encode params.fields normally alongside sibling params in run', done => {
+        const fakeRequestStream = through.obj();
+        REQUEST_STREAM.returns(fakeRequestStream);
+        const query = {
+          sql: 'SELECT * FROM `MyTable` WHERE tenant_id = @tenantId',
+          params: {
+            fields: {tenantId: {stringValue: 'other'}},
+            tenantId: 'expected',
+          },
+        };
+
+        snapshot.run(query, err => {
+          try {
+            assert.ifError(err);
+            const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+            assert.deepStrictEqual(reqOpts.params.fields.tenantId, {
+              stringValue: 'expected',
+            });
+            assert.ok(reqOpts.params.fields.fields);
+            assert.strictEqual(reqOpts.paramTypes.tenantId.code, 'STRING');
+            done();
+          } catch (assertionError) {
+            done(assertionError);
+          }
+        });
+
+        fakeRequestStream.push({
+          metadata: {
+            rowType: {
+              fields: [{name: 'col1', type: {code: 'STRING'}}],
+            },
+          },
+          values: [convertToIValue('val1')],
+          last: true,
+        });
+      });
+
       it('should accept plain SQL string input on fast-path', done => {
         const fakeRequestStream = through.obj();
         REQUEST_STREAM.returns(fakeRequestStream);
@@ -1775,6 +1853,50 @@ describe('Transaction', () => {
         );
       });
 
+      it('should pass preEncodedParams through _runStream without double-encoding', () => {
+        const encodeParamsSpy = sandbox.spy(Snapshot, 'encodeParams');
+        const partition = {
+          sql: 'SELECT * FROM `MyTable` WHERE id = @id',
+          params: {fields: {id: {stringValue: '1'}}},
+          paramTypes: {id: {code: google.spanner.v1.TypeCode.STRING}},
+        };
+
+        snapshot._runStream(partition, {preEncodedParams: true});
+
+        const makeRequest = PARTIAL_RESULT_STREAM.lastCall.args[0];
+        makeRequest();
+        const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+
+        assert.strictEqual(encodeParamsSpy.callCount, 1);
+        assert.deepStrictEqual(encodeParamsSpy.lastCall.args[1], {
+          preEncodedParams: true,
+        });
+        assert.deepStrictEqual(reqOpts.params, partition.params);
+        assert.deepStrictEqual(reqOpts.paramTypes, partition.paramTypes);
+      });
+
+      it('should encode params.fields normally alongside sibling params in runStream', () => {
+        const query = {
+          sql: 'SELECT * FROM `MyTable` WHERE tenant_id = @tenantId',
+          params: {
+            fields: {tenantId: {stringValue: 'other'}},
+            tenantId: 'expected',
+          },
+        };
+
+        snapshot.runStream(query);
+
+        const makeRequest = PARTIAL_RESULT_STREAM.lastCall.args[0];
+        makeRequest();
+        const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+
+        assert.deepStrictEqual(reqOpts.params.fields.tenantId, {
+          stringValue: 'expected',
+        });
+        assert.ok(reqOpts.params.fields.fields);
+        assert.strictEqual(reqOpts.paramTypes.tenantId.code, 'STRING');
+      });
+
       it('should set request tag', () => {
         const requestTag = 'foo';
         const query = Object.assign({}, QUERY, {
@@ -2352,6 +2474,115 @@ describe('Transaction', () => {
             process.env['SPANNER_ENABLE_UUID_AS_UNTYPED'] = savedEnv;
           }
         }
+      });
+
+      it('should encode params normally and not drop sibling params when params.fields is an object', () => {
+        const nestedFields = {tenantId: {stringValue: 'other-tenant'}};
+        const fakeParams = {
+          fields: nestedFields,
+          tenantId: 'expected-tenant',
+        };
+
+        const {params, paramTypes} = Snapshot.encodeParams({
+          params: fakeParams,
+        });
+
+        assert.deepStrictEqual(params.fields!.tenantId, {
+          stringValue: 'expected-tenant',
+        });
+        assert.deepStrictEqual(
+          params.fields!.fields,
+          codec.encode(nestedFields),
+        );
+        assert.deepStrictEqual(paramTypes.tenantId, {code: 'STRING'});
+        assert.strictEqual(paramTypes.fields.code, 'JSON');
+      });
+
+      it('should encode a legitimate @fields parameter alongside sibling parameters', () => {
+        const fakeParams = {fields: 'name,email', id: '123'};
+
+        const {params, paramTypes} = Snapshot.encodeParams({
+          params: fakeParams,
+        });
+
+        assert.deepStrictEqual(params, {
+          fields: {
+            fields: {stringValue: 'name,email'},
+            id: {stringValue: '123'},
+          },
+        });
+        assert.deepStrictEqual(paramTypes, {
+          fields: {code: 'STRING'},
+          id: {code: 'STRING'},
+        });
+      });
+
+      it('should ignore request.paramTypes when preEncodedParams is not set', () => {
+        const onlyParamTypes = Snapshot.encodeParams({
+          paramTypes: {
+            extra: {code: google.spanner.v1.TypeCode.STRING},
+          },
+        });
+        assert.deepStrictEqual(onlyParamTypes, {
+          params: {fields: {}},
+          paramTypes: {},
+        });
+
+        const withParams = Snapshot.encodeParams({
+          params: {id: '123'},
+          paramTypes: {
+            extra: {code: google.spanner.v1.TypeCode.STRING},
+          },
+        });
+        assert.deepStrictEqual(withParams.paramTypes, {
+          id: {code: 'STRING'},
+        });
+      });
+
+      it('should preserve pre-encoded params and paramTypes when preEncodedParams is true', () => {
+        const encodeSpy = sandbox.spy(codec, 'encode');
+        const originalPartition = {
+          sql: 'SELECT * FROM T WHERE f = @fields AND tenant = @tenantId',
+          params: {
+            fields: {
+              fields: {stringValue: 'name'},
+              tenantId: {stringValue: 'expected-tenant'},
+            },
+          },
+          paramTypes: {
+            fields: {code: google.spanner.v1.TypeCode.STRING},
+            tenantId: {code: google.spanner.v1.TypeCode.STRING},
+          },
+        };
+        const deserializedPartition = JSON.parse(
+          JSON.stringify(originalPartition),
+        );
+
+        const {params, paramTypes} = Snapshot.encodeParams(
+          deserializedPartition,
+          {preEncodedParams: true},
+        );
+
+        assert.strictEqual(encodeSpy.callCount, 0);
+        assert.deepStrictEqual(params, originalPartition.params);
+        assert.deepStrictEqual(paramTypes, originalPartition.paramTypes);
+        assert.notStrictEqual(
+          params.fields,
+          deserializedPartition.params.fields,
+        );
+        assert.notStrictEqual(paramTypes, deserializedPartition.paramTypes);
+      });
+
+      it('should handle empty or missing params.fields when preEncodedParams is true', () => {
+        const result = Snapshot.encodeParams(
+          {params: {}, paramTypes: {}},
+          {preEncodedParams: true},
+        );
+
+        assert.deepStrictEqual(result, {
+          params: {fields: {}},
+          paramTypes: {},
+        });
       });
     });
 
