@@ -1746,9 +1746,21 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       return this.file(file);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sources = (sources as any).map(convertToFile);
-    const destinationFile = convertToFile(destination);
+    const userCallback = callback;
+    let destinationFile: File;
+    let encodedDestinationName: string;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sources = (sources as any).map(convertToFile);
+      destinationFile = convertToFile(destination);
+      encodedDestinationName = encodeObjectName(destinationFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error, null, null);
+        return;
+      }
+      throw err;
+    }
 
     this.disableAutoRetryConditionallyIdempotent_(
       this.methods.setMetadata, // Not relevant but param is required
@@ -1846,7 +1858,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           .makeRequest(
             {
               method: 'POST',
-              url: `/storage/v1/b/${this.name}/o/${encodeObjectName(destinationFile.name)}/compose`,
+              url: `/storage/v1/b/${this.name}/o/${encodedDestinationName}/compose`,
               maxRetries,
               body: JSON.stringify({
                 destination: {

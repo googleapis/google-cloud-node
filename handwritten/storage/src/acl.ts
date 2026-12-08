@@ -21,6 +21,10 @@ import {File} from './file.js';
 import {encodeObjectName, encodePathSegment} from './util.js';
 import {GaxiosError} from 'gaxios';
 
+function toError(err: unknown): Error {
+  return err instanceof Error ? err : new Error(String(err));
+}
+
 function buildAclUrl(parent: ServiceObjectParent, path: string): string {
   if (parent instanceof File) {
     const bucket = parent.parent;
@@ -539,7 +543,7 @@ class Acl extends AclRoleAccessorMethods {
     try {
       url = buildAclUrl(this.parent, this.pathPrefix);
     } catch (err) {
-      const error = err instanceof Error ? err : new Error(String(err));
+      const error = toError(err);
       if (callback) {
         // AddAclCallback retains legacy `GaxiosError | null` typing for
         // backwards compatibility, matching the catch handler below.
@@ -666,11 +670,12 @@ class Acl extends AclRoleAccessorMethods {
         `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
       );
     } catch (err) {
+      const error = toError(err);
       if (callback) {
-        callback(err as Error);
+        callback(error);
         return;
       }
-      throw err;
+      throw error;
     }
 
     this.storageTransport
@@ -803,11 +808,12 @@ class Acl extends AclRoleAccessorMethods {
       }
       url = buildAclUrl(this.parent, path);
     } catch (err) {
+      const error = toError(err);
       if (callback) {
-        callback(err as Error);
+        callback(error);
         return;
       }
-      throw err;
+      throw error;
     }
 
     this.storageTransport
@@ -918,11 +924,12 @@ class Acl extends AclRoleAccessorMethods {
         `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
       );
     } catch (err) {
+      const error = toError(err);
       if (callback) {
-        callback(err as Error);
+        callback(error);
         return;
       }
-      throw err;
+      throw error;
     }
 
     this.storageTransport

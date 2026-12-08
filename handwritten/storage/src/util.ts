@@ -111,18 +111,18 @@ export function encodePathSegment(
 }
 
 /**
- * Validates and percent-encodes a Cloud Storage object name for use as a single
- * `/o/<object>` URI path segment. Rejects empty names as well as `.` and `..`,
- * which are prohibited by Cloud Storage and collapsed by WHATWG URL resolution.
+ * Validates and normalizes a Cloud Storage object name into a primitive string.
+ * Rejects empty names as well as `.` and `..`, which are prohibited by Cloud
+ * Storage and collapsed by WHATWG URL resolution.
  *
  * Keep error messages synchronized with `BucketExceptionMessages.SPECIFY_FILE_NAME`
  * and `FileExceptionMessages.INVALID_FILE_NAME` (avoids circular runtime imports).
  *
- * @param name The Cloud Storage object name to validate and encode.
+ * @param name The Cloud Storage object name to validate.
  * @private
  * @internal
  */
-export function encodeObjectName(name: string): string {
+export function normalizeObjectName(name: string): string {
   if (name === null || name === undefined) {
     throw new Error('A file name must be specified.');
   }
@@ -133,7 +133,20 @@ export function encodeObjectName(name: string): string {
   if (normalized === '.' || normalized === '..') {
     throw new Error("Invalid file name: object names cannot be '.' or '..'.");
   }
-  return encodeURIComponent(normalized);
+  return normalized;
+}
+
+/**
+ * Validates and percent-encodes a Cloud Storage object name for use as a single
+ * `/o/<object>` URI path segment. Rejects empty names as well as `.` and `..`,
+ * which are prohibited by Cloud Storage and collapsed by WHATWG URL resolution.
+ *
+ * @param name The Cloud Storage object name to validate and encode.
+ * @private
+ * @internal
+ */
+export function encodeObjectName(name: string): string {
+  return encodeURIComponent(normalizeObjectName(name));
 }
 
 /**

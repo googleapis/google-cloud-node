@@ -4498,5 +4498,26 @@ describe('resumable-upload', () => {
         upstreamBuffer.pipe(up);
       });
     });
+
+    it('should reject dot-only bucket path traversal before sending an upload request', async () => {
+      const requestStub = sinon.stub().resolves({data: {}, headers: new Map()});
+      const authClient = {
+        request: requestStub,
+        getClient: sinon.stub().resolves(),
+      };
+      const up = upload({
+        bucket: '..',
+        file: 'safe-file',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        authClient: authClient as any,
+        retryOptions: {...RETRY_OPTIONS, maxRetries: 0},
+      });
+
+      await assert.rejects(up.createURI(), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(requestStub.called, false);
+    });
   });
 });

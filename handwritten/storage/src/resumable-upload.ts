@@ -30,6 +30,7 @@ import {RetryOptions, PreconditionOptions} from './storage.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   buildGoogleAuthOptions,
   isCustomEndpoint,
@@ -1409,6 +1410,10 @@ export class Upload extends Writable {
       }
     }
 
+    if (combinedReqOpts.url) {
+      assertNoDotPathSegments(combinedReqOpts.url.toString());
+    }
+
     await assertUniverseDomain(this.authClient, this.universeDomain, {
       showCustomEndpointHint: this.showCustomEndpointHint,
     });
@@ -1455,14 +1460,21 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
-    const res = await this.authClient.request(combinedReqOpts);
-    const successfulRequest = await this.onResponse(res);
-    this.removeListener('error', errorCallback);
+    try {
+      if (combinedReqOpts.url) {
+        assertNoDotPathSegments(combinedReqOpts.url.toString());
+      }
 
-    return successfulRequest ? res : null;
+      await assertUniverseDomain(this.authClient, this.universeDomain, {
+        showCustomEndpointHint: this.showCustomEndpointHint,
+      });
+      const res = await this.authClient.request(combinedReqOpts);
+      const successfulRequest = await this.onResponse(res);
+
+      return successfulRequest ? res : null;
+    } finally {
+      this.removeListener('error', errorCallback);
+    }
   }
 
   /**

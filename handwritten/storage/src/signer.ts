@@ -17,7 +17,7 @@ import * as http from 'http';
 import * as url from 'url';
 import {ExceptionMessages, Storage} from './storage.js';
 import {
-  encodeObjectName,
+  normalizeObjectName,
   encodeURI,
   qsStringify,
   objectEntries,
@@ -185,9 +185,9 @@ export class URLSigner {
       customHost = `https://${this.bucket.name}.storage.${this.storage.universeDomain}`;
     }
 
-    if (this.file) {
-      encodeObjectName(this.file.name);
-    }
+    const normalizedFileName = this.file
+      ? normalizeObjectName(this.file.name)
+      : undefined;
 
     const secondsToMilliseconds = 1000;
     const config: GetSignedUrlConfigInternal = Object.assign({}, cfg, {
@@ -195,7 +195,9 @@ export class URLSigner {
       expiration: expiresInSeconds,
       accessibleAt: new Date(secondsToMilliseconds * accessibleAtInSeconds),
       bucket: this.bucket.name,
-      file: this.file ? encodeURI(String(this.file.name), false) : undefined,
+      file: normalizedFileName
+        ? encodeURI(normalizedFileName, false)
+        : undefined,
     });
 
     if (customHost) {

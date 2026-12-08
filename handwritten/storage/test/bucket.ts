@@ -710,7 +710,7 @@ describe('Bucket', () => {
         );
       });
 
-      it(`should deliver mutated dot-only destination error "${invalidName}" to callback`, done => {
+      it(`should deliver mutated dot-only destination error "${invalidName}" to callback`, async () => {
         const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
         const destination = bucket.file('destination.txt');
         destination.name = invalidName;
@@ -718,22 +718,28 @@ describe('Bucket', () => {
         storageTransport.makeRequest = makeRequestStub;
         const initialAutoRetry = bucket.storage.retryOptions.autoRetry;
 
-        bucket.combine(sources, destination, err => {
-          assert.ok(err instanceof Error);
-          assert.strictEqual(
-            err.message,
-            FileExceptionMessages.INVALID_FILE_NAME,
-          );
-          assert.strictEqual(makeRequestStub.called, false);
-          assert.strictEqual(
-            bucket.storage.retryOptions.autoRetry,
-            initialAutoRetry,
-          );
-          done();
+        await new Promise<void>((resolve, reject) => {
+          bucket.combine(sources, destination, err => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              assert.strictEqual(makeRequestStub.called, false);
+              assert.strictEqual(
+                bucket.storage.retryOptions.autoRetry,
+                initialAutoRetry,
+              );
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
         });
       });
 
-      it(`should reject string dot-only source/destination "${invalidName}" without leaking autoRetry`, async () => {
+      it(`should reject string dot-only source/destination "${invalidName}" in Promise and callback modes without leaking autoRetry`, async () => {
         const makeRequestStub = sandbox.stub().resolves({});
         storageTransport.makeRequest = makeRequestStub;
         bucket.storage.retryOptions.autoRetry = true;
@@ -748,6 +754,32 @@ describe('Bucket', () => {
           message: FileExceptionMessages.INVALID_FILE_NAME,
         });
         assert.strictEqual(freshBucket.storage.retryOptions.autoRetry, true);
+
+        const expectInvalidCallback = (
+          sources: string[],
+          destination: string,
+        ) =>
+          new Promise<void>((resolve, reject) => {
+            freshBucket.combine(sources, destination, err => {
+              try {
+                assert.ok(err instanceof Error);
+                assert.strictEqual(
+                  err.message,
+                  FileExceptionMessages.INVALID_FILE_NAME,
+                );
+                assert.strictEqual(
+                  freshBucket.storage.retryOptions.autoRetry,
+                  true,
+                );
+                resolve();
+              } catch (assertionErr) {
+                reject(assertionErr);
+              }
+            });
+          });
+
+        await expectInvalidCallback(['1.txt'], invalidName);
+        await expectInvalidCallback([invalidName], 'dest.txt');
         assert.strictEqual(makeRequestStub.called, false);
       });
     }

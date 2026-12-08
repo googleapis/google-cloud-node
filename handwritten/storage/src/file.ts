@@ -35,11 +35,7 @@ import {
   PreconditionOptions,
   Storage,
 } from './storage.js';
-import {
-  AvailableServiceObjectMethods,
-  Bucket,
-  BucketExceptionMessages,
-} from './bucket.js';
+import {AvailableServiceObjectMethods, Bucket} from './bucket.js';
 import {Acl, AclMetadata} from './acl.js';
 import {
   GetSignedUrlResponse,
@@ -68,6 +64,7 @@ import {
   assertUniverseDomainIfKnown,
   signBlob,
   encodeObjectName,
+  normalizeObjectName,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
 import {HashStreamValidator} from './hash-stream-validator.js';
@@ -868,11 +865,8 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   constructor(bucket: Bucket, name: string, options: FileOptions = {}) {
-    if (name === null || name === undefined) {
-      throw new Error(BucketExceptionMessages.SPECIFY_FILE_NAME);
-    }
-    const normalizedName = typeof name === 'string' ? name : String(name);
-    const encodedName = encodeObjectName(normalizedName);
+    const normalizedName = normalizeObjectName(name);
+    const encodedName = encodeURIComponent(normalizedName);
 
     const requestQueryObject: {
       generation?: number;
@@ -1253,10 +1247,10 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   get cloudStorageURI(): URL {
-    encodeObjectName(this.name);
+    const normalizedName = normalizeObjectName(this.name);
     const uri = this.bucket.cloudStorageURI;
 
-    uri.pathname = this.name;
+    uri.pathname = normalizedName;
 
     return uri;
   }

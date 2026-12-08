@@ -6393,6 +6393,8 @@ describe('File', () => {
     let realStorage: Storage;
     let realBucket: Bucket;
     let authRequestStub: sinon.SinonStub;
+    let authSignStub: sinon.SinonStub;
+    let authCredentialsStub: sinon.SinonStub;
     let gaxiosRequestStub: sinon.SinonStub;
 
     beforeEach(() => {
@@ -6402,6 +6404,10 @@ describe('File', () => {
         .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
       sandbox.stub(authClient, 'getClient').resolves();
       sandbox.stub(authClient, 'getProjectId').resolves(PROJECT_ID);
+      authSignStub = sandbox.stub(authClient, 'sign').resolves('signed');
+      authCredentialsStub = sandbox
+        .stub(authClient, 'getCredentials')
+        .resolves({client_email: 'test@example.com'});
       gaxiosRequestStub = sandbox
         .stub(Gaxios.prototype, 'request')
         .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
@@ -6498,10 +6504,12 @@ describe('File', () => {
         });
 
         assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(authSignStub.called, false);
+        assert.strictEqual(authCredentialsStub.called, false);
         assert.strictEqual(gaxiosRequestStub.called, false);
       });
 
-      it(`should deliver "${invalidName}" validation errors to callbacks in makePublic, isPublic, copy, and moveFileAtomic`, async () => {
+      it(`should deliver "${invalidName}" validation errors to callbacks in makePublic, isPublic, getSignedUrl, copy, and moveFileAtomic`, async () => {
         const sourceFile = realBucket.file('safe-source');
         const mutatedDest = realBucket.file('safe-dest');
         mutatedDest.name = invalidName;
@@ -6528,6 +6536,12 @@ describe('File', () => {
 
         await expectInvalidCallback(cb => mutatedSource.makePublic(cb));
         await expectInvalidCallback(cb => mutatedSource.isPublic(cb));
+        await expectInvalidCallback(cb =>
+          mutatedSource.getSignedUrl(
+            {action: 'read', expires: Date.now() + 60_000},
+            cb,
+          ),
+        );
         await expectInvalidCallback(cb => sourceFile.copy(invalidName, cb));
         await expectInvalidCallback(cb =>
           sourceFile.copy(`gs://my-bucket/${invalidName}`, cb),
@@ -6545,6 +6559,8 @@ describe('File', () => {
         );
 
         assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(authSignStub.called, false);
+        assert.strictEqual(authCredentialsStub.called, false);
         assert.strictEqual(gaxiosRequestStub.called, false);
       });
     }
