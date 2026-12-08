@@ -845,11 +845,18 @@ describe('Storage Transport', () => {
       '/storage/v1/b/my-bucket/o/%2E/acl',
       '/storage/v1/b/my-bucket/o/.%2e/restore',
       '/storage/v1/b/my-bucket/o/..',
+      'storage/v1/b/my-bucket/o/../acl',
+      '..',
+      '\\..\\acl',
+      '\t/../acl',
+      '//../acl',
+      '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
       'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
       'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
     ]) {
-      it(`should reject request URL containing dot path segment before authClient.request: ${badUrl}`, async () => {
+      it(`should reject request URL containing dot path segment before authClient.request: ${JSON.stringify(badUrl)}`, async () => {
         const requestStub = authClientStub.request as sinon.SinonStub;
+        const getClientStub = authClientStub.getClient as sinon.SinonStub;
         requestStub.resolves({data: {}, headers: new Map()});
 
         await assert.rejects(transport.makeRequest({url: badUrl}), {
@@ -857,6 +864,7 @@ describe('Storage Transport', () => {
             "Invalid request URL: path cannot contain '.' or '..' segments.",
         });
         assert.strictEqual(requestStub.called, false);
+        assert.strictEqual(getClientStub.called, false);
       });
     }
 

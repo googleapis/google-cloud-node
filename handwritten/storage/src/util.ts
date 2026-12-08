@@ -103,10 +103,11 @@ export function encodePathSegment(
   segment: string,
   segmentName = 'path segment',
 ): string {
-  if (segment === '.' || segment === '..') {
+  const normalized = typeof segment === 'string' ? segment : String(segment);
+  if (normalized === '.' || normalized === '..') {
     throw new Error(`Invalid ${segmentName}: value cannot be '.' or '..'.`);
   }
-  return encodeURIComponent(segment);
+  return encodeURIComponent(normalized);
 }
 
 /**
@@ -114,18 +115,25 @@ export function encodePathSegment(
  * `/o/<object>` URI path segment. Rejects empty names as well as `.` and `..`,
  * which are prohibited by Cloud Storage and collapsed by WHATWG URL resolution.
  *
+ * Keep error messages synchronized with `BucketExceptionMessages.SPECIFY_FILE_NAME`
+ * and `FileExceptionMessages.INVALID_FILE_NAME` (avoids circular runtime imports).
+ *
  * @param name The Cloud Storage object name to validate and encode.
  * @private
  * @internal
  */
 export function encodeObjectName(name: string): string {
-  if (!name) {
+  if (name === null || name === undefined) {
     throw new Error('A file name must be specified.');
   }
-  if (name === '.' || name === '..') {
+  const normalized = typeof name === 'string' ? name : String(name);
+  if (!normalized) {
+    throw new Error('A file name must be specified.');
+  }
+  if (normalized === '.' || normalized === '..') {
     throw new Error("Invalid file name: object names cannot be '.' or '..'.");
   }
-  return encodeURIComponent(name);
+  return encodeURIComponent(normalized);
 }
 
 /**
@@ -134,10 +142,17 @@ export function encodeObjectName(name: string): string {
  * `%2e` and `%2e%2e`) before WHATWG `new URL(...)` can collapse them.
  *
  * @param rawUrl The raw relative or absolute request URL string.
+ * @param allowSchemeAndAuthority Whether to strip a leading `scheme://host` or
+ *     `//host` prefix before inspecting path segments. Pass `false` for
+ *     relative request paths so leading slashes/backslashes cannot disguise a
+ *     dot segment as an authority.
  * @private
  * @internal
  */
-export function assertNoDotPathSegments(rawUrl: string): void {
+export function assertNoDotPathSegments(
+  rawUrl: string,
+  allowSchemeAndAuthority = true,
+): void {
   // Mirror WHATWG URL preprocessing: strip ASCII tab/newline and trim C0/space.
   const withoutTabsOrNewlines = rawUrl.replace(/[\t\n\r]/g, '');
   let start = 0;
@@ -150,10 +165,12 @@ export function assertNoDotPathSegments(rawUrl: string): void {
   }
   const cleaned = withoutTabsOrNewlines.slice(start, end);
   const withoutQueryOrHash = cleaned.split(/[?#]/, 1)[0];
-  const rawPath = withoutQueryOrHash.replace(
-    /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:(?:[/\\]{2}[^/\\]*)?|[/\\]{2}[^/\\]*)/,
-    '',
-  );
+  const rawPath = allowSchemeAndAuthority
+    ? withoutQueryOrHash.replace(
+        /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:(?:[/\\]{2}[^/\\]*)?|[/\\]{2}[^/\\]*)/,
+        '',
+      )
+    : withoutQueryOrHash;
   const segments = rawPath.split(/[/\\]/);
   if (segments.some(segment => DOT_PATH_SEGMENTS.has(segment.toLowerCase()))) {
     throw new Error(

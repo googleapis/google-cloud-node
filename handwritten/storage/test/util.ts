@@ -1113,6 +1113,15 @@ describe('universe domain', () => {
         assert.throws(() => encodeObjectName(''), {
           message: BucketExceptionMessages.SPECIFY_FILE_NAME,
         });
+        assert.throws(() => encodeObjectName(null as unknown as string), {
+          message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+        });
+        assert.throws(() => encodeObjectName(undefined as unknown as string), {
+          message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+        });
+        assert.throws(() => encodeObjectName([''] as unknown as string), {
+          message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+        });
       });
 
       for (const invalidName of ['.', '..']) {
@@ -1122,6 +1131,23 @@ describe('universe domain', () => {
           });
         });
       }
+
+      it('should reject non-string values coercing to "." or ".."', () => {
+        for (const nonString of [
+          ['.'],
+          ['..'],
+          new String('.'),
+          new String('..'),
+          {toString: () => '..'},
+        ]) {
+          assert.throws(
+            () => encodeObjectName(nonString as unknown as string),
+            {
+              message: FileExceptionMessages.INVALID_FILE_NAME,
+            },
+          );
+        }
+      });
 
       for (const validName of [
         '.env',
@@ -1168,6 +1194,15 @@ describe('universe domain', () => {
         });
       }
 
+      it('should reject non-string segments coercing to "." or ".."', () => {
+        assert.throws(
+          () => encodePathSegment(['..'] as unknown as string, 'ACL entity'),
+          {
+            message: "Invalid ACL entity: value cannot be '.' or '..'.",
+          },
+        );
+      });
+
       it('should encode valid path segments with encodeURIComponent', () => {
         assert.strictEqual(
           encodePathSegment('user-test@example.com', 'ACL entity'),
@@ -1199,9 +1234,27 @@ describe('universe domain', () => {
         'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
         'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
         'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl?generation=1',
+        'https://user:pass@storage.googleapis.com:8080/storage/v1/b/my-bucket/o/../acl#frag',
+        '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+        'storage/v1/b/my-bucket/o/../acl',
+        '..',
       ]) {
         it(`should reject URL with dot path segment: ${JSON.stringify(badUrl)}`, () => {
           assert.throws(() => assertNoDotPathSegments(badUrl), {
+            message:
+              "Invalid request URL: path cannot contain '.' or '..' segments.",
+          });
+        });
+      }
+
+      for (const badRelative of [
+        '/\\..\\acl',
+        '\\..\\acl',
+        '/\t/../acl',
+        '//../acl',
+      ]) {
+        it(`should reject relative URL disguised as scheme-relative path: ${JSON.stringify(badRelative)}`, () => {
+          assert.throws(() => assertNoDotPathSegments(badRelative, false), {
             message:
               "Invalid request URL: path cannot contain '.' or '..' segments.",
           });

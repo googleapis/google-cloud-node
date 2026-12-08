@@ -1739,12 +1739,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       if (validationError) return validationError;
     }
 
-    this.disableAutoRetryConditionallyIdempotent_(
-      this.methods.setMetadata, // Not relevant but param is required
-      AvailableServiceObjectMethods.setMetadata, // Same as above
-      options,
-    );
-
     const convertToFile = (file: string | File): File => {
       if (file instanceof File) {
         return file;
@@ -1755,6 +1749,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     sources = (sources as any).map(convertToFile);
     const destinationFile = convertToFile(destination);
+
+    this.disableAutoRetryConditionallyIdempotent_(
+      this.methods.setMetadata, // Not relevant but param is required
+      AvailableServiceObjectMethods.setMetadata, // Same as above
+      options,
+    );
     callback = callback || util.noop;
 
     void (async () => {
@@ -1890,7 +1890,10 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
               }
             },
           )
-          ?.catch(err => callback!(err, null, null));
+          ?.catch(err => {
+            this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+            callback!(err, null, null);
+          });
       } catch (err) {
         this.storage.retryOptions.autoRetry = this.instanceRetryValue;
         callback!(err as Error, null, null);

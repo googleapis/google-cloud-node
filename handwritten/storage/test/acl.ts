@@ -563,19 +563,49 @@ describe('storage/acl', () => {
         assert.strictEqual(makeRequestStub.called, false);
       });
 
-      it(`should pass dot-only entity "${invalidEntity}" errors to callback`, done => {
+      it(`should pass dot-only entity "${invalidEntity}" errors to callback in get, delete, and update`, async () => {
         const makeRequestStub = sandbox.stub().resolves({});
         acl.storageTransport.makeRequest = makeRequestStub;
+        const expectedMessage =
+          "Invalid ACL entity: value cannot be '.' or '..'.";
 
-        acl.get({entity: invalidEntity}, err => {
-          assert.ok(err instanceof Error);
-          assert.strictEqual(
-            err.message,
-            "Invalid ACL entity: value cannot be '.' or '..'.",
-          );
-          assert.strictEqual(makeRequestStub.called, false);
-          done();
+        await new Promise<void>((resolve, reject) => {
+          acl.get({entity: invalidEntity}, err => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(err.message, expectedMessage);
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
         });
+
+        await new Promise<void>((resolve, reject) => {
+          acl.delete({entity: invalidEntity}, err => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(err.message, expectedMessage);
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          acl.update({entity: invalidEntity, role: ROLE}, err => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(err.message, expectedMessage);
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
+        });
+
+        assert.strictEqual(makeRequestStub.called, false);
       });
     }
 
@@ -605,6 +635,45 @@ describe('storage/acl', () => {
         });
         assert.strictEqual(makeRequestStub.called, false);
       });
+
+      it(`should pass mutated file name "${invalidName}" errors to callbacks across add, delete, get, and update`, async () => {
+        const storage = new Storage({projectId: 'project-id'});
+        const makeRequestStub = sandbox.stub().resolves({});
+        storage.storageTransport.makeRequest = makeRequestStub;
+        const realBucket = new Bucket(storage, 'my-bucket');
+        const file = realBucket.file('valid-name');
+        file.name = invalidName;
+
+        const expectInvalidCallback = (
+          invoke: (cb: (err: Error | null) => void) => void,
+        ) =>
+          new Promise<void>((resolve, reject) => {
+            invoke(err => {
+              try {
+                assert.ok(err instanceof Error);
+                assert.strictEqual(
+                  err.message,
+                  FileExceptionMessages.INVALID_FILE_NAME,
+                );
+                resolve();
+              } catch (assertionErr) {
+                reject(assertionErr);
+              }
+            });
+          });
+
+        await expectInvalidCallback(cb =>
+          file.acl.add({entity: ENTITY, role: ROLE}, cb),
+        );
+        await expectInvalidCallback(cb =>
+          file.acl.delete({entity: ENTITY}, cb),
+        );
+        await expectInvalidCallback(cb => file.acl.get(cb));
+        await expectInvalidCallback(cb =>
+          file.acl.update({entity: ENTITY, role: ROLE}, cb),
+        );
+        assert.strictEqual(makeRequestStub.called, false);
+      });
     }
 
     for (const validName of ['.gitignore', 'folder/../file']) {
@@ -621,6 +690,7 @@ describe('storage/acl', () => {
         const file = realBucket.file(validName);
 
         await file.acl.add({entity: ENTITY, role: ROLE});
+        assert.strictEqual(makeRequestStub.calledOnce, true);
         assert.strictEqual(
           makeRequestStub.firstCall.args[0].url,
           `/storage/v1/b/my-bucket/o/${encodeURIComponent(validName)}/acl`,

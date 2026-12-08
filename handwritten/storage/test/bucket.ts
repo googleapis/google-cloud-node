@@ -698,10 +698,56 @@ describe('Bucket', () => {
         destination.name = invalidName;
         const makeRequestStub = sandbox.stub().resolves({});
         storageTransport.makeRequest = makeRequestStub;
+        const initialAutoRetry = bucket.storage.retryOptions.autoRetry;
 
         await assert.rejects(bucket.combine(sources, destination), {
           message: FileExceptionMessages.INVALID_FILE_NAME,
         });
+        assert.strictEqual(makeRequestStub.called, false);
+        assert.strictEqual(
+          bucket.storage.retryOptions.autoRetry,
+          initialAutoRetry,
+        );
+      });
+
+      it(`should deliver mutated dot-only destination error "${invalidName}" to callback`, done => {
+        const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
+        const destination = bucket.file('destination.txt');
+        destination.name = invalidName;
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        const initialAutoRetry = bucket.storage.retryOptions.autoRetry;
+
+        bucket.combine(sources, destination, err => {
+          assert.ok(err instanceof Error);
+          assert.strictEqual(
+            err.message,
+            FileExceptionMessages.INVALID_FILE_NAME,
+          );
+          assert.strictEqual(makeRequestStub.called, false);
+          assert.strictEqual(
+            bucket.storage.retryOptions.autoRetry,
+            initialAutoRetry,
+          );
+          done();
+        });
+      });
+
+      it(`should reject string dot-only source/destination "${invalidName}" without leaking autoRetry`, async () => {
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        bucket.storage.retryOptions.autoRetry = true;
+        const freshBucket = new Bucket(bucket.storage, BUCKET_NAME);
+
+        await assert.rejects(freshBucket.combine(['1.txt'], invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(freshBucket.storage.retryOptions.autoRetry, true);
+
+        await assert.rejects(freshBucket.combine([invalidName], 'dest.txt'), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(freshBucket.storage.retryOptions.autoRetry, true);
         assert.strictEqual(makeRequestStub.called, false);
       });
     }

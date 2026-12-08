@@ -539,11 +539,14 @@ class Acl extends AclRoleAccessorMethods {
     try {
       url = buildAclUrl(this.parent, this.pathPrefix);
     } catch (err) {
+      const error = err instanceof Error ? err : new Error(String(err));
       if (callback) {
-        callback(err as GaxiosError);
+        // AddAclCallback retains legacy `GaxiosError | null` typing for
+        // backwards compatibility, matching the catch handler below.
+        callback(error as GaxiosError);
         return;
       }
-      throw err;
+      throw error;
     }
 
     this.storageTransport

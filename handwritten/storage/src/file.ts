@@ -63,6 +63,7 @@ import {
   PassThroughShim,
   handleContextValidation,
   getMime,
+  assertNoDotPathSegments,
   assertUniverseDomain,
   assertUniverseDomainIfKnown,
   signBlob,
@@ -867,13 +868,11 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   constructor(bucket: Bucket, name: string, options: FileOptions = {}) {
-    if (!name) {
+    if (name === null || name === undefined) {
       throw new Error(BucketExceptionMessages.SPECIFY_FILE_NAME);
     }
-    if (name === '.' || name === '..') {
-      throw new Error(FileExceptionMessages.INVALID_FILE_NAME);
-    }
-    const encodedName = encodeObjectName(name);
+    const normalizedName = typeof name === 'string' ? name : String(name);
+    const encodedName = encodeObjectName(normalizedName);
 
     const requestQueryObject: {
       generation?: number;
@@ -1220,7 +1219,7 @@ class File extends ServiceObject<File, FileMetadata> {
     this.kmsKeyName = options.kmsKeyName;
     this.userProject = userProject;
 
-    this.name = name;
+    this.name = normalizedName;
 
     if (options.encryptionKey !== undefined) {
       this.setEncryptionKey(options.encryptionKey);
@@ -1254,6 +1253,7 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   get cloudStorageURI(): URL {
+    encodeObjectName(this.name);
     const uri = this.bucket.cloudStorageURI;
 
     uri.pathname = this.name;
@@ -1456,6 +1456,7 @@ class File extends ServiceObject<File, FileMetadata> {
       if (validationError) return validationError;
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destBucket: Bucket;
@@ -1498,10 +1499,19 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.predefinedAcl;
     }
 
-    newFile = newFile! || destBucket.file(destName);
-
-    const encodedSourceName = encodeObjectName(this.name);
-    const encodedDestName = encodeObjectName(newFile.name);
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || destBucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
+    }
 
     const headers = new Headers();
 
@@ -1606,7 +1616,10 @@ class File extends ServiceObject<File, FileMetadata> {
           callback!(null, newFile, resp);
         },
       )
-      .catch(err => callback!(err));
+      .catch(err => {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+        callback!(err);
+      });
   }
 
   /**
@@ -3675,6 +3688,7 @@ class File extends ServiceObject<File, FileMetadata> {
     (async () => {
       try {
         const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}`;
+        assertNoDotPathSegments(url);
         // The request is sent without credentials, but credentials of another
         // universe domain are still reported like for the other requests.
         await assertUniverseDomainIfKnown(
@@ -4011,6 +4025,7 @@ class File extends ServiceObject<File, FileMetadata> {
       options = {...optionsOrCallback};
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destName: string;
@@ -4030,10 +4045,19 @@ class File extends ServiceObject<File, FileMetadata> {
       throw noDestinationError;
     }
 
-    newFile = newFile! || this.bucket.file(destName);
-
-    const encodedSourceName = encodeObjectName(this.name);
-    const encodedDestName = encodeObjectName(newFile.name);
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || this.bucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
+    }
 
     if (
       !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
@@ -4070,7 +4094,10 @@ class File extends ServiceObject<File, FileMetadata> {
           callback!(null, newFile, resp);
         },
       )
-      .catch(err => callback!(err));
+      .catch(err => {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+        callback!(err);
+      });
   }
 
   move(

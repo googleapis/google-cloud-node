@@ -6373,6 +6373,19 @@ describe('File', () => {
           },
         );
       });
+
+      it(`should throw when https:// URL has dot-only object name "${invalidName}"`, () => {
+        assert.throws(
+          () =>
+            File.from(
+              `https://storage.googleapis.com/mybucket/${invalidName}`,
+              STORAGE,
+            ),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+      });
     }
   });
 
@@ -6380,6 +6393,7 @@ describe('File', () => {
     let realStorage: Storage;
     let realBucket: Bucket;
     let authRequestStub: sinon.SinonStub;
+    let gaxiosRequestStub: sinon.SinonStub;
 
     beforeEach(() => {
       const authClient = new GoogleAuth();
@@ -6388,6 +6402,9 @@ describe('File', () => {
         .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
       sandbox.stub(authClient, 'getClient').resolves();
       sandbox.stub(authClient, 'getProjectId').resolves(PROJECT_ID);
+      gaxiosRequestStub = sandbox
+        .stub(Gaxios.prototype, 'request')
+        .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
 
       realStorage = new Storage({projectId: PROJECT_ID, authClient});
       realBucket = realStorage.bucket('my-bucket');
@@ -6398,10 +6415,17 @@ describe('File', () => {
         assert.throws(() => realBucket.file(invalidName), {
           message: FileExceptionMessages.INVALID_FILE_NAME,
         });
+        assert.throws(
+          () => realBucket.file([invalidName] as unknown as string),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
         assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
       });
 
-      it(`should block makePublic, acl methods, and restore when file.name is mutated to "${invalidName}"`, async () => {
+      it(`should block makePublic, acl methods, restore, and URL builders when file.name is mutated to "${invalidName}"`, async () => {
         const mutatedFile = realBucket.file('safe-name');
         mutatedFile.name = invalidName;
 
@@ -6432,6 +6456,18 @@ describe('File', () => {
         assert.throws(() => mutatedFile.publicUrl(), {
           message: FileExceptionMessages.INVALID_FILE_NAME,
         });
+        assert.throws(() => mutatedFile.cloudStorageURI, {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(
+          mutatedFile.getSignedUrl({
+            action: 'read',
+            expires: Date.now() + 60_000,
+          }),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
         await assert.rejects(mutatedFile.isPublic(), {
           message: FileExceptionMessages.INVALID_FILE_NAME,
         });
@@ -6442,21 +6478,109 @@ describe('File', () => {
           message: FileExceptionMessages.INVALID_FILE_NAME,
         });
 
-        await new Promise<void>(resolve => {
+        await new Promise<void>((resolve, reject) => {
           const readStream = mutatedFile.createReadStream();
           readStream.on('error', err => {
-            assert.strictEqual(
-              err.message,
-              FileExceptionMessages.INVALID_FILE_NAME,
-            );
-            resolve();
+            try {
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
+          readStream.on('end', () => {
+            reject(new Error('Expected createReadStream to emit an error.'));
           });
           readStream.resume();
         });
 
         assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
+      });
+
+      it(`should deliver "${invalidName}" validation errors to callbacks in makePublic, isPublic, copy, and moveFileAtomic`, async () => {
+        const sourceFile = realBucket.file('safe-source');
+        const mutatedDest = realBucket.file('safe-dest');
+        mutatedDest.name = invalidName;
+        const mutatedSource = realBucket.file('mutated-source');
+        mutatedSource.name = invalidName;
+
+        const expectInvalidCallback = (
+          invoke: (cb: (err?: Error | null) => void) => void,
+        ) =>
+          new Promise<void>((resolve, reject) => {
+            invoke(err => {
+              try {
+                assert.ok(err instanceof Error);
+                assert.strictEqual(
+                  err.message,
+                  FileExceptionMessages.INVALID_FILE_NAME,
+                );
+                resolve();
+              } catch (assertionErr) {
+                reject(assertionErr);
+              }
+            });
+          });
+
+        await expectInvalidCallback(cb => mutatedSource.makePublic(cb));
+        await expectInvalidCallback(cb => mutatedSource.isPublic(cb));
+        await expectInvalidCallback(cb => sourceFile.copy(invalidName, cb));
+        await expectInvalidCallback(cb =>
+          sourceFile.copy(`gs://my-bucket/${invalidName}`, cb),
+        );
+        await expectInvalidCallback(cb => sourceFile.copy(mutatedDest, cb));
+        await expectInvalidCallback(cb => mutatedSource.copy('valid-dest', cb));
+        await expectInvalidCallback(cb =>
+          sourceFile.moveFileAtomic(invalidName, cb),
+        );
+        await expectInvalidCallback(cb =>
+          sourceFile.moveFileAtomic(mutatedDest, cb),
+        );
+        await expectInvalidCallback(cb =>
+          mutatedSource.moveFileAtomic('valid-dest', cb),
+        );
+
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
       });
     }
+
+    it('should reject empty mutated file.name and bucket dot traversal in isPublic and copy without leaking autoRetry', async () => {
+      realStorage.retryOptions.autoRetry = true;
+      const freshBucket = realStorage.bucket('my-bucket');
+      const mutatedEmpty = freshBucket.file('safe-name');
+      mutatedEmpty.name = '';
+
+      await assert.rejects(mutatedEmpty.makePublic(), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+
+      const dotBucketFile = realStorage.bucket('..').file('foo');
+      await assert.rejects(dotBucketFile.isPublic(), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+
+      const validFile = freshBucket.file('valid-source');
+      await assert.rejects(validFile.copy('gs://../dest'), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(realStorage.retryOptions.autoRetry, true);
+
+      await assert.rejects(dotBucketFile.moveFileAtomic('dest'), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(realStorage.retryOptions.autoRetry, true);
+
+      assert.strictEqual(authRequestStub.called, false);
+      assert.strictEqual(gaxiosRequestStub.called, false);
+    });
 
     for (const validName of ['.gitignore', 'folder/../file']) {
       it(`should resolve object-level ACL and restore URLs for valid dot-containing name "${validName}"`, async () => {

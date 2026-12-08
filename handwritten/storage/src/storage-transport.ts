@@ -167,7 +167,7 @@ export class StorageTransport {
     const isAbsolute = this.#isValidUrl(urlString);
     const normalizedUrl =
       !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
-    assertNoDotPathSegments(normalizedUrl);
+    assertNoDotPathSegments(normalizedUrl, isAbsolute);
 
     await assertUniverseDomain(this.authClient, this.universeDomain, {
       showCustomEndpointHint: this.showCustomEndpointHint,
