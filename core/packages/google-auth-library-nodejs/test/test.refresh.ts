@@ -208,4 +208,39 @@ describe('refresh', () => {
     scope.done();
     sinon.restore();
   });
+
+  it('should fail closed on token refresh and fetchIdToken for non-default universe without endpoint override', async () => {
+    const client = UserRefreshClient.fromJSON({
+      ...createJSON(),
+      universe_domain: 'example.com',
+    });
+
+    await assert.rejects(client.getAccessToken(), RangeError);
+    await assert.rejects(client.getRequestHeaders(), RangeError);
+    await assert.rejects(client.fetchIdToken('target-aud'), RangeError);
+  });
+
+  it('should allow token refresh and fetchIdToken for non-default universe with explicit oauth2TokenUrl', async () => {
+    const scope = nock('https://oauth.example.com')
+      .post('/token')
+      .reply(200, {access_token: 'tok-123', expires_in: 3600})
+      .post('/token')
+      .reply(200, {id_token: 'id-tok-123'});
+
+    const client = new UserRefreshClient({
+      clientId: 'id',
+      clientSecret: 'secret',
+      refreshToken: 'refresh',
+      universeDomain: 'example.com',
+      endpoints: {
+        oauth2TokenUrl: 'https://oauth.example.com/token',
+      },
+    });
+
+    const access = await client.getAccessToken();
+    assert.strictEqual(access.token, 'tok-123');
+    const idToken = await client.fetchIdToken('target-aud');
+    assert.strictEqual(idToken, 'id-tok-123');
+    scope.done();
+  });
 });

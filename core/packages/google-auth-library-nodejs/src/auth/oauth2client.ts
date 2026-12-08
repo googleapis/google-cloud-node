@@ -558,6 +558,18 @@ export type RefreshOptions = Pick<
   'eagerRefreshThresholdMillis' | 'forceRefreshOnFailure'
 >;
 
+const DEFAULT_ENDPOINTS: Readonly<OAuth2ClientEndpoints> = {
+  tokenInfoUrl: 'https://oauth2.googleapis.com/tokeninfo',
+  oauth2AuthBaseUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+  oauth2TokenUrl: 'https://oauth2.googleapis.com/token',
+  oauth2RevokeUrl: 'https://oauth2.googleapis.com/revoke',
+  oauth2FederatedSignonPemCertsUrl:
+    'https://www.googleapis.com/oauth2/v1/certs',
+  oauth2FederatedSignonJwkCertsUrl:
+    'https://www.googleapis.com/oauth2/v3/certs',
+  oauth2IapPublicKeyUrl: 'https://www.gstatic.com/iap/verify/public_key',
+};
+
 export class OAuth2Client extends AuthClient {
   private redirectUri?: string;
   private certificateCache: Certificates = {};
@@ -609,15 +621,7 @@ export class OAuth2Client extends AuthClient {
     this.redirectUri = options.redirectUri || options.redirect_uris?.[0];
 
     this.endpoints = {
-      tokenInfoUrl: 'https://oauth2.googleapis.com/tokeninfo',
-      oauth2AuthBaseUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
-      oauth2TokenUrl: 'https://oauth2.googleapis.com/token',
-      oauth2RevokeUrl: 'https://oauth2.googleapis.com/revoke',
-      oauth2FederatedSignonPemCertsUrl:
-        'https://www.googleapis.com/oauth2/v1/certs',
-      oauth2FederatedSignonJwkCertsUrl:
-        'https://www.googleapis.com/oauth2/v3/certs',
-      oauth2IapPublicKeyUrl: 'https://www.gstatic.com/iap/verify/public_key',
+      ...DEFAULT_ENDPOINTS,
       ...options.endpoints,
     };
     this.clientAuthentication =
@@ -647,6 +651,29 @@ export class OAuth2Client extends AuthClient {
   private static readonly DEFAULT_MAX_TOKEN_LIFETIME_SECS_ = 86400;
 
   /**
+   * Returns the configured endpoint URL for the given key, failing closed if a
+   * non-default universe is configured without an explicit override.
+   */
+  protected getEndpoint(
+    key:
+      | 'oauth2AuthBaseUrl'
+      | 'oauth2TokenUrl'
+      | 'oauth2RevokeUrl'
+      | 'tokenInfoUrl',
+  ): string {
+    const url = this.endpoints[key].toString();
+    if (
+      this.universeDomain !== DEFAULT_UNIVERSE &&
+      url === DEFAULT_ENDPOINTS[key].toString()
+    ) {
+      throw new RangeError(
+        `Default ${key} endpoint is not supported in universes other than ${DEFAULT_UNIVERSE}. Provide an explicit options.endpoints.${key} override.`,
+      );
+    }
+    return url;
+  }
+
+  /**
    * Generates URL for consent page landing.
    * @param opts Options.
    * @return URL to consent page.
@@ -664,7 +691,7 @@ export class OAuth2Client extends AuthClient {
     if (Array.isArray(opts.scope)) {
       opts.scope = opts.scope.join(' ');
     }
-    const rootUrl = this.endpoints.oauth2AuthBaseUrl.toString();
+    const rootUrl = this.getEndpoint('oauth2AuthBaseUrl');
     return (
       rootUrl +
       '?' +
@@ -739,7 +766,7 @@ export class OAuth2Client extends AuthClient {
   private async getTokenAsync(
     options: GetTokenOptions,
   ): Promise<GetTokenResponse> {
-    const url = this.endpoints.oauth2TokenUrl.toString();
+    const url = this.getEndpoint('oauth2TokenUrl');
     const headers = new Headers();
     const values: GetTokenQuery = {
       client_id: options.client_id || this._clientId,
@@ -812,7 +839,7 @@ export class OAuth2Client extends AuthClient {
     if (!refreshToken) {
       throw new Error('No refresh token is set.');
     }
-    const url = this.endpoints.oauth2TokenUrl.toString();
+    const url = this.getEndpoint('oauth2TokenUrl');
     const data: {} = {
       refresh_token: refreshToken,
       client_id: this._clientId,
@@ -1030,7 +1057,7 @@ export class OAuth2Client extends AuthClient {
    * @param token The existing token to be revoked.
    */
   getRevokeTokenURL(token: string): URL {
-    const url = new URL(this.endpoints.oauth2RevokeUrl);
+    const url = new URL(this.getEndpoint('oauth2RevokeUrl'));
 
     url.searchParams.append('token', token);
 
@@ -1051,19 +1078,23 @@ export class OAuth2Client extends AuthClient {
     token: string,
     callback?: BodyResponseCallback<RevokeCredentialsResult>,
   ): GaxiosPromise<RevokeCredentialsResult> | void {
+    if (callback) {
+      void this.revokeTokenAsync(token).then(r => callback(null, r), callback);
+    } else {
+      return this.revokeTokenAsync(token);
+    }
+  }
+
+  private async revokeTokenAsync(
+    token: string,
+  ): Promise<GaxiosResponse<RevokeCredentialsResult>> {
     const opts: GaxiosOptions = {
       ...OAuth2Client.RETRY_CONFIG,
       url: this.getRevokeTokenURL(token).toString(),
       method: 'POST',
     };
     AuthClient.setMethodName(opts, 'revokeToken');
-    if (callback) {
-      void this.transporter
-        .request<RevokeCredentialsResult>(opts)
-        .then(r => callback(null, r), callback);
-    } else {
-      return this.transporter.request<RevokeCredentialsResult>(opts);
-    }
+    return this.transporter.request<RevokeCredentialsResult>(opts);
   }
 
   /**
@@ -1284,7 +1315,7 @@ export class OAuth2Client extends AuthClient {
         'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
         authorization: `Bearer ${accessToken}`,
       },
-      url: this.endpoints.tokenInfoUrl.toString(),
+      url: this.getEndpoint('tokenInfoUrl'),
     });
     const info = Object.assign(
       {
