@@ -25,13 +25,12 @@ import {
   CredentialAccessBoundary,
   MAX_ACCESS_BOUNDARY_RULES_COUNT,
 } from '../src/auth/downscopedclient';
-import {AuthClient} from '../src/auth/authclient';
+import {AuthClient, GetAccessTokenResponse} from '../src/auth/authclient';
 import {mockStsTokenExchange} from './externalclienthelper';
 import {
   OAuthErrorResponse,
   getErrorFromOAuthErrorResponse,
 } from '../src/auth/oauth2common';
-import {GetAccessTokenResponse} from '../src/auth/authclient';
 import {TestUtils} from './utils';
 nock.disableNetConnect();
 
@@ -1250,6 +1249,145 @@ describe('DownscopedClient', () => {
         },
       );
       scopes.forEach(scope => scope.done());
+    });
+  });
+
+  describe('universeDomain', () => {
+    const customUniverse = 'example.com';
+
+    it('should inherit authClient.universeDomain when omitted in options', async () => {
+      const sourceClient = new TestAuthClient({universeDomain: customUniverse});
+      const scope = nock(`https://sts.${customUniverse}`)
+        .post('/v1/token')
+        .reply(200, stsSuccessfulResponse);
+
+      const cabClient = new DownscopedClient({
+        authClient: sourceClient,
+        credentialAccessBoundary: testClientAccessBoundary,
+      });
+      assert.strictEqual(cabClient.universeDomain, customUniverse);
+
+      const tokenRes = await cabClient.getAccessToken();
+      assert.strictEqual(tokenRes.token, stsSuccessfulResponse.access_token);
+      scope.done();
+    });
+
+    it('should inherit authClient.universeDomain in deprecated two-argument constructor', async () => {
+      const sourceClient = new TestAuthClient({universeDomain: customUniverse});
+      const scope = nock(`https://sts.${customUniverse}`)
+        .post('/v1/token')
+        .reply(200, stsSuccessfulResponse);
+
+      const cabClient = new DownscopedClient(
+        sourceClient,
+        testClientAccessBoundary,
+      );
+      assert.strictEqual(cabClient.universeDomain, customUniverse);
+
+      const tokenRes = await cabClient.getAccessToken();
+      assert.strictEqual(tokenRes.token, stsSuccessfulResponse.access_token);
+      scope.done();
+    });
+
+    it('should accept matching explicit universeDomain', () => {
+      const sourceClient = new TestAuthClient({universeDomain: customUniverse});
+      const cabClient = new DownscopedClient({
+        authClient: sourceClient,
+        credentialAccessBoundary: testClientAccessBoundary,
+        universeDomain: customUniverse,
+      });
+      assert.strictEqual(cabClient.universeDomain, customUniverse);
+    });
+
+    it('should throw RangeError when explicit universeDomain mismatches authClient', () => {
+      const sourceClient = new TestAuthClient({universeDomain: customUniverse});
+      assert.throws(() => {
+        return new DownscopedClient({
+          authClient: sourceClient,
+          credentialAccessBoundary: testClientAccessBoundary,
+          universeDomain: 'googleapis.com',
+        });
+      }, RangeError);
+    });
+
+    it('should throw RangeError when explicit universe_domain mismatches authClient', () => {
+      const sourceClient = new TestAuthClient({universeDomain: customUniverse});
+      assert.throws(() => {
+        return new DownscopedClient({
+          authClient: sourceClient,
+          credentialAccessBoundary: testClientAccessBoundary,
+          universe_domain: 'other.example.com',
+        });
+      }, RangeError);
+    });
+
+    it('should throw RangeError when default-universe source mismatches explicit non-default universeDomain', () => {
+      const sourceClient = new TestAuthClient();
+      assert.throws(() => {
+        return new DownscopedClient({
+          authClient: sourceClient,
+          credentialAccessBoundary: testClientAccessBoundary,
+          universeDomain: customUniverse,
+        });
+      }, RangeError);
+    });
+
+    it('should reject token refresh if universeDomain mismatches after construction', async () => {
+      const sourceClient = new TestAuthClient({universeDomain: customUniverse});
+      const getTokenSpy = sinon.spy(sourceClient, 'getAccessToken');
+      const cabClient = new DownscopedClient({
+        authClient: sourceClient,
+        credentialAccessBoundary: testClientAccessBoundary,
+      });
+      sourceClient.universeDomain = 'googleapis.com';
+
+      await assert.rejects(cabClient.getAccessToken(), RangeError);
+      assert.strictEqual(getTokenSpy.called, false);
+    });
+
+    it('should reject token refresh if downscoped universeDomain is mutated after construction', async () => {
+      const sourceClient = new TestAuthClient({universeDomain: customUniverse});
+      const getTokenSpy = sinon.spy(sourceClient, 'getAccessToken');
+      const cabClient = new DownscopedClient({
+        authClient: sourceClient,
+        credentialAccessBoundary: testClientAccessBoundary,
+      });
+      cabClient.universeDomain = 'googleapis.com';
+
+      await assert.rejects(cabClient.getAccessToken(), RangeError);
+      assert.strictEqual(getTokenSpy.called, false);
+    });
+
+    it('should update STS endpoint when both source and downscoped universeDomain change after construction', async () => {
+      const sourceClient = new TestAuthClient();
+      const cabClient = new DownscopedClient({
+        authClient: sourceClient,
+        credentialAccessBoundary: testClientAccessBoundary,
+      });
+      sourceClient.universeDomain = customUniverse;
+      cabClient.universeDomain = customUniverse;
+
+      const scope = nock(`https://sts.${customUniverse}`)
+        .post('/v1/token')
+        .reply(200, stsSuccessfulResponse);
+
+      const token = await cabClient.getAccessToken();
+      assert.strictEqual(token.token, stsSuccessfulResponse.access_token);
+      scope.done();
+    });
+
+    it('should reject token exchange if source authClient lazily resolves a different universeDomain during getAccessToken', async () => {
+      const sourceClient = new TestAuthClient();
+      sinon.stub(sourceClient, 'getAccessToken').callsFake(async () => {
+        sourceClient.universeDomain = customUniverse;
+        return {token: 'lazy-subject-token', res: null};
+      });
+      const cabClient = new DownscopedClient({
+        authClient: sourceClient,
+        credentialAccessBoundary: testClientAccessBoundary,
+      });
+
+      await assert.rejects(cabClient.getAccessToken(), RangeError);
     });
   });
 });
