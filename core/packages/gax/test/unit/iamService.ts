@@ -712,11 +712,11 @@ describe('IAM service', () => {
         fallback: true,
         universeDomain: 'example.com',
       });
-      const camelClient = new IamClient(fallbackClient, {
+      const overrideClient = new IamClient(fallbackClient, {
         universeDomain: 'googleapis.com',
       });
-      const camelStub = await camelClient.initialize();
-      assert.strictEqual(typeof camelStub.getIamPolicy, 'function');
+      const overrideStub = await overrideClient.initialize();
+      assert.strictEqual(typeof overrideStub.getIamPolicy, 'function');
 
       const legacyClient = new IamClient(fallbackClient, {
         universe_domain: 'googleapis.com',

@@ -1054,7 +1054,7 @@ describe('operation client', () => {
 
       assert.throws(() => {
         new OperationsClientBuilder(grpcClient).operationsClient({
-          universe_domain: 'snake.example.com',
+          universe_domain: 'legacy.example.com',
         });
       }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
 
@@ -1596,7 +1596,7 @@ describe('operation client', () => {
         /configured universe domain \(rest\.example\.com\) does not match.*\(googleapis\.com\)/,
       );
 
-      // Verify snake_case universe_domain succeeds through real createStub
+      // Verify universe_domain succeeds through real createStub
       // alongside the resolved universeDomain injected by OperationsClient.
       const matchingFallbackClient = new fallback.GrpcClient({
         auth: new GoogleAuth({

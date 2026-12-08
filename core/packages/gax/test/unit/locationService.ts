@@ -604,7 +604,7 @@ describe('LocationsClient', () => {
 
       assert.throws(() => {
         new LocationsClient(grpcClient, {
-          universe_domain: 'snake.example.com',
+          universe_domain: 'legacy.example.com',
         });
       }, /Cannot determine service API path for service Locations\. Provide servicePath or apiEndpoint/);
 
@@ -919,10 +919,10 @@ describe('LocationsClient', () => {
         .stub(defaultGrpc, 'createStub')
         .resolves({} as never);
       try {
-        const camelOverride = new LocationsClient(defaultGrpc, {
+        const universeOverride = new LocationsClient(defaultGrpc, {
           universeDomain: 'googleapis.com',
         });
-        await camelOverride.initialize();
+        await universeOverride.initialize();
         assert.strictEqual(
           defaultGrpcStub.getCall(0).args[1].servicePath,
           'cloud.googleapis.com',
@@ -1037,7 +1037,7 @@ describe('LocationsClient', () => {
         /configured universe domain \(rest\.example\.com\) does not match.*\(googleapis\.com\)/,
       );
 
-      // Verify snake_case universe_domain succeeds through real createStub
+      // Verify universe_domain succeeds through real createStub
       // alongside the resolved universeDomain injected by LocationsClient.
       const matchingFallbackClient = new fallback.GrpcClient({
         auth: new GoogleAuth({

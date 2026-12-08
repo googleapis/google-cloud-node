@@ -590,7 +590,7 @@ describe('grpc', () => {
         }
       });
 
-      it('accepts snake_case universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
+      it('accepts universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
         stubAuth.getClient.resolves(new OAuth2Client());
         stubAuth.getUniverseDomain.resolves('googleapis.com');
         const legacyClient = gaxGrpc({
@@ -780,12 +780,12 @@ describe('grpc', () => {
         } as unknown as GrpcClientOptions);
 
         // @ts-ignore
-        const camelStub = await client.createStub(DummyStub, {
+        const overrideStub = await client.createStub(DummyStub, {
           servicePath: 'foo.googleapis.com',
           port: 443,
           universeDomain: 'googleapis.com',
         });
-        assert(camelStub instanceof DummyStub);
+        assert(overrideStub instanceof DummyStub);
 
         // @ts-ignore
         const legacyStub = await client.createStub(DummyStub, {

@@ -373,7 +373,7 @@ describe('createStub', () => {
       }
     });
 
-    it('accepts snake_case universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
+    it('accepts universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
       const legacyClient = new GrpcClient({
         auth: new GoogleAuth({authClient: new OAuth2Client()}),
         fallback: true,
@@ -462,13 +462,13 @@ describe('createStub', () => {
         '(google.api.default_host)': 'echo.googleapis.com',
       };
       try {
-        const camelClient = new GrpcClient({
+        const primaryClient = new GrpcClient({
           auth: new GoogleAuth({authClient: new PassThroughClient()}),
           fallback: true,
           universeDomain: 'example.com',
         });
         await assert.rejects(
-          camelClient.createStub(echoService, {port: 443}),
+          primaryClient.createStub(echoService, {port: 443}),
           /Cannot determine service API path for service Echo\./,
         );
 
@@ -521,11 +521,11 @@ describe('createStub', () => {
           fallback: true,
           universeDomain: 'example.com',
         });
-        const camelStub = await client.createStub(echoService, {
+        const overrideStub = await client.createStub(echoService, {
           port: 443,
           universeDomain: 'googleapis.com',
         });
-        assert.strictEqual(typeof camelStub.echo, 'function');
+        assert.strictEqual(typeof overrideStub.echo, 'function');
 
         const legacyStub = await client.createStub(echoService, {
           port: 443,
