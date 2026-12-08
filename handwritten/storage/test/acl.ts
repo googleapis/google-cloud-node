@@ -19,7 +19,7 @@ import {AccessControlObject, Acl, AclRoleAccessorMethods} from '../src/acl.js';
 import {StorageTransport} from '../src/storage-transport.js';
 import * as sinon from 'sinon';
 import {Bucket} from '../src/bucket.js';
-import {File, FileExceptionMessages} from '../src/file.js';
+import {FileExceptionMessages} from '../src/file.js';
 import {GaxiosError, GaxiosOptionsPrepared, GaxiosResponse} from 'gaxios';
 
 describe('storage/acl', () => {

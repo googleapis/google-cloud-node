@@ -6366,9 +6366,12 @@ describe('File', () => {
 
     for (const invalidName of ['.', '..']) {
       it(`should throw when gs:// URL has dot-only object name "${invalidName}"`, () => {
-        assert.throws(() => File.from(`gs://mybucket/${invalidName}`, STORAGE), {
-          message: FileExceptionMessages.INVALID_FILE_NAME,
-        });
+        assert.throws(
+          () => File.from(`gs://mybucket/${invalidName}`, STORAGE),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
       });
     }
   });
