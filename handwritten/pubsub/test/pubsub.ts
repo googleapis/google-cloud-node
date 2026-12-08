@@ -1070,15 +1070,6 @@ describe('PubSub', () => {
       assert.strictEqual(pubsub.options?.sslCreds, undefined);
     });
 
-    it('should enable emulator mode for explicit http:// non-loopback apiEndpoint', () => {
-      pubsub!.options!.apiEndpoint = 'http://emulator-host:8085';
-      pubsub.determineBaseUrl_();
-      assert.strictEqual(pubsub.options?.servicePath, 'emulator-host');
-      assert.strictEqual(pubsub.options?.port, 8085);
-      assert.strictEqual(pubsub.isEmulator, true);
-      assert.strictEqual(pubsub.options?.sslCreds, fakeCreds);
-    });
-
     it('should enable emulator mode for non-loopback PUBSUB_EMULATOR_HOST', () => {
       setHost('emulator-host:8085');
       pubsub.determineBaseUrl_();
