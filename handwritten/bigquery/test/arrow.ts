@@ -2919,11 +2919,25 @@ describe('Arrow Support', () => {
       );
     });
 
-    it('should reject BIGQUERY_EMULATOR_HOST alone or with default apiEndpoint', () => {
+    it('should reject BIGQUERY_EMULATOR_HOST alone or with apiEndpoint', () => {
       const cases = [
+        // BIGQUERY_EMULATOR_HOST alone (no apiEndpoint): always rejected, even
+        // when set to the default host or baseUrl, because BigQuery derives
+        // both apiEndpoint and baseUrl from it so they cannot simultaneously
+        // match `https://bigquery.<ud>` and `https://bigquery.<ud>/bigquery/v2`.
         {emulator: 'http://localhost:9050'},
         {emulator: 'localhost:9050'},
         {emulator: ''},
+        {emulator: 'https://bigquery.googleapis.com'},
+        {emulator: 'https://bigquery.googleapis.com/bigquery/v2'},
+        // BIGQUERY_EMULATOR_HOST with apiEndpoint: rejected whenever either
+        // apiEndpoint or baseUrl (still sourced from BIGQUERY_EMULATOR_HOST)
+        // is not the canonical default for universeDomain, even if both match
+        // each other.
+        {
+          emulator: 'http://localhost:9050',
+          apiEndpoint: 'http://localhost:9050',
+        },
         {
           emulator: 'http://localhost:9050',
           apiEndpoint: 'https://bigquery.googleapis.com',
@@ -2951,12 +2965,16 @@ describe('Arrow Support', () => {
       ];
       for (const {emulator, apiEndpoint} of cases) {
         process.env.BIGQUERY_EMULATOR_HOST = emulator;
-        const bq = new BigQuery({projectId: 'test-project', apiEndpoint});
+        const bq = new BigQuery(
+          apiEndpoint
+            ? {projectId: 'test-project', apiEndpoint}
+            : {projectId: 'test-project'},
+        );
         const spy = makeStorageSpy();
         assert.throws(
           () => getStorageReadClient(bq, spy.storage),
           /Arrow requires default endpoint for universeDomain\./,
-          `expected emulator=${JSON.stringify(emulator)} to be rejected`,
+          `expected emulator=${JSON.stringify(emulator)} apiEndpoint=${JSON.stringify(apiEndpoint)} to be rejected`,
         );
         assert.strictEqual(spy.getCalls(), 0);
       }
