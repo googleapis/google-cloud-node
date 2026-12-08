@@ -383,15 +383,45 @@ describe('BigQuery', () => {
         );
       });
 
-      it('should treat empty GOOGLE_CLOUD_UNIVERSE_DOMAIN as unset', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+      it('should trim surrounding whitespace from universeDomain', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '  env-tpc.example.com///  ';
         bq = new BigQuery();
-        assert.strictEqual(bq.universeDomain, 'googleapis.com');
+        assert.strictEqual(bq.universeDomain, 'env-tpc.example.com');
         assert.strictEqual(
           bq.calledWith_[0].apiEndpoint,
-          'https://bigquery.googleapis.com',
+          'https://bigquery.env-tpc.example.com',
         );
-        assert.strictEqual(bq.calledWith_[1].universeDomain, 'googleapis.com');
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'env-tpc.example.com',
+        );
+
+        bq = new BigQuery({universeDomain: '  opt-tpc.example.com/  '});
+        assert.strictEqual(bq.universeDomain, 'opt-tpc.example.com');
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'https://bigquery.opt-tpc.example.com',
+        );
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'opt-tpc.example.com',
+        );
+      });
+
+      it('should treat empty or whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN as unset', () => {
+        for (const rawEnv of ['', '   ']) {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = rawEnv;
+          bq = new BigQuery();
+          assert.strictEqual(bq.universeDomain, 'googleapis.com');
+          assert.strictEqual(
+            bq.calledWith_[0].apiEndpoint,
+            'https://bigquery.googleapis.com',
+          );
+          assert.strictEqual(
+            bq.calledWith_[1].universeDomain,
+            'googleapis.com',
+          );
+        }
       });
 
       it('should throw when resolved universeDomain is empty after sanitization', () => {
@@ -401,10 +431,23 @@ describe('BigQuery', () => {
           /The universe domain cannot be an empty string\./,
         );
         assert.throws(
+          () => new BigQuery({universeDomain: '   '}),
+          /The universe domain cannot be an empty string\./,
+        );
+        assert.throws(
           () => new BigQuery({universeDomain: '///'}),
           /The universe domain cannot be an empty string\./,
         );
+        assert.throws(
+          () => new BigQuery({universeDomain: '  ///  '}),
+          /The universe domain cannot be an empty string\./,
+        );
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '///';
+        assert.throws(
+          () => new BigQuery(),
+          /The universe domain cannot be an empty string\./,
+        );
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '  ///  ';
         assert.throws(
           () => new BigQuery(),
           /The universe domain cannot be an empty string\./,

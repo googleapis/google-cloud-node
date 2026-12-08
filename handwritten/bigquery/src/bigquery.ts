@@ -273,7 +273,7 @@ export interface BigQueryOptions extends GoogleAuthOptions {
   userAgent?: string;
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `bigquery.googleapis.com`.
+   * Defaults to `bigquery.<universeDomain>`.
    */
   apiEndpoint?: string;
 
@@ -464,7 +464,7 @@ export class BigQuery extends Service {
   constructor(options: BigQueryOptions = {}) {
     const universeDomain = BigQuery.sanitizeDomain(
       options.universeDomain ??
-        (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN || 'googleapis.com'),
+        (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN?.trim() || 'googleapis.com'),
     );
     const servicePath = 'bigquery';
 
@@ -641,7 +641,7 @@ export class BigQuery extends Service {
   }
 
   private static sanitizeDomain(url: string) {
-    return url.replace(/\/+$/, ''); // Remove trailing slashes
+    return url.trim().replace(/\/+$/, ''); // Remove surrounding whitespace and trailing slashes
   }
 
   /**
