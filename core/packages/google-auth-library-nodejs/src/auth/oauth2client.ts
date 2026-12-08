@@ -29,6 +29,7 @@ import {createCrypto, JwkCertificate, hasBrowserCrypto} from '../crypto/crypto';
 import {
   AuthClient,
   AuthClientOptions,
+  DEFAULT_UNIVERSE,
   GetAccessTokenResponse,
   BodyResponseCallback,
 } from './authclient';
@@ -1127,7 +1128,22 @@ export class OAuth2Client extends AuthClient {
     reAuthRetried = false,
   ): Promise<GaxiosResponse<T>> {
     try {
-      const r = await this.getRequestMetadataAsync();
+      let requestUrl: string | undefined;
+      if (
+        this.universeDomain !== DEFAULT_UNIVERSE &&
+        (opts.url || opts.baseURL)
+      ) {
+        const rawUrl = (opts.url || '').toString();
+        try {
+          const parsed = opts.baseURL
+            ? new URL(rawUrl, opts.baseURL.toString())
+            : new URL(rawUrl);
+          requestUrl = `${parsed.origin}/`;
+        } catch {
+          requestUrl = rawUrl || opts.baseURL?.toString();
+        }
+      }
+      const r = await this.getRequestMetadataAsync(requestUrl);
       opts.headers = Gaxios.mergeHeaders(opts.headers);
 
       this.addUserProjectAndAuthHeaders(opts.headers, r.headers);

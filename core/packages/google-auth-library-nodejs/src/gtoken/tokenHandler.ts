@@ -15,6 +15,7 @@
 import {getToken, TokenData} from './getToken';
 import {TokenOptions} from './tokenOptions';
 import {getCredentials, Credentials} from './getCredentials';
+import {DEFAULT_UNIVERSE} from '../auth/authclient';
 /**
  * Manages the fetching and caching of access tokens.
  */
@@ -51,6 +52,17 @@ class TokenHandler {
       this.tokenOptions.key = credentials.privateKey;
       this.tokenOptions.email = credentials.clientEmail;
       this.tokenOptions.iss = this.tokenOptions.iss || credentials.clientEmail;
+      if (!this.tokenOptions.universeDomain && credentials.universeDomain) {
+        this.tokenOptions.universeDomain = credentials.universeDomain;
+      }
+    }
+    if (
+      this.tokenOptions.universeDomain &&
+      this.tokenOptions.universeDomain !== DEFAULT_UNIVERSE
+    ) {
+      throw new RangeError(
+        `GoogleToken is not supported in universes other than ${DEFAULT_UNIVERSE}.`,
+      );
     }
   }
 
