@@ -1781,6 +1781,148 @@ describe('googleauth', () => {
         assert.notEqual(universe_domain, DEFAULT_UNIVERSE);
         assert.equal(await auth.getUniverseDomain(), universe_domain);
       });
+
+      it('should return DEFAULT_UNIVERSE when no ADC credentials are found', async () => {
+        sandbox
+          .stub(auth, 'getClient')
+          .rejects(new Error(GoogleAuthExceptionMessages.NO_ADC_FOUND));
+
+        assert.strictEqual(await auth.getUniverseDomain(), DEFAULT_UNIVERSE);
+      });
+
+      it('should propagate non-NO_ADC_FOUND errors instead of defaulting to googleapis.com', async () => {
+        const failure = new Error('Credential preparation failed');
+        sandbox.stub(auth, 'getClient').rejects(failure);
+
+        await assert.rejects(auth.getUniverseDomain(), err => err === failure);
+      });
+
+      it('should roll back cachedCredential and fail closed when external account project lookup fails', async () => {
+        const tmpDir = fs.mkdtempSync(
+          path.join(os.tmpdir(), 'external-account-rollback-'),
+        );
+        const tmpFile = path.join(tmpDir, 'external-account.json');
+        const customUniverse = 'example.com';
+        fs.writeFileSync(
+          tmpFile,
+          JSON.stringify({
+            type: EXTERNAL_ACCOUNT_TYPE,
+            audience:
+              '//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/pool/providers/provider',
+            subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+            token_url: `https://sts.${customUniverse}/v1/token`,
+            universe_domain: customUniverse,
+            credential_source: {
+              file: tmpFile,
+            },
+          }),
+        );
+
+        try {
+          mockEnvVar('GOOGLE_APPLICATION_CREDENTIALS', tmpFile);
+          mockEnvVar('PATH', '');
+          sandbox.stub(gcpMetadata, 'project').rejects(new Error('not GCE'));
+          const crmError = new Error('CRM 403 Forbidden');
+          let rejectInFlight!: (err: Error) => void;
+          let markStarted!: () => void;
+          const started = new Promise<void>(resolve => {
+            markStarted = resolve;
+          });
+          sandbox
+            .stub(BaseExternalAccountClient.prototype, 'getProjectId')
+            .onFirstCall()
+            .callsFake(() => {
+              markStarted();
+              return new Promise<string>((_resolve, reject) => {
+                rejectInFlight = reject;
+              });
+            })
+            .onSecondCall()
+            .rejects(crmError)
+            .onThirdCall()
+            .resolves('recovered-project');
+
+          const inFlightUniverse = auth.getUniverseDomain();
+          await started;
+          assert.strictEqual(auth.cachedCredential, null);
+          const concurrentClient = auth.getClient();
+          rejectInFlight(crmError);
+
+          await assert.rejects(inFlightUniverse, err => err === crmError);
+          await assert.rejects(concurrentClient, err => err === crmError);
+          assert.strictEqual(auth.cachedCredential, null);
+          const jsonAfterFailure = auth.jsonContent;
+          assert.strictEqual(jsonAfterFailure, null);
+          await assert.rejects(auth.getClient(), err => err === crmError);
+          assert.strictEqual(await auth.getUniverseDomain(), customUniverse);
+          assert.ok(auth.jsonContent && 'universe_domain' in auth.jsonContent);
+          assert.strictEqual(auth.jsonContent.universe_domain, customUniverse);
+        } finally {
+          fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
+      });
+
+      it('should not poison cachedCredential or jsonContent when getProjectId precedes getClient on external account failure', async () => {
+        const tmpDir = fs.mkdtempSync(
+          path.join(os.tmpdir(), 'external-account-projectid-first-'),
+        );
+        const tmpFile = path.join(tmpDir, 'external-account.json');
+        const customUniverse = 'example.com';
+        fs.writeFileSync(
+          tmpFile,
+          JSON.stringify({
+            type: EXTERNAL_ACCOUNT_TYPE,
+            audience:
+              '//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/pool/providers/provider',
+            subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+            token_url: `https://sts.${customUniverse}/v1/token`,
+            universe_domain: customUniverse,
+            credential_source: {
+              file: tmpFile,
+            },
+          }),
+        );
+
+        try {
+          mockEnvVar('GOOGLE_APPLICATION_CREDENTIALS', tmpFile);
+          mockEnvVar('GOOGLE_CLOUD_QUOTA_PROJECT', 'quota-proj');
+          mockEnvVar('PATH', '');
+          sandbox.stub(gcpMetadata, 'project').rejects(new Error('not GCE'));
+          const crmError = new Error('CRM 403 Forbidden');
+          const observedUniverses: string[] = [];
+          sandbox
+            .stub(BaseExternalAccountClient.prototype, 'getProjectId')
+            .onFirstCall()
+            .callsFake(async function (this: BaseExternalAccountClient) {
+              observedUniverses.push(this.universeDomain);
+              throw crmError;
+            })
+            .onSecondCall()
+            .callsFake(async function (this: BaseExternalAccountClient) {
+              observedUniverses.push(this.universeDomain);
+              return 'recovered-project';
+            });
+
+          const overrideUniverse = 'override.example.com';
+          const authWithOverride = new GoogleAuth({
+            universeDomain: overrideUniverse,
+          });
+
+          await assert.rejects(
+            authWithOverride.getProjectId(),
+            err => err === crmError,
+          );
+          assert.deepStrictEqual(observedUniverses, [overrideUniverse]);
+          assert.strictEqual(authWithOverride.cachedCredential, null);
+          assert.strictEqual(authWithOverride.jsonContent, null);
+
+          const client = await authWithOverride.getClient();
+          assert.strictEqual(client.universeDomain, overrideUniverse);
+          assert.strictEqual(client.quotaProjectId, 'quota-proj');
+        } finally {
+          fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
+      });
     });
 
     function mockApplicationDefaultCredentials(path: string) {
