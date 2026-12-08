@@ -3617,6 +3617,12 @@ export namespace google {
 
                         /** InstanceSelection rank */
                         rank?: (number|null);
+
+                        /** InstanceSelection disks */
+                        disks?: (google.cloud.batch.v1.AllocationPolicy.IAttachedDisk[]|null);
+
+                        /** InstanceSelection bootDisk */
+                        bootDisk?: (google.cloud.batch.v1.AllocationPolicy.IDisk|null);
                     }
 
                     /** Represents an InstanceSelection. */
@@ -3633,6 +3639,12 @@ export namespace google {
 
                         /** InstanceSelection rank. */
                         public rank?: (number|null);
+
+                        /** InstanceSelection disks. */
+                        public disks: google.cloud.batch.v1.AllocationPolicy.IAttachedDisk[];
+
+                        /** InstanceSelection bootDisk. */
+                        public bootDisk?: (google.cloud.batch.v1.AllocationPolicy.IDisk|null);
 
                         /**
                          * Creates a new InstanceSelection instance using the specified properties.
