@@ -2123,6 +2123,45 @@ describe('Bucket', () => {
         done();
       });
     });
+
+    it('should pass invalid object name error from listing item to callback', async () => {
+      const apiResponse = {status: 200, data: {items: [{name: '..'}]}};
+      bucket.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          if (typeof callback === 'function') {
+            process.nextTick(() =>
+              callback(null, apiResponse.data, apiResponse),
+            );
+          }
+          return Promise.resolve(apiResponse);
+        });
+
+      await new Promise<void>((resolve, reject) => {
+        bucket.getFiles(
+          {autoPaginate: false},
+          (err, files, nextQuery, resp) => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              assert.strictEqual(files, null);
+              assert.strictEqual(nextQuery, null);
+              assert.strictEqual(resp, apiResponse);
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          },
+        );
+      });
+
+      await assert.rejects(bucket.getFiles(), {
+        message: FileExceptionMessages.INVALID_FILE_NAME,
+      });
+    });
   });
 
   describe('getLabels', () => {

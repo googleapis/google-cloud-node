@@ -39,7 +39,11 @@ import {AuthClient, GoogleAuth} from 'google-auth-library';
 import {tmpdir} from 'os';
 import fs, {promises as fsp, Stats} from 'fs';
 import * as sinon from 'sinon';
-import {DownloadResponseWithStatus, SkipReason} from '../src/file.js';
+import {
+  DownloadResponseWithStatus,
+  FileExceptionMessages,
+  SkipReason,
+} from '../src/file.js';
 
 describe('Transfer Manager', () => {
   const BUCKET_NAME = 'test-bucket';
@@ -1174,6 +1178,40 @@ describe('Transfer Manager', () => {
 
       assert.strictEqual(fakeHelper.uploadPart.calledOnce, true);
       assert.strictEqual(assertionMade, true);
+    });
+
+    describe('dot-segment path validation', () => {
+      let requestStub: sinon.SinonStub;
+
+      beforeEach(() => {
+        const authClient = new GoogleAuth();
+        requestStub = sandbox.stub(authClient, 'request');
+        sandbox.stub(authClient, 'getClient').resolves();
+        transferManager.bucket.storage.storageTransport.authClient = authClient;
+      });
+
+      it('should reject dot-only uploadName ".." before authClient.request is invoked', async () => {
+        await assert.rejects(
+          transferManager.uploadFileInChunks(filePath, {uploadName: '..'}),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        assert.strictEqual(requestStub.called, false);
+      });
+
+      it('should reject dot-segment uploadName "a/../b" before authClient.request is invoked', async () => {
+        await assert.rejects(
+          transferManager.uploadFileInChunks(filePath, {
+            uploadName: 'a/../b',
+          }),
+          {
+            message:
+              "Invalid request URL: path cannot contain '.' or '..' segments.",
+          },
+        );
+        assert.strictEqual(requestStub.called, false);
+      });
     });
   });
 });

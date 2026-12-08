@@ -21,10 +21,6 @@ import {File} from './file.js';
 import {encodeObjectName, encodePathSegment} from './util.js';
 import {GaxiosError} from 'gaxios';
 
-function toError(err: unknown): Error {
-  return err instanceof Error ? err : new Error(String(err));
-}
-
 function buildAclUrl(parent: ServiceObjectParent, path: string): string {
   if (parent instanceof File) {
     const bucket = parent.parent;
@@ -539,18 +535,12 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    let url: string;
-    try {
-      url = buildAclUrl(this.parent, this.pathPrefix);
-    } catch (err) {
-      const error = toError(err);
-      if (callback) {
-        // AddAclCallback retains legacy `GaxiosError | null` typing for
-        // backwards compatibility, matching the catch handler below.
-        callback(error as GaxiosError);
-        return;
-      }
-      throw error;
+    const url = this.#resolveAclUrl(
+      () => buildAclUrl(this.parent, this.pathPrefix),
+      callback,
+    );
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport
@@ -663,19 +653,16 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    let url: string;
-    try {
-      url = buildAclUrl(
-        this.parent,
-        `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
-      );
-    } catch (err) {
-      const error = toError(err);
-      if (callback) {
-        callback(error);
-        return;
-      }
-      throw error;
+    const url = this.#resolveAclUrl(
+      () =>
+        buildAclUrl(
+          this.parent,
+          `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
+        ),
+      callback,
+    );
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport
@@ -790,7 +777,6 @@ class Acl extends AclRoleAccessorMethods {
       typeof optionsOrCallback === 'function' ? optionsOrCallback : cb;
     const query = {} as AclQuery;
 
-    let path = `${this.pathPrefix}`;
     if (options) {
       if (options.generation) {
         query.generation = options.generation;
@@ -801,19 +787,14 @@ class Acl extends AclRoleAccessorMethods {
       }
     }
 
-    let url: string;
-    try {
-      if (options) {
-        path = `${path}/${encodePathSegment(options.entity, 'ACL entity')}`;
-      }
-      url = buildAclUrl(this.parent, path);
-    } catch (err) {
-      const error = toError(err);
-      if (callback) {
-        callback(error);
-        return;
-      }
-      throw error;
+    const url = this.#resolveAclUrl(() => {
+      const path = options
+        ? `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`
+        : this.pathPrefix;
+      return buildAclUrl(this.parent, path);
+    }, callback);
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport
@@ -917,19 +898,16 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    let url: string;
-    try {
-      url = buildAclUrl(
-        this.parent,
-        `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
-      );
-    } catch (err) {
-      const error = toError(err);
-      if (callback) {
-        callback(error);
-        return;
-      }
-      throw error;
+    const url = this.#resolveAclUrl(
+      () =>
+        buildAclUrl(
+          this.parent,
+          `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
+        ),
+      callback,
+    );
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport
@@ -955,6 +933,24 @@ class Acl extends AclRoleAccessorMethods {
         },
       )
       .catch(err => callback!(err));
+  }
+
+  #resolveAclUrl(
+    buildUrl: () => string,
+    callback?: (err: GaxiosError) => void,
+  ): string | undefined {
+    try {
+      return buildUrl();
+    } catch (err) {
+      const error = err instanceof Error ? err : new Error(String(err));
+      if (callback) {
+        // AddAclCallback retains legacy `GaxiosError | null` typing for
+        // backwards compatibility, matching the catch handler below.
+        callback(error as GaxiosError);
+        return undefined;
+      }
+      throw error;
+    }
   }
 
   /**

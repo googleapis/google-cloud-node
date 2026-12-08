@@ -3093,27 +3093,34 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
             return;
           }
           const itemsArray = data?.items ?? [];
-          const files = itemsArray.map((file: FileMetadata) => {
-            const options = {} as FileOptions;
+          let files: Array<File | FileMetadata>;
+          try {
+            files = itemsArray.map((file: FileMetadata) => {
+              const options = {} as FileOptions;
 
-            if (query.fields) {
-              const fileInstance = file;
+              if (query.fields) {
+                const fileInstance = file;
+                return fileInstance;
+              }
+
+              if (query.versions) {
+                options.generation = file.generation;
+              }
+
+              if (file.kmsKeyName) {
+                options.kmsKeyName = file.kmsKeyName;
+              }
+
+              const fileInstance = this.file(file.name!, options);
+              fileInstance.metadata = file;
+
               return fileInstance;
-            }
-
-            if (query.versions) {
-              options.generation = file.generation;
-            }
-
-            if (file.kmsKeyName) {
-              options.kmsKeyName = file.kmsKeyName;
-            }
-
-            const fileInstance = this.file(file.name!, options);
-            fileInstance.metadata = file;
-
-            return fileInstance;
-          });
+            });
+          } catch (mapErr) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (callback as any)(mapErr, null, null, resp);
+            return;
+          }
 
           let nextQuery: object | null = null;
           if (data?.nextPageToken) {
