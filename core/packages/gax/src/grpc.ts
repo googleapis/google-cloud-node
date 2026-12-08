@@ -241,10 +241,8 @@ export class GrpcClient {
         !options.authClient &&
         !options.clientOptions?.universeDomain,
       );
-      if (isApiKeyOnly) {
-        if (this._universeDomain) {
-          authOptions.universeDomain = this._universeDomain;
-        }
+      if (isApiKeyOnly && this._universeDomain) {
+        authOptions.universeDomain = this._universeDomain;
       } else {
         delete authOptions.universeDomain;
       }
