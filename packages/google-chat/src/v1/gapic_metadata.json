@@ -140,6 +140,11 @@
                 "updateSpaceReadState"
               ]
             },
+            "UpdateThreadReadState": {
+              "methods": [
+                "updateThreadReadState"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "getThreadReadState"
@@ -432,6 +437,11 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "updateSpaceReadState"
+              ]
+            },
+            "UpdateThreadReadState": {
+              "methods": [
+                "updateThreadReadState"
               ]
             },
             "GetThreadReadState": {

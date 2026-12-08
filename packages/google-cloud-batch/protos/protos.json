@@ -666,6 +666,13 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "instanceFlexibilityPolicy": {
+                          "type": "InstanceFlexibilityPolicy",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       },
                       "nested": {
@@ -894,6 +901,45 @@
                             "maxDistance": {
                               "type": "int64",
                               "id": 2
+                            }
+                          }
+                        },
+                        "InstanceFlexibilityPolicy": {
+                          "fields": {
+                            "instanceSelections": {
+                              "keyType": "string",
+                              "type": "InstanceSelection",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            }
+                          }
+                        },
+                        "InstanceSelection": {
+                          "oneofs": {
+                            "_rank": {
+                              "oneof": [
+                                "rank"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "machineTypes": {
+                              "rule": "repeated",
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "rank": {
+                              "type": "int32",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL",
+                                "proto3_optional": true
+                              }
                             }
                           }
                         },

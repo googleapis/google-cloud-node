@@ -724,6 +724,26 @@ export class ProjectServiceClient {
    *   Acceptable version is `2022-11-23`, and this may change over time.
    * @param {google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.SaasParams} [request.saasParams]
    *   Optional. Parameters for Agentspace.
+   * @param {google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.ProvisionIntent} [request.provisionIntent]
+   *   Optional. The caller states whether the provisioning is for the new or the
+   *   classic Gemini Enterprise experience.
+   * @param {google.cloud.discoveryengine.v1beta.IdpConfig} [request.idpConfig]
+   *   Optional. The identity provider for this location. When provided, the
+   *   location's {@link protos.google.cloud.discoveryengine.v1beta.AclConfig|AclConfig} is
+   *   set from it as part of provisioning.
+   * @param {boolean} [request.preProvisionMode]
+   *   Optional. Runs only the common project-level pre-provisioning steps
+   *   (service agents, agent identity pools, project-scoped extension bindings,
+   *   App Hub registry, Sobi agent default identity, and Sobi default Model Armor
+   *   template) without reading or writing the Customer, Collection, or UserStore
+   *   tables, CapabilityConfig, tenant project, default engine, or trial licenses
+   *   when `true`.
+   *
+   *   Assumes no customer exists yet. Customer-level or non-SOBI fields
+   *   (`accept_data_use_terms`, `data_use_terms_version`, `saas_params`,
+   *   `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected with
+   *   `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+   *   response.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
