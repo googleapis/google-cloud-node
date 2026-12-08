@@ -467,6 +467,20 @@ export namespace google {
                     public createWorkspace(request: google.cloud.dataform.v1.ICreateWorkspaceRequest): Promise<google.cloud.dataform.v1.Workspace>;
 
                     /**
+                     * Calls CreateWorkspaceLongRunning.
+                     * @param request CreateWorkspaceRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createWorkspaceLongRunning(request: google.cloud.dataform.v1.ICreateWorkspaceRequest, callback: google.cloud.dataform.v1.Dataform.CreateWorkspaceLongRunningCallback): void;
+
+                    /**
+                     * Calls CreateWorkspaceLongRunning.
+                     * @param request CreateWorkspaceRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createWorkspaceLongRunning(request: google.cloud.dataform.v1.ICreateWorkspaceRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteWorkspace.
                      * @param request DeleteWorkspaceRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Empty
@@ -1294,6 +1308,13 @@ export namespace google {
                      * @param [response] Workspace
                      */
                     type CreateWorkspaceCallback = (error: (Error|null), response?: google.cloud.dataform.v1.Workspace) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.dataform.v1.Dataform|createWorkspaceLongRunning}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateWorkspaceLongRunningCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.dataform.v1.Dataform|deleteWorkspace}.
@@ -5617,6 +5638,137 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateWorkspaceMetadata. */
+                interface ICreateWorkspaceMetadata {
+
+                    /** CreateWorkspaceMetadata createWorkspaceRequest */
+                    createWorkspaceRequest?: (google.cloud.dataform.v1.ICreateWorkspaceRequest|null);
+
+                    /** CreateWorkspaceMetadata id */
+                    id?: (string|null);
+
+                    /** CreateWorkspaceMetadata target */
+                    target?: (string|null);
+
+                    /** CreateWorkspaceMetadata state */
+                    state?: (google.cloud.dataform.v1.CreateWorkspaceMetadata.State|keyof typeof google.cloud.dataform.v1.CreateWorkspaceMetadata.State|null);
+                }
+
+                /** Represents a CreateWorkspaceMetadata. */
+                class CreateWorkspaceMetadata implements ICreateWorkspaceMetadata {
+
+                    /**
+                     * Constructs a new CreateWorkspaceMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.dataform.v1.ICreateWorkspaceMetadata);
+
+                    /** CreateWorkspaceMetadata createWorkspaceRequest. */
+                    public createWorkspaceRequest?: (google.cloud.dataform.v1.ICreateWorkspaceRequest|null);
+
+                    /** CreateWorkspaceMetadata id. */
+                    public id: string;
+
+                    /** CreateWorkspaceMetadata target. */
+                    public target: string;
+
+                    /** CreateWorkspaceMetadata state. */
+                    public state: (google.cloud.dataform.v1.CreateWorkspaceMetadata.State|keyof typeof google.cloud.dataform.v1.CreateWorkspaceMetadata.State);
+
+                    /** CreateWorkspaceMetadata request. */
+                    public request?: "createWorkspaceRequest";
+
+                    /**
+                     * Creates a new CreateWorkspaceMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateWorkspaceMetadata instance
+                     */
+                    public static create(properties?: google.cloud.dataform.v1.ICreateWorkspaceMetadata): google.cloud.dataform.v1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Encodes the specified CreateWorkspaceMetadata message. Does not implicitly {@link google.cloud.dataform.v1.CreateWorkspaceMetadata.verify|verify} messages.
+                     * @param message CreateWorkspaceMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.dataform.v1.ICreateWorkspaceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateWorkspaceMetadata message, length delimited. Does not implicitly {@link google.cloud.dataform.v1.CreateWorkspaceMetadata.verify|verify} messages.
+                     * @param message CreateWorkspaceMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.dataform.v1.ICreateWorkspaceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateWorkspaceMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateWorkspaceMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Decodes a CreateWorkspaceMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateWorkspaceMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Verifies a CreateWorkspaceMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateWorkspaceMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateWorkspaceMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Creates a plain object from a CreateWorkspaceMetadata message. Also converts values to other types if specified.
+                     * @param message CreateWorkspaceMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.dataform.v1.CreateWorkspaceMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateWorkspaceMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateWorkspaceMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace CreateWorkspaceMetadata {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        CREATED = 1,
+                        RUNNING = 2,
+                        FINISHED = 3,
+                        SUCCEEDED = 4,
+                        FAILED = 5
+                    }
                 }
 
                 /** Properties of a DeleteWorkspaceRequest. */
@@ -21782,6 +21934,20 @@ export namespace google {
                     public createWorkspace(request: google.cloud.dataform.v1beta1.ICreateWorkspaceRequest): Promise<google.cloud.dataform.v1beta1.Workspace>;
 
                     /**
+                     * Calls CreateWorkspaceLongRunning.
+                     * @param request CreateWorkspaceRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createWorkspaceLongRunning(request: google.cloud.dataform.v1beta1.ICreateWorkspaceRequest, callback: google.cloud.dataform.v1beta1.Dataform.CreateWorkspaceLongRunningCallback): void;
+
+                    /**
+                     * Calls CreateWorkspaceLongRunning.
+                     * @param request CreateWorkspaceRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createWorkspaceLongRunning(request: google.cloud.dataform.v1beta1.ICreateWorkspaceRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls DeleteWorkspace.
                      * @param request DeleteWorkspaceRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Empty
@@ -22700,6 +22866,13 @@ export namespace google {
                      * @param [response] Workspace
                      */
                     type CreateWorkspaceCallback = (error: (Error|null), response?: google.cloud.dataform.v1beta1.Workspace) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.dataform.v1beta1.Dataform|createWorkspaceLongRunning}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateWorkspaceLongRunningCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.dataform.v1beta1.Dataform|deleteWorkspace}.
@@ -27289,6 +27462,137 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateWorkspaceMetadata. */
+                interface ICreateWorkspaceMetadata {
+
+                    /** CreateWorkspaceMetadata createWorkspaceRequest */
+                    createWorkspaceRequest?: (google.cloud.dataform.v1beta1.ICreateWorkspaceRequest|null);
+
+                    /** CreateWorkspaceMetadata id */
+                    id?: (string|null);
+
+                    /** CreateWorkspaceMetadata target */
+                    target?: (string|null);
+
+                    /** CreateWorkspaceMetadata state */
+                    state?: (google.cloud.dataform.v1beta1.CreateWorkspaceMetadata.State|keyof typeof google.cloud.dataform.v1beta1.CreateWorkspaceMetadata.State|null);
+                }
+
+                /** Represents a CreateWorkspaceMetadata. */
+                class CreateWorkspaceMetadata implements ICreateWorkspaceMetadata {
+
+                    /**
+                     * Constructs a new CreateWorkspaceMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.dataform.v1beta1.ICreateWorkspaceMetadata);
+
+                    /** CreateWorkspaceMetadata createWorkspaceRequest. */
+                    public createWorkspaceRequest?: (google.cloud.dataform.v1beta1.ICreateWorkspaceRequest|null);
+
+                    /** CreateWorkspaceMetadata id. */
+                    public id: string;
+
+                    /** CreateWorkspaceMetadata target. */
+                    public target: string;
+
+                    /** CreateWorkspaceMetadata state. */
+                    public state: (google.cloud.dataform.v1beta1.CreateWorkspaceMetadata.State|keyof typeof google.cloud.dataform.v1beta1.CreateWorkspaceMetadata.State);
+
+                    /** CreateWorkspaceMetadata request. */
+                    public request?: "createWorkspaceRequest";
+
+                    /**
+                     * Creates a new CreateWorkspaceMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateWorkspaceMetadata instance
+                     */
+                    public static create(properties?: google.cloud.dataform.v1beta1.ICreateWorkspaceMetadata): google.cloud.dataform.v1beta1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Encodes the specified CreateWorkspaceMetadata message. Does not implicitly {@link google.cloud.dataform.v1beta1.CreateWorkspaceMetadata.verify|verify} messages.
+                     * @param message CreateWorkspaceMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.dataform.v1beta1.ICreateWorkspaceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateWorkspaceMetadata message, length delimited. Does not implicitly {@link google.cloud.dataform.v1beta1.CreateWorkspaceMetadata.verify|verify} messages.
+                     * @param message CreateWorkspaceMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.dataform.v1beta1.ICreateWorkspaceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateWorkspaceMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateWorkspaceMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1beta1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Decodes a CreateWorkspaceMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateWorkspaceMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1beta1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Verifies a CreateWorkspaceMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateWorkspaceMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateWorkspaceMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1beta1.CreateWorkspaceMetadata;
+
+                    /**
+                     * Creates a plain object from a CreateWorkspaceMetadata message. Also converts values to other types if specified.
+                     * @param message CreateWorkspaceMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.dataform.v1beta1.CreateWorkspaceMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateWorkspaceMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateWorkspaceMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace CreateWorkspaceMetadata {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        CREATED = 1,
+                        RUNNING = 2,
+                        FINISHED = 3,
+                        SUCCEEDED = 4,
+                        FAILED = 5
+                    }
                 }
 
                 /** Properties of a DeleteWorkspaceRequest. */
@@ -35408,6 +35712,9 @@ export namespace google {
                     /** CompilationResultAction bigqueryUnitTest */
                     bigqueryUnitTest?: (google.cloud.dataform.v1beta1.CompilationResultAction.IBigQueryUnitTest|null);
 
+                    /** CompilationResultAction propertyGraph */
+                    propertyGraph?: (google.cloud.dataform.v1beta1.CompilationResultAction.IPropertyGraph|null);
+
                     /** CompilationResultAction target */
                     target?: (google.cloud.dataform.v1beta1.ITarget|null);
 
@@ -35451,6 +35758,9 @@ export namespace google {
                     /** CompilationResultAction bigqueryUnitTest. */
                     public bigqueryUnitTest?: (google.cloud.dataform.v1beta1.CompilationResultAction.IBigQueryUnitTest|null);
 
+                    /** CompilationResultAction propertyGraph. */
+                    public propertyGraph?: (google.cloud.dataform.v1beta1.CompilationResultAction.IPropertyGraph|null);
+
                     /** CompilationResultAction target. */
                     public target?: (google.cloud.dataform.v1beta1.ITarget|null);
 
@@ -35464,7 +35774,7 @@ export namespace google {
                     public internalMetadata?: (string|null);
 
                     /** CompilationResultAction compiledObject. */
-                    public compiledObject?: ("relation"|"operations"|"assertion"|"declaration"|"notebook"|"dataPreparation"|"bigqueryUnitTest");
+                    public compiledObject?: ("relation"|"operations"|"assertion"|"declaration"|"notebook"|"dataPreparation"|"bigqueryUnitTest"|"propertyGraph");
 
                     /**
                      * Creates a new CompilationResultAction instance using the specified properties.
@@ -36828,6 +37138,735 @@ export namespace google {
                         public static getTypeUrl(typeUrlPrefix?: string): string;
                     }
 
+                    /** Properties of a PropertyGraph. */
+                    interface IPropertyGraph {
+
+                        /** PropertyGraph dependencyTargets */
+                        dependencyTargets?: (google.cloud.dataform.v1beta1.ITarget[]|null);
+
+                        /** PropertyGraph description */
+                        description?: (string|null);
+
+                        /** PropertyGraph nodes */
+                        nodes?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphNodeTable[]|null);
+
+                        /** PropertyGraph edges */
+                        edges?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEdgeTable[]|null);
+
+                        /** PropertyGraph graphBody */
+                        graphBody?: (string|null);
+
+                        /** PropertyGraph disabled */
+                        disabled?: (boolean|null);
+                    }
+
+                    /** Represents a PropertyGraph. */
+                    class PropertyGraph implements IPropertyGraph {
+
+                        /**
+                         * Constructs a new PropertyGraph.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.IPropertyGraph);
+
+                        /** PropertyGraph dependencyTargets. */
+                        public dependencyTargets: google.cloud.dataform.v1beta1.ITarget[];
+
+                        /** PropertyGraph description. */
+                        public description: string;
+
+                        /** PropertyGraph nodes. */
+                        public nodes: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphNodeTable[];
+
+                        /** PropertyGraph edges. */
+                        public edges: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEdgeTable[];
+
+                        /** PropertyGraph graphBody. */
+                        public graphBody: string;
+
+                        /** PropertyGraph disabled. */
+                        public disabled: boolean;
+
+                        /**
+                         * Creates a new PropertyGraph instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns PropertyGraph instance
+                         */
+                        public static create(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.IPropertyGraph): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph;
+
+                        /**
+                         * Encodes the specified PropertyGraph message. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.verify|verify} messages.
+                         * @param message PropertyGraph message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.dataform.v1beta1.CompilationResultAction.IPropertyGraph, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified PropertyGraph message, length delimited. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.verify|verify} messages.
+                         * @param message PropertyGraph message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.dataform.v1beta1.CompilationResultAction.IPropertyGraph, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a PropertyGraph message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns PropertyGraph
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph;
+
+                        /**
+                         * Decodes a PropertyGraph message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns PropertyGraph
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph;
+
+                        /**
+                         * Verifies a PropertyGraph message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a PropertyGraph message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns PropertyGraph
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph;
+
+                        /**
+                         * Creates a plain object from a PropertyGraph message. Also converts values to other types if specified.
+                         * @param message PropertyGraph
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this PropertyGraph to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for PropertyGraph
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace PropertyGraph {
+
+                        /** Properties of a GraphNodeTable. */
+                        interface IGraphNodeTable {
+
+                            /** GraphNodeTable nodeName */
+                            nodeName?: (string|null);
+
+                            /** GraphNodeTable dataSource */
+                            dataSource?: (google.cloud.dataform.v1beta1.ITarget|null);
+
+                            /** GraphNodeTable keys */
+                            keys?: (string[]|null);
+
+                            /** GraphNodeTable labels */
+                            labels?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel[]|null);
+                        }
+
+                        /** Represents a GraphNodeTable. */
+                        class GraphNodeTable implements IGraphNodeTable {
+
+                            /**
+                             * Constructs a new GraphNodeTable.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphNodeTable);
+
+                            /** GraphNodeTable nodeName. */
+                            public nodeName: string;
+
+                            /** GraphNodeTable dataSource. */
+                            public dataSource?: (google.cloud.dataform.v1beta1.ITarget|null);
+
+                            /** GraphNodeTable keys. */
+                            public keys: string[];
+
+                            /** GraphNodeTable labels. */
+                            public labels: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel[];
+
+                            /**
+                             * Creates a new GraphNodeTable instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns GraphNodeTable instance
+                             */
+                            public static create(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphNodeTable): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphNodeTable;
+
+                            /**
+                             * Encodes the specified GraphNodeTable message. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphNodeTable.verify|verify} messages.
+                             * @param message GraphNodeTable message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphNodeTable, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified GraphNodeTable message, length delimited. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphNodeTable.verify|verify} messages.
+                             * @param message GraphNodeTable message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphNodeTable, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a GraphNodeTable message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns GraphNodeTable
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphNodeTable;
+
+                            /**
+                             * Decodes a GraphNodeTable message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns GraphNodeTable
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphNodeTable;
+
+                            /**
+                             * Verifies a GraphNodeTable message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a GraphNodeTable message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns GraphNodeTable
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphNodeTable;
+
+                            /**
+                             * Creates a plain object from a GraphNodeTable message. Also converts values to other types if specified.
+                             * @param message GraphNodeTable
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphNodeTable, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this GraphNodeTable to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for GraphNodeTable
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** Properties of a GraphEdgeTable. */
+                        interface IGraphEdgeTable {
+
+                            /** GraphEdgeTable edgeName */
+                            edgeName?: (string|null);
+
+                            /** GraphEdgeTable dataSource */
+                            dataSource?: (google.cloud.dataform.v1beta1.ITarget|null);
+
+                            /** GraphEdgeTable keys */
+                            keys?: (string[]|null);
+
+                            /** GraphEdgeTable source */
+                            source?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint|null);
+
+                            /** GraphEdgeTable destination */
+                            destination?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint|null);
+
+                            /** GraphEdgeTable labels */
+                            labels?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel[]|null);
+                        }
+
+                        /** Represents a GraphEdgeTable. */
+                        class GraphEdgeTable implements IGraphEdgeTable {
+
+                            /**
+                             * Constructs a new GraphEdgeTable.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEdgeTable);
+
+                            /** GraphEdgeTable edgeName. */
+                            public edgeName: string;
+
+                            /** GraphEdgeTable dataSource. */
+                            public dataSource?: (google.cloud.dataform.v1beta1.ITarget|null);
+
+                            /** GraphEdgeTable keys. */
+                            public keys: string[];
+
+                            /** GraphEdgeTable source. */
+                            public source?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint|null);
+
+                            /** GraphEdgeTable destination. */
+                            public destination?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint|null);
+
+                            /** GraphEdgeTable labels. */
+                            public labels: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel[];
+
+                            /**
+                             * Creates a new GraphEdgeTable instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns GraphEdgeTable instance
+                             */
+                            public static create(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEdgeTable): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEdgeTable;
+
+                            /**
+                             * Encodes the specified GraphEdgeTable message. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEdgeTable.verify|verify} messages.
+                             * @param message GraphEdgeTable message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEdgeTable, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified GraphEdgeTable message, length delimited. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEdgeTable.verify|verify} messages.
+                             * @param message GraphEdgeTable message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEdgeTable, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a GraphEdgeTable message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns GraphEdgeTable
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEdgeTable;
+
+                            /**
+                             * Decodes a GraphEdgeTable message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns GraphEdgeTable
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEdgeTable;
+
+                            /**
+                             * Verifies a GraphEdgeTable message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a GraphEdgeTable message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns GraphEdgeTable
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEdgeTable;
+
+                            /**
+                             * Creates a plain object from a GraphEdgeTable message. Also converts values to other types if specified.
+                             * @param message GraphEdgeTable
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEdgeTable, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this GraphEdgeTable to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for GraphEdgeTable
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** Properties of a GraphLabel. */
+                        interface IGraphLabel {
+
+                            /** GraphLabel labelName */
+                            labelName?: (string|null);
+
+                            /** GraphLabel description */
+                            description?: (string|null);
+
+                            /** GraphLabel synonyms */
+                            synonyms?: (string[]|null);
+
+                            /** GraphLabel fields */
+                            fields?: (google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphField[]|null);
+
+                            /** GraphLabel allColumns */
+                            allColumns?: (boolean|null);
+
+                            /** GraphLabel excludedColumns */
+                            excludedColumns?: (string[]|null);
+
+                            /** GraphLabel isDefault */
+                            isDefault?: (boolean|null);
+                        }
+
+                        /** Represents a GraphLabel. */
+                        class GraphLabel implements IGraphLabel {
+
+                            /**
+                             * Constructs a new GraphLabel.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel);
+
+                            /** GraphLabel labelName. */
+                            public labelName: string;
+
+                            /** GraphLabel description. */
+                            public description: string;
+
+                            /** GraphLabel synonyms. */
+                            public synonyms: string[];
+
+                            /** GraphLabel fields. */
+                            public fields: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphField[];
+
+                            /** GraphLabel allColumns. */
+                            public allColumns: boolean;
+
+                            /** GraphLabel excludedColumns. */
+                            public excludedColumns: string[];
+
+                            /** GraphLabel isDefault. */
+                            public isDefault: boolean;
+
+                            /**
+                             * Creates a new GraphLabel instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns GraphLabel instance
+                             */
+                            public static create(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphLabel;
+
+                            /**
+                             * Encodes the specified GraphLabel message. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphLabel.verify|verify} messages.
+                             * @param message GraphLabel message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified GraphLabel message, length delimited. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphLabel.verify|verify} messages.
+                             * @param message GraphLabel message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphLabel, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a GraphLabel message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns GraphLabel
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphLabel;
+
+                            /**
+                             * Decodes a GraphLabel message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns GraphLabel
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphLabel;
+
+                            /**
+                             * Verifies a GraphLabel message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a GraphLabel message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns GraphLabel
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphLabel;
+
+                            /**
+                             * Creates a plain object from a GraphLabel message. Also converts values to other types if specified.
+                             * @param message GraphLabel
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphLabel, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this GraphLabel to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for GraphLabel
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** Properties of a GraphField. */
+                        interface IGraphField {
+
+                            /** GraphField fieldName */
+                            fieldName?: (string|null);
+
+                            /** GraphField expression */
+                            expression?: (string|null);
+
+                            /** GraphField description */
+                            description?: (string|null);
+
+                            /** GraphField synonyms */
+                            synonyms?: (string[]|null);
+                        }
+
+                        /** Represents a GraphField. */
+                        class GraphField implements IGraphField {
+
+                            /**
+                             * Constructs a new GraphField.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphField);
+
+                            /** GraphField fieldName. */
+                            public fieldName: string;
+
+                            /** GraphField expression. */
+                            public expression: string;
+
+                            /** GraphField description. */
+                            public description: string;
+
+                            /** GraphField synonyms. */
+                            public synonyms: string[];
+
+                            /**
+                             * Creates a new GraphField instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns GraphField instance
+                             */
+                            public static create(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphField): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphField;
+
+                            /**
+                             * Encodes the specified GraphField message. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphField.verify|verify} messages.
+                             * @param message GraphField message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphField, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified GraphField message, length delimited. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphField.verify|verify} messages.
+                             * @param message GraphField message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphField, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a GraphField message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns GraphField
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphField;
+
+                            /**
+                             * Decodes a GraphField message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns GraphField
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphField;
+
+                            /**
+                             * Verifies a GraphField message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a GraphField message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns GraphField
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphField;
+
+                            /**
+                             * Creates a plain object from a GraphField message. Also converts values to other types if specified.
+                             * @param message GraphField
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphField, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this GraphField to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for GraphField
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** Properties of a GraphEndpoint. */
+                        interface IGraphEndpoint {
+
+                            /** GraphEndpoint node */
+                            node?: (string|null);
+
+                            /** GraphEndpoint edgeColumns */
+                            edgeColumns?: (string[]|null);
+
+                            /** GraphEndpoint nodeColumns */
+                            nodeColumns?: (string[]|null);
+                        }
+
+                        /** Represents a GraphEndpoint. */
+                        class GraphEndpoint implements IGraphEndpoint {
+
+                            /**
+                             * Constructs a new GraphEndpoint.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint);
+
+                            /** GraphEndpoint node. */
+                            public node: string;
+
+                            /** GraphEndpoint edgeColumns. */
+                            public edgeColumns: string[];
+
+                            /** GraphEndpoint nodeColumns. */
+                            public nodeColumns: string[];
+
+                            /**
+                             * Creates a new GraphEndpoint instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns GraphEndpoint instance
+                             */
+                            public static create(properties?: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEndpoint;
+
+                            /**
+                             * Encodes the specified GraphEndpoint message. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEndpoint.verify|verify} messages.
+                             * @param message GraphEndpoint message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified GraphEndpoint message, length delimited. Does not implicitly {@link google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEndpoint.verify|verify} messages.
+                             * @param message GraphEndpoint message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.IGraphEndpoint, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a GraphEndpoint message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns GraphEndpoint
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEndpoint;
+
+                            /**
+                             * Decodes a GraphEndpoint message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns GraphEndpoint
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEndpoint;
+
+                            /**
+                             * Verifies a GraphEndpoint message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a GraphEndpoint message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns GraphEndpoint
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEndpoint;
+
+                            /**
+                             * Creates a plain object from a GraphEndpoint message. Also converts values to other types if specified.
+                             * @param message GraphEndpoint
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.dataform.v1beta1.CompilationResultAction.PropertyGraph.GraphEndpoint, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this GraphEndpoint to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for GraphEndpoint
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+                    }
+
                     /** Properties of a LoadConfig. */
                     interface ILoadConfig {
 
@@ -37655,6 +38694,12 @@ export namespace google {
                     /** InvocationConfig concurrentActionsLimit */
                     concurrentActionsLimit?: (number|null);
 
+                    /** InvocationConfig lineageEmissionMode */
+                    lineageEmissionMode?: (google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode|keyof typeof google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode|null);
+
+                    /** InvocationConfig effectiveLineageEmissionMode */
+                    effectiveLineageEmissionMode?: (google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode|keyof typeof google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode|null);
+
                     /** InvocationConfig executionMode */
                     executionMode?: (google.cloud.dataform.v1beta1.InvocationConfig.ExecutionMode|keyof typeof google.cloud.dataform.v1beta1.InvocationConfig.ExecutionMode|null);
                 }
@@ -37694,6 +38739,12 @@ export namespace google {
 
                     /** InvocationConfig concurrentActionsLimit. */
                     public concurrentActionsLimit?: (number|null);
+
+                    /** InvocationConfig lineageEmissionMode. */
+                    public lineageEmissionMode?: (google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode|keyof typeof google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode|null);
+
+                    /** InvocationConfig effectiveLineageEmissionMode. */
+                    public effectiveLineageEmissionMode: (google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode|keyof typeof google.cloud.dataform.v1beta1.InvocationConfig.LineageEmissionMode);
 
                     /** InvocationConfig executionMode. */
                     public executionMode: (google.cloud.dataform.v1beta1.InvocationConfig.ExecutionMode|keyof typeof google.cloud.dataform.v1beta1.InvocationConfig.ExecutionMode);
@@ -37886,6 +38937,13 @@ export namespace google {
                         QUERY_PRIORITY_UNSPECIFIED = 0,
                         INTERACTIVE = 1,
                         BATCH = 2
+                    }
+
+                    /** LineageEmissionMode enum. */
+                    enum LineageEmissionMode {
+                        LINEAGE_EMISSION_MODE_UNSPECIFIED = 0,
+                        ENABLED = 1,
+                        DISABLED = 2
                     }
 
                     /** ExecutionMode enum. */

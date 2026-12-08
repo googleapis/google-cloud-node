@@ -1,0 +1,7 @@
+[
+  "../../protos/google/cloud/agentregistry/v1/agent.proto",
+  "../../protos/google/cloud/agentregistry/v1/endpoint.proto",
+  "../../protos/google/cloud/agentregistry/v1/mcp_server.proto",
+  "../../protos/google/cloud/agentregistry/v1/properties.proto",
+  "../../protos/google/cloud/agentregistryendpoint/v1/agentregistryendpoint_service.proto"
+]
