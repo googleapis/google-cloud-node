@@ -41,6 +41,7 @@ import {
 } from './instrument';
 import {injectRequestIDIntoHeaders} from './request_id_header';
 import {isString} from './helper';
+import {PartialResultStream} from './partial-result-stream';
 
 export interface TransactionIdentifier {
   session: string | Session;
@@ -428,6 +429,56 @@ class BatchTransaction extends Snapshot {
     }
 
     this.run(partition as ExecuteSqlRequest, cb as RunCallback);
+  }
+
+  private static _isPreEncodedPartition(
+    query: string | ExecuteSqlRequest,
+  ): boolean {
+    if (typeof query === 'string' || !query.partitionToken) {
+      return false;
+    }
+    if (!query.params) {
+      return true;
+    }
+    const keys = Object.keys(query.params);
+    return (
+      keys.length === 1 &&
+      keys[0] === 'fields' &&
+      typeof query.params.fields === 'object' &&
+      query.params.fields !== null &&
+      !Array.isArray(query.params.fields)
+    );
+  }
+
+  /**
+   * Runs a SQL query on this batch transaction. If the request carries a
+   * `partitionToken` and pre-encoded `params` (as returned by
+   * {@link BatchTransaction#createQueryPartitions}), its pre-encoded `params`
+   * and `paramTypes` are preserved without re-encoding.
+   */
+  run(query: string | ExecuteSqlRequest): Promise<RunResponse>;
+  run(query: string | ExecuteSqlRequest, callback: RunCallback): void;
+  run(
+    query: string | ExecuteSqlRequest,
+    callback?: RunCallback,
+  ): void | Promise<RunResponse> {
+    if (BatchTransaction._isPreEncodedPartition(query)) {
+      return this._run(query, callback!, {preEncodedParams: true});
+    }
+    return super.run(query, callback!);
+  }
+
+  /**
+   * Streams a SQL query on this batch transaction. If the request carries a
+   * `partitionToken` and pre-encoded `params` (as returned by
+   * {@link BatchTransaction#createQueryPartitions}), its pre-encoded `params`
+   * and `paramTypes` are preserved without re-encoding.
+   */
+  runStream(query: string | ExecuteSqlRequest): PartialResultStream {
+    if (BatchTransaction._isPreEncodedPartition(query)) {
+      return this._runStream(query, {preEncodedParams: true});
+    }
+    return super.runStream(query);
   }
   /**
    * Executes partition in streaming mode.

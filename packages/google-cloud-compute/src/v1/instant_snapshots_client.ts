@@ -43,7 +43,7 @@ const version = require('../../../package.json').version;
 /**
  *  The InstantSnapshots API.
  *
- *  This client uses InstantSnapshots version 2026-09-01.
+ *  This client uses InstantSnapshots version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -223,7 +223,7 @@ export class InstantSnapshotsClient {
       opts.clientConfig || {},
       {
         'x-goog-api-client': clientHeader.join(' '),
-        'x-goog-api-version': '2026-09-01',
+        'x-goog-api-version': '2026-11-01',
       },
     );
 

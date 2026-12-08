@@ -5669,7 +5669,8 @@ export namespace google {
                     enum Type {
                         TYPE_UNSPECIFIED = 0,
                         REGIONAL = 1,
-                        GLOBAL = 2
+                        GLOBAL = 2,
+                        MULTI_REGIONAL = 3
                     }
                 }
 

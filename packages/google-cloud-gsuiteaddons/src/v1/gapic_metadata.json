@@ -50,6 +50,16 @@
                 "getInstallStatus"
               ]
             },
+            "GetChatAppConfig": {
+              "methods": [
+                "getChatAppConfig"
+              ]
+            },
+            "UpdateChatAppConfig": {
+              "methods": [
+                "updateChatAppConfig"
+              ]
+            },
             "ListDeployments": {
               "methods": [
                 "listDeployments",
@@ -100,6 +110,16 @@
             "GetInstallStatus": {
               "methods": [
                 "getInstallStatus"
+              ]
+            },
+            "GetChatAppConfig": {
+              "methods": [
+                "getChatAppConfig"
+              ]
+            },
+            "UpdateChatAppConfig": {
+              "methods": [
+                "updateChatAppConfig"
               ]
             },
             "ListDeployments": {
