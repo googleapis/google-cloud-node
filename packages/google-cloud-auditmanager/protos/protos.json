@@ -413,6 +413,12 @@
                         "SCHEDULE_STATE_DELETED": 6
                       }
                     },
+                    "ReportExportFormat": {
+                      "values": {
+                        "REPORT_EXPORT_FORMAT_UNSPECIFIED": 0,
+                        "REPORT_EXPORT_FORMAT_PDF": 1
+                      }
+                    },
                     "EnrollResourceRequest": {
                       "fields": {
                         "scope": {
@@ -565,6 +571,14 @@
                         "validateOnly": {
                           "type": "bool",
                           "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "reportExportFormats": {
+                          "rule": "repeated",
+                          "type": "ReportExportFormat",
+                          "id": 9,
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
@@ -1036,6 +1050,14 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
+                        },
+                        "reportExportFormats": {
+                          "rule": "repeated",
+                          "type": "ReportExportFormat",
+                          "id": 17,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       },
                       "nested": {
@@ -1045,7 +1067,8 @@
                             "IN_PROGRESS": 1,
                             "COMPLETED": 2,
                             "FAILED": 3,
-                            "SUMMARY_UNKNOWN": 4
+                            "SUMMARY_UNKNOWN": 4,
+                            "DONE_WITH_ERRORS": 5
                           }
                         }
                       }
@@ -1429,6 +1452,14 @@
                           "keyType": "string",
                           "type": "ParameterOverrides",
                           "id": 14,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "reportExportFormats": {
+                          "rule": "repeated",
+                          "type": "ReportExportFormat",
+                          "id": 15,
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }

@@ -402,6 +402,7 @@ export class ChatServiceClient {
       'deleteCustomEmoji',
       'getSpaceReadState',
       'updateSpaceReadState',
+      'updateThreadReadState',
       'getThreadReadState',
       'getAvailability',
       'markAsActive',
@@ -4897,6 +4898,170 @@ export class ChatServiceClient {
           {} | undefined,
         ]) => {
           this._log.debug('updateSpaceReadState response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Updates a user's read state within a thread, used to identify read and
+   * unread messages. For an example, see [Update a user's thread read
+   * state](https://developers.google.com/workspace/chat/update-thread-read-state).
+   *
+   * Requires [user
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+   * with the [authorization
+   * scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+   *
+   *   - `https://www.googleapis.com/auth/chat.users.readstate`
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.chat.v1.ThreadReadState} request.threadReadState
+   *   Required. The thread read state and fields to update.
+   *
+   *   Only supports updating read state for the calling user.
+   *
+   *   To refer to the calling user, set one of the following:
+   *
+   *   - The `me` alias. For example,
+   *   `users/me/spaces/{space}/threads/{thread}/threadReadState`.
+   *
+   *   - Their Workspace email address. For example,
+   *   `users/user@example.com/spaces/{space}/threads/{thread}/threadReadState`.
+   *
+   *   - Their user id. For example,
+   *   `users/123456789/spaces/{space}/threads/{thread}/threadReadState`.
+   *
+   *   Format: `users/{user}/spaces/{space}/threads/{thread}/threadReadState`
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Required. The field paths to update. Currently supported field paths:
+   *
+   *   - `last_read_time`
+   *
+   *   When `last_read_time` is before the latest message create time, the thread
+   *   appears as unread in the UI.
+   *
+   *   To mark the thread as read, set `last_read_time` to a timestamp equal to or
+   *   later than the latest message create time. Future timestamps are coerced to
+   *   the current request time. Setting a negative timestamp (before
+   *   `1970-01-01T00:00:00Z`) returns an `INVALID_ARGUMENT` error.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.ThreadReadState|ThreadReadState}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.update_thread_read_state.js</caption>
+   * region_tag:chat_v1_generated_ChatService_UpdateThreadReadState_async
+   */
+  updateThreadReadState(
+    request?: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateThreadReadState(
+    request: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateThreadReadState(
+    request: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    callback: Callback<
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateThreadReadState(
+    request?: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.IThreadReadState,
+          | protos.google.chat.v1.IUpdateThreadReadStateRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'thread_read_state.name': request.threadReadState!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('updateThreadReadState request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.IThreadReadState,
+          | protos.google.chat.v1.IUpdateThreadReadStateRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('updateThreadReadState response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .updateThreadReadState(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.IThreadReadState,
+          protos.google.chat.v1.IUpdateThreadReadStateRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateThreadReadState response %j', response);
           return [response, options, rawResponse];
         },
       )

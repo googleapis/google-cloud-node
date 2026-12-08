@@ -391,6 +391,11 @@
                 "getGroup"
               ]
             },
+            "GetGatewayAdvertisedRoute": {
+              "methods": [
+                "getGatewayAdvertisedRoute"
+              ]
+            },
             "CreateHub": {
               "methods": [
                 "createHub"
@@ -446,6 +451,21 @@
                 "updateGroup"
               ]
             },
+            "CreateGatewayAdvertisedRoute": {
+              "methods": [
+                "createGatewayAdvertisedRoute"
+              ]
+            },
+            "UpdateGatewayAdvertisedRoute": {
+              "methods": [
+                "updateGatewayAdvertisedRoute"
+              ]
+            },
+            "DeleteGatewayAdvertisedRoute": {
+              "methods": [
+                "deleteGatewayAdvertisedRoute"
+              ]
+            },
             "ListHubs": {
               "methods": [
                 "listHubs",
@@ -493,6 +513,13 @@
                 "listGroups",
                 "listGroupsStream",
                 "listGroupsAsync"
+              ]
+            },
+            "ListGatewayAdvertisedRoutes": {
+              "methods": [
+                "listGatewayAdvertisedRoutes",
+                "listGatewayAdvertisedRoutesStream",
+                "listGatewayAdvertisedRoutesAsync"
               ]
             }
           }
@@ -525,6 +552,11 @@
                 "getGroup"
               ]
             },
+            "GetGatewayAdvertisedRoute": {
+              "methods": [
+                "getGatewayAdvertisedRoute"
+              ]
+            },
             "CreateHub": {
               "methods": [
                 "createHub"
@@ -580,6 +612,21 @@
                 "updateGroup"
               ]
             },
+            "CreateGatewayAdvertisedRoute": {
+              "methods": [
+                "createGatewayAdvertisedRoute"
+              ]
+            },
+            "UpdateGatewayAdvertisedRoute": {
+              "methods": [
+                "updateGatewayAdvertisedRoute"
+              ]
+            },
+            "DeleteGatewayAdvertisedRoute": {
+              "methods": [
+                "deleteGatewayAdvertisedRoute"
+              ]
+            },
             "ListHubs": {
               "methods": [
                 "listHubs",
@@ -627,6 +674,13 @@
                 "listGroups",
                 "listGroupsStream",
                 "listGroupsAsync"
+              ]
+            },
+            "ListGatewayAdvertisedRoutes": {
+              "methods": [
+                "listGatewayAdvertisedRoutes",
+                "listGatewayAdvertisedRoutesStream",
+                "listGatewayAdvertisedRoutesAsync"
               ]
             }
           }
