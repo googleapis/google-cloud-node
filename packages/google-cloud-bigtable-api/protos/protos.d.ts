@@ -6807,9 +6807,6 @@ export namespace google {
 
                     /** Properties of a MemoryConfig. */
                     interface IMemoryConfig {
-
-                        /** MemoryConfig storageSizeGib */
-                        storageSizeGib?: (number|null);
                     }
 
                     /** Represents a MemoryConfig. */
@@ -6820,9 +6817,6 @@ export namespace google {
                          * @param [properties] Properties to set
                          */
                         constructor(properties?: google.bigtable.admin.v2.MemoryLayer.IMemoryConfig);
-
-                        /** MemoryConfig storageSizeGib. */
-                        public storageSizeGib: number;
 
                         /**
                          * Creates a new MemoryConfig instance using the specified properties.

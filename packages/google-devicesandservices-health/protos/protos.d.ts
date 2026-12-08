@@ -712,7 +712,8 @@ export namespace google {
                     LUTEINIZING_HORMONE_SURGE = 2,
                     ESTROGEN_SURGE = 3,
                     POSITIVE = 4,
-                    INDETERMINATE = 5
+                    INDETERMINATE = 5,
+                    OWN_METHOD = 6
                 }
 
                 /** Properties of an ActiveZoneMinutes. */
@@ -11685,6 +11686,9 @@ export namespace google {
 
                     /** OvulationTest result */
                     result?: (google.devicesandservices.health.v4.OvulationTestResult|keyof typeof google.devicesandservices.health.v4.OvulationTestResult|null);
+
+                    /** OvulationTest testType */
+                    testType?: (google.devicesandservices.health.v4.OvulationTest.TestType|keyof typeof google.devicesandservices.health.v4.OvulationTest.TestType|null);
                 }
 
                 /** Represents an OvulationTest. */
@@ -11701,6 +11705,9 @@ export namespace google {
 
                     /** OvulationTest result. */
                     public result: (google.devicesandservices.health.v4.OvulationTestResult|keyof typeof google.devicesandservices.health.v4.OvulationTestResult);
+
+                    /** OvulationTest testType. */
+                    public testType: (google.devicesandservices.health.v4.OvulationTest.TestType|keyof typeof google.devicesandservices.health.v4.OvulationTest.TestType);
 
                     /**
                      * Creates a new OvulationTest instance using the specified properties.
@@ -11778,6 +11785,17 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace OvulationTest {
+
+                    /** TestType enum. */
+                    enum TestType {
+                        TEST_TYPE_UNSPECIFIED = 0,
+                        STRIP = 1,
+                        DIGITAL = 2,
+                        OWN_METHOD = 3
+                    }
                 }
 
                 /** Properties of a Symptoms. */
@@ -11952,7 +11970,10 @@ export namespace google {
                         SWELLING = 62,
                         VAGINAL_DRYNESS = 63,
                         VAGINAL_ITCHING = 64,
-                        VOMITING = 65
+                        VOMITING = 65,
+                        LIMBS_SWELLING = 76,
+                        FACE_SWELLING = 77,
+                        NASAL_CONGESTION = 78
                     }
                 }
 
@@ -13732,6 +13753,9 @@ export namespace google {
 
                     /** ListDataPointsRequest filter */
                     filter?: (string|null);
+
+                    /** ListDataPointsRequest dataSourceFamily */
+                    dataSourceFamily?: (string|null);
                 }
 
                 /** Represents a ListDataPointsRequest. */
@@ -13754,6 +13778,9 @@ export namespace google {
 
                     /** ListDataPointsRequest filter. */
                     public filter: string;
+
+                    /** ListDataPointsRequest dataSourceFamily. */
+                    public dataSourceFamily: string;
 
                     /**
                      * Creates a new ListDataPointsRequest instance using the specified properties.
@@ -15201,6 +15228,9 @@ export namespace google {
 
                     /** DailyRollUpDataPointsResponse rollupDataPoints */
                     rollupDataPoints?: (google.devicesandservices.health.v4.IDailyRollupDataPoint[]|null);
+
+                    /** DailyRollUpDataPointsResponse nextPageToken */
+                    nextPageToken?: (string|null);
                 }
 
                 /** Represents a DailyRollUpDataPointsResponse. */
@@ -15214,6 +15244,9 @@ export namespace google {
 
                     /** DailyRollUpDataPointsResponse rollupDataPoints. */
                     public rollupDataPoints: google.devicesandservices.health.v4.IDailyRollupDataPoint[];
+
+                    /** DailyRollUpDataPointsResponse nextPageToken. */
+                    public nextPageToken: string;
 
                     /**
                      * Creates a new DailyRollUpDataPointsResponse instance using the specified properties.
@@ -20900,7 +20933,8 @@ export namespace google {
                     LUTEINIZING_HORMONE_SURGE = 2,
                     ESTROGEN_SURGE = 3,
                     POSITIVE = 4,
-                    INDETERMINATE = 5
+                    INDETERMINATE = 5,
+                    OWN_METHOD = 6
                 }
 
                 /** Properties of an ActiveZoneMinutes. */
@@ -32218,6 +32252,9 @@ export namespace google {
 
                     /** OvulationTest result */
                     result?: (google.devicesandservices.health.v4beta.OvulationTestResult|keyof typeof google.devicesandservices.health.v4beta.OvulationTestResult|null);
+
+                    /** OvulationTest testType */
+                    testType?: (google.devicesandservices.health.v4beta.OvulationTest.TestType|keyof typeof google.devicesandservices.health.v4beta.OvulationTest.TestType|null);
                 }
 
                 /** Represents an OvulationTest. */
@@ -32234,6 +32271,9 @@ export namespace google {
 
                     /** OvulationTest result. */
                     public result: (google.devicesandservices.health.v4beta.OvulationTestResult|keyof typeof google.devicesandservices.health.v4beta.OvulationTestResult);
+
+                    /** OvulationTest testType. */
+                    public testType: (google.devicesandservices.health.v4beta.OvulationTest.TestType|keyof typeof google.devicesandservices.health.v4beta.OvulationTest.TestType);
 
                     /**
                      * Creates a new OvulationTest instance using the specified properties.
@@ -32311,6 +32351,17 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace OvulationTest {
+
+                    /** TestType enum. */
+                    enum TestType {
+                        TEST_TYPE_UNSPECIFIED = 0,
+                        STRIP = 1,
+                        DIGITAL = 2,
+                        OWN_METHOD = 3
+                    }
                 }
 
                 /** Properties of a Symptoms. */
@@ -32485,7 +32536,10 @@ export namespace google {
                         SWELLING = 62,
                         VAGINAL_DRYNESS = 63,
                         VAGINAL_ITCHING = 64,
-                        VOMITING = 65
+                        VOMITING = 65,
+                        LIMBS_SWELLING = 76,
+                        FACE_SWELLING = 77,
+                        NASAL_CONGESTION = 78
                     }
                 }
 

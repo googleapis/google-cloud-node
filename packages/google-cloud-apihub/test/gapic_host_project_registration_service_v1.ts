@@ -1255,6 +1255,73 @@ describe('v1.HostProjectRegistrationServiceClient', () => {
   });
 
   describe('Path templates', () => {
+    describe('addon', async () => {
+      const fakePath = '/rendered/path/addon';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        addon: 'addonValue',
+      };
+      const client =
+        new hostprojectregistrationserviceModule.v1.HostProjectRegistrationServiceClient(
+          {
+            credentials: {client_email: 'bogus', private_key: 'bogus'},
+            projectId: 'bogus',
+          },
+        );
+      await client.initialize();
+      client.pathTemplates.addonPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.addonPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('addonPath', () => {
+        const result = client.addonPath(
+          'projectValue',
+          'locationValue',
+          'addonValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.addonPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromAddonName', () => {
+        const result = client.matchProjectFromAddonName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromAddonName', () => {
+        const result = client.matchLocationFromAddonName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAddonFromAddonName', () => {
+        const result = client.matchAddonFromAddonName(fakePath);
+        assert.strictEqual(result, 'addonValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('api', async () => {
       const fakePath = '/rendered/path/api';
       const expectedParameters = {
