@@ -100,7 +100,7 @@ import {
   CLOUD_RESOURCE_HEADER,
   addLeaderAwareRoutingHeader,
 } from './common';
-import {finished, Duplex, Readable, Transform} from 'stream';
+import {Duplex, Readable, Transform} from 'stream';
 import {PreciseDate} from '@google-cloud/precise-date';
 import {EnumKey, RequestConfig, TranslateEnumKeys, Spanner} from '.';
 import {toArray} from './helper';
@@ -3271,96 +3271,99 @@ class Database extends common.GrpcServiceObject {
         ...getQueryTraceConfig(query),
       },
       span => {
-        this.sessionFactory_.getSession((err, session) => {
+        let spanEnded = false;
+        const endSpan = (err?: Error | null) => {
+          if (spanEnded) {
+            return;
+          }
+          spanEnded = true;
           if (err) {
             setSpanError(span, err);
-            if (!proxyStream.destroyed && proxyStream.writable) {
-              proxyStream.destroy(err);
+          }
+          span.end();
+        };
+
+        let dataStream: PartialResultStream | undefined;
+        let snapshot: Snapshot | undefined;
+        let settled = false;
+
+        // Cancel the underlying query stream and end the snapshot synchronously
+        // when the caller stops consuming early (`stream.destroy()`, or the
+        // documented `this.end()` inside a 'data' handler) so subsequent rows
+        // in the same chunk cannot write after end/destroy.
+        const stopEarly = (destroyErr?: Error | null) => {
+          if (!settled) {
+            settled = true;
+            if (dataStream) {
+              dataStream.unpipe(proxyStream);
+              if (!dataStream.destroyed) {
+                dataStream.destroy();
+              }
             }
-            span.end();
+            snapshot?.end();
+          }
+          endSpan(destroyErr);
+        };
+
+        const originalDestroy = proxyStream._destroy;
+        proxyStream._destroy = function (
+          destroyErr: Error | null,
+          callback: (error?: Error | null) => void,
+        ) {
+          stopEarly(destroyErr);
+          if (typeof originalDestroy === 'function') {
+            originalDestroy.call(this, destroyErr, callback);
+          } else {
+            callback(destroyErr);
+          }
+        };
+
+        const originalEnd = proxyStream.end;
+        proxyStream.end = function (this: Transform, ...args: unknown[]) {
+          stopEarly();
+          return Reflect.apply(originalEnd, this, args);
+        } as typeof proxyStream.end;
+
+        this.sessionFactory_.getSession((err, session) => {
+          if (settled || proxyStream.destroyed || !proxyStream.writable) {
+            endSpan();
+            return;
+          }
+
+          if (err) {
+            settled = true;
+            endSpan(err);
+            proxyStream.destroy(err);
             return;
           }
 
           span.addEvent('Using Session', {'session.id': session?.id});
 
-          const snapshot = session!.snapshot(options, this.queryOptions_);
+          snapshot = session!.snapshot(options, this.queryOptions_);
+          dataStream = snapshot.runStream(query);
 
-          if (proxyStream.destroyed || !proxyStream.writable) {
-            // The caller already stopped consuming the stream before the
-            // session was acquired: do not start the query.
-            snapshot.end();
-            return;
-          }
-
-          let dataSettled = false;
-          let snapshotEnded = false;
-          let stopEarlyCalled = false;
-          const dataStream = snapshot.runStream(query);
-
-          const endSnapshotOnce = () => {
-            if (!snapshotEnded) {
-              snapshotEnded = true;
-              snapshot.end();
-            }
-          };
-
-          const cleanupEarlyStopListeners = () => {
-            proxyStream.removeListener('close', stopEarly);
-            proxyStream.removeListener('finish', stopEarly);
-          };
-
-          const markSettled = () => {
-            dataSettled = true;
-            cleanupEarlyStopListeners();
-          };
-
-          const endListener = () => {
-            markSettled();
-            endSnapshotOnce();
-          };
-
-          // When the caller stops consuming early (`stream.destroy()`, or the
-          // documented `this.end()` inside a 'data' handler), cancel the
-          // underlying query stream as well so the RPC does not stay open and
-          // the session is released promptly.
-          const stopEarly = () => {
-            if (stopEarlyCalled) {
-              return;
-            }
-            stopEarlyCalled = true;
-            cleanupEarlyStopListeners();
-            if (!dataSettled && !dataStream.destroyed) {
-              dataStream.destroy();
-            }
-            if (!dataSettled) {
-              endSnapshotOnce();
-            }
-          };
-          proxyStream.once('close', stopEarly).once('finish', stopEarly);
           dataStream
-            .once('error', err => {
-              setSpanError(span, err);
-              markSettled();
-              if (
-                !stopEarlyCalled &&
-                !proxyStream.destroyed &&
-                proxyStream.writable
-              ) {
-                proxyStream.destroy(err);
+            .on('error', streamErr => {
+              if (settled) {
+                return;
               }
-              endSnapshotOnce();
+              settled = true;
+              snapshot!.end();
+              endSpan(streamErr);
+              if (!proxyStream.destroyed && proxyStream.writable) {
+                proxyStream.destroy(streamErr);
+              }
             })
             .on('stats', stats => proxyStream.emit('stats', stats))
             .on('response', response => proxyStream.emit('response', response))
-            .once('end', endListener)
+            .once('end', () => {
+              if (!settled) {
+                settled = true;
+                snapshot!.end();
+              }
+              endSpan();
+            })
             .pipe(proxyStream);
-        });
-
-        finished(proxyStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
         });
 
         return proxyStream as PartialResultStream;
