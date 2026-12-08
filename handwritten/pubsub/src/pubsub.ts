@@ -235,10 +235,12 @@ interface GetClientCallback {
  *     the `email` option as well.
  * @property {string} [apiEndpoint] The `apiEndpoint` from options will set the
  *     host. If not set, the `PUBSUB_EMULATOR_HOST` environment variable from the
- *     gcloud SDK is honored. We also check the `CLOUD_API_ENDPOINT_OVERRIDES_PUBSUB`
+ *     gcloud SDK is honored. We also check the `CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB`
  *     environment variable used by `gcloud alpha pubsub`. Otherwise the actual API
- *     endpoint will be used. Note that if the URL doesn't end in '.googleapis.com',
- *     we will assume that it's an emulator and disable strict SSL checks.
+ *     endpoint will be used. Explicit `http://` endpoints, `PUBSUB_EMULATOR_HOST`,
+ *     and loopback hosts (`localhost`, `127.0.0.1`) default to emulator mode with
+ *     insecure gRPC credentials unless `emulatorMode` is `false`, an `https://`
+ *     scheme is used, or `sslCreds` is provided.
  * @property {string} [email] Account email address. Required when using a .pem
  *     or .p12 keyFilename.
  * @property {object} [credentials] @deprecated The `credentials` option is
@@ -808,6 +810,8 @@ export class PubSub {
     // compatibility with the `gcloud alpha` utility.
     const gcloudVarName = 'CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB';
     const emulatorVarName = 'PUBSUB_EMULATOR_HOST';
+    const usingEmulatorEnv =
+      !this.options.apiEndpoint && Boolean(process.env[emulatorVarName]);
     const apiEndpoint =
       this.options.apiEndpoint ||
       process.env[emulatorVarName] ||
@@ -817,18 +821,20 @@ export class PubSub {
     }
 
     // Parse the URL into a hostname and port, if possible.
-    const leadingProtocol = new RegExp('^https?://');
+    const leadingProtocol = new RegExp('^https?://', 'i');
     const trailingSlashes = new RegExp('(?<!/)/+$');
-    const baseUrlParts = apiEndpoint!
+    const isHttps = /^https:\/\//i.test(apiEndpoint);
+    const isHttp = /^http:\/\//i.test(apiEndpoint);
+    const baseUrlParts = apiEndpoint
       .replace(leadingProtocol, '')
       .replace(trailingSlashes, '')
       .split(':');
     this.options.servicePath = baseUrlParts[0];
     if (!baseUrlParts[1]) {
       // No port was given -- figure it out from the protocol.
-      if (apiEndpoint!.startsWith('https')) {
+      if (isHttps) {
         this.options.port = 443;
-      } else if (apiEndpoint!.startsWith('http')) {
+      } else if (isHttp) {
         this.options.port = 80;
       } else {
         this.options.port = undefined;
@@ -837,18 +843,21 @@ export class PubSub {
       this.options.port = parseInt(baseUrlParts[1], 10);
     }
 
-    // If this looks like a GCP URL of some kind, don't go into emulator
-    // mode. Otherwise, supply a fake SSL provider so a real cert isn't
-    // required for running the emulator.
-    //
-    // Note that users can provide their own URL here, especially with
-    // TPC, so the emulatorMode flag lets them override this behaviour.
-    const officialUrlMatch =
-      this.options.servicePath!.endsWith('.googleapis.com') ||
-      this.options.universeDomain;
+    // Only default to insecure emulator credentials for explicit emulator
+    // signals (`PUBSUB_EMULATOR_HOST`, `http://`, loopback hosts, or
+    // `emulatorMode: true`) so custom `https://` and non-loopback endpoints
+    // remain encrypted over TLS.
+    const isLoopbackHost =
+      this.options.servicePath === 'localhost' ||
+      this.options.servicePath === '127.0.0.1';
+    const isEmulatorEndpoint =
+      !isHttps && (usingEmulatorEnv || isHttp || isLoopbackHost);
+
     if (
-      (!officialUrlMatch && this.options.emulatorMode !== false) ||
-      this.options.emulatorMode === true
+      this.options.emulatorMode === true ||
+      (isEmulatorEndpoint &&
+        this.options.emulatorMode !== false &&
+        !this.options.sslCreds)
     ) {
       const grpcInstance = this.options.grpc || gax.grpc;
       this.options.sslCreds = grpcInstance.credentials.createInsecure();
