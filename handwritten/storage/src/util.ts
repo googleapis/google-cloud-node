@@ -88,6 +88,80 @@ export function encodeURI(uri: string, encodeSlash: boolean): string {
     .join(encodeSlash ? '%2F' : '/');
 }
 
+const DOT_PATH_SEGMENTS = new Set(['.', '..', '%2e', '%2e%2e', '.%2e', '%2e.']);
+
+/**
+ * Validates and percent-encodes a single URI path segment, rejecting `.` and
+ * `..` so WHATWG URL resolution cannot collapse the segment into a parent path.
+ *
+ * @param segment The raw path segment to encode.
+ * @param segmentName Human-readable name used in the error message.
+ * @private
+ * @internal
+ */
+export function encodePathSegment(
+  segment: string,
+  segmentName = 'path segment',
+): string {
+  if (segment === '.' || segment === '..') {
+    throw new Error(`Invalid ${segmentName}: value cannot be '.' or '..'.`);
+  }
+  return encodeURIComponent(segment);
+}
+
+/**
+ * Validates and percent-encodes a Cloud Storage object name for use as a single
+ * `/o/<object>` URI path segment. Rejects empty names as well as `.` and `..`,
+ * which are prohibited by Cloud Storage and collapsed by WHATWG URL resolution.
+ *
+ * @param name The Cloud Storage object name to validate and encode.
+ * @private
+ * @internal
+ */
+export function encodeObjectName(name: string): string {
+  if (!name) {
+    throw new Error('A file name must be specified.');
+  }
+  if (name === '.' || name === '..') {
+    throw new Error("Invalid file name: object names cannot be '.' or '..'.");
+  }
+  return encodeURIComponent(name);
+}
+
+/**
+ * Rejects request URLs whose raw path contains single- or double-dot path
+ * segments (`.`, `..`, or their WHATWG percent-encoded equivalents such as
+ * `%2e` and `%2e%2e`) before WHATWG `new URL(...)` can collapse them.
+ *
+ * @param rawUrl The raw relative or absolute request URL string.
+ * @private
+ * @internal
+ */
+export function assertNoDotPathSegments(rawUrl: string): void {
+  // Mirror WHATWG URL preprocessing: strip ASCII tab/newline and trim C0/space.
+  const withoutTabsOrNewlines = rawUrl.replace(/[\t\n\r]/g, '');
+  let start = 0;
+  let end = withoutTabsOrNewlines.length;
+  while (start < end && withoutTabsOrNewlines.charCodeAt(start) <= 0x20) {
+    start++;
+  }
+  while (end > start && withoutTabsOrNewlines.charCodeAt(end - 1) <= 0x20) {
+    end--;
+  }
+  const cleaned = withoutTabsOrNewlines.slice(start, end);
+  const withoutQueryOrHash = cleaned.split(/[?#]/, 1)[0];
+  const rawPath = withoutQueryOrHash.replace(
+    /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:(?:[/\\]{2}[^/\\]*)?|[/\\]{2}[^/\\]*)/,
+    '',
+  );
+  const segments = rawPath.split(/[/\\]/);
+  if (segments.some(segment => DOT_PATH_SEGMENTS.has(segment.toLowerCase()))) {
+    throw new Error(
+      "Invalid request URL: path cannot contain '.' or '..' segments.",
+    );
+  }
+}
+
 /**
  * Serialize an object to a URL query string using util.encodeURI(uri, true).
  * @param {string} url The object to serialize.

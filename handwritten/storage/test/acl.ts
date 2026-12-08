@@ -19,6 +19,7 @@ import {AccessControlObject, Acl, AclRoleAccessorMethods} from '../src/acl.js';
 import {StorageTransport} from '../src/storage-transport.js';
 import * as sinon from 'sinon';
 import {Bucket} from '../src/bucket.js';
+import {File, FileExceptionMessages} from '../src/file.js';
 import {GaxiosError, GaxiosOptionsPrepared, GaxiosResponse} from 'gaxios';
 
 describe('storage/acl', () => {
@@ -542,6 +543,90 @@ describe('storage/acl', () => {
         projectTeam,
       });
     });
+  });
+
+  describe('path segment validation', () => {
+    for (const invalidEntity of ['.', '..']) {
+      it(`should reject dot-only entity "${invalidEntity}" in delete, get, and update`, async () => {
+        const makeRequestStub = sandbox.stub().resolves({});
+        acl.storageTransport.makeRequest = makeRequestStub;
+
+        await assert.rejects(acl.delete({entity: invalidEntity}), {
+          message: "Invalid ACL entity: value cannot be '.' or '..'.",
+        });
+        await assert.rejects(acl.get({entity: invalidEntity}), {
+          message: "Invalid ACL entity: value cannot be '.' or '..'.",
+        });
+        await assert.rejects(acl.update({entity: invalidEntity, role: ROLE}), {
+          message: "Invalid ACL entity: value cannot be '.' or '..'.",
+        });
+        assert.strictEqual(makeRequestStub.called, false);
+      });
+
+      it(`should pass dot-only entity "${invalidEntity}" errors to callback`, done => {
+        const makeRequestStub = sandbox.stub().resolves({});
+        acl.storageTransport.makeRequest = makeRequestStub;
+
+        acl.get({entity: invalidEntity}, err => {
+          assert.ok(err instanceof Error);
+          assert.strictEqual(
+            err.message,
+            "Invalid ACL entity: value cannot be '.' or '..'.",
+          );
+          assert.strictEqual(makeRequestStub.called, false);
+          done();
+        });
+      });
+    }
+
+    for (const invalidName of ['.', '..']) {
+      it(`should reject mutated file name "${invalidName}" across add, delete, get, and update`, async () => {
+        const storage = new Storage({projectId: 'project-id'});
+        const makeRequestStub = sandbox.stub().resolves({});
+        storage.storageTransport.makeRequest = makeRequestStub;
+        const realBucket = new Bucket(storage, 'my-bucket');
+        const file = realBucket.file('valid-name');
+        file.name = invalidName;
+
+        await assert.rejects(file.acl.add({entity: ENTITY, role: ROLE}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(file.acl.delete({entity: ENTITY}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(file.acl.get(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(file.acl.get({entity: ENTITY}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(file.acl.update({entity: ENTITY, role: ROLE}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(makeRequestStub.called, false);
+      });
+    }
+
+    for (const validName of ['.gitignore', 'folder/../file']) {
+      it(`should target the object ACL endpoint for valid dot-containing file "${validName}"`, async () => {
+        const storage = new Storage({projectId: 'project-id'});
+        const makeRequestStub = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(null, {entity: ENTITY, role: ROLE});
+            return Promise.resolve({data: {entity: ENTITY, role: ROLE}});
+          });
+        storage.storageTransport.makeRequest = makeRequestStub;
+        const realBucket = new Bucket(storage, 'my-bucket');
+        const file = realBucket.file(validName);
+
+        await file.acl.add({entity: ENTITY, role: ROLE});
+        assert.strictEqual(
+          makeRequestStub.firstCall.args[0].url,
+          `/storage/v1/b/my-bucket/o/${encodeURIComponent(validName)}/acl`,
+        );
+      });
+    }
   });
 });
 

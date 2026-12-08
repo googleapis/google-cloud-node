@@ -43,7 +43,10 @@ import {
   IpFilter,
 } from '../src/bucket.js';
 import mime from 'mime';
-import {CreateWriteStreamOptionsInternal} from '../src/file.js';
+import {
+  CreateWriteStreamOptionsInternal,
+  FileExceptionMessages,
+} from '../src/file.js';
 import {convertObjKeysToSnakeCase, getDirName} from '../src/util.js';
 import {DeleteOptions, util} from '../src/nodejs-common/index.js';
 import {RetryOptions} from '../src/nodejs-common/util.js';
@@ -687,6 +690,21 @@ describe('Bucket', () => {
 
       bucket.combine(sources, destination, done);
     });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should reject a mutated dot-only destination file name "${invalidName}" without sending a request`, async () => {
+        const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
+        const destination = bucket.file('destination.txt');
+        destination.name = invalidName;
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+
+        await assert.rejects(bucket.combine(sources, destination), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(makeRequestStub.called, false);
+      });
+    }
 
     it('should send a source generation value if available', done => {
       const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
@@ -1706,6 +1724,30 @@ describe('Bucket', () => {
         },
       );
     });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should throw if name is "${invalidName}"`, () => {
+        assert.throws(
+          () => {
+            bucket.file(invalidName);
+          },
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              FileExceptionMessages.INVALID_FILE_NAME,
+            );
+            return true;
+          },
+        );
+      });
+    }
+
+    for (const validName of ['.env', '.gitignore', 'folder/../file']) {
+      it(`should allow valid dot-containing name "${validName}"`, () => {
+        const dotFile = bucket.file(validName);
+        assert.strictEqual(dotFile.name, validName);
+      });
+    }
 
     it('should return a File object', () => {
       assert(file instanceof File);

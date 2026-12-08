@@ -32,6 +32,7 @@ import AsyncRetry from 'async-retry';
 import {randomUUID} from 'crypto';
 import {
   convertObjKeysToSnakeCase,
+  encodeObjectName,
   handleContextValidation,
   getMime,
   getPLimit,
@@ -1845,7 +1846,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           .makeRequest(
             {
               method: 'POST',
-              url: `/storage/v1/b/${this.name}/o/${encodeURIComponent(destinationFile.name)}/compose`,
+              url: `/storage/v1/b/${this.name}/o/${encodeObjectName(destinationFile.name)}/compose`,
               maxRetries,
               body: JSON.stringify({
                 destination: {
@@ -1891,6 +1892,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           )
           ?.catch(err => callback!(err, null, null));
       } catch (err) {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
         callback!(err as Error, null, null);
       }
     })();

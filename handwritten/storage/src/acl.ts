@@ -18,7 +18,20 @@ import {StorageQueryParameters, StorageTransport} from './storage-transport.js';
 import {ServiceObjectParent} from './nodejs-common/service-object.js';
 import {Bucket} from './bucket.js';
 import {File} from './file.js';
+import {encodeObjectName, encodePathSegment} from './util.js';
 import {GaxiosError} from 'gaxios';
+
+function buildAclUrl(parent: ServiceObjectParent, path: string): string {
+  if (parent instanceof File) {
+    const file = parent as File;
+    const bucket = file.parent;
+    return `/storage/v1/b/${bucket.name}/o/${encodeObjectName(file.name)}${path}`;
+  } else if (parent instanceof Bucket) {
+    const bucket = parent as Bucket;
+    return `/storage/v1/b/${bucket.name}${path}`;
+  }
+  return path;
+}
 
 export interface AclOptions {
   pathPrefix: string;
@@ -524,14 +537,15 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    let url = this.pathPrefix;
-    if (this.parent instanceof File) {
-      const file = this.parent as File;
-      const bucket = file.parent;
-      url = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url}`;
-    } else if (this.parent instanceof Bucket) {
-      const bucket = this.parent as Bucket;
-      url = `/storage/v1/b/${bucket.name}${url}`;
+    let url: string;
+    try {
+      url = buildAclUrl(this.parent, this.pathPrefix);
+    } catch (err) {
+      if (callback) {
+        callback(err as GaxiosError);
+        return;
+      }
+      throw err;
     }
 
     this.storageTransport
