@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.16.0...admanager-v0.17.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [0.16.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.15.0...admanager-v0.16.0) (2026-12-03)
 
 
