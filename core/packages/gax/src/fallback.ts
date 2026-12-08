@@ -21,7 +21,7 @@ import * as gax from './gax';
 import {setSettingsDefaultDomain} from './observability/contextUtil';
 import * as routingHeader from './routingHeader';
 import {Status} from './status';
-import {GoogleAuth, AuthClient} from 'google-auth-library';
+import {GoogleAuth, AuthClient, DEFAULT_UNIVERSE} from 'google-auth-library';
 import {OperationsClientBuilder} from './operationsClient';
 import type {GrpcClientOptions, ClientStubOptions} from './grpc';
 import {GaxCall, GRPCCall} from './apitypes';
@@ -32,7 +32,11 @@ import * as fallbackRest from './fallbackRest';
 import {isNodeJS} from './featureDetection';
 import {generateServiceStub} from './fallbackServiceStub';
 import {StreamType} from './streamingCalls/streaming';
-import {toLowerCamelCase} from './util';
+import {
+  resolveUniverseDomain,
+  shouldSkipUniverseValidation,
+  toLowerCamelCase,
+} from './util';
 import {google} from '../protos/http';
 import * as IamProtos from '../protos/iam_service';
 import * as LocationProtos from '../protos/locations';
@@ -149,9 +153,25 @@ export class GrpcClient {
     } else if ('authClient' in options) {
       this.auth = options.authClient;
     } else {
+      const authOptions = {...options} as GrpcClientOptions;
+      // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+      // copies it into clientOptions and overrides the credential's own
+      // universeDomain, making validation a no-op.
+      // Keep it when apiKey is the only auth option since API keys have no
+      // embedded universe domain.
+      const isApiKeyOnly = Boolean(
+        authOptions.apiKey &&
+        !authOptions.credentials &&
+        !authOptions.keyFilename &&
+        !authOptions.keyFile &&
+        !authOptions.clientOptions?.universeDomain,
+      );
+      if (!isApiKeyOnly) {
+        delete authOptions.universeDomain;
+      }
       this.auth = new GoogleAuth({
         authClient: options.auth,
-        ...options,
+        ...authOptions,
       });
     }
 
@@ -347,24 +367,34 @@ export class GrpcClient {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     customServicePath?: boolean,
   ) {
-    if (!this.authClient) {
-      if (this.auth && 'getClient' in this.auth) {
-        this.authClient = await this.auth.getClient();
-      } else if (this.auth && 'getRequestHeaders' in this.auth) {
-        this.authClient = this.auth;
+    // Prefer this.auth over the deprecated this.authClient to match
+    // generateServiceStub() (this.auth || this.authClient).
+    let authClient = this.authClient;
+    if (this.auth) {
+      if ('getClient' in this.auth) {
+        // GoogleAuth instance
+        authClient = await this.auth.getClient();
+      } else if ('getRequestHeaders' in this.auth) {
+        // Direct AuthClient instance
+        authClient = this.auth;
       }
     }
-    if (!this.authClient) {
+    if (!authClient) {
       throw new Error('No authentication was provided');
     }
-    if (!opts.universeDomain) {
-      opts.universeDomain = 'googleapis.com';
-    }
-    if (opts.universeDomain) {
-      const universeFromAuth = this.authClient.universeDomain;
-      if (universeFromAuth && opts.universeDomain !== universeFromAuth) {
+    // Keep deprecated this.authClient populated when unset for backwards compatibility.
+    this.authClient ??= authClient;
+    // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
+    const universeDomain = resolveUniverseDomain(
+      opts.universeDomain,
+      (opts as {universe_domain?: string}).universe_domain,
+    );
+    opts.universeDomain = universeDomain;
+    if (!shouldSkipUniverseValidation(authClient)) {
+      const universeFromAuth = authClient.universeDomain;
+      if (universeFromAuth && universeDomain !== universeFromAuth) {
         throw new Error(
-          `The configured universe domain (${opts.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+          `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
             "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
         );
       }
@@ -377,6 +407,7 @@ export class GrpcClient {
     let servicePath = opts.servicePath;
     if (
       !servicePath &&
+      universeDomain === DEFAULT_UNIVERSE &&
       service.options &&
       service.options['(google.api.default_host)']
     ) {

@@ -220,6 +220,9 @@ export class DataTransferServiceClient {
       destinationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/multicloudDataTransferConfigs/{multicloud_data_transfer_config}/destinations/{destination}',
       ),
+      gatewayAdvertisedRoutePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}',
+      ),
       groupPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/global/hubs/{hub}/groups/{group}',
       ),
@@ -3542,6 +3545,87 @@ export class DataTransferServiceClient {
   matchDestinationFromDestinationName(destinationName: string) {
     return this.pathTemplates.destinationPathTemplate.match(destinationName)
       .destination;
+  }
+
+  /**
+   * Return a fully-qualified gatewayAdvertisedRoute resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} spoke
+   * @param {string} gateway_advertised_route
+   * @returns {string} Resource name string.
+   */
+  gatewayAdvertisedRoutePath(
+    project: string,
+    location: string,
+    spoke: string,
+    gatewayAdvertisedRoute: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.render({
+      project: project,
+      location: location,
+      spoke: spoke,
+      gateway_advertised_route: gatewayAdvertisedRoute,
+    });
+  }
+
+  /**
+   * Parse the project from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).location;
+  }
+
+  /**
+   * Parse the spoke from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the spoke.
+   */
+  matchSpokeFromGatewayAdvertisedRouteName(gatewayAdvertisedRouteName: string) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).spoke;
+  }
+
+  /**
+   * Parse the gateway_advertised_route from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the gateway_advertised_route.
+   */
+  matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).gateway_advertised_route;
   }
 
   /**

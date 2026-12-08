@@ -572,16 +572,18 @@ export class AuditManagerClient {
   // -- Service calls --
   // -------------------
   /**
-   * Creates a new audit schedule in a given project and location.
+   * Creates a new audit schedule in a given location for an organization,
+   * folder, or project.
    *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Project or folder that this audit schedule is for, in one of the
-   *   following formats:
+   *   Required. Project, folder, or organization that this audit schedule is for,
+   *   in one of the following formats:
    *
    *   * `projects/{project}/locations/{location}`
    *   * `folders/{folder}/locations/{location}`
+   *   * `organizations/{organization}/locations/{location}`
    * @param {google.cloud.auditmanager.v1.AuditSchedule} request.auditSchedule
    *   Required. Audit schedule to create.
    * @param {string} request.auditScheduleId
@@ -1725,6 +1727,9 @@ export class AuditManagerClient {
    *   * **CI/CD & Automation**: Test your scripts, permissions, and parameters
    *     safely without triggering expensive Long-Running Operations (LROs) or
    *     consuming resource quotas.
+   * @param {number[]} [request.reportExportFormats]
+   *   Optional. Formats in which to export the audit report, in addition to the
+   *   ODF report. Each format can be listed only once.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1888,7 +1893,8 @@ export class AuditManagerClient {
     >;
   }
   /**
-   * Lists audit schedules in a given project and location.
+   * Lists audit schedules in a given location for an organization, folder, or
+   * project.
    *
    * @param {Object} request
    *   The request object that will be sent.

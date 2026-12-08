@@ -15,8 +15,8 @@
                     "java_package": "com.google.cloud.networkconnectivity.v1",
                     "php_namespace": "Google\\Cloud\\NetworkConnectivity\\V1",
                     "ruby_package": "Google::Cloud::NetworkConnectivity::V1",
-                    "(google.api.resource_definition).type": "compute.googleapis.com/Instance",
-                    "(google.api.resource_definition).pattern": "projects/{project}/zones/{zone}/instances/{instance}"
+                    "(google.api.resource_definition).type": "networksecurity.googleapis.com/SACAttachment",
+                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/sacAttachments/{sac_attachment}"
                   },
                   "nested": {
                     "OperationMetadata": {
@@ -3212,14 +3212,125 @@
                               }
                             }
                           ]
+                        },
+                        "CreateGatewayAdvertisedRoute": {
+                          "requestType": "CreateGatewayAdvertisedRouteRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes",
+                            "(google.api.http).body": "gateway_advertised_route",
+                            "(google.api.method_signature)": "parent,gateway_advertised_route,gateway_advertised_route_id",
+                            "(google.longrunning.operation_info).response_type": "GatewayAdvertisedRoute",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes",
+                                "body": "gateway_advertised_route"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,gateway_advertised_route,gateway_advertised_route_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "GatewayAdvertisedRoute",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "GetGatewayAdvertisedRoute": {
+                          "requestType": "GetGatewayAdvertisedRouteRequest",
+                          "responseType": "GatewayAdvertisedRoute",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListGatewayAdvertisedRoutes": {
+                          "requestType": "ListGatewayAdvertisedRoutesRequest",
+                          "responseType": "ListGatewayAdvertisedRoutesResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "UpdateGatewayAdvertisedRoute": {
+                          "requestType": "UpdateGatewayAdvertisedRouteRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{gateway_advertised_route.name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}",
+                            "(google.api.http).body": "gateway_advertised_route",
+                            "(google.api.method_signature)": "gateway_advertised_route,update_mask",
+                            "(google.longrunning.operation_info).response_type": "GatewayAdvertisedRoute",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{gateway_advertised_route.name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}",
+                                "body": "gateway_advertised_route"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "gateway_advertised_route,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "GatewayAdvertisedRoute",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DeleteGatewayAdvertisedRoute": {
+                          "requestType": "DeleteGatewayAdvertisedRouteRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
                         }
-                      }
-                    },
-                    "LocationFeature": {
-                      "values": {
-                        "LOCATION_FEATURE_UNSPECIFIED": 0,
-                        "SITE_TO_CLOUD_SPOKES": 1,
-                        "SITE_TO_SITE_SPOKES": 2
                       }
                     },
                     "RouteType": {
@@ -3227,7 +3338,8 @@
                         "ROUTE_TYPE_UNSPECIFIED": 0,
                         "VPC_PRIMARY_SUBNET": 1,
                         "VPC_SECONDARY_SUBNET": 2,
-                        "DYNAMIC_ROUTE": 3
+                        "DYNAMIC_ROUTE": 3,
+                        "PSC_GLOBAL_GAPI": 4
                       }
                     },
                     "State": {
@@ -3251,6 +3363,7 @@
                         "INTERCONNECT_ATTACHMENT": 2,
                         "ROUTER_APPLIANCE": 3,
                         "VPC_NETWORK": 4,
+                        "GATEWAY": 5,
                         "PRODUCER_VPC_NETWORK": 7
                       }
                     },
@@ -3264,7 +3377,17 @@
                       "values": {
                         "PRESET_TOPOLOGY_UNSPECIFIED": 0,
                         "MESH": 2,
-                        "STAR": 3
+                        "STAR": 3,
+                        "HYBRID_INSPECTION": 4
+                      }
+                    },
+                    "LocationFeature": {
+                      "values": {
+                        "LOCATION_FEATURE_UNSPECIFIED": 0,
+                        "SITE_TO_CLOUD_SPOKES": 1,
+                        "SITE_TO_SITE_SPOKES": 2,
+                        "GATEWAY_SPOKES": 3,
+                        "TRANSPORTS": 4
                       }
                     },
                     "Hub": {
@@ -3330,7 +3453,10 @@
                         "routingVpcs": {
                           "rule": "repeated",
                           "type": "RoutingVPC",
-                          "id": 10
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         },
                         "routeTables": {
                           "rule": "repeated",
@@ -3367,6 +3493,47 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL",
                             "proto3_optional": true
+                          }
+                        },
+                        "exportPscConfig": {
+                          "type": "ExportPscConfig",
+                          "id": 17,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "ExportPscConfig": {
+                          "oneofs": {
+                            "_publishedServicesAndRegionalGoogleApis": {
+                              "oneof": [
+                                "publishedServicesAndRegionalGoogleApis"
+                              ]
+                            },
+                            "_globalGoogleApis": {
+                              "oneof": [
+                                "globalGoogleApis"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "publishedServicesAndRegionalGoogleApis": {
+                              "type": "bool",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL",
+                                "proto3_optional": true
+                              }
+                            },
+                            "globalGoogleApis": {
+                              "type": "bool",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL",
+                                "proto3_optional": true
+                              }
+                            }
                           }
                         }
                       }
@@ -3472,6 +3639,13 @@
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
                         },
+                        "gateway": {
+                          "type": "Gateway",
+                          "id": 24,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
                         "linkedProducerVpcNetwork": {
                           "type": "LinkedProducerVpcNetwork",
                           "id": 26,
@@ -3520,7 +3694,7 @@
                           "type": "string",
                           "id": 28,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         }
                       },
@@ -3719,6 +3893,13 @@
                           "options": {
                             "(google.api.field_behavior)": "IMMUTABLE"
                           }
+                        },
+                        "nextHopSpoke": {
+                          "type": "NextHopSpoke",
+                          "id": 18,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
                         }
                       }
                     },
@@ -3789,7 +3970,8 @@
                           "type": "string",
                           "id": 9,
                           "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).type": "networkconnectivity.googleapis.com/RouteTable"
                           }
                         }
                       }
@@ -4622,6 +4804,62 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "proposedIncludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "excludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedExcludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "includeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedIncludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "excludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedExcludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       }
                     },
@@ -4654,6 +4892,62 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "proposedIncludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "excludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedExcludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "includeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedIncludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "excludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedExcludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       }
                     },
@@ -4682,6 +4976,62 @@
                           "id": 5,
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedIncludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "excludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedExcludeImportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "includeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedIncludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "excludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "proposedExcludeExportRanges": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         }
                       }
@@ -4717,7 +5067,7 @@
                           "type": "string",
                           "id": 5,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         },
                         "proposedExcludeExportRanges": {
@@ -4735,6 +5085,296 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY",
                             "(google.api.resource_reference).type": "networkconnectivity.googleapis.com/Spoke"
+                          }
+                        }
+                      }
+                    },
+                    "Gateway": {
+                      "fields": {
+                        "ipRangeReservations": {
+                          "rule": "repeated",
+                          "type": "IpRangeReservation",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "capacity": {
+                          "type": "GatewayCapacity",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "cloudRouters": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "sacAttachment": {
+                          "type": "string",
+                          "id": 14,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).type": "networksecurity.googleapis.com/SACAttachment"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "IpRangeReservation": {
+                          "fields": {
+                            "ipRange": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            }
+                          }
+                        },
+                        "GatewayCapacity": {
+                          "values": {
+                            "GATEWAY_CAPACITY_UNSPECIFIED": 0,
+                            "CAPACITY_1_GBPS": 5,
+                            "CAPACITY_10_GBPS": 1
+                          }
+                        }
+                      }
+                    },
+                    "GatewayAdvertisedRoute": {
+                      "options": {
+                        "(google.api.resource).type": "networkconnectivity.googleapis.com/GatewayAdvertisedRoute",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}",
+                        "(google.api.resource).plural": "gatewayAdvertisedRoutes",
+                        "(google.api.resource).singular": "gatewayAdvertisedRoute"
+                      },
+                      "oneofs": {
+                        "_priority": {
+                          "oneof": [
+                            "priority"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "labels": {
+                          "keyType": "string",
+                          "type": "string",
+                          "id": 4
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 5
+                        },
+                        "uniqueId": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "ipRange": {
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "priority": {
+                          "type": "int32",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "recipient": {
+                          "type": "Recipient",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Recipient": {
+                          "values": {
+                            "RECIPIENT_UNSPECIFIED": 0,
+                            "ADVERTISE_TO_HUB": 1
+                          }
+                        }
+                      }
+                    },
+                    "CreateGatewayAdvertisedRouteRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "networkconnectivity.googleapis.com/Spoke"
+                          }
+                        },
+                        "gatewayAdvertisedRouteId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "gatewayAdvertisedRoute": {
+                          "type": "GatewayAdvertisedRoute",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "GetGatewayAdvertisedRouteRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "networkconnectivity.googleapis.com/GatewayAdvertisedRoute"
+                          }
+                        }
+                      }
+                    },
+                    "ListGatewayAdvertisedRoutesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "networkconnectivity.googleapis.com/Spoke"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "id": 5
+                        }
+                      }
+                    },
+                    "ListGatewayAdvertisedRoutesResponse": {
+                      "fields": {
+                        "gatewayAdvertisedRoutes": {
+                          "rule": "repeated",
+                          "type": "GatewayAdvertisedRoute",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "unreachable": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "UpdateGatewayAdvertisedRouteRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "gatewayAdvertisedRoute": {
+                          "type": "GatewayAdvertisedRoute",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteGatewayAdvertisedRouteRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "networkconnectivity.googleapis.com/GatewayAdvertisedRoute"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
                       }
@@ -4793,7 +5433,7 @@
                           "type": "string",
                           "id": 7,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         },
                         "proposedExcludeExportRanges": {
@@ -4904,6 +5544,21 @@
                         "siteToSiteDataTransfer": {
                           "type": "bool",
                           "id": 3
+                        }
+                      }
+                    },
+                    "NextHopSpoke": {
+                      "fields": {
+                        "uri": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "networkconnectivity.googleapis.com/Spoke"
+                          }
+                        },
+                        "siteToSiteDataTransfer": {
+                          "type": "bool",
+                          "id": 2
                         }
                       }
                     },
