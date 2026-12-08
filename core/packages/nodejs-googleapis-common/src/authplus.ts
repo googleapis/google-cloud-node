@@ -39,16 +39,20 @@ export class AuthPlus extends GoogleAuth {
 
   /**
    * Override getClient(), memoizing an instance of auth for
-   * subsequent calls to getProjectId().
+   * subsequent calls to getProjectId() and getUniverseDomain().
    */
   async getClient(
     options?: GoogleAuthOptions,
   ): Promise<
     Compute | JWT | UserRefreshClient | BaseExternalAccountClient | Impersonated
   > {
-    this._cachedAuth = new GoogleAuth(options);
+    if (options !== undefined) {
+      this._cachedAuth = new GoogleAuth(options);
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return this._cachedAuth.getClient() as any;
+    return (
+      this._cachedAuth ? this._cachedAuth.getClient() : super.getClient()
+    ) as any;
   }
 
   /**
@@ -67,5 +71,15 @@ export class AuthPlus extends GoogleAuth {
         ? this._cachedAuth.getProjectId()
         : super.getProjectId();
     }
+  }
+
+  /**
+   * Override getUniverseDomain(), using the most recently configured
+   * auth instance when fetching the universe domain.
+   */
+  async getUniverseDomain(): Promise<string> {
+    return this._cachedAuth
+      ? this._cachedAuth.getUniverseDomain()
+      : super.getUniverseDomain();
   }
 }

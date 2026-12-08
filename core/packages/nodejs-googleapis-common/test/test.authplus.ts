@@ -43,4 +43,83 @@ describe(__filename, () => {
     assert.deepStrictEqual(client, {});
     assert.strictEqual(getClientStub.calledOnce, true);
   });
+
+  it('should preserve constructor options when getClient is called without arguments', async () => {
+    const auth = new AuthPlus({
+      credentials: {
+        type: 'service_account',
+        client_email: 'test@example.iam.gserviceaccount.com',
+        private_key: 'fake-private-key',
+        universe_domain: 'example.com',
+      },
+      projectId: 'ctor-project',
+      scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+    });
+
+    const client = await auth.getClient();
+    assert.ok(client instanceof auth.JWT);
+    assert.strictEqual(client.email, 'test@example.iam.gserviceaccount.com');
+    assert.strictEqual(client.universeDomain, 'example.com');
+    assert.deepStrictEqual(client.scopes, [
+      'https://www.googleapis.com/auth/cloud-platform',
+    ]);
+    assert.strictEqual(await auth.getUniverseDomain(), 'example.com');
+    assert.strictEqual(await auth.getProjectId(), 'ctor-project');
+  });
+
+  it('should keep memoized auth across zero-arg getClient, getUniverseDomain, and getProjectId until replaced', async () => {
+    const auth = new AuthPlus({
+      credentials: {
+        type: 'service_account',
+        client_email: 'ctor@example.iam.gserviceaccount.com',
+        private_key: 'fake-private-key',
+        universe_domain: 'ctor.example.com',
+      },
+      projectId: 'ctor-project',
+    });
+
+    const overrideClient = await auth.getClient({
+      credentials: {
+        type: 'service_account',
+        client_email: 'override@example.iam.gserviceaccount.com',
+        private_key: 'fake-private-key',
+        universe_domain: 'override.example.com',
+      },
+      projectId: 'override-project',
+    });
+
+    assert.ok(overrideClient instanceof auth.JWT);
+    assert.strictEqual(
+      overrideClient.email,
+      'override@example.iam.gserviceaccount.com',
+    );
+    assert.strictEqual(overrideClient.universeDomain, 'override.example.com');
+    assert.strictEqual(await auth.getUniverseDomain(), 'override.example.com');
+    assert.strictEqual(await auth.getProjectId(), 'override-project');
+
+    // Subsequent zero-arg getClient() (including internal GoogleAuth methods
+    // like getRequestHeaders/request) must remain on the memoized auth.
+    const sameClient = await auth.getClient();
+    assert.strictEqual(sameClient, overrideClient);
+    assert.strictEqual(await auth.getUniverseDomain(), 'override.example.com');
+    assert.strictEqual(await auth.getProjectId(), 'override-project');
+
+    // Passing new explicit options replaces the memoized auth cleanly.
+    const nextClient = await auth.getClient({
+      credentials: {
+        type: 'service_account',
+        client_email: 'next@example.iam.gserviceaccount.com',
+        private_key: 'fake-private-key',
+        universe_domain: 'next.example.com',
+      },
+      projectId: 'next-project',
+    });
+    assert.ok(nextClient instanceof auth.JWT);
+    assert.strictEqual(
+      nextClient.email,
+      'next@example.iam.gserviceaccount.com',
+    );
+    assert.strictEqual(await auth.getUniverseDomain(), 'next.example.com');
+    assert.strictEqual(await auth.getProjectId(), 'next-project');
+  });
 });
