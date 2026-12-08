@@ -31,6 +31,24 @@ function buildAclUrl(parent: ServiceObjectParent, path: string): string {
   return path;
 }
 
+function resolveAclUrl(
+  buildUrl: () => string,
+  callback?: (err: GaxiosError) => void,
+): string | undefined {
+  try {
+    return buildUrl();
+  } catch (err) {
+    const error = err instanceof Error ? err : new Error(String(err));
+    if (callback) {
+      // AddAclCallback retains legacy `GaxiosError | null` typing for
+      // backwards compatibility, matching the catch handler in Acl methods.
+      callback(error as GaxiosError);
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 export interface AclOptions {
   pathPrefix: string;
   storageTransport: StorageTransport;
@@ -535,7 +553,7 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    const url = this.#resolveAclUrl(
+    const url = resolveAclUrl(
       () => buildAclUrl(this.parent, this.pathPrefix),
       callback,
     );
@@ -653,7 +671,7 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    const url = this.#resolveAclUrl(
+    const url = resolveAclUrl(
       () =>
         buildAclUrl(
           this.parent,
@@ -787,7 +805,7 @@ class Acl extends AclRoleAccessorMethods {
       }
     }
 
-    const url = this.#resolveAclUrl(() => {
+    const url = resolveAclUrl(() => {
       const path = options
         ? `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`
         : this.pathPrefix;
@@ -898,7 +916,7 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    const url = this.#resolveAclUrl(
+    const url = resolveAclUrl(
       () =>
         buildAclUrl(
           this.parent,
@@ -933,24 +951,6 @@ class Acl extends AclRoleAccessorMethods {
         },
       )
       .catch(err => callback!(err));
-  }
-
-  #resolveAclUrl(
-    buildUrl: () => string,
-    callback?: (err: GaxiosError) => void,
-  ): string | undefined {
-    try {
-      return buildUrl();
-    } catch (err) {
-      const error = err instanceof Error ? err : new Error(String(err));
-      if (callback) {
-        // AddAclCallback retains legacy `GaxiosError | null` typing for
-        // backwards compatibility, matching the catch handler below.
-        callback(error as GaxiosError);
-        return undefined;
-      }
-      throw error;
-    }
   }
 
   /**
