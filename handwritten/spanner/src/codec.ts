@@ -834,24 +834,6 @@ const DEFAULT_JSON_OPTIONS: JSONOptions = {
   includeNameless: false,
 };
 
-function getErrorMessage(err: unknown): string {
-  if (isError(err)) {
-    return err.message;
-  }
-  if (
-    typeof err === 'object' &&
-    err !== null &&
-    typeof (err as {message?: unknown}).message === 'string'
-  ) {
-    return (err as {message: string}).message;
-  }
-  try {
-    return String(err);
-  } catch {
-    return Object.prototype.toString.call(err);
-  }
-}
-
 /**
  * Formats an error thrown while serializing a column to JSON.
  *
@@ -861,8 +843,18 @@ export function formatColumnSerializationError(
   fieldName: string,
   err: unknown,
 ): Error {
+  let detail: string;
+  if (isError(err)) {
+    detail = err.message;
+  } else {
+    try {
+      detail = String(err);
+    } catch {
+      detail = Object.prototype.toString.call(err);
+    }
+  }
   const formattedMessage = [
-    `Serializing column "${fieldName}" encountered an error: ${getErrorMessage(err)}`,
+    `Serializing column "${fieldName}" encountered an error: ${detail}`,
     'Call row.toJSON({ wrapNumbers: true }) to receive a custom type.',
   ].join(' ');
 
@@ -871,19 +863,10 @@ export function formatColumnSerializationError(
       err.message = formattedMessage;
       return err;
     } catch {
-      // Fall through to creating a new Error if `err` is frozen or has a
-      // non-writable/getter-only `message` property.
+      // Fall through if `err` is frozen or has a read-only `message`.
     }
   }
-
-  const wrapped = new Error(formattedMessage);
-  Object.defineProperty(wrapped, 'cause', {
-    value: err,
-    configurable: true,
-    writable: true,
-    enumerable: false,
-  });
-  return wrapped;
+  return new Error(formattedMessage);
 }
 
 function convertFieldsToJson(fields: Field[], options?: JSONOptions): Json {
@@ -1366,7 +1349,7 @@ function parsePreciseDateFromStruct(
   const milliseconds = (nanos / 1_000_000) | 0;
   const rem = nanos - milliseconds * 1_000_000;
   const microseconds = (rem / 1_000) | 0;
-  const nanoseconds = rem - microseconds * 1_000;
+  const nanoseconds = (rem - microseconds * 1_000) | 0;
   const utcMillis = seconds * 1000 + milliseconds;
   return createPreciseDateFast(utcMillis, microseconds, nanoseconds);
 }

@@ -39,6 +39,10 @@ function isDecodeStubbed(): boolean {
   return codec.decode !== originalDecode;
 }
 
+function isConvertFieldsToJsonStubbed(): boolean {
+  return codec.convertFieldsToJson !== originalConvertFieldsToJson;
+}
+
 export type ResumeToken = string | Uint8Array;
 
 /**
@@ -164,6 +168,7 @@ export function createFieldDecoders(
   const jsonOptions = options?.jsonOptions;
   const columnsMetadata = options?.columnsMetadata;
   const decodeStubbed = isDecodeStubbed();
+  const convertFieldsToJsonStubbed = isConvertFieldsToJsonStubbed();
 
   return fields.map(({name, type}) => {
     const columnMetadata =
@@ -180,7 +185,7 @@ export function createFieldDecoders(
     return codec.getDecoder(
       type as google.spanner.v1.Type,
       columnMetadata,
-      jsonMode ? jsonOptions || {} : undefined,
+      jsonMode && !convertFieldsToJsonStubbed ? jsonOptions || {} : undefined,
     );
   });
 }
@@ -250,9 +255,7 @@ export function formatRow(
 ): Row {
   const jsonMode = Boolean(options?.json);
   const jsonOptions = options?.jsonOptions;
-  const isJsonStubbed =
-    codec.convertFieldsToJson !== originalConvertFieldsToJson ||
-    isDecodeStubbed();
+  const isJsonStubbed = isConvertFieldsToJsonStubbed() || isDecodeStubbed();
 
   if (jsonMode && !isJsonStubbed) {
     return createJsonRow(

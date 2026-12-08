@@ -1514,7 +1514,7 @@ describe('codec', () => {
     it('should decode {seconds, nanos} TIMESTAMP structs across epoch, pre-1970, and max bounds', () => {
       const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
       const secondsList = [-62135596800, -2, -1, 0, 1, 253402300799];
-      const nanosList = [0, 1, 999, 1000, 999999, 1000001, 999999999];
+      const nanosList = [-0, 0, 1, 999, 1000, 999999, 1000001, 999999999];
 
       for (const seconds of secondsList) {
         for (const nanos of nanosList) {
@@ -1607,6 +1607,25 @@ describe('codec', () => {
 
       assert.deepStrictEqual(decoded, expected);
       assert.strictEqual(decoded.getPicoseconds(), 456);
+    });
+
+    it('should decode ISO TIMESTAMP strings at Spanner min, epoch, and max bounds', () => {
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+      const isoBounds = [
+        '0001-01-01T00:00:00Z',
+        '1970-01-01T00:00:00Z',
+        '9999-12-31T23:59:59.999999999Z',
+      ];
+
+      for (const iso of isoBounds) {
+        const expected = new PreciseDate(iso);
+        const decoded = codec.decode(iso, type);
+        assert.deepStrictEqual(decoded, expected);
+        assert.strictEqual(
+          decoded.getFullTimeString(),
+          expected.getFullTimeString(),
+        );
+      }
     });
 
     it('should reject non-ASCII-digit ISO timestamp components instead of Number-coercing them', () => {
@@ -2245,42 +2264,23 @@ describe('codec', () => {
         );
       });
 
-      it('should wrap frozen Error instances without throwing TypeError and preserve cause', () => {
+      it('should wrap frozen Error and non-Error thrown values safely', () => {
         const frozen = Object.freeze(new Error('frozen failure'));
-        const formatted = formatColumnSerializationError('col_a', frozen);
-
-        assert.notStrictEqual(formatted, frozen);
-        assert(formatted instanceof Error);
-        assert.strictEqual(
-          formatted.message,
-          'Serializing column "col_a" encountered an error: frozen failure Call row.toJSON({ wrapNumbers: true }) to receive a custom type.',
-        );
-        assert.strictEqual(
-          (formatted as Error & {cause?: unknown}).cause,
-          frozen,
-        );
-      });
-
-      it('should safely wrap non-Error thrown values including null-prototype objects', () => {
-        const nullProto = Object.create(null);
         const cases: Array<{input: unknown; expectedSubstr: string}> = [
+          {input: frozen, expectedSubstr: 'frozen failure'},
           {input: 'boom', expectedSubstr: 'boom'},
-          {input: {message: 'custom msg'}, expectedSubstr: 'custom msg'},
-          {input: nullProto, expectedSubstr: '[object Object]'},
+          {input: Object.create(null), expectedSubstr: '[object Object]'},
           {input: undefined, expectedSubstr: 'undefined'},
         ];
 
         for (const {input, expectedSubstr} of cases) {
           const formatted = formatColumnSerializationError('col_x', input);
+          assert.notStrictEqual(formatted, input);
           assert(formatted instanceof Error);
           assert(
             formatted.message.includes(
               `encountered an error: ${expectedSubstr}`,
             ),
-          );
-          assert.strictEqual(
-            (formatted as Error & {cause?: unknown}).cause,
-            input,
           );
         }
       });
