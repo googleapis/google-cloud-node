@@ -756,13 +756,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     // Derive endpoint from service_account_impersonation_url
     let endpoint: string | undefined;
     try {
-      const parsedUrl = new URL(json.service_account_impersonation_url);
-      if (
-        (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') &&
-        parsedUrl.origin !== `https://iamcredentials.${DEFAULT_UNIVERSE}`
-      ) {
-        endpoint = parsedUrl.origin;
-      }
+      endpoint = new URL(json.service_account_impersonation_url).origin;
     } catch {
       // Fall back to Impersonated's default universe-based endpoint.
     }

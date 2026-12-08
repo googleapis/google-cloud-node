@@ -3471,13 +3471,12 @@ describe('googleauth', () => {
       scopes.forEach(s => s.done());
     });
 
-    it('should update impersonated endpoint when fromJSON() applies universeDomain option', async () => {
+    it('should preserve service_account_impersonation_url origin when fromJSON() applies universeDomain option', async () => {
       const tomorrow = new Date(Date.now() + 3600_000).toISOString();
       const customUniverse = 'my-universe.com';
       const impersonatedJson = {
         type: IMPERSONATED_ACCOUNT_TYPE,
-        service_account_impersonation_url:
-          'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken',
+        service_account_impersonation_url: `https://iamcredentials.${customUniverse}/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken`,
         source_credentials: {
           type: EXTERNAL_ACCOUNT_TYPE,
           audience: 'audience',
