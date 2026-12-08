@@ -27,11 +27,7 @@ import {IdTokenClient} from './idtokenclient';
 import {GCPEnv, getEnv} from './envDetect';
 import {JWT, JWTOptions} from './jwtclient';
 import {UserRefreshClient, USER_REFRESH_ACCOUNT_TYPE} from './refreshclient';
-import {
-  Impersonated,
-  ImpersonatedOptions,
-  IMPERSONATED_ACCOUNT_TYPE,
-} from './impersonated';
+import {Impersonated, IMPERSONATED_ACCOUNT_TYPE} from './impersonated';
 import {
   ExternalAccountClient,
   ExternalAccountClientOptions,
@@ -706,10 +702,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    * @param json The impersonated input object.
    * @returns JWT or UserRefresh Client with data
    */
-  fromImpersonatedJSON(
-    json: ImpersonatedJWTInput,
-    options: AuthClientOptions = {},
-  ): Impersonated {
+  fromImpersonatedJSON(json: ImpersonatedJWTInput): Impersonated {
     if (!json) {
       throw new Error(
         'Must pass in a JSON object containing an  impersonated refresh token',
@@ -731,15 +724,8 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       );
     }
 
-    const preferredUniverseDomain =
-      originalOrCamelOptions(options).get('universe_domain');
-    const sourceOptions: AuthClientOptions = {...options};
-    if (json.source_credentials.universe_domain) {
-      delete sourceOptions.universeDomain;
-      delete sourceOptions.universe_domain;
-    }
     const sourceClient = suppressFromJsonWarning(() =>
-      this.fromJSON(json.source_credentials!, sourceOptions),
+      this.fromJSON(json.source_credentials!),
     );
 
     if (json.service_account_impersonation_url?.length > 256) {
@@ -780,20 +766,13 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       // Fall back to Impersonated's default universe-based endpoint.
     }
 
-    const impersonatedOptions: ImpersonatedOptions = {
+    return new Impersonated({
       ...json,
-      ...options,
-      endpoint: (options as ImpersonatedOptions).endpoint ?? endpoint,
+      endpoint,
       sourceClient,
       targetPrincipal,
       targetScopes: Array.isArray(targetScopes) ? targetScopes : [targetScopes],
-    };
-    if (preferredUniverseDomain) {
-      impersonatedOptions.universeDomain = preferredUniverseDomain;
-      delete impersonatedOptions.universe_domain;
-    }
-
-    return new Impersonated(impersonatedOptions);
+    });
   }
 
   /**
@@ -862,7 +841,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       client = new UserRefreshClient(options);
       client.fromJSON(json as JWTInput);
     } else if (json.type === IMPERSONATED_ACCOUNT_TYPE) {
-      client = this.fromImpersonatedJSON(json as ImpersonatedJWTInput, options);
+      client = this.fromImpersonatedJSON(json as ImpersonatedJWTInput);
     } else if (json.type === EXTERNAL_ACCOUNT_TYPE) {
       client = ExternalAccountClient.fromJSON({
         ...json,

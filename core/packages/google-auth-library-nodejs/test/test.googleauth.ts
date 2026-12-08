@@ -3471,7 +3471,7 @@ describe('googleauth', () => {
       scopes.forEach(s => s.done());
     });
 
-    it('should forward universeDomain options in fromJSON() for impersonated credentials', async () => {
+    it('should update impersonated endpoint when fromJSON() applies universeDomain option', async () => {
       const tomorrow = new Date(Date.now() + 3600_000).toISOString();
       const customUniverse = 'my-universe.com';
       const impersonatedJson = {
@@ -3515,26 +3515,6 @@ describe('googleauth', () => {
       const token = await client.getAccessToken();
       assert.strictEqual(token.token, 'impersonated-token');
       scopes.forEach(s => s.done());
-    });
-
-    it('should throw when universeDomain option conflicts with explicit source_credentials universe_domain', async () => {
-      const impersonatedJson = {
-        type: IMPERSONATED_ACCOUNT_TYPE,
-        service_account_impersonation_url:
-          'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken',
-        source_credentials: {
-          type: 'service_account',
-          client_email: 'hello@youarecool.com',
-          private_key: 'privatekey',
-          universe_domain: DEFAULT_UNIVERSE,
-        },
-      };
-
-      const auth = new GoogleAuth({
-        universeDomain: 'my-universe.com',
-        credentials: impersonatedJson,
-      });
-      await assert.rejects(() => auth.getClient(), /does not match/);
     });
   });
 });
