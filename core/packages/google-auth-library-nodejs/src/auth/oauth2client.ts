@@ -29,6 +29,7 @@ import {createCrypto, JwkCertificate, hasBrowserCrypto} from '../crypto/crypto';
 import {
   AuthClient,
   AuthClientOptions,
+  DEFAULT_UNIVERSE,
   GetAccessTokenResponse,
   BodyResponseCallback,
 } from './authclient';
@@ -510,8 +511,7 @@ interface OAuth2JSONOptions {
 }
 
 export interface OAuth2ClientOptions
-  extends AuthClientOptions,
-    OAuth2JSONOptions {
+  extends AuthClientOptions, OAuth2JSONOptions {
   /**
    * The authentication client ID.
    *
@@ -721,7 +721,7 @@ export class OAuth2Client extends AuthClient {
     const options =
       typeof codeOrOptions === 'string' ? {code: codeOrOptions} : codeOrOptions;
     if (callback) {
-      this.getTokenAsync(options).then(
+      void this.getTokenAsync(options).then(
         r => callback(null, r.tokens, r.res),
         e => callback(e, null, e.response),
       );
@@ -863,7 +863,7 @@ export class OAuth2Client extends AuthClient {
     callback?: RefreshAccessTokenCallback,
   ): Promise<RefreshAccessTokenResponse> | void {
     if (callback) {
-      this.refreshAccessTokenAsync().then(
+      void this.refreshAccessTokenAsync().then(
         r => callback(null, r.credentials, r.res),
         callback,
       );
@@ -891,7 +891,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetAccessTokenCallback,
   ): Promise<GetAccessTokenResponse> | void {
     if (callback) {
-      this.getAccessTokenAsync().then(
+      void this.getAccessTokenAsync().then(
         r => callback(null, r.token, r.res),
         callback,
       );
@@ -1052,7 +1052,7 @@ export class OAuth2Client extends AuthClient {
     };
     AuthClient.setMethodName(opts, 'revokeToken');
     if (callback) {
-      this.transporter
+      void this.transporter
         .request<RevokeCredentialsResult>(opts)
         .then(r => callback(null, r), callback);
     } else {
@@ -1072,7 +1072,10 @@ export class OAuth2Client extends AuthClient {
     callback?: BodyResponseCallback<RevokeCredentialsResult>,
   ): GaxiosPromise<RevokeCredentialsResult> | void {
     if (callback) {
-      this.revokeCredentialsAsync().then(res => callback(null, res), callback);
+      void this.revokeCredentialsAsync().then(
+        res => callback(null, res),
+        callback,
+      );
     } else {
       return this.revokeCredentialsAsync();
     }
@@ -1103,7 +1106,7 @@ export class OAuth2Client extends AuthClient {
     callback?: BodyResponseCallback<T>,
   ): GaxiosPromise<T> | void {
     if (callback) {
-      this.requestAsync<T>(opts).then(
+      void this.requestAsync<T>(opts).then(
         r => callback(null, r),
         e => {
           return callback(e, e.response);
@@ -1119,7 +1122,22 @@ export class OAuth2Client extends AuthClient {
     reAuthRetried = false,
   ): Promise<GaxiosResponse<T>> {
     try {
-      const r = await this.getRequestMetadataAsync();
+      let requestUrl: string | undefined;
+      if (
+        this.universeDomain !== DEFAULT_UNIVERSE &&
+        (opts.url || opts.baseURL)
+      ) {
+        const rawUrl = (opts.url || '').toString();
+        try {
+          const parsed = opts.baseURL
+            ? new URL(rawUrl, opts.baseURL.toString())
+            : new URL(rawUrl);
+          requestUrl = `${parsed.origin}/`;
+        } catch {
+          requestUrl = rawUrl || opts.baseURL?.toString();
+        }
+      }
+      const r = await this.getRequestMetadataAsync(requestUrl);
       opts.headers = Gaxios.mergeHeaders(opts.headers);
 
       this.addUserProjectAndAuthHeaders(opts.headers, r.headers);
@@ -1217,7 +1235,10 @@ export class OAuth2Client extends AuthClient {
     }
 
     if (callback) {
-      this.verifyIdTokenAsync(options).then(r => callback(null, r), callback);
+      void this.verifyIdTokenAsync(options).then(
+        r => callback(null, r),
+        callback,
+      );
     } else {
       return this.verifyIdTokenAsync(options);
     }
@@ -1282,7 +1303,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetFederatedSignonCertsCallback,
   ): Promise<FederatedSignonCertsResponse> | void {
     if (callback) {
-      this.getFederatedSignonCertsAsync().then(
+      void this.getFederatedSignonCertsAsync().then(
         r => callback(null, r.certs, r.res),
         callback,
       );
@@ -1375,7 +1396,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetIapPublicKeysCallback,
   ): Promise<IapPublicKeysResponse> | void {
     if (callback) {
-      this.getIapPublicKeysAsync().then(
+      void this.getIapPublicKeysAsync().then(
         r => callback(null, r.pubkeys, r.res),
         callback,
       );

@@ -32,7 +32,9 @@ const readFile = fs.readFile
  */
 interface Credentials {
   privateKey: string;
+  privateKeyId?: string;
   clientEmail?: string;
+  universeDomain?: string;
 }
 
 enum ExtensionFiles {
@@ -82,7 +84,14 @@ class JsonCredentialsProvider implements ICredentialsProvider {
         'MISSING_CREDENTIALS',
       );
     }
-    return {privateKey, clientEmail};
+    const credentials: Credentials = {privateKey, clientEmail};
+    if (body.private_key_id !== undefined) {
+      credentials.privateKeyId = body.private_key_id;
+    }
+    if (body.universe_domain !== undefined) {
+      credentials.universeDomain = body.universe_domain;
+    }
+    return credentials;
   }
 }
 
