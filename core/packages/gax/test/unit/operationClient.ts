@@ -33,7 +33,7 @@ import {
   loggingUtils,
   lro,
 } from '../../src';
-import {PassThroughClient} from 'google-auth-library';
+import {OAuth2Client, PassThroughClient} from 'google-auth-library';
 import {OtelHarness} from './otelHarness';
 import {setMockFallbackResponse} from './utils';
 import type {GaxLogFields} from '../../src/observability/LoggerHelper';
@@ -996,7 +996,12 @@ describe('operation client', () => {
   });
 
   describe('universeDomain default host resolution', () => {
-    const savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    let savedEnv: string | undefined;
+
+    beforeEach(() => {
+      savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
 
     afterEach(() => {
       if (savedEnv === undefined) {
@@ -1006,8 +1011,7 @@ describe('operation client', () => {
       }
     });
 
-    it('defaults to longrunning.googleapis.com when unset', () => {
-      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    it('defaults to longrunning.googleapis.com when unset or empty env var', () => {
       const auth = new GoogleAuth({authClient: new PassThroughClient()});
       const grpcClient = new GrpcClient({auth});
       const createStub = sinon
@@ -1016,11 +1020,22 @@ describe('operation client', () => {
       try {
         new OperationsClientBuilder(grpcClient).operationsClient({});
         assert.strictEqual(
-          createStub.firstCall.args[1].servicePath,
+          createStub.getCall(0).args[1].servicePath,
           'longrunning.googleapis.com',
         );
         assert.strictEqual(
-          createStub.firstCall.args[1].universeDomain,
+          createStub.getCall(0).args[1].universeDomain,
+          'googleapis.com',
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+        new OperationsClientBuilder(grpcClient).operationsClient({});
+        assert.strictEqual(
+          createStub.getCall(1).args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(1).args[1].universeDomain,
           'googleapis.com',
         );
       } finally {
@@ -1035,26 +1050,74 @@ describe('operation client', () => {
         new OperationsClientBuilder(grpcClient).operationsClient({
           universeDomain: 'example.com',
         });
-      }, /Cannot determine service API path/);
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
 
       assert.throws(() => {
         new OperationsClientBuilder(grpcClient).operationsClient({
           universe_domain: 'snake.example.com',
         });
-      }, /Cannot determine service API path/);
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
+
+      assert.throws(() => {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          servicePath: '',
+          universeDomain: 'example.com',
+        });
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
 
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
       assert.throws(() => {
         new OperationsClientBuilder(grpcClient).operationsClient({});
-      }, /Cannot determine service API path/);
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
     });
 
     it('inherits universeDomain from gaxGrpc and lro(), with option override', () => {
-      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
       const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const grpcClient = new GrpcClient({auth, universeDomain: 'example.com'});
+      assert.throws(() => {
+        new OperationsClientBuilder(grpcClient).operationsClient({});
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
+
+      assert.throws(() => {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          universeDomain: undefined,
+        });
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
+
+      const grpcStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          universeDomain: 'googleapis.com',
+        });
+        assert.strictEqual(
+          grpcStub.getCall(0).args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          grpcStub.getCall(0).args[1].universeDomain,
+          'googleapis.com',
+        );
+
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          servicePath: 'kms.example.com',
+        });
+        assert.strictEqual(
+          grpcStub.getCall(1).args[1].servicePath,
+          'kms.example.com',
+        );
+        assert.strictEqual(
+          grpcStub.getCall(1).args[1].universeDomain,
+          'example.com',
+        );
+      } finally {
+        grpcStub.restore();
+      }
+
       assert.throws(() => {
         lro({auth, universeDomain: 'example.com'}).operationsClient({});
-      }, /Cannot determine service API path/);
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
 
       const createStub = sinon
         .stub(GrpcClient.prototype, 'createStub')
@@ -1088,8 +1151,7 @@ describe('operation client', () => {
       }
     });
 
-    it('inherits universeDomain from fallback GrpcClient', () => {
-      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    it('inherits universeDomain from fallback GrpcClient, with option override', () => {
       const auth = new GoogleAuth({authClient: new PassThroughClient()});
       const fallbackClient = new fallback.GrpcClient({
         auth,
@@ -1098,25 +1160,353 @@ describe('operation client', () => {
       });
       assert.throws(() => {
         new OperationsClientBuilder(fallbackClient).operationsClient({});
-      }, /Cannot determine service API path/);
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
 
       const createStub = sinon
         .stub(fallbackClient, 'createStub')
         .resolves({} as never);
       try {
         new OperationsClientBuilder(fallbackClient).operationsClient({
+          universeDomain: 'googleapis.com',
+        });
+        assert.strictEqual(
+          createStub.getCall(0).args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(0).args[1].universeDomain,
+          'googleapis.com',
+        );
+
+        new OperationsClientBuilder(fallbackClient).operationsClient({
           servicePath: 'kms.rest.example.com',
         });
         assert.strictEqual(
-          createStub.firstCall.args[1].servicePath,
+          createStub.getCall(1).args[1].servicePath,
           'kms.rest.example.com',
         );
         assert.strictEqual(
-          createStub.firstCall.args[1].universeDomain,
+          createStub.getCall(1).args[1].universeDomain,
           'rest.example.com',
         );
       } finally {
         createStub.restore();
+      }
+    });
+
+    it('inherits universeDomain and servicePath from fallback.lro() with and without protoJson', () => {
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      assert.throws(() => {
+        fallback
+          .lro({auth, universeDomain: 'rest.example.com'})
+          .operationsClient({});
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
+
+      const protoJson = protobuf.Root.fromJSON(operationProtoJson);
+      assert.throws(() => {
+        fallback
+          .lro({auth, protoJson, universeDomain: 'rest.example.com'})
+          .operationsClient({});
+      }, /Cannot determine service API path for service Operations\. Provide servicePath or apiEndpoint/);
+
+      const createStub = sinon
+        .stub(fallback.GrpcClient.prototype, 'createStub')
+        .resolves({} as never);
+      try {
+        // Without protoJson, fallback.lro() does not auto-enable fallback: true.
+        fallback
+          .lro({auth, universeDomain: 'rest.example.com'})
+          .operationsClient({
+            servicePath: 'kms.rest.example.com',
+            fallback: true,
+          });
+        assert.strictEqual(
+          createStub.getCall(0).args[1].servicePath,
+          'kms.rest.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(0).args[1].universeDomain,
+          'rest.example.com',
+        );
+
+        fallback
+          .lro({
+            auth,
+            servicePath: 'inherited.rest.example.com',
+            universeDomain: 'rest.example.com',
+          })
+          .operationsClient({fallback: true});
+        assert.strictEqual(
+          createStub.getCall(1).args[1].servicePath,
+          'inherited.rest.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(1).args[1].universeDomain,
+          'rest.example.com',
+        );
+
+        fallback
+          .lro({auth, universeDomain: 'rest.example.com'})
+          .operationsClient({
+            universeDomain: 'googleapis.com',
+            fallback: true,
+          });
+        assert.strictEqual(
+          createStub.getCall(2).args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(2).args[1].universeDomain,
+          'googleapis.com',
+        );
+
+        // With protoJson, fallback.lro() sets fallback: true automatically.
+        fallback
+          .lro({auth, protoJson, universeDomain: 'rest.example.com'})
+          .operationsClient({
+            servicePath: 'kms.rest.example.com',
+          });
+        assert.strictEqual(
+          createStub.getCall(3).args[1].servicePath,
+          'kms.rest.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(3).args[1].universeDomain,
+          'rest.example.com',
+        );
+
+        fallback
+          .lro({
+            auth,
+            protoJson,
+            apiEndpoint: 'endpoint.rest.example.com',
+            universeDomain: 'rest.example.com',
+          })
+          .operationsClient({});
+        assert.strictEqual(
+          createStub.getCall(4).args[1].servicePath,
+          'endpoint.rest.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(4).args[1].universeDomain,
+          'rest.example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+    });
+
+    it('accepts opts.apiEndpoint in a non-default universe', () => {
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const grpcClient = new GrpcClient({auth});
+      const createStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          apiEndpoint: 'custom.example.com',
+          universeDomain: 'example.com',
+        });
+        assert.strictEqual(
+          createStub.getCall(0).args[1].servicePath,
+          'custom.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(0).args[1].universeDomain,
+          'example.com',
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          apiEndpoint: 'custom.env.example.com',
+        });
+        assert.strictEqual(
+          createStub.getCall(1).args[1].servicePath,
+          'custom.env.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(1).args[1].universeDomain,
+          'env.example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+    });
+
+    it('inherits gaxGrpc._servicePath in a non-default universe for gRPC and fallback', () => {
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+      const grpcClient = new GrpcClient({
+        auth,
+        servicePath: 'kms.example.com',
+        universeDomain: 'example.com',
+      });
+      const grpcStub = sinon
+        .stub(grpcClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(grpcClient).operationsClient({});
+        assert.strictEqual(
+          grpcStub.firstCall.args[1].servicePath,
+          'kms.example.com',
+        );
+        assert.strictEqual(
+          grpcStub.firstCall.args[1].universeDomain,
+          'example.com',
+        );
+      } finally {
+        grpcStub.restore();
+      }
+
+      const lroStub = sinon
+        .stub(GrpcClient.prototype, 'createStub')
+        .resolves({} as never);
+      try {
+        // Simulates generated GAPIC initialization passing {servicePath: undefined}.
+        lro({
+          auth,
+          apiEndpoint: 'kms.example.com',
+          universeDomain: 'example.com',
+        }).operationsClient({servicePath: undefined});
+        assert.strictEqual(
+          lroStub.firstCall.args[1].servicePath,
+          'kms.example.com',
+        );
+        assert.strictEqual(
+          lroStub.firstCall.args[1].universeDomain,
+          'example.com',
+        );
+      } finally {
+        lroStub.restore();
+      }
+
+      const fallbackClient = new fallback.GrpcClient({
+        auth,
+        fallback: true,
+        servicePath: 'kms.rest.example.com',
+        universeDomain: 'rest.example.com',
+      });
+      const fbStub = sinon
+        .stub(fallbackClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(fallbackClient).operationsClient({});
+        assert.strictEqual(
+          fbStub.firstCall.args[1].servicePath,
+          'kms.rest.example.com',
+        );
+        assert.strictEqual(
+          fbStub.firstCall.args[1].universeDomain,
+          'rest.example.com',
+        );
+      } finally {
+        fbStub.restore();
+      }
+
+      const fallbackApiEndpointClient = new fallback.GrpcClient({
+        auth,
+        fallback: true,
+        apiEndpoint: 'endpoint.rest.example.com',
+        universeDomain: 'rest.example.com',
+      });
+      const fbApiEndpointStub = sinon
+        .stub(fallbackApiEndpointClient, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(fallbackApiEndpointClient).operationsClient(
+          {
+            servicePath: undefined,
+          },
+        );
+        assert.strictEqual(
+          fbApiEndpointStub.firstCall.args[1].servicePath,
+          'endpoint.rest.example.com',
+        );
+        assert.strictEqual(
+          fbApiEndpointStub.firstCall.args[1].universeDomain,
+          'rest.example.com',
+        );
+      } finally {
+        fbApiEndpointStub.restore();
+      }
+    });
+
+    it('allows explicit googleapis.com on gaxGrpc or opts to override GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      const auth = new GoogleAuth({authClient: new PassThroughClient()});
+
+      const explicitGduGrpc = new GrpcClient({
+        auth,
+        universeDomain: 'googleapis.com',
+      });
+      const explicitGduGrpcStub = sinon
+        .stub(explicitGduGrpc, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(explicitGduGrpc).operationsClient({});
+        assert.strictEqual(
+          explicitGduGrpcStub.firstCall.args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          explicitGduGrpcStub.firstCall.args[1].universeDomain,
+          'googleapis.com',
+        );
+      } finally {
+        explicitGduGrpcStub.restore();
+      }
+
+      const explicitGduFallback = new fallback.GrpcClient({
+        auth,
+        fallback: true,
+        universeDomain: 'googleapis.com',
+      });
+      const explicitGduFallbackStub = sinon
+        .stub(explicitGduFallback, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(explicitGduFallback).operationsClient({});
+        assert.strictEqual(
+          explicitGduFallbackStub.firstCall.args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          explicitGduFallbackStub.firstCall.args[1].universeDomain,
+          'googleapis.com',
+        );
+      } finally {
+        explicitGduFallbackStub.restore();
+      }
+
+      const defaultGrpc = new GrpcClient({auth});
+      const defaultGrpcStub = sinon
+        .stub(defaultGrpc, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(defaultGrpc).operationsClient({
+          universeDomain: 'googleapis.com',
+        });
+        assert.strictEqual(
+          defaultGrpcStub.getCall(0).args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          defaultGrpcStub.getCall(0).args[1].universeDomain,
+          'googleapis.com',
+        );
+
+        new OperationsClientBuilder(defaultGrpc).operationsClient({
+          universe_domain: 'googleapis.com',
+        });
+        assert.strictEqual(
+          defaultGrpcStub.getCall(1).args[1].servicePath,
+          'longrunning.googleapis.com',
+        );
+        assert.strictEqual(
+          defaultGrpcStub.getCall(1).args[1].universeDomain,
+          'googleapis.com',
+        );
+      } finally {
+        defaultGrpcStub.restore();
       }
     });
 
@@ -1132,8 +1522,26 @@ describe('operation client', () => {
           universeDomain: 'example.com',
         });
         assert.strictEqual(
-          createStub.firstCall.args[1].servicePath,
+          createStub.getCall(0).args[1].servicePath,
           'custom.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(0).args[1].universeDomain,
+          'example.com',
+        );
+
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          servicePath: 'custom.example.com',
+          universeDomain: 'example.com',
+          universe_domain: 'example.com',
+        });
+        assert.strictEqual(
+          createStub.getCall(1).args[1].servicePath,
+          'custom.example.com',
+        );
+        assert.strictEqual(
+          createStub.getCall(1).args[1].universeDomain,
+          'example.com',
         );
       } finally {
         createStub.restore();
@@ -1151,6 +1559,59 @@ describe('operation client', () => {
           universeDomain: '',
         });
       }, /universe domain cannot be empty/);
+
+      assert.throws(() => {
+        new OperationsClientBuilder(grpcClient).operationsClient({
+          universe_domain: '',
+        });
+      }, /universe domain cannot be empty/);
+    });
+
+    it('validates inherited gaxGrpc universeDomain against OAuth2Client credentials through unstubbed createStub', async () => {
+      const grpcClient = new GrpcClient({
+        authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        universeDomain: 'example.com',
+        servicePath: 'kms.example.com',
+      });
+      const grpcOps = new OperationsClientBuilder(grpcClient).operationsClient(
+        {},
+      );
+      await assert.rejects(
+        grpcOps.operationsStub,
+        /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+
+      const fallbackOps = fallback
+        .lro({
+          auth: new GoogleAuth({
+            authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+          }),
+          protoJson: protobuf.Root.fromJSON(operationProtoJson),
+          universeDomain: 'rest.example.com',
+          servicePath: 'kms.rest.example.com',
+        })
+        .operationsClient({});
+      await assert.rejects(
+        fallbackOps.operationsStub,
+        /configured universe domain \(rest\.example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+
+      // Verify snake_case universe_domain succeeds through real createStub
+      // alongside the resolved universeDomain injected by OperationsClient.
+      const matchingFallbackClient = new fallback.GrpcClient({
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'rest.example.com'}),
+        }),
+        fallback: true,
+      });
+      const snakeOps = new OperationsClientBuilder(
+        matchingFallbackClient,
+      ).operationsClient({
+        servicePath: 'kms.rest.example.com',
+        universe_domain: 'rest.example.com',
+      });
+      const stub = await snakeOps.operationsStub;
+      assert.ok(stub);
     });
   });
 });
