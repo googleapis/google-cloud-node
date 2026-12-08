@@ -87,8 +87,11 @@ function verifyReportedMessage(
 }
 describe('RequestHandler', () => {
   let nodeEnv: string | undefined;
+  let universeDomainEnv: string | undefined;
   beforeEach(() => {
     nodeEnv = process.env.NODE_ENV;
+    universeDomainEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
   });
 
   afterEach(() => {
@@ -97,6 +100,11 @@ describe('RequestHandler', () => {
       delete process.env.NODE_ENV;
     } else {
       process.env.NODE_ENV = nodeEnv;
+    }
+    if (universeDomainEnv === undefined) {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    } else {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = universeDomainEnv;
     }
   });
 
@@ -270,7 +278,57 @@ describe('RequestHandler', () => {
     });
   });
 
-  it('should build baseUrl and apiEndpoint from universeDomain', () => {
+  it('should log startup error when getClient() rejects', async () => {
+    const message = 'Test Error';
+    const logs: {error?: string; info?: string; warn?: string} = {};
+    const logger = {
+      error(text: string) {
+        logs.error = (logs.error || '') + text;
+      },
+      info(text: string) {
+        logs.info = (logs.info || '') + text;
+      },
+      warn(text: string) {
+        logs.warn = (logs.warn || '') + text;
+      },
+    } as {} as Logger;
+    const config = new Configuration({reportMode: 'always'}, logger);
+    let getClientCalled = false;
+    let getAccessTokenCalled = false;
+    util.makeAuthenticatedRequestFactory = (() => ({
+      authClient: {
+        async getClient() {
+          getClientCalled = true;
+          throw new Error(message);
+        },
+        async getAccessToken() {
+          getAccessTokenCalled = true;
+          return 'unexpected-token';
+        },
+      },
+      getCredentials: {},
+    })) as unknown as typeof util.makeAuthenticatedRequestFactory;
+
+    try {
+      new RequestHandler(config, logger);
+      await new Promise<void>(resolve => {
+        setImmediate(resolve);
+      });
+    } finally {
+      restoreStubs();
+    }
+    assert.strictEqual(getClientCalled, true);
+    assert.strictEqual(getAccessTokenCalled, false);
+    deepStrictEqual(logs, {
+      error:
+        'Unable to find credential information on instance. This ' +
+        'library will be unable to communicate with the Google Cloud API to ' +
+        'save errors.  Message: ' +
+        message,
+    });
+  });
+
+  it('should build baseUrl and apiEndpoint and forward universeDomain', () => {
     const logger = {
       error() {},
       info() {},
@@ -280,7 +338,20 @@ describe('RequestHandler', () => {
       {reportMode: 'never', universeDomain: 'my-universe.com'},
       logger,
     );
-    const handler = new RequestHandler(config, logger);
+    const capturedConfigs: Array<
+      Parameters<typeof util.makeAuthenticatedRequestFactory>[0]
+    > = [];
+    util.makeAuthenticatedRequestFactory = reqCfg => {
+      capturedConfigs.push(reqCfg);
+      return origMakeAuthFactory.call(util, reqCfg);
+    };
+
+    let handler: RequestHandler;
+    try {
+      handler = new RequestHandler(config, logger);
+    } finally {
+      restoreStubs();
+    }
     assert.strictEqual(
       handler.baseUrl,
       'https://clouderrorreporting.my-universe.com/v1beta1',
@@ -289,5 +360,8 @@ describe('RequestHandler', () => {
       handler.apiEndpoint,
       'clouderrorreporting.my-universe.com',
     );
+    assert.strictEqual(handler.universeDomain, 'my-universe.com');
+    assert.strictEqual(capturedConfigs.length, 1);
+    assert.strictEqual(capturedConfigs[0].universeDomain, 'my-universe.com');
   });
 });

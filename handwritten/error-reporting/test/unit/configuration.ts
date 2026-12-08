@@ -363,10 +363,10 @@ describe('Configuration class', () => {
       it('Should throw if universeDomain is an empty or whitespace string', () => {
         assert.throws(() => {
           new Configuration({universeDomain: ''}, logger);
-        }, /The universe domain cannot be an empty string\./);
+        }, /The universe domain cannot be empty\./);
         assert.throws(() => {
           new Configuration({universeDomain: '   '}, logger);
-        }, /The universe domain cannot be an empty string\./);
+        }, /The universe domain cannot be empty\./);
       });
     });
     describe('Configuration resource aquisition', () => {
@@ -556,10 +556,17 @@ describe('Configuration class', () => {
             const c = new Configuration({}, logger);
             assert.strictEqual(c.getUniverseDomain(), 'googleapis.com');
           });
+          it('Should read universeDomain from configuration option', () => {
+            const c = new Configuration(
+              {universeDomain: 'configured.example'},
+              logger,
+            );
+            assert.strictEqual(c.getUniverseDomain(), 'configured.example');
+          });
           it('Should prioritize universeDomain option over env var', () => {
             process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example';
             const c = new Configuration(
-              {universeDomain: 'configured.example/'},
+              {universeDomain: 'configured.example'},
               logger,
             );
             assert.strictEqual(c.getUniverseDomain(), 'configured.example');

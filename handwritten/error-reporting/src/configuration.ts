@@ -23,7 +23,13 @@ export const DEFAULT_UNIVERSE = 'googleapis.com';
 // need to install @types/console-log-level to compile their
 // code.  As a result, the interface is explicitly specified instead.
 export type LogLevel =
-  'error' | 'trace' | 'debug' | 'info' | 'warn' | 'fatal' | undefined;
+  | 'error'
+  | 'trace'
+  | 'debug'
+  | 'info'
+  | 'warn'
+  | 'fatal'
+  | undefined;
 export interface Logger {
   error(...args: Array<{}>): void;
   trace(...args: Array<{}>): void;
@@ -389,19 +395,15 @@ export class Configuration {
       if (typeof this._givenConfiguration.universeDomain !== 'string') {
         throw new Error('config.universeDomain must be a string');
       }
-      configuredUniverseDomain = this._givenConfiguration.universeDomain
-        .trim()
-        .replace(/\/+$/, '');
+      configuredUniverseDomain = this._givenConfiguration.universeDomain.trim();
       if (configuredUniverseDomain === '') {
-        throw new Error('The universe domain cannot be an empty string.');
+        throw new Error('The universe domain cannot be empty.');
       }
     }
 
     const rawEnvUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     const envUniverse =
-      typeof rawEnvUniverse === 'string'
-        ? rawEnvUniverse.trim().replace(/\/+$/, '')
-        : undefined;
+      typeof rawEnvUniverse === 'string' ? rawEnvUniverse.trim() : undefined;
 
     this._universeDomain =
       configuredUniverseDomain ??
