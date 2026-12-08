@@ -27,7 +27,11 @@ import {IdTokenClient} from './idtokenclient';
 import {GCPEnv, getEnv} from './envDetect';
 import {JWT, JWTOptions} from './jwtclient';
 import {UserRefreshClient, USER_REFRESH_ACCOUNT_TYPE} from './refreshclient';
-import {Impersonated, IMPERSONATED_ACCOUNT_TYPE} from './impersonated';
+import {
+  Impersonated,
+  ImpersonatedOptions,
+  IMPERSONATED_ACCOUNT_TYPE,
+} from './impersonated';
 import {
   ExternalAccountClient,
   ExternalAccountClientOptions,
@@ -509,12 +513,18 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       return await this.#prepareAndCacheClient(this.cachedCredential, null);
     }
 
+    const mergedOptions: AuthClientOptions = {
+      ...this.clientOptions,
+      ...options,
+    };
     let credential: JSONClient | null;
     // Check for the existence of a local environment variable pointing to the
     // location of the credential file. This is typically used in local
     // developer scenarios.
     credential =
-      await this._tryGetApplicationCredentialsFromEnvironmentVariable(options);
+      await this._tryGetApplicationCredentialsFromEnvironmentVariable(
+        mergedOptions,
+      );
     if (credential) {
       if (credential instanceof JWT) {
         credential.scopes = this.scopes;
@@ -527,7 +537,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
 
     // Look in the well-known credential file location.
     credential =
-      await this._tryGetApplicationCredentialsFromWellKnownFile(options);
+      await this._tryGetApplicationCredentialsFromWellKnownFile(mergedOptions);
     if (credential) {
       if (credential instanceof JWT) {
         credential.scopes = this.scopes;
@@ -539,8 +549,8 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
 
     // Determine if we're running on GCE.
     if (await this._checkIsGCE()) {
-      (options as ComputeOptions).scopes = this.getAnyScopes();
-      return await this.#prepareAndCacheClient(new Compute(options));
+      (mergedOptions as ComputeOptions).scopes = this.getAnyScopes();
+      return await this.#prepareAndCacheClient(new Compute(mergedOptions));
     }
 
     throw new Error(GoogleAuthExceptionMessages.NO_ADC_FOUND);
@@ -696,7 +706,10 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    * @param json The impersonated input object.
    * @returns JWT or UserRefresh Client with data
    */
-  fromImpersonatedJSON(json: ImpersonatedJWTInput): Impersonated {
+  fromImpersonatedJSON(
+    json: ImpersonatedJWTInput,
+    options: AuthClientOptions = {},
+  ): Impersonated {
     if (!json) {
       throw new Error(
         'Must pass in a JSON object containing an  impersonated refresh token',
@@ -718,8 +731,15 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       );
     }
 
+    const preferredUniverseDomain =
+      originalOrCamelOptions(options).get('universe_domain');
+    const sourceOptions: AuthClientOptions = {...options};
+    if (json.source_credentials.universe_domain) {
+      delete sourceOptions.universeDomain;
+      delete sourceOptions.universe_domain;
+    }
     const sourceClient = suppressFromJsonWarning(() =>
-      this.fromJSON(json.source_credentials!),
+      this.fromJSON(json.source_credentials!, sourceOptions),
     );
 
     if (json.service_account_impersonation_url?.length > 256) {
@@ -747,12 +767,33 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     const targetScopes =
       (this.scopes || json.scopes || this.defaultScopes) ?? [];
 
-    return new Impersonated({
+    let endpoint: string | undefined;
+    try {
+      const parsedUrl = new URL(json.service_account_impersonation_url);
+      if (
+        (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') &&
+        parsedUrl.origin !== `https://iamcredentials.${DEFAULT_UNIVERSE}`
+      ) {
+        endpoint = parsedUrl.origin;
+      }
+    } catch {
+      // Fall back to Impersonated's default universe-based endpoint.
+    }
+
+    const impersonatedOptions: ImpersonatedOptions = {
       ...json,
+      ...options,
+      endpoint: (options as ImpersonatedOptions).endpoint ?? endpoint,
       sourceClient,
       targetPrincipal,
       targetScopes: Array.isArray(targetScopes) ? targetScopes : [targetScopes],
-    });
+    };
+    if (preferredUniverseDomain) {
+      impersonatedOptions.universeDomain = preferredUniverseDomain;
+      delete impersonatedOptions.universe_domain;
+    }
+
+    return new Impersonated(impersonatedOptions);
   }
 
   /**
@@ -821,7 +862,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       client = new UserRefreshClient(options);
       client.fromJSON(json as JWTInput);
     } else if (json.type === IMPERSONATED_ACCOUNT_TYPE) {
-      client = this.fromImpersonatedJSON(json as ImpersonatedJWTInput);
+      client = this.fromImpersonatedJSON(json as ImpersonatedJWTInput, options);
     } else if (json.type === EXTERNAL_ACCOUNT_TYPE) {
       client = ExternalAccountClient.fromJSON({
         ...json,
@@ -1081,7 +1122,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     }
 
     // Try to load a credentials file and read its project ID
-    const r = await this._tryGetApplicationCredentialsFromEnvironmentVariable();
+    const r = await this._tryGetApplicationCredentialsFromEnvironmentVariable({
+      ...this.clientOptions,
+    });
     if (r) {
       return r.projectId;
     } else {
