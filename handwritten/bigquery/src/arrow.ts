@@ -281,6 +281,25 @@ export function checkArrowDependencies(requireFn: NodeRequire = require): {
   return {arrow, storage};
 }
 
+function assertDefaultEndpoint(bq: BigQuery): void {
+  const norm = (raw: string) => {
+    try {
+      const bad = /[\\?#@%]|[^\x21-\x7e]|\/\.{1,2}(?:\/|$)/.test(raw);
+      const u = new URL(raw);
+      return bad ? '' : u.origin + u.pathname.replace(/\/+$/, '');
+    } catch {
+      return '';
+    }
+  };
+  const ud = bq.universeDomain || '';
+  const host = `https://bigquery.${ud.toLowerCase()}`;
+  const exp = ud && !/^\.|\.$|\.\.|[/:]/.test(ud) ? norm(host) : '';
+  const ok = exp === host && norm(bq.apiEndpoint) === exp;
+  if (!ok || norm(bq.baseUrl) !== `${exp}/bigquery/v2`) {
+    throw new Error('Arrow requires default endpoint for universeDomain.');
+  }
+}
+
 /**
  * Returns the shared `BigQueryReadClient` for a `BigQuery` instance, creating
  * it lazily on first use with the `BigQuery` client's credentials, universe
@@ -292,6 +311,7 @@ export function getStorageReadClient(
   bq: BigQuery,
   storage: StorageModule,
 ): BigQueryReadClient {
+  assertDefaultEndpoint(bq);
   let client = readClients.get(bq);
   if (!client) {
     client = new storage.BigQueryReadClient({
