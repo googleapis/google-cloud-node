@@ -182,6 +182,51 @@ describe('oauth2', () => {
       }
     });
 
+    it('should fall back to clientId when verifyIdToken audience is omitted', async () => {
+      const signToken = (aud: string) => {
+        const now = Math.floor(Date.now() / 1000);
+        const envelope = JSON.stringify({kid: 'keyid', alg: 'RS256'});
+        const payload = JSON.stringify({
+          iss: 'https://accounts.google.com',
+          aud,
+          sub: '123456789',
+          iat: now,
+          exp: now + 3600,
+        });
+        const data = `${Buffer.from(envelope).toString('base64')}.${Buffer.from(payload).toString('base64')}`;
+        const signer = crypto.createSign('sha256');
+        signer.update(data);
+        return `${data}.${signer.sign(privateKey, 'base64')}`;
+      };
+
+      const certs = {keyid: publicKey};
+      const matchingToken = signToken(CLIENT_ID);
+      const foreignToken = signToken('other-client-id');
+
+      const scope = nock('https://www.googleapis.com')
+        .get('/oauth2/v1/certs')
+        .times(3)
+        .reply(200, certs);
+
+      // Matching audience passes via configured clientId fallback.
+      const ticket = await client.verifyIdToken({idToken: matchingToken});
+      assert.strictEqual(ticket.getPayload()?.aud, CLIENT_ID);
+
+      // Foreign audience is rejected against configured clientId.
+      await assert.rejects(
+        client.verifyIdToken({idToken: foreignToken}),
+        /Wrong recipient, payload audience != requiredAudience/,
+      );
+
+      // Explicit empty-string audience does not fall back to clientId.
+      await assert.rejects(
+        client.verifyIdToken({idToken: matchingToken, audience: ''}),
+        /Wrong recipient, payload audience != requiredAudience/,
+      );
+
+      scope.done();
+    });
+
     it('should provide a reasonable error in verifyIdToken with wrong parameters', async () => {
       const fakeCerts = {a: 'a', b: 'b'};
       const idToken = 'idToken';
