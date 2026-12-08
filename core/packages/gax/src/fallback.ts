@@ -149,6 +149,18 @@ export class GrpcClient {
       fallback?: boolean | string;
     } = {},
   ) {
+    const grpcOptions = options as GrpcClientOptions;
+    const universeDomainSnake = (grpcOptions as {universe_domain?: string})
+      .universe_domain;
+    if (
+      grpcOptions.universeDomain !== undefined ||
+      universeDomainSnake !== undefined
+    ) {
+      this._universeDomain = resolveUniverseDomain(
+        grpcOptions.universeDomain,
+        universeDomainSnake,
+      );
+    }
     if (options.auth) {
       this.auth = options.auth;
     } else if ('authClient' in options) {
@@ -167,7 +179,11 @@ export class GrpcClient {
         !authOptions.keyFile &&
         !authOptions.clientOptions?.universeDomain,
       );
-      if (!isApiKeyOnly) {
+      if (isApiKeyOnly) {
+        if (this._universeDomain) {
+          authOptions.universeDomain = this._universeDomain;
+        }
+      } else {
         delete authOptions.universeDomain;
       }
       this.auth = new GoogleAuth({
@@ -178,30 +194,14 @@ export class GrpcClient {
 
     this.fallback = options.fallback ? true : false;
     this.grpcVersion = require('../../package.json').version;
-    this.httpRules = (options as GrpcClientOptions).httpRules;
-    this.numericEnums = (options as GrpcClientOptions).numericEnums ?? false;
-    this.minifyJson = (options as GrpcClientOptions).minifyJson ?? false;
-    const grpcOptions = options as GrpcClientOptions;
+    this.httpRules = grpcOptions.httpRules;
+    this.numericEnums = grpcOptions.numericEnums ?? false;
+    this.minifyJson = grpcOptions.minifyJson ?? false;
     this._servicePath = grpcOptions.servicePath || grpcOptions.apiEndpoint;
-    const universeDomainSnake = (grpcOptions as {universe_domain?: string})
-      .universe_domain;
-    if (
-      grpcOptions.universeDomain !== undefined ||
-      universeDomainSnake !== undefined
-    ) {
-      this._universeDomain = resolveUniverseDomain(
-        grpcOptions.universeDomain,
-        universeDomainSnake,
-      );
-    }
     const rawPort = grpcOptions.port;
     this._port = typeof rawPort === 'string' ? parseInt(rawPort, 10) : rawPort;
-    this._enableTelemetryTracing = (
-      options as GrpcClientOptions
-    ).enableTelemetryTracing;
-    this._enableTelemetryLogging = (
-      options as GrpcClientOptions
-    ).enableTelemetryLogging;
+    this._enableTelemetryTracing = grpcOptions.enableTelemetryTracing;
+    this._enableTelemetryLogging = grpcOptions.enableTelemetryLogging;
   }
 
   /**
@@ -396,10 +396,13 @@ export class GrpcClient {
     // Keep deprecated this.authClient populated when unset for backwards compatibility.
     this.authClient ??= authClient;
     // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
-    const universeDomain = resolveUniverseDomain(
-      opts.universeDomain,
-      (opts as {universe_domain?: string}).universe_domain,
-    );
+    const universeDomainSnake = (opts as {universe_domain?: string})
+      .universe_domain;
+    const hasExplicitUniverse =
+      opts.universeDomain !== undefined || universeDomainSnake !== undefined;
+    const universeDomain = hasExplicitUniverse
+      ? resolveUniverseDomain(opts.universeDomain, universeDomainSnake)
+      : (this._universeDomain ?? resolveUniverseDomain());
     opts.universeDomain = universeDomain;
     if (!shouldSkipUniverseValidation(authClient)) {
       const universeFromAuth = authClient.universeDomain;

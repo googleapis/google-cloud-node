@@ -558,6 +558,268 @@ describe('grpc', () => {
       );
     });
 
+    describe('universeDomain constructor and createStub inheritance', () => {
+      let savedUniverseEnv: string | undefined;
+      let savedUseClientCert: string | undefined;
+      let savedUseMtlsEndpoint: string | undefined;
+
+      beforeEach(() => {
+        savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        savedUseClientCert = process.env.GOOGLE_API_USE_CLIENT_CERTIFICATE;
+        savedUseMtlsEndpoint = process.env.GOOGLE_API_USE_MTLS_ENDPOINT;
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        delete process.env.GOOGLE_API_USE_CLIENT_CERTIFICATE;
+        delete process.env.GOOGLE_API_USE_MTLS_ENDPOINT;
+      });
+
+      afterEach(() => {
+        if (savedUniverseEnv === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
+        }
+        if (savedUseClientCert === undefined) {
+          delete process.env.GOOGLE_API_USE_CLIENT_CERTIFICATE;
+        } else {
+          process.env.GOOGLE_API_USE_CLIENT_CERTIFICATE = savedUseClientCert;
+        }
+        if (savedUseMtlsEndpoint === undefined) {
+          delete process.env.GOOGLE_API_USE_MTLS_ENDPOINT;
+        } else {
+          process.env.GOOGLE_API_USE_MTLS_ENDPOINT = savedUseMtlsEndpoint;
+        }
+      });
+
+      it('accepts snake_case universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
+        stubAuth.getClient.resolves(new OAuth2Client());
+        stubAuth.getUniverseDomain.resolves('googleapis.com');
+        const snakeClient = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+          universe_domain: 'example.com',
+        } as unknown as GrpcClientOptions);
+        await assert.rejects(
+          // @ts-ignore
+          snakeClient.createStub(DummyStub, {
+            servicePath: 'foo.example.com',
+            port: 443,
+          }),
+          /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+
+        const apiKeySnakeClient = gaxGrpc({
+          apiKey: 'my-api-key',
+          projectId: 'test-project',
+          universe_domain: 'example.com',
+          grpc: stubGrpc,
+        } as unknown as GrpcClientOptions);
+        assert.strictEqual(
+          await apiKeySnakeClient.auth.getUniverseDomain(),
+          'example.com',
+        );
+        // @ts-ignore
+        const stub = await apiKeySnakeClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+        });
+        assert(stub instanceof DummyStub);
+      });
+
+      it('throws synchronously in constructor on empty or conflicting universe domain options', () => {
+        assert.throws(
+          () =>
+            gaxGrpc({
+              universeDomain: '',
+              grpc: stubGrpc as unknown as GrpcModule,
+            }),
+          /The universe domain cannot be empty\./,
+        );
+        assert.throws(
+          () =>
+            gaxGrpc({
+              universe_domain: '',
+              grpc: stubGrpc,
+            } as unknown as GrpcClientOptions),
+          /The universe domain cannot be empty\./,
+        );
+        assert.throws(
+          () =>
+            gaxGrpc({
+              universeDomain: 'a.example.com',
+              universe_domain: 'b.example.com',
+              grpc: stubGrpc,
+            } as unknown as GrpcClientOptions),
+          /Please set either universe_domain or universeDomain, but not both\./,
+        );
+      });
+
+      it('accepts matching universeDomain and universe_domain in constructor', async () => {
+        stubAuth.getClient.resolves(new OAuth2Client());
+        stubAuth.getUniverseDomain.resolves('example.com');
+        const client = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+          universeDomain: 'example.com',
+          universe_domain: 'example.com',
+        } as unknown as GrpcClientOptions);
+        const opts: {
+          servicePath: string;
+          port: number;
+          universeDomain?: string;
+        } = {
+          servicePath: 'foo.example.com',
+          port: 443,
+        };
+        // @ts-ignore
+        const stub = await client.createStub(DummyStub, opts);
+        assert(stub instanceof DummyStub);
+        assert.strictEqual(opts.universeDomain, 'example.com');
+      });
+
+      it('does not snapshot GOOGLE_CLOUD_UNIVERSE_DOMAIN when unset in constructor', async () => {
+        stubAuth.getClient.resolves(new OAuth2Client());
+        stubAuth.getUniverseDomain.resolves('googleapis.com');
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        const clientBuiltWithEnv = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+        } as unknown as GrpcClientOptions);
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        // @ts-ignore
+        const stub = await clientBuiltWithEnv.createStub(DummyStub, {
+          servicePath: 'foo.googleapis.com',
+          port: 443,
+        });
+        assert(stub instanceof DummyStub);
+
+        const clientBuiltWithoutEnv = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+        } as unknown as GrpcClientOptions);
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'late.example.com';
+        await assert.rejects(
+          // @ts-ignore
+          clientBuiltWithoutEnv.createStub(DummyStub, {
+            servicePath: 'foo.example.com',
+            port: 443,
+          }),
+          /configured universe domain \(late\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+      });
+
+      it('inherits constructor universeDomain in createStub for auth validation', async () => {
+        stubAuth.getClient.resolves(new OAuth2Client());
+        stubAuth.getUniverseDomain.resolves('googleapis.com');
+        const client = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+          universeDomain: 'example.com',
+        } as unknown as GrpcClientOptions);
+        await assert.rejects(
+          // @ts-ignore
+          client.createStub(DummyStub, {
+            servicePath: 'foo.example.com',
+            port: 443,
+          }),
+          /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+
+        stubAuth.getUniverseDomain.resolves('example.com');
+        const opts: {
+          servicePath: string;
+          port: number;
+          universeDomain?: string;
+        } = {
+          servicePath: 'foo.example.com',
+          port: 443,
+        };
+        // @ts-ignore
+        const stub = await client.createStub(DummyStub, opts);
+        assert(stub instanceof DummyStub);
+        assert.strictEqual(opts.universeDomain, 'example.com');
+      });
+
+      it('inherits constructor universeDomain in createStub for mTLS certificate and endpoint guards', async () => {
+        const client = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+          universeDomain: 'example.com',
+        } as unknown as GrpcClientOptions);
+
+        process.env.GOOGLE_API_USE_CLIENT_CERTIFICATE = 'true';
+        await assert.rejects(
+          // @ts-ignore
+          client.createStub(DummyStub, {
+            servicePath: 'foo.example.com',
+            port: 443,
+          }),
+          /mTLS is not supported outside of googleapis\.com universe domain\./,
+        );
+
+        delete process.env.GOOGLE_API_USE_CLIENT_CERTIFICATE;
+        process.env.GOOGLE_API_USE_MTLS_ENDPOINT = 'always';
+        // @ts-ignore
+        const stub = await client.createStub(DummyStub, {
+          servicePath: 'foo.googleapis.com',
+          port: 443,
+        });
+        assert.strictEqual(
+          (stub as unknown as DummyStub).address,
+          'foo.googleapis.com:443',
+        );
+      });
+
+      it('allows explicit stub universeDomain or universe_domain to override constructor universeDomain', async () => {
+        stubAuth.getClient.resolves(new OAuth2Client());
+        stubAuth.getUniverseDomain.resolves('googleapis.com');
+        const client = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+          universeDomain: 'example.com',
+        } as unknown as GrpcClientOptions);
+
+        // @ts-ignore
+        const camelStub = await client.createStub(DummyStub, {
+          servicePath: 'foo.googleapis.com',
+          port: 443,
+          universeDomain: 'googleapis.com',
+        });
+        assert(camelStub instanceof DummyStub);
+
+        // @ts-ignore
+        const snakeStub = await client.createStub(DummyStub, {
+          servicePath: 'foo.googleapis.com',
+          port: 443,
+          universe_domain: 'googleapis.com',
+        });
+        assert(snakeStub instanceof DummyStub);
+      });
+
+      it('allows explicit constructor universeDomain googleapis.com to override GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        stubAuth.getClient.resolves(new OAuth2Client());
+        stubAuth.getUniverseDomain.resolves('googleapis.com');
+        const client = gaxGrpc({
+          auth: stubAuth,
+          grpc: stubGrpc,
+          universeDomain: 'googleapis.com',
+        } as unknown as GrpcClientOptions);
+        const opts: {
+          servicePath: string;
+          port: number;
+          universeDomain?: string;
+        } = {
+          servicePath: 'foo.googleapis.com',
+          port: 443,
+        };
+        // @ts-ignore
+        const stub = await client.createStub(DummyStub, opts);
+        assert(stub instanceof DummyStub);
+        assert.strictEqual(opts.universeDomain, 'googleapis.com');
+      });
+    });
+
     it('supports optional parameters', async () => {
       const opts = {
         servicePath: 'foo.example.com',

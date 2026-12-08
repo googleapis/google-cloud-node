@@ -27,6 +27,7 @@ import * as gapicConfig from './iam_policy_service_client_config.json';
 import * as protos from '../protos/iam_service';
 import * as fallback from './fallback';
 import type {Descriptors, ClientOptions, Callback} from './clientInterface';
+import {resolveUniverseDomain} from './util';
 let version = require('../../package.json').version;
 import jsonProtos = require('../protos/iam_service.json');
 
@@ -52,6 +53,16 @@ export class IamClient {
     options: ClientOptions,
   ) {
     this.gaxGrpc = gaxGrpc;
+    const gaxGrpcEndpoint = gaxGrpc as unknown as {
+      _servicePath?: string;
+      _universeDomain?: string;
+    };
+    const hasExplicitUniverse =
+      options?.universeDomain !== undefined ||
+      options?.universe_domain !== undefined;
+    const universeDomain = hasExplicitUniverse
+      ? resolveUniverseDomain(options?.universeDomain, options?.universe_domain)
+      : (gaxGrpcEndpoint._universeDomain ?? resolveUniverseDomain());
     // Ensure that options include the service address and port.
     const opts = Object.assign(
       {
@@ -62,6 +73,7 @@ export class IamClient {
         fallback: options.fallback,
       },
       options,
+      {universeDomain},
     ) as ClientOptions & ClientStubOptions;
     if (!opts.fallback && gaxGrpc.fallback) {
       opts.fallback = gaxGrpc.fallback;
@@ -98,7 +110,6 @@ export class IamClient {
       undefined,
       opts.enableTelemetryLogging,
     );
-    const gaxGrpcEndpoint = gaxGrpc as unknown as {_servicePath?: string};
     const servicePath =
       opts.servicePath || opts.apiEndpoint || gaxGrpcEndpoint._servicePath;
     if (servicePath && !opts.servicePath) {

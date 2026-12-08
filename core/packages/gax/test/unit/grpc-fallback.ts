@@ -357,6 +357,208 @@ describe('createStub', () => {
     }
   });
 
+  describe('universeDomain constructor and createStub inheritance', () => {
+    let savedUniverseEnv: string | undefined;
+
+    beforeEach(() => {
+      savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
+
+    afterEach(() => {
+      if (savedUniverseEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
+      }
+    });
+
+    it('accepts snake_case universe_domain in constructor and propagates it to createStub and apiKey auth', async () => {
+      const snakeClient = new GrpcClient({
+        auth: new GoogleAuth({authClient: new OAuth2Client()}),
+        fallback: true,
+        universe_domain: 'example.com',
+      } as ConstructorParameters<typeof GrpcClient>[0]);
+      await assert.rejects(
+        snakeClient.createStub(echoService, {...stubOptions}),
+        /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+
+      const apiKeySnakeClient = new GrpcClient({
+        apiKey: 'my-api-key',
+        projectId: 'test-project',
+        fallback: true,
+        universe_domain: 'example.com',
+      } as ConstructorParameters<typeof GrpcClient>[0]);
+      const echoStub = await apiKeySnakeClient.createStub(echoService, {
+        ...stubOptions,
+      });
+      assert.strictEqual(typeof echoStub.echo, 'function');
+    });
+
+    it('throws synchronously in constructor on empty or conflicting universe domain options', () => {
+      assert.throws(
+        () => new GrpcClient({universeDomain: ''}),
+        /The universe domain cannot be empty\./,
+      );
+      assert.throws(
+        () =>
+          new GrpcClient({
+            universe_domain: '',
+          } as ConstructorParameters<typeof GrpcClient>[0]),
+        /The universe domain cannot be empty\./,
+      );
+      assert.throws(
+        () =>
+          new GrpcClient({
+            universeDomain: 'a.example.com',
+            universe_domain: 'b.example.com',
+          } as ConstructorParameters<typeof GrpcClient>[0]),
+        /Please set either universe_domain or universeDomain, but not both\./,
+      );
+    });
+
+    it('accepts matching universeDomain and universe_domain in constructor', async () => {
+      const client = new GrpcClient({
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'example.com'}),
+        }),
+        fallback: true,
+        universeDomain: 'example.com',
+        universe_domain: 'example.com',
+      } as ConstructorParameters<typeof GrpcClient>[0]);
+      const optsCopy: ClientStubOptions = {...stubOptions};
+      const echoStub = await client.createStub(echoService, optsCopy);
+      assert.strictEqual(typeof echoStub.echo, 'function');
+      assert.strictEqual(optsCopy.universeDomain, 'example.com');
+    });
+
+    it('does not snapshot GOOGLE_CLOUD_UNIVERSE_DOMAIN when unset in constructor', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      const clientBuiltWithEnv = new GrpcClient({
+        auth: new GoogleAuth({authClient: new OAuth2Client()}),
+        fallback: true,
+      });
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      const echoStub = await clientBuiltWithEnv.createStub(echoService, {
+        ...stubOptions,
+      });
+      assert.strictEqual(typeof echoStub.echo, 'function');
+
+      const clientBuiltWithoutEnv = new GrpcClient({
+        auth: new GoogleAuth({authClient: new OAuth2Client()}),
+        fallback: true,
+      });
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'late.example.com';
+      await assert.rejects(
+        clientBuiltWithoutEnv.createStub(echoService, {...stubOptions}),
+        /configured universe domain \(late\.example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+    });
+
+    it('blocks proto default_host fallback outside googleapis.com when universeDomain is inherited from constructor', async () => {
+      const prevOptions = echoService.options;
+      echoService.options = {
+        '(google.api.default_host)': 'echo.googleapis.com',
+      };
+      try {
+        const camelClient = new GrpcClient({
+          auth: new GoogleAuth({authClient: new PassThroughClient()}),
+          fallback: true,
+          universeDomain: 'example.com',
+        });
+        await assert.rejects(
+          camelClient.createStub(echoService, {port: 443}),
+          /Cannot determine service API path for service Echo\./,
+        );
+
+        const snakeClient = new GrpcClient({
+          auth: new GoogleAuth({authClient: new PassThroughClient()}),
+          fallback: true,
+          universe_domain: 'example.com',
+        } as ConstructorParameters<typeof GrpcClient>[0]);
+        await assert.rejects(
+          snakeClient.createStub(echoService, {port: 443}),
+          /Cannot determine service API path for service Echo\./,
+        );
+      } finally {
+        echoService.options = prevOptions;
+      }
+    });
+
+    it('inherits constructor universeDomain in createStub for credential universe validation', async () => {
+      const mismatchClient = new GrpcClient({
+        auth: new GoogleAuth({authClient: new OAuth2Client()}),
+        fallback: true,
+        universeDomain: 'example.com',
+      });
+      await assert.rejects(
+        mismatchClient.createStub(echoService, {...stubOptions}),
+        /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+
+      const matchingClient = new GrpcClient({
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'example.com'}),
+        }),
+        fallback: true,
+        universeDomain: 'example.com',
+      });
+      const optsCopy: ClientStubOptions = {...stubOptions};
+      const echoStub = await matchingClient.createStub(echoService, optsCopy);
+      assert.strictEqual(typeof echoStub.echo, 'function');
+      assert.strictEqual(optsCopy.universeDomain, 'example.com');
+    });
+
+    it('allows explicit stub universeDomain or universe_domain to override constructor universeDomain', async () => {
+      const prevOptions = echoService.options;
+      echoService.options = {
+        '(google.api.default_host)': 'echo.googleapis.com',
+      };
+      try {
+        const client = new GrpcClient({
+          auth: new GoogleAuth({authClient: new OAuth2Client()}),
+          fallback: true,
+          universeDomain: 'example.com',
+        });
+        const camelStub = await client.createStub(echoService, {
+          port: 443,
+          universeDomain: 'googleapis.com',
+        });
+        assert.strictEqual(typeof camelStub.echo, 'function');
+
+        const snakeStub = await client.createStub(echoService, {
+          port: 443,
+          universe_domain: 'googleapis.com',
+        } as ClientStubOptions);
+        assert.strictEqual(typeof snakeStub.echo, 'function');
+      } finally {
+        echoService.options = prevOptions;
+      }
+    });
+
+    it('allows explicit constructor universeDomain googleapis.com to override GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      const prevOptions = echoService.options;
+      echoService.options = {
+        '(google.api.default_host)': 'echo.googleapis.com',
+      };
+      try {
+        const client = new GrpcClient({
+          auth: new GoogleAuth({authClient: new OAuth2Client()}),
+          fallback: true,
+          universeDomain: 'googleapis.com',
+        });
+        const optsCopy: ClientStubOptions = {port: 443};
+        const echoStub = await client.createStub(echoService, optsCopy);
+        assert.strictEqual(typeof echoStub.echo, 'function');
+        assert.strictEqual(optsCopy.universeDomain, 'googleapis.com');
+      } finally {
+        echoService.options = prevOptions;
+      }
+    });
+  });
+
   it('should support optional parameters', async () => {
     const echoStub = await gaxGrpc.createStub(echoService, stubExtraOptions);
 

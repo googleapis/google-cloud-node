@@ -213,6 +213,17 @@ export class GrpcClient {
    * @constructor
    */
   constructor(options: GrpcClientOptions = {}) {
+    const universeDomainSnake = (options as {universe_domain?: string})
+      .universe_domain;
+    if (
+      options.universeDomain !== undefined ||
+      universeDomainSnake !== undefined
+    ) {
+      this._universeDomain = resolveUniverseDomain(
+        options.universeDomain,
+        universeDomainSnake,
+      );
+    }
     if (options.auth) {
       this.auth = options.auth;
     } else {
@@ -230,24 +241,17 @@ export class GrpcClient {
         !options.authClient &&
         !options.clientOptions?.universeDomain,
       );
-      if (!isApiKeyOnly) {
+      if (isApiKeyOnly) {
+        if (this._universeDomain) {
+          authOptions.universeDomain = this._universeDomain;
+        }
+      } else {
         delete authOptions.universeDomain;
       }
       this.auth = new GoogleAuth(authOptions);
     }
     this.fallback = false;
     this._servicePath = options.servicePath || options.apiEndpoint;
-    const universeDomainSnake = (options as {universe_domain?: string})
-      .universe_domain;
-    if (
-      options.universeDomain !== undefined ||
-      universeDomainSnake !== undefined
-    ) {
-      this._universeDomain = resolveUniverseDomain(
-        options.universeDomain,
-        universeDomainSnake,
-      );
-    }
     this._port =
       typeof options.port === 'string'
         ? parseInt(options.port, 10)
@@ -529,10 +533,13 @@ export class GrpcClient {
       'grpc.gcpApiConfig',
     ];
     // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
-    const universeDomain = resolveUniverseDomain(
-      options.universeDomain,
-      (options as {universe_domain?: string}).universe_domain,
-    );
+    const universeDomainSnake = (options as {universe_domain?: string})
+      .universe_domain;
+    const hasExplicitUniverse =
+      options.universeDomain !== undefined || universeDomainSnake !== undefined;
+    const universeDomain = hasExplicitUniverse
+      ? resolveUniverseDomain(options.universeDomain, universeDomainSnake)
+      : (this._universeDomain ?? resolveUniverseDomain());
     const [cert, key] = await this._detectClientCertificate(
       options,
       universeDomain,
