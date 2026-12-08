@@ -753,6 +753,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     const targetScopes =
       (this.scopes || json.scopes || this.defaultScopes) ?? [];
 
+    // Derive endpoint from service_account_impersonation_url
     let endpoint: string | undefined;
     try {
       const parsedUrl = new URL(json.service_account_impersonation_url);
