@@ -237,10 +237,10 @@ interface GetClientCallback {
  *     host. If not set, the `PUBSUB_EMULATOR_HOST` environment variable from the
  *     gcloud SDK is honored. We also check the `CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB`
  *     environment variable used by `gcloud alpha pubsub`. Otherwise the actual API
- *     endpoint will be used. `PUBSUB_EMULATOR_HOST` and localhost endpoints
- *     (`localhost`, `127.0.0.1`) default to emulator mode with insecure gRPC
- *     credentials unless `emulatorMode` is `false`, an `https://` scheme is
- *     used, or `sslCreds` is provided.
+ *     endpoint will be used. `PUBSUB_EMULATOR_HOST`, explicit `http://`
+ *     endpoints, and localhost endpoints (`localhost`, `127.0.0.1`) default to
+ *     emulator mode with insecure gRPC credentials unless `emulatorMode` is
+ *     `false`, an `https://` scheme is used, or `sslCreds` is provided.
  * @property {string} [email] Account email address. Required when using a .pem
  *     or .p12 keyFilename.
  * @property {object} [credentials] @deprecated The `credentials` option is
@@ -846,7 +846,10 @@ export class PubSub {
       this.options.servicePath === 'localhost' ||
       this.options.servicePath === '127.0.0.1';
     const isEmulator =
-      this.options.emulatorMode ?? (usingEmulatorEnv || isLocalhost);
+      this.options.emulatorMode ??
+      (usingEmulatorEnv ||
+        apiEndpoint.toLowerCase().startsWith('http://') ||
+        isLocalhost);
 
     if (
       isEmulator &&
