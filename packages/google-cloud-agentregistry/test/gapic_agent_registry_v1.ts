@@ -1014,6 +1014,1219 @@ describe('v1.AgentRegistryClient', () => {
     });
   });
 
+  describe('getSkill', () => {
+    it('invokes getSkill without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Skill(),
+      );
+      client.innerApiCalls.getSkill = stubSimpleCall(expectedResponse);
+      const [response] = await client.getSkill(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkill without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Skill(),
+      );
+      client.innerApiCalls.getSkill =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getSkill(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.ISkill | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkill with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getSkill = stubSimpleCall(undefined, expectedError);
+      await assert.rejects(client.getSkill(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkill with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getSkill(request), expectedError);
+    });
+  });
+
+  describe('getSkillRevision', () => {
+    it('invokes getSkillRevision without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SkillRevision(),
+      );
+      client.innerApiCalls.getSkillRevision = stubSimpleCall(expectedResponse);
+      const [response] = await client.getSkillRevision(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkillRevision without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SkillRevision(),
+      );
+      client.innerApiCalls.getSkillRevision =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getSkillRevision(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.ISkillRevision | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkillRevision with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getSkillRevision = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.getSkillRevision(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkillRevision with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getSkillRevision(request), expectedError);
+    });
+  });
+
+  describe('getPublisher', () => {
+    it('invokes getPublisher without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetPublisherRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetPublisherRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Publisher(),
+      );
+      client.innerApiCalls.getPublisher = stubSimpleCall(expectedResponse);
+      const [response] = await client.getPublisher(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getPublisher as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getPublisher as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getPublisher without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetPublisherRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetPublisherRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Publisher(),
+      );
+      client.innerApiCalls.getPublisher =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getPublisher(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IPublisher | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getPublisher as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getPublisher as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getPublisher with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetPublisherRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetPublisherRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getPublisher = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.getPublisher(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getPublisher as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getPublisher as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getPublisher with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetPublisherRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetPublisherRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getPublisher(request), expectedError);
+    });
+  });
+
+  describe('getAiApplication', () => {
+    it('invokes getAiApplication without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.AiApplication(),
+      );
+      client.innerApiCalls.getAiApplication = stubSimpleCall(expectedResponse);
+      const [response] = await client.getAiApplication(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplication as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplication as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplication without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.AiApplication(),
+      );
+      client.innerApiCalls.getAiApplication =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getAiApplication(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IAiApplication | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplication as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplication as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplication with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getAiApplication = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.getAiApplication(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplication as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplication as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplication with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getAiApplication(request), expectedError);
+    });
+  });
+
+  describe('getAiApplicationAgent', () => {
+    it('invokes getAiApplicationAgent without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Agent(),
+      );
+      client.innerApiCalls.getAiApplicationAgent =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getAiApplicationAgent(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationAgent as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationAgent as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationAgent without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Agent(),
+      );
+      client.innerApiCalls.getAiApplicationAgent =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getAiApplicationAgent(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IAgent | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationAgent as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationAgent as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationAgent with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getAiApplicationAgent = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getAiApplicationAgent(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationAgent as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationAgent as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationAgent with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationAgentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getAiApplicationAgent(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('getAiApplicationMcpServer', () => {
+    it('invokes getAiApplicationMcpServer without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.McpServer(),
+      );
+      client.innerApiCalls.getAiApplicationMcpServer =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getAiApplicationMcpServer(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationMcpServer as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationMcpServer as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationMcpServer without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.McpServer(),
+      );
+      client.innerApiCalls.getAiApplicationMcpServer =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getAiApplicationMcpServer(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IMcpServer | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationMcpServer as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationMcpServer as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationMcpServer with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getAiApplicationMcpServer = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getAiApplicationMcpServer(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationMcpServer as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationMcpServer as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationMcpServer with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationMcpServerRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getAiApplicationMcpServer(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('getFinding', () => {
+    it('invokes getFinding without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetFindingRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetFindingRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Finding(),
+      );
+      client.innerApiCalls.getFinding = stubSimpleCall(expectedResponse);
+      const [response] = await client.getFinding(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getFinding as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getFinding as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getFinding without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetFindingRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetFindingRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Finding(),
+      );
+      client.innerApiCalls.getFinding =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getFinding(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IFinding | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getFinding as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getFinding as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getFinding with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetFindingRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetFindingRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getFinding = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.getFinding(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getFinding as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getFinding as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getFinding with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetFindingRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetFindingRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getFinding(request), expectedError);
+    });
+  });
+
+  describe('getAiApplicationEndpoint', () => {
+    it('invokes getAiApplicationEndpoint without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Endpoint(),
+      );
+      client.innerApiCalls.getAiApplicationEndpoint =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getAiApplicationEndpoint(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationEndpoint as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationEndpoint as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationEndpoint without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.Endpoint(),
+      );
+      client.innerApiCalls.getAiApplicationEndpoint =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getAiApplicationEndpoint(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IEndpoint | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationEndpoint as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationEndpoint as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationEndpoint with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getAiApplicationEndpoint = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getAiApplicationEndpoint(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getAiApplicationEndpoint as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getAiApplicationEndpoint as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getAiApplicationEndpoint with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetAiApplicationEndpointRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getAiApplicationEndpoint(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('getSkillEncryptionSpec', () => {
+    it('invokes getSkillEncryptionSpec without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SkillEncryptionSpec(),
+      );
+      client.innerApiCalls.getSkillEncryptionSpec =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getSkillEncryptionSpec(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkillEncryptionSpec without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SkillEncryptionSpec(),
+      );
+      client.innerApiCalls.getSkillEncryptionSpec =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getSkillEncryptionSpec(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkillEncryptionSpec with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getSkillEncryptionSpec = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getSkillEncryptionSpec(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getSkillEncryptionSpec with closed client', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.GetSkillEncryptionSpecRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getSkillEncryptionSpec(request),
+        expectedError,
+      );
+    });
+  });
+
   describe('createService', () => {
     it('invokes createService without error', async () => {
       const client = new agentregistryModule.v1.AgentRegistryClient({
@@ -2180,6 +3393,1170 @@ describe('v1.AgentRegistryClient', () => {
       );
       await assert.rejects(
         client.checkDeleteBindingProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('createSkill', () => {
+    it('invokes createSkill without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createSkill = stubLongRunningCall(expectedResponse);
+      const [operation] = await client.createSkill(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createSkill without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createSkill =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createSkill(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.agentregistry.v1.ISkill,
+              protos.google.cloud.agentregistry.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createSkill with call error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createSkill = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.createSkill(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createSkill with LRO error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createSkill = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.createSkill(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkCreateSkillProgress without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkCreateSkillProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkCreateSkillProgress with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.checkCreateSkillProgress(''), expectedError);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateSkill', () => {
+    it('invokes updateSkill without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillRequest(),
+      );
+      request.skill ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillRequest',
+        ['skill', 'name'],
+      );
+      request.skill.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateSkill = stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateSkill(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateSkill without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillRequest(),
+      );
+      request.skill ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillRequest',
+        ['skill', 'name'],
+      );
+      request.skill.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateSkill =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateSkill(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.agentregistry.v1.ISkill,
+              protos.google.cloud.agentregistry.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.agentregistry.v1.ISkill,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateSkill with call error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillRequest(),
+      );
+      request.skill ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillRequest',
+        ['skill', 'name'],
+      );
+      request.skill.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateSkill = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateSkill(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateSkill with LRO error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillRequest(),
+      );
+      request.skill ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillRequest',
+        ['skill', 'name'],
+      );
+      request.skill.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateSkill = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateSkill(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateSkillProgress without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkUpdateSkillProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateSkillProgress with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.checkUpdateSkillProgress(''), expectedError);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('deleteSkill', () => {
+    it('invokes deleteSkill without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteSkill = stubLongRunningCall(expectedResponse);
+      const [operation] = await client.deleteSkill(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteSkill without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteSkill =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteSkill(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.protobuf.IEmpty,
+              protos.google.cloud.agentregistry.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteSkill with call error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteSkill = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.deleteSkill(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteSkill with LRO error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteSkill = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.deleteSkill(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkill as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDeleteSkillProgress without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkDeleteSkillProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDeleteSkillProgress with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.checkDeleteSkillProgress(''), expectedError);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('createSkillRevision', () => {
+    it('invokes createSkillRevision without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRevisionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createSkillRevision =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.createSkillRevision(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createSkillRevision without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRevisionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createSkillRevision =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createSkillRevision(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.agentregistry.v1.ISkillRevision,
+              protos.google.cloud.agentregistry.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillRevision,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createSkillRevision with call error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRevisionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createSkillRevision = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.createSkillRevision(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createSkillRevision with LRO error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.CreateSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.CreateSkillRevisionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createSkillRevision = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.createSkillRevision(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkCreateSkillRevisionProgress without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkCreateSkillRevisionProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkCreateSkillRevisionProgress with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkCreateSkillRevisionProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('deleteSkillRevision', () => {
+    it('invokes deleteSkillRevision without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteSkillRevision =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.deleteSkillRevision(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteSkillRevision without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteSkillRevision =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteSkillRevision(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.protobuf.IEmpty,
+              protos.google.cloud.agentregistry.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteSkillRevision with call error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteSkillRevision = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.deleteSkillRevision(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteSkillRevision with LRO error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.DeleteSkillRevisionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteSkillRevision = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.deleteSkillRevision(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteSkillRevision as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDeleteSkillRevisionProgress without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkDeleteSkillRevisionProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDeleteSkillRevisionProgress with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDeleteSkillRevisionProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateSkillEncryptionSpec', () => {
+    it('invokes updateSkillEncryptionSpec without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest(),
+      );
+      request.skillEncryptionSpec ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest',
+        ['skillEncryptionSpec', 'name'],
+      );
+      request.skillEncryptionSpec.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill_encryption_spec.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateSkillEncryptionSpec =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateSkillEncryptionSpec(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateSkillEncryptionSpec without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest(),
+      );
+      request.skillEncryptionSpec ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest',
+        ['skillEncryptionSpec', 'name'],
+      );
+      request.skillEncryptionSpec.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill_encryption_spec.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateSkillEncryptionSpec =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateSkillEncryptionSpec(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+              protos.google.cloud.agentregistry.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.agentregistry.v1.ISkillEncryptionSpec,
+        protos.google.cloud.agentregistry.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateSkillEncryptionSpec with call error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest(),
+      );
+      request.skillEncryptionSpec ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest',
+        ['skillEncryptionSpec', 'name'],
+      );
+      request.skillEncryptionSpec.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill_encryption_spec.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateSkillEncryptionSpec = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateSkillEncryptionSpec(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateSkillEncryptionSpec with LRO error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest(),
+      );
+      request.skillEncryptionSpec ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.UpdateSkillEncryptionSpecRequest',
+        ['skillEncryptionSpec', 'name'],
+      );
+      request.skillEncryptionSpec.name = defaultValue1;
+      const expectedHeaderRequestParams = `skill_encryption_spec.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateSkillEncryptionSpec = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateSkillEncryptionSpec(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateSkillEncryptionSpec as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateSkillEncryptionSpecProgress without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateSkillEncryptionSpecProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateSkillEncryptionSpecProgress with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateSkillEncryptionSpecProgress(''),
         expectedError,
       );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
@@ -4771,6 +7148,2957 @@ describe('v1.AgentRegistryClient', () => {
       );
     });
   });
+
+  describe('listSkills', () => {
+    it('invokes listSkills without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.innerApiCalls.listSkills = stubSimpleCall(expectedResponse);
+      const [response] = await client.listSkills(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listSkills as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listSkills as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listSkills without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.innerApiCalls.listSkills =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listSkills(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.ISkill[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listSkills as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listSkills as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listSkills with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listSkills = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listSkills(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listSkills as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listSkills as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listSkillsStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.descriptors.page.listSkills.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listSkillsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Skill[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Skill) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listSkills.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listSkills, request),
+      );
+      assert(
+        (client.descriptors.page.listSkills.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listSkillsStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listSkills.createStream = stubPageStreamingCall(
+        undefined,
+        expectedError,
+      );
+      const stream = client.listSkillsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Skill[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Skill) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listSkills.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listSkills, request),
+      );
+      assert(
+        (client.descriptors.page.listSkills.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listSkills without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.descriptors.page.listSkills.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.ISkill[] = [];
+      const iterable = client.listSkillsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (client.descriptors.page.listSkills.asyncIterate as SinonStub).getCall(
+          0,
+        ).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listSkills.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listSkills with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listSkills.asyncIterate = stubAsyncIterationCall(
+        undefined,
+        expectedError,
+      );
+      const iterable = client.listSkillsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.ISkill[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (client.descriptors.page.listSkills.asyncIterate as SinonStub).getCall(
+          0,
+        ).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listSkills.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSkills', () => {
+    it('invokes searchSkills without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SearchSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.SearchSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.innerApiCalls.searchSkills = stubSimpleCall(expectedResponse);
+      const [response] = await client.searchSkills(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSkills as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSkills as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSkills without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SearchSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.SearchSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.innerApiCalls.searchSkills =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSkills(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.ISkill[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSkills as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSkills as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSkills with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SearchSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.SearchSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSkills = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.searchSkills(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.searchSkills as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSkills as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSkillsStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SearchSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.SearchSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.descriptors.page.searchSkills.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.searchSkillsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Skill[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Skill) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.searchSkills.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.searchSkills, request),
+      );
+      assert(
+        (client.descriptors.page.searchSkills.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSkillsStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SearchSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.SearchSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSkills.createStream = stubPageStreamingCall(
+        undefined,
+        expectedError,
+      );
+      const stream = client.searchSkillsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Skill[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Skill) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.searchSkills.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.searchSkills, request),
+      );
+      assert(
+        (client.descriptors.page.searchSkills.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSkills without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SearchSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.SearchSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Skill()),
+      ];
+      client.descriptors.page.searchSkills.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.ISkill[] = [];
+      const iterable = client.searchSkillsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSkills.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.searchSkills.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSkills with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.SearchSkillsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.SearchSkillsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSkills.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.searchSkillsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.ISkill[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSkills.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.searchSkills.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listSkillRevisions', () => {
+    it('invokes listSkillRevisions without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillRevisionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillRevisionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+      ];
+      client.innerApiCalls.listSkillRevisions =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listSkillRevisions(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listSkillRevisions as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listSkillRevisions as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listSkillRevisions without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillRevisionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillRevisionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+      ];
+      client.innerApiCalls.listSkillRevisions =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listSkillRevisions(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              protos.google.cloud.agentregistry.v1.ISkillRevision[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listSkillRevisions as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listSkillRevisions as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listSkillRevisions with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillRevisionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillRevisionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listSkillRevisions = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listSkillRevisions(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listSkillRevisions as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listSkillRevisions as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listSkillRevisionsStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillRevisionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillRevisionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+      ];
+      client.descriptors.page.listSkillRevisions.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listSkillRevisionsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.SkillRevision[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.SkillRevision) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listSkillRevisions.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listSkillRevisions, request),
+      );
+      assert(
+        (client.descriptors.page.listSkillRevisions.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listSkillRevisionsStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillRevisionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillRevisionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listSkillRevisions.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listSkillRevisionsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.SkillRevision[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.SkillRevision) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listSkillRevisions.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listSkillRevisions, request),
+      );
+      assert(
+        (client.descriptors.page.listSkillRevisions.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listSkillRevisions without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillRevisionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillRevisionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.SkillRevision(),
+        ),
+      ];
+      client.descriptors.page.listSkillRevisions.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.ISkillRevision[] =
+        [];
+      const iterable = client.listSkillRevisionsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listSkillRevisions.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listSkillRevisions.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listSkillRevisions with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListSkillRevisionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListSkillRevisionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listSkillRevisions.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listSkillRevisionsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.ISkillRevision[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listSkillRevisions.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listSkillRevisions.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listPublishers', () => {
+    it('invokes listPublishers without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListPublishersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListPublishersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+      ];
+      client.innerApiCalls.listPublishers = stubSimpleCall(expectedResponse);
+      const [response] = await client.listPublishers(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listPublishers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listPublishers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listPublishers without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListPublishersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListPublishersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+      ];
+      client.innerApiCalls.listPublishers =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listPublishers(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IPublisher[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listPublishers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listPublishers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listPublishers with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListPublishersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListPublishersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listPublishers = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listPublishers(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listPublishers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listPublishers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listPublishersStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListPublishersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListPublishersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+      ];
+      client.descriptors.page.listPublishers.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listPublishersStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Publisher[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Publisher) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listPublishers.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listPublishers, request),
+      );
+      assert(
+        (client.descriptors.page.listPublishers.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listPublishersStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListPublishersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListPublishersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listPublishers.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listPublishersStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Publisher[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Publisher) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listPublishers.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listPublishers, request),
+      );
+      assert(
+        (client.descriptors.page.listPublishers.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listPublishers without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListPublishersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListPublishersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Publisher(),
+        ),
+      ];
+      client.descriptors.page.listPublishers.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.IPublisher[] = [];
+      const iterable = client.listPublishersAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listPublishers.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listPublishers.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listPublishers with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListPublishersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListPublishersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listPublishers.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listPublishersAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.IPublisher[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listPublishers.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listPublishers.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listAiApplications', () => {
+    it('invokes listAiApplications without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+      ];
+      client.innerApiCalls.listAiApplications =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listAiApplications(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplications as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplications as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplications without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+      ];
+      client.innerApiCalls.listAiApplications =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listAiApplications(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              protos.google.cloud.agentregistry.v1.IAiApplication[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplications as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplications as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplications with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listAiApplications = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listAiApplications(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplications as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplications as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationsStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+      ];
+      client.descriptors.page.listAiApplications.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listAiApplicationsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.AiApplication[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.AiApplication) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listAiApplications.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listAiApplications, request),
+      );
+      assert(
+        (client.descriptors.page.listAiApplications.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listAiApplicationsStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplications.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listAiApplicationsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.AiApplication[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.AiApplication) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listAiApplications.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listAiApplications, request),
+      );
+      assert(
+        (client.descriptors.page.listAiApplications.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplications without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.AiApplication(),
+        ),
+      ];
+      client.descriptors.page.listAiApplications.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.IAiApplication[] =
+        [];
+      const iterable = client.listAiApplicationsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplications.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listAiApplications.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplications with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplications.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listAiApplicationsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.IAiApplication[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplications.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listAiApplications.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listAiApplicationAgents', () => {
+    it('invokes listAiApplicationAgents without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+      ];
+      client.innerApiCalls.listAiApplicationAgents =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listAiApplicationAgents(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationAgents as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationAgents as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationAgents without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+      ];
+      client.innerApiCalls.listAiApplicationAgents =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listAiApplicationAgents(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IAgent[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationAgents as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationAgents as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationAgents with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listAiApplicationAgents = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listAiApplicationAgents(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationAgents as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationAgents as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationAgentsStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+      ];
+      client.descriptors.page.listAiApplicationAgents.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listAiApplicationAgentsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Agent[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Agent) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listAiApplicationAgents, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listAiApplicationAgentsStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplicationAgents.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listAiApplicationAgentsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Agent[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Agent) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listAiApplicationAgents, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplicationAgents without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+        generateSampleMessage(new protos.google.cloud.agentregistry.v1.Agent()),
+      ];
+      client.descriptors.page.listAiApplicationAgents.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.IAgent[] = [];
+      const iterable = client.listAiApplicationAgentsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplicationAgents with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationAgentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplicationAgents.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listAiApplicationAgentsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.IAgent[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationAgents
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listAiApplicationMcpServers', () => {
+    it('invokes listAiApplicationMcpServers without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+      ];
+      client.innerApiCalls.listAiApplicationMcpServers =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listAiApplicationMcpServers(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationMcpServers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationMcpServers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationMcpServers without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+      ];
+      client.innerApiCalls.listAiApplicationMcpServers =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listAiApplicationMcpServers(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IMcpServer[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationMcpServers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationMcpServers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationMcpServers with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listAiApplicationMcpServers = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listAiApplicationMcpServers(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationMcpServers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationMcpServers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationMcpServersStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+      ];
+      client.descriptors.page.listAiApplicationMcpServers.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listAiApplicationMcpServersStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.McpServer[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.McpServer) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listAiApplicationMcpServers,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listAiApplicationMcpServersStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplicationMcpServers.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listAiApplicationMcpServersStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.McpServer[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.McpServer) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listAiApplicationMcpServers,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplicationMcpServers without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.McpServer(),
+        ),
+      ];
+      client.descriptors.page.listAiApplicationMcpServers.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.IMcpServer[] = [];
+      const iterable = client.listAiApplicationMcpServersAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplicationMcpServers with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationMcpServersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplicationMcpServers.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listAiApplicationMcpServersAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.IMcpServer[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationMcpServers
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listFindings', () => {
+    it('invokes listFindings without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListFindingsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListFindingsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+      ];
+      client.innerApiCalls.listFindings = stubSimpleCall(expectedResponse);
+      const [response] = await client.listFindings(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listFindings as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listFindings as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listFindings without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListFindingsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListFindingsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+      ];
+      client.innerApiCalls.listFindings =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listFindings(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IFinding[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listFindings as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listFindings as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listFindings with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListFindingsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListFindingsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listFindings = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listFindings(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listFindings as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listFindings as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listFindingsStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListFindingsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListFindingsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+      ];
+      client.descriptors.page.listFindings.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listFindingsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Finding[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Finding) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listFindings.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listFindings, request),
+      );
+      assert(
+        (client.descriptors.page.listFindings.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listFindingsStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListFindingsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListFindingsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listFindings.createStream = stubPageStreamingCall(
+        undefined,
+        expectedError,
+      );
+      const stream = client.listFindingsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Finding[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Finding) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listFindings.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listFindings, request),
+      );
+      assert(
+        (client.descriptors.page.listFindings.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listFindings without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListFindingsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListFindingsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Finding(),
+        ),
+      ];
+      client.descriptors.page.listFindings.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.IFinding[] = [];
+      const iterable = client.listFindingsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listFindings.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listFindings.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listFindings with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListFindingsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListFindingsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listFindings.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listFindingsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.IFinding[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listFindings.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listFindings.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listAiApplicationEndpoints', () => {
+    it('invokes listAiApplicationEndpoints without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+      ];
+      client.innerApiCalls.listAiApplicationEndpoints =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listAiApplicationEndpoints(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationEndpoints as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationEndpoints as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationEndpoints without error using callback', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+      ];
+      client.innerApiCalls.listAiApplicationEndpoints =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listAiApplicationEndpoints(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.agentregistry.v1.IEndpoint[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationEndpoints as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationEndpoints as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationEndpoints with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listAiApplicationEndpoints = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listAiApplicationEndpoints(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listAiApplicationEndpoints as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listAiApplicationEndpoints as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listAiApplicationEndpointsStream without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+      ];
+      client.descriptors.page.listAiApplicationEndpoints.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listAiApplicationEndpointsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Endpoint[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Endpoint) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listAiApplicationEndpoints, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listAiApplicationEndpointsStream with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplicationEndpoints.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listAiApplicationEndpointsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.agentregistry.v1.Endpoint[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.agentregistry.v1.Endpoint) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listAiApplicationEndpoints, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplicationEndpoints without error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.agentregistry.v1.Endpoint(),
+        ),
+      ];
+      client.descriptors.page.listAiApplicationEndpoints.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.agentregistry.v1.IEndpoint[] = [];
+      const iterable = client.listAiApplicationEndpointsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listAiApplicationEndpoints with error', async () => {
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.agentregistry.v1.ListAiApplicationEndpointsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listAiApplicationEndpoints.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listAiApplicationEndpointsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.agentregistry.v1.IEndpoint[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listAiApplicationEndpoints
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
   describe('getLocation', () => {
     it('invokes getLocation without error', async () => {
       const client = new agentregistryModule.v1.AgentRegistryClient({
@@ -5286,64 +10614,128 @@ describe('v1.AgentRegistryClient', () => {
   });
 
   describe('Path templates', () => {
-    describe('agent', async () => {
-      const fakePath = '/rendered/path/agent';
+    describe('aiApplication', async () => {
+      const fakePath = '/rendered/path/aiApplication';
       const expectedParameters = {
         project: 'projectValue',
         location: 'locationValue',
-        agent: 'agentValue',
+        ai_application: 'aiApplicationValue',
       };
       const client = new agentregistryModule.v1.AgentRegistryClient({
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       });
       await client.initialize();
-      client.pathTemplates.agentPathTemplate.render = sinon
+      client.pathTemplates.aiApplicationPathTemplate.render = sinon
         .stub()
         .returns(fakePath);
-      client.pathTemplates.agentPathTemplate.match = sinon
+      client.pathTemplates.aiApplicationPathTemplate.match = sinon
         .stub()
         .returns(expectedParameters);
 
-      it('agentPath', () => {
-        const result = client.agentPath(
+      it('aiApplicationPath', () => {
+        const result = client.aiApplicationPath(
           'projectValue',
           'locationValue',
-          'agentValue',
+          'aiApplicationValue',
         );
         assert.strictEqual(result, fakePath);
         assert(
-          (client.pathTemplates.agentPathTemplate.render as SinonStub)
+          (client.pathTemplates.aiApplicationPathTemplate.render as SinonStub)
             .getCall(-1)
             .calledWith(expectedParameters),
         );
       });
 
-      it('matchProjectFromAgentName', () => {
-        const result = client.matchProjectFromAgentName(fakePath);
+      it('matchProjectFromAiApplicationName', () => {
+        const result = client.matchProjectFromAiApplicationName(fakePath);
         assert.strictEqual(result, 'projectValue');
         assert(
-          (client.pathTemplates.agentPathTemplate.match as SinonStub)
+          (client.pathTemplates.aiApplicationPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchLocationFromAgentName', () => {
-        const result = client.matchLocationFromAgentName(fakePath);
+      it('matchLocationFromAiApplicationName', () => {
+        const result = client.matchLocationFromAiApplicationName(fakePath);
         assert.strictEqual(result, 'locationValue');
         assert(
-          (client.pathTemplates.agentPathTemplate.match as SinonStub)
+          (client.pathTemplates.aiApplicationPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchAgentFromAgentName', () => {
-        const result = client.matchAgentFromAgentName(fakePath);
-        assert.strictEqual(result, 'agentValue');
+      it('matchAiApplicationFromAiApplicationName', () => {
+        const result = client.matchAiApplicationFromAiApplicationName(fakePath);
+        assert.strictEqual(result, 'aiApplicationValue');
         assert(
-          (client.pathTemplates.agentPathTemplate.match as SinonStub)
+          (client.pathTemplates.aiApplicationPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('application', async () => {
+      const fakePath = '/rendered/path/application';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        application: 'applicationValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.applicationPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.applicationPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('applicationPath', () => {
+        const result = client.applicationPath(
+          'projectValue',
+          'locationValue',
+          'applicationValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.applicationPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromApplicationName', () => {
+        const result = client.matchProjectFromApplicationName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.applicationPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromApplicationName', () => {
+        const result = client.matchLocationFromApplicationName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.applicationPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchApplicationFromApplicationName', () => {
+        const result = client.matchApplicationFromApplicationName(fakePath);
+        assert.strictEqual(result, 'applicationValue');
+        assert(
+          (client.pathTemplates.applicationPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -5414,64 +10806,64 @@ describe('v1.AgentRegistryClient', () => {
       });
     });
 
-    describe('endpoint', async () => {
-      const fakePath = '/rendered/path/endpoint';
+    describe('finding', async () => {
+      const fakePath = '/rendered/path/finding';
       const expectedParameters = {
         project: 'projectValue',
         location: 'locationValue',
-        endpoint: 'endpointValue',
+        finding: 'findingValue',
       };
       const client = new agentregistryModule.v1.AgentRegistryClient({
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       });
       await client.initialize();
-      client.pathTemplates.endpointPathTemplate.render = sinon
+      client.pathTemplates.findingPathTemplate.render = sinon
         .stub()
         .returns(fakePath);
-      client.pathTemplates.endpointPathTemplate.match = sinon
+      client.pathTemplates.findingPathTemplate.match = sinon
         .stub()
         .returns(expectedParameters);
 
-      it('endpointPath', () => {
-        const result = client.endpointPath(
+      it('findingPath', () => {
+        const result = client.findingPath(
           'projectValue',
           'locationValue',
-          'endpointValue',
+          'findingValue',
         );
         assert.strictEqual(result, fakePath);
         assert(
-          (client.pathTemplates.endpointPathTemplate.render as SinonStub)
+          (client.pathTemplates.findingPathTemplate.render as SinonStub)
             .getCall(-1)
             .calledWith(expectedParameters),
         );
       });
 
-      it('matchProjectFromEndpointName', () => {
-        const result = client.matchProjectFromEndpointName(fakePath);
+      it('matchProjectFromFindingName', () => {
+        const result = client.matchProjectFromFindingName(fakePath);
         assert.strictEqual(result, 'projectValue');
         assert(
-          (client.pathTemplates.endpointPathTemplate.match as SinonStub)
+          (client.pathTemplates.findingPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchLocationFromEndpointName', () => {
-        const result = client.matchLocationFromEndpointName(fakePath);
+      it('matchLocationFromFindingName', () => {
+        const result = client.matchLocationFromFindingName(fakePath);
         assert.strictEqual(result, 'locationValue');
         assert(
-          (client.pathTemplates.endpointPathTemplate.match as SinonStub)
+          (client.pathTemplates.findingPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchEndpointFromEndpointName', () => {
-        const result = client.matchEndpointFromEndpointName(fakePath);
-        assert.strictEqual(result, 'endpointValue');
+      it('matchFindingFromFindingName', () => {
+        const result = client.matchFindingFromFindingName(fakePath);
+        assert.strictEqual(result, 'findingValue');
         assert(
-          (client.pathTemplates.endpointPathTemplate.match as SinonStub)
+          (client.pathTemplates.findingPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -5527,70 +10919,6 @@ describe('v1.AgentRegistryClient', () => {
       });
     });
 
-    describe('mcpServer', async () => {
-      const fakePath = '/rendered/path/mcpServer';
-      const expectedParameters = {
-        project: 'projectValue',
-        location: 'locationValue',
-        mcp_server: 'mcpServerValue',
-      };
-      const client = new agentregistryModule.v1.AgentRegistryClient({
-        credentials: {client_email: 'bogus', private_key: 'bogus'},
-        projectId: 'bogus',
-      });
-      await client.initialize();
-      client.pathTemplates.mcpServerPathTemplate.render = sinon
-        .stub()
-        .returns(fakePath);
-      client.pathTemplates.mcpServerPathTemplate.match = sinon
-        .stub()
-        .returns(expectedParameters);
-
-      it('mcpServerPath', () => {
-        const result = client.mcpServerPath(
-          'projectValue',
-          'locationValue',
-          'mcpServerValue',
-        );
-        assert.strictEqual(result, fakePath);
-        assert(
-          (client.pathTemplates.mcpServerPathTemplate.render as SinonStub)
-            .getCall(-1)
-            .calledWith(expectedParameters),
-        );
-      });
-
-      it('matchProjectFromMcpServerName', () => {
-        const result = client.matchProjectFromMcpServerName(fakePath);
-        assert.strictEqual(result, 'projectValue');
-        assert(
-          (client.pathTemplates.mcpServerPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-
-      it('matchLocationFromMcpServerName', () => {
-        const result = client.matchLocationFromMcpServerName(fakePath);
-        assert.strictEqual(result, 'locationValue');
-        assert(
-          (client.pathTemplates.mcpServerPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-
-      it('matchMcpServerFromMcpServerName', () => {
-        const result = client.matchMcpServerFromMcpServerName(fakePath);
-        assert.strictEqual(result, 'mcpServerValue');
-        assert(
-          (client.pathTemplates.mcpServerPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-    });
-
     describe('project', async () => {
       const fakePath = '/rendered/path/project';
       const expectedParameters = {
@@ -5623,6 +10951,617 @@ describe('v1.AgentRegistryClient', () => {
         assert.strictEqual(result, 'projectValue');
         assert(
           (client.pathTemplates.projectPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationAgents', async () => {
+      const fakePath = '/rendered/path/projectLocationAgents';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        agent: 'agentValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationAgentsPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.projectLocationAgentsPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('projectLocationAgentsPath', () => {
+        const result = client.projectLocationAgentsPath(
+          'projectValue',
+          'locationValue',
+          'agentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.projectLocationAgentsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationAgentsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationAgentsName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationAgentsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationAgentsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationAgentsName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationAgentsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAgentFromProjectLocationAgentsName', () => {
+        const result = client.matchAgentFromProjectLocationAgentsName(fakePath);
+        assert.strictEqual(result, 'agentValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationAgentsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationAiApplicationAgents', async () => {
+      const fakePath = '/rendered/path/projectLocationAiApplicationAgents';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        ai_application: 'aiApplicationValue',
+        agent: 'agentValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationAiApplicationAgentsPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationAiApplicationAgentsPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationAiApplicationAgentsPath', () => {
+        const result = client.projectLocationAiApplicationAgentsPath(
+          'projectValue',
+          'locationValue',
+          'aiApplicationValue',
+          'agentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.projectLocationAiApplicationAgentsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationAiApplicationAgentsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationAiApplicationAgentsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationAiApplicationAgentsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationAiApplicationAgentsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationAiApplicationAgentsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationAiApplicationAgentsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAiApplicationFromProjectLocationAiApplicationAgentsName', () => {
+        const result =
+          client.matchAiApplicationFromProjectLocationAiApplicationAgentsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'aiApplicationValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationAiApplicationAgentsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAgentFromProjectLocationAiApplicationAgentsName', () => {
+        const result =
+          client.matchAgentFromProjectLocationAiApplicationAgentsName(fakePath);
+        assert.strictEqual(result, 'agentValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationAiApplicationAgentsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationAiApplicationEndpoints', async () => {
+      const fakePath = '/rendered/path/projectLocationAiApplicationEndpoints';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        ai_application: 'aiApplicationValue',
+        endpoint: 'endpointValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationAiApplicationEndpointsPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationAiApplicationEndpointsPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationAiApplicationEndpointsPath', () => {
+        const result = client.projectLocationAiApplicationEndpointsPath(
+          'projectValue',
+          'locationValue',
+          'aiApplicationValue',
+          'endpointValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationEndpointsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationAiApplicationEndpointsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationAiApplicationEndpointsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationEndpointsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationAiApplicationEndpointsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationAiApplicationEndpointsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationEndpointsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAiApplicationFromProjectLocationAiApplicationEndpointsName', () => {
+        const result =
+          client.matchAiApplicationFromProjectLocationAiApplicationEndpointsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'aiApplicationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationEndpointsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchEndpointFromProjectLocationAiApplicationEndpointsName', () => {
+        const result =
+          client.matchEndpointFromProjectLocationAiApplicationEndpointsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'endpointValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationEndpointsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationAiApplicationMcpServers', async () => {
+      const fakePath = '/rendered/path/projectLocationAiApplicationMcpServers';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        ai_application: 'aiApplicationValue',
+        mcp_server: 'mcpServerValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationAiApplicationMcpServersPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationAiApplicationMcpServersPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationAiApplicationMcpServersPath', () => {
+        const result = client.projectLocationAiApplicationMcpServersPath(
+          'projectValue',
+          'locationValue',
+          'aiApplicationValue',
+          'mcpServerValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationMcpServersPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationAiApplicationMcpServersName', () => {
+        const result =
+          client.matchProjectFromProjectLocationAiApplicationMcpServersName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationMcpServersPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationAiApplicationMcpServersName', () => {
+        const result =
+          client.matchLocationFromProjectLocationAiApplicationMcpServersName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationMcpServersPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAiApplicationFromProjectLocationAiApplicationMcpServersName', () => {
+        const result =
+          client.matchAiApplicationFromProjectLocationAiApplicationMcpServersName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'aiApplicationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationMcpServersPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchMcpServerFromProjectLocationAiApplicationMcpServersName', () => {
+        const result =
+          client.matchMcpServerFromProjectLocationAiApplicationMcpServersName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'mcpServerValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationAiApplicationMcpServersPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationEndpoints', async () => {
+      const fakePath = '/rendered/path/projectLocationEndpoints';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        endpoint: 'endpointValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationEndpointsPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.projectLocationEndpointsPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('projectLocationEndpointsPath', () => {
+        const result = client.projectLocationEndpointsPath(
+          'projectValue',
+          'locationValue',
+          'endpointValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.projectLocationEndpointsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationEndpointsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationEndpointsName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationEndpointsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationEndpointsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationEndpointsName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationEndpointsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchEndpointFromProjectLocationEndpointsName', () => {
+        const result =
+          client.matchEndpointFromProjectLocationEndpointsName(fakePath);
+        assert.strictEqual(result, 'endpointValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationEndpointsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationMcpServers', async () => {
+      const fakePath = '/rendered/path/projectLocationMcpServers';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        mcp_server: 'mcpServerValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationMcpServersPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.projectLocationMcpServersPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('projectLocationMcpServersPath', () => {
+        const result = client.projectLocationMcpServersPath(
+          'projectValue',
+          'locationValue',
+          'mcpServerValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.projectLocationMcpServersPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationMcpServersName', () => {
+        const result =
+          client.matchProjectFromProjectLocationMcpServersName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationMcpServersPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationMcpServersName', () => {
+        const result =
+          client.matchLocationFromProjectLocationMcpServersName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationMcpServersPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchMcpServerFromProjectLocationMcpServersName', () => {
+        const result =
+          client.matchMcpServerFromProjectLocationMcpServersName(fakePath);
+        assert.strictEqual(result, 'mcpServerValue');
+        assert(
+          (
+            client.pathTemplates.projectLocationMcpServersPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('publisher', async () => {
+      const fakePath = '/rendered/path/publisher';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        publisher: 'publisherValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.publisherPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.publisherPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('publisherPath', () => {
+        const result = client.publisherPath(
+          'projectValue',
+          'locationValue',
+          'publisherValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.publisherPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromPublisherName', () => {
+        const result = client.matchProjectFromPublisherName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.publisherPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromPublisherName', () => {
+        const result = client.matchLocationFromPublisherName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.publisherPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchPublisherFromPublisherName', () => {
+        const result = client.matchPublisherFromPublisherName(fakePath);
+        assert.strictEqual(result, 'publisherValue');
+        assert(
+          (client.pathTemplates.publisherPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -5687,6 +11626,208 @@ describe('v1.AgentRegistryClient', () => {
         assert.strictEqual(result, 'serviceValue');
         assert(
           (client.pathTemplates.servicePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('skill', async () => {
+      const fakePath = '/rendered/path/skill';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        skill: 'skillValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.skillPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.skillPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('skillPath', () => {
+        const result = client.skillPath(
+          'projectValue',
+          'locationValue',
+          'skillValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.skillPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSkillName', () => {
+        const result = client.matchProjectFromSkillName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.skillPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromSkillName', () => {
+        const result = client.matchLocationFromSkillName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.skillPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSkillFromSkillName', () => {
+        const result = client.matchSkillFromSkillName(fakePath);
+        assert.strictEqual(result, 'skillValue');
+        assert(
+          (client.pathTemplates.skillPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('skillEncryptionSpec', async () => {
+      const fakePath = '/rendered/path/skillEncryptionSpec';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.skillEncryptionSpecPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.skillEncryptionSpecPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('skillEncryptionSpecPath', () => {
+        const result = client.skillEncryptionSpecPath(
+          'projectValue',
+          'locationValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.skillEncryptionSpecPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSkillEncryptionSpecName', () => {
+        const result = client.matchProjectFromSkillEncryptionSpecName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.skillEncryptionSpecPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromSkillEncryptionSpecName', () => {
+        const result =
+          client.matchLocationFromSkillEncryptionSpecName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.skillEncryptionSpecPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('skillRevision', async () => {
+      const fakePath = '/rendered/path/skillRevision';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        skill: 'skillValue',
+        revision: 'revisionValue',
+      };
+      const client = new agentregistryModule.v1.AgentRegistryClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.skillRevisionPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.skillRevisionPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('skillRevisionPath', () => {
+        const result = client.skillRevisionPath(
+          'projectValue',
+          'locationValue',
+          'skillValue',
+          'revisionValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.skillRevisionPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSkillRevisionName', () => {
+        const result = client.matchProjectFromSkillRevisionName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.skillRevisionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromSkillRevisionName', () => {
+        const result = client.matchLocationFromSkillRevisionName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.skillRevisionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSkillFromSkillRevisionName', () => {
+        const result = client.matchSkillFromSkillRevisionName(fakePath);
+        assert.strictEqual(result, 'skillValue');
+        assert(
+          (client.pathTemplates.skillRevisionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchRevisionFromSkillRevisionName', () => {
+        const result = client.matchRevisionFromSkillRevisionName(fakePath);
+        assert.strictEqual(result, 'revisionValue');
+        assert(
+          (client.pathTemplates.skillRevisionPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
