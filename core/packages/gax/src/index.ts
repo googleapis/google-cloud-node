@@ -126,7 +126,12 @@ export {
   PaginationResponse,
 } from './clientInterface';
 
-export {makeUUID, decodeAnyProtosInArray, decodeProtobufAny} from './util';
+export {
+  makeUUID,
+  decodeAnyProtosInArray,
+  decodeProtobufAny,
+  resolveUniverseDomain,
+} from './util';
 
 export {checkTracingEnabled} from './observability/util';
 export {
