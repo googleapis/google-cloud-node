@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/googleapis/google-cloud-node/compare/designcenter-v0.2.0...designcenter-v0.3.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
 ## [0.2.0](https://github.com/googleapis/google-cloud-node/compare/designcenter-v0.1.1...designcenter-v0.2.0) (2026-12-07)
 
 

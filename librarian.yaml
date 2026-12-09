@@ -251,7 +251,7 @@ libraries:
       - path: google/cloud/agentregistryendpoint/v1
     copyright_year: "2026"
   - name: google-cloud-aiplatform
-    version: 7.9.0
+    version: 7.10.0
     apis:
       - path: google/cloud/aiplatform/v1
       - path: google/cloud/aiplatform/v1beta1
@@ -391,7 +391,7 @@ libraries:
       default_version: v2
       package_name: '@google-cloud/bare-metal-solution'
   - name: google-cloud-batch
-    version: 3.5.0
+    version: 3.6.0
     apis:
       - path: google/cloud/batch/v1
       - path: google/cloud/batch/v1alpha
@@ -467,7 +467,7 @@ libraries:
       metadata_name_override: bigquerystorage-api
       name_pretty_override: BigQuery Storage API
   - name: google-cloud-bigtable-api
-    version: 0.12.0
+    version: 0.13.0
     apis:
       - path: google/bigtable/v2
       - path: google/bigtable/admin/v2
@@ -734,7 +734,7 @@ libraries:
       default_version: v1
       client_documentation_override: https://cloud.google.com/dataplex
   - name: google-cloud-dataproc
-    version: 7.4.0
+    version: 7.5.0
     apis:
       - path: google/cloud/dataproc/v1
     copyright_year: "2026"
@@ -775,7 +775,7 @@ libraries:
     nodejs:
       default_version: v1
   - name: google-cloud-designcenter
-    version: 0.2.0
+    version: 0.3.0
     apis:
       - path: google/cloud/designcenter/v1
     copyright_year: "2026"
@@ -1571,7 +1571,7 @@ libraries:
         pumpify: ^2.0.1
         stream-events: ^1.0.5
   - name: google-cloud-sql
-    version: 0.34.0
+    version: 0.35.0
     apis:
       - path: google/cloud/sql/v1
       - path: google/cloud/sql/v1beta4
@@ -1667,7 +1667,7 @@ libraries:
         extend: ^3.0.2
         is-html: ^2.0.0
   - name: google-cloud-universalledger
-    version: 0.1.0
+    version: 0.2.0
     apis:
       - path: google/cloud/universalledger/v1
     copyright_year: "2026"
@@ -1851,7 +1851,7 @@ libraries:
       package_name: '@google/developer-knowledge'
       metadata_name_override: google-developer-knowledge
   - name: google-devicesandservices-health
-    version: 0.11.0
+    version: 0.12.0
     apis:
       - path: google/devicesandservices/health/v4
       - path: google/devicesandservices/health/v4beta
@@ -1869,7 +1869,7 @@ libraries:
       default_version: v1
       package_name: '@google-cloud/artifact-registry'
   - name: google-devtools-cloudbuild
-    version: 6.6.0
+    version: 6.7.0
     apis:
       - path: google/devtools/cloudbuild/v2
       - path: google/devtools/cloudbuild/v1
