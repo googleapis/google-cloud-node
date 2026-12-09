@@ -15,7 +15,6 @@
  */
 
 import {promisifyAll} from '@google-cloud/promisify';
-import * as through from 'through2';
 import {Operation as GaxOperation, CallOptions} from 'google-gax';
 import {Database, UpdateSchemaCallback, UpdateSchemaResponse} from './database';
 import {PartialResultStream, Row} from './partial-result-stream';
@@ -285,25 +284,7 @@ class Table {
     request: ReadRequest,
     options: TimestampBounds = {},
   ): PartialResultStream {
-    const proxyStream = through.obj();
-
-    this.database.getSnapshot(options, (err, snapshot) => {
-      if (err) {
-        proxyStream.destroy(err);
-        return;
-      }
-
-      snapshot!
-        .createReadStream(this.name, request)
-        .on('error', err => {
-          proxyStream.destroy(err);
-          snapshot!.end();
-        })
-        .on('end', () => snapshot!.end())
-        .pipe(proxyStream);
-    });
-
-    return proxyStream as PartialResultStream;
+    return this.database._createReadStream(this.name, request, options);
   }
   /**
    * @typedef {array} DropTableResponse
