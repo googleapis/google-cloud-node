@@ -15,7 +15,7 @@
  */
 
 import {GrpcService} from './common-grpc/service';
-import {Readable, Transform} from 'stream';
+import {Readable, Transform, TransformCallback} from 'stream';
 import * as streamEvents from 'stream-events';
 import {grpc, CallOptions} from 'google-gax';
 import {RetryTimer, getNextRetryDelayMs, resolveRetryTimeoutMs} from './common';
@@ -24,7 +24,7 @@ import {DeadlineError, isRetryableInternalError} from './transaction-runner';
 import {codec, JSONOptions, Json, Field, Value} from './codec';
 import {protos} from '@google-cloud/spanner-api';
 import google = protos.google;
-import {isDefined, isEmpty, isString} from './helper';
+import {isDefined, isEarlyStopError, isEmpty, isString} from './helper';
 
 const originalDecode = codec.decode;
 const originalConvertFieldsToJson = codec.convertFieldsToJson;
@@ -371,28 +371,114 @@ export class PartialResultStream extends Transform implements ResultEvents {
   private _valueIndex: number;
   private _resumeCallback?: () => void;
   private _isFirstChunk = true;
-  constructor(options = {}) {
+  private _cancelOnEnd: boolean;
+  private _stoppedEarly = false;
+  private _failedUpstream = false;
+  private _teardownCallbacks: Array<(error?: Error | null) => void> = [];
+  private _teardownInvoked = false;
+  constructor(
+    options: RowOptions = {},
+    internalOptions?: {cancelOnEnd?: boolean},
+  ) {
     super({objectMode: true});
 
     this._options = Object.assign({}, options);
     this._valueIndex = 0;
     this._isFirstChunk = true;
+    this._cancelOnEnd = Boolean(internalOptions?.cancelOnEnd);
+    this.once('end', () => this._invokeTeardown(null));
   }
+
   /**
-   * Destroys the stream.
+   * Registers a teardown callback invoked once when the stream ends, stops
+   * early, or is destroyed. Teardown triggered via `end()`, `_destroy()`, or
+   * Node's `autoDestroy` is unaffected by `removeAllListeners()`; normal EOF
+   * additionally invokes teardown synchronously during `'end'`.
    *
-   * @param {Error} [err] Optional error to destroy stream with.
+   * @private
    */
-  destroy(err?: Error): this {
-    if (this.destroyed) {
-      return this;
-    }
-
-    this._rowValues = undefined;
-    this._resumeCallback = undefined;
-
-    return super.destroy(err);
+  _onTeardown(callback: (error?: Error | null) => void): void {
+    this._teardownCallbacks.push(callback);
   }
+
+  private _invokeTeardown(error?: Error | null): void {
+    if (this._teardownInvoked) {
+      return;
+    }
+    this._teardownInvoked = true;
+    const teardownError = error ?? null;
+    const callbacks = this._teardownCallbacks;
+    this._teardownCallbacks = [];
+    for (const callback of callbacks) {
+      try {
+        callback(teardownError);
+      } catch {
+        // Internal teardown hooks must not prevent remaining cleanup
+        // (RPC cancellation, snapshot.end, span.end) or abort stream end/destroy.
+      }
+    }
+  }
+
+  /** @private */
+  _endInternally(): void {
+    super.end();
+  }
+
+  /** @private */
+  _destroyWithError(error: Error): void {
+    this._failedUpstream = true;
+    this.destroy(error);
+  }
+
+  /**
+   * Ends the stream. For streams managed by `partialResultStream()`, calling
+   * `end()` externally cancels the upstream RPC and runs teardown immediately
+   * while still delivering any rows already buffered on the readable side
+   * (unlike `destroy()`, which drops buffered rows immediately).
+   */
+  end(cb?: () => void): this;
+  end(chunk: unknown, cb?: () => void): this;
+  end(chunk: unknown, encoding?: BufferEncoding, cb?: () => void): this;
+  end(...args: unknown[]): this {
+    let resumeCallback: (() => void) | undefined;
+    if (this._cancelOnEnd && !this._stoppedEarly) {
+      this._stoppedEarly = true;
+      this._valueIndex = 0;
+      this._pendingValue = undefined;
+      this._rowValues = undefined;
+      resumeCallback = this._resumeCallback;
+      this._resumeCallback = undefined;
+      this._invokeTeardown(null);
+    }
+    const result = Reflect.apply(Transform.prototype.end, this, args) as this;
+    resumeCallback?.();
+    return result;
+  }
+
+  _destroy(
+    error: Error | null,
+    callback: (error?: Error | null) => void,
+  ): void {
+    this._rowValues = undefined;
+    this._pendingValue = undefined;
+    this._resumeCallback = undefined;
+    const isConsumerEarlyStop =
+      !this._failedUpstream && isEarlyStopError(error);
+    this._invokeTeardown(isConsumerEarlyStop ? null : error);
+    callback(error);
+  }
+
+  private _finishIfStopped(next: TransformCallback): boolean {
+    if (this.destroyed) {
+      return true;
+    }
+    if (this._stoppedEarly) {
+      next();
+      return true;
+    }
+    return false;
+  }
+
   /**
    * Processes each chunk.
    *
@@ -405,16 +491,22 @@ export class PartialResultStream extends Transform implements ResultEvents {
   _transform(
     chunk: google.spanner.v1.PartialResultSet,
     enc: string,
-    next: Function,
+    next: TransformCallback,
   ): void {
-    if (this.destroyed) {
+    if (this._finishIfStopped(next)) {
       return;
     }
 
     this.emit('response', chunk);
+    if (this._finishIfStopped(next)) {
+      return;
+    }
 
     if (chunk.stats) {
       this.emit('stats', chunk.stats);
+      if (this._finishIfStopped(next)) {
+        return;
+      }
     }
 
     if (!this._fields && chunk.metadata) {
@@ -431,6 +523,10 @@ export class PartialResultStream extends Transform implements ResultEvents {
         next(err as Error);
         return;
       }
+    }
+
+    if (this._finishIfStopped(next)) {
+      return;
     }
 
     if (chunk.last) {
@@ -460,12 +556,12 @@ export class PartialResultStream extends Transform implements ResultEvents {
       // Downstream buffer has reached highWaterMark and cannot accept more data
       // at the moment. Hold the completion callback until the downstream consumer
       // drains and Node invokes _read(), resuming the upstream request stream.
-      this._resumeCallback = next as () => void;
+      this._resumeCallback = next;
       this.emit('paused');
     }
   }
 
-  _flush(callback: Function): void {
+  _flush(callback: TransformCallback): void {
     if (this._valueIndex !== 0 || this._pendingValue !== undefined) {
       callback(
         new Error(
@@ -547,13 +643,17 @@ export class PartialResultStream extends Transform implements ResultEvents {
       }
 
       for (let i = 0; i < mergedCount; i++) {
-        if (this.destroyed) {
+        if (this._stoppedEarly || this.destroyed) {
           return false;
         }
         if (!this._addValue(merged[i]) && canAcceptMore) {
           canAcceptMore = false;
         }
       }
+    }
+
+    if (this._stoppedEarly || this.destroyed) {
+      return false;
     }
 
     // Stage 3: If this chunk ends with a chunked value, hold the tail value for
@@ -569,7 +669,7 @@ export class PartialResultStream extends Transform implements ResultEvents {
 
     // Stage 4: Decode in-place and push complete values into row buffers.
     for (let i = startIndex; i < endIndex; i++) {
-      if (this.destroyed) {
+      if (this._stoppedEarly || this.destroyed) {
         return false;
       }
       const value = GrpcService.decodeValue_(chunkValues[i]);
@@ -604,7 +704,7 @@ export class PartialResultStream extends Transform implements ResultEvents {
     );
     let canAcceptMore = true;
     for (let i = 0; i < rows.length; i++) {
-      if (this.destroyed) {
+      if (this._stoppedEarly || this.destroyed) {
         return false;
       }
       const accepted = this.push(rows[i]);
@@ -624,10 +724,6 @@ export class PartialResultStream extends Transform implements ResultEvents {
    * @param {*} value The complete value.
    */
   private _addValue(value: Value): boolean {
-    if (this.destroyed) {
-      return false;
-    }
-
     if (!this._rowValues) {
       this._rowValues = new Array(this._fields.length);
     }
@@ -725,16 +821,15 @@ export class PartialResultStream extends Transform implements ResultEvents {
   }
 }
 
+/**
+ * Internal hooks used by `Snapshot` to observe raw chunks before checkpoint
+ * buffering and coordinate retry cancellation on `Snapshot#end()`.
+ *
+ * @private
+ */
 export interface PartialResultStreamInternalHooks {
-  /**
-   * Returns whether scheduling another retry attempt is still allowed (for
-   * example, false once the owning snapshot/transaction has ended).
-   */
+  onRawChunk?: (chunk: google.spanner.v1.PartialResultSet) => void;
   shouldRetry?: () => boolean;
-  /**
-   * Registers a callback that cancels an in-flight retry backoff timer when
-   * the owning snapshot/transaction ends. Returns an unregister function.
-   */
   registerRetryCanceller?: (cancel: () => void) => () => void;
 }
 
@@ -753,7 +848,7 @@ export interface PartialResultStreamInternalHooks {
  *     necessary to send to the API for additional requests.
  * @param {RowOptions} [options] Options for formatting rows.
  * @param {PartialResultStreamInternalHooks} [internalHooks] Internal lifecycle
- *     hooks for retry cancellation.
+ *     hooks for transaction metadata capture and retry cancellation.
  * @returns {PartialResultStream}
  */
 // TODO(https://github.com/googleapis/google-cloud-node/issues/10088): Split
@@ -779,7 +874,9 @@ export function partialResultStream(
   const retryTimer = new RetryTimer();
 
   const chunkQueue: google.spanner.v1.PartialResultSet[] = [];
-  const partialResultStreamInstance = new PartialResultStream(options);
+  const partialResultStreamInstance = new PartialResultStream(options, {
+    cancelOnEnd: true,
+  });
   const userStream = streamEvents(partialResultStreamInstance);
 
   let withoutCheckpointCount = 0;
@@ -814,7 +911,12 @@ export function partialResultStream(
       safeCount = lastCheckpointIndex + 1;
     }
 
-    while (safeCount > 0 && !isDownstreamPaused && !userStream.destroyed) {
+    while (
+      safeCount > 0 &&
+      !isDownstreamPaused &&
+      !isDestroyed &&
+      !userStream.destroyed
+    ) {
       const chunk = chunkQueue.shift()!;
       safeCount--;
       if (lastCheckpointIndex >= 0) {
@@ -836,11 +938,12 @@ export function partialResultStream(
     if (
       (isStreamEnded || receivedLast) &&
       chunkQueue.length === 0 &&
+      !isDestroyed &&
       !userStream.destroyed &&
       userStream.writable &&
       !userStream.writableEnded
     ) {
-      userStream.end();
+      partialResultStreamInstance._endInternally();
     }
   };
 
@@ -895,13 +998,25 @@ export function partialResultStream(
     isDestroyed = true;
     retryTimer.clear();
     destroyRequestStream(false);
-    if (!userStream.destroyed && userStream.writable) {
-      while (chunkQueue.length > 0) {
+    if (
+      !userStream.destroyed &&
+      userStream.writable &&
+      !userStream.writableEnded
+    ) {
+      while (
+        chunkQueue.length > 0 &&
+        !userStream.destroyed &&
+        !userStream.writableEnded
+      ) {
         const chunk = chunkQueue.shift()!;
         userStream.write(chunk);
       }
     }
-    setImmediate(() => userStream.destroy(err));
+    setImmediate(() => {
+      if (!userStream.destroyed && !userStream.writableEnded) {
+        partialResultStreamInstance._destroyWithError(err);
+      }
+    });
   };
 
   const makeRequest = (): void => {
@@ -920,6 +1035,10 @@ export function partialResultStream(
         return;
       }
 
+      internalHooks?.onRawChunk?.(chunk);
+      if (isDestroyed || userStream.destroyed) {
+        return;
+      }
       chunkQueue.push(chunk);
 
       if (chunk.last) {
@@ -1024,7 +1143,7 @@ export function partialResultStream(
   };
 
   userStream.once('reading', makeRequest);
-  userStream.once('close', () => {
+  partialResultStreamInstance._onTeardown(() => {
     isDestroyed = true;
     retryTimer.clear();
     destroyRequestStream(false);

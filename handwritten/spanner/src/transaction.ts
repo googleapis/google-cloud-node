@@ -21,7 +21,7 @@ import Long = require('long');
 import {EventEmitter} from 'events';
 import {grpc, CallOptions, ServiceError, Status, GoogleError} from 'google-gax';
 import {common as p} from 'protobufjs';
-import {finished, Readable, PassThrough, Stream} from 'stream';
+import {Readable, PassThrough} from 'stream';
 
 import {codec, Json, JSONOptions, Type, Value} from './codec';
 import {
@@ -1028,8 +1028,10 @@ export class Snapshot extends EventEmitter {
         });
       };
 
+      const {makeRequest: wrappedMakeRequest, ownsInlineBegin} =
+        this._wrapWithIdWaiter(makeRequest);
       const resultStream = partialResultStream(
-        this._wrapWithIdWaiter(makeRequest),
+        wrappedMakeRequest,
         {
           json,
           jsonOptions,
@@ -1037,47 +1039,47 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
-        this._createStreamInternalHooks(),
-      )
-        ?.on('response', response => {
-          this._updatePrecommitToken(response);
-          if (response.metadata && response.metadata!.transaction && !this.id) {
-            this._update(response.metadata!.transaction, span);
-          }
-        })
-        .on('error', err => {
-          setSpanError(span, err);
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
-            void this.begin();
-          } else {
-            if (wasAborted) {
-              span.addEvent('Stream broken. Not safe to retry', {
-                'transaction.id': this.id?.toString(),
-              });
-            }
-          }
-          span.end();
-        })
-        .on('end', err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-
-      if (resultStream instanceof Stream) {
-        finished(resultStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-      }
-
-      return resultStream;
+        this._createStreamInternalHooks(span),
+      );
+      return this._attachStreamLifecycle(resultStream, span, ownsInlineBegin);
     });
+  }
+
+  /**
+   * Recovers inline-begin state when the owning statement finishes, errors, or
+   * stops early before receiving a transaction ID. If parallel statements are
+   * queued, starts an explicit `BeginTransaction` to unblock them; otherwise
+   * releases the inline-begin lock so the next sequential statement starts a
+   * fresh transaction inline without an extra RPC.
+   *
+   * Note: if the server already began a transaction before cancellation took
+   * effect and the client cancelled before receiving the first chunk's
+   * metadata, that orphaned server-side transaction will expire on idle
+   * without affecting data consistency, though any locks it acquired may cause
+   * temporary lock contention or aborts on conflicting transactions until it
+   * expires.
+   *
+   * @private
+   */
+  private _recoverInlineBegin(ownsInlineBegin: boolean): void {
+    if (!ownsInlineBegin || this.id || this.ended) {
+      return;
+    }
+    if (this._waitingRequests.length > 0) {
+      this.begin(() => {});
+    } else {
+      this._inlineBeginStarted = false;
+    }
+  }
+
+  private _handleResponseMetadata(
+    response: google.spanner.v1.PartialResultSet,
+    span: Span,
+  ): void {
+    this._updatePrecommitToken(response);
+    if (response.metadata?.transaction && !this.id) {
+      this._update(response.metadata.transaction, span);
+    }
   }
 
   private _registerPendingRetryCanceller(cancel: () => void): () => void {
@@ -1087,8 +1089,12 @@ export class Snapshot extends EventEmitter {
     };
   }
 
-  private _createStreamInternalHooks(): PartialResultStreamInternalHooks {
+  private _createStreamInternalHooks(
+    span: Span,
+  ): PartialResultStreamInternalHooks {
     return {
+      onRawChunk: (response: google.spanner.v1.PartialResultSet) =>
+        this._handleResponseMetadata(response, span),
       shouldRetry: () => !this.ended,
       registerRetryCanceller: (cancel: () => void) =>
         this._registerPendingRetryCanceller(cancel),
@@ -1102,6 +1108,58 @@ export class Snapshot extends EventEmitter {
       gaxOptions,
       Boolean(spannerOptions?.gaxServerStreamingRetries),
     );
+  }
+
+  private _handleStreamError(
+    error: Error,
+    span: Span,
+    ownsInlineBegin: boolean,
+  ): void {
+    const wasAborted = isErrorAborted(error as grpc.ServiceError);
+    // Only the statement that claimed inline-begin may fall back to an explicit
+    // BeginTransaction; a failing queued waiter must never start a competing
+    // transaction while the owner is still in flight or cascade after a failed
+    // begin().
+    if (
+      !this.id &&
+      !this.ended &&
+      this._useInRunner &&
+      !wasAborted &&
+      ownsInlineBegin
+    ) {
+      span.addEvent('Stream broken. Safe to retry');
+      // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
+      this.begin(() => {});
+    } else if (wasAborted) {
+      span.addEvent('Stream broken. Not safe to retry', {
+        'transaction.id': this.id?.toString(),
+      });
+      if (ownsInlineBegin && !this.id && !this.ended) {
+        this._inlineBeginStarted = false;
+        this._releaseWaitingRequests(error);
+      }
+    } else {
+      this._recoverInlineBegin(ownsInlineBegin);
+    }
+  }
+
+  private _attachStreamLifecycle(
+    resultStream: PartialResultStream,
+    span: Span,
+    ownsInlineBegin: () => boolean,
+  ): PartialResultStream {
+    resultStream._onTeardown(error => {
+      if (error) {
+        this._handleStreamError(error, span, ownsInlineBegin());
+        setSpanError(span, error);
+      } else {
+        this._recoverInlineBegin(ownsInlineBegin());
+      }
+
+      span.end();
+    });
+
+    return resultStream;
   }
 
   /**
@@ -1673,7 +1731,8 @@ export class Snapshot extends EventEmitter {
       };
 
       const retryableCodes = [grpc.status.UNAVAILABLE];
-      const wrappedMakeRequest = this._wrapWithIdWaiter(makeRequest);
+      const {makeRequest: wrappedMakeRequest, ownsInlineBegin} =
+        this._wrapWithIdWaiter(makeRequest);
       const backoffSettings = gaxOptions?.retry?.backoffSettings;
       const startTime = Date.now();
       const timeout = resolveRetryTimeoutMs(gaxOptions);
@@ -1728,15 +1787,7 @@ export class Snapshot extends EventEmitter {
             deadlineExceeded = true;
           }
 
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            streamSpan.addEvent('Stream broken. Safe to retry');
-            void this.begin();
-          } else if (wasAborted) {
-            streamSpan.addEvent('Stream broken. Not safe to retry', {
-              'transaction.id': this.id?.toString(),
-            });
-          }
+          this._handleStreamError(err, streamSpan, ownsInlineBegin());
 
           const finalError =
             deadlineExceeded && isRetryable ? new DeadlineError(err) : err;
@@ -1745,6 +1796,7 @@ export class Snapshot extends EventEmitter {
 
         const onEnd = () => {
           requestStream.removeListener('error', onError);
+          this._recoverInlineBegin(ownsInlineBegin());
           complete(null, []);
         };
 
@@ -1754,10 +1806,7 @@ export class Snapshot extends EventEmitter {
 
           if (firstChunk.last && !firstChunk.chunkedValue) {
             // ⚡ FAST-PATH: Complete result in single chunk!
-            if (firstChunk.metadata?.transaction && !this.id) {
-              this._update(firstChunk.metadata.transaction, streamSpan);
-            }
-            this._updatePrecommitToken(firstChunk);
+            this._handleResponseMetadata(firstChunk, streamSpan);
 
             let rows: Rows;
             try {
@@ -1798,10 +1847,7 @@ export class Snapshot extends EventEmitter {
           }
 
           // 🌊 FALLBACK PATH: Multi-chunk query!
-          if (firstChunk.metadata?.transaction && !this.id) {
-            this._update(firstChunk.metadata.transaction, streamSpan);
-          }
-          this._updatePrecommitToken(firstChunk);
+          this._handleResponseMetadata(firstChunk, streamSpan);
 
           requestStream.removeAllListeners('data');
           requestStream.removeAllListeners('error');
@@ -1846,15 +1892,11 @@ export class Snapshot extends EventEmitter {
               columnsMetadata,
               gaxOptions,
             },
-            this._createStreamInternalHooks(),
+            this._createStreamInternalHooks(streamSpan),
           );
 
           fallbackStream
             .on('response', response => {
-              this._updatePrecommitToken(response);
-              if (response.metadata?.transaction && !this.id) {
-                this._update(response.metadata.transaction, streamSpan);
-              }
               if (response.metadata) {
                 metadata = response.metadata;
               }
@@ -2088,7 +2130,6 @@ export class Snapshot extends EventEmitter {
           } catch (e) {
             const errorStream = new PassThrough();
             setSpanErrorAndException(span, e as Error);
-            span.end();
             setImmediate(() => errorStream.destroy(e as Error));
             return errorStream;
           }
@@ -2108,8 +2149,10 @@ export class Snapshot extends EventEmitter {
         });
       };
 
+      const {makeRequest: wrappedMakeRequest, ownsInlineBegin} =
+        this._wrapWithIdWaiter(makeRequest);
       const resultStream = partialResultStream(
-        this._wrapWithIdWaiter(makeRequest),
+        wrappedMakeRequest,
         {
           json,
           jsonOptions,
@@ -2117,47 +2160,9 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
-        this._createStreamInternalHooks(),
-      )
-        .on('response', response => {
-          this._updatePrecommitToken(response);
-          if (response.metadata && response.metadata!.transaction && !this.id) {
-            this._update(response.metadata!.transaction, span);
-          }
-        })
-        .on('error', err => {
-          setSpanError(span, err as Error);
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            span.addEvent('Stream broken. Safe to retry');
-            // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
-            void this.begin();
-          } else {
-            if (wasAborted) {
-              span.addEvent('Stream broken. Not safe to retry', {
-                'transaction.id': this.id?.toString(),
-              });
-            }
-          }
-          span.end();
-        })
-        .on('end', err => {
-          if (err) {
-            setSpanError(span, err as Error);
-          }
-          span.end();
-        });
-
-      if (resultStream instanceof Stream) {
-        finished(resultStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-      }
-
-      return resultStream;
+        this._createStreamInternalHooks(span),
+      );
+      return this._attachStreamLifecycle(resultStream, span, ownsInlineBegin);
     });
   }
 
@@ -2385,43 +2390,74 @@ export class Snapshot extends EventEmitter {
 
   /**
    * Wrap `makeRequest` function with the lock to make sure the inline begin
-   * transaction can happen only once.
+   * transaction can happen only once. Ownership is claimed lazily when the
+   * first statement actually initiates its request (for streams, on `'reading'`)
+   * so unread streams cannot deadlock other statements in the transaction.
    *
    * @param makeRequest
    * @private
    */
   private _wrapWithIdWaiter(
     makeRequest: (resumeToken?: ResumeToken) => Readable,
-  ): (resumeToken?: ResumeToken) => Readable {
+  ): {
+    makeRequest: (resumeToken?: ResumeToken) => Readable;
+    ownsInlineBegin: () => boolean;
+  } {
     if (this.id || !this._options.readWrite) {
-      return makeRequest;
-    }
-    if (!this._inlineBeginStarted) {
-      this._inlineBeginStarted = true;
-      return makeRequest;
+      return {makeRequest, ownsInlineBegin: () => false};
     }
 
-    // Queue subsequent requests.
-    return (resumeToken?: ResumeToken): Readable => {
-      if (this.id) {
-        return makeRequest(resumeToken);
-      }
-      const streamProxy = new Readable({
-        read() {},
-      });
-
-      this._waitingRequests.push((err?: Error) => {
-        if (err) {
-          streamProxy.destroy(err);
-          return;
+    let ownsInlineBegin = false;
+    return {
+      ownsInlineBegin: () => ownsInlineBegin,
+      makeRequest: (resumeToken?: ResumeToken): Readable => {
+        if (this.id) {
+          return makeRequest(resumeToken);
         }
-        makeRequest(resumeToken)
-          .on('data', chunk => streamProxy.emit('data', chunk))
-          .on('error', err => streamProxy.emit('error', err))
-          .on('end', () => streamProxy.emit('end'));
-      });
+        if (ownsInlineBegin || !this._inlineBeginStarted) {
+          ownsInlineBegin = true;
+          this._inlineBeginStarted = true;
+          return makeRequest(resumeToken);
+        }
+        const waitingRequests = this._waitingRequests;
+        let innerStream: Readable | null = null;
 
-      return streamProxy;
+        const waiter = (err?: Error) => {
+          if (err) {
+            streamProxy.destroy(err);
+            return;
+          }
+          innerStream = makeRequest(resumeToken);
+          innerStream
+            .on('error', streamErr => {
+              if (!streamProxy.destroyed) {
+                streamProxy.destroy(streamErr);
+              }
+            })
+            .pipe(streamProxy);
+        };
+
+        const streamProxy = new PassThrough({
+          objectMode: true,
+          destroy(err, callback) {
+            const waiterIndex = waitingRequests.indexOf(waiter);
+            if (waiterIndex !== -1) {
+              waitingRequests.splice(waiterIndex, 1);
+            }
+            if (innerStream) {
+              innerStream.unpipe(streamProxy);
+              innerStream.on('error', () => {});
+              if (!innerStream.destroyed) {
+                innerStream.destroy();
+              }
+            }
+            callback(err);
+          },
+        });
+
+        waitingRequests.push(waiter);
+        return streamProxy;
+      },
     };
   }
 
