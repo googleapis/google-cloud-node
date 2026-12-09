@@ -4,6 +4,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/dns?activeTab=versions
 
+## [6.4.1](https://github.com/googleapis/google-cloud-node/compare/dns-v6.4.0...dns-v6.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **dns:** Support universeDomain ([#10027](https://github.com/googleapis/google-cloud-node/issues/10027)) ([a7a14b1](https://github.com/googleapis/google-cloud-node/commit/a7a14b121bcf70fb364c40f10d055fb4dd216625))
+
 ## [6.4.0](https://github.com/googleapis/google-cloud-node/compare/dns-v6.3.0...dns-v6.4.0) (2026-12-07)
 
 
