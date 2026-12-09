@@ -330,7 +330,7 @@ describe('File', () => {
             callback(error);
             return Promise.resolve();
           });
-        file.exists((err: GaxiosError | null) => {
+        void file.exists((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
           done();
         });
@@ -464,7 +464,7 @@ describe('File', () => {
             callback(error);
             return Promise.resolve();
           });
-        file.getMetadata((err: GaxiosError | null) => {
+        void file.getMetadata((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
           done();
         });

@@ -703,8 +703,7 @@ describe('ServiceObject', () => {
       const {obj} = createServiceObjectWithError(404, 'Not Found');
       let calls = 0;
       let capturedErr: (Error & {code?: number}) | null = null as
-        | (Error & {code?: number})
-        | null;
+        (Error & {code?: number}) | null;
       let capturedResp: GaxiosResponse | undefined;
 
       await new Promise<void>(resolve => {
@@ -753,7 +752,7 @@ describe('ServiceObject', () => {
       let capturedExists: boolean | undefined;
 
       await new Promise<void>(resolve => {
-        obj.exists((err: Error | null, exists?: boolean) => {
+        void obj.exists((err: Error | null, exists?: boolean) => {
           calls++;
           capturedErr = err;
           capturedExists = exists;
@@ -772,12 +771,11 @@ describe('ServiceObject', () => {
       const {obj} = createServiceObjectWithError(500, 'Internal Error');
       let calls = 0;
       let capturedErr: (Error & {code?: number}) | null = null as
-        | (Error & {code?: number})
-        | null;
+        (Error & {code?: number}) | null;
       let capturedExists: boolean | undefined;
 
       await new Promise<void>(resolve => {
-        obj.exists((err: Error | null, exists?: boolean) => {
+        void obj.exists((err: Error | null, exists?: boolean) => {
           calls++;
           capturedErr = err;
           capturedExists = exists;
@@ -800,7 +798,7 @@ describe('ServiceObject', () => {
       let capturedResp: GaxiosResponse | undefined;
 
       await new Promise<void>(resolve => {
-        obj.getMetadata(
+        void obj.getMetadata(
           (
             err: GaxiosError | null,
             _metadata?: SO.BaseMetadata,
@@ -830,7 +828,7 @@ describe('ServiceObject', () => {
       let capturedResp: GaxiosResponse | undefined;
 
       await new Promise<void>(resolve => {
-        obj.setMetadata(
+        void obj.setMetadata(
           {labels: {a: 'b'}},
           (
             err: GaxiosError | null,

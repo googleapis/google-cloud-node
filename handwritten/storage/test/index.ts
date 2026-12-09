@@ -2680,9 +2680,7 @@ describe('Storage', () => {
 
       let getPolicyCalls = 0;
       let getPolicyErr: Error | null | undefined = null as
-        | Error
-        | null
-        | undefined;
+        Error | null | undefined;
       await new Promise<void>(resolve => {
         bucketInstance.iam.getPolicy(err => {
           getPolicyCalls++;

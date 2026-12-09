@@ -397,7 +397,8 @@ export class StorageTransport {
 
       const isRetryDisabled =
         this.retryOptions.autoRetry === false ||
-        this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
+        this.retryOptions.idempotencyStrategy ===
+          IdempotencyStrategy.RetryNever;
       const maxRetries = isRetryDisabled
         ? 0
         : (reqOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);

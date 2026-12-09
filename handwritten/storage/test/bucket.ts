@@ -138,7 +138,7 @@ describe('Bucket', () => {
             callback(error);
             return Promise.resolve();
           });
-        bucket.create((err: GaxiosError | null) => {
+        void bucket.create((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
           done();
         });
@@ -173,7 +173,7 @@ describe('Bucket', () => {
             callback(error);
             return Promise.resolve();
           });
-        bucket.delete((err: GaxiosError | null) => {
+        void bucket.delete((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
           done();
         });
@@ -208,7 +208,7 @@ describe('Bucket', () => {
             callback(error);
             return Promise.resolve();
           });
-        bucket.exists((err: GaxiosError | null) => {
+        void bucket.exists((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
           done();
         });
@@ -278,7 +278,7 @@ describe('Bucket', () => {
             callback(error);
             return Promise.resolve();
           });
-        bucket.getMetadata((err: GaxiosError | null) => {
+        void bucket.getMetadata((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
           done();
         });
