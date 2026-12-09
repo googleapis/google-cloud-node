@@ -20,6 +20,7 @@ import {describe, it} from 'mocha';
 import {isReadOnlyPropertyError} from 'google-test-utils';
 import {
   hasProjectIdToken,
+  isEarlyStopError,
   isError,
   isUuid,
   replaceProjectIdToken,
@@ -401,6 +402,48 @@ describe('helper', () => {
       assert.strictEqual(isError(undefined), false);
       assert.strictEqual(isError('error'), false);
       assert.strictEqual(isError({message: 'plain'}), false);
+    });
+  });
+
+  describe('isEarlyStopError', () => {
+    it('should return true for ABORT_ERR and ERR_STREAM_PREMATURE_CLOSE', () => {
+      const abortError = Object.assign(new Error('Aborted'), {
+        code: 'ABORT_ERR',
+      });
+      const controllerAbortError = Object.assign(new Error('Aborted'), {
+        code: 'ABORT_ERR',
+        cause: {name: 'AbortError'},
+      });
+      const prematureCloseError = Object.assign(new Error('Premature close'), {
+        code: 'ERR_STREAM_PREMATURE_CLOSE',
+      });
+      assert.strictEqual(isEarlyStopError(abortError), true);
+      assert.strictEqual(isEarlyStopError(controllerAbortError), true);
+      assert.strictEqual(isEarlyStopError(prematureCloseError), true);
+    });
+
+    it('should return false for timeout aborts, other errors, and non-objects', () => {
+      assert.strictEqual(isEarlyStopError(null), false);
+      assert.strictEqual(isEarlyStopError(undefined), false);
+      assert.strictEqual(isEarlyStopError('ABORT_ERR'), false);
+      assert.strictEqual(isEarlyStopError(new Error('generic')), false);
+      assert.strictEqual(
+        isEarlyStopError(
+          Object.assign(new Error('The operation was aborted'), {
+            code: 'ABORT_ERR',
+            cause: {name: 'TimeoutError'},
+          }),
+        ),
+        false,
+      );
+      assert.strictEqual(
+        isEarlyStopError(
+          Object.assign(new Error('Not found'), {
+            code: 'ENOENT',
+          }),
+        ),
+        false,
+      );
     });
   });
 });
