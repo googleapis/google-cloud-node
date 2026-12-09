@@ -71,6 +71,9 @@ describe('exports', () => {
     it('exports clearMetadataCache', () => {
       assert(typeof index.clearMetadataCache === 'function');
     });
+    it('exports resolveUniverseDomain', () => {
+      assert(typeof index.resolveUniverseDomain === 'function');
+    });
   });
 
   describe('fallback', () => {
@@ -107,6 +110,9 @@ describe('exports', () => {
     });
     it('exports protobufMinimal', () => {
       assert(typeof fallback.protobufMinimal === 'object');
+    });
+    it('exports resolveUniverseDomain', () => {
+      assert(typeof fallback.resolveUniverseDomain === 'function');
     });
   });
 });

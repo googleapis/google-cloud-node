@@ -25,6 +25,7 @@ import {
   decodeProtobufAny,
   decodeAnyProtosInArray,
   ignoredClientHeaderTokens,
+  resolveUniverseDomain,
 } from '../../src/util';
 import {
   checkTracingEnabled,
@@ -478,6 +479,88 @@ describe('util.ts', () => {
       assert(ignoredClientHeaderTokens.includes('gl-node'));
       assert(ignoredClientHeaderTokens.includes('gax'));
       assert(ignoredClientHeaderTokens.includes('gapic'));
+    });
+  });
+
+  describe('resolveUniverseDomain', () => {
+    const savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+
+    afterEach(() => {
+      if (savedEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+      }
+    });
+
+    it('defaults to googleapis.com when unset', () => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      assert.strictEqual(resolveUniverseDomain(), 'googleapis.com');
+    });
+
+    it('returns explicit camelCase or snake_case options and allows matching values', () => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      assert.strictEqual(resolveUniverseDomain('example.com'), 'example.com');
+      assert.strictEqual(
+        resolveUniverseDomain(undefined, 'example.com'),
+        'example.com',
+      );
+      assert.strictEqual(
+        resolveUniverseDomain('example.com', 'example.com'),
+        'example.com',
+      );
+    });
+
+    it('throws when camelCase and snake_case options conflict', () => {
+      assert.throws(
+        () => resolveUniverseDomain('a.example.com', 'b.example.com'),
+        /Please set either universe_domain or universeDomain, but not both\./,
+      );
+      assert.throws(
+        () => resolveUniverseDomain('', 'b.example.com'),
+        /Please set either universe_domain or universeDomain, but not both\./,
+      );
+    });
+
+    it('throws on explicit empty string options', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      assert.throws(
+        () => resolveUniverseDomain(''),
+        /The universe domain cannot be empty\./,
+      );
+      assert.throws(
+        () => resolveUniverseDomain(undefined, ''),
+        /The universe domain cannot be empty\./,
+      );
+    });
+
+    it('uses GOOGLE_CLOUD_UNIVERSE_DOMAIN and treats empty env var as unset', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      assert.strictEqual(resolveUniverseDomain(), 'env.example.com');
+      assert.strictEqual(
+        resolveUniverseDomain('explicit.example.com'),
+        'explicit.example.com',
+      );
+
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+      assert.strictEqual(resolveUniverseDomain(), 'googleapis.com');
+    });
+
+    it('does not throw when process is undefined, as in a browser', () => {
+      const globals = globalThis as {process?: NodeJS.Process};
+      const originalProcess = globals.process;
+      let result: string | undefined;
+      let thrown: unknown;
+      delete globals.process;
+      try {
+        result = resolveUniverseDomain();
+      } catch (e) {
+        thrown = e;
+      } finally {
+        globals.process = originalProcess;
+      }
+      assert.strictEqual(thrown, undefined);
+      assert.strictEqual(result, 'googleapis.com');
     });
   });
 });
