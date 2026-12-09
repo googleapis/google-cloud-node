@@ -2618,6 +2618,7 @@ describe('Storage', () => {
       const storageInstance = new Storage({
         projectId: 'test-project',
         apiEndpoint: 'http://127.0.0.1:12345',
+        universeDomain: DEFAULT_UNIVERSE,
         retryOptions: {autoRetry: false},
         authClient: new GoogleAuth({authClient: new PassThroughClient()}),
       });

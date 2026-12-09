@@ -896,7 +896,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(result, undefined);
       assert.strictEqual(calls, 1);
       assert.strictEqual(capturedErr, gaxiosError);
-      assert.strictEqual((capturedErr as unknown as {code: number}).code, 404);
+      assert.strictEqual(capturedErr!.code, 404);
       assert.strictEqual(capturedErr!.message, 'Not Found');
       assert.strictEqual(capturedData, null);
       assert.strictEqual(capturedResp, response);
@@ -1194,16 +1194,40 @@ describe('Storage Transport', () => {
 
       let calls = 0;
       let capturedErr: GaxiosError | null = null as GaxiosError | null;
-      const result = await transport.makeRequest({url: '/b/my-bucket'}, err => {
-        calls++;
-        capturedErr = err;
-      });
+      let capturedResp: GaxiosResponse | undefined;
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, _data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedResp = resp;
+        },
+      );
       await flushMacroTask();
 
       assert.strictEqual(result, undefined);
       assert.strictEqual(calls, 1);
       assert.strictEqual(capturedErr, frozenErr);
+      assert.strictEqual(capturedResp, frozenErr.response);
       assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke error callback once when error callback throws synchronously', async () => {
+      const requestErr = new Error('Request failed');
+      const callbackErr = new Error('User error callback threw');
+      (authClientStub.request as sinon.SinonStub).rejects(requestErr);
+
+      let calls = 0;
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}, err => {
+          calls++;
+          assert.strictEqual(err, requestErr);
+          throw callbackErr;
+        }),
+        callbackErr,
+      );
+
+      assert.strictEqual(calls, 1);
     });
 
     it('should normalize falsy rejected values to an Error in callback mode', async () => {

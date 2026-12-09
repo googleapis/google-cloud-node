@@ -174,55 +174,63 @@ export class StorageTransport {
     // Helper to enrich GaxiosError objects with legacy ApiError properties
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const decorateError = (err: any) => {
-      if (err && typeof err === 'object') {
-        const code = err.response?.status || err.status || err.code;
-        if (code !== undefined && err.code !== code) {
-          try {
-            err.code = code;
-          } catch {
-            // Best-effort enrichment for read-only/frozen error objects.
+      try {
+        if (err && typeof err === 'object') {
+          const code = err.response?.status || err.status || err.code;
+          if (code !== undefined && err.code !== code) {
+            try {
+              err.code = code;
+            } catch {
+              // Best-effort enrichment for read-only/frozen error objects.
+            }
           }
-        }
-        if (err.response?.data?.error) {
-          const apiError = err.response.data.error;
-          let message: string | undefined;
-          if (typeof apiError === 'string') {
-            message = apiError;
-          } else if (apiError && typeof apiError === 'object') {
-            if (typeof apiError.message === 'string') {
-              message = apiError.message;
-            } else if (
-              apiError.message &&
-              typeof apiError.message === 'object'
-            ) {
-              if (apiError.message.error?.message) {
-                message = apiError.message.error.message;
-              } else if (apiError.message.message) {
-                message = apiError.message.message;
-              } else {
+          if (err.response?.data?.error) {
+            const apiError = err.response.data.error;
+            let message: string | undefined;
+            if (typeof apiError === 'string') {
+              message = apiError;
+            } else if (apiError && typeof apiError === 'object') {
+              if (typeof apiError.message === 'string') {
+                message = apiError.message;
+              } else if (
+                apiError.message &&
+                typeof apiError.message === 'object'
+              ) {
+                if (apiError.message.error?.message) {
+                  message = apiError.message.error.message;
+                } else if (apiError.message.message) {
+                  message = apiError.message.message;
+                } else {
+                  try {
+                    message = JSON.stringify(apiError.message);
+                  } catch {
+                    try {
+                      message = String(apiError.message);
+                    } catch {
+                      // Leave err.message unchanged for non-stringifiable objects.
+                    }
+                  }
+                }
+              }
+              if (apiError.errors) {
                 try {
-                  message = JSON.stringify(apiError.message);
+                  err.errors = apiError.errors;
                 } catch {
-                  message = String(apiError.message);
+                  // Best-effort enrichment for read-only/frozen error objects.
                 }
               }
             }
-            if (apiError.errors) {
+            if (message !== undefined) {
               try {
-                err.errors = apiError.errors;
+                err.message = message;
               } catch {
                 // Best-effort enrichment for read-only/frozen error objects.
               }
             }
           }
-          if (message !== undefined) {
-            try {
-              err.message = message;
-            } catch {
-              // Best-effort enrichment for read-only/frozen error objects.
-            }
-          }
         }
+      } catch {
+        // Best-effort enrichment; never suppress the original failure.
       }
       return err;
     };

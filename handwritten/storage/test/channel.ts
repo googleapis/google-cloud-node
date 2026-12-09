@@ -133,11 +133,13 @@ describe('Channel', () => {
 
         let calls = 0;
         let capturedErr: GaxiosError | null = null as GaxiosError | null;
+        let capturedResp: {status?: number} | undefined;
 
         await new Promise<void>(resolve => {
-          channelWithRealTransport.stop(err => {
+          channelWithRealTransport.stop((err, resp) => {
             calls++;
             capturedErr = err;
+            capturedResp = resp;
             resolve();
           });
         });
@@ -146,6 +148,7 @@ describe('Channel', () => {
         assert.strictEqual(calls, 1);
         assert.strictEqual(capturedErr!.code, 404);
         assert.strictEqual(capturedErr!.message, 'Not Found');
+        assert.strictEqual(capturedResp?.status, 404);
         assert.strictEqual(unhandledRejections.length, 0);
       } finally {
         process.off('unhandledRejection', onUnhandledRejection);

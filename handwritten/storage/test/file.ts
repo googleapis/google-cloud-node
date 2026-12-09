@@ -699,9 +699,8 @@ describe('File', () => {
         .stub()
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .callsFake(async (reqOpts: any, callback?: any) => {
-          const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
-
           try {
+            const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
             assert.deepStrictEqual(actualHeaders, {
               'content-type': 'application/json',
               'x-goog-copy-source-encryption-algorithm': 'AES256',
