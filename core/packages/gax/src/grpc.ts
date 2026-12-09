@@ -537,7 +537,7 @@ export class GrpcClient {
     // When opts.sslCreds is set, skip validating this.auth because this.auth is unused.
     if (!opts.sslCreds) {
       const authClient = await this.auth.getClient();
-      if (!shouldSkipUniverseValidation(authClient)) {
+      if (!shouldSkipUniverseValidation(authClient, this.auth)) {
         const universeFromAuth = await this.auth.getUniverseDomain();
         if (universeFromAuth && universeDomain !== universeFromAuth) {
           throw new Error(

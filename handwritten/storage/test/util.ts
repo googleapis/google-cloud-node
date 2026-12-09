@@ -495,18 +495,19 @@ describe('universe domain', () => {
         );
       });
 
-      it('should not use the universe domain given to the credentials of the VM', async () => {
+      it('should use an explicit universe domain given to VM auth without querying the metadata server', async () => {
         lookup.resolves(DEFAULT_UNIVERSE);
         const auth = new GoogleAuth({
           authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
           universeDomain: OTHER_UNIVERSE,
         });
 
-        await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
+        await assertUniverseDomain(auth, OTHER_UNIVERSE);
         await assert.rejects(
-          assertUniverseDomain(auth, OTHER_UNIVERSE),
+          assertUniverseDomain(auth, DEFAULT_UNIVERSE),
           MISMATCH,
         );
+        assert.strictEqual(lookup.callCount, 0);
       });
 
       it('should recognise credentials of a VM created by another copy of the auth library', async () => {
@@ -522,6 +523,24 @@ describe('universe domain', () => {
           assertUniverseDomain(auth, DEFAULT_UNIVERSE),
           MISMATCH,
         );
+      });
+
+      it('should delegate VM universe lookup to auth.getUniverseDomain when supported', async () => {
+        const client = new (class Compute {
+          hasExplicitUniverseDomain = false;
+          universeDomain = DEFAULT_UNIVERSE;
+        })();
+        const getUniverseDomain = sandbox
+          .stub()
+          .resolves(` ${OTHER_UNIVERSE}\n`);
+        const auth = {
+          getClient: async () => client,
+          getUniverseDomain,
+        };
+
+        await assertUniverseDomain(auth, OTHER_UNIVERSE);
+        assert.strictEqual(getUniverseDomain.callCount, 1);
+        assert.strictEqual(lookup.callCount, 0);
       });
 
       it('should share one read of the universe domain for the same credentials', async () => {

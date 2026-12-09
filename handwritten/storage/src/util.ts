@@ -589,14 +589,67 @@ function universeDomainOfFile(
 
 const vmUniverseDomains = new WeakMap<object, Promise<string>>();
 
+function explicitVmUniverseDomain(
+  googleAuth: Partial<GoogleAuth> | undefined,
+  client: object,
+): string | undefined {
+  const clientOptions = (
+    googleAuth as
+      | {clientOptions?: {universeDomain?: unknown; universe_domain?: unknown}}
+      | undefined
+  )?.clientOptions;
+  const configured =
+    typeof clientOptions?.universeDomain === 'string'
+      ? clientOptions.universeDomain
+      : typeof clientOptions?.universe_domain === 'string'
+        ? clientOptions.universe_domain
+        : undefined;
+  if (configured !== undefined) {
+    return trimUniverseDomain(configured);
+  }
+  const compute = client as {
+    hasExplicitUniverseDomain?: boolean;
+    universeDomain?: string;
+  };
+  if (
+    compute.hasExplicitUniverseDomain === true ||
+    (compute.hasExplicitUniverseDomain === undefined &&
+      compute.universeDomain &&
+      compute.universeDomain !== DEFAULT_UNIVERSE)
+  ) {
+    return compute.universeDomain;
+  }
+  return undefined;
+}
+
 /**
- * Returns the universe domain a VM belongs to, as reported by its metadata
- * server. Credentials of a VM do not carry one themselves. Concurrent calls
- * share one read, and a failed read is not remembered.
- *
- * @param client The credentials of the VM.
+ * Returns the universe domain a VM belongs to, delegating to
+ * {@link GoogleAuth.getUniverseDomain} when it supports lazy Compute metadata
+ * lookups and falling back to {@link GoogleAuth.getUniverseDomainFromMetadataServer}
+ * for older `google-auth-library` versions or plain `{getClient}` wrappers.
  */
-function universeDomainOfVm(client: object) {
+async function universeDomainOfVm(
+  googleAuth: Partial<GoogleAuth> | undefined,
+  client: object,
+): Promise<string> {
+  if (
+    'hasExplicitUniverseDomain' in client &&
+    typeof googleAuth?.getUniverseDomain === 'function'
+  ) {
+    try {
+      return trimUniverseDomain(await googleAuth.getUniverseDomain());
+    } catch (e) {
+      throw new Error(
+        `Unable to read the universe domain from the metadata server: ${(e as Error).message}`,
+      );
+    }
+  }
+
+  const explicit = explicitVmUniverseDomain(googleAuth, client);
+  if (explicit !== undefined) {
+    return explicit;
+  }
+
   let universeDomain = vmUniverseDomains.get(client);
   if (!universeDomain) {
     universeDomain = new GoogleAuth()
@@ -675,7 +728,9 @@ export async function assertUniverseDomain(
     // Credentials of a VM report the default universe domain wherever the VM
     // is, so the metadata server of the VM is asked instead. Any other client
     // reports its own, and an object that reports none has none to verify.
-    isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
+    isVm
+      ? await universeDomainOfVm(googleAuth, client!)
+      : client?.universeDomain,
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
   if (found !== undefined) {
     const customEndpointHint = options?.showCustomEndpointHint

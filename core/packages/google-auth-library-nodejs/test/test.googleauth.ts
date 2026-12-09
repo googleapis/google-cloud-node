@@ -1266,6 +1266,7 @@ describe('googleauth', () => {
       const body = await auth.getCredentials();
       assert.ok(body);
       assert.strictEqual(body.client_email, clientEmail);
+      assert.strictEqual(body.universe_domain, 'my-universe.com');
       assert.strictEqual(body.private_key, undefined);
       scopes.forEach(s => s.done());
     });
@@ -1780,6 +1781,61 @@ describe('googleauth', () => {
         assert(universe_domain);
         assert.notEqual(universe_domain, DEFAULT_UNIVERSE);
         assert.equal(await auth.getUniverseDomain(), universe_domain);
+      });
+
+      it('should query the metadata server lazily and cache the result for Compute credentials', async () => {
+        const universeDomain = 'my.universe.com';
+        const gceScope = nockIsGCE({universeDomain});
+
+        const client = await auth.getClient();
+        assert(client instanceof Compute);
+
+        const [first, second] = await Promise.all([
+          auth.getUniverseDomain(),
+          auth.getUniverseDomain(),
+        ]);
+        const third = await auth.getUniverseDomain();
+
+        assert.strictEqual(first, universeDomain);
+        assert.strictEqual(second, universeDomain);
+        assert.strictEqual(third, universeDomain);
+        assert.strictEqual(client.universeDomain, universeDomain);
+        await gceScope.done();
+      });
+
+      it('should not cache failed metadata server universe lookups for Compute credentials', async () => {
+        const computeAuth = new GoogleAuth({authClient: new Compute()});
+        const failScope = nock(HOST_ADDRESS)
+          .get(universeDomainPath)
+          .reply(500, 'unavailable');
+
+        await assert.rejects(computeAuth.getUniverseDomain());
+        failScope.done();
+
+        const retryScope = nock(HOST_ADDRESS)
+          .get(universeDomainPath)
+          .reply(200, 'retry.universe.com', HEADERS);
+        assert.strictEqual(
+          await computeAuth.getUniverseDomain(),
+          'retry.universe.com',
+        );
+        retryScope.done();
+      });
+
+      it('should use an explicit Compute universeDomain without querying metadata server', async () => {
+        const metadataStub = sandbox.stub(
+          GoogleAuth.prototype,
+          'getUniverseDomainFromMetadataServer',
+        );
+        const computeAuth = new GoogleAuth({
+          authClient: new Compute({universeDomain: 'explicit.universe.com'}),
+        });
+
+        assert.strictEqual(
+          await computeAuth.getUniverseDomain(),
+          'explicit.universe.com',
+        );
+        assert.strictEqual(metadataStub.callCount, 0);
       });
     });
 

@@ -15,6 +15,7 @@
 import {GaxiosError} from 'gaxios';
 import * as gcpMetadata from 'gcp-metadata';
 
+import {originalOrCamelOptions} from '../util';
 import {CredentialRequest, Credentials} from './credentials';
 import {
   GetTokenResponse,
@@ -39,6 +40,10 @@ export interface ComputeOptions extends OAuth2ClientOptions {
 export class Compute extends OAuth2Client {
   readonly serviceAccountEmail: string;
   scopes: string[];
+  /**
+   * Whether an explicit universe domain was configured on this Compute client.
+   */
+  readonly hasExplicitUniverseDomain: boolean;
 
   /**
    * Google Compute Engine service account credentials.
@@ -48,6 +53,8 @@ export class Compute extends OAuth2Client {
    */
   constructor(options: ComputeOptions = {}) {
     super(options);
+    this.hasExplicitUniverseDomain =
+      originalOrCamelOptions(options).get('universe_domain') !== undefined;
     // Start with an expired refresh token, which will automatically be
     // refreshed before the first API call is made.
     this.credentials = {expiry_date: 1, refresh_token: 'compute-placeholder'};
