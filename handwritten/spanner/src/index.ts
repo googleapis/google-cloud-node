@@ -362,6 +362,21 @@ function cloneGoogleAuth(auth: GoogleAuth, scopes: string[]): GoogleAuth {
 }
 
 /**
+ * Returns a shallow copy of `options` without `universeDomain` or
+ * `universe_domain` so constructing `GoogleAuth` preserves the credential's
+ * own universe domain for client-vs-credential mismatch validation.
+ *
+ * @param options Spanner client options.
+ * @returns Shallow copy safe to pass to `new GoogleAuth(...)`.
+ */
+function toGoogleAuthOptions(options: SpannerOptions): GoogleAuthOptions {
+  const authOptions = {...options};
+  delete authOptions.universeDomain;
+  delete authOptions.universe_domain;
+  return authOptions;
+}
+
+/**
  * Returns `true` when `value` is neither `undefined` nor `null`.
  *
  * @param value Candidate value to check.
@@ -379,10 +394,11 @@ function isSet<T>(value: T | null | undefined): value is T {
  * 3. The `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable.
  * 4. If none of the above properties will be set, it will fallback to `googleapis.com`.
  *
- * For consistency with the Auth client, if the `universe_domain` option or the
- * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` env variable is used, this function will also set the
- * `universeDomain` property within the provided `SpannerOptions` object. This ensures the
- * Spanner client's universe domain aligns with the universe configured for authentication.
+ * If the `universe_domain` option or the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` env
+ * variable is used, this function also sets `universeDomain` on the provided
+ * `SpannerOptions` so the generated clients target the same service universe.
+ * The value is not forwarded to `GoogleAuth` (see `toGoogleAuthOptions`), so
+ * the credential's own universe domain is still validated against it.
  *
  * @param {SpannerOptions} options - The Spanner client options.
  * @returns {string} The universe domain.
@@ -691,7 +707,7 @@ class Spanner extends GrpcService {
     this.options = options;
     this.auth = isGoogleAuthLike(options.auth)
       ? options.auth
-      : new GoogleAuth(this.options);
+      : new GoogleAuth(toGoogleAuthOptions(options));
     this.clients_ = new Map();
     this.instances_ = new Map();
     this.instanceConfigs_ = new Map();
@@ -1981,14 +1997,15 @@ class Spanner extends GrpcService {
     if (isGoogleAuthLike(opts.auth)) {
       return cloneGoogleAuth(opts.auth, METRICS_SCOPES);
     }
+    const authOpts = toGoogleAuthOptions(opts);
     if (isJwtLike(opts.authClient)) {
       return new GoogleAuth({
-        ...opts,
+        ...authOpts,
         authClient: cloneAuthClient(opts.authClient),
         scopes: METRICS_SCOPES,
       });
     }
-    return new GoogleAuth({...opts, scopes: METRICS_SCOPES});
+    return new GoogleAuth({...authOpts, scopes: METRICS_SCOPES});
   }
 
   /**

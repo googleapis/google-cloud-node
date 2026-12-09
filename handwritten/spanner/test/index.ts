@@ -1391,7 +1391,7 @@ describe('Spanner', () => {
     });
 
     it('should accept structural GoogleAuth on options.auth and derive isolated metrics auth from its credential source', async () => {
-      // Non-auth object falls back to new GoogleAuth(this.options).
+      // Non-auth object falls back to a Spanner-built GoogleAuth.
       await MetricsTracerFactory.resetInstance();
       recordedExporterCalls = [];
       const badAuth = {notAnAuth: true};
@@ -1646,6 +1646,98 @@ describe('Spanner', () => {
         metricsOpts.authClient.serviceAccountEmail,
         'metrics-sa@proj.iam.gserviceaccount.com',
       );
+    });
+
+    function assertUniverseDomainStripped(auth: {}) {
+      const authOpts = getFake(auth).calledWith_[0];
+      assert.strictEqual(authOpts.universeDomain, undefined);
+      assert.strictEqual(authOpts.universe_domain, undefined);
+    }
+
+    it('should strip universeDomain and universe_domain before constructing GoogleAuth while keeping them on spanner.options', async () => {
+      const camelSpanner = new Spanner({
+        projectId: 'ud-strip-camel',
+        universeDomain: 'my-tpc.example',
+      });
+      assert.strictEqual(camelSpanner.universeDomain, 'my-tpc.example');
+      assert.strictEqual(
+        asAny(camelSpanner.options).universeDomain,
+        'my-tpc.example',
+      );
+      assertUniverseDomainStripped(camelSpanner.auth);
+      assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
+
+      await MetricsTracerFactory.resetInstance();
+      recordedExporterCalls = [];
+      const snakeSpanner = new Spanner({
+        projectId: 'ud-strip-snake',
+        universe_domain: 'my-tpc.example',
+      });
+      assert.strictEqual(snakeSpanner.universeDomain, 'my-tpc.example');
+      assert.strictEqual(
+        asAny(snakeSpanner.options).universeDomain,
+        'my-tpc.example',
+      );
+      assert.strictEqual(
+        asAny(snakeSpanner.options).universe_domain,
+        'my-tpc.example',
+      );
+      assertUniverseDomainStripped(snakeSpanner.auth);
+      assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
+
+      await MetricsTracerFactory.resetInstance();
+      recordedExporterCalls = [];
+      const jwt = new JWT({
+        email: 'sa@proj.iam.gserviceaccount.com',
+        key: 'fake-key',
+      });
+      new Spanner({
+        projectId: 'ud-strip-jwt',
+        universeDomain: 'my-tpc.example',
+        authClient: jwt,
+      });
+      assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
+
+      await MetricsTracerFactory.resetInstance();
+      recordedExporterCalls = [];
+      const clientOptsSpanner = new Spanner({
+        projectId: 'ud-strip-client-opts',
+        universeDomain: 'my-tpc.example',
+        clientOptions: {universeDomain: 'override.example'},
+      });
+      assertUniverseDomainStripped(clientOptsSpanner.auth);
+      assert.strictEqual(
+        getFake(clientOptsSpanner.auth).calledWith_[0].clientOptions
+          .universeDomain,
+        'override.example',
+      );
+      assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
+      assert.strictEqual(
+        getFake(recordedExporterCalls[0].options.auth).calledWith_[0]
+          .clientOptions.universeDomain,
+        'override.example',
+      );
+    });
+
+    it('should strip GOOGLE_CLOUD_UNIVERSE_DOMAIN-derived universeDomain before constructing GoogleAuth', () => {
+      const prevUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example';
+      try {
+        const spanner = new Spanner({projectId: 'ud-strip-env'});
+        assert.strictEqual(spanner.universeDomain, 'env-tpc.example');
+        assert.strictEqual(
+          asAny(spanner.options).universeDomain,
+          'env-tpc.example',
+        );
+        assertUniverseDomainStripped(spanner.auth);
+        assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
+      } finally {
+        if (prevUniverse === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverse;
+        }
+      }
     });
 
     it('should trim universeDomain consistently on Spanner and exporter options', () => {

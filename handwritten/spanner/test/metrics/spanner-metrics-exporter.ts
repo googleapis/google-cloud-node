@@ -1122,6 +1122,91 @@ describe('CustomExporter', () => {
     });
   });
 
+  it('should not let explicit universeDomain or universe_domain override the credential universe in Spanner and metrics GoogleAuth', async () => {
+    await withMetricsEnv(async () => {
+      const {privateKey} = crypto.generateKeyPairSync('rsa', {
+        modulusLength: 2048,
+        privateKeyEncoding: {type: 'pkcs8', format: 'pem'},
+        publicKeyEncoding: {type: 'spki', format: 'pem'},
+      });
+      const defaultUniverseCreds = {
+        type: 'service_account',
+        client_email: 'sa@default-proj.iam.gserviceaccount.com',
+        private_key: privateKey,
+        project_id: PROJECT_ID,
+      };
+      await MetricsTracerFactory.resetInstance();
+      let mismatchSpannerClient: v1.SpannerClient | undefined;
+      let mismatchMetricsClient: any;
+      try {
+        const spanner = new Spanner({
+          projectId: PROJECT_ID,
+          credentials: defaultUniverseCreds,
+          universeDomain: 'wrong-tpc.example',
+        });
+        assert.strictEqual(
+          await spanner.auth.getUniverseDomain(),
+          'googleapis.com',
+        );
+        mismatchSpannerClient = new v1.SpannerClient(spanner.options as any);
+        await assert.rejects(
+          () => mismatchSpannerClient!.initialize(),
+          /does not match the universe domain found in the credentials \(googleapis\.com\)/,
+        );
+        const factory = MetricsTracerFactory.getInstance(
+          PROJECT_ID,
+          'wrong-tpc.example',
+        );
+        assert.ok(factory);
+        mismatchMetricsClient = (factory as any)._metricReaders[0]._exporter
+          ._client;
+        assert.strictEqual(
+          await mismatchMetricsClient.auth.getUniverseDomain(),
+          'googleapis.com',
+        );
+        await assert.rejects(
+          () => mismatchMetricsClient.initialize(),
+          /does not match the universe domain found in the credentials \(googleapis\.com\)/,
+        );
+      } finally {
+        await mismatchSpannerClient?.close().catch(() => {});
+        await mismatchMetricsClient?.close().catch(() => {});
+      }
+
+      // Same mismatch check for the authClient (JWT) metrics auth path.
+      await MetricsTracerFactory.resetInstance();
+      let jwtMismatchMetricsClient: any;
+      try {
+        const defaultJwt = new JWT({
+          email: 'sa@default-proj.iam.gserviceaccount.com',
+          key: privateKey,
+        });
+        new Spanner({
+          projectId: PROJECT_ID,
+          authClient: defaultJwt,
+          universe_domain: 'wrong-tpc.example',
+        });
+        const factory = MetricsTracerFactory.getInstance(
+          PROJECT_ID,
+          'wrong-tpc.example',
+        );
+        assert.ok(factory);
+        jwtMismatchMetricsClient = (factory as any)._metricReaders[0]._exporter
+          ._client;
+        assert.strictEqual(
+          await jwtMismatchMetricsClient.auth.getUniverseDomain(),
+          'googleapis.com',
+        );
+        await assert.rejects(
+          () => jwtMismatchMetricsClient.initialize(),
+          /does not match the universe domain found in the credentials \(googleapis\.com\)/,
+        );
+      } finally {
+        await jwtMismatchMetricsClient?.close().catch(() => {});
+      }
+    });
+  });
+
   it('should normalize https:// monitoring endpoints for MetricServiceClient', () => {
     assert.deepStrictEqual(
       parseMonitoringEndpoint('https://monitoring.custom-universe.example'),
