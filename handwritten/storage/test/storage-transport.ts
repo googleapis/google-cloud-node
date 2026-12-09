@@ -1112,6 +1112,119 @@ describe('Storage Transport', () => {
       assert.strictEqual(calls, 1);
     });
 
+    it('should invoke callback once with decorated metadata on success', async () => {
+      const headers = new Headers({'x-test': '1'});
+      const response = {
+        data: {id: 'my-bucket'},
+        headers,
+        status: 200,
+        statusText: 'OK',
+      } as unknown as GaxiosResponse<{id: string}>;
+      (authClientStub.request as sinon.SinonStub).resolves(response);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null;
+      let capturedData:
+        ({id: string; headers?: Headers; status?: number} | null) | undefined;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest<{id: string}>(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, null);
+      assert.strictEqual(capturedData?.id, 'my-bucket');
+      assert.strictEqual(capturedData?.headers, headers);
+      assert.strictEqual(capturedData?.status, 200);
+      assert.strictEqual(
+        Object.prototype.propertyIsEnumerable.call(capturedData, 'headers'),
+        false,
+      );
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once when response data is frozen', async () => {
+      const frozenData = Object.freeze({id: 'frozen-bucket'});
+      const response = {
+        data: frozenData,
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      } as unknown as GaxiosResponse<{id: string}>;
+      (authClientStub.request as sinon.SinonStub).resolves(response);
+
+      let calls = 0;
+      let capturedData: {id: string} | null | undefined;
+      const result = await transport.makeRequest<{id: string}>(
+        {url: '/b/frozen-bucket'},
+        (err, data) => {
+          calls++;
+          assert.strictEqual(err, null);
+          capturedData = data;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedData, frozenData);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once when rejected error is frozen', async () => {
+      const frozenErr = Object.freeze(
+        Object.assign(new Error('Frozen failure'), {
+          response: {
+            status: 500,
+            data: {error: {message: 'Server Error'}},
+          },
+        }),
+      );
+      (authClientStub.request as sinon.SinonStub).rejects(frozenErr);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      const result = await transport.makeRequest({url: '/b/my-bucket'}, err => {
+        calls++;
+        capturedErr = err;
+      });
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, frozenErr);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should normalize falsy rejected values to an Error in callback mode', async () => {
+      (authClientStub.request as sinon.SinonStub).callsFake(() =>
+        Promise.reject(undefined),
+      );
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      const result = await transport.makeRequest({url: '/b/my-bucket'}, err => {
+        calls++;
+        capturedErr = err;
+      });
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.ok(capturedErr instanceof Error);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
     it('should still reject returned promise when no callback is provided', async () => {
       const syncErr = new Error('Sync failure without callback');
       (authClientStub.request as sinon.SinonStub).throws(syncErr);

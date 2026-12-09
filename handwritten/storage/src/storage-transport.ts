@@ -162,7 +162,7 @@ export class StorageTransport {
   makeRequest<T>(
     reqOpts: StorageRequestOptions,
     callback: StorageTransportCallback<T>,
-  ): Promise<GaxiosResponse<T> | void>;
+  ): Promise<void>;
   makeRequest<T>(
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
@@ -177,25 +177,50 @@ export class StorageTransport {
       if (err && typeof err === 'object') {
         const code = err.response?.status || err.status || err.code;
         if (code !== undefined && err.code !== code) {
-          err.code = code;
+          try {
+            err.code = code;
+          } catch {
+            // Best-effort enrichment for read-only/frozen error objects.
+          }
         }
         if (err.response?.data?.error) {
           const apiError = err.response.data.error;
+          let message: string | undefined;
           if (typeof apiError === 'string') {
-            err.message = apiError;
+            message = apiError;
           } else if (apiError && typeof apiError === 'object') {
             if (typeof apiError.message === 'string') {
-              err.message = apiError.message;
+              message = apiError.message;
             } else if (
               apiError.message &&
               typeof apiError.message === 'object'
             ) {
-              err.message =
-                apiError.message.error?.message ||
-                apiError.message.message ||
-                JSON.stringify(apiError.message);
+              if (apiError.message.error?.message) {
+                message = apiError.message.error.message;
+              } else if (apiError.message.message) {
+                message = apiError.message.message;
+              } else {
+                try {
+                  message = JSON.stringify(apiError.message);
+                } catch {
+                  message = String(apiError.message);
+                }
+              }
             }
-            if (apiError.errors) err.errors = apiError.errors;
+            if (apiError.errors) {
+              try {
+                err.errors = apiError.errors;
+              } catch {
+                // Best-effort enrichment for read-only/frozen error objects.
+              }
+            }
+          }
+          if (message !== undefined) {
+            try {
+              err.message = message;
+            } catch {
+              // Best-effort enrichment for read-only/frozen error objects.
+            }
           }
         }
       }
@@ -213,20 +238,26 @@ export class StorageTransport {
         !Array.isArray(obj);
 
       if (isPlainObject(data)) {
-        Object.defineProperties(data, {
-          headers: {
-            value: resp.headers,
-            writable: true,
-            configurable: true,
-            enumerable: false,
-          },
-          status: {
-            value: resp.status,
-            writable: true,
-            configurable: true,
-            enumerable: false,
-          },
-        });
+        if (Object.isExtensible(data)) {
+          try {
+            Object.defineProperties(data, {
+              headers: {
+                value: resp.headers,
+                writable: true,
+                configurable: true,
+                enumerable: false,
+              },
+              status: {
+                value: resp.status,
+                writable: true,
+                configurable: true,
+                enumerable: false,
+              },
+            });
+          } catch {
+            // Best-effort decoration for objects with non-configurable properties.
+          }
+        }
         return data;
       }
 
@@ -244,6 +275,7 @@ export class StorageTransport {
     };
 
     let resp: GaxiosResponse<T>;
+    let decoratedData: T | undefined;
     try {
       await assertUniverseDomain(this.authClient, this.universeDomain, {
         showCustomEndpointHint: this.showCustomEndpointHint,
@@ -441,11 +473,17 @@ export class StorageTransport {
           );
         },
       } as unknown as GaxiosOptions);
+
+      if (callback) {
+        decoratedData = decorateMetadata(resp);
+      }
     } catch (e: unknown) {
       const err = decorateError(e);
       if (callback) {
+        const callbackErr =
+          err || new Error('Request failed with an empty error');
         callback(
-          err as GaxiosError,
+          callbackErr as GaxiosError,
           null,
           (err as {response?: GaxiosResponse} | null | undefined)?.response,
         );
@@ -455,7 +493,7 @@ export class StorageTransport {
     }
 
     if (callback) {
-      callback(null, decorateMetadata(resp), resp);
+      callback(null, decoratedData, resp);
       return;
     }
 

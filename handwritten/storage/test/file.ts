@@ -260,12 +260,18 @@ describe('File', () => {
         await file.delete(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.delete((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void file.delete((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -493,13 +499,19 @@ describe('File', () => {
         await file.setMetadata(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
 
-        await file.setMetadata({}, (err: GaxiosError | null) => {
+        void file.setMetadata({}, (err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -683,27 +695,27 @@ describe('File', () => {
         encryptionKeyHash: 'hash-dest',
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      storageTransport.makeRequest = async (reqOpts: any, callback?: any) => {
-        const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
+      storageTransport.makeRequest = sandbox
+        .stub()
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .callsFake(async (reqOpts: any, callback?: any) => {
+          const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
 
-        try {
-          assert.deepStrictEqual(actualHeaders, {
-            'content-type': 'application/json',
-            'x-goog-copy-source-encryption-algorithm': 'AES256',
-            'x-goog-copy-source-encryption-key': 'base64',
-            'x-goog-copy-source-encryption-key-sha256': 'hash',
-            'x-goog-encryption-algorithm': 'AES256',
-            'x-goog-encryption-key': 'base64-dest',
-            'x-goog-encryption-key-sha256': 'hash-dest',
-          });
-          callback?.(null, {done: true}, {});
-          return {data: {done: true}} as unknown as GaxiosResponse;
-        } catch (e) {
-          done(e);
-          throw e;
-        }
-      };
+          try {
+            assert.deepStrictEqual(actualHeaders, {
+              'content-type': 'application/json',
+              'x-goog-copy-source-encryption-algorithm': 'AES256',
+              'x-goog-copy-source-encryption-key': 'base64',
+              'x-goog-copy-source-encryption-key-sha256': 'hash',
+              'x-goog-encryption-algorithm': 'AES256',
+              'x-goog-encryption-key': 'base64-dest',
+              'x-goog-encryption-key-sha256': 'hash-dest',
+            });
+            callback?.(null, {done: true}, {});
+          } catch (e) {
+            done(e);
+          }
+        });
 
       file.copy(newFile, (err: Error | null) => {
         assert.ifError(err);
