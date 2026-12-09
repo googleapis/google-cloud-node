@@ -22,7 +22,6 @@ import {Channel} from '../src/channel.js';
 import {Storage} from '../src/storage.js';
 import * as sinon from 'sinon';
 import {GaxiosError} from 'gaxios';
-import {GoogleAuth, PassThroughClient} from 'google-auth-library';
 import {StorageTransport} from '../src/storage-transport.js';
 
 describe('Channel', () => {
@@ -100,59 +99,19 @@ describe('Channel', () => {
       await channel.stop();
     });
 
-    it('should invoke the callback once on HTTP 404 with real StorageTransport', async () => {
-      const unhandledRejections: unknown[] = [];
-      const onUnhandledRejection = (reason: unknown) => {
-        unhandledRejections.push(reason);
-      };
-      process.on('unhandledRejection', onUnhandledRejection);
-
-      try {
-        const realTransport = new StorageTransport({
-          apiEndpoint: 'https://storage.googleapis.com',
-          baseUrl: 'https://storage.googleapis.com/storage/v1',
-          packageJson: {name: '@google-cloud/storage', version: '9.0.0'},
-          projectId: 'test-project',
-          retryOptions: {autoRetry: false},
-          scopes: [],
-          authClient: new GoogleAuth({authClient: new PassThroughClient()}),
+    it('should call the callback with an error if the request fails', done => {
+      const error = new Error('Promise rejection');
+      channel.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error as GaxiosError);
+          return Promise.resolve();
         });
-        realTransport.gaxiosInstance.defaults.fetchImplementation = async () =>
-          new Response(
-            JSON.stringify({error: {code: 404, message: 'Not Found'}}),
-            {
-              status: 404,
-              headers: {'content-type': 'application/json'},
-            },
-          );
-        const channelWithRealTransport = new Channel(
-          {storageTransport: realTransport} as unknown as Storage,
-          ID,
-          RESOURCE_ID,
-        );
 
-        let calls = 0;
-        let capturedErr: GaxiosError | null = null as GaxiosError | null;
-        let capturedResp: {status?: number} | undefined;
-
-        await new Promise<void>(resolve => {
-          channelWithRealTransport.stop((err, resp) => {
-            calls++;
-            capturedErr = err;
-            capturedResp = resp;
-            resolve();
-          });
-        });
-        await new Promise<void>(resolve => setImmediate(resolve));
-
-        assert.strictEqual(calls, 1);
-        assert.strictEqual(capturedErr!.code, 404);
-        assert.strictEqual(capturedErr!.message, 'Not Found');
-        assert.strictEqual(capturedResp?.status, 404);
-        assert.strictEqual(unhandledRejections.length, 0);
-      } finally {
-        process.off('unhandledRejection', onUnhandledRejection);
-      }
+      channel.stop(err => {
+        assert.strictEqual(err, error);
+        done();
+      });
     });
   });
 });

@@ -2597,108 +2597,66 @@ describe('Storage', () => {
   });
 
   describe('callback invocation count on failed requests (issue #10061)', () => {
-    let unhandledRejections: unknown[];
-    const onUnhandledRejection = (reason: unknown) => {
-      unhandledRejections.push(reason);
-    };
-
-    beforeEach(() => {
-      unhandledRejections = [];
+    it('should invoke callbacks once on HTTP 404 without unhandled rejections', async () => {
+      const unhandledRejections: unknown[] = [];
+      const onUnhandledRejection = (reason: unknown) => {
+        unhandledRejections.push(reason);
+      };
       process.on('unhandledRejection', onUnhandledRejection);
-    });
 
-    afterEach(() => {
-      process.off('unhandledRejection', onUnhandledRejection);
-    });
-
-    const flushMacroTask = () =>
-      new Promise<void>(resolve => setImmediate(resolve));
-
-    function createStorageWith404() {
-      const storageInstance = new Storage({
-        projectId: 'test-project',
-        apiEndpoint: 'http://127.0.0.1:12345',
-        universeDomain: DEFAULT_UNIVERSE,
-        retryOptions: {autoRetry: false},
-        authClient: new GoogleAuth({authClient: new PassThroughClient()}),
-      });
-      storageInstance.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-        async () =>
-          new Response(
-            JSON.stringify({error: {code: 404, message: 'Not Found'}}),
-            {
-              status: 404,
-              headers: {'content-type': 'application/json'},
-            },
-          );
-
-      return {storageInstance};
-    }
-
-    it('should invoke bucket.get callback exactly once on HTTP 404', async () => {
-      const {storageInstance} = createStorageWith404();
-      let calls = 0;
-      let capturedErr: GaxiosError | null = null as GaxiosError | null;
-
-      await new Promise<void>(resolve => {
-        storageInstance.bucket('my-bucket').get(err => {
-          calls++;
-          capturedErr = err;
-          resolve();
+      try {
+        const storageInstance = new Storage({
+          projectId: 'test-project',
+          apiEndpoint: 'http://127.0.0.1:12345',
+          universeDomain: DEFAULT_UNIVERSE,
+          retryOptions: {autoRetry: false},
+          authClient: new GoogleAuth({authClient: new PassThroughClient()}),
         });
-      });
-      await flushMacroTask();
+        storageInstance.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+          async () =>
+            new Response(
+              JSON.stringify({error: {code: 404, message: 'Not Found'}}),
+              {
+                status: 404,
+                headers: {'content-type': 'application/json'},
+              },
+            );
+        const bucketInstance = storageInstance.bucket('my-bucket');
 
-      assert.strictEqual(calls, 1);
-      assert.strictEqual(capturedErr!.code, 404);
-      assert.strictEqual(capturedErr!.message, 'Not Found');
-      assert.strictEqual(unhandledRejections.length, 0);
-    });
+        const invokeOnce = async (
+          run: (cb: (err?: Error | null) => void) => void,
+        ) => {
+          let calls = 0;
+          let capturedErr: (Error & {code?: number}) | null | undefined;
+          await new Promise<void>(resolve => {
+            run(err => {
+              calls++;
+              capturedErr = err;
+              resolve();
+            });
+          });
+          return {calls, capturedErr};
+        };
 
-    it('should invoke storage.getBuckets, bucket.getFiles, and bucket.iam.getPolicy callbacks exactly once on HTTP 404', async () => {
-      const {storageInstance} = createStorageWith404();
-      const bucketInstance = storageInstance.bucket('my-bucket');
+        const bucketGet = await invokeOnce(cb => bucketInstance.get(cb));
+        const getBuckets = await invokeOnce(cb =>
+          storageInstance.getBuckets(cb),
+        );
+        const getFiles = await invokeOnce(cb => bucketInstance.getFiles(cb));
+        const getPolicy = await invokeOnce(cb =>
+          bucketInstance.iam.getPolicy(cb),
+        );
+        await new Promise<void>(resolve => setImmediate(resolve));
 
-      let getBucketsCalls = 0;
-      let getBucketsErr: Error | null = null as Error | null;
-      await new Promise<void>(resolve => {
-        storageInstance.getBuckets(err => {
-          getBucketsCalls++;
-          getBucketsErr = err;
-          resolve();
-        });
-      });
-
-      let getFilesCalls = 0;
-      let getFilesErr: Error | null = null as Error | null;
-      await new Promise<void>(resolve => {
-        bucketInstance.getFiles(err => {
-          getFilesCalls++;
-          getFilesErr = err;
-          resolve();
-        });
-      });
-
-      let getPolicyCalls = 0;
-      let getPolicyErr: Error | null | undefined = null as
-        Error | null | undefined;
-      await new Promise<void>(resolve => {
-        bucketInstance.iam.getPolicy(err => {
-          getPolicyCalls++;
-          getPolicyErr = err;
-          resolve();
-        });
-      });
-
-      await flushMacroTask();
-
-      assert.strictEqual(getBucketsCalls, 1);
-      assert.strictEqual(getBucketsErr!.message, 'Not Found');
-      assert.strictEqual(getFilesCalls, 1);
-      assert.strictEqual(getFilesErr!.message, 'Not Found');
-      assert.strictEqual(getPolicyCalls, 1);
-      assert.strictEqual(getPolicyErr!.message, 'Not Found');
-      assert.strictEqual(unhandledRejections.length, 0);
+        for (const result of [bucketGet, getBuckets, getFiles, getPolicy]) {
+          assert.strictEqual(result.calls, 1);
+          assert.strictEqual(result.capturedErr?.message, 'Not Found');
+        }
+        assert.strictEqual(bucketGet.capturedErr?.code, 404);
+        assert.strictEqual(unhandledRejections.length, 0);
+      } finally {
+        process.off('unhandledRejection', onUnhandledRejection);
+      }
     });
   });
 });

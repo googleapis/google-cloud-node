@@ -654,26 +654,14 @@ describe('ServiceObject', () => {
     });
   });
 
-  describe('callback-mode error handling with real StorageTransport', () => {
-    let unhandledRejections: unknown[];
+  it('should invoke delete callback once with null on 404 when ignoreNotFound is true', async () => {
+    const unhandledRejections: unknown[] = [];
     const onUnhandledRejection = (reason: unknown) => {
       unhandledRejections.push(reason);
     };
+    process.on('unhandledRejection', onUnhandledRejection);
 
-    beforeEach(() => {
-      unhandledRejections = [];
-      process.on('unhandledRejection', onUnhandledRejection);
-    });
-
-    afterEach(() => {
-      process.off('unhandledRejection', onUnhandledRejection);
-    });
-
-    const flushMacroTask = () =>
-      new Promise<void>(resolve => setImmediate(resolve));
-
-    function createServiceObjectWithError(status: number, message: string) {
-      const authClient = new GoogleAuth({authClient: new PassThroughClient()});
+    try {
       const realTransport = new StorageTransport({
         apiEndpoint: 'https://storage.googleapis.com',
         baseUrl: 'https://storage.googleapis.com/storage/v1',
@@ -681,13 +669,16 @@ describe('ServiceObject', () => {
         projectId: 'test-project',
         retryOptions: {autoRetry: false},
         scopes: [],
-        authClient,
+        authClient: new GoogleAuth({authClient: new PassThroughClient()}),
       });
       realTransport.gaxiosInstance.defaults.fetchImplementation = async () =>
-        new Response(JSON.stringify({error: {code: status, message}}), {
-          status,
-          headers: {'content-type': 'application/json'},
-        });
+        new Response(
+          JSON.stringify({error: {code: 404, message: 'Not Found'}}),
+          {
+            status: 404,
+            headers: {'content-type': 'application/json'},
+          },
+        );
 
       const obj = new ServiceObject<FakeServiceObject, SO.BaseMetadata>({
         baseUrl: '/b',
@@ -696,35 +687,6 @@ describe('ServiceObject', () => {
         storageTransport: realTransport,
       });
 
-      return {obj};
-    }
-
-    it('should invoke delete callback once on 404 without ignoreNotFound', async () => {
-      const {obj} = createServiceObjectWithError(404, 'Not Found');
-      let calls = 0;
-      let capturedErr: (Error & {code?: number}) | null = null as
-        (Error & {code?: number}) | null;
-      let capturedResp: GaxiosResponse | undefined;
-
-      await new Promise<void>(resolve => {
-        obj.delete((err, resp) => {
-          calls++;
-          capturedErr = err;
-          capturedResp = resp;
-          resolve();
-        });
-      });
-      await flushMacroTask();
-
-      assert.strictEqual(calls, 1);
-      assert.strictEqual(capturedErr!.code, 404);
-      assert.strictEqual(capturedErr!.message, 'Not Found');
-      assert.strictEqual(capturedResp?.status, 404);
-      assert.strictEqual(unhandledRejections.length, 0);
-    });
-
-    it('should invoke delete callback once with null on 404 when ignoreNotFound is true', async () => {
-      const {obj} = createServiceObjectWithError(404, 'Not Found');
       let calls = 0;
       const seenErrors: Array<Error | null> = [];
       let capturedResp: GaxiosResponse | undefined;
@@ -737,120 +699,14 @@ describe('ServiceObject', () => {
           resolve();
         });
       });
-      await flushMacroTask();
+      await new Promise<void>(resolve => setImmediate(resolve));
 
       assert.strictEqual(calls, 1);
       assert.deepStrictEqual(seenErrors, [null]);
       assert.strictEqual(capturedResp?.status, 404);
       assert.strictEqual(unhandledRejections.length, 0);
-    });
-
-    it('should invoke exists callback once with false on 404', async () => {
-      const {obj} = createServiceObjectWithError(404, 'Not Found');
-      let calls = 0;
-      let capturedErr: Error | null = null;
-      let capturedExists: boolean | undefined;
-
-      await new Promise<void>(resolve => {
-        void obj.exists((err: Error | null, exists?: boolean) => {
-          calls++;
-          capturedErr = err;
-          capturedExists = exists;
-          resolve();
-        });
-      });
-      await flushMacroTask();
-
-      assert.strictEqual(calls, 1);
-      assert.strictEqual(capturedErr, null);
-      assert.strictEqual(capturedExists, false);
-      assert.strictEqual(unhandledRejections.length, 0);
-    });
-
-    it('should invoke exists callback once with error on non-404 failure', async () => {
-      const {obj} = createServiceObjectWithError(500, 'Internal Error');
-      let calls = 0;
-      let capturedErr: (Error & {code?: number}) | null = null as
-        (Error & {code?: number}) | null;
-      let capturedExists: boolean | undefined;
-
-      await new Promise<void>(resolve => {
-        void obj.exists((err: Error | null, exists?: boolean) => {
-          calls++;
-          capturedErr = err;
-          capturedExists = exists;
-          resolve();
-        });
-      });
-      await flushMacroTask();
-
-      assert.strictEqual(calls, 1);
-      assert.strictEqual(capturedErr!.code, 500);
-      assert.strictEqual(capturedErr!.message, 'Internal Error');
-      assert.strictEqual(capturedExists, undefined);
-      assert.strictEqual(unhandledRejections.length, 0);
-    });
-
-    it('should invoke getMetadata callback once on 404', async () => {
-      const {obj} = createServiceObjectWithError(404, 'Not Found');
-      let calls = 0;
-      let capturedErr: GaxiosError | null = null as GaxiosError | null;
-      let capturedResp: GaxiosResponse | undefined;
-
-      await new Promise<void>(resolve => {
-        void obj.getMetadata(
-          (
-            err: GaxiosError | null,
-            _metadata?: SO.BaseMetadata,
-            resp?: GaxiosResponse,
-          ) => {
-            calls++;
-            capturedErr = err;
-            capturedResp = resp;
-            resolve();
-          },
-        );
-      });
-      await flushMacroTask();
-
-      assert.strictEqual(calls, 1);
-      assert.strictEqual(capturedErr!.code, 404);
-      assert.strictEqual(capturedErr!.message, 'Not Found');
-      assert.strictEqual(capturedResp?.status, 404);
-      assert.strictEqual(unhandledRejections.length, 0);
-    });
-
-    it('should invoke setMetadata callback once on 404', async () => {
-      const {obj} = createServiceObjectWithError(404, 'Not Found');
-      let calls = 0;
-      let capturedErr: GaxiosError | null = null as GaxiosError | null;
-      let capturedMetadata: unknown;
-      let capturedResp: GaxiosResponse | undefined;
-
-      await new Promise<void>(resolve => {
-        void obj.setMetadata(
-          {labels: {a: 'b'}},
-          (
-            err: GaxiosError | null,
-            metadata?: SO.BaseMetadata,
-            resp?: GaxiosResponse,
-          ) => {
-            calls++;
-            capturedErr = err;
-            capturedMetadata = metadata;
-            capturedResp = resp;
-            resolve();
-          },
-        );
-      });
-      await flushMacroTask();
-
-      assert.strictEqual(calls, 1);
-      assert.strictEqual(capturedErr!.code, 404);
-      assert.strictEqual(capturedErr!.message, 'Not Found');
-      assert.strictEqual(capturedMetadata, undefined);
-      assert.strictEqual(capturedResp?.status, 404);
-      assert.strictEqual(unhandledRejections.length, 0);
-    });
+    } finally {
+      process.off('unhandledRejection', onUnhandledRejection);
+    }
   });
 });
