@@ -138026,6 +138026,1410 @@ export namespace google {
                     }
                 }
 
+                /** Represents a SemanticGovernancePolicyService */
+                class SemanticGovernancePolicyService extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new SemanticGovernancePolicyService service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new SemanticGovernancePolicyService service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): SemanticGovernancePolicyService;
+
+                    /**
+                     * Calls CreateSemanticGovernancePolicy.
+                     * @param request CreateSemanticGovernancePolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyRequest, callback: google.cloud.aiplatform.v1.SemanticGovernancePolicyService.CreateSemanticGovernancePolicyCallback): void;
+
+                    /**
+                     * Calls CreateSemanticGovernancePolicy.
+                     * @param request CreateSemanticGovernancePolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls GetSemanticGovernancePolicy.
+                     * @param request GetSemanticGovernancePolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and SemanticGovernancePolicy
+                     */
+                    public getSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.IGetSemanticGovernancePolicyRequest, callback: google.cloud.aiplatform.v1.SemanticGovernancePolicyService.GetSemanticGovernancePolicyCallback): void;
+
+                    /**
+                     * Calls GetSemanticGovernancePolicy.
+                     * @param request GetSemanticGovernancePolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.IGetSemanticGovernancePolicyRequest): Promise<google.cloud.aiplatform.v1.SemanticGovernancePolicy>;
+
+                    /**
+                     * Calls ListSemanticGovernancePolicies.
+                     * @param request ListSemanticGovernancePoliciesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListSemanticGovernancePoliciesResponse
+                     */
+                    public listSemanticGovernancePolicies(request: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesRequest, callback: google.cloud.aiplatform.v1.SemanticGovernancePolicyService.ListSemanticGovernancePoliciesCallback): void;
+
+                    /**
+                     * Calls ListSemanticGovernancePolicies.
+                     * @param request ListSemanticGovernancePoliciesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listSemanticGovernancePolicies(request: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesRequest): Promise<google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse>;
+
+                    /**
+                     * Calls UpdateSemanticGovernancePolicy.
+                     * @param request UpdateSemanticGovernancePolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyRequest, callback: google.cloud.aiplatform.v1.SemanticGovernancePolicyService.UpdateSemanticGovernancePolicyCallback): void;
+
+                    /**
+                     * Calls UpdateSemanticGovernancePolicy.
+                     * @param request UpdateSemanticGovernancePolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls DeleteSemanticGovernancePolicy.
+                     * @param request DeleteSemanticGovernancePolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyRequest, callback: google.cloud.aiplatform.v1.SemanticGovernancePolicyService.DeleteSemanticGovernancePolicyCallback): void;
+
+                    /**
+                     * Calls DeleteSemanticGovernancePolicy.
+                     * @param request DeleteSemanticGovernancePolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteSemanticGovernancePolicy(request: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyRequest): Promise<google.longrunning.Operation>;
+                }
+
+                namespace SemanticGovernancePolicyService {
+
+                    /**
+                     * Callback as used by {@link google.cloud.aiplatform.v1.SemanticGovernancePolicyService|createSemanticGovernancePolicy}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateSemanticGovernancePolicyCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.aiplatform.v1.SemanticGovernancePolicyService|getSemanticGovernancePolicy}.
+                     * @param error Error, if any
+                     * @param [response] SemanticGovernancePolicy
+                     */
+                    type GetSemanticGovernancePolicyCallback = (error: (Error|null), response?: google.cloud.aiplatform.v1.SemanticGovernancePolicy) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.aiplatform.v1.SemanticGovernancePolicyService|listSemanticGovernancePolicies}.
+                     * @param error Error, if any
+                     * @param [response] ListSemanticGovernancePoliciesResponse
+                     */
+                    type ListSemanticGovernancePoliciesCallback = (error: (Error|null), response?: google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.aiplatform.v1.SemanticGovernancePolicyService|updateSemanticGovernancePolicy}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateSemanticGovernancePolicyCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.aiplatform.v1.SemanticGovernancePolicyService|deleteSemanticGovernancePolicy}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteSemanticGovernancePolicyCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+                }
+
+                /** Properties of a SemanticGovernancePolicy. */
+                interface ISemanticGovernancePolicy {
+
+                    /** SemanticGovernancePolicy name */
+                    name?: (string|null);
+
+                    /** SemanticGovernancePolicy createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SemanticGovernancePolicy updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SemanticGovernancePolicy etag */
+                    etag?: (string|null);
+
+                    /** SemanticGovernancePolicy displayName */
+                    displayName?: (string|null);
+
+                    /** SemanticGovernancePolicy description */
+                    description?: (string|null);
+
+                    /** SemanticGovernancePolicy naturalLanguageConstraint */
+                    naturalLanguageConstraint?: (string|null);
+
+                    /** SemanticGovernancePolicy agent */
+                    agent?: (string|null);
+
+                    /** SemanticGovernancePolicy mcpTools */
+                    mcpTools?: (google.cloud.aiplatform.v1.SemanticGovernancePolicy.IMcpTool[]|null);
+
+                    /** SemanticGovernancePolicy agentIdentity */
+                    agentIdentity?: (string|null);
+
+                    /** SemanticGovernancePolicy agentResponseCustomization */
+                    agentResponseCustomization?: (google.cloud.aiplatform.v1.IAgentResponseCustomization|null);
+                }
+
+                /** Represents a SemanticGovernancePolicy. */
+                class SemanticGovernancePolicy implements ISemanticGovernancePolicy {
+
+                    /**
+                     * Constructs a new SemanticGovernancePolicy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.ISemanticGovernancePolicy);
+
+                    /** SemanticGovernancePolicy name. */
+                    public name: string;
+
+                    /** SemanticGovernancePolicy createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SemanticGovernancePolicy updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SemanticGovernancePolicy etag. */
+                    public etag: string;
+
+                    /** SemanticGovernancePolicy displayName. */
+                    public displayName: string;
+
+                    /** SemanticGovernancePolicy description. */
+                    public description: string;
+
+                    /** SemanticGovernancePolicy naturalLanguageConstraint. */
+                    public naturalLanguageConstraint: string;
+
+                    /** SemanticGovernancePolicy agent. */
+                    public agent: string;
+
+                    /** SemanticGovernancePolicy mcpTools. */
+                    public mcpTools: google.cloud.aiplatform.v1.SemanticGovernancePolicy.IMcpTool[];
+
+                    /** SemanticGovernancePolicy agentIdentity. */
+                    public agentIdentity: string;
+
+                    /** SemanticGovernancePolicy agentResponseCustomization. */
+                    public agentResponseCustomization?: (google.cloud.aiplatform.v1.IAgentResponseCustomization|null);
+
+                    /**
+                     * Creates a new SemanticGovernancePolicy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SemanticGovernancePolicy instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.ISemanticGovernancePolicy): google.cloud.aiplatform.v1.SemanticGovernancePolicy;
+
+                    /**
+                     * Encodes the specified SemanticGovernancePolicy message. Does not implicitly {@link google.cloud.aiplatform.v1.SemanticGovernancePolicy.verify|verify} messages.
+                     * @param message SemanticGovernancePolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.ISemanticGovernancePolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SemanticGovernancePolicy message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.SemanticGovernancePolicy.verify|verify} messages.
+                     * @param message SemanticGovernancePolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.ISemanticGovernancePolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SemanticGovernancePolicy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SemanticGovernancePolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.SemanticGovernancePolicy;
+
+                    /**
+                     * Decodes a SemanticGovernancePolicy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SemanticGovernancePolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.SemanticGovernancePolicy;
+
+                    /**
+                     * Verifies a SemanticGovernancePolicy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SemanticGovernancePolicy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SemanticGovernancePolicy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.SemanticGovernancePolicy;
+
+                    /**
+                     * Creates a plain object from a SemanticGovernancePolicy message. Also converts values to other types if specified.
+                     * @param message SemanticGovernancePolicy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.SemanticGovernancePolicy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SemanticGovernancePolicy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SemanticGovernancePolicy
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace SemanticGovernancePolicy {
+
+                    /** Properties of a McpTool. */
+                    interface IMcpTool {
+
+                        /** McpTool mcpServer */
+                        mcpServer?: (string|null);
+
+                        /** McpTool tools */
+                        tools?: (string[]|null);
+                    }
+
+                    /** Represents a McpTool. */
+                    class McpTool implements IMcpTool {
+
+                        /**
+                         * Constructs a new McpTool.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.aiplatform.v1.SemanticGovernancePolicy.IMcpTool);
+
+                        /** McpTool mcpServer. */
+                        public mcpServer: string;
+
+                        /** McpTool tools. */
+                        public tools: string[];
+
+                        /**
+                         * Creates a new McpTool instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns McpTool instance
+                         */
+                        public static create(properties?: google.cloud.aiplatform.v1.SemanticGovernancePolicy.IMcpTool): google.cloud.aiplatform.v1.SemanticGovernancePolicy.McpTool;
+
+                        /**
+                         * Encodes the specified McpTool message. Does not implicitly {@link google.cloud.aiplatform.v1.SemanticGovernancePolicy.McpTool.verify|verify} messages.
+                         * @param message McpTool message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.aiplatform.v1.SemanticGovernancePolicy.IMcpTool, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified McpTool message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.SemanticGovernancePolicy.McpTool.verify|verify} messages.
+                         * @param message McpTool message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.aiplatform.v1.SemanticGovernancePolicy.IMcpTool, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a McpTool message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns McpTool
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.SemanticGovernancePolicy.McpTool;
+
+                        /**
+                         * Decodes a McpTool message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns McpTool
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.SemanticGovernancePolicy.McpTool;
+
+                        /**
+                         * Verifies a McpTool message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a McpTool message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns McpTool
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.SemanticGovernancePolicy.McpTool;
+
+                        /**
+                         * Creates a plain object from a McpTool message. Also converts values to other types if specified.
+                         * @param message McpTool
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.aiplatform.v1.SemanticGovernancePolicy.McpTool, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this McpTool to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for McpTool
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
+                /** Properties of a CreateSemanticGovernancePolicyRequest. */
+                interface ICreateSemanticGovernancePolicyRequest {
+
+                    /** CreateSemanticGovernancePolicyRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateSemanticGovernancePolicyRequest semanticGovernancePolicy */
+                    semanticGovernancePolicy?: (google.cloud.aiplatform.v1.ISemanticGovernancePolicy|null);
+
+                    /** CreateSemanticGovernancePolicyRequest semanticGovernancePolicyId */
+                    semanticGovernancePolicyId?: (string|null);
+                }
+
+                /** Represents a CreateSemanticGovernancePolicyRequest. */
+                class CreateSemanticGovernancePolicyRequest implements ICreateSemanticGovernancePolicyRequest {
+
+                    /**
+                     * Constructs a new CreateSemanticGovernancePolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyRequest);
+
+                    /** CreateSemanticGovernancePolicyRequest parent. */
+                    public parent: string;
+
+                    /** CreateSemanticGovernancePolicyRequest semanticGovernancePolicy. */
+                    public semanticGovernancePolicy?: (google.cloud.aiplatform.v1.ISemanticGovernancePolicy|null);
+
+                    /** CreateSemanticGovernancePolicyRequest semanticGovernancePolicyId. */
+                    public semanticGovernancePolicyId: string;
+
+                    /**
+                     * Creates a new CreateSemanticGovernancePolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateSemanticGovernancePolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyRequest): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Encodes the specified CreateSemanticGovernancePolicyRequest message. Does not implicitly {@link google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message CreateSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateSemanticGovernancePolicyRequest message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message CreateSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateSemanticGovernancePolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Decodes a CreateSemanticGovernancePolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Verifies a CreateSemanticGovernancePolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateSemanticGovernancePolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateSemanticGovernancePolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Creates a plain object from a CreateSemanticGovernancePolicyRequest message. Also converts values to other types if specified.
+                     * @param message CreateSemanticGovernancePolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateSemanticGovernancePolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateSemanticGovernancePolicyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetSemanticGovernancePolicyRequest. */
+                interface IGetSemanticGovernancePolicyRequest {
+
+                    /** GetSemanticGovernancePolicyRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetSemanticGovernancePolicyRequest. */
+                class GetSemanticGovernancePolicyRequest implements IGetSemanticGovernancePolicyRequest {
+
+                    /**
+                     * Constructs a new GetSemanticGovernancePolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IGetSemanticGovernancePolicyRequest);
+
+                    /** GetSemanticGovernancePolicyRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetSemanticGovernancePolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetSemanticGovernancePolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IGetSemanticGovernancePolicyRequest): google.cloud.aiplatform.v1.GetSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Encodes the specified GetSemanticGovernancePolicyRequest message. Does not implicitly {@link google.cloud.aiplatform.v1.GetSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message GetSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IGetSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetSemanticGovernancePolicyRequest message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.GetSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message GetSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IGetSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetSemanticGovernancePolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.GetSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Decodes a GetSemanticGovernancePolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.GetSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Verifies a GetSemanticGovernancePolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetSemanticGovernancePolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetSemanticGovernancePolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.GetSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Creates a plain object from a GetSemanticGovernancePolicyRequest message. Also converts values to other types if specified.
+                     * @param message GetSemanticGovernancePolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.GetSemanticGovernancePolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetSemanticGovernancePolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetSemanticGovernancePolicyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListSemanticGovernancePoliciesRequest. */
+                interface IListSemanticGovernancePoliciesRequest {
+
+                    /** ListSemanticGovernancePoliciesRequest parent */
+                    parent?: (string|null);
+
+                    /** ListSemanticGovernancePoliciesRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListSemanticGovernancePoliciesRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListSemanticGovernancePoliciesRequest. */
+                class ListSemanticGovernancePoliciesRequest implements IListSemanticGovernancePoliciesRequest {
+
+                    /**
+                     * Constructs a new ListSemanticGovernancePoliciesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesRequest);
+
+                    /** ListSemanticGovernancePoliciesRequest parent. */
+                    public parent: string;
+
+                    /** ListSemanticGovernancePoliciesRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListSemanticGovernancePoliciesRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListSemanticGovernancePoliciesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListSemanticGovernancePoliciesRequest instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesRequest): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest;
+
+                    /**
+                     * Encodes the specified ListSemanticGovernancePoliciesRequest message. Does not implicitly {@link google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest.verify|verify} messages.
+                     * @param message ListSemanticGovernancePoliciesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListSemanticGovernancePoliciesRequest message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest.verify|verify} messages.
+                     * @param message ListSemanticGovernancePoliciesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListSemanticGovernancePoliciesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListSemanticGovernancePoliciesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest;
+
+                    /**
+                     * Decodes a ListSemanticGovernancePoliciesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListSemanticGovernancePoliciesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest;
+
+                    /**
+                     * Verifies a ListSemanticGovernancePoliciesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListSemanticGovernancePoliciesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListSemanticGovernancePoliciesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest;
+
+                    /**
+                     * Creates a plain object from a ListSemanticGovernancePoliciesRequest message. Also converts values to other types if specified.
+                     * @param message ListSemanticGovernancePoliciesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListSemanticGovernancePoliciesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListSemanticGovernancePoliciesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListSemanticGovernancePoliciesResponse. */
+                interface IListSemanticGovernancePoliciesResponse {
+
+                    /** ListSemanticGovernancePoliciesResponse semanticGovernancePolicies */
+                    semanticGovernancePolicies?: (google.cloud.aiplatform.v1.ISemanticGovernancePolicy[]|null);
+
+                    /** ListSemanticGovernancePoliciesResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListSemanticGovernancePoliciesResponse. */
+                class ListSemanticGovernancePoliciesResponse implements IListSemanticGovernancePoliciesResponse {
+
+                    /**
+                     * Constructs a new ListSemanticGovernancePoliciesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesResponse);
+
+                    /** ListSemanticGovernancePoliciesResponse semanticGovernancePolicies. */
+                    public semanticGovernancePolicies: google.cloud.aiplatform.v1.ISemanticGovernancePolicy[];
+
+                    /** ListSemanticGovernancePoliciesResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListSemanticGovernancePoliciesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListSemanticGovernancePoliciesResponse instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesResponse): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse;
+
+                    /**
+                     * Encodes the specified ListSemanticGovernancePoliciesResponse message. Does not implicitly {@link google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse.verify|verify} messages.
+                     * @param message ListSemanticGovernancePoliciesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListSemanticGovernancePoliciesResponse message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse.verify|verify} messages.
+                     * @param message ListSemanticGovernancePoliciesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IListSemanticGovernancePoliciesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListSemanticGovernancePoliciesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListSemanticGovernancePoliciesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse;
+
+                    /**
+                     * Decodes a ListSemanticGovernancePoliciesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListSemanticGovernancePoliciesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse;
+
+                    /**
+                     * Verifies a ListSemanticGovernancePoliciesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListSemanticGovernancePoliciesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListSemanticGovernancePoliciesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse;
+
+                    /**
+                     * Creates a plain object from a ListSemanticGovernancePoliciesResponse message. Also converts values to other types if specified.
+                     * @param message ListSemanticGovernancePoliciesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListSemanticGovernancePoliciesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListSemanticGovernancePoliciesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateSemanticGovernancePolicyRequest. */
+                interface IUpdateSemanticGovernancePolicyRequest {
+
+                    /** UpdateSemanticGovernancePolicyRequest semanticGovernancePolicy */
+                    semanticGovernancePolicy?: (google.cloud.aiplatform.v1.ISemanticGovernancePolicy|null);
+
+                    /** UpdateSemanticGovernancePolicyRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateSemanticGovernancePolicyRequest. */
+                class UpdateSemanticGovernancePolicyRequest implements IUpdateSemanticGovernancePolicyRequest {
+
+                    /**
+                     * Constructs a new UpdateSemanticGovernancePolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyRequest);
+
+                    /** UpdateSemanticGovernancePolicyRequest semanticGovernancePolicy. */
+                    public semanticGovernancePolicy?: (google.cloud.aiplatform.v1.ISemanticGovernancePolicy|null);
+
+                    /** UpdateSemanticGovernancePolicyRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateSemanticGovernancePolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateSemanticGovernancePolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyRequest): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Encodes the specified UpdateSemanticGovernancePolicyRequest message. Does not implicitly {@link google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message UpdateSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateSemanticGovernancePolicyRequest message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message UpdateSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateSemanticGovernancePolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Decodes an UpdateSemanticGovernancePolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Verifies an UpdateSemanticGovernancePolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateSemanticGovernancePolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateSemanticGovernancePolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateSemanticGovernancePolicyRequest message. Also converts values to other types if specified.
+                     * @param message UpdateSemanticGovernancePolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateSemanticGovernancePolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateSemanticGovernancePolicyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteSemanticGovernancePolicyRequest. */
+                interface IDeleteSemanticGovernancePolicyRequest {
+
+                    /** DeleteSemanticGovernancePolicyRequest name */
+                    name?: (string|null);
+
+                    /** DeleteSemanticGovernancePolicyRequest etag */
+                    etag?: (string|null);
+                }
+
+                /** Represents a DeleteSemanticGovernancePolicyRequest. */
+                class DeleteSemanticGovernancePolicyRequest implements IDeleteSemanticGovernancePolicyRequest {
+
+                    /**
+                     * Constructs a new DeleteSemanticGovernancePolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyRequest);
+
+                    /** DeleteSemanticGovernancePolicyRequest name. */
+                    public name: string;
+
+                    /** DeleteSemanticGovernancePolicyRequest etag. */
+                    public etag: string;
+
+                    /**
+                     * Creates a new DeleteSemanticGovernancePolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteSemanticGovernancePolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyRequest): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Encodes the specified DeleteSemanticGovernancePolicyRequest message. Does not implicitly {@link google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message DeleteSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteSemanticGovernancePolicyRequest message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyRequest.verify|verify} messages.
+                     * @param message DeleteSemanticGovernancePolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteSemanticGovernancePolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Decodes a DeleteSemanticGovernancePolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteSemanticGovernancePolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Verifies a DeleteSemanticGovernancePolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteSemanticGovernancePolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteSemanticGovernancePolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteSemanticGovernancePolicyRequest message. Also converts values to other types if specified.
+                     * @param message DeleteSemanticGovernancePolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteSemanticGovernancePolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteSemanticGovernancePolicyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AgentResponseCustomization. */
+                interface IAgentResponseCustomization {
+
+                    /** AgentResponseCustomization denialMessage */
+                    denialMessage?: (string|null);
+                }
+
+                /** Represents an AgentResponseCustomization. */
+                class AgentResponseCustomization implements IAgentResponseCustomization {
+
+                    /**
+                     * Constructs a new AgentResponseCustomization.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IAgentResponseCustomization);
+
+                    /** AgentResponseCustomization denialMessage. */
+                    public denialMessage: string;
+
+                    /**
+                     * Creates a new AgentResponseCustomization instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AgentResponseCustomization instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IAgentResponseCustomization): google.cloud.aiplatform.v1.AgentResponseCustomization;
+
+                    /**
+                     * Encodes the specified AgentResponseCustomization message. Does not implicitly {@link google.cloud.aiplatform.v1.AgentResponseCustomization.verify|verify} messages.
+                     * @param message AgentResponseCustomization message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IAgentResponseCustomization, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AgentResponseCustomization message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.AgentResponseCustomization.verify|verify} messages.
+                     * @param message AgentResponseCustomization message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IAgentResponseCustomization, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AgentResponseCustomization message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AgentResponseCustomization
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.AgentResponseCustomization;
+
+                    /**
+                     * Decodes an AgentResponseCustomization message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AgentResponseCustomization
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.AgentResponseCustomization;
+
+                    /**
+                     * Verifies an AgentResponseCustomization message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AgentResponseCustomization message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AgentResponseCustomization
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.AgentResponseCustomization;
+
+                    /**
+                     * Creates a plain object from an AgentResponseCustomization message. Also converts values to other types if specified.
+                     * @param message AgentResponseCustomization
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.AgentResponseCustomization, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AgentResponseCustomization to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AgentResponseCustomization
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateSemanticGovernancePolicyOperationMetadata. */
+                interface ICreateSemanticGovernancePolicyOperationMetadata {
+
+                    /** CreateSemanticGovernancePolicyOperationMetadata genericMetadata */
+                    genericMetadata?: (google.cloud.aiplatform.v1.IGenericOperationMetadata|null);
+                }
+
+                /** Represents a CreateSemanticGovernancePolicyOperationMetadata. */
+                class CreateSemanticGovernancePolicyOperationMetadata implements ICreateSemanticGovernancePolicyOperationMetadata {
+
+                    /**
+                     * Constructs a new CreateSemanticGovernancePolicyOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyOperationMetadata);
+
+                    /** CreateSemanticGovernancePolicyOperationMetadata genericMetadata. */
+                    public genericMetadata?: (google.cloud.aiplatform.v1.IGenericOperationMetadata|null);
+
+                    /**
+                     * Creates a new CreateSemanticGovernancePolicyOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateSemanticGovernancePolicyOperationMetadata instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyOperationMetadata): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Encodes the specified CreateSemanticGovernancePolicyOperationMetadata message. Does not implicitly {@link google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyOperationMetadata.verify|verify} messages.
+                     * @param message CreateSemanticGovernancePolicyOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateSemanticGovernancePolicyOperationMetadata message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyOperationMetadata.verify|verify} messages.
+                     * @param message CreateSemanticGovernancePolicyOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.ICreateSemanticGovernancePolicyOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateSemanticGovernancePolicyOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateSemanticGovernancePolicyOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Decodes a CreateSemanticGovernancePolicyOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateSemanticGovernancePolicyOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Verifies a CreateSemanticGovernancePolicyOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateSemanticGovernancePolicyOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateSemanticGovernancePolicyOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Creates a plain object from a CreateSemanticGovernancePolicyOperationMetadata message. Also converts values to other types if specified.
+                     * @param message CreateSemanticGovernancePolicyOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.CreateSemanticGovernancePolicyOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateSemanticGovernancePolicyOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateSemanticGovernancePolicyOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateSemanticGovernancePolicyOperationMetadata. */
+                interface IUpdateSemanticGovernancePolicyOperationMetadata {
+
+                    /** UpdateSemanticGovernancePolicyOperationMetadata genericMetadata */
+                    genericMetadata?: (google.cloud.aiplatform.v1.IGenericOperationMetadata|null);
+                }
+
+                /** Represents an UpdateSemanticGovernancePolicyOperationMetadata. */
+                class UpdateSemanticGovernancePolicyOperationMetadata implements IUpdateSemanticGovernancePolicyOperationMetadata {
+
+                    /**
+                     * Constructs a new UpdateSemanticGovernancePolicyOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyOperationMetadata);
+
+                    /** UpdateSemanticGovernancePolicyOperationMetadata genericMetadata. */
+                    public genericMetadata?: (google.cloud.aiplatform.v1.IGenericOperationMetadata|null);
+
+                    /**
+                     * Creates a new UpdateSemanticGovernancePolicyOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateSemanticGovernancePolicyOperationMetadata instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyOperationMetadata): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Encodes the specified UpdateSemanticGovernancePolicyOperationMetadata message. Does not implicitly {@link google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyOperationMetadata.verify|verify} messages.
+                     * @param message UpdateSemanticGovernancePolicyOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateSemanticGovernancePolicyOperationMetadata message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyOperationMetadata.verify|verify} messages.
+                     * @param message UpdateSemanticGovernancePolicyOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IUpdateSemanticGovernancePolicyOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateSemanticGovernancePolicyOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateSemanticGovernancePolicyOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Decodes an UpdateSemanticGovernancePolicyOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateSemanticGovernancePolicyOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Verifies an UpdateSemanticGovernancePolicyOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateSemanticGovernancePolicyOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateSemanticGovernancePolicyOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Creates a plain object from an UpdateSemanticGovernancePolicyOperationMetadata message. Also converts values to other types if specified.
+                     * @param message UpdateSemanticGovernancePolicyOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.UpdateSemanticGovernancePolicyOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateSemanticGovernancePolicyOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateSemanticGovernancePolicyOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteSemanticGovernancePolicyOperationMetadata. */
+                interface IDeleteSemanticGovernancePolicyOperationMetadata {
+
+                    /** DeleteSemanticGovernancePolicyOperationMetadata genericMetadata */
+                    genericMetadata?: (google.cloud.aiplatform.v1.IGenericOperationMetadata|null);
+                }
+
+                /** Represents a DeleteSemanticGovernancePolicyOperationMetadata. */
+                class DeleteSemanticGovernancePolicyOperationMetadata implements IDeleteSemanticGovernancePolicyOperationMetadata {
+
+                    /**
+                     * Constructs a new DeleteSemanticGovernancePolicyOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyOperationMetadata);
+
+                    /** DeleteSemanticGovernancePolicyOperationMetadata genericMetadata. */
+                    public genericMetadata?: (google.cloud.aiplatform.v1.IGenericOperationMetadata|null);
+
+                    /**
+                     * Creates a new DeleteSemanticGovernancePolicyOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteSemanticGovernancePolicyOperationMetadata instance
+                     */
+                    public static create(properties?: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyOperationMetadata): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Encodes the specified DeleteSemanticGovernancePolicyOperationMetadata message. Does not implicitly {@link google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyOperationMetadata.verify|verify} messages.
+                     * @param message DeleteSemanticGovernancePolicyOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteSemanticGovernancePolicyOperationMetadata message, length delimited. Does not implicitly {@link google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyOperationMetadata.verify|verify} messages.
+                     * @param message DeleteSemanticGovernancePolicyOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.aiplatform.v1.IDeleteSemanticGovernancePolicyOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteSemanticGovernancePolicyOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteSemanticGovernancePolicyOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Decodes a DeleteSemanticGovernancePolicyOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteSemanticGovernancePolicyOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Verifies a DeleteSemanticGovernancePolicyOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteSemanticGovernancePolicyOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteSemanticGovernancePolicyOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyOperationMetadata;
+
+                    /**
+                     * Creates a plain object from a DeleteSemanticGovernancePolicyOperationMetadata message. Also converts values to other types if specified.
+                     * @param message DeleteSemanticGovernancePolicyOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.aiplatform.v1.DeleteSemanticGovernancePolicyOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteSemanticGovernancePolicyOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteSemanticGovernancePolicyOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a Session. */
                 interface ISession {
 

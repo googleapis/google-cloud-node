@@ -50,6 +50,7 @@ function main() {
   const reasoningEngineExecutionServiceClient = new aiplatform.ReasoningEngineExecutionServiceClient();
   const reasoningEngineServiceClient = new aiplatform.ReasoningEngineServiceClient();
   const scheduleServiceClient = new aiplatform.ScheduleServiceClient();
+  const semanticGovernancePolicyServiceClient = new aiplatform.SemanticGovernancePolicyServiceClient();
   const sessionServiceClient = new aiplatform.SessionServiceClient();
   const specialistPoolServiceClient = new aiplatform.SpecialistPoolServiceClient();
   const tensorboardServiceClient = new aiplatform.TensorboardServiceClient();
