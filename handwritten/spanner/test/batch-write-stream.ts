@@ -22,7 +22,7 @@ import {Transform} from 'stream';
 import {grpc} from 'google-gax';
 import {protos} from '@google-cloud/spanner-api';
 import {batchWriteStream} from '../src/batch-write-stream';
-import {getNextRetryDelayMs} from '../src/common';
+import {getNextRetryDelayMs, resolveRetryTimeoutMs} from '../src/common';
 import {getRetryInfo, RETRY_INFO_BIN} from '../src/protos';
 import {DeadlineError} from '../src/transaction-runner';
 
@@ -1273,6 +1273,180 @@ describe('batchWriteStream', () => {
           `Expected delay in [80, 120], got ${delayMs}`,
         );
       }
+    });
+
+    it('should cap jittered delay to maxRetryDelayMillis', () => {
+      sandbox.stub(Math, 'random').returns(0.9999);
+      const err = makeServiceError(grpc.status.UNAVAILABLE, 'Unavailable');
+      const delayMs = getNextRetryDelayMs(err, 10, {
+        initialRetryDelayMillis: 500,
+        retryDelayMultiplier: 2,
+        maxRetryDelayMillis: 500,
+      });
+      assert.strictEqual(delayMs, 500);
+    });
+
+    it('should fall back to defaults when backoffSettings contain NaN or non-positive values', () => {
+      sandbox.stub(Math, 'random').returns(0.5);
+      const err = makeServiceError(grpc.status.UNAVAILABLE, 'Unavailable');
+      const delayMs = getNextRetryDelayMs(err, 1, {
+        initialRetryDelayMillis: Number.NaN,
+        retryDelayMultiplier: -2,
+        maxRetryDelayMillis: 0,
+      });
+      assert.strictEqual(delayMs, 100);
+
+      const largeMaxDelay = getNextRetryDelayMs(err, 100, {
+        initialRetryDelayMillis: 100,
+        retryDelayMultiplier: 2,
+        maxRetryDelayMillis: Number.MAX_SAFE_INTEGER,
+      });
+      assert.strictEqual(largeMaxDelay, 2147483647);
+    });
+
+    it('should validate RetryInfo durations and cap server delays to maxRetryDelayMillis', () => {
+      sandbox.stub(Math, 'random').returns(0.5);
+      const RetryInfo = getRetryInfo();
+
+      const invalidDurations = [
+        {seconds: 0, nanos: 0},
+        {seconds: -5, nanos: 0},
+        {seconds: 1, nanos: -500000000},
+        {seconds: 0, nanos: 1_500_000_000},
+      ];
+      for (const retryDelay of invalidDurations) {
+        const metadata = new grpc.Metadata();
+        metadata.set(
+          RETRY_INFO_BIN,
+          Buffer.from(RetryInfo.encode({retryDelay}).finish()),
+        );
+        const err = makeServiceError(
+          grpc.status.UNAVAILABLE,
+          'Unavailable',
+          metadata,
+        );
+        const delayMs = getNextRetryDelayMs(err, 1, {
+          initialRetryDelayMillis: 100,
+          retryDelayMultiplier: 1.3,
+          maxRetryDelayMillis: 32000,
+        });
+        assert.strictEqual(delayMs, 100);
+      }
+
+      const tinyMetadata = new grpc.Metadata();
+      tinyMetadata.set(
+        RETRY_INFO_BIN,
+        Buffer.from(
+          RetryInfo.encode({retryDelay: {seconds: 0, nanos: 1}}).finish(),
+        ),
+      );
+      assert.strictEqual(
+        getNextRetryDelayMs(
+          makeServiceError(
+            grpc.status.UNAVAILABLE,
+            'Unavailable',
+            tinyMetadata,
+          ),
+          1,
+          {maxRetryDelayMillis: 32000},
+        ),
+        1,
+      );
+
+      const hugeMetadata = new grpc.Metadata();
+      hugeMetadata.set(
+        RETRY_INFO_BIN,
+        Buffer.from(
+          RetryInfo.encode({retryDelay: {seconds: 999999, nanos: 0}}).finish(),
+        ),
+      );
+      assert.strictEqual(
+        getNextRetryDelayMs(
+          makeServiceError(
+            grpc.status.UNAVAILABLE,
+            'Unavailable',
+            hugeMetadata,
+          ),
+          1,
+          {maxRetryDelayMillis: 32000},
+        ),
+        32000,
+      );
+    });
+
+    it('should scale default initial backoff for tight finite totalTimeoutMs without overriding explicit settings or RetryInfo', () => {
+      sandbox.stub(Math, 'random').returns(0.5);
+      const err = makeServiceError(grpc.status.UNAVAILABLE, 'Unavailable');
+
+      assert.strictEqual(getNextRetryDelayMs(err, 1, undefined, 50), 12);
+      assert.strictEqual(getNextRetryDelayMs(err, 1, undefined, 100), 25);
+      assert.strictEqual(getNextRetryDelayMs(err, 1, undefined, 500), 100);
+      assert.strictEqual(
+        getNextRetryDelayMs(
+          err,
+          1,
+          {initialRetryDelayMillis: 5000, maxRetryDelayMillis: 5000},
+          100,
+        ),
+        5000,
+      );
+
+      const RetryInfo = getRetryInfo();
+      const metadata = new grpc.Metadata();
+      metadata.set(
+        RETRY_INFO_BIN,
+        Buffer.from(
+          RetryInfo.encode({retryDelay: {seconds: 5, nanos: 0}}).finish(),
+        ),
+      );
+      assert.strictEqual(
+        getNextRetryDelayMs(
+          makeServiceError(grpc.status.UNAVAILABLE, 'Unavailable', metadata),
+          1,
+          undefined,
+          100,
+        ),
+        5000,
+      );
+    });
+
+    it('should resolve valid retry timeouts while ignoring NaN and null', () => {
+      assert.strictEqual(resolveRetryTimeoutMs(undefined), Infinity);
+      assert.strictEqual(
+        resolveRetryTimeoutMs({timeout: Number.NaN}),
+        Infinity,
+      );
+      assert.strictEqual(
+        resolveRetryTimeoutMs({
+          timeout: Number.NaN,
+          retry: {
+            retryCodes: [],
+            backoffSettings: {
+              initialRetryDelayMillis: 100,
+              retryDelayMultiplier: 1.3,
+              maxRetryDelayMillis: 60000,
+              totalTimeoutMillis: 2500,
+            },
+          },
+        }),
+        2500,
+      );
+      assert.strictEqual(
+        resolveRetryTimeoutMs({
+          retry: {
+            retryCodes: [],
+            backoffSettings: {
+              initialRetryDelayMillis: 100,
+              retryDelayMultiplier: 1.3,
+              maxRetryDelayMillis: 60000,
+              totalTimeoutMillis: null as unknown as number,
+            },
+          },
+        }),
+        Infinity,
+      );
+      assert.strictEqual(resolveRetryTimeoutMs({timeout: 0}), 0);
+      assert.strictEqual(resolveRetryTimeoutMs({timeout: -1}), -1);
     });
   });
 });

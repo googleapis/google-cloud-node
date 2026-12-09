@@ -26,6 +26,7 @@ import {finished, Readable, PassThrough, Stream} from 'stream';
 import {codec, Json, JSONOptions, Type, Value} from './codec';
 import {
   PartialResultStream,
+  PartialResultStreamInternalHooks,
   partialResultStream,
   ResumeToken,
   Row,
@@ -42,7 +43,14 @@ import {
   traceConfig,
   getQueryTraceConfig,
 } from './instrument';
-import {NormalCallback, addLeaderAwareRoutingHeader} from './common';
+import {
+  NormalCallback,
+  RetryTimer,
+  addLeaderAwareRoutingHeader,
+  disableTransportRetries,
+  getNextRetryDelayMs,
+  resolveRetryTimeoutMs,
+} from './common';
 import {protos} from '@google-cloud/spanner-api';
 import spannerClient = protos.google;
 import google = protos.google;
@@ -336,6 +344,7 @@ export class Snapshot extends EventEmitter {
   protected _options!: spannerClient.spanner.v1.ITransactionOptions;
   protected _seqno = 1;
   protected _waitingRequests: Array<(err?: Error) => void>;
+  protected _pendingRetryCancellers: Set<() => void>;
   protected _inlineBeginStarted;
   protected _useInRunner = false;
   protected _latestPreCommitToken:
@@ -454,6 +463,7 @@ export class Snapshot extends EventEmitter {
     this._options = {readOnly};
     this._dbName = (this.session.parent as Database).formattedName_;
     this._waitingRequests = [];
+    this._pendingRetryCancellers = new Set();
     this._inlineBeginStarted = false;
     this._observabilityOptions = session._observabilityOptions;
     this.commonHeaders_ = {...session.commonHeaders_};
@@ -982,6 +992,7 @@ export class Snapshot extends EventEmitter {
       let attempt = 0;
       const database = this.session.parent as Database;
       const nthRequest = nextNthRequest(database);
+      const streamGaxOpts = this._streamingGaxOptions(gaxOptions);
       const makeRequest = (resumeToken?: ResumeToken): Readable => {
         if (this.id && transaction.begin) {
           delete transaction.begin;
@@ -1007,7 +1018,7 @@ export class Snapshot extends EventEmitter {
           client: 'SpannerClient',
           method: 'streamingRead',
           reqOpts: Object.assign({}, reqOpts, {resumeToken}),
-          gaxOpts: gaxOptions,
+          gaxOpts: streamGaxOpts,
           headers: injectRequestIDIntoHeaders(
             this.commonHeaders_,
             this.session,
@@ -1026,6 +1037,7 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
+        this._createStreamInternalHooks(),
       )
         ?.on('response', response => {
           this._updatePrecommitToken(response);
@@ -1066,6 +1078,30 @@ export class Snapshot extends EventEmitter {
 
       return resultStream;
     });
+  }
+
+  private _registerPendingRetryCanceller(cancel: () => void): () => void {
+    this._pendingRetryCancellers.add(cancel);
+    return () => {
+      this._pendingRetryCancellers.delete(cancel);
+    };
+  }
+
+  private _createStreamInternalHooks(): PartialResultStreamInternalHooks {
+    return {
+      shouldRetry: () => !this.ended,
+      registerRetryCanceller: (cancel: () => void) =>
+        this._registerPendingRetryCanceller(cancel),
+    };
+  }
+
+  private _streamingGaxOptions(gaxOptions?: CallOptions): CallOptions {
+    const spannerOptions = this._getSpanner()?.options as
+      {gaxServerStreamingRetries?: boolean} | undefined;
+    return disableTransportRetries(
+      gaxOptions,
+      Boolean(spannerOptions?.gaxServerStreamingRetries),
+    );
   }
 
   /**
@@ -1120,6 +1156,13 @@ export class Snapshot extends EventEmitter {
 
     this.ended = true;
     this._releaseWaitingRequests(new Error('Transaction has ended.'));
+    if (this._pendingRetryCancellers.size > 0) {
+      const cancellers = Array.from(this._pendingRetryCancellers);
+      this._pendingRetryCancellers.clear();
+      for (const cancelRetry of cancellers) {
+        cancelRetry();
+      }
+    }
     process.nextTick(() => this.emit('end'));
 
     if (this._affinityKey) {
@@ -1449,6 +1492,9 @@ export class Snapshot extends EventEmitter {
    *
    * @private
    */
+  // TODO(https://github.com/googleapis/google-cloud-node/issues/10088): Split
+  // Snapshot#_run into smaller helpers (request preparation, fast-path
+  // single-chunk decoding, retry loop, and multi-chunk stream fallback).
   _run(
     queryInput: string | ExecuteSqlRequest,
     callback: RunCallback,
@@ -1541,8 +1587,10 @@ export class Snapshot extends EventEmitter {
       let attempt = 0;
       const database = this.session.parent as Database;
       const nthRequest = nextNthRequest(database);
+      const streamGaxOpts = this._streamingGaxOptions(gaxOptions);
 
       let completed = false;
+      const retryTimer = new RetryTimer();
       const complete = (
         err: Error | null,
         rows: Rows = [],
@@ -1553,6 +1601,7 @@ export class Snapshot extends EventEmitter {
           return;
         }
         completed = true;
+        retryTimer.clear();
         if (err) {
           setSpanError(streamSpan, err);
         }
@@ -1618,15 +1667,17 @@ export class Snapshot extends EventEmitter {
           reqOpts: Object.assign({}, formattedRequest, {
             resumeToken,
           }),
-          gaxOpts: gaxOptions,
+          gaxOpts: streamGaxOpts,
           headers: injectedHeaders,
         });
       };
 
       const retryableCodes = [grpc.status.UNAVAILABLE];
       const wrappedMakeRequest = this._wrapWithIdWaiter(makeRequest);
+      const backoffSettings = gaxOptions?.retry?.backoffSettings;
       const startTime = Date.now();
-      const timeout = gaxOptions?.timeout ?? Infinity;
+      const timeout = resolveRetryTimeoutMs(gaxOptions);
+      let retryCount = 0;
 
       const executeRequest = () => {
         const requestStream = this.id ? makeRequest() : wrappedMakeRequest();
@@ -1636,22 +1687,45 @@ export class Snapshot extends EventEmitter {
           let maxRetries = Infinity;
           if (maxResumeRetries !== undefined) {
             maxRetries = maxResumeRetries;
-          } else if (timeout === Infinity) {
+          } else if (!Number.isFinite(timeout)) {
             maxRetries = 10;
           }
-          if (
-            elapsed < timeout &&
-            attempt <= maxRetries &&
+          const isRetryable = Boolean(
             err.code &&
-            (retryableCodes.includes(err.code) || isRetryableInternalError(err))
+            (retryableCodes.includes(err.code) ||
+              isRetryableInternalError(err)),
+          );
+          let deadlineExceeded = elapsed >= timeout;
+          if (
+            !this.ended &&
+            !deadlineExceeded &&
+            retryCount < maxRetries &&
+            isRetryable
           ) {
-            requestStream.removeAllListeners();
-            requestStream.on('error', () => {});
-            requestStream.destroy();
-            setImmediate(() => {
-              executeRequest();
-            });
-            return;
+            retryCount++;
+            const delayMs = getNextRetryDelayMs(
+              err,
+              retryCount,
+              backoffSettings,
+              timeout,
+            );
+            if (elapsed + delayMs < timeout) {
+              requestStream.removeAllListeners();
+              requestStream.on('error', () => {});
+              requestStream.destroy();
+              retryTimer.schedule(
+                delayMs,
+                () => {
+                  if (!completed) {
+                    executeRequest();
+                  }
+                },
+                cancel => this._registerPendingRetryCanceller(cancel),
+                () => complete(err),
+              );
+              return;
+            }
+            deadlineExceeded = true;
           }
 
           const wasAborted = isErrorAborted(err);
@@ -1664,7 +1738,8 @@ export class Snapshot extends EventEmitter {
             });
           }
 
-          const finalError = elapsed >= timeout ? new DeadlineError(err) : err;
+          const finalError =
+            deadlineExceeded && isRetryable ? new DeadlineError(err) : err;
           complete(finalError);
         };
 
@@ -1762,13 +1837,17 @@ export class Snapshot extends EventEmitter {
           let stats: google.spanner.v1.ResultSetStats;
           let metadata: google.spanner.v1.ResultSetMetadata;
 
-          const fallbackStream = partialResultStream(fallbackMakeRequest, {
-            json,
-            jsonOptions,
-            maxResumeRetries,
-            columnsMetadata,
-            gaxOptions,
-          });
+          const fallbackStream = partialResultStream(
+            fallbackMakeRequest,
+            {
+              json,
+              jsonOptions,
+              maxResumeRetries,
+              columnsMetadata,
+              gaxOptions,
+            },
+            this._createStreamInternalHooks(),
+          );
 
           fallbackStream
             .on('response', response => {
@@ -1986,6 +2065,7 @@ export class Snapshot extends EventEmitter {
       let attempt = 0;
       const database = this.session.parent as Database;
       const nthRequest = nextNthRequest(database);
+      const streamGaxOpts = this._streamingGaxOptions(gaxOptions);
       const makeRequest = (resumeToken?: ResumeToken): Readable => {
         attempt++;
 
@@ -2018,7 +2098,7 @@ export class Snapshot extends EventEmitter {
           client: 'SpannerClient',
           method: 'executeStreamingSql',
           reqOpts: Object.assign({}, reqOpts, {resumeToken}),
-          gaxOpts: gaxOptions,
+          gaxOpts: streamGaxOpts,
           headers: injectRequestIDIntoHeaders(
             this.commonHeaders_,
             this.session,
@@ -2037,6 +2117,7 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
+        this._createStreamInternalHooks(),
       )
         .on('response', response => {
           this._updatePrecommitToken(response);
