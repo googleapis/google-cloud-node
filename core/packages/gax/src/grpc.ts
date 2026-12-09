@@ -213,15 +213,13 @@ export class GrpcClient {
    * @constructor
    */
   constructor(options: GrpcClientOptions = {}) {
-    const legacyUniverseDomain = (options as {universe_domain?: string})
-      .universe_domain;
     if (
       options.universeDomain !== undefined ||
-      legacyUniverseDomain !== undefined
+      (options as {universe_domain?: string}).universe_domain !== undefined
     ) {
       this._universeDomain = resolveUniverseDomain(
         options.universeDomain,
-        legacyUniverseDomain,
+        (options as {universe_domain?: string}).universe_domain,
       );
     }
     if (options.auth) {
@@ -531,14 +529,14 @@ export class GrpcClient {
       'grpc.gcpApiConfig',
     ];
     // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
-    const legacyUniverseDomain = (options as {universe_domain?: string})
-      .universe_domain;
-    const hasExplicitUniverse =
+    const universeDomain =
       options.universeDomain !== undefined ||
-      legacyUniverseDomain !== undefined;
-    const universeDomain = hasExplicitUniverse
-      ? resolveUniverseDomain(options.universeDomain, legacyUniverseDomain)
-      : (this._universeDomain ?? resolveUniverseDomain());
+      (options as {universe_domain?: string}).universe_domain !== undefined
+        ? resolveUniverseDomain(
+            options.universeDomain,
+            (options as {universe_domain?: string}).universe_domain,
+          )
+        : (this._universeDomain ?? resolveUniverseDomain());
     const [cert, key] = await this._detectClientCertificate(
       options,
       universeDomain,
