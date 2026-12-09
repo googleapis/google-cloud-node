@@ -158,162 +158,27 @@ export class StorageTransport {
     this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
   }
 
+  makeRequest<T>(reqOpts: StorageRequestOptions): Promise<GaxiosResponse<T>>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback: StorageTransportCallback<T>,
+  ): Promise<GaxiosResponse<T> | void>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback?: StorageTransportCallback<T>,
+  ): Promise<GaxiosResponse<T> | void>;
   async makeRequest<T>(
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
-  ): Promise<GaxiosResponse<T>> {
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
-
-    // Project ID Resolution
-    if (!this.projectId) {
-      this.projectId =
-        reqOpts.projectId || (await this.authClient.getProjectId());
-    }
-
-    if (reqOpts.queryParameters && 'project' in reqOpts.queryParameters) {
-      reqOpts.queryParameters.project = this.projectId;
-    }
-
-    if (reqOpts.multipart && Array.isArray(reqOpts.multipart)) {
-      const boundary = '===============storage_multipart_boundary==';
-      const chunks: Buffer[] = [];
-      for (const part of reqOpts.multipart) {
-        let contentType = 'application/octet-stream';
-        if (part.headers) {
-          if (typeof (part.headers as Headers).get === 'function') {
-            contentType =
-              (part.headers as Headers).get('content-type') || contentType;
-          } else if (typeof part.headers === 'object') {
-            const h = part.headers as unknown as Record<string, string>;
-            contentType = h['Content-Type'] || h['content-type'] || contentType;
-          }
-        }
-        chunks.push(
-          Buffer.from(`--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`),
-        );
-        if (typeof part.content === 'string') {
-          chunks.push(Buffer.from(part.content));
-        } else if (Buffer.isBuffer(part.content)) {
-          chunks.push(part.content);
-        } else if (
-          part.content &&
-          typeof (part.content as {pipe?: unknown}).pipe === 'function'
-        ) {
-          const stream = part.content as import('stream').Readable;
-          const streamChunks: Buffer[] = [];
-          await new Promise<void>((resolve, reject) => {
-            const onData = (chunk: Buffer | string | Uint8Array) => {
-              streamChunks.push(
-                Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk),
-              );
-            };
-            const onEnd = () => {
-              cleanup();
-              resolve();
-            };
-            const onError = (err: Error) => {
-              cleanup();
-              reject(err);
-            };
-            const cleanup = () => {
-              stream.removeListener('data', onData);
-              stream.removeListener('end', onEnd);
-              stream.removeListener('error', onError);
-            };
-            stream.on('data', onData);
-            stream.once('end', onEnd);
-            stream.once('error', onError);
-            if (typeof stream.resume === 'function') {
-              stream.resume();
-            }
-          });
-          chunks.push(Buffer.concat(streamChunks));
-        }
-        chunks.push(Buffer.from('\r\n'));
-      }
-      chunks.push(Buffer.from(`--${boundary}--\r\n`));
-
-      reqOpts.headers = reqOpts.headers || {};
-      if (typeof (reqOpts.headers as Headers).set === 'function') {
-        (reqOpts.headers as Headers).set(
-          'Content-Type',
-          `multipart/related; boundary="${boundary}"`,
-        );
-      } else {
-        (reqOpts.headers as Record<string, string>)['Content-Type'] =
-          `multipart/related; boundary="${boundary}"`;
-      }
-      reqOpts.body = Buffer.concat(chunks);
-      delete reqOpts.multipart;
-    }
-
-    // Header Construction
-    const headers = this.#prepareHeaders(reqOpts);
-
-    // Interceptor Management
-    const requestGaxiosInstance = reqOpts.interceptors
-      ? new Gaxios()
-      : this.gaxiosInstance;
-
-    if (this.sharedInterceptors) {
-      for (const inter of this.sharedInterceptors) {
-        if (!requestGaxiosInstance.interceptors.request.has(inter)) {
-          requestGaxiosInstance.interceptors.request.add(inter);
-        }
-      }
-    }
-
-    if (reqOpts.interceptors) {
-      for (const inter of reqOpts.interceptors) {
-        requestGaxiosInstance.interceptors.request.add(inter);
-      }
-    }
-
-    const urlString = reqOpts.url?.toString() || '';
-    const isAbsolute = this.#isValidUrl(urlString);
-    const normalizedUrl =
-      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
-
-    // Determine the base URL for the request
-    const requestUrl = isAbsolute
-      ? urlString
-      : new URL(normalizedUrl, this.baseUrl).toString();
-
-    let hasEtagInBody = !!(
-      (reqOpts.body as {etag?: unknown})?.etag ||
-      (reqOpts.data as {etag?: unknown})?.etag
-    );
-    if (
-      !hasEtagInBody &&
-      typeof reqOpts.body === 'string' &&
-      reqOpts.body.includes('"etag"')
-    ) {
-      try {
-        const parsed = JSON.parse(reqOpts.body);
-        hasEtagInBody = Boolean(parsed && parsed.etag);
-      } catch {
-        hasEtagInBody = false;
-      }
-    }
-
-    // Compute the final hasPrecondition flag
-    const hasPrecondition = !!(
-      this.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryAlways ||
-      reqOpts.hasPrecondition ||
-      reqOpts.queryParameters?.ifGenerationMatch !== undefined ||
-      reqOpts.queryParameters?.ifMetagenerationMatch !== undefined ||
-      reqOpts.queryParameters?.ifSourceGenerationMatch !== undefined ||
-      hasEtagInBody
-    );
-
+  ): Promise<GaxiosResponse<T> | void> {
     // Helper to enrich GaxiosError objects with legacy ApiError properties
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const decorateError = (err: any) => {
       if (err && typeof err === 'object') {
-        err.code = err.response?.status || err.status || err.code;
+        const code = err.response?.status || err.status || err.code;
+        if (code !== undefined && err.code !== code) {
+          err.code = code;
+        }
         if (err.response?.data?.error) {
           const apiError = err.response.data.error;
           if (typeof apiError === 'string') {
@@ -337,15 +202,207 @@ export class StorageTransport {
       return err;
     };
 
-    const isRetryDisabled =
-      this.retryOptions.autoRetry === false ||
-      this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
-    const maxRetries = isRetryDisabled
-      ? 0
-      : (reqOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);
+    // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
+    const decorateMetadata = (resp: GaxiosResponse<T>) => {
+      const data = resp?.data;
+      const isPlainObject = (obj: unknown): boolean =>
+        obj !== null &&
+        typeof obj === 'object' &&
+        !(obj instanceof Buffer) &&
+        !(typeof (obj as {on?: unknown}).on === 'function') &&
+        !Array.isArray(obj);
 
+      if (isPlainObject(data)) {
+        Object.defineProperties(data, {
+          headers: {
+            value: resp.headers,
+            writable: true,
+            configurable: true,
+            enumerable: false,
+          },
+          status: {
+            value: resp.status,
+            writable: true,
+            configurable: true,
+            enumerable: false,
+          },
+        });
+        return data;
+      }
+
+      const isBufferOrStream =
+        data instanceof Buffer ||
+        (data !== null &&
+          typeof data === 'object' &&
+          typeof (data as {on?: unknown}).on === 'function');
+
+      if (isBufferOrStream) {
+        return data;
+      }
+
+      return resp as unknown as T;
+    };
+
+    let resp: GaxiosResponse<T>;
     try {
-      const requestPromise = this.authClient.request<T>({
+      await assertUniverseDomain(this.authClient, this.universeDomain, {
+        showCustomEndpointHint: this.showCustomEndpointHint,
+      });
+
+      // Project ID Resolution
+      if (!this.projectId) {
+        this.projectId =
+          reqOpts.projectId || (await this.authClient.getProjectId());
+      }
+
+      if (reqOpts.queryParameters && 'project' in reqOpts.queryParameters) {
+        reqOpts.queryParameters.project = this.projectId;
+      }
+
+      if (reqOpts.multipart && Array.isArray(reqOpts.multipart)) {
+        const boundary = '===============storage_multipart_boundary==';
+        const chunks: Buffer[] = [];
+        for (const part of reqOpts.multipart) {
+          let contentType = 'application/octet-stream';
+          if (part.headers) {
+            if (typeof (part.headers as Headers).get === 'function') {
+              contentType =
+                (part.headers as Headers).get('content-type') || contentType;
+            } else if (typeof part.headers === 'object') {
+              const h = part.headers as unknown as Record<string, string>;
+              contentType =
+                h['Content-Type'] || h['content-type'] || contentType;
+            }
+          }
+          chunks.push(
+            Buffer.from(
+              `--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`,
+            ),
+          );
+          if (typeof part.content === 'string') {
+            chunks.push(Buffer.from(part.content));
+          } else if (Buffer.isBuffer(part.content)) {
+            chunks.push(part.content);
+          } else if (
+            part.content &&
+            typeof (part.content as {pipe?: unknown}).pipe === 'function'
+          ) {
+            const stream = part.content as import('stream').Readable;
+            const streamChunks: Buffer[] = [];
+            await new Promise<void>((resolve, reject) => {
+              const onData = (chunk: Buffer | string | Uint8Array) => {
+                streamChunks.push(
+                  Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk),
+                );
+              };
+              const onEnd = () => {
+                cleanup();
+                resolve();
+              };
+              const onError = (err: Error) => {
+                cleanup();
+                reject(err);
+              };
+              const cleanup = () => {
+                stream.removeListener('data', onData);
+                stream.removeListener('end', onEnd);
+                stream.removeListener('error', onError);
+              };
+              stream.on('data', onData);
+              stream.once('end', onEnd);
+              stream.once('error', onError);
+              if (typeof stream.resume === 'function') {
+                stream.resume();
+              }
+            });
+            chunks.push(Buffer.concat(streamChunks));
+          }
+          chunks.push(Buffer.from('\r\n'));
+        }
+        chunks.push(Buffer.from(`--${boundary}--\r\n`));
+
+        reqOpts.headers = reqOpts.headers || {};
+        if (typeof (reqOpts.headers as Headers).set === 'function') {
+          (reqOpts.headers as Headers).set(
+            'Content-Type',
+            `multipart/related; boundary="${boundary}"`,
+          );
+        } else {
+          (reqOpts.headers as Record<string, string>)['Content-Type'] =
+            `multipart/related; boundary="${boundary}"`;
+        }
+        reqOpts.body = Buffer.concat(chunks);
+        delete reqOpts.multipart;
+      }
+
+      // Header Construction
+      const headers = this.#prepareHeaders(reqOpts);
+
+      // Interceptor Management
+      const requestGaxiosInstance = reqOpts.interceptors
+        ? new Gaxios()
+        : this.gaxiosInstance;
+
+      if (this.sharedInterceptors) {
+        for (const inter of this.sharedInterceptors) {
+          if (!requestGaxiosInstance.interceptors.request.has(inter)) {
+            requestGaxiosInstance.interceptors.request.add(inter);
+          }
+        }
+      }
+
+      if (reqOpts.interceptors) {
+        for (const inter of reqOpts.interceptors) {
+          requestGaxiosInstance.interceptors.request.add(inter);
+        }
+      }
+
+      const urlString = reqOpts.url?.toString() || '';
+      const isAbsolute = this.#isValidUrl(urlString);
+      const normalizedUrl =
+        !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
+
+      // Determine the base URL for the request
+      const requestUrl = isAbsolute
+        ? urlString
+        : new URL(normalizedUrl, this.baseUrl).toString();
+
+      let hasEtagInBody = !!(
+        (reqOpts.body as {etag?: unknown})?.etag ||
+        (reqOpts.data as {etag?: unknown})?.etag
+      );
+      if (
+        !hasEtagInBody &&
+        typeof reqOpts.body === 'string' &&
+        reqOpts.body.includes('"etag"')
+      ) {
+        try {
+          const parsed = JSON.parse(reqOpts.body);
+          hasEtagInBody = Boolean(parsed && parsed.etag);
+        } catch {
+          hasEtagInBody = false;
+        }
+      }
+
+      // Compute the final hasPrecondition flag
+      const hasPrecondition = !!(
+        this.retryOptions.idempotencyStrategy ===
+          IdempotencyStrategy.RetryAlways ||
+        reqOpts.hasPrecondition ||
+        reqOpts.queryParameters?.ifGenerationMatch !== undefined ||
+        reqOpts.queryParameters?.ifMetagenerationMatch !== undefined ||
+        reqOpts.queryParameters?.ifSourceGenerationMatch !== undefined ||
+        hasEtagInBody
+      );
+
+      const isRetryDisabled =
+        this.retryOptions.autoRetry === false ||
+        this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
+      const maxRetries = isRetryDisabled
+        ? 0
+        : (reqOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);
+
+      resp = await this.authClient.request<T>({
         adapter: async (opts: GaxiosOptions) => {
           const urlHasParams = opts.url
             ? opts.url.toString() !== requestUrl
@@ -383,79 +440,25 @@ export class StorageTransport {
           );
         },
       } as unknown as GaxiosOptions);
-
-      // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
-      const decorateMetadata = (resp: GaxiosResponse<T>) => {
-        const data = resp.data;
-        const isPlainObject = (obj: unknown): boolean =>
-          obj !== null &&
-          typeof obj === 'object' &&
-          !(obj instanceof Buffer) &&
-          !(typeof (obj as {on?: unknown}).on === 'function') &&
-          !Array.isArray(obj);
-
-        if (isPlainObject(data)) {
-          Object.defineProperties(data, {
-            headers: {
-              value: resp.headers,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-            status: {
-              value: resp.status,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-          });
-          return data;
-        }
-
-        const isBufferOrStream =
-          data instanceof Buffer ||
-          (data !== null &&
-            typeof data === 'object' &&
-            typeof (data as {on?: unknown}).on === 'function');
-
-        if (isBufferOrStream) {
-          return data;
-        }
-
-        return resp as unknown as T;
-      };
-
-      const enrichedPromise = requestPromise.catch(err => {
-        throw decorateError(err);
-      });
-
-      if (callback) {
-        void (async () => {
-          let resp: GaxiosResponse<T>;
-          try {
-            resp = await enrichedPromise;
-          } catch (err: unknown) {
-            callback(
-              err as GaxiosError,
-              null,
-              (err as {response?: GaxiosResponse}).response,
-            );
-            return;
-          }
-          callback(null, decorateMetadata(resp), resp);
-        })();
-        return enrichedPromise;
-      }
-
-      return enrichedPromise;
-    } catch (e) {
+    } catch (e: unknown) {
       const err = decorateError(e);
       if (callback) {
-        callback(err as GaxiosError);
-        return Promise.reject(err);
+        callback(
+          err as GaxiosError,
+          null,
+          (err as {response?: GaxiosResponse} | null | undefined)?.response,
+        );
+        return;
       }
       throw err;
     }
+
+    if (callback) {
+      callback(null, decorateMetadata(resp), resp);
+      return;
+    }
+
+    return resp;
   }
 
   #prepareHeaders(reqOpts: StorageRequestOptions): Record<string, string> {

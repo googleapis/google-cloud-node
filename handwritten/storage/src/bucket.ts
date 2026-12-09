@@ -1888,8 +1888,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
                 callback!(null, destinationFile, resp);
               }
             },
-          )
-          ?.catch(err => callback!(err, null, null));
+          );
       } catch (err) {
         callback!(err as Error, null, null);
       }
@@ -2056,8 +2055,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
             resp,
           );
         },
-      )
-      .catch(err => callback!(err, null, null));
+      );
   }
 
   createNotification(
@@ -2239,8 +2237,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           notification.metadata = data as NotificationMetadata;
           callback!(null, notification, resp);
         },
-      )
-      .catch(err => callback!(err, null, null));
+      );
   }
 
   deleteFiles(query?: DeleteFilesOptions): Promise<void>;
@@ -3107,8 +3104,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (callback as any)(null, files, nextQuery, resp);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   getLabels(options?: GetLabelsOptions): Promise<GetLabelsResponse>;
@@ -3282,8 +3278,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
 
           callback!(null, notifications, resp);
         },
-      )
-      .catch(err => callback!(err, null, null));
+      );
   }
 
   getSignedUrl(cfg: GetBucketSignedUrlConfig): Promise<GetSignedUrlResponse>;
@@ -3503,8 +3498,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           },
         },
         callback!,
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   /**

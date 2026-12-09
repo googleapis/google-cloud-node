@@ -1276,8 +1276,7 @@ export class Storage {
 
           callback(null, bucket, data);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   createHmacKey(
@@ -1411,8 +1410,7 @@ export class Storage {
             data as HmacKeyResourceResponse,
           );
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   getBuckets(options?: GetBucketsRequest): Promise<GetBucketsResponse>;
@@ -1558,8 +1556,7 @@ export class Storage {
 
           callback(null, buckets, nextQuery, resp);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   /**
@@ -1689,8 +1686,7 @@ export class Storage {
 
           callback(null, hmacKeys, nextQuery, resp);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   getServiceAccount(
@@ -1788,8 +1784,7 @@ export class Storage {
 
           callback(null, camelCaseResponse, resp);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   /**

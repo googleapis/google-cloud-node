@@ -97,10 +97,7 @@ class Channel extends ServiceObject<Channel, BaseMetadata> {
         (err, data, resp) => {
           callback!(err, resp);
         },
-      )
-      .catch(err => {
-        callback!(err);
-      });
+      );
   }
 }
 

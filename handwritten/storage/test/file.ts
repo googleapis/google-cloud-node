@@ -321,12 +321,18 @@ describe('File', () => {
         await file.exists(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.exists((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        file.exists((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -382,12 +388,18 @@ describe('File', () => {
         await file.get(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.get((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        file.get((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -443,12 +455,18 @@ describe('File', () => {
         await file.getMetadata(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.getMetadata((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        file.getMetadata((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -666,7 +684,7 @@ describe('File', () => {
       });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      storageTransport.makeRequest = async (reqOpts: any, callback: any) => {
+      storageTransport.makeRequest = async (reqOpts: any, callback?: any) => {
         const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
 
         try {
@@ -1330,13 +1348,19 @@ describe('File', () => {
 
       describe('errors', () => {
         const ERROR = new GaxiosError('Error.', {} as GaxiosOptionsPrepared);
-        it('should emit the error', () => {
-          file.storageTransport.makeRequest = sandbox.stub().rejects(ERROR);
+        it('should emit the error', done => {
+          file.storageTransport.makeRequest = sandbox
+            .stub()
+            .callsFake((_reqOpts, callback) => {
+              setImmediate(() => callback(ERROR));
+              return Promise.resolve();
+            });
 
           file
             .createReadStream()
             .once('error', err => {
               assert.deepStrictEqual(err, ERROR);
+              done();
             })
             .resume();
         });
@@ -6227,7 +6251,12 @@ describe('File', () => {
         const error = new Error('Error.');
 
         beforeEach(() => {
-          file.storageTransport.makeRequest = sandbox.stub().rejects(error);
+          file.storageTransport.makeRequest = sandbox
+            .stub()
+            .callsFake((_reqOpts, callback) => {
+              setImmediate(() => callback(error));
+              return Promise.resolve();
+            });
         });
 
         it('should destroy the stream', done => {

@@ -562,8 +562,7 @@ class Acl extends AclRoleAccessorMethods {
             data as AclMetadata,
           );
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   delete(options: RemoveAclOptions): Promise<RemoveAclResponse>;
@@ -664,8 +663,7 @@ class Acl extends AclRoleAccessorMethods {
         (err, data) => {
           callback!(err, data as AclMetadata);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   get(options?: GetAclOptions): Promise<GetAclResponse>;
@@ -809,8 +807,7 @@ class Acl extends AclRoleAccessorMethods {
 
           callback!(null, results, resp as unknown as AclMetadata);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   update(options: UpdateAclOptions): Promise<UpdateAclResponse>;
@@ -919,8 +916,7 @@ class Acl extends AclRoleAccessorMethods {
             data as AclMetadata,
           );
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   /**

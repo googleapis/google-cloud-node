@@ -272,10 +272,7 @@ class Iam {
           }
           cb(null, data as Policy, resp);
         },
-      )
-      .catch(err => {
-        callback!(err);
-      });
+      );
   }
 
   setPolicy(
@@ -372,9 +369,7 @@ class Iam {
           }
           cb(null, data as Policy, resp);
         },
-      )
-      // eslint-disable-next-line promise/no-callback-in-promise
-      .catch(err => cb(err));
+      );
   }
 
   testPermissions(
@@ -496,8 +491,7 @@ class Iam {
 
           cb!(null, permissionsHash, resp);
         },
-      )
-      .catch(err => cb!(err));
+      );
   }
 }
 

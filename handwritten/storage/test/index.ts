@@ -620,12 +620,12 @@ describe('Storage', () => {
       });
     });
 
-    it('should invoke callback with raw apiResponse', () => {
+    it('should invoke callback with raw apiResponse', done => {
       storage.storageTransport.makeRequest = sandbox
         .stub()
         .callsFake((reqOpts, callback) => {
           callback(null, response, response);
-          return Promise.reject();
+          return Promise.resolve();
         });
 
       storage.createHmacKey(
@@ -633,6 +633,7 @@ describe('Storage', () => {
         (err, _hmacKey, _secret, apiResponse) => {
           assert.ifError(err);
           assert.strictEqual(apiResponse, response);
+          done();
         },
       );
     });
@@ -1389,14 +1390,18 @@ describe('Storage', () => {
       beforeEach(() => {
         storage.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({ERROR, data: API_RESPONSE, resp: API_RESPONSE});
+          .callsFake((_reqOpts, callback) => {
+            callback(ERROR, null, API_RESPONSE);
+            return Promise.resolve();
+          });
       });
 
-      it('should return the error and apiResponse', () => {
+      it('should return the error and apiResponse', done => {
         storage.getServiceAccount((err, serviceAccount, apiResponse) => {
           assert.strictEqual(err, ERROR);
           assert.strictEqual(serviceAccount, null);
           assert.strictEqual(apiResponse, API_RESPONSE);
+          done();
         });
       });
     });
@@ -1410,19 +1415,23 @@ describe('Storage', () => {
           .resolves({data: API_RESPONSE, resp: API_RESPONSE});
       });
 
-      it('should convert snake_case response to camelCase', () => {
+      it('should convert snake_case response to camelCase', done => {
         const apiResponse = {
           snake_case: true,
         };
 
         storage.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({data: apiResponse, resp: apiResponse});
+          .callsFake((_reqOpts, callback) => {
+            callback(null, apiResponse, apiResponse);
+            return Promise.resolve();
+          });
 
         storage.getServiceAccount((err, serviceAccount) => {
           assert.ifError(err);
           assert.strictEqual(serviceAccount!.snakeCase, apiResponse.snake_case);
           assert.strictEqual(serviceAccount!.snake_case, undefined);
+          done();
         });
       });
 
@@ -2584,6 +2593,113 @@ describe('Storage', () => {
           fs.rmSync(tmpDir, {recursive: true, force: true});
         }
       });
+    });
+  });
+
+  describe('callback invocation count on failed requests (issue #10061)', () => {
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    const flushMacroTask = () =>
+      new Promise<void>(resolve => setImmediate(resolve));
+
+    function createStorageWith404() {
+      const storageInstance = new Storage({
+        projectId: 'test-project',
+        apiEndpoint: 'http://127.0.0.1:12345',
+        retryOptions: {autoRetry: false},
+        authClient: new GoogleAuth({authClient: new PassThroughClient()}),
+      });
+      storageInstance.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+        async () =>
+          new Response(
+            JSON.stringify({error: {code: 404, message: 'Not Found'}}),
+            {
+              status: 404,
+              headers: {'content-type': 'application/json'},
+            },
+          );
+
+      return {storageInstance};
+    }
+
+    it('should invoke bucket.get callback exactly once on HTTP 404', async () => {
+      const {storageInstance} = createStorageWith404();
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+
+      await new Promise<void>(resolve => {
+        storageInstance.bucket('my-bucket').get(err => {
+          calls++;
+          capturedErr = err;
+          resolve();
+        });
+      });
+      await flushMacroTask();
+
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr!.code, 404);
+      assert.strictEqual(capturedErr!.message, 'Not Found');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke storage.getBuckets, bucket.getFiles, and bucket.iam.getPolicy callbacks exactly once on HTTP 404', async () => {
+      const {storageInstance} = createStorageWith404();
+      const bucketInstance = storageInstance.bucket('my-bucket');
+
+      let getBucketsCalls = 0;
+      let getBucketsErr: Error | null = null as Error | null;
+      await new Promise<void>(resolve => {
+        storageInstance.getBuckets(err => {
+          getBucketsCalls++;
+          getBucketsErr = err;
+          resolve();
+        });
+      });
+
+      let getFilesCalls = 0;
+      let getFilesErr: Error | null = null as Error | null;
+      await new Promise<void>(resolve => {
+        bucketInstance.getFiles(err => {
+          getFilesCalls++;
+          getFilesErr = err;
+          resolve();
+        });
+      });
+
+      let getPolicyCalls = 0;
+      let getPolicyErr: Error | null | undefined = null as
+        | Error
+        | null
+        | undefined;
+      await new Promise<void>(resolve => {
+        bucketInstance.iam.getPolicy(err => {
+          getPolicyCalls++;
+          getPolicyErr = err;
+          resolve();
+        });
+      });
+
+      await flushMacroTask();
+
+      assert.strictEqual(getBucketsCalls, 1);
+      assert.strictEqual(getBucketsErr!.message, 'Not Found');
+      assert.strictEqual(getFilesCalls, 1);
+      assert.strictEqual(getFilesErr!.message, 'Not Found');
+      assert.strictEqual(getPolicyCalls, 1);
+      assert.strictEqual(getPolicyErr!.message, 'Not Found');
+      assert.strictEqual(unhandledRejections.length, 0);
     });
   });
 });

@@ -1588,8 +1588,7 @@ class File extends ServiceObject<File, FileMetadata> {
 
           callback!(null, newFile, resp);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   /**
@@ -1908,8 +1907,7 @@ class File extends ServiceObject<File, FileMetadata> {
           });
           throughStream.emit('response', rawResponse);
           await onResponse(err, rawResponse!, stream as Readable);
-        })
-        .catch(err => throughStream.destroy(err));
+        });
     };
     throughStream.on('reading', makeRequest);
 
@@ -4042,8 +4040,7 @@ class File extends ServiceObject<File, FileMetadata> {
 
           callback!(null, newFile, resp);
         },
-      )
-      .catch(err => callback!(err));
+      );
   }
 
   move(
@@ -4946,8 +4943,7 @@ class File extends ServiceObject<File, FileMetadata> {
         dup.emit('metadata', body);
         dup.emit('response', resp);
         dup.emit('complete');
-      })
-      .catch(err => dup.destroy(err));
+      });
   }
 
   disableAutoRetryConditionallyIdempotent_(
