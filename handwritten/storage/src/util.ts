@@ -585,13 +585,13 @@ export function buildGoogleAuthOptions(
     typeof options.apiKey === 'string' && options.apiKey.trim().length > 0;
   const isApiKeyOnly = Boolean(
     hasDirectApiKey &&
-      !options.authClient &&
-      !options.credentials &&
-      !options.keyFilename &&
-      !options.keyFile &&
-      !optionsRecord.auth &&
-      !clientOptionsRecord?.credentials &&
-      !hasClientOptionsUniverse,
+    !options.authClient &&
+    !options.credentials &&
+    !options.keyFilename &&
+    !options.keyFile &&
+    !optionsRecord.auth &&
+    !clientOptionsRecord?.credentials &&
+    !hasClientOptionsUniverse,
   );
 
   const authOptions: GoogleAuthOptions & {universe_domain?: unknown} = {

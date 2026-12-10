@@ -981,66 +981,65 @@ describe('universe domain', () => {
     });
 
     it('should strip universeDomain when apiKey is combined with another auth option or clientOptions universe', () => {
-      const negativeCases: Array<
-        Parameters<typeof buildGoogleAuthOptions>[0]
-      > = [
-        {
-          apiKey: 'test-api-key',
-          keyFilename: '/path/to/key.json',
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          apiKey: 'test-api-key',
-          keyFile: '/path/to/key.json',
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          apiKey: 'test-api-key',
-          credentials: {
-            type: 'service_account',
-            client_email: 'sa@example.iam.gserviceaccount.com',
-            private_key: 'fake-key',
+      const negativeCases: Array<Parameters<typeof buildGoogleAuthOptions>[0]> =
+        [
+          {
+            apiKey: 'test-api-key',
+            keyFilename: '/path/to/key.json',
+            universeDomain: OTHER_UNIVERSE,
           },
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          apiKey: 'test-api-key',
-          authClient: new OAuth2Client(),
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          apiKey: 'test-api-key',
-          auth: new GoogleAuth(),
-          universeDomain: OTHER_UNIVERSE,
-        } as unknown as Parameters<typeof buildGoogleAuthOptions>[0],
-        {
-          apiKey: 'test-api-key',
-          clientOptions: {universeDomain: OTHER_UNIVERSE},
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          apiKey: 'test-api-key',
-          clientOptions: {universe_domain: OTHER_UNIVERSE},
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          apiKey: 'test-api-key',
-          clientOptions: {
+          {
+            apiKey: 'test-api-key',
+            keyFile: '/path/to/key.json',
+            universeDomain: OTHER_UNIVERSE,
+          },
+          {
+            apiKey: 'test-api-key',
             credentials: {
-              access_token: 'tok',
+              type: 'service_account',
+              client_email: 'sa@example.iam.gserviceaccount.com',
+              private_key: 'fake-key',
             },
+            universeDomain: OTHER_UNIVERSE,
           },
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          apiKey: '   ',
-          universeDomain: OTHER_UNIVERSE,
-        },
-        {
-          clientOptions: {apiKey: 'nested-api-key'},
-          universeDomain: OTHER_UNIVERSE,
-        },
-      ];
+          {
+            apiKey: 'test-api-key',
+            authClient: new OAuth2Client(),
+            universeDomain: OTHER_UNIVERSE,
+          },
+          {
+            apiKey: 'test-api-key',
+            auth: new GoogleAuth(),
+            universeDomain: OTHER_UNIVERSE,
+          } as unknown as Parameters<typeof buildGoogleAuthOptions>[0],
+          {
+            apiKey: 'test-api-key',
+            clientOptions: {universeDomain: OTHER_UNIVERSE},
+            universeDomain: OTHER_UNIVERSE,
+          },
+          {
+            apiKey: 'test-api-key',
+            clientOptions: {universe_domain: OTHER_UNIVERSE},
+            universeDomain: OTHER_UNIVERSE,
+          },
+          {
+            apiKey: 'test-api-key',
+            clientOptions: {
+              credentials: {
+                access_token: 'tok',
+              },
+            },
+            universeDomain: OTHER_UNIVERSE,
+          },
+          {
+            apiKey: '   ',
+            universeDomain: OTHER_UNIVERSE,
+          },
+          {
+            clientOptions: {apiKey: 'nested-api-key'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        ];
 
       for (const opts of negativeCases) {
         const result = buildGoogleAuthOptions(opts, OTHER_UNIVERSE);

@@ -776,10 +776,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(gaxiosReq.calledOnce, true);
       const callOpts = gaxiosReq.firstCall.args[0];
       assert.ok(callOpts);
-      assert.strictEqual(
-        callOpts.url?.toString(),
-        `${endpoint}/bucket/object`,
-      );
+      assert.strictEqual(callOpts.url?.toString(), `${endpoint}/bucket/object`);
       const headers = new Headers(callOpts.headers);
       assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
       assert.strictEqual(
