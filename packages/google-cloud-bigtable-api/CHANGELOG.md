@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13.0](https://github.com/googleapis/google-cloud-node/compare/bigtable-api-v0.12.0...bigtable-api-v0.13.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
+## [0.12.0](https://github.com/googleapis/google-cloud-node/compare/bigtable-api-v0.11.1...bigtable-api-v0.12.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [0.11.1](https://github.com/googleapis/google-cloud-node/compare/bigtable-api-v0.11.0...bigtable-api-v0.11.1) (2026-10-23)
 
 

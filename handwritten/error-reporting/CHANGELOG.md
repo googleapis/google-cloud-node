@@ -5,6 +5,20 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/error-reporting?activeTab=versions
 
+## [4.4.1](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.4.0...error-reporting-v4.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **error-reporting:** Update service config ([#10010](https://github.com/googleapis/google-cloud-node/issues/10010)) ([86d0bfc](https://github.com/googleapis/google-cloud-node/commit/86d0bfcfa5883419030dfd67b61d2eae95c05d31))
+
+## [4.4.0](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.3.0...error-reporting-v4.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [4.3.0](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.2.0...error-reporting-v4.3.0) (2026-10-08)
 
 

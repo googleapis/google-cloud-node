@@ -88,6 +88,10 @@ export interface ADCResponse {
 export interface GoogleAuthOptions<T extends AuthClient = AnyAuthClient> {
   /**
    * An API key to use, optional. Cannot be used with {@link GoogleAuthOptions.credentials `credentials`}.
+   * Because API keys do not include a universe domain, they cannot be
+   * cross-checked against the client's universe domain. Specifying
+   * `universeDomain` explicitly is recommended; if omitted, it defaults to
+   * `googleapis.com`.
    */
   apiKey?: string;
 

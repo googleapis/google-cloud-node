@@ -20,13 +20,28 @@ import * as streamEvents from 'stream-events';
 import {grpc, CallOptions} from 'google-gax';
 import {DeadlineError, isRetryableInternalError} from './transaction-runner';
 
-import {codec, JSONOptions, Json, Field, Value} from './codec';
+import {
+  codec,
+  formatColumnSerializationError,
+  JSONOptions,
+  Json,
+  Field,
+  Value,
+} from './codec';
 import {protos} from '@google-cloud/spanner-api';
 import google = protos.google;
 import {isDefined, isEmpty, isString} from './helper';
 
 const originalDecode = codec.decode;
 const originalConvertFieldsToJson = codec.convertFieldsToJson;
+
+function isDecodeStubbed(): boolean {
+  return codec.decode !== originalDecode;
+}
+
+function isConvertFieldsToJsonStubbed(): boolean {
+  return codec.convertFieldsToJson !== originalConvertFieldsToJson;
+}
 
 export type ResumeToken = string | Uint8Array;
 
@@ -125,8 +140,10 @@ export interface Row extends Array<Field> {
 /**
  * Row implementation extending Array to provide a shared, non-enumerable
  * toJSON method without per-row closures or Object.setPrototypeOf overhead.
+ *
+ * @private
  */
-class RowImpl extends Array<Field> implements Row {
+export class RowImpl extends Array<Field> implements Row {
   toJSON(options?: JSONOptions): Json {
     return codec.convertFieldsToJson(this, options);
   }
@@ -150,6 +167,8 @@ export function createFieldDecoders(
   const jsonMode = Boolean(options?.json);
   const jsonOptions = options?.jsonOptions;
   const columnsMetadata = options?.columnsMetadata;
+  const decodeStubbed = isDecodeStubbed();
+  const convertFieldsToJsonStubbed = isConvertFieldsToJsonStubbed();
 
   return fields.map(({name, type}) => {
     const columnMetadata =
@@ -159,14 +178,14 @@ export function createFieldDecoders(
       Object.prototype.hasOwnProperty.call(columnsMetadata, name)
         ? (columnsMetadata as Record<string, object>)[name]
         : undefined;
-    if (codec.decode !== originalDecode) {
+    if (decodeStubbed) {
       return (val: Value) =>
         codec.decode(val, type as google.spanner.v1.Type, columnMetadata);
     }
     return codec.getDecoder(
       type as google.spanner.v1.Type,
       columnMetadata,
-      jsonMode ? jsonOptions || {} : undefined,
+      jsonMode && !convertFieldsToJsonStubbed ? jsonOptions || {} : undefined,
     );
   });
 }
@@ -195,13 +214,7 @@ export function createJsonRow(
     try {
       json[fieldName] = decoders[i](values[i]);
     } catch (e) {
-      (e as Error).message = [
-        `Serializing column "${fieldName}" encountered an error: ${
-          (e as Error).message
-        }`,
-        'Call row.toJSON({ wrapNumbers: true }) to receive a custom type.',
-      ].join(' ');
-      throw e;
+      throw formatColumnSerializationError(fieldName, e);
     }
   }
   return json;
@@ -242,8 +255,7 @@ export function formatRow(
 ): Row {
   const jsonMode = Boolean(options?.json);
   const jsonOptions = options?.jsonOptions;
-  const isJsonStubbed =
-    codec.convertFieldsToJson !== originalConvertFieldsToJson;
+  const isJsonStubbed = isConvertFieldsToJsonStubbed() || isDecodeStubbed();
 
   if (jsonMode && !isJsonStubbed) {
     return createJsonRow(

@@ -69,7 +69,7 @@ jobs:
 
     - name: Create issue on failure
       if: ${{ failure() }}
-      uses: googleapis/librarian/.github/actions/create-issue-on-failure@c54791693e09a76a7403f3dc81c7c97782908b3d # v0.53.0
+      uses: googleapis/librarian/.github/actions/create-issue-on-failure@c5f9ca8f43c6a41b63a1092bc0d1fa61c90f0d8f # v0.55.0
       with:
         title: "CodeQL Advanced - handwritten failed"
         body: "The daily scheduled task CodeQL Advanced - handwritten failed."
