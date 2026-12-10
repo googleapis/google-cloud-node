@@ -18,6 +18,7 @@ import {GrpcService} from './common-grpc/service';
 import {Readable, Transform} from 'stream';
 import * as streamEvents from 'stream-events';
 import {grpc, CallOptions} from 'google-gax';
+import {RetryTimer, getNextRetryDelayMs, resolveRetryTimeoutMs} from './common';
 import {DeadlineError, isRetryableInternalError} from './transaction-runner';
 
 import {codec, JSONOptions, Json, Field, Value} from './codec';
@@ -724,6 +725,19 @@ export class PartialResultStream extends Transform implements ResultEvents {
   }
 }
 
+export interface PartialResultStreamInternalHooks {
+  /**
+   * Returns whether scheduling another retry attempt is still allowed (for
+   * example, false once the owning snapshot/transaction has ended).
+   */
+  shouldRetry?: () => boolean;
+  /**
+   * Registers a callback that cancels an in-flight retry backoff timer when
+   * the owning snapshot/transaction ends. Returns an unregister function.
+   */
+  registerRetryCanceller?: (cancel: () => void) => () => void;
+}
+
 /**
  * Rows returned from queries may be chunked, requiring them to be stitched
  * together. This function returns a stream that will properly assemble these
@@ -738,11 +752,17 @@ export class PartialResultStream extends Transform implements ResultEvents {
  *     will receive one argument, `resumeToken`, which should be used however is
  *     necessary to send to the API for additional requests.
  * @param {RowOptions} [options] Options for formatting rows.
+ * @param {PartialResultStreamInternalHooks} [internalHooks] Internal lifecycle
+ *     hooks for retry cancellation.
  * @returns {PartialResultStream}
  */
+// TODO(https://github.com/googleapis/google-cloud-node/issues/10088): Split
+// partialResultStream into smaller cohesive units (resumable chunk queue,
+// upstream request lifecycle, and retry/backoff coordination).
 export function partialResultStream(
   requestFn: RequestFunction,
   options?: RowOptions,
+  internalHooks?: PartialResultStreamInternalHooks,
 ): PartialResultStream {
   const retryableCodes = [grpc.status.UNAVAILABLE];
   const maxQueued = 10;
@@ -753,7 +773,10 @@ export function partialResultStream(
   let endListener: (() => void) | undefined;
   let errorListener: ((err: grpc.ServiceError) => void) | undefined;
   const startTime = Date.now();
-  const timeout = options?.gaxOptions?.timeout ?? Infinity;
+  const backoffSettings = options?.gaxOptions?.retry?.backoffSettings;
+  const timeout = resolveRetryTimeoutMs(options?.gaxOptions);
+  let retryAttempt = 0;
+  const retryTimer = new RetryTimer();
 
   const chunkQueue: google.spanner.v1.PartialResultSet[] = [];
   const partialResultStreamInstance = new PartialResultStream(options);
@@ -870,6 +893,7 @@ export function partialResultStream(
 
   const flushAndDestroy = (err: Error): void => {
     isDestroyed = true;
+    retryTimer.clear();
     destroyRequestStream(false);
     if (!userStream.destroyed && userStream.writable) {
       while (chunkQueue.length > 0) {
@@ -904,6 +928,9 @@ export function partialResultStream(
       }
 
       if (_hasResumeToken(chunk)) {
+        if (!_resumeTokensEqual(lastResumeToken, chunk.resumeToken)) {
+          retryAttempt = 0;
+        }
         lastResumeToken = chunk.resumeToken;
         safeToRetry = true;
         withoutCheckpointCount = 0;
@@ -941,20 +968,22 @@ export function partialResultStream(
       return;
     }
 
-    const elapsed = Date.now() - startTime;
-    if (elapsed >= timeout) {
-      flushAndDestroy(new DeadlineError(err));
+    const isRetryable = Boolean(
+      err.code &&
+      (retryableCodes.includes(err.code) || isRetryableInternalError(err)),
+    );
+    if (
+      !isRetryable ||
+      !safeToRetry ||
+      (internalHooks?.shouldRetry && !internalHooks.shouldRetry())
+    ) {
+      flushAndDestroy(err);
       return;
     }
 
-    if (
-      !(
-        err.code &&
-        (retryableCodes.includes(err.code) || isRetryableInternalError(err))
-      ) ||
-      !safeToRetry
-    ) {
-      flushAndDestroy(err);
+    const elapsed = Date.now() - startTime;
+    if (elapsed >= timeout) {
+      flushAndDestroy(new DeadlineError(err));
       return;
     }
 
@@ -966,12 +995,38 @@ export function partialResultStream(
     }
     withoutCheckpointCount = 0;
 
-    makeRequest();
+    retryAttempt++;
+    const delayMs = getNextRetryDelayMs(
+      err,
+      retryAttempt,
+      backoffSettings,
+      timeout,
+    );
+    if (elapsed + delayMs >= timeout) {
+      flushAndDestroy(new DeadlineError(err));
+      return;
+    }
+
+    retryTimer.schedule(
+      delayMs,
+      () => {
+        if (!isDestroyed && !userStream.destroyed) {
+          makeRequest();
+        }
+      },
+      internalHooks?.registerRetryCanceller,
+      () => {
+        if (!isDestroyed && !userStream.destroyed) {
+          flushAndDestroy(err);
+        }
+      },
+    );
   };
 
   userStream.once('reading', makeRequest);
   userStream.once('close', () => {
     isDestroyed = true;
+    retryTimer.clear();
     destroyRequestStream(false);
     chunkQueue.length = 0;
   });
@@ -981,4 +1036,28 @@ export function partialResultStream(
 
 function _hasResumeToken(chunk: google.spanner.v1.PartialResultSet): boolean {
   return isDefined(chunk.resumeToken) && chunk.resumeToken.length > 0;
+}
+
+function _resumeTokensEqual(
+  a: ResumeToken | null | undefined,
+  b: ResumeToken | null | undefined,
+): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b) {
+    return false;
+  }
+  if (typeof a === 'string' && typeof b === 'string') {
+    return false;
+  }
+  const bufA =
+    typeof a === 'string'
+      ? Buffer.from(a, 'base64')
+      : Buffer.from(a.buffer, a.byteOffset, a.byteLength);
+  const bufB =
+    typeof b === 'string'
+      ? Buffer.from(b, 'base64')
+      : Buffer.from(b.buffer, b.byteOffset, b.byteLength);
+  return bufA.equals(bufB);
 }
