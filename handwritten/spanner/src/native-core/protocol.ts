@@ -15,7 +15,7 @@
  */
 
 import {grpc, GoogleError} from 'google-gax';
-import {context, isSpanContextValid, trace} from '@opentelemetry/api';
+import {context, propagation} from '@opentelemetry/api';
 import {protos} from '@google-cloud/spanner-api';
 import v1 = protos.google.spanner.v1;
 import {
@@ -25,59 +25,60 @@ import {
   createFieldDecoders,
   formatRow,
 } from '../partial-result-stream';
-import {codec, Float, Float32, Int, Numeric, Value} from '../codec';
+import {codec, Float, Float32, Int, Numeric, Type, Value} from '../codec';
 import {isUuid} from '../helper';
+import {RETRY_INFO_BIN} from '../protos';
+import type {RequestIDError} from '../request_id_header';
+import type {TimestampBounds} from '../transaction';
 
-type FieldDecoder = (value: Value) => Value;
+/** @private */
+export type FieldDecoder = (value: Value) => Value;
 
 const originalDecode = codec.decode;
+const hasOwn = Object.prototype.hasOwnProperty;
 
 const DEFAULT_MAX_SCHEMA_CACHE_ENTRIES = 1024;
-const EXACT_STALENESS_CACHE_LIMIT = 64;
+const MAX_SCHEMA_CACHE_KEY_CHARS = 8192;
+const MAX_SCHEMA_HASH = 0xffffff; // 24-bit FNV-1a hash packed into skipMetadata
 const DEFAULT_TIMEOUT_MS = 30000;
 const MAX_TIMEOUT_MS = 2147483000;
-const TRACEPARENT_HEADER_REGEX = /(?:^|\n)traceparent:/i;
+const VALID_HEADER_KEY_REGEX = /^[0-9a-z_.-]+$/;
+const VALID_HEADER_VALUE_REGEX = /^[\x20-\x7e]*$/;
 
 const PROTO_TO_OBJECT_OPTS = {
   longs: String,
   enums: String,
   bytes: Buffer,
   defaults: true,
-  arrays: true,
-  objects: true,
   oneofs: true,
 };
 
+const BOOL_TYPE: v1.IType = Object.freeze({code: v1.TypeCode.BOOL});
+const INT64_TYPE: v1.IType = Object.freeze({code: v1.TypeCode.INT64});
+const FLOAT64_TYPE: v1.IType = Object.freeze({code: v1.TypeCode.FLOAT64});
+const FLOAT32_TYPE: v1.IType = Object.freeze({code: v1.TypeCode.FLOAT32});
+const STRING_TYPE: v1.IType = Object.freeze({code: v1.TypeCode.STRING});
+const NUMERIC_TYPE: v1.IType = Object.freeze({code: v1.TypeCode.NUMERIC});
+
 const SCALAR_TYPE_PROTOS = new Map<string, v1.IType>([
-  ['bool', {code: v1.TypeCode.BOOL}],
-  ['int64', {code: v1.TypeCode.INT64}],
-  ['float64', {code: v1.TypeCode.FLOAT64}],
-  ['float32', {code: v1.TypeCode.FLOAT32}],
-  ['string', {code: v1.TypeCode.STRING}],
-  ['numeric', {code: v1.TypeCode.NUMERIC}],
+  ['bool', BOOL_TYPE],
+  ['int64', INT64_TYPE],
+  ['float64', FLOAT64_TYPE],
+  ['float32', FLOAT32_TYPE],
+  ['string', STRING_TYPE],
+  ['numeric', NUMERIC_TYPE],
 ]);
 
-const BOOL_TYPE = SCALAR_TYPE_PROTOS.get('bool')!;
-const INT64_TYPE = SCALAR_TYPE_PROTOS.get('int64')!;
-const FLOAT64_TYPE = SCALAR_TYPE_PROTOS.get('float64')!;
-const FLOAT32_TYPE = SCALAR_TYPE_PROTOS.get('float32')!;
-const STRING_TYPE = SCALAR_TYPE_PROTOS.get('string')!;
-const NUMERIC_TYPE = SCALAR_TYPE_PROTOS.get('numeric')!;
+const mkSel = (ro: v1.TransactionOptions.IReadOnly): v1.ITransactionSelector =>
+  Object.freeze({singleUse: Object.freeze({readOnly: Object.freeze(ro)})});
 
-const DEFAULT_STRONG_TX_SELECTOR: v1.ITransactionSelector = {
-  singleUse: {readOnly: {returnReadTimestamp: true}},
-};
-const DEFAULT_STRONG_NO_RRT_SELECTOR: v1.ITransactionSelector = {
-  singleUse: {readOnly: {returnReadTimestamp: false}},
-};
-const EXPLICIT_STRONG_TX_SELECTOR: v1.ITransactionSelector = {
-  singleUse: {readOnly: {strong: true, returnReadTimestamp: true}},
-};
-const EXPLICIT_STRONG_NO_RRT_SELECTOR: v1.ITransactionSelector = {
-  singleUse: {readOnly: {strong: true, returnReadTimestamp: false}},
-};
-
-const exactStalenessSelectorCache = new Map<number, v1.ITransactionSelector>();
+const DEFAULT_STRONG_TX = mkSel({returnReadTimestamp: true});
+const DEFAULT_STRONG_NO_RRT_TX = mkSel({returnReadTimestamp: false});
+const EXPLICIT_STRONG_TX = mkSel({strong: true, returnReadTimestamp: true});
+const EXPLICIT_STRONG_NO_RRT_TX = mkSel({
+  strong: true,
+  returnReadTimestamp: false,
+});
 
 /** @private */
 export interface CachedSchemaEntry {
@@ -85,13 +86,10 @@ export interface CachedSchemaEntry {
   fields: v1.StructType.Field[];
   fieldNames: string[];
   defaultDecoders: FieldDecoder[];
-  schemaHash?: number;
+  schemaHash: number;
 }
 
-/**
- * Error metadata fields produced by a failed native bridge batch.
- * @private
- */
+/** @private */
 export interface NativeErrorBatch {
   errorCode?: number;
   errorMessage?: string;
@@ -105,14 +103,41 @@ function resolveProtoEnum(
   enumObj: Record<string, number | string>,
   name: string,
 ): number {
-  const val = Object.prototype.hasOwnProperty.call(enumObj, name)
-    ? enumObj[name]
-    : 0;
+  const val = hasOwn.call(enumObj, name) ? enumObj[name] : 0;
   return typeof val === 'number' ? val : 0;
 }
 
+const isValidSchemaHash = (h: number | undefined): h is number =>
+  typeof h === 'number' &&
+  Number.isInteger(h) &&
+  h >= 1 &&
+  h <= MAX_SCHEMA_HASH;
+
+const isPlainRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function cloneType(t: v1.IType): v1.IType {
+  const copy: v1.IType = {...t};
+  if (t.arrayElementType) {
+    copy.arrayElementType = cloneType(t.arrayElementType);
+  }
+  if (t.structType) {
+    copy.structType = cloneStructType(t.structType);
+  }
+  return copy;
+}
+
+function cloneStructType(s: v1.IStructType): v1.IStructType {
+  return {
+    ...s,
+    fields: Array.isArray(s.fields)
+      ? s.fields.map(f => ({...f, type: f.type ? cloneType(f.type) : f.type}))
+      : s.fields,
+  };
+}
+
 /**
- * Bounded FIFO cache for decoded query row schemas keyed by database + SQL.
+ * Bounded FIFO cache for decoded query row schemas; isolates `rowType` via clones.
  * @private
  */
 export class SchemaCache {
@@ -120,9 +145,10 @@ export class SchemaCache {
   private readonly maxEntries: number;
 
   constructor(maxEntries = DEFAULT_MAX_SCHEMA_CACHE_ENTRIES) {
-    this.maxEntries = Number.isFinite(maxEntries)
-      ? Math.max(0, Math.floor(maxEntries))
-      : DEFAULT_MAX_SCHEMA_CACHE_ENTRIES;
+    this.maxEntries =
+      Number.isFinite(maxEntries) && maxEntries > 0
+        ? Math.floor(maxEntries)
+        : 0;
   }
 
   get size(): number {
@@ -130,20 +156,31 @@ export class SchemaCache {
   }
 
   get(key: string): CachedSchemaEntry | undefined {
-    return this.entries.get(key);
+    const e = this.entries.get(key);
+    return e ? {...e, rowType: cloneStructType(e.rowType)} : undefined;
   }
 
   set(key: string, entry: CachedSchemaEntry): void {
-    if (this.maxEntries <= 0) {
+    if (
+      this.maxEntries <= 0 ||
+      key.length > MAX_SCHEMA_CACHE_KEY_CHARS ||
+      !isValidSchemaHash(entry.schemaHash)
+    ) {
       return;
     }
-    if (!this.entries.has(key) && this.entries.size >= this.maxEntries) {
-      const oldestKey = this.entries.keys().next().value;
-      if (oldestKey !== undefined) {
-        this.entries.delete(oldestKey);
-      }
+    this.entries.delete(key);
+    if (this.entries.size >= this.maxEntries) {
+      this.entries.delete(this.entries.keys().next().value!);
     }
-    this.entries.set(key, entry);
+    const fields = cloneStructType({fields: entry.fields})
+      .fields as v1.StructType.Field[];
+    this.entries.set(key, {
+      rowType: cloneStructType(entry.rowType),
+      fields,
+      fieldNames: entry.fieldNames.slice(),
+      defaultDecoders: entry.defaultDecoders.slice(),
+      schemaHash: entry.schemaHash,
+    });
   }
 
   clear(): void {
@@ -151,28 +188,20 @@ export class SchemaCache {
   }
 }
 
-function buildExactStalenessSelector(
-  exactMs: number,
-  returnReadTimestamp: boolean,
-): v1.ITransactionSelector {
-  return {
-    singleUse: {
-      readOnly: {
-        exactStaleness: codec.convertMsToProtoTimestamp(exactMs),
-        returnReadTimestamp,
-      },
-    },
-  };
-}
-
 /** @private */
 export function encodeFastReadOnlySelector(
-  options?: Record<string, unknown>,
+  options?: TimestampBounds | Record<string, unknown>,
 ): v1.ITransactionSelector | null {
   if (!options) {
-    return DEFAULT_STRONG_TX_SELECTOR;
+    return DEFAULT_STRONG_TX;
   }
-  for (const k of Object.keys(options)) {
+  const proto =
+    typeof options === 'object' ? Object.getPrototypeOf(options) : 0;
+  if (proto !== Object.prototype && proto !== null) {
+    return null;
+  }
+  const opts = options as Record<string, unknown>;
+  for (const k of Object.keys(opts)) {
     if (
       k !== 'strong' &&
       k !== 'exactStaleness' &&
@@ -181,90 +210,84 @@ export function encodeFastReadOnlySelector(
       return null;
     }
   }
-  const rawRrt = options.returnReadTimestamp;
+  const rawRrt = opts.returnReadTimestamp;
   if (rawRrt !== undefined && typeof rawRrt !== 'boolean') {
     return null;
   }
   const rrt = rawRrt ?? true;
 
-  const exact = options.exactStaleness;
+  const exact = opts.exactStaleness;
   if (exact !== undefined) {
     if (
-      options.strong !== undefined ||
+      opts.strong !== undefined ||
       typeof exact !== 'number' ||
       !Number.isFinite(exact) ||
-      exact < 0 ||
-      Object.is(exact, -0)
+      exact < 0
     ) {
       return null;
     }
-    if (!rrt) {
-      return buildExactStalenessSelector(exact, false);
-    }
-    let cached = exactStalenessSelectorCache.get(exact);
-    if (!cached) {
-      cached = buildExactStalenessSelector(exact, true);
-      if (exactStalenessSelectorCache.size < EXACT_STALENESS_CACHE_LIMIT) {
-        exactStalenessSelectorCache.set(exact, cached);
-      }
-    }
-    return cached;
+    return {
+      singleUse: {
+        readOnly: {
+          exactStaleness: codec.convertMsToProtoTimestamp(exact),
+          returnReadTimestamp: rrt,
+        },
+      },
+    };
   }
-
-  if (options.strong === true) {
-    return rrt ? EXPLICIT_STRONG_TX_SELECTOR : EXPLICIT_STRONG_NO_RRT_SELECTOR;
+  if (opts.strong === true) {
+    return rrt ? EXPLICIT_STRONG_TX : EXPLICIT_STRONG_NO_RRT_TX;
   }
-  return options.strong === undefined
+  return opts.strong === undefined
     ? rrt
-      ? DEFAULT_STRONG_TX_SELECTOR
-      : DEFAULT_STRONG_NO_RRT_SELECTOR
+      ? DEFAULT_STRONG_TX
+      : DEFAULT_STRONG_NO_RRT_TX
     : null;
 }
 
-// Returns `undefined` when no explicit type is supplied, `null` when the caller
-// passed a non-scalar/unsupported type descriptor (forcing fallback).
+// `undefined` = no explicit type; `null` = unsupported type (force fallback).
 function resolveExplicitScalarType(
-  explicitTypes: Record<string, unknown> | undefined,
+  types: Record<string, unknown> | undefined,
   key: string,
 ): v1.IType | undefined | null {
-  if (
-    !explicitTypes ||
-    !Object.prototype.hasOwnProperty.call(explicitTypes, key)
-  ) {
+  if (!types || !hasOwn.call(types, key)) {
     return undefined;
   }
-  const explicit = explicitTypes[key];
+  const explicit = types[key];
   if (explicit === undefined) {
     return undefined;
   }
-  if (typeof explicit !== 'string') {
-    return null;
-  }
-  // Case-sensitive lookup matches `codec.createTypeObject`.
-  return SCALAR_TYPE_PROTOS.get(explicit) ?? null;
+  return typeof explicit === 'string'
+    ? (SCALAR_TYPE_PROTOS.get(explicit) ?? null)
+    : null;
 }
 
 /**
  * Fast-path encoder for scalar query parameters matching `Snapshot.encodeParams`.
- * Returns `false` for complex types or unsupported wrappers so callers fall back.
  * @private
  */
 export function encodeFastScalarParams(
   query: {
     params?: Record<string, unknown>;
-    types?: Record<string, unknown>;
+    types?: Type | Record<string, unknown>;
   },
   reqObj: v1.IExecuteSqlRequest,
 ): boolean {
-  const params = query.params;
+  const {params, types: rawTypes} = query;
+  if (rawTypes !== undefined && !isPlainRecord(rawTypes)) {
+    return false;
+  }
+  const explicitTypes = rawTypes as Record<string, unknown> | undefined;
   if (!params) {
-    return !query.types || Object.keys(query.types).length === 0;
+    return !explicitTypes || Object.keys(explicitTypes).length === 0;
+  }
+  if (!isPlainRecord(params)) {
+    return false;
   }
   const paramKeys = Object.keys(params);
-  const explicitTypes = query.types;
   if (explicitTypes) {
     for (const tk of Object.keys(explicitTypes)) {
-      if (!Object.prototype.hasOwnProperty.call(params, tk)) {
+      if (!hasOwn.call(params, tk)) {
         return false;
       }
     }
@@ -276,50 +299,46 @@ export function encodeFastScalarParams(
   const fieldsMap: Record<string, protos.google.protobuf.IValue> = {};
   const paramTypesProto: Record<string, v1.IType> = {};
 
-  for (let i = 0; i < paramKeys.length; i++) {
-    const k = paramKeys[i];
+  for (const k of paramKeys) {
+    if (k === '__proto__') {
+      return false;
+    }
     const v = params[k];
-    const explicitTypeProto = resolveExplicitScalarType(explicitTypes, k);
-    if (explicitTypeProto === null) {
+    const explicitType = resolveExplicitScalarType(explicitTypes, k);
+    if (explicitType === null) {
       return false;
     }
 
     if (typeof v === 'string') {
+      // Read env directly instead of `codec.isUuidUntypedEnv()` to avoid
+      // emitting a DeprecationWarning before falling back to `Snapshot.encodeParams`.
       if (
         v.length === 36 &&
-        !explicitTypeProto &&
+        !explicitType &&
         isUuid(v) &&
         process.env.SPANNER_ENABLE_UUID_AS_UNTYPED?.toLowerCase() === 'true'
       ) {
         return false;
       }
       fieldsMap[k] = {stringValue: v};
-      paramTypesProto[k] = explicitTypeProto || STRING_TYPE;
+      paramTypesProto[k] = explicitType || STRING_TYPE;
     } else if (typeof v === 'boolean') {
       fieldsMap[k] = {boolValue: v};
-      paramTypesProto[k] = explicitTypeProto || BOOL_TYPE;
+      paramTypesProto[k] = explicitType || BOOL_TYPE;
     } else if (typeof v === 'number') {
       const isInt = Number.isInteger(v);
-      if (
-        !isInt &&
-        explicitTypeProto &&
-        explicitTypeProto !== FLOAT64_TYPE &&
-        explicitTypeProto !== FLOAT32_TYPE
-      ) {
-        return false;
-      }
       fieldsMap[k] =
         Number.isFinite(v) && !isInt
           ? {numberValue: v}
           : {stringValue: v.toString()};
-      paramTypesProto[k] =
-        explicitTypeProto || (isInt ? INT64_TYPE : FLOAT64_TYPE);
-    } else if (v instanceof Int) {
+      paramTypesProto[k] = explicitType || (isInt ? INT64_TYPE : FLOAT64_TYPE);
+    } else if (v instanceof Int || v instanceof Numeric) {
       if (typeof v.value !== 'string') {
         return false;
       }
       fieldsMap[k] = {stringValue: v.value};
-      paramTypesProto[k] = explicitTypeProto || INT64_TYPE;
+      paramTypesProto[k] =
+        explicitType || (v instanceof Int ? INT64_TYPE : NUMERIC_TYPE);
     } else if (v instanceof Float || v instanceof Float32) {
       if (typeof v.value === 'number') {
         if (!Number.isFinite(v.value)) {
@@ -332,14 +351,7 @@ export function encodeFastScalarParams(
         return false;
       }
       paramTypesProto[k] =
-        explicitTypeProto ||
-        (v instanceof Float32 ? FLOAT32_TYPE : FLOAT64_TYPE);
-    } else if (v instanceof Numeric) {
-      if (typeof v.value !== 'string') {
-        return false;
-      }
-      fieldsMap[k] = {stringValue: v.value};
-      paramTypesProto[k] = explicitTypeProto || NUMERIC_TYPE;
+        explicitType || (v instanceof Float32 ? FLOAT32_TYPE : FLOAT64_TYPE);
     } else {
       return false;
     }
@@ -358,21 +370,21 @@ function normalizeTypeProto(
   }
   let cloned: v1.IType | null = null;
   if (typeof t.code === 'string') {
-    cloned = {...t, code: resolveProtoEnum(v1.TypeCode, t.code)};
+    (cloned ??= {...t}).code = resolveProtoEnum(v1.TypeCode, t.code);
   }
   if (typeof t.typeAnnotation === 'string') {
-    cloned = {
-      ...(cloned || t),
-      typeAnnotation: resolveProtoEnum(v1.TypeAnnotationCode, t.typeAnnotation),
-    };
+    (cloned ??= {...t}).typeAnnotation = resolveProtoEnum(
+      v1.TypeAnnotationCode,
+      t.typeAnnotation,
+    );
   }
   if (t.arrayElementType) {
     const normElem = normalizeTypeProto(t.arrayElementType);
     if (normElem !== t.arrayElementType) {
-      cloned = {...(cloned || t), arrayElementType: normElem};
+      (cloned ??= {...t}).arrayElementType = normElem;
     }
   }
-  if (t.structType?.fields) {
+  if (Array.isArray(t.structType?.fields)) {
     const fields = t.structType.fields;
     let normFields: v1.StructType.IField[] | null = null;
     for (let i = 0; i < fields.length; i++) {
@@ -380,18 +392,13 @@ function normalizeTypeProto(
       if (f?.type) {
         const normFieldType = normalizeTypeProto(f.type);
         if (normFieldType !== f.type) {
-          if (!normFields) {
-            normFields = fields.slice();
-          }
+          normFields ??= fields.slice();
           normFields[i] = {...f, type: normFieldType};
         }
       }
     }
     if (normFields) {
-      cloned = {
-        ...(cloned || t),
-        structType: {...t.structType, fields: normFields},
-      };
+      (cloned ??= {...t}).structType = {...t.structType, fields: normFields};
     }
   }
   return cloned || t;
@@ -403,6 +410,7 @@ function normalizeTransactionOptions(
   if (!opts) {
     return opts;
   }
+  const {IsolationLevel, ReadWrite} = v1.TransactionOptions;
   const iso = opts.isolationLevel;
   const lock = opts.readWrite?.readLockMode;
   if (typeof iso !== 'string' && typeof lock !== 'string') {
@@ -410,18 +418,12 @@ function normalizeTransactionOptions(
   }
   const norm: v1.ITransactionOptions = {...opts};
   if (typeof iso === 'string') {
-    norm.isolationLevel = resolveProtoEnum(
-      v1.TransactionOptions.IsolationLevel,
-      iso,
-    );
+    norm.isolationLevel = resolveProtoEnum(IsolationLevel, iso);
   }
   if (typeof lock === 'string' && opts.readWrite) {
     norm.readWrite = {
       ...opts.readWrite,
-      readLockMode: resolveProtoEnum(
-        v1.TransactionOptions.ReadWrite.ReadLockMode,
-        lock,
-      ),
+      readLockMode: resolveProtoEnum(ReadWrite.ReadLockMode, lock),
     };
   }
   return norm;
@@ -450,45 +452,31 @@ function normalizeDirectedReadOptions(
   if (!dro) {
     return dro;
   }
-  const normInclude = normalizeReplicaSelections(
-    dro.includeReplicas?.replicaSelections,
-  );
-  const normExclude = normalizeReplicaSelections(
-    dro.excludeReplicas?.replicaSelections,
-  );
-  if (!normInclude && !normExclude) {
+  const {includeReplicas: inc, excludeReplicas: exc} = dro;
+  const normInc = normalizeReplicaSelections(inc?.replicaSelections);
+  const normExc = normalizeReplicaSelections(exc?.replicaSelections);
+  if (!normInc && !normExc) {
     return dro;
   }
   const next: v1.IDirectedReadOptions = {...dro};
-  if (normInclude && dro.includeReplicas) {
-    next.includeReplicas = {
-      ...dro.includeReplicas,
-      replicaSelections: normInclude,
-    };
+  if (normInc && inc) {
+    next.includeReplicas = {...inc, replicaSelections: normInc};
   }
-  if (normExclude && dro.excludeReplicas) {
-    next.excludeReplicas = {
-      ...dro.excludeReplicas,
-      replicaSelections: normExclude,
-    };
+  if (normExc && exc) {
+    next.excludeReplicas = {...exc, replicaSelections: normExc};
   }
   return next;
 }
 
 function normalizeParamTypes(
-  paramTypes: Record<string, v1.IType> | null | undefined,
-): Record<string, v1.IType> | null | undefined {
-  if (!paramTypes) {
-    return paramTypes;
-  }
+  paramTypes: Record<string, v1.IType>,
+): Record<string, v1.IType> {
   let normMap: Record<string, v1.IType> | null = null;
   for (const k of Object.keys(paramTypes)) {
     const orig = paramTypes[k];
     const norm = normalizeTypeProto(orig);
     if (norm && norm !== orig) {
-      if (!normMap) {
-        normMap = {...paramTypes};
-      }
+      normMap ??= {...paramTypes};
       normMap[k] = norm;
     }
   }
@@ -496,70 +484,61 @@ function normalizeParamTypes(
 }
 
 /**
- * Encodes an `ExecuteSqlRequest` into protobuf wire bytes in a single pass,
- * normalizing string enum values without mutating the caller's object graph.
- * Falls back to `ExecuteSqlRequest.fromObject` if direct encoding throws on
- * non-canonical caller values (e.g. non-string `Numeric.value`).
+ * Encodes an `ExecuteSqlRequest` into wire bytes, normalizing string enums
+ * without mutating `input` and falling back to `fromObject` if needed.
  * @private
  */
-export function encodeExecuteSqlRequest(
-  formattedRequest: v1.IExecuteSqlRequest,
-  typesAlreadyNormalized = false,
-): Buffer {
-  let req = formattedRequest;
-  if (typeof req.queryMode === 'string') {
-    req = {
-      ...req,
-      queryMode: resolveProtoEnum(
-        v1.ExecuteSqlRequest.QueryMode,
-        req.queryMode,
-      ),
+export function encodeExecuteSqlRequest(input: v1.IExecuteSqlRequest): Buffer {
+  const {QueryMode} = v1.ExecuteSqlRequest;
+  const {Priority} = v1.RequestOptions;
+  let req: v1.IExecuteSqlRequest | null = null;
+  const clone = () => (req ??= {...input});
+
+  if (typeof input.queryMode === 'string') {
+    clone().queryMode = resolveProtoEnum(QueryMode, input.queryMode);
+  }
+  if (
+    input.requestOptions &&
+    typeof input.requestOptions.priority === 'string'
+  ) {
+    clone().requestOptions = {
+      ...input.requestOptions,
+      priority: resolveProtoEnum(Priority, input.requestOptions.priority),
     };
   }
-  if (req.requestOptions && typeof req.requestOptions.priority === 'string') {
-    req = {
-      ...req,
-      requestOptions: {
-        ...req.requestOptions,
-        priority: resolveProtoEnum(
-          v1.RequestOptions.Priority,
-          req.requestOptions.priority,
-        ),
-      },
-    };
-  }
-  if (req.transaction) {
-    const {begin, singleUse} = req.transaction;
+  if (input.transaction) {
+    const {begin, singleUse} = input.transaction;
     const normBegin = normalizeTransactionOptions(begin);
     const normSingle = normalizeTransactionOptions(singleUse);
     if (normBegin !== begin || normSingle !== singleUse) {
-      const tx: v1.ITransactionSelector = {...req.transaction};
+      const tx: v1.ITransactionSelector = {...input.transaction};
       if (normBegin !== begin) {
         tx.begin = normBegin;
       }
       if (normSingle !== singleUse) {
         tx.singleUse = normSingle;
       }
-      req = {...req, transaction: tx};
+      clone().transaction = tx;
     }
   }
-  const normDro = normalizeDirectedReadOptions(req.directedReadOptions);
-  if (normDro !== req.directedReadOptions) {
-    req = {...req, directedReadOptions: normDro};
+  const normDro = normalizeDirectedReadOptions(input.directedReadOptions);
+  if (normDro !== input.directedReadOptions) {
+    clone().directedReadOptions = normDro;
   }
-  if (!typesAlreadyNormalized && req.paramTypes) {
-    const normTypes = normalizeParamTypes(req.paramTypes);
-    if (normTypes !== req.paramTypes) {
-      req = {...req, paramTypes: normTypes};
+  if (input.paramTypes) {
+    const normTypes = normalizeParamTypes(input.paramTypes);
+    if (normTypes !== input.paramTypes) {
+      clone().paramTypes = normTypes;
     }
   }
 
   let finished: Uint8Array;
   try {
-    finished = v1.ExecuteSqlRequest.encode(req).finish();
+    finished = v1.ExecuteSqlRequest.encode(req || input).finish();
   } catch {
-    const msg = v1.ExecuteSqlRequest.fromObject(formattedRequest);
-    finished = v1.ExecuteSqlRequest.encode(msg).finish();
+    finished = v1.ExecuteSqlRequest.encode(
+      v1.ExecuteSqlRequest.fromObject(input),
+    ).finish();
   }
   return Buffer.isBuffer(finished)
     ? finished
@@ -567,29 +546,27 @@ export function encodeExecuteSqlRequest(
 }
 
 /** @private */
-export function decodeResultSetMetadata(
-  metadataBytes: Buffer,
-): v1.ResultSetMetadata {
+export function decodeResultSetMetadata(bytes: Buffer): v1.ResultSetMetadata {
   return v1.ResultSetMetadata.toObject(
-    v1.ResultSetMetadata.decode(metadataBytes),
+    v1.ResultSetMetadata.decode(bytes),
     PROTO_TO_OBJECT_OPTS,
   ) as unknown as v1.ResultSetMetadata;
 }
 
 /** @private */
-export function decodeResultSetStats(statsBytes: Buffer): v1.ResultSetStats {
+export function decodeResultSetStats(bytes: Buffer): v1.ResultSetStats {
   return v1.ResultSetStats.toObject(
-    v1.ResultSetStats.decode(statsBytes),
+    v1.ResultSetStats.decode(bytes),
     PROTO_TO_OBJECT_OPTS,
   ) as unknown as v1.ResultSetStats;
 }
 
 /** @private */
 export function decodePrecommitToken(
-  precommitBytes: Buffer,
+  bytes: Buffer,
 ): v1.IMultiplexedSessionPrecommitToken {
   return v1.MultiplexedSessionPrecommitToken.toObject(
-    v1.MultiplexedSessionPrecommitToken.decode(precommitBytes),
+    v1.MultiplexedSessionPrecommitToken.decode(bytes),
     PROTO_TO_OBJECT_OPTS,
   );
 }
@@ -604,9 +581,8 @@ export function canUseDefaultFieldDecoders(rowOptions: RowOptions): boolean {
 }
 
 /**
- * Extracts column metadata and decoders from a decoded `ResultSetMetadata`
- * `rowType`, storing reusable default decoders in `cache` when `codec.decode`
- * is unstubbed.
+ * Extracts column metadata/decoders from `rowType`, caching defaults when
+ * `codec.decode` is unstubbed and `schemaHash` is a valid 24-bit hash.
  * @private
  */
 export function populateAndCacheSchemaFromMetadata(
@@ -621,16 +597,17 @@ export function populateAndCacheSchemaFromMetadata(
   decoders: FieldDecoder[];
 } {
   const fields = (rowType.fields || []) as v1.StructType.Field[];
-  const fieldNames = fields.map(f => f.name);
-  if (codec.decode !== originalDecode) {
-    return {
-      fields,
-      fieldNames,
-      decoders: createFieldDecoders(fields, rowOptions) as FieldDecoder[],
-    };
-  }
-  const defaultDecoders = createFieldDecoders(fields, {}) as FieldDecoder[];
-  if (sqlKey && fields.length > 0) {
+  const fieldNames = fields.map(f => f.name ?? '');
+  const defaultDecoders =
+    codec.decode === originalDecode
+      ? (createFieldDecoders(fields, {}) as FieldDecoder[])
+      : null;
+  if (
+    defaultDecoders &&
+    sqlKey &&
+    fields.length > 0 &&
+    isValidSchemaHash(schemaHash)
+  ) {
     cache.set(sqlKey, {
       rowType,
       fields,
@@ -639,9 +616,10 @@ export function populateAndCacheSchemaFromMetadata(
       schemaHash,
     });
   }
-  const decoders = canUseDefaultFieldDecoders(rowOptions)
-    ? defaultDecoders
-    : (createFieldDecoders(fields, rowOptions) as FieldDecoder[]);
+  const decoders =
+    defaultDecoders && canUseDefaultFieldDecoders(rowOptions)
+      ? defaultDecoders
+      : (createFieldDecoders(fields, rowOptions) as FieldDecoder[]);
   return {fields, fieldNames, decoders};
 }
 
@@ -659,11 +637,14 @@ export function decodeCellsIntoRows(
   rowOptions: RowOptions,
   targetRows: Row[],
 ): void {
+  if (!Number.isSafeInteger(numRows) || numRows < 0) {
+    throw new RangeError(`Invalid native batch numRows=${numRows}`);
+  }
   if (numRows === 0) {
     return;
   }
   if (
-    numRows < 0 ||
+    !Number.isSafeInteger(numCols) ||
     numCols <= 0 ||
     numCols !== fields.length ||
     numCols !== decoders.length ||
@@ -678,13 +659,10 @@ export function decodeCellsIntoRows(
 
   if (canUseDefaultFieldDecoders(rowOptions) && fieldNames) {
     for (let r = 0; r < numRows; r++) {
-      const baseOffset = r * numCols;
+      const base = r * numCols;
       const row = new RowImpl(numCols);
       for (let c = 0; c < numCols; c++) {
-        row[c] = {
-          name: fieldNames[c],
-          value: decoders[c](cells[baseOffset + c]),
-        };
+        row[c] = {name: fieldNames[c], value: decoders[c](cells[base + c])};
       }
       targetRows.push(row);
     }
@@ -693,103 +671,113 @@ export function decodeCellsIntoRows(
 
   const scratchRow: Value[] = new Array(numCols);
   for (let r = 0; r < numRows; r++) {
-    const baseOffset = r * numCols;
+    const base = r * numCols;
     for (let c = 0; c < numCols; c++) {
-      scratchRow[c] = cells[baseOffset + c];
+      scratchRow[c] = cells[base + c];
     }
     targetRows.push(formatRow(fields, decoders, scratchRow, rowOptions));
   }
 }
 
+const isValidAsciiHeaderKey = (k: string) =>
+  VALID_HEADER_KEY_REGEX.test(k) && !k.endsWith('-bin');
+
 /**
- * Serializes outgoing headers to lowercase `key:value` lines and injects W3C
- * `traceparent` from the active OpenTelemetry span when absent.
+ * Validates and serializes outgoing ASCII headers to lowercase `key:value` lines
+ * (case-insensitive last-wins, dropping `x-goog-api-client`), optionally injecting
+ * OpenTelemetry trace context via `propagation.inject`.
  * @private
  */
 export function buildHeadersString(
-  rawHeaders?: Record<string, string>,
-  cachedBase?: string,
-  checkActiveSpan = true,
+  rawHeaders?: Record<string, unknown>,
+  injectTraceContext = false,
 ): string {
-  let base = cachedBase ?? '';
-  if (cachedBase === undefined && rawHeaders) {
+  const out = new Map<string, string>();
+  if (rawHeaders) {
     for (const rawKey of Object.keys(rawHeaders)) {
       const v = rawHeaders[rawKey];
-      if (v !== undefined && v !== null) {
-        const k = rawKey.replace(/[\r\n]+/g, '').toLowerCase();
-        if (!k) {
-          continue;
-        }
-        const cleanVal = String(v).replace(/[\r\n]+/g, ' ');
-        base = base ? `${base}\n${k}:${cleanVal}` : `${k}:${cleanVal}`;
+      const k = rawKey.toLowerCase();
+      if (v === undefined || v === null || k === 'x-goog-api-client') {
+        continue;
       }
+      if (!isValidAsciiHeaderKey(k)) {
+        throw new RangeError(`Invalid native header key: ${rawKey}`);
+      }
+      const val = Buffer.isBuffer(v) ? null : String(v);
+      if (val === null || !VALID_HEADER_VALUE_REGEX.test(val)) {
+        throw new RangeError(`Invalid native header value for key: ${k}`);
+      }
+      out.set(k, val);
     }
   }
 
-  if (!checkActiveSpan || TRACEPARENT_HEADER_REGEX.test(base)) {
-    return base;
+  if (injectTraceContext) {
+    try {
+      propagation.inject(context.active(), out, {
+        set: (carrier, key, value) => {
+          const k = key.toLowerCase();
+          if (
+            k !== 'x-goog-api-client' &&
+            isValidAsciiHeaderKey(k) &&
+            VALID_HEADER_VALUE_REGEX.test(value)
+          ) {
+            carrier.set(k, value);
+          }
+        },
+      });
+    } catch {
+      // Ignore OpenTelemetry context propagation errors
+    }
   }
 
-  try {
-    const spanCtx = trace.getSpanContext(context.active());
-    if (spanCtx && isSpanContextValid(spanCtx)) {
-      const flags = ((spanCtx.traceFlags || 0) & 0xff)
-        .toString(16)
-        .padStart(2, '0');
-      const tp = `traceparent:00-${spanCtx.traceId}-${spanCtx.spanId}-${flags}`;
-      return base ? `${base}\n${tp}` : tp;
-    }
-  } catch {
-    // Ignore OpenTelemetry context extraction errors
-  }
-  return base;
+  return Array.from(out, ([k, v]) => `${k}:${v}`).join('\n');
 }
 
-function addTrailersToMetadata(
-  metadata: grpc.Metadata,
-  trailersJson: string,
-): void {
+const resolveErrorCode = (code: unknown): number =>
+  typeof code === 'number' && Number.isInteger(code) && code > 0
+    ? code
+    : grpc.status.UNKNOWN;
+
+function addTrailersToMetadata(metadata: grpc.Metadata, json: string): void {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(trailersJson);
+    parsed = JSON.parse(json);
   } catch {
     return;
   }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+  if (!isPlainRecord(parsed)) {
     return;
   }
-  for (const [k, v] of Object.entries(
-    parsed as Record<string, string[] | string>,
-  )) {
+  for (const [k, v] of Object.entries(parsed)) {
     const isBin = k.toLowerCase().endsWith('-bin');
-    const values = Array.isArray(v) ? v : [v];
-    for (const item of values) {
-      if (item !== undefined && item !== null) {
-        try {
-          metadata.add(
-            k,
-            isBin ? Buffer.from(String(item), 'base64') : String(item),
-          );
-        } catch {
-          // Ignore malformed individual trailer entries without dropping valid ones
-        }
+    for (const item of Array.isArray(v) ? v : [v]) {
+      if (item === undefined || item === null) {
+        continue;
+      }
+      try {
+        metadata.add(
+          k,
+          isBin ? Buffer.from(String(item), 'base64') : String(item),
+        );
+      } catch {
+        // Ignore malformed individual trailer entries without dropping valid ones
       }
     }
   }
 }
 
 /**
- * Converts a native error batch into a `grpc.ServiceError` with decoded
- * trailers, status details, retry info, and `requestID`.
+ * Converts a native error batch into a `grpc.ServiceError` with trailers,
+ * status details, retry info, and `requestID`.
  * @private
  */
 export function createGrpcServiceError(
   batch: NativeErrorBatch,
   fallbackReqId?: string,
 ): grpc.ServiceError {
-  const code = batch.errorCode || grpc.status.UNKNOWN;
-  const rawCodeName = grpc.status[code];
-  const codeName = typeof rawCodeName === 'string' ? rawCodeName : 'UNKNOWN';
+  const code = resolveErrorCode(batch.errorCode);
+  const rawName = grpc.status[code];
+  const codeName = typeof rawName === 'string' ? rawName : 'UNKNOWN';
   const details = batch.errorMessage || 'Unknown Spanner native core error';
   const metadata = new grpc.Metadata();
 
@@ -800,69 +788,84 @@ export function createGrpcServiceError(
     metadata.set('grpc-status-details-bin', batch.statusBytes);
   }
   if (batch.retryInfoBytes && batch.retryInfoBytes.length > 0) {
-    metadata.set('google.rpc.retryinfo-bin', batch.retryInfoBytes);
+    metadata.set(RETRY_INFO_BIN, batch.retryInfoBytes);
   }
 
-  const err = new Error(`${code} ${codeName}: ${details}`) as grpc.ServiceError;
-  err.code = code;
-  err.details = details;
-  err.metadata = metadata;
+  const err = Object.assign(new Error(`${code} ${codeName}: ${details}`), {
+    code,
+    details,
+    metadata,
+  }) as grpc.ServiceError;
   if (metadata.get('grpc-status-details-bin').length > 0) {
-    try {
-      GoogleError.parseGRPCStatusDetails(err as unknown as GoogleError);
-    } catch {
-      // Ignore status details parse errors
-    }
+    GoogleError.parseGRPCStatusDetails(err as unknown as GoogleError);
   }
-
   const reqId = batch.requestId || fallbackReqId;
   if (reqId) {
-    (err as grpc.ServiceError & {requestID?: string}).requestID = reqId;
+    (err as RequestIDError).requestID = reqId;
   }
   return err;
 }
 
-/**
- * Ensures any decode error exposes `code`, `details`, and `metadata` without
- * throwing on frozen or non-writable `Error` instances.
- * @private
- */
-export function normalizeNativeDecodeError(err: unknown): grpc.ServiceError {
-  const e = (
-    err instanceof Error ? err : new Error(String(err))
-  ) as grpc.ServiceError;
+function safeString(err: unknown): string {
   try {
-    e.code ??= grpc.status.UNKNOWN;
-    e.details ??= e.message;
-    e.metadata ??= new grpc.Metadata();
-    return e;
+    return String(err);
   } catch {
-    const wrapped = new Error(e.message) as grpc.ServiceError;
-    wrapped.stack = e.stack;
-    wrapped.code = e.code ?? grpc.status.UNKNOWN;
-    wrapped.details = e.details ?? e.message;
-    wrapped.metadata = e.metadata ?? new grpc.Metadata();
-    return wrapped;
+    return Object.prototype.toString.call(err);
   }
 }
 
 /**
- * Normalizes a caller timeout (ms) into the native bridge sentinel contract:
- * `0`/`-0`/`null`/`NaN` -> `30000`, `< 0` -> `-1`, `undefined`/`+Infinity` -> `0`,
- * positive -> `[1, 2147483000]`.
+ * Ensures any decode error exposes valid numeric `code`, string `details`, and
+ * `grpc.Metadata` without throwing on null-prototype or frozen values.
  * @private
  */
-export function normalizeTimeoutMs(
-  rawTimeout: number | null | undefined,
-): number {
-  if (rawTimeout === 0 || rawTimeout === null || Number.isNaN(rawTimeout)) {
+export function normalizeNativeDecodeError(err: unknown): grpc.ServiceError {
+  const e = (
+    err instanceof Error ? err : new Error(safeString(err))
+  ) as grpc.ServiceError;
+  const code = resolveErrorCode(e.code);
+  const hasValidCode = e.code === code;
+  const details = typeof e.details === 'string' ? e.details : e.message;
+  const metadata =
+    e.metadata instanceof grpc.Metadata ? e.metadata : new grpc.Metadata();
+
+  if (hasValidCode && e.details === details && e.metadata === metadata) {
+    return e;
+  }
+  if (e.code === undefined || hasValidCode) {
+    try {
+      e.code = code;
+      e.details = details;
+      e.metadata = metadata;
+      return e;
+    } catch {
+      // Fall through to non-mutating wrapper for frozen/non-writable Errors.
+    }
+  }
+  return Object.assign(new Error(e.message), {
+    stack: e.stack,
+    code,
+    details,
+    metadata,
+  }) as grpc.ServiceError;
+}
+
+/**
+ * Normalizes a caller timeout (ms) into the native bridge sentinel contract:
+ * `0`/`-0`/`null`/`NaN` -> `30000`, `< 0` -> `-1` (immediate DEADLINE_EXCEEDED),
+ * `undefined`/`+Infinity` -> `0` (bridge default; `+Infinity` pairs with
+ * `DISABLE_TIMEOUT_BIT`), positive -> `[1, 2147483000]`.
+ * @private
+ */
+export function normalizeTimeoutMs(ms: number | null | undefined): number {
+  if (ms === 0 || ms === null || Number.isNaN(ms)) {
     return DEFAULT_TIMEOUT_MS;
   }
-  if (typeof rawTimeout === 'number' && rawTimeout < 0) {
+  if (typeof ms === 'number' && ms < 0) {
     return -1;
   }
-  if (typeof rawTimeout !== 'number' || !Number.isFinite(rawTimeout)) {
+  if (typeof ms !== 'number' || !Number.isFinite(ms)) {
     return 0;
   }
-  return Math.min(MAX_TIMEOUT_MS, Math.max(1, Math.floor(rawTimeout)));
+  return Math.min(MAX_TIMEOUT_MS, Math.max(1, Math.floor(ms)));
 }
