@@ -132,7 +132,8 @@ export interface StorageOptions extends Omit<GoogleAuthOptions, 'authClient'> {
    * Because API keys do not include a universe domain, they cannot be
    * cross-checked against the client's universe domain. Specifying
    * `universeDomain` explicitly is recommended; if omitted, it defaults to
-   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` if set, or `'googleapis.com'`.
+   * the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable if set to a
+   * non-empty value, or `'googleapis.com'`.
    */
   apiKey?: string;
   crc32cGenerator?: CRC32CValidatorGenerator;
@@ -791,8 +792,8 @@ export class Storage {
    *     Because API keys do not include a universe domain, they cannot be
    *     cross-checked against the client's universe domain. Specifying
    *     `universeDomain` explicitly is recommended; if omitted, it defaults to
-   *     the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable if set, or
-   *     `'googleapis.com'`.
+   *     the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable if set to a
+   *     non-empty value, or `'googleapis.com'`.
    * @property {object} [retryOptions] Options for customizing retries. Retriable server errors
    *     will be retried with exponential delay between them dictated by the formula
    *     max(maxRetryDelay, retryDelayMultiplier*retryNumber) until maxRetries or totalTimeout

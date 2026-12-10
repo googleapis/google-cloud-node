@@ -1818,10 +1818,127 @@ describe('Storage', () => {
         const withGoogleAuth = new Storage({
           projectId: PROJECT_ID,
           apiKey: 'test-api-key',
-          authClient: new GoogleAuth({apiKey: 'test-api-key'}),
+          authClient: new GoogleAuth({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+          }),
           universeDomain: OTHER_UNIVERSE,
         });
         await assert.rejects(withGoogleAuth.getBuckets(), MISMATCH);
+      });
+
+      it('should allow API-key-only clients without projectId when GOOGLE_APPLICATION_CREDENTIALS points to another universe', async () => {
+        const savedGac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+        const savedProject = process.env.GOOGLE_CLOUD_PROJECT;
+        const savedGcloudProject = process.env.GCLOUD_PROJECT;
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-apikey-'));
+        const adcFile = path.join(tmpDir, 'adc.json');
+        try {
+          fs.writeFileSync(
+            adcFile,
+            JSON.stringify({
+              ...DEFAULT_UNIVERSE_CREDENTIALS,
+              project_id: PROJECT_ID,
+            }),
+          );
+          process.env.GOOGLE_APPLICATION_CREDENTIALS = adcFile;
+          delete process.env.GOOGLE_CLOUD_PROJECT;
+          delete process.env.GCLOUD_PROJECT;
+
+          const s = new Storage({
+            apiKey: 'test-api-key',
+            universeDomain: OTHER_UNIVERSE,
+          });
+          const gaxiosReq = sandbox
+            .stub(s.storageTransport.gaxiosInstance, 'request')
+            .resolves({
+              status: 200,
+              statusText: 'OK',
+              data: {items: []},
+              headers: new Headers(),
+            } as never);
+
+          await s.getBuckets();
+          assert.strictEqual(gaxiosReq.calledOnce, true);
+          const callOpts = gaxiosReq.firstCall.args[0];
+          assert.ok(callOpts);
+          assert.ok(
+            callOpts.url
+              ?.toString()
+              .startsWith(`https://storage.${OTHER_UNIVERSE}/`),
+          );
+          const headers = new Headers(callOpts.headers);
+          assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
+        } finally {
+          if (savedGac === undefined) {
+            delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+          } else {
+            process.env.GOOGLE_APPLICATION_CREDENTIALS = savedGac;
+          }
+          if (savedProject === undefined) {
+            delete process.env.GOOGLE_CLOUD_PROJECT;
+          } else {
+            process.env.GOOGLE_CLOUD_PROJECT = savedProject;
+          }
+          if (savedGcloudProject === undefined) {
+            delete process.env.GCLOUD_PROJECT;
+          } else {
+            process.env.GCLOUD_PROJECT = savedGcloudProject;
+          }
+          fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
+      });
+
+      it('should enforce universe validation when apiKey is combined with credential fields in clientOptions', async () => {
+        const withClientOptionsKey = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+          clientOptions: {
+            email: 'sa@example.iam.gserviceaccount.com',
+            key: '-----BEGIN PRIVATE KEY-----\nfake-key\n-----END PRIVATE KEY-----\n',
+          },
+          universeDomain: OTHER_UNIVERSE,
+        });
+        await assert.rejects(withClientOptionsKey.getBuckets(), MISMATCH);
+
+        const withClientOptionsKeyFile = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+          clientOptions: {
+            keyFile: '/path/to/default.pem',
+          },
+          universeDomain: OTHER_UNIVERSE,
+        });
+        await assert.rejects(withClientOptionsKeyFile.getBuckets(), MISMATCH);
+      });
+
+      it('should allow apiKey combined with matching clientOptions universe keys', async () => {
+        for (const clientOptions of [
+          {universeDomain: OTHER_UNIVERSE},
+          {universe_domain: OTHER_UNIVERSE},
+        ]) {
+          const s = new Storage({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+            universeDomain: OTHER_UNIVERSE,
+            clientOptions,
+          });
+          const gaxiosReq = sandbox
+            .stub(s.storageTransport.gaxiosInstance, 'request')
+            .resolves({
+              status: 200,
+              statusText: 'OK',
+              data: {items: []},
+              headers: new Headers(),
+            } as never);
+
+          await s.getBuckets();
+          assert.strictEqual(gaxiosReq.calledOnce, true);
+          const callOpts = gaxiosReq.firstCall.args[0];
+          assert.ok(callOpts);
+          const headers = new Headers(callOpts.headers);
+          assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
+        }
       });
 
       it('should reject conflicting clientOptions.universeDomain when combined with apiKey', () => {

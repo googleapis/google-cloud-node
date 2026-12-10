@@ -21,6 +21,7 @@ import {
   DEFAULT_UNIVERSE,
   GoogleAuth,
   GoogleAuthOptions,
+  JWT,
   PassThroughClient,
 } from 'google-auth-library';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -500,12 +501,13 @@ export function resolveConfiguredUniverseDomain(
  * `universe_domain`) so `GoogleAuth` does not copy the client's configured
  * universe into `this.clientOptions.universeDomain` and overwrite
  * credential-derived `client.universeDomain` values (such as `.pem`/`.p12`
- * clients where `jsonContent` is `null`), except when a direct raw string
- * `apiKey` is the sole auth option (with none of `authClient`, `credentials`,
- * `keyFilename`, `keyFile`, `auth`, `clientOptions.credentials`,
- * `clientOptions.universeDomain`, or `clientOptions.universe_domain` set).
- * In that API-key-only case, the resolved `universeDomain` is preserved
- * because API keys have no embedded universe domain.
+ * clients where `jsonContent` is `null`), except when a direct non-empty
+ * string `apiKey` is the sole auth option (with none of `authClient`,
+ * `credentials`, `keyFilename`, `keyFile`, `auth`, credential/OAuth options in
+ * `clientOptions`, or a non-empty `clientOptions.universeDomain` /
+ * `clientOptions.universe_domain` set). In that API-key-only case, the
+ * resolved `universeDomain` is preserved because API keys have no embedded
+ * universe domain.
  *
  * When `options.authClient` is not provided, throws if
  * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
@@ -516,6 +518,8 @@ export function resolveConfiguredUniverseDomain(
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
+ *     Resolution precedence: `configuredUniverse` -> `options.universeDomain`
+ *     -> `DEFAULT_UNIVERSE`.
  * @private
  * @internal
  */
@@ -526,13 +530,23 @@ export function buildGoogleAuthOptions(
   const clientOptions = options.clientOptions
     ? {...options.clientOptions}
     : undefined;
-  const normalizedConfigured = normalizeUniverseDomain(
-    configuredUniverse ?? options.universeDomain,
-  );
+  const normalizedConfigured =
+    normalizeUniverseDomain(configuredUniverse) ??
+    normalizeUniverseDomain(options.universeDomain);
   const resolvedUniverse = normalizedConfigured || DEFAULT_UNIVERSE;
   const clientOptionsRecord = clientOptions as
     | {
         credentials?: unknown;
+        key?: unknown;
+        keyFile?: unknown;
+        keyFilename?: unknown;
+        email?: unknown;
+        subject?: unknown;
+        keyId?: unknown;
+        clientId?: unknown;
+        client_id?: unknown;
+        clientSecret?: unknown;
+        client_secret?: unknown;
         universeDomain?: unknown;
         universe_domain?: unknown;
       }
@@ -579,10 +593,22 @@ export function buildGoogleAuthOptions(
 
   const optionsRecord = options as GoogleAuthOptions & {
     auth?: unknown;
-    universe_domain?: unknown;
   };
   const hasDirectApiKey =
     typeof options.apiKey === 'string' && options.apiKey.trim().length > 0;
+  const hasClientOptionsAuth = Boolean(
+    clientOptionsRecord?.credentials ||
+    clientOptionsRecord?.key ||
+    clientOptionsRecord?.keyFile ||
+    clientOptionsRecord?.keyFilename ||
+    clientOptionsRecord?.email ||
+    clientOptionsRecord?.subject ||
+    clientOptionsRecord?.keyId ||
+    clientOptionsRecord?.clientId ||
+    clientOptionsRecord?.client_id ||
+    clientOptionsRecord?.clientSecret ||
+    clientOptionsRecord?.client_secret,
+  );
   const isApiKeyOnly = Boolean(
     hasDirectApiKey &&
     !options.authClient &&
@@ -590,7 +616,7 @@ export function buildGoogleAuthOptions(
     !options.keyFilename &&
     !options.keyFile &&
     !optionsRecord.auth &&
-    !clientOptionsRecord?.credentials &&
+    !hasClientOptionsAuth &&
     !hasClientOptionsUniverse,
   );
 
@@ -660,7 +686,7 @@ function universeDomainOfVm(client: object) {
  */
 function isA(
   client: object | undefined,
-  type: typeof Compute | typeof PassThroughClient,
+  type: typeof Compute | typeof PassThroughClient | typeof JWT,
 ) {
   return client instanceof type || client?.constructor?.name === type.name;
 }
@@ -708,8 +734,37 @@ export async function assertUniverseDomain(
   // A pass-through client sends no credentials.
   if (isA(client, PassThroughClient)) return normalizedTarget;
   const isVm = isA(client, Compute);
+  const jwtLike = client as
+    | {
+        apiKey?: unknown;
+        email?: unknown;
+        key?: unknown;
+        keyFile?: unknown;
+        subject?: unknown;
+        keyId?: unknown;
+        _clientId?: unknown;
+        _clientSecret?: unknown;
+      }
+    | undefined;
+  // When projectId is omitted, GoogleAuth.getClient() may read
+  // GOOGLE_APPLICATION_CREDENTIALS to discover projectId and populate
+  // googleAuth.jsonContent even though the active client is an API-key-only
+  // JWT. Skip jsonContent in that case and validate client.universeDomain.
+  const isApiKeyOnlyJwt =
+    isA(client, JWT) &&
+    typeof jwtLike?.apiKey === 'string' &&
+    jwtLike.apiKey.trim().length > 0 &&
+    !jwtLike.email &&
+    !jwtLike.key &&
+    !jwtLike.keyFile &&
+    !jwtLike.subject &&
+    !jwtLike.keyId &&
+    !jwtLike._clientId &&
+    !jwtLike._clientSecret;
   const found = [
-    universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
+    isApiKeyOnlyJwt
+      ? undefined
+      : universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     // Credentials of a VM report the default universe domain wherever the VM
     // is, so the metadata server of the VM is asked instead. Any other client
     // reports its own, and an object that reports none has none to verify.

@@ -2948,7 +2948,7 @@ describe('resumable-upload', () => {
         );
       });
 
-      it('should allow API-key-only authConfig with a non-default universeDomain and env var without mutating inputs', async () => {
+      it('should allow API-key-only authConfig with cfg.universeDomain, authConfig.universeDomain, and GOOGLE_CLOUD_UNIVERSE_DOMAIN without mutating inputs', async () => {
         const frozenClientOptions = Object.freeze({quotaProjectId: 'proj'});
         const frozenAuthConfig = Object.freeze({
           projectId: 'test-project',
@@ -2967,15 +2967,37 @@ describe('resumable-upload', () => {
           explicitUp.apiEndpoint,
           'https://storage.api-key-universe.test',
         );
-        const explicitReq = sinon
-          .stub(explicitUp.authClient, 'request')
-          .resolves({data: {}} as never);
-        await explicitUp.makeRequest(REQ_OPTS);
-        assert.strictEqual(explicitReq.calledOnce, true);
+        const explicitScope = nock(explicitUp.apiEndpoint)
+          .get('/')
+          .matchHeader('x-goog-api-key', 'test-api-key')
+          .reply(200, {});
+        await explicitUp.makeRequest({url: explicitUp.apiEndpoint});
+        explicitScope.done();
         assert.strictEqual(
           (frozenClientOptions as Record<string, unknown>).universeDomain,
           undefined,
         );
+
+        const authConfigUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          authConfig: {
+            projectId: 'test-project',
+            apiKey: 'test-api-key',
+            universeDomain: 'auth-config-apikey-universe.test',
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        assert.strictEqual(
+          authConfigUp.apiEndpoint,
+          'https://storage.auth-config-apikey-universe.test',
+        );
+        const authConfigScope = nock(authConfigUp.apiEndpoint)
+          .get('/')
+          .matchHeader('x-goog-api-key', 'test-api-key')
+          .reply(200, {});
+        await authConfigUp.makeRequest({url: authConfigUp.apiEndpoint});
+        authConfigScope.done();
 
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-apikey-universe.test';
         const envUp = upload({
@@ -2988,11 +3010,53 @@ describe('resumable-upload', () => {
           envUp.apiEndpoint,
           'https://storage.env-apikey-universe.test',
         );
-        const envReq = sinon
-          .stub(envUp.authClient, 'request')
-          .resolves({data: {}} as never);
-        await envUp.makeRequest(REQ_OPTS);
-        assert.strictEqual(envReq.calledOnce, true);
+        const envScope = nock(envUp.apiEndpoint)
+          .get('/')
+          .matchHeader('x-goog-api-key', 'test-api-key')
+          .reply(200, {});
+        await envUp.makeRequest({url: envUp.apiEndpoint});
+        envScope.done();
+      });
+
+      it('should allow API-key-only authConfig without projectId when GOOGLE_APPLICATION_CREDENTIALS points to another universe', async () => {
+        const savedGac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+        const savedProject = process.env.GOOGLE_CLOUD_PROJECT;
+        const savedGcloudProject = process.env.GCLOUD_PROJECT;
+        try {
+          process.env.GOOGLE_APPLICATION_CREDENTIALS = keyFile;
+          delete process.env.GOOGLE_CLOUD_PROJECT;
+          delete process.env.GCLOUD_PROJECT;
+
+          const noProjectUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            universeDomain: 'api-key-no-project.test',
+            authConfig: {apiKey: 'test-api-key'},
+            retryOptions: RETRY_OPTIONS,
+          });
+          const scope = nock(noProjectUp.apiEndpoint)
+            .get('/')
+            .matchHeader('x-goog-api-key', 'test-api-key')
+            .reply(200, {});
+          await noProjectUp.makeRequest({url: noProjectUp.apiEndpoint});
+          scope.done();
+        } finally {
+          if (savedGac === undefined) {
+            delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+          } else {
+            process.env.GOOGLE_APPLICATION_CREDENTIALS = savedGac;
+          }
+          if (savedProject === undefined) {
+            delete process.env.GOOGLE_CLOUD_PROJECT;
+          } else {
+            process.env.GOOGLE_CLOUD_PROJECT = savedProject;
+          }
+          if (savedGcloudProject === undefined) {
+            delete process.env.GCLOUD_PROJECT;
+          } else {
+            process.env.GCLOUD_PROJECT = savedGcloudProject;
+          }
+        }
       });
 
       it('should not mutate frozen clientOptions in authConfig', () => {

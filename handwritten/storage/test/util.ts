@@ -13,6 +13,9 @@
 // limitations under the License.
 
 import assert from 'assert';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import {describe, it, before, after, beforeEach, afterEach} from 'mocha';
 import Module from 'module';
 import * as sinon from 'sinon';
@@ -936,13 +939,127 @@ describe('universe domain', () => {
       assert.strictEqual(frozenOptions.universeDomain, ` ${OTHER_UNIVERSE} `);
     });
 
-    it('should preserve options.universeDomain for API-key-only options when configuredUniverse is omitted', () => {
-      const result = buildGoogleAuthOptions({
+    it('should preserve options.universeDomain for API-key-only options when configuredUniverse is omitted or whitespace', () => {
+      const omittedResult = buildGoogleAuthOptions({
         apiKey: 'test-api-key',
         universeDomain: ` ${OTHER_UNIVERSE} `,
       });
+      assert.strictEqual(omittedResult.universeDomain, OTHER_UNIVERSE);
+
+      const blankResult = buildGoogleAuthOptions(
+        {
+          apiKey: 'test-api-key',
+          universeDomain: ` ${OTHER_UNIVERSE} `,
+        },
+        '   ',
+      );
+      assert.strictEqual(blankResult.universeDomain, OTHER_UNIVERSE);
+
+      const overrideResult = buildGoogleAuthOptions(
+        {
+          apiKey: 'test-api-key',
+          universeDomain: 'from-options.test',
+        },
+        'from-configured.test',
+      );
+      assert.strictEqual(overrideResult.universeDomain, 'from-configured.test');
+    });
+
+    it('should preserve universeDomain for API-key-only options when clientOptions has only blank universe keys', () => {
+      const result = buildGoogleAuthOptions(
+        {
+          apiKey: 'test-api-key',
+          clientOptions: {
+            quotaProjectId: 'my-proj',
+            universeDomain: '   ',
+            universe_domain: '',
+          },
+        },
+        OTHER_UNIVERSE,
+      );
 
       assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
+      assert.deepStrictEqual(result.clientOptions, {quotaProjectId: 'my-proj'});
+    });
+
+    it('should strip top-level universeDomain and retain matching clientOptions universe keys for apiKey', async () => {
+      const camelResult = buildGoogleAuthOptions(
+        {
+          projectId: 'test-project',
+          apiKey: 'test-api-key',
+          universeDomain: OTHER_UNIVERSE,
+          clientOptions: {universeDomain: ` ${OTHER_UNIVERSE} `},
+        },
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual('universeDomain' in camelResult, false);
+      assert.strictEqual(
+        (camelResult.clientOptions as {universeDomain?: string}).universeDomain,
+        OTHER_UNIVERSE,
+      );
+      await assertUniverseDomain(new GoogleAuth(camelResult), OTHER_UNIVERSE);
+
+      const snakeResult = buildGoogleAuthOptions(
+        {
+          projectId: 'test-project',
+          apiKey: 'test-api-key',
+          universeDomain: OTHER_UNIVERSE,
+          clientOptions: {universe_domain: ` ${OTHER_UNIVERSE} `},
+        },
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual('universeDomain' in snakeResult, false);
+      assert.strictEqual(
+        (snakeResult.clientOptions as {universe_domain?: string})
+          .universe_domain,
+        OTHER_UNIVERSE,
+      );
+      await assertUniverseDomain(new GoogleAuth(snakeResult), OTHER_UNIVERSE);
+    });
+
+    it('should allow API-key-only client without projectId when GOOGLE_APPLICATION_CREDENTIALS points to another universe', async () => {
+      const savedGac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+      const savedProject = process.env.GOOGLE_CLOUD_PROJECT;
+      const savedGcloudProject = process.env.GCLOUD_PROJECT;
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-gac-'));
+      const keyFile = path.join(tmpDir, 'adc.json');
+      try {
+        fs.writeFileSync(
+          keyFile,
+          JSON.stringify({
+            type: 'service_account',
+            project_id: 'adc-project',
+            client_email: 'adc@example.iam.gserviceaccount.com',
+            private_key: 'fake-key',
+          }),
+        );
+        process.env.GOOGLE_APPLICATION_CREDENTIALS = keyFile;
+        delete process.env.GOOGLE_CLOUD_PROJECT;
+        delete process.env.GCLOUD_PROJECT;
+
+        const auth = new GoogleAuth(
+          buildGoogleAuthOptions({apiKey: 'test-api-key'}, OTHER_UNIVERSE),
+        );
+        await assertUniverseDomain(auth, OTHER_UNIVERSE);
+        assert.strictEqual(await auth.getUniverseDomain(), OTHER_UNIVERSE);
+      } finally {
+        if (savedGac === undefined) {
+          delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+        } else {
+          process.env.GOOGLE_APPLICATION_CREDENTIALS = savedGac;
+        }
+        if (savedProject === undefined) {
+          delete process.env.GOOGLE_CLOUD_PROJECT;
+        } else {
+          process.env.GOOGLE_CLOUD_PROJECT = savedProject;
+        }
+        if (savedGcloudProject === undefined) {
+          delete process.env.GCLOUD_PROJECT;
+        } else {
+          process.env.GCLOUD_PROJECT = savedGcloudProject;
+        }
+        fs.rmSync(tmpDir, {recursive: true, force: true});
+      }
     });
 
     it('should resolve API-key-only options to googleapis.com when universeDomain is unset', async () => {
@@ -981,19 +1098,27 @@ describe('universe domain', () => {
     });
 
     it('should strip universeDomain when apiKey is combined with another auth option or clientOptions universe', () => {
-      const negativeCases: Array<Parameters<typeof buildGoogleAuthOptions>[0]> =
-        [
-          {
+      type AuthOpts = Parameters<typeof buildGoogleAuthOptions>[0];
+      const negativeCases: Array<{name: string; opts: AuthOpts}> = [
+        {
+          name: 'keyFilename',
+          opts: {
             apiKey: 'test-api-key',
             keyFilename: '/path/to/key.json',
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'keyFile',
+          opts: {
             apiKey: 'test-api-key',
             keyFile: '/path/to/key.json',
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'credentials',
+          opts: {
             apiKey: 'test-api-key',
             credentials: {
               type: 'service_account',
@@ -1002,27 +1127,42 @@ describe('universe domain', () => {
             },
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'authClient',
+          opts: {
             apiKey: 'test-api-key',
             authClient: new OAuth2Client(),
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'auth',
+          opts: {
             apiKey: 'test-api-key',
             auth: new GoogleAuth(),
             universeDomain: OTHER_UNIVERSE,
-          } as unknown as Parameters<typeof buildGoogleAuthOptions>[0],
-          {
+          } as unknown as AuthOpts,
+        },
+        {
+          name: 'clientOptions.universeDomain',
+          opts: {
             apiKey: 'test-api-key',
             clientOptions: {universeDomain: OTHER_UNIVERSE},
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'clientOptions.universe_domain',
+          opts: {
             apiKey: 'test-api-key',
             clientOptions: {universe_domain: OTHER_UNIVERSE},
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'clientOptions.credentials',
+          opts: {
             apiKey: 'test-api-key',
             clientOptions: {
               credentials: {
@@ -1031,22 +1171,112 @@ describe('universe domain', () => {
             },
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'clientOptions.key',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {key: 'fake-private-key'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.keyFile',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {keyFile: '/path/to/key.pem'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.keyFilename',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {keyFilename: '/path/to/key.pem'} as Record<
+              string,
+              unknown
+            >,
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.email',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {email: 'sa@example.iam.gserviceaccount.com'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.subject',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {subject: 'user@example.com'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.keyId',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {keyId: 'key-id'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.clientId',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {clientId: 'oauth-client-id'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.client_id',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {client_id: 'oauth-client-id'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.clientSecret',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {clientSecret: 'oauth-client-secret'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'clientOptions.client_secret',
+          opts: {
+            apiKey: 'test-api-key',
+            clientOptions: {client_secret: 'oauth-client-secret'},
+            universeDomain: OTHER_UNIVERSE,
+          },
+        },
+        {
+          name: 'whitespace apiKey',
+          opts: {
             apiKey: '   ',
             universeDomain: OTHER_UNIVERSE,
           },
-          {
+        },
+        {
+          name: 'nested clientOptions.apiKey only',
+          opts: {
             clientOptions: {apiKey: 'nested-api-key'},
             universeDomain: OTHER_UNIVERSE,
           },
-        ];
+        },
+      ];
 
-      for (const opts of negativeCases) {
+      for (const {name, opts} of negativeCases) {
         const result = buildGoogleAuthOptions(opts, OTHER_UNIVERSE);
         assert.strictEqual(
           'universeDomain' in result,
           false,
-          `expected universeDomain to be stripped for ${JSON.stringify(Object.keys(opts))}`,
+          `expected universeDomain to be stripped for ${name}`,
         );
       }
     });
