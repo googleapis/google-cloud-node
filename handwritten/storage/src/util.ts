@@ -501,13 +501,13 @@ export function resolveConfiguredUniverseDomain(
  * `universe_domain`) so `GoogleAuth` does not copy the client's configured
  * universe into `this.clientOptions.universeDomain` and overwrite
  * credential-derived `client.universeDomain` values (such as `.pem`/`.p12`
- * clients where `jsonContent` is `null`), except when a direct non-empty
- * string `apiKey` is the sole auth option (with none of `authClient`,
- * `credentials`, `keyFilename`, `keyFile`, `auth`, credential/OAuth options in
- * `clientOptions`, or a non-empty `clientOptions.universeDomain` /
- * `clientOptions.universe_domain` set). In that API-key-only case, the
- * resolved `universeDomain` is preserved because API keys have no embedded
- * universe domain.
+ * clients where `jsonContent` is `null`), except when a direct non-empty,
+ * non-whitespace string `apiKey` is the sole auth option (with none of
+ * `authClient`, `credentials`, `keyFilename`, `keyFile`, `auth`,
+ * credential/OAuth options in `clientOptions`, or a non-empty
+ * `clientOptions.universeDomain` / `clientOptions.universe_domain` set). In
+ * that API-key-only case, the resolved `universeDomain` is preserved because
+ * API keys have no embedded universe domain.
  *
  * When `options.authClient` is not provided, throws if
  * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
@@ -700,6 +700,12 @@ class UniverseDomainMismatchError extends Error {}
  */
 export interface AssertUniverseDomainOptions {
   showCustomEndpointHint?: boolean;
+  /**
+   * When true, validate `googleAuth.jsonContent` even when the active client
+   * is an API-key-only `JWT` (used by `signBlob`, because `GoogleAuth.sign()`
+   * falls back to `getCredentials()`, which reads `jsonContent`).
+   */
+  validateJsonContentForApiKey?: boolean;
 }
 
 /**
@@ -744,12 +750,20 @@ export async function assertUniverseDomain(
         keyId?: unknown;
         _clientId?: unknown;
         _clientSecret?: unknown;
+        refreshHandler?: unknown;
+        credentials?: {
+          access_token?: unknown;
+          id_token?: unknown;
+          refresh_token?: unknown;
+        };
       }
     | undefined;
   // When projectId is omitted, GoogleAuth.getClient() may read
   // GOOGLE_APPLICATION_CREDENTIALS to discover projectId and populate
   // googleAuth.jsonContent even though the active client is an API-key-only
-  // JWT. Skip jsonContent in that case and validate client.universeDomain.
+  // JWT. Skip jsonContent for request auth in that case (unless
+  // validateJsonContentForApiKey is set, e.g. for signBlob) and still validate
+  // client.universeDomain.
   const isApiKeyOnlyJwt =
     isA(client, JWT) &&
     typeof jwtLike?.apiKey === 'string' &&
@@ -760,9 +774,14 @@ export async function assertUniverseDomain(
     !jwtLike.subject &&
     !jwtLike.keyId &&
     !jwtLike._clientId &&
-    !jwtLike._clientSecret;
+    !jwtLike._clientSecret &&
+    !jwtLike.refreshHandler &&
+    !jwtLike.credentials?.access_token &&
+    !jwtLike.credentials?.id_token &&
+    (!jwtLike.credentials?.refresh_token ||
+      jwtLike.credentials.refresh_token === 'jwt-placeholder');
   const found = [
-    isApiKeyOnlyJwt
+    isApiKeyOnlyJwt && !options?.validateJsonContentForApiKey
       ? undefined
       : universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     // Credentials of a VM report the default universe domain wherever the VM
@@ -828,11 +847,10 @@ export async function signBlob(
   endpoint?: string,
   options?: AssertUniverseDomainOptions,
 ) {
-  const normalizedUniverse = await assertUniverseDomain(
-    auth,
-    universeDomain,
-    options,
-  );
+  const normalizedUniverse = await assertUniverseDomain(auth, universeDomain, {
+    ...options,
+    validateJsonContentForApiKey: true,
+  });
   return auth.sign(
     data,
     endpoint ||

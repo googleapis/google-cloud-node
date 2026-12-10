@@ -15,8 +15,10 @@
 import assert from 'assert';
 import {describe, it, beforeEach, before, afterEach, after} from 'mocha';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
 import * as mockery from 'mockery';
 import nock from 'nock';
+import * as os from 'os';
 import * as path from 'path';
 import * as sinon from 'sinon';
 import {Readable, Writable} from 'stream';
@@ -42,7 +44,7 @@ import {
   GaxiosResponse,
   GaxiosOptionsPrepared,
 } from 'gaxios';
-import {OAuth2Client} from 'google-auth-library';
+import {GoogleAuth, OAuth2Client} from 'google-auth-library';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
 import {getDirName} from '../src/util.js';
 import {FileExceptionMessages} from '../src/file.js';
@@ -3019,13 +3021,33 @@ describe('resumable-upload', () => {
       });
 
       it('should allow API-key-only authConfig without projectId when GOOGLE_APPLICATION_CREDENTIALS points to another universe', async () => {
-        const savedGac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-        const savedProject = process.env.GOOGLE_CLOUD_PROJECT;
-        const savedGcloudProject = process.env.GCLOUD_PROJECT;
+        const envKeys = [
+          'GOOGLE_APPLICATION_CREDENTIALS',
+          'google_application_credentials',
+          'GOOGLE_CLOUD_PROJECT',
+          'google_cloud_project',
+          'GCLOUD_PROJECT',
+          'gcloud_project',
+        ] as const;
+        const savedEnv = Object.fromEntries(
+          envKeys.map(k => [k, process.env[k]]),
+        );
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-up-gac-'));
+        const adcFile = path.join(tmpDir, 'adc.json');
         try {
-          process.env.GOOGLE_APPLICATION_CREDENTIALS = keyFile;
-          delete process.env.GOOGLE_CLOUD_PROJECT;
-          delete process.env.GCLOUD_PROJECT;
+          fs.writeFileSync(
+            adcFile,
+            JSON.stringify({
+              type: 'service_account',
+              project_id: 'adc-project',
+              client_email: 'adc@example.iam.gserviceaccount.com',
+              private_key: 'fake-key',
+            }),
+          );
+          for (const k of envKeys) {
+            delete process.env[k];
+          }
+          process.env.GOOGLE_APPLICATION_CREDENTIALS = adcFile;
 
           const noProjectUp = upload({
             bucket: BUCKET,
@@ -3040,22 +3062,16 @@ describe('resumable-upload', () => {
             .reply(200, {});
           await noProjectUp.makeRequest({url: noProjectUp.apiEndpoint});
           scope.done();
+          assert.ok((noProjectUp.authClient as GoogleAuth).jsonContent);
         } finally {
-          if (savedGac === undefined) {
-            delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
-          } else {
-            process.env.GOOGLE_APPLICATION_CREDENTIALS = savedGac;
+          for (const k of envKeys) {
+            if (savedEnv[k] === undefined) {
+              delete process.env[k];
+            } else {
+              process.env[k] = savedEnv[k];
+            }
           }
-          if (savedProject === undefined) {
-            delete process.env.GOOGLE_CLOUD_PROJECT;
-          } else {
-            process.env.GOOGLE_CLOUD_PROJECT = savedProject;
-          }
-          if (savedGcloudProject === undefined) {
-            delete process.env.GCLOUD_PROJECT;
-          } else {
-            process.env.GCLOUD_PROJECT = savedGcloudProject;
-          }
+          fs.rmSync(tmpDir, {recursive: true, force: true});
         }
       });
 

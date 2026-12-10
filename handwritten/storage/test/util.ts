@@ -23,6 +23,7 @@ import {
   Compute,
   DEFAULT_UNIVERSE,
   GoogleAuth,
+  JWT,
   JWTInput,
   OAuth2Client,
   PassThroughClient,
@@ -472,6 +473,172 @@ describe('universe domain', () => {
       );
     });
 
+    it('should ignore jsonContent for an API-key-only JWT while still validating client.universeDomain', async () => {
+      const apiKeyJwt = new JWT({
+        apiKey: 'test-api-key',
+        universeDomain: OTHER_UNIVERSE,
+      });
+      const auth = {
+        getClient: async () => apiKeyJwt,
+        jsonContent: serviceAccount(DEFAULT_UNIVERSE),
+      };
+
+      await assertUniverseDomain(auth, OTHER_UNIVERSE);
+      await assert.rejects(
+        assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+        MISMATCH,
+      );
+    });
+
+    it('should recognize an API-key-only JWT created by another copy of the auth library', async () => {
+      const client = new (class JWT {
+        apiKey = 'test-api-key';
+        universeDomain = OTHER_UNIVERSE;
+      })();
+      const auth = {
+        getClient: async () => client,
+        jsonContent: serviceAccount(DEFAULT_UNIVERSE),
+      };
+
+      await assertUniverseDomain(auth, OTHER_UNIVERSE);
+      await assert.rejects(
+        assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+        MISMATCH,
+      );
+    });
+
+    it('should still validate jsonContent when a JWT has non-API-key credentials or blank apiKey', async () => {
+      const cases: Array<{name: string; makeClient: () => JWT}> = [
+        {
+          name: 'whitespace apiKey',
+          makeClient: () =>
+            new JWT({apiKey: '   ', universeDomain: OTHER_UNIVERSE}),
+        },
+        {
+          name: 'email',
+          makeClient: () =>
+            new JWT({
+              apiKey: 'test-api-key',
+              email: 'sa@example.iam.gserviceaccount.com',
+              universeDomain: OTHER_UNIVERSE,
+            }),
+        },
+        {
+          name: 'key',
+          makeClient: () =>
+            new JWT({
+              apiKey: 'test-api-key',
+              key: 'fake-key',
+              universeDomain: OTHER_UNIVERSE,
+            }),
+        },
+        {
+          name: 'keyFile',
+          makeClient: () =>
+            new JWT({
+              apiKey: 'test-api-key',
+              keyFile: '/path/to/key.pem',
+              universeDomain: OTHER_UNIVERSE,
+            }),
+        },
+        {
+          name: 'subject',
+          makeClient: () =>
+            new JWT({
+              apiKey: 'test-api-key',
+              subject: 'user@example.com',
+              universeDomain: OTHER_UNIVERSE,
+            }),
+        },
+        {
+          name: 'keyId',
+          makeClient: () =>
+            new JWT({
+              apiKey: 'test-api-key',
+              keyId: 'key-id',
+              universeDomain: OTHER_UNIVERSE,
+            }),
+        },
+        {
+          name: 'clientId',
+          makeClient: () =>
+            new JWT({
+              apiKey: 'test-api-key',
+              clientId: 'oauth-client-id',
+              universeDomain: OTHER_UNIVERSE,
+            }),
+        },
+        {
+          name: 'clientSecret',
+          makeClient: () =>
+            new JWT({
+              apiKey: 'test-api-key',
+              clientSecret: 'oauth-client-secret',
+              universeDomain: OTHER_UNIVERSE,
+            }),
+        },
+        {
+          name: 'refreshHandler',
+          makeClient: () => {
+            const client = new JWT({
+              apiKey: 'test-api-key',
+              universeDomain: OTHER_UNIVERSE,
+            });
+            client.refreshHandler = async () => ({
+              access_token: 'tok',
+              expiry_date: Date.now() + 60_000,
+            });
+            return client;
+          },
+        },
+        {
+          name: 'credentials.access_token',
+          makeClient: () => {
+            const client = new JWT({
+              apiKey: 'test-api-key',
+              universeDomain: OTHER_UNIVERSE,
+            });
+            client.setCredentials({access_token: 'tok'});
+            return client;
+          },
+        },
+        {
+          name: 'credentials.id_token',
+          makeClient: () => {
+            const client = new JWT({
+              apiKey: 'test-api-key',
+              universeDomain: OTHER_UNIVERSE,
+            });
+            client.setCredentials({id_token: 'id-tok'});
+            return client;
+          },
+        },
+        {
+          name: 'non-placeholder credentials.refresh_token',
+          makeClient: () => {
+            const client = new JWT({
+              apiKey: 'test-api-key',
+              universeDomain: OTHER_UNIVERSE,
+            });
+            client.setCredentials({refresh_token: 'real-refresh-token'});
+            return client;
+          },
+        },
+      ];
+
+      for (const {name, makeClient} of cases) {
+        const auth = {
+          getClient: async () => makeClient(),
+          jsonContent: serviceAccount(DEFAULT_UNIVERSE),
+        };
+        await assert.rejects(
+          assertUniverseDomain(auth, OTHER_UNIVERSE),
+          MISMATCH,
+          `expected jsonContent mismatch for ${name}`,
+        );
+      }
+    });
+
     describe('credentials of a VM', () => {
       let lookup: sinon.SinonStub;
 
@@ -725,6 +892,77 @@ describe('universe domain', () => {
         },
       );
       assert.strictEqual(sign.called, false);
+    });
+
+    it('should reject signBlob when API-key-only GoogleAuth has mismatched jsonContent from GOOGLE_APPLICATION_CREDENTIALS', async () => {
+      const envKeys = [
+        'GOOGLE_APPLICATION_CREDENTIALS',
+        'google_application_credentials',
+        'GOOGLE_CLOUD_PROJECT',
+        'google_cloud_project',
+        'GCLOUD_PROJECT',
+        'gcloud_project',
+      ] as const;
+      const savedEnv = Object.fromEntries(
+        envKeys.map(k => [k, process.env[k]]),
+      );
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-sign-gac-'));
+      const defaultAdcFile = path.join(tmpDir, 'default-adc.json');
+      const otherAdcFile = path.join(tmpDir, 'other-adc.json');
+      try {
+        fs.writeFileSync(
+          defaultAdcFile,
+          JSON.stringify({
+            ...serviceAccount(DEFAULT_UNIVERSE),
+            project_id: 'default-proj',
+          }),
+        );
+        fs.writeFileSync(
+          otherAdcFile,
+          JSON.stringify({
+            ...serviceAccount(OTHER_UNIVERSE),
+            project_id: 'other-proj',
+          }),
+        );
+        for (const k of envKeys) {
+          delete process.env[k];
+        }
+
+        // Non-default target with default-universe ADC file
+        process.env.GOOGLE_APPLICATION_CREDENTIALS = defaultAdcFile;
+        const nonDefaultAuth = new GoogleAuth(
+          buildGoogleAuthOptions({apiKey: 'test-api-key'}, OTHER_UNIVERSE),
+        );
+        const sign1 = sandbox.stub(nonDefaultAuth, 'sign');
+        await assert.rejects(
+          signBlob(nonDefaultAuth, OTHER_UNIVERSE, 'data'),
+          MISMATCH,
+        );
+        assert.ok(nonDefaultAuth.jsonContent);
+        assert.strictEqual(sign1.called, false);
+
+        // Default target with non-default ADC file
+        process.env.GOOGLE_APPLICATION_CREDENTIALS = otherAdcFile;
+        const defaultAuth = new GoogleAuth(
+          buildGoogleAuthOptions({apiKey: 'test-api-key'}),
+        );
+        const sign2 = sandbox.stub(defaultAuth, 'sign');
+        await assert.rejects(
+          signBlob(defaultAuth, DEFAULT_UNIVERSE, 'data'),
+          MISMATCH,
+        );
+        assert.ok(defaultAuth.jsonContent);
+        assert.strictEqual(sign2.called, false);
+      } finally {
+        for (const k of envKeys) {
+          if (savedEnv[k] === undefined) {
+            delete process.env[k];
+          } else {
+            process.env[k] = savedEnv[k];
+          }
+        }
+        fs.rmSync(tmpDir, {recursive: true, force: true});
+      }
     });
   });
 
@@ -1018,9 +1256,17 @@ describe('universe domain', () => {
     });
 
     it('should allow API-key-only client without projectId when GOOGLE_APPLICATION_CREDENTIALS points to another universe', async () => {
-      const savedGac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-      const savedProject = process.env.GOOGLE_CLOUD_PROJECT;
-      const savedGcloudProject = process.env.GCLOUD_PROJECT;
+      const envKeys = [
+        'GOOGLE_APPLICATION_CREDENTIALS',
+        'google_application_credentials',
+        'GOOGLE_CLOUD_PROJECT',
+        'google_cloud_project',
+        'GCLOUD_PROJECT',
+        'gcloud_project',
+      ] as const;
+      const savedEnv = Object.fromEntries(
+        envKeys.map(k => [k, process.env[k]]),
+      );
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-gac-'));
       const keyFile = path.join(tmpDir, 'adc.json');
       try {
@@ -1033,33 +1279,55 @@ describe('universe domain', () => {
             private_key: 'fake-key',
           }),
         );
+        for (const k of envKeys) {
+          delete process.env[k];
+        }
         process.env.GOOGLE_APPLICATION_CREDENTIALS = keyFile;
-        delete process.env.GOOGLE_CLOUD_PROJECT;
-        delete process.env.GCLOUD_PROJECT;
 
         const auth = new GoogleAuth(
           buildGoogleAuthOptions({apiKey: 'test-api-key'}, OTHER_UNIVERSE),
         );
         await assertUniverseDomain(auth, OTHER_UNIVERSE);
+        assert.ok(auth.jsonContent);
         assert.strictEqual(await auth.getUniverseDomain(), OTHER_UNIVERSE);
       } finally {
-        if (savedGac === undefined) {
-          delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
-        } else {
-          process.env.GOOGLE_APPLICATION_CREDENTIALS = savedGac;
-        }
-        if (savedProject === undefined) {
-          delete process.env.GOOGLE_CLOUD_PROJECT;
-        } else {
-          process.env.GOOGLE_CLOUD_PROJECT = savedProject;
-        }
-        if (savedGcloudProject === undefined) {
-          delete process.env.GCLOUD_PROJECT;
-        } else {
-          process.env.GCLOUD_PROJECT = savedGcloudProject;
+        for (const k of envKeys) {
+          if (savedEnv[k] === undefined) {
+            delete process.env[k];
+          } else {
+            process.env[k] = savedEnv[k];
+          }
         }
         fs.rmSync(tmpDir, {recursive: true, force: true});
       }
+    });
+
+    it('should use options.universeDomain for clientOptions conflict and matching checks when configuredUniverse is omitted', () => {
+      assert.throws(
+        () =>
+          buildGoogleAuthOptions({
+            universeDomain: OTHER_UNIVERSE,
+            clientOptions: {universeDomain: DEFAULT_UNIVERSE},
+          }),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            `The configured universe domain (${OTHER_UNIVERSE}) does not match the universe domain in clientOptions (${DEFAULT_UNIVERSE}). ` +
+              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
+          );
+          return true;
+        },
+      );
+
+      const matched = buildGoogleAuthOptions({
+        universeDomain: OTHER_UNIVERSE,
+        clientOptions: {universeDomain: ` ${OTHER_UNIVERSE} `},
+      });
+      assert.strictEqual('universeDomain' in matched, false);
+      assert.strictEqual(
+        (matched.clientOptions as {universeDomain?: string}).universeDomain,
+        OTHER_UNIVERSE,
+      );
     });
 
     it('should resolve API-key-only options to googleapis.com when universeDomain is unset', async () => {

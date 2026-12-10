@@ -1802,7 +1802,10 @@ describe('Storage', () => {
               credentials: DEFAULT_UNIVERSE_CREDENTIALS,
               universeDomain: OTHER_UNIVERSE,
             }),
-          RangeError,
+          {
+            name: 'RangeError',
+            message: /API Keys and Credentials are mutually exclusive/,
+          },
         );
       });
 
@@ -1828,9 +1831,17 @@ describe('Storage', () => {
       });
 
       it('should allow API-key-only clients without projectId when GOOGLE_APPLICATION_CREDENTIALS points to another universe', async () => {
-        const savedGac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-        const savedProject = process.env.GOOGLE_CLOUD_PROJECT;
-        const savedGcloudProject = process.env.GCLOUD_PROJECT;
+        const envKeys = [
+          'GOOGLE_APPLICATION_CREDENTIALS',
+          'google_application_credentials',
+          'GOOGLE_CLOUD_PROJECT',
+          'google_cloud_project',
+          'GCLOUD_PROJECT',
+          'gcloud_project',
+        ] as const;
+        const savedEnv = Object.fromEntries(
+          envKeys.map(k => [k, process.env[k]]),
+        );
         const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-apikey-'));
         const adcFile = path.join(tmpDir, 'adc.json');
         try {
@@ -1841,9 +1852,10 @@ describe('Storage', () => {
               project_id: PROJECT_ID,
             }),
           );
+          for (const k of envKeys) {
+            delete process.env[k];
+          }
           process.env.GOOGLE_APPLICATION_CREDENTIALS = adcFile;
-          delete process.env.GOOGLE_CLOUD_PROJECT;
-          delete process.env.GCLOUD_PROJECT;
 
           const s = new Storage({
             apiKey: 'test-api-key',
@@ -1859,6 +1871,7 @@ describe('Storage', () => {
             } as never);
 
           await s.getBuckets();
+          assert.ok(s.storageTransport.authClient.jsonContent);
           assert.strictEqual(gaxiosReq.calledOnce, true);
           const callOpts = gaxiosReq.firstCall.args[0];
           assert.ok(callOpts);
@@ -1870,20 +1883,12 @@ describe('Storage', () => {
           const headers = new Headers(callOpts.headers);
           assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
         } finally {
-          if (savedGac === undefined) {
-            delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
-          } else {
-            process.env.GOOGLE_APPLICATION_CREDENTIALS = savedGac;
-          }
-          if (savedProject === undefined) {
-            delete process.env.GOOGLE_CLOUD_PROJECT;
-          } else {
-            process.env.GOOGLE_CLOUD_PROJECT = savedProject;
-          }
-          if (savedGcloudProject === undefined) {
-            delete process.env.GCLOUD_PROJECT;
-          } else {
-            process.env.GCLOUD_PROJECT = savedGcloudProject;
+          for (const k of envKeys) {
+            if (savedEnv[k] === undefined) {
+              delete process.env[k];
+            } else {
+              process.env[k] = savedEnv[k];
+            }
           }
           fs.rmSync(tmpDir, {recursive: true, force: true});
         }
@@ -1933,9 +1938,15 @@ describe('Storage', () => {
             } as never);
 
           await s.getBuckets();
+          assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
           assert.strictEqual(gaxiosReq.calledOnce, true);
           const callOpts = gaxiosReq.firstCall.args[0];
           assert.ok(callOpts);
+          assert.ok(
+            callOpts.url
+              ?.toString()
+              .startsWith(`https://storage.${OTHER_UNIVERSE}/`),
+          );
           const headers = new Headers(callOpts.headers);
           assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
         }
