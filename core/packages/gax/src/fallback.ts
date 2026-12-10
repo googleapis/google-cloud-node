@@ -404,7 +404,10 @@ export class GrpcClient {
 
     const protocol = opts.protocol || 'https';
 
-    let servicePath = opts.servicePath;
+    let servicePath =
+      opts.servicePath ||
+      (opts as {apiEndpoint?: string}).apiEndpoint ||
+      this._servicePath;
     if (
       !servicePath &&
       universeDomain === DEFAULT_UNIVERSE &&
@@ -423,13 +426,14 @@ export class GrpcClient {
     const match = servicePath!.match(/^(.*):(\d+)$/);
     if (match) {
       servicePath = match[1];
-      servicePort = parseInt(match[2]);
+      servicePort = parseInt(match[2], 10);
     }
-    if (opts.port) {
-      servicePort =
-        typeof opts.port === 'string' ? parseInt(opts.port, 10) : opts.port;
+    const parsedOptsPort =
+      typeof opts.port === 'string' ? parseInt(opts.port, 10) : opts.port;
+    if (parsedOptsPort && !Number.isNaN(parsedOptsPort)) {
+      servicePort = parsedOptsPort;
     } else if (!servicePort) {
-      servicePort = 443;
+      servicePort = this._port && !Number.isNaN(this._port) ? this._port : 443;
     }
 
     const encoder = fallbackRest.encodeRequest;
