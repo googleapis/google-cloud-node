@@ -219,8 +219,8 @@ export class GrpcClient {
       // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
       // copies it into clientOptions and getUniverseDomain() returns the client's
       // own configured value instead of the credential's, making validation a no-op.
-      // Keep it when apiKey is the only auth option since API keys have no
-      // embedded universe domain.
+      // Forward the resolved universe domain when apiKey is the only auth option
+      // since API keys have no embedded universe domain.
       const isApiKeyOnly = Boolean(
         options.apiKey &&
         !options.credentials &&
@@ -229,7 +229,12 @@ export class GrpcClient {
         !options.authClient &&
         !options.clientOptions?.universeDomain,
       );
-      if (!isApiKeyOnly) {
+      if (isApiKeyOnly) {
+        authOptions.universeDomain = resolveUniverseDomain(
+          options.universeDomain,
+          (options as {universe_domain?: string}).universe_domain,
+        );
+      } else {
         delete authOptions.universeDomain;
       }
       this.auth = new GoogleAuth(authOptions);
