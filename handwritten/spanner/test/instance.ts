@@ -427,6 +427,79 @@ describe('Instance', () => {
         });
       });
     });
+
+    it('should quote PostgreSQL database names for both enum and string dialects', done => {
+      const expectedCalls: Array<
+        inst.CreateDatabaseOptions['databaseDialect']
+      > = [Spanner.POSTGRESQL, 'POSTGRESQL'];
+      let seen = 0;
+
+      instance.request = config => {
+        assert.strictEqual(
+          config.reqOpts.createStatement,
+          `CREATE DATABASE "${NAME}"`,
+        );
+        seen++;
+        if (seen === expectedCalls.length) {
+          done();
+        }
+      };
+
+      for (const databaseDialect of expectedCalls) {
+        instance.createDatabase(NAME, {databaseDialect}, assert.ifError);
+      }
+    });
+
+    it('should not allow options to override parent or createStatement', done => {
+      instance.request = config => {
+        assert.strictEqual(config.reqOpts.parent, instance.formattedName_);
+        assert.strictEqual(
+          config.reqOpts.createStatement,
+          'CREATE DATABASE `' + NAME + '`',
+        );
+        done();
+      };
+
+      instance.createDatabase(
+        NAME,
+        {
+          parent: 'projects/other-proj/instances/other-inst',
+          createStatement: 'CREATE DATABASE `injected`',
+        },
+        assert.ifError,
+      );
+    });
+
+    it('should reject injected database names without sending an RPC', done => {
+      instance.request = () => {
+        assert.fail('request should not be called for invalid database ID');
+      };
+
+      instance.createDatabase(
+        "demo_db` OPTIONS (version_retention_period = '1h') --",
+        err => {
+          assert(err instanceof Error);
+          assert.match(err.message, /Invalid database ID/);
+          done();
+        },
+      );
+    });
+
+    it('should reject PostgreSQL injected database names without sending an RPC', done => {
+      instance.request = () => {
+        assert.fail('request should not be called for invalid database ID');
+      };
+
+      instance.createDatabase(
+        'demo_pg" OWNER "other',
+        {databaseDialect: Spanner.POSTGRESQL},
+        err => {
+          assert(err instanceof Error);
+          assert.match(err.message, /Invalid database ID/);
+          done();
+        },
+      );
+    });
   });
 
   describe('database', () => {

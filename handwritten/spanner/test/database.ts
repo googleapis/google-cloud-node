@@ -386,6 +386,26 @@ describe('Database', () => {
       calledWith.createMethod(null, options, done);
     });
 
+    it('should reject invalid database names in createMethod via createDatabaseRequest_', done => {
+      const badName = "demo_db` OPTIONS (version_retention_period = '1h') --";
+      const instanceInstance = Object.assign({}, INSTANCE, {
+        createDatabaseRequest_: Instance.prototype.createDatabaseRequest_,
+        request() {
+          assert.fail('request should not be called for invalid database ID');
+        },
+      });
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const database: any = new Database(instanceInstance, badName);
+      const calledWith = database.calledWith_[0];
+
+      calledWith.createMethod(null, {}, (err: Error) => {
+        assert(err instanceof Error);
+        assert.match(err.message, /Invalid database ID/);
+        done();
+      });
+    });
+
     it('should set the commonHeaders_', () => {
       assert.deepStrictEqual(database.commonHeaders_, {
         [CLOUD_RESOURCE_HEADER]: database.formattedName_,
@@ -3644,6 +3664,30 @@ describe('Database', () => {
       database.getDatabaseDialect((err, result) => {
         assert.ifError(err);
         assert.strictEqual(result, databaseDialect);
+        done();
+      });
+    });
+
+    it('should reject with the underlying error in promise mode when getMetadata fails', async () => {
+      const metadataError = new Error('metadata failed');
+      database.getMetadata = async () => {
+        throw metadataError;
+      };
+
+      await assert.rejects(
+        () => database.getDatabaseDialect(),
+        err => err === metadataError,
+      );
+    });
+
+    it('should pass the underlying error to callback when getMetadata fails', done => {
+      const metadataError = new Error('metadata failed');
+      database.getMetadata = async () => {
+        throw metadataError;
+      };
+
+      database.getDatabaseDialect(err => {
+        assert.strictEqual(err, metadataError);
         done();
       });
     });

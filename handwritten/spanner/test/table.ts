@@ -338,6 +338,103 @@ describe('Table', () => {
       };
       table.delete(gaxOptions, assert.ifError);
     });
+
+    it('should preserve schema when dialect is unspecified', async () => {
+      tableWithSchema.database = {
+        getDatabaseDialect: () => undefined,
+        updateSchema: schema => {
+          assert.strictEqual(schema, 'DROP TABLE `schema`.`table-name`');
+        },
+      };
+
+      await tableWithSchema.delete();
+    });
+
+    it('should reject GoogleSQL backtick injection in promise mode without calling updateSchema', async () => {
+      const injectedTable = new Table(DATABASE, 'target_tbl` --.tmp');
+      let updateCalled = false;
+      injectedTable.database = {
+        getDatabaseDialect: () => 'GOOGLE_STANDARD_SQL',
+        updateSchema: () => {
+          updateCalled = true;
+        },
+      };
+
+      await assert.rejects(
+        () => injectedTable.delete(),
+        /Invalid GoogleSQL identifier/,
+      );
+      assert.strictEqual(updateCalled, false);
+    });
+
+    it('should deliver validation errors to callback in callback mode', done => {
+      const injectedTable = new Table(DATABASE, 'target_tbl` --.tmp');
+      let updateCalled = false;
+      injectedTable.database = {
+        getDatabaseDialect: () => 'GOOGLE_STANDARD_SQL',
+        updateSchema: () => {
+          updateCalled = true;
+        },
+      };
+
+      injectedTable.delete(err => {
+        assert(err instanceof Error);
+        assert.match(err.message, /Invalid GoogleSQL identifier/);
+        assert.strictEqual(updateCalled, false);
+        done();
+      });
+    });
+
+    it('should reject multi-dot table names before calling getDatabaseDialect', async () => {
+      const multiDotTable = new Table(DATABASE, 'a.b.c');
+      let dialectCalled = false;
+      multiDotTable.database = {
+        getDatabaseDialect: () => {
+          dialectCalled = true;
+          return 'GOOGLE_STANDARD_SQL';
+        },
+        updateSchema: () => {
+          assert.fail('updateSchema should not be called');
+        },
+      };
+
+      await assert.rejects(() => multiDotTable.delete(), /Invalid table name/);
+      assert.strictEqual(dialectCalled, false);
+    });
+
+    it('should escape double quotes in PostgreSQL table.drop()', async () => {
+      const pgTable = new Table(DATABASE, 'tenant_a.tmp", "target_tbl" --');
+      let capturedSchema = '';
+      pgTable.database = {
+        getDatabaseDialect: () => 'POSTGRESQL',
+        updateSchema: schema => {
+          capturedSchema = schema;
+        },
+      };
+
+      await pgTable.drop();
+      assert.strictEqual(
+        capturedSchema,
+        'DROP TABLE "tenant_a"."tmp"", ""target_tbl"" --"',
+      );
+    });
+
+    it('should deliver getDatabaseDialect errors to callback in callback mode', done => {
+      const dialectError = new Error('dialect lookup failed');
+      table.database = {
+        getDatabaseDialect: async () => {
+          throw dialectError;
+        },
+        updateSchema: () => {
+          assert.fail('updateSchema should not be called');
+        },
+      };
+
+      table.delete(err => {
+        assert.strictEqual(err, dialectError);
+        done();
+      });
+    });
   });
 
   describe('deleteRows', () => {
