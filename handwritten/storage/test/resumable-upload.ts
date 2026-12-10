@@ -2951,6 +2951,37 @@ describe('resumable-upload', () => {
       });
 
       it('should allow API-key-only authConfig with cfg.universeDomain, authConfig.universeDomain, and GOOGLE_CLOUD_UNIVERSE_DOMAIN without mutating inputs', async () => {
+        const assertApiKeyRequest = async (
+          targetUp: {
+            apiEndpoint: string;
+            makeRequest(opts: GaxiosOptions): Promise<unknown>;
+          },
+          expectedEndpoint: string,
+        ) => {
+          let capturedUrl: string | undefined;
+          let capturedHeaders: Headers | undefined;
+          await targetUp.makeRequest({
+            url: targetUp.apiEndpoint,
+            adapter: async (opts: GaxiosOptions) => {
+              capturedUrl = opts.url?.toString();
+              capturedHeaders = new Headers(opts.headers);
+              return {
+                status: 200,
+                statusText: 'OK',
+                data: {},
+                headers: new Headers(),
+                config: opts as GaxiosOptionsPrepared,
+              } as GaxiosResponse;
+            },
+          });
+          assert.strictEqual(capturedUrl, `${expectedEndpoint}/`);
+          assert.strictEqual(
+            capturedHeaders?.get('X-Goog-Api-Key'),
+            'test-api-key',
+          );
+          assert.strictEqual(capturedHeaders?.get('Authorization'), null);
+        };
+
         const frozenClientOptions = Object.freeze({quotaProjectId: 'proj'});
         const frozenAuthConfig = Object.freeze({
           projectId: 'test-project',
@@ -2969,12 +3000,10 @@ describe('resumable-upload', () => {
           explicitUp.apiEndpoint,
           'https://storage.api-key-universe.test',
         );
-        const explicitScope = nock(explicitUp.apiEndpoint)
-          .get('/')
-          .matchHeader('x-goog-api-key', 'test-api-key')
-          .reply(200, {});
-        await explicitUp.makeRequest({url: explicitUp.apiEndpoint});
-        explicitScope.done();
+        await assertApiKeyRequest(
+          explicitUp,
+          'https://storage.api-key-universe.test',
+        );
         assert.strictEqual(
           (frozenClientOptions as Record<string, unknown>).universeDomain,
           undefined,
@@ -2994,12 +3023,10 @@ describe('resumable-upload', () => {
           authConfigUp.apiEndpoint,
           'https://storage.auth-config-apikey-universe.test',
         );
-        const authConfigScope = nock(authConfigUp.apiEndpoint)
-          .get('/')
-          .matchHeader('x-goog-api-key', 'test-api-key')
-          .reply(200, {});
-        await authConfigUp.makeRequest({url: authConfigUp.apiEndpoint});
-        authConfigScope.done();
+        await assertApiKeyRequest(
+          authConfigUp,
+          'https://storage.auth-config-apikey-universe.test',
+        );
 
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-apikey-universe.test';
         const envUp = upload({
@@ -3012,12 +3039,10 @@ describe('resumable-upload', () => {
           envUp.apiEndpoint,
           'https://storage.env-apikey-universe.test',
         );
-        const envScope = nock(envUp.apiEndpoint)
-          .get('/')
-          .matchHeader('x-goog-api-key', 'test-api-key')
-          .reply(200, {});
-        await envUp.makeRequest({url: envUp.apiEndpoint});
-        envScope.done();
+        await assertApiKeyRequest(
+          envUp,
+          'https://storage.env-apikey-universe.test',
+        );
       });
 
       it('should allow API-key-only authConfig without projectId when GOOGLE_APPLICATION_CREDENTIALS points to another universe', async () => {
@@ -3056,12 +3081,31 @@ describe('resumable-upload', () => {
             authConfig: {apiKey: 'test-api-key'},
             retryOptions: RETRY_OPTIONS,
           });
-          const scope = nock(noProjectUp.apiEndpoint)
-            .get('/')
-            .matchHeader('x-goog-api-key', 'test-api-key')
-            .reply(200, {});
-          await noProjectUp.makeRequest({url: noProjectUp.apiEndpoint});
-          scope.done();
+          let capturedUrl: string | undefined;
+          let capturedHeaders: Headers | undefined;
+          await noProjectUp.makeRequest({
+            url: noProjectUp.apiEndpoint,
+            adapter: async (opts: GaxiosOptions) => {
+              capturedUrl = opts.url?.toString();
+              capturedHeaders = new Headers(opts.headers);
+              return {
+                status: 200,
+                statusText: 'OK',
+                data: {},
+                headers: new Headers(),
+                config: opts as GaxiosOptionsPrepared,
+              } as GaxiosResponse;
+            },
+          });
+          assert.strictEqual(
+            capturedUrl,
+            'https://storage.api-key-no-project.test/',
+          );
+          assert.strictEqual(
+            capturedHeaders?.get('X-Goog-Api-Key'),
+            'test-api-key',
+          );
+          assert.strictEqual(capturedHeaders?.get('Authorization'), null);
           assert.ok((noProjectUp.authClient as GoogleAuth).jsonContent);
         } finally {
           for (const k of envKeys) {
