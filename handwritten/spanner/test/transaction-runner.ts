@@ -604,6 +604,28 @@ describe('TransactionRunner', () => {
           runner.run().catch(done);
           setImmediate(() => badStream.destroy(fakeError));
         });
+
+        it('should not retry if inner stream emits retryable error after proxy is destroyed', async () => {
+          const fakeStream = through.obj();
+          fakeTransaction.requestStream.withArgs(CONFIG).returns(fakeStream);
+
+          const fakeError = new Error(
+            'aborted after cancel',
+          ) as grpc.ServiceError;
+          fakeError.code = grpc.status.ABORTED;
+
+          runFn.callsFake((err, transaction) => {
+            assert.ifError(err);
+
+            const proxy = transaction.requestStream(CONFIG);
+            proxy.destroy();
+            fakeStream.emit('error', fakeError);
+            transaction.emit('end');
+          });
+
+          await runner.run();
+          assert.strictEqual(runFn.callCount, 1);
+        });
       });
     });
   });

@@ -100,10 +100,10 @@ import {
   CLOUD_RESOURCE_HEADER,
   addLeaderAwareRoutingHeader,
 } from './common';
-import {finished, Duplex, Readable, Transform} from 'stream';
+import {Duplex, PassThrough, Readable, Transform} from 'stream';
 import {PreciseDate} from '@google-cloud/precise-date';
 import {EnumKey, RequestConfig, TranslateEnumKeys, Spanner} from '.';
-import {toArray} from './helper';
+import {isEarlyStopError, toArray} from './helper';
 import IPolicy = google.iam.v1.IPolicy;
 import Policy = google.iam.v1.Policy;
 import FieldMask = google.protobuf.FieldMask;
@@ -339,6 +339,40 @@ interface DatabaseRequest {
   ): void;
   <T>(config: RequestConfig, callback: RequestCallback<T>): void;
   <T, R>(config: RequestConfig, callback: RequestCallback<T, R>): void;
+}
+
+/**
+ * Lightweight PassThrough proxy used only on the cold-start path of
+ * `Database#_runSingleUseStream` while waiting for initial multiplexed
+ * session creation.
+ */
+class SingleUseProxyStream extends PassThrough {
+  private readonly _onStop: (error?: Error | null) => void;
+
+  constructor(onStop: (error?: Error | null) => void) {
+    super({objectMode: true});
+    this._onStop = onStop;
+  }
+
+  _endInternally(): void {
+    super.end();
+  }
+
+  end(cb?: () => void): this;
+  end(chunk: unknown, cb?: () => void): this;
+  end(chunk: unknown, encoding?: BufferEncoding, cb?: () => void): this;
+  end(...args: unknown[]): this {
+    this._onStop(null);
+    return Reflect.apply(PassThrough.prototype.end, this, args) as this;
+  }
+
+  _destroy(
+    error: Error | null,
+    callback: (error?: Error | null) => void,
+  ): void {
+    this._onStop(isEarlyStopError(error) ? null : error);
+    callback(error);
+  }
 }
 
 export interface RestoreOptions {
@@ -3263,53 +3297,161 @@ class Database extends common.GrpcServiceObject {
     query: string | ExecuteSqlRequest,
     options?: TimestampBounds,
   ): PartialResultStream {
-    const proxyStream: Transform = through.obj();
     return startTrace(
       'Database.runStream',
       {
         ...this._traceConfig,
         ...getQueryTraceConfig(query),
       },
-      span => {
-        this.sessionFactory_.getSession((err, session) => {
-          if (err) {
-            setSpanError(span, err);
-            proxyStream.destroy(err);
-            span.end();
+      span =>
+        this._runSingleUseStream(options, span, snapshot =>
+          snapshot.runStream(query),
+        ),
+    );
+  }
+
+  /**
+   * Executes a single-use query or read stream, returning the underlying
+   * {@link PartialResultStream} directly when a cached multiplexed session is
+   * available via `getSessionSync()`, and falling back to a native
+   * `PassThrough` only while waiting for cold-start session creation.
+   *
+   * @private
+   */
+  private _runSingleUseStream(
+    options: TimestampBounds | undefined,
+    span: Span | null,
+    createStream: (snapshot: Snapshot) => PartialResultStream,
+  ): PartialResultStream {
+    const endSpan = (error?: Error | null) => {
+      if (error && span) {
+        setSpanError(span, error);
+      }
+      span?.end();
+    };
+
+    const createSnapshot = (session: Session): Snapshot => {
+      span?.addEvent('Using Session', {'session.id': session.id});
+      return session.snapshot(options, this.queryOptions_);
+    };
+
+    const cachedSession = this.sessionFactory_.getSessionSync();
+    if (!cachedSession) {
+      return this._runSingleUseStreamAfterSession(
+        createSnapshot,
+        createStream,
+        endSpan,
+      );
+    }
+
+    let snapshot: Snapshot | null = null;
+    let resultStream: PartialResultStream;
+    try {
+      snapshot = createSnapshot(cachedSession);
+      resultStream = createStream(snapshot);
+    } catch (error) {
+      snapshot?.end();
+      endSpan(error as Error);
+      const errorStream = new PartialResultStream();
+      setImmediate(() => errorStream.destroy(error as Error));
+      return errorStream;
+    }
+    resultStream._onTeardown(error => {
+      snapshot!.end();
+      endSpan(error);
+    });
+    return resultStream;
+  }
+
+  /**
+   * Cold-start fallback for {@link Database#_runSingleUseStream} while the
+   * initial multiplexed session is still being created. Uses a lightweight
+   * `PassThrough` proxy to return a stream synchronously and delegates to
+   * `Snapshot#runStream` / `Snapshot#createReadStream` once `getSession()`
+   * resolves.
+   *
+   * @private
+   */
+  private _runSingleUseStreamAfterSession(
+    createSnapshot: (session: Session) => Snapshot,
+    createStream: (snapshot: Snapshot) => PartialResultStream,
+    endSpan: (error?: Error | null) => void,
+  ): PartialResultStream {
+    let snapshot: Snapshot | null = null;
+    let dataStream: PartialResultStream | null = null;
+    let state: 'active' | 'settled' | 'stopped' = 'active';
+
+    const onStats = (stats: google.spanner.v1.ResultSetStats) =>
+      proxyStream.emit('stats', stats);
+    const onResponse = (response: google.spanner.v1.PartialResultSet) =>
+      proxyStream.emit('response', response);
+    const onEnd = () => {
+      state = 'settled';
+      snapshot!.end();
+      endSpan();
+      proxyStream._endInternally();
+    };
+
+    const stopEarly = (error?: Error | null) => {
+      if (state !== 'active') {
+        return;
+      }
+      state = 'stopped';
+      if (dataStream) {
+        dataStream.unpipe(proxyStream);
+        dataStream.removeListener('stats', onStats);
+        dataStream.removeListener('response', onResponse);
+        dataStream.removeListener('end', onEnd);
+        if (!dataStream.destroyed) {
+          dataStream.destroy(error || undefined);
+        }
+      }
+      snapshot?.end();
+      endSpan(error);
+    };
+
+    const proxyStream = new SingleUseProxyStream(stopEarly);
+
+    this.sessionFactory_.getSession((err, session) => {
+      if (state === 'stopped') {
+        return;
+      }
+      if (err) {
+        state = 'settled';
+        endSpan(err);
+        proxyStream.destroy(err);
+        return;
+      }
+
+      try {
+        snapshot = createSnapshot(session!);
+        dataStream = createStream(snapshot);
+      } catch (error) {
+        state = 'settled';
+        snapshot?.end();
+        endSpan(error as Error);
+        proxyStream.destroy(error as Error);
+        return;
+      }
+
+      dataStream
+        .once('error', streamError => {
+          if (state !== 'active') {
             return;
           }
+          state = 'settled';
+          dataStream!.removeListener('end', onEnd);
+          snapshot!.end();
+          endSpan(streamError);
+          proxyStream.destroy(streamError);
+        })
+        .on('stats', onStats)
+        .on('response', onResponse)
+        .once('end', onEnd)
+        .pipe(proxyStream, {end: false});
+    });
 
-          span.addEvent('Using Session', {'session.id': session?.id});
-
-          const snapshot = session!.snapshot(options, this.queryOptions_);
-
-          const dataStream = snapshot.runStream(query);
-
-          const endListener = () => {
-            snapshot.end();
-          };
-          dataStream
-            .once('error', err => {
-              setSpanError(span, err);
-              proxyStream.destroy(err);
-              snapshot.end();
-            })
-            .on('stats', stats => proxyStream.emit('stats', stats))
-            .on('response', response => proxyStream.emit('response', response))
-            .once('end', endListener)
-            .pipe(proxyStream);
-        });
-
-        finished(proxyStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-
-        return proxyStream as PartialResultStream;
-      },
-    );
+    return proxyStream as unknown as PartialResultStream;
   }
 
   /**

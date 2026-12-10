@@ -17,10 +17,12 @@
 import * as assert from 'assert';
 import {before, beforeEach, afterEach, describe, it} from 'mocha';
 import {EventEmitter} from 'events';
+import {PassThrough} from 'stream';
 import {proxyquire} from 'google-test-utils';
 import * as sinon from 'sinon';
 
 import {codec} from '../src/codec';
+import {partialResultStream as realPartialResultStream} from '../src/partial-result-stream';
 const {
   AlwaysOnSampler,
   NodeTracerProvider,
@@ -442,7 +444,11 @@ describe('Transaction', () => {
       };
 
       beforeEach(() => {
-        PARTIAL_RESULT_STREAM.callsFake(makeRequest => makeRequest());
+        PARTIAL_RESULT_STREAM.callsFake((makeRequest, options, hooks) => {
+          const stream = realPartialResultStream(makeRequest, options, hooks);
+          stream.resume();
+          return stream;
+        });
       });
 
       it('with error', done => {
@@ -507,11 +513,15 @@ describe('Transaction', () => {
       const TABLE = 'my-table-123';
 
       beforeEach(() => {
-        PARTIAL_RESULT_STREAM.callsFake(makeRequest => makeRequest());
+        PARTIAL_RESULT_STREAM.callsFake((makeRequest, options, hooks) => {
+          const stream = realPartialResultStream(makeRequest, options, hooks);
+          stream.resume();
+          return stream;
+        });
       });
 
       it('without error', done => {
-        const fakeStream = new EventEmitter();
+        const fakeStream = new PassThrough({objectMode: true});
         REQUEST_STREAM.returns(fakeStream);
         const request: ReadRequest = {
           requestOptions: {requestTag: 'request-tag'},
@@ -536,7 +546,7 @@ describe('Transaction', () => {
           assert.strictEqual(attributes['request.tag'], 'request-tag');
           done();
         });
-        fakeStream.emit('end');
+        fakeStream.end();
       });
     });
   });

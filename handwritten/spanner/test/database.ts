@@ -51,6 +51,7 @@ import {
   RunCallback,
   RunResponse,
 } from '../src/transaction';
+import {PartialResultStream} from '../src/partial-result-stream';
 import {RunTransactionOptions} from '../src/transaction-runner';
 import {
   X_GOOG_SPANNER_REQUEST_ID_HEADER,
@@ -2502,6 +2503,72 @@ describe('Database', () => {
       });
 
       fakeStream.destroy(fakeError);
+    });
+
+    it('should not forward stats or response events after cold-path proxyStream is destroyed', () => {
+      const statsSpy = sandbox.spy();
+      const responseSpy = sandbox.spy();
+
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.on('stats', statsSpy);
+      proxyStream.on('response', responseSpy);
+      proxyStream.destroy();
+
+      fakeStream.emit('stats', {rowCountExact: '1'});
+      fakeStream.emit('response', {values: []});
+
+      assert.strictEqual(statsSpy.callCount, 0);
+      assert.strictEqual(responseSpy.callCount, 0);
+    });
+
+    it('should return snapshot stream directly and end snapshot on destroy on warm path', () => {
+      const warmStream = new PartialResultStream();
+      sandbox.stub(fakeSessionFactory, 'getSessionSync').returns(fakeSession);
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      runStreamStub.returns(warmStream);
+
+      const returnedStream = database.runStream(QUERY);
+      assert.strictEqual(returnedStream, warmStream);
+
+      returnedStream.destroy();
+      assert.strictEqual(endStub.callCount, 1);
+    });
+
+    it('should end snapshot and emit error asynchronously when snapshot.runStream throws synchronously on warm path', done => {
+      const syncError = new Error('sync-warm-failure');
+      sandbox.stub(fakeSessionFactory, 'getSessionSync').returns(fakeSession);
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      runStreamStub.throws(syncError);
+
+      database.runStream(QUERY).on('error', err => {
+        assert.strictEqual(err, syncError);
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
+    });
+
+    it('should end snapshot and emit error when snapshot.runStream throws synchronously on cold path', done => {
+      const syncError = new Error('sync-cold-failure');
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      runStreamStub.throws(syncError);
+
+      database.runStream(QUERY).on('error', err => {
+        assert.strictEqual(err, syncError);
+        assert.strictEqual(endStub.callCount, 1);
+        done();
+      });
+    });
+
+    it('should emit error without escaping when session.snapshot throws synchronously on cold path', done => {
+      const syncError = new Error('sync-snapshot-failure');
+      const endStub = sandbox.stub(fakeSnapshot, 'end');
+      snapshotStub.throws(syncError);
+
+      database.runStream(QUERY).on('error', err => {
+        assert.strictEqual(err, syncError);
+        assert.strictEqual(endStub.callCount, 0);
+        done();
+      });
     });
   });
 

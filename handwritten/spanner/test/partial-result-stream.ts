@@ -1760,6 +1760,71 @@ describe('PartialResultStream', () => {
       fakeStream.push(RESULT_WITH_TOKEN);
     });
 
+    it('should not emit rows if stream is destroyed inside onRawChunk callback', done => {
+      const fakeStream = through.obj();
+      const destroySpy = sandbox.spy(fakeStream, 'destroy');
+      const requestFnStub = sandbox.stub().returns(fakeStream);
+      const dataSpy = sandbox.spy();
+
+      const stream = partialResultStream(
+        requestFnStub,
+        {},
+        {
+          onRawChunk: () => {
+            stream.destroy();
+          },
+        },
+      );
+      stream.on('data', dataSpy);
+      stream.on('close', () => {
+        setImmediate(() => {
+          try {
+            assert.strictEqual(dataSpy.callCount, 0);
+            assert.strictEqual(destroySpy.called, true);
+            done();
+          } catch (error) {
+            done(error);
+          }
+        });
+      });
+
+      fakeStream.push(RESULT_WITH_TOKEN);
+    });
+
+    it('should not write undefined when end() is called on first of two chunks queued in one drainQueue batch', done => {
+      const fakeStream = through.obj();
+      const requestFnStub = sandbox.stub().returns(fakeStream);
+      const stream = partialResultStream(requestFnStub);
+      const rows: unknown[] = [];
+
+      stream
+        .on('error', done)
+        .on('data', row => {
+          rows.push(row);
+          stream.end();
+        })
+        .on('end', () => {
+          try {
+            assert.strictEqual(rows.length, 1);
+            done();
+          } catch (error) {
+            done(error);
+          }
+        });
+
+      // First chunk has no resumeToken so it stays queued until the second
+      // chunk provides a checkpoint, causing drainQueue to process both chunks
+      // in one while-loop batch.
+      fakeStream.push({
+        metadata: RESULT_WITH_TOKEN.metadata,
+        values: [{stringValue: 'row-1'}],
+      });
+      fakeStream.push({
+        values: [{stringValue: 'row-2'}],
+        resumeToken: Buffer.from('token-2'),
+      });
+    });
+
     it('should not drop buffered checkpointed chunks when a retry occurs during flush', done => {
       const firstStream = through.obj();
       const secondStream = through.obj();
@@ -5053,6 +5118,453 @@ describe('PartialResultStream', () => {
       await clock.tickAsync(300);
       assert.ok(caughtError);
       assert.strictEqual(caughtError!.code, grpc.status.INVALID_ARGUMENT);
+    });
+  });
+
+  describe('early stop and teardown lifecycle', () => {
+    it('should emit finish, end, and invoke end(cb) when end() is called under backpressure', async () => {
+      const requestStream = new Readable({objectMode: true, read() {}});
+      const stream = partialResultStream(() => requestStream);
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const values = Array.from({length: 100}, (_, index) =>
+        convertToIValue(String(index + 1)),
+      );
+
+      let rowsReceived = 0;
+      let resolveEndCallback!: () => void;
+      const endCallbackPromise = new Promise<void>(resolve => {
+        resolveEndCallback = resolve;
+      });
+      const finishPromise = new Promise<void>((resolve, reject) => {
+        stream.on('error', reject);
+        stream.on('finish', () => resolve());
+      });
+      const endedPromise = new Promise<void>((resolve, reject) => {
+        stream.on('error', reject);
+        stream.on('end', () => resolve());
+      });
+
+      stream.once('paused', () => {
+        stream.end(() => {
+          resolveEndCallback();
+        });
+        stream.resume();
+      });
+
+      stream.on('data', () => {
+        rowsReceived++;
+        if (rowsReceived === 1) {
+          stream.pause();
+        }
+      });
+
+      requestStream.push({
+        metadata: {rowType: {fields}},
+        values,
+        resumeToken: Buffer.from('token-1'),
+      });
+
+      await Promise.all([endCallbackPromise, finishPromise, endedPromise]);
+      assert.strictEqual(rowsReceived, 100);
+      assert.strictEqual(requestStream.destroyed, true);
+    });
+
+    it('should stop during chunked value merge loop when end() is called inside data handler', done => {
+      const requestStream = new Readable({objectMode: true, read() {}});
+      const stream = partialResultStream(() => requestStream);
+      const fields = [{name: 'val', type: {code: 'FLOAT64'}}];
+      let rowsReceived = 0;
+
+      stream.on('error', done);
+      stream.on('data', function (this: Transform) {
+        rowsReceived++;
+        this.end();
+      });
+      stream.on('end', () => {
+        assert.strictEqual(rowsReceived, 1);
+        assert.strictEqual(requestStream.destroyed, true);
+        done();
+      });
+
+      // Chunk 1 ends with a chunked FLOAT64 numberValue (non-string -> merge produces [head, tail] = 2 values).
+      requestStream.push({
+        metadata: {rowType: {fields}},
+        values: [convertToIValue(1)],
+        chunkedValue: true,
+        resumeToken: Buffer.from('token-1'),
+      });
+      requestStream.push({
+        values: [convertToIValue(2), convertToIValue(3)],
+        resumeToken: Buffer.from('token-2'),
+      });
+    });
+
+    it('should not emit late error when end() is called while flushAndDestroy flushes queued chunks', done => {
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const stream = partialResultStream(() => {
+        const requestStream = new Readable({objectMode: true, read() {}});
+        // Push two chunks without resumeTokens so they sit in chunkQueue until non-retryable error flushes them.
+        setImmediate(() => {
+          requestStream.push({
+            metadata: {rowType: {fields}},
+            values: [convertToIValue('1')],
+          });
+          requestStream.push({
+            values: [convertToIValue('2')],
+          });
+          requestStream.emit(
+            'error',
+            Object.assign(new Error('non-retryable'), {
+              code: grpc.status.INVALID_ARGUMENT,
+            }),
+          );
+        });
+        return requestStream;
+      });
+      const errorSpy = sandbox.spy();
+      let rowsReceived = 0;
+
+      stream.on('error', errorSpy);
+      stream.on('data', function (this: Transform) {
+        rowsReceived++;
+        this.end();
+      });
+      stream.on('end', () => {
+        setImmediate(() => {
+          assert.strictEqual(rowsReceived, 1);
+          assert.strictEqual(errorSpy.callCount, 0);
+          done();
+        });
+      });
+    });
+
+    it('should stop after chunked string merge completes a row before holding next chunked value', done => {
+      const requestStream = new Readable({objectMode: true, read() {}});
+      const stream = partialResultStream(() => requestStream);
+      const fields = [{name: 'text', type: {code: 'STRING'}}];
+      let rowsReceived = 0;
+
+      stream.on('error', done);
+      stream.on('data', function (this: Transform) {
+        rowsReceived++;
+        this.end();
+      });
+      stream.on('end', () => {
+        assert.strictEqual(rowsReceived, 1);
+        assert.strictEqual(requestStream.destroyed, true);
+        done();
+      });
+
+      requestStream.push({
+        metadata: {rowType: {fields}},
+        values: [convertToIValue('part-')],
+        chunkedValue: true,
+        resumeToken: Buffer.from('token-1'),
+      });
+      requestStream.push({
+        values: [convertToIValue('tail'), convertToIValue('row2-part-')],
+        chunkedValue: true,
+        resumeToken: Buffer.from('token-2'),
+      });
+    });
+
+    it('should still report premature EOF when end() is called mid-row on an unmanaged PartialResultStream', done => {
+      const stream = new PartialResultStream({});
+      const fields = [
+        {name: 'id', type: {code: 'INT64'}},
+        {name: 'name', type: {code: 'STRING'}},
+      ];
+
+      stream.on('error', error => {
+        assert.ok(error.message.includes('Stream ended prematurely'));
+        done();
+      });
+      stream.on('data', () => {});
+
+      stream.write({
+        metadata: {rowType: {fields}},
+        values: [convertToIValue('1')],
+      });
+      stream.end();
+    });
+
+    it('should invoke remaining teardown callbacks without throwing or emitting error when a teardown callback throws', async () => {
+      const managedStream = partialResultStream(
+        () => new Readable({objectMode: true, read() {}}),
+      );
+      let secondOnEndCalled = false;
+      let endCallbackCalled = false;
+
+      managedStream._onTeardown(() => {
+        throw new Error('teardown-end-failure');
+      });
+      managedStream._onTeardown(() => {
+        secondOnEndCalled = true;
+      });
+
+      await new Promise<void>((resolve, reject) => {
+        managedStream.on('error', reject);
+        managedStream.end(() => {
+          endCallbackCalled = true;
+          resolve();
+        });
+      });
+      assert.strictEqual(secondOnEndCalled, true);
+      assert.strictEqual(endCallbackCalled, true);
+
+      const destroyedStream = new PartialResultStream({});
+      let secondOnDestroyCalled = false;
+      const errorSpy = sandbox.spy();
+
+      destroyedStream._onTeardown(() => {
+        throw new Error('teardown-destroy-failure');
+      });
+      destroyedStream._onTeardown(() => {
+        secondOnDestroyCalled = true;
+      });
+      destroyedStream.on('error', errorSpy);
+
+      await new Promise<void>(resolve => {
+        destroyedStream.on('close', () => resolve());
+        destroyedStream.destroy();
+      });
+      assert.strictEqual(secondOnDestroyCalled, true);
+      assert.strictEqual(errorSpy.callCount, 0);
+    });
+
+    it('should not emit late error from flushAndDestroy when paused stream is ended before draining', done => {
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const stream = partialResultStream(() => {
+        const requestStream = new Readable({objectMode: true, read() {}});
+        setImmediate(() => {
+          requestStream.push({
+            metadata: {rowType: {fields}},
+            values: [convertToIValue('1'), convertToIValue('2')],
+          });
+          requestStream.emit(
+            'error',
+            Object.assign(new Error('non-retryable-paused'), {
+              code: grpc.status.INVALID_ARGUMENT,
+            }),
+          );
+        });
+        return requestStream;
+      });
+      const errorSpy = sandbox.spy();
+
+      stream.on('error', errorSpy);
+      stream.on('data', function (this: Transform) {
+        // Pause so row 2 stays buffered and autoDestroy has not destroyed the stream yet.
+        this.pause();
+        this.end();
+        setImmediate(() => {
+          setImmediate(() => {
+            assert.strictEqual(errorSpy.callCount, 0);
+            done();
+          });
+        });
+      });
+    });
+
+    it('should skip already-buffered writable chunks at _transform entry when end() is called under backpressure', async () => {
+      const stream = new PartialResultStream({}, {cancelOnEnd: true});
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const chunk1Values = Array.from({length: 100}, (_, index) =>
+        convertToIValue(String(index + 1)),
+      );
+      const chunk2Values = [convertToIValue('101'), convertToIValue('102')];
+
+      let rowsReceived = 0;
+      const endedPromise = new Promise<void>((resolve, reject) => {
+        stream.on('error', reject);
+        stream.on('end', () => resolve());
+      });
+
+      stream.once('paused', () => {
+        // Buffer a second chunk on the Writable side while chunk 1 is paused, then end early.
+        stream.write({values: chunk2Values});
+        stream.end();
+        stream.resume();
+      });
+
+      stream.on('data', () => {
+        rowsReceived++;
+        if (rowsReceived === 1) {
+          stream.pause();
+        }
+      });
+
+      stream.write({
+        metadata: {rowType: {fields}},
+        values: chunk1Values,
+      });
+
+      await endedPromise;
+      // Only chunk 1's 100 rows should be emitted; buffered chunk 2 is discarded at _transform entry.
+      assert.strictEqual(rowsReceived, 100);
+    });
+
+    it('should preserve upstream ERR_STREAM_PREMATURE_CLOSE as a teardown error instead of classifying it as early stop', async () => {
+      const upstreamError = Object.assign(
+        new Error('upstream transport premature close'),
+        {code: 'ERR_STREAM_PREMATURE_CLOSE'},
+      );
+      let teardownError: Error | null | undefined;
+      const stream = partialResultStream(() => {
+        const requestStream = new Readable({objectMode: true, read() {}});
+        setImmediate(() => {
+          requestStream.emit('error', upstreamError);
+        });
+        return requestStream;
+      });
+      stream._onTeardown(error => {
+        teardownError = error;
+      });
+
+      const receivedError = await new Promise<Error>(resolve => {
+        stream.on('data', () => {});
+        stream.on('error', error => resolve(error));
+      });
+
+      assert.strictEqual(receivedError, upstreamError);
+      assert.strictEqual(teardownError, upstreamError);
+    });
+
+    it('should clear retry timer synchronously and defer flushAndDestroy asynchronously when retry canceller runs', done => {
+      const fakeStream = through.obj();
+      const requestFnStub = sandbox.stub().returns(fakeStream);
+      let registeredCanceller: (() => void) | undefined;
+      const realSetTimeout = global.setTimeout;
+      const realClearTimeout = global.clearTimeout;
+      const scheduledHandles: NodeJS.Timeout[] = [];
+      const clearedHandles = new Set<NodeJS.Timeout>();
+
+      const setTimeoutStub = sandbox.stub(global, 'setTimeout').callsFake(((
+        callback: (...args: unknown[]) => void,
+        delay?: number,
+        ...args: unknown[]
+      ) => {
+        const handle = realSetTimeout(callback, delay, ...args);
+        if (typeof delay === 'number' && delay >= 48000 && delay <= 60000) {
+          scheduledHandles.push(handle);
+        }
+        return handle;
+      }) as typeof setTimeout);
+      const clearTimeoutStub = sandbox
+        .stub(global, 'clearTimeout')
+        .callsFake((handle => {
+          if (handle) {
+            clearedHandles.add(handle as NodeJS.Timeout);
+          }
+          return realClearTimeout(handle);
+        }) as typeof clearTimeout);
+
+      const cleanup = () => {
+        for (const handle of scheduledHandles) {
+          realClearTimeout(handle);
+        }
+        setTimeoutStub.restore();
+        clearTimeoutStub.restore();
+      };
+
+      const stream = partialResultStream(
+        requestFnStub,
+        {
+          gaxOptions: {
+            retry: {
+              backoffSettings: {
+                initialRetryDelayMillis: 60000,
+                maxRetryDelayMillis: 60000,
+                retryDelayMultiplier: 1,
+                totalTimeoutMillis: 120000,
+              },
+            },
+          },
+        },
+        {
+          registerRetryCanceller: cancel => {
+            registeredCanceller = cancel;
+            return () => {};
+          },
+        },
+      );
+
+      let insideCanceller = false;
+      let writeCalledSynchronously = false;
+      const originalWrite = stream.write.bind(stream);
+      stream.write = ((...args: unknown[]) => {
+        if (insideCanceller) {
+          writeCalledSynchronously = true;
+        }
+        return (originalWrite as (...a: unknown[]) => boolean)(...args);
+      }) as typeof stream.write;
+
+      stream.on('data', () => {
+        stream.pause();
+      });
+
+      // Push enough checkpointed chunks to trigger backpressure so later chunks
+      // remain buffered in chunkQueue when UNAVAILABLE arrives.
+      for (let index = 0; index < 40; index++) {
+        fakeStream.push({
+          metadata: index === 0 ? RESULT.metadata : undefined,
+          values: [{stringValue: `row-${index}`}],
+          resumeToken: Buffer.from(`token-${index}`),
+        });
+      }
+
+      const unavailableError = Object.assign(new Error('Unavailable'), {
+        code: grpc.status.UNAVAILABLE,
+      }) as grpc.ServiceError;
+
+      stream.on('error', error => {
+        try {
+          assert.strictEqual(error, unavailableError);
+          assert.strictEqual(
+            writeCalledSynchronously,
+            false,
+            'Expected flushAndDestroy not to write buffered chunks synchronously inside retry canceller',
+          );
+          assert.strictEqual(scheduledHandles.length, 1);
+          assert.strictEqual(clearedHandles.has(scheduledHandles[0]), true);
+          cleanup();
+          done();
+        } catch (assertionError) {
+          cleanup();
+          done(assertionError);
+        }
+      });
+
+      stream.once('paused', () => {
+        // Queue an additional checkpointed chunk while paused so chunkQueue is
+        // non-empty when UNAVAILABLE arrives and enters backoff.
+        fakeStream.emit('data', {
+          values: [{stringValue: 'queued-while-paused'}],
+          resumeToken: Buffer.from('token-queued'),
+        });
+        setImmediate(() => {
+          fakeStream.emit('error', unavailableError);
+          setImmediate(() => {
+            try {
+              assert.ok(
+                registeredCanceller,
+                'Expected retry canceller to be registered',
+              );
+              insideCanceller = true;
+              registeredCanceller!();
+              insideCanceller = false;
+              assert.strictEqual(
+                clearedHandles.has(scheduledHandles[0]),
+                true,
+                'Expected retry timer to be cleared synchronously inside canceller',
+              );
+            } catch (assertionError) {
+              cleanup();
+              done(assertionError);
+            }
+          });
+        });
+      });
     });
   });
 });

@@ -43,8 +43,12 @@ import {
   ExecuteSqlRequest,
   ReadRequest,
 } from '../src/transaction';
+import {
+  PartialResultStream,
+  partialResultStream as realPartialResultStream,
+  Row,
+} from '../src/partial-result-stream';
 import {Session} from '../src/session';
-import {Row} from '../src/partial-result-stream';
 import {grpc} from 'google-gax';
 import * as through from 'through2';
 
@@ -431,7 +435,10 @@ describe('Transaction', () => {
       const TABLE = 'my-table-123';
 
       beforeEach(() => {
-        PARTIAL_RESULT_STREAM.callsFake(makeRequest => makeRequest());
+        PARTIAL_RESULT_STREAM.callsFake(makeRequest => {
+          makeRequest();
+          return new PartialResultStream();
+        });
         REQUEST_STREAM.callsFake(() => new EventEmitter());
       });
 
@@ -583,7 +590,10 @@ describe('Transaction', () => {
       it('should update the `resumeToken` for subsequent requests', () => {
         const fakeToken = 'fake-token-123';
 
-        PARTIAL_RESULT_STREAM.callsFake(makeRequest => makeRequest(fakeToken));
+        PARTIAL_RESULT_STREAM.callsFake(makeRequest => {
+          makeRequest(fakeToken);
+          return new PartialResultStream();
+        });
         snapshot.createReadStream(TABLE);
 
         const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
@@ -592,7 +602,7 @@ describe('Transaction', () => {
       });
 
       it('should return a `PartialResultStream`', () => {
-        const fakeStream = new EventEmitter();
+        const fakeStream = new PartialResultStream();
 
         PARTIAL_RESULT_STREAM.returns(fakeStream);
 
@@ -1226,6 +1236,7 @@ describe('Transaction', () => {
         REQUEST_STREAM.returns(fakeRequestStream);
 
         snapshot.id = undefined;
+        snapshot._options = {readWrite: {}};
         snapshot._useInRunner = true;
         const beginStub = sandbox.stub(snapshot, 'begin').resolves();
 
@@ -1870,7 +1881,10 @@ describe('Transaction', () => {
       };
 
       beforeEach(() => {
-        PARTIAL_RESULT_STREAM.callsFake(makeRequest => makeRequest());
+        PARTIAL_RESULT_STREAM.callsFake(makeRequest => {
+          makeRequest();
+          return new PartialResultStream();
+        });
         REQUEST_STREAM.callsFake(() => new EventEmitter());
       });
 
@@ -2148,7 +2162,7 @@ describe('Transaction', () => {
       });
 
       it('should return a `PartialResultStream`', () => {
-        const fakeStream = new EventEmitter();
+        const fakeStream = new PartialResultStream();
 
         PARTIAL_RESULT_STREAM.returns(fakeStream);
 
@@ -2221,6 +2235,7 @@ describe('Transaction', () => {
       });
 
       it('should return an error stream for invalid parameters', done => {
+        PARTIAL_RESULT_STREAM.callsFake(realPartialResultStream);
         REQUEST_STREAM.resetHistory();
 
         const fakeQuery = Object.assign({}, QUERY, {
@@ -2235,6 +2250,7 @@ describe('Transaction', () => {
           );
           done();
         });
+        stream.resume();
         assert.ok(!REQUEST_STREAM.called, 'No request should be made');
       });
 
@@ -4826,8 +4842,11 @@ describe('Transaction', () => {
     });
 
     describe('runStream', () => {
-      before(() => {
-        PARTIAL_RESULT_STREAM.callsFake(makeRequest => makeRequest());
+      beforeEach(() => {
+        PARTIAL_RESULT_STREAM.callsFake(makeRequest => {
+          makeRequest();
+          return new PartialResultStream();
+        });
       });
 
       it('should send the correct options', done => {
@@ -4898,31 +4917,40 @@ describe('Transaction', () => {
         const QUERY: ExecuteSqlRequest = {
           sql: 'SELET * FROM `MyTable`',
         };
-        const fakeStream = new EventEmitter();
+        const fakeRequestStream = through.obj();
         const fakePrecommitToken = {
           precommitToken: Buffer.from('precommit-token-runStream'),
           seqNum: 1,
         };
 
-        PARTIAL_RESULT_STREAM.returns(fakeStream);
+        PARTIAL_RESULT_STREAM.callsFake(realPartialResultStream);
+        transaction.requestStream = () => fakeRequestStream;
 
         const stream = transaction.runStream(QUERY);
-        assert.strictEqual(stream, fakeStream);
 
         stream.on('response', resp => {
           assert.deepStrictEqual(resp.precommitToken, fakePrecommitToken);
+          assert.deepStrictEqual(
+            transaction._latestPreCommitToken,
+            fakePrecommitToken,
+          );
           done();
         });
+        stream.on('data', () => {});
 
-        fakeStream.emit('response', {
+        fakeRequestStream.push({
           precommitToken: fakePrecommitToken,
+          resumeToken: Buffer.from('token-1'),
         });
       });
     });
 
     describe('createReadStream', () => {
-      before(() => {
-        PARTIAL_RESULT_STREAM.callsFake(makeRequest => makeRequest());
+      beforeEach(() => {
+        PARTIAL_RESULT_STREAM.callsFake(makeRequest => {
+          makeRequest();
+          return new PartialResultStream();
+        });
       });
 
       it('should send the correct options', () => {
@@ -4987,30 +5015,36 @@ describe('Transaction', () => {
 
       it('should return a precommitToken in response', done => {
         const TABLE = 'my-table-123';
-        const fakeStream = new EventEmitter();
+        const fakeRequestStream = through.obj();
         const fakePrecommitToken = {
           precommitToken: Buffer.from('precommit-token-createReadStream'),
           seqNum: 1,
         };
 
-        PARTIAL_RESULT_STREAM.returns(fakeStream);
+        PARTIAL_RESULT_STREAM.callsFake(realPartialResultStream);
+        REQUEST_STREAM.returns(fakeRequestStream);
 
         const stream = transaction.createReadStream(TABLE);
-        assert.strictEqual(stream, fakeStream);
 
         stream.on('response', resp => {
           assert.deepStrictEqual(resp.precommitToken, fakePrecommitToken);
+          assert.deepStrictEqual(
+            transaction._latestPreCommitToken,
+            fakePrecommitToken,
+          );
           done();
         });
+        stream.on('data', () => {});
 
-        fakeStream.emit('response', {
+        fakeRequestStream.push({
           precommitToken: fakePrecommitToken,
+          resumeToken: Buffer.from('token-1'),
         });
       });
 
       it('should override the precommitToken with the value that has higher seqNum received in response', done => {
         const TABLE = 'my-table-123';
-        const fakeStream = new EventEmitter();
+        const fakeRequestStream = through.obj();
         const fakePrecommitToken1 = {
           precommitToken: Buffer.from('precommit-token1-createReadStream'),
           seqNum: 1,
@@ -5026,10 +5060,10 @@ describe('Transaction', () => {
           seqNum: 0,
         };
 
-        PARTIAL_RESULT_STREAM.returns(fakeStream);
+        PARTIAL_RESULT_STREAM.callsFake(realPartialResultStream);
+        REQUEST_STREAM.returns(fakeRequestStream);
 
         const stream = transaction.createReadStream(TABLE);
-        assert.strictEqual(stream, fakeStream);
 
         assert.strictEqual(transaction._latestPreCommitToken, null);
 
@@ -5059,17 +5093,21 @@ describe('Transaction', () => {
             done();
           }
         });
+        stream.on('data', () => {});
 
-        fakeStream.emit('response', {
+        fakeRequestStream.push({
           precommitToken: fakePrecommitToken1,
+          resumeToken: Buffer.from('token-1'),
         });
 
-        fakeStream.emit('response', {
+        fakeRequestStream.push({
           precommitToken: fakePrecommitToken2,
+          resumeToken: Buffer.from('token-2'),
         });
 
-        fakeStream.emit('response', {
+        fakeRequestStream.push({
           precommitToken: fakePrecommitToken3,
+          resumeToken: Buffer.from('token-3'),
         });
       });
     });
