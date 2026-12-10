@@ -33,7 +33,7 @@ import {
   loggingUtils,
   lro,
 } from '../../src';
-import {OAuth2Client, PassThroughClient} from 'google-auth-library';
+import {Compute, OAuth2Client, PassThroughClient} from 'google-auth-library';
 import {OtelHarness} from './otelHarness';
 import {setMockFallbackResponse} from './utils';
 import type {GaxLogFields} from '../../src/observability/LoggerHelper';
@@ -1565,6 +1565,22 @@ describe('operation client', () => {
           universe_domain: '',
         });
       }, /universe domain cannot be empty/);
+
+      const nonDefaultClient = new GrpcClient({
+        auth,
+        universeDomain: 'example.com',
+      });
+      assert.throws(() => {
+        new OperationsClientBuilder(nonDefaultClient).operationsClient({
+          universeDomain: null as unknown as string,
+        });
+      }, /universe domain cannot be empty/);
+
+      assert.throws(() => {
+        new OperationsClientBuilder(nonDefaultClient).operationsClient({
+          universe_domain: null as unknown as string,
+        });
+      }, /universe domain cannot be empty/);
     });
 
     it('validates inherited gaxGrpc universeDomain against OAuth2Client credentials through unstubbed createStub', async () => {
@@ -1612,6 +1628,73 @@ describe('operation client', () => {
       });
       const stub = await legacyOps.operationsStub;
       assert.ok(stub);
+    });
+
+    it('supports apiKey lro clients, inherited universe_domain, matching OAuth2Client, and Compute on gRPC', async () => {
+      const legacyGrpc = new GrpcClient({
+        auth: new GoogleAuth({authClient: new PassThroughClient()}),
+        universe_domain: 'example.com',
+      } as ConstructorParameters<typeof GrpcClient>[0]);
+      assert.throws(() => {
+        new OperationsClientBuilder(legacyGrpc).operationsClient({});
+      }, /Cannot determine service API path for service Operations\./);
+      const createStub = sinon
+        .stub(legacyGrpc, 'createStub')
+        .resolves({} as never);
+      try {
+        new OperationsClientBuilder(legacyGrpc).operationsClient({
+          servicePath: 'kms.example.com',
+        });
+        assert.strictEqual(
+          createStub.firstCall.args[1].universeDomain,
+          'example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+
+      const apiKeyGrpcOps = lro({
+        apiKey: 'k',
+        universeDomain: 'example.com',
+        servicePath: 'kms.example.com',
+      }).operationsClient({});
+      const apiKeyGrpcStub = await apiKeyGrpcOps.operationsStub;
+      assert.ok(apiKeyGrpcStub);
+      apiKeyGrpcStub.close();
+
+      const apiKeyFallbackOps = fallback
+        .lro({
+          apiKey: 'k',
+          protoJson: protobuf.Root.fromJSON(operationProtoJson),
+          universeDomain: 'rest.example.com',
+          servicePath: 'kms.rest.example.com',
+        })
+        .operationsClient({});
+      assert.ok(await apiKeyFallbackOps.operationsStub);
+
+      const matchingGrpc = new GrpcClient({
+        authClient: new OAuth2Client({universeDomain: 'example.com'}),
+        universeDomain: 'example.com',
+        servicePath: 'kms.example.com',
+      });
+      const matchingOps = new OperationsClientBuilder(
+        matchingGrpc,
+      ).operationsClient({});
+      const matchingStub = await matchingOps.operationsStub;
+      assert.ok(matchingStub);
+      matchingStub.close();
+
+      const computeGrpc = new GrpcClient({
+        authClient: new Compute(),
+        universeDomain: 'example.com',
+        servicePath: 'kms.example.com',
+      });
+      const computeOps = new OperationsClientBuilder(
+        computeGrpc,
+      ).operationsClient({});
+      const computeStub = await computeOps.operationsStub;
+      assert.ok(computeStub);
+      computeStub.close();
     });
   });
 });

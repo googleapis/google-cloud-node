@@ -232,14 +232,19 @@ export class GrpcClient {
       // Keep it when apiKey is the only auth option since API keys have no
       // embedded universe domain.
       const isApiKeyOnly = Boolean(
-        options.apiKey &&
+        (options.apiKey || options.clientOptions?.apiKey) &&
         !options.credentials &&
         !options.keyFilename &&
         !options.keyFile &&
         !options.authClient &&
-        !options.clientOptions?.universeDomain,
+        options.clientOptions?.universeDomain === undefined &&
+        (options.clientOptions as {universe_domain?: string} | undefined)
+          ?.universe_domain === undefined,
       );
       if (isApiKeyOnly && this._universeDomain) {
+        if (authOptions.clientOptions) {
+          authOptions.clientOptions = {...authOptions.clientOptions};
+        }
         authOptions.universeDomain = this._universeDomain;
       } else {
         delete authOptions.universeDomain;

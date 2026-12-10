@@ -237,6 +237,55 @@ describe('createStub', () => {
     );
   });
 
+  it('handles clientOptions apiKey and universe fields without mutating caller clientOptions', async () => {
+    const nestedApiKeyOptions = {apiKey: 'test-key'};
+    const nestedApiKeyClient = new GrpcClient({
+      clientOptions: nestedApiKeyOptions,
+      universeDomain: 'example.com',
+    });
+    assert.deepStrictEqual(nestedApiKeyOptions, {apiKey: 'test-key'});
+    assert.strictEqual(
+      await (nestedApiKeyClient.auth as GoogleAuth).getUniverseDomain(),
+      'example.com',
+    );
+    const echoStub = await nestedApiKeyClient.createStub(echoService, {
+      ...stubOptions,
+    });
+    assert.strictEqual(typeof echoStub.echo, 'function');
+
+    const legacyClientOptions = {universe_domain: 'other.example.com'};
+    const legacyClient = new GrpcClient({
+      apiKey: 'test-key',
+      clientOptions: legacyClientOptions,
+      universeDomain: 'example.com',
+    } as ConstructorParameters<typeof GrpcClient>[0]);
+    assert.deepStrictEqual(legacyClientOptions, {
+      universe_domain: 'other.example.com',
+    });
+    assert.strictEqual(
+      await (legacyClient.auth as GoogleAuth).getUniverseDomain(),
+      'other.example.com',
+    );
+    await assert.rejects(
+      legacyClient.createStub(echoService, {...stubOptions}),
+      /configured universe domain \(example\.com\) does not match.*\(other\.example\.com\)/,
+    );
+
+    const emptyUniverseOptions = {universeDomain: ''};
+    const emptyUniverseClient = new GrpcClient({
+      apiKey: 'test-key',
+      clientOptions: emptyUniverseOptions,
+      universeDomain: 'example.com',
+    });
+    const emptyUniverseAuth = emptyUniverseClient.auth as GoogleAuth;
+    assert.deepStrictEqual(emptyUniverseOptions, {universeDomain: ''});
+    assert.strictEqual(await emptyUniverseAuth.getUniverseDomain(), '');
+    assert.strictEqual(
+      (await emptyUniverseAuth.getClient()).universeDomain,
+      '',
+    );
+  });
+
   it('validates this.auth even when deprecated authClient is already set', async () => {
     const client = new GrpcClient({
       auth: new GoogleAuth({authClient: new OAuth2Client()}),
@@ -409,12 +458,49 @@ describe('createStub', () => {
         /The universe domain cannot be empty\./,
       );
       assert.throws(
+        () => new GrpcClient({universeDomain: null as unknown as string}),
+        /universe domain cannot be empty/,
+      );
+      assert.throws(
+        () =>
+          new GrpcClient({
+            universe_domain: null,
+          } as ConstructorParameters<typeof GrpcClient>[0]),
+        /universe domain cannot be empty/,
+      );
+      assert.throws(
         () =>
           new GrpcClient({
             universeDomain: 'a.example.com',
             universe_domain: 'b.example.com',
           } as ConstructorParameters<typeof GrpcClient>[0]),
         /Please set either universe_domain or universeDomain, but not both\./,
+      );
+    });
+
+    it('rejects null universe domain options in createStub without clearing inherited universeDomain', async () => {
+      const inheritedClient = new GrpcClient({
+        auth: new GoogleAuth({authClient: new OAuth2Client()}),
+        fallback: true,
+        universeDomain: 'example.com',
+      });
+      await assert.rejects(
+        inheritedClient.createStub(echoService, {
+          ...stubOptions,
+          universeDomain: null as unknown as string,
+        }),
+        /universe domain cannot be empty/,
+      );
+      await assert.rejects(
+        inheritedClient.createStub(echoService, {
+          ...stubOptions,
+          universe_domain: null,
+        } as unknown as ClientStubOptions),
+        /universe domain cannot be empty/,
+      );
+      await assert.rejects(
+        inheritedClient.createStub(echoService, {...stubOptions}),
+        /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
       );
     });
 
@@ -553,6 +639,81 @@ describe('createStub', () => {
         const echoStub = await client.createStub(echoService, optsCopy);
         assert.strictEqual(typeof echoStub.echo, 'function');
         assert.strictEqual(optsCopy.universeDomain, 'googleapis.com');
+      } finally {
+        echoService.options = prevOptions;
+      }
+    });
+
+    it('rejects apiKey universe mismatches from env var or stub override', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      const envApiKeyClient = new GrpcClient({
+        apiKey: 'k',
+        fallback: true,
+      });
+      await assert.rejects(
+        envApiKeyClient.createStub(echoService, {...stubOptions}),
+        /configured universe domain \(env\.example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+
+      const scopedApiKeyClient = new GrpcClient({
+        apiKey: 'k',
+        universeDomain: 'a.example.com',
+        fallback: true,
+      });
+      await assert.rejects(
+        scopedApiKeyClient.createStub(echoService, {
+          ...stubOptions,
+          servicePath: 's.b.example.com',
+          universeDomain: 'b.example.com',
+        }),
+        /configured universe domain \(b\.example\.com\) does not match.*\(a\.example\.com\)/,
+      );
+    });
+
+    it('covers conflicting options, empty universe_domain, explicit undefined override, and env default_host rejection in createStub', async () => {
+      const inheritedClient = new GrpcClient({
+        auth: new GoogleAuth({authClient: new OAuth2Client()}),
+        fallback: true,
+        universeDomain: 'example.com',
+      });
+      await assert.rejects(
+        inheritedClient.createStub(echoService, {
+          ...stubOptions,
+          universeDomain: 'a.example.com',
+          universe_domain: 'b.example.com',
+        } as ClientStubOptions),
+        /Please set either universe_domain or universeDomain, but not both/,
+      );
+      await assert.rejects(
+        inheritedClient.createStub(echoService, {
+          ...stubOptions,
+          universe_domain: '',
+        } as ClientStubOptions),
+        /universe domain cannot be empty/,
+      );
+      await assert.rejects(
+        inheritedClient.createStub(echoService, {
+          ...stubOptions,
+          universeDomain: undefined,
+        }),
+        /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+
+      const prevOptions = echoService.options;
+      echoService.options = {
+        '(google.api.default_host)': 'echo.googleapis.com',
+      };
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+      try {
+        const defaultClient = new GrpcClient({
+          auth: new GoogleAuth({authClient: new PassThroughClient()}),
+          fallback: true,
+        });
+        await assert.rejects(
+          defaultClient.createStub(echoService, {port: 443}),
+          /Cannot determine service API path for service Echo\./,
+        );
       } finally {
         echoService.options = prevOptions;
       }

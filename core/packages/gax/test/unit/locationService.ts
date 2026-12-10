@@ -21,7 +21,12 @@ import {LocationsClient} from '../../src/locationService';
 import {GrpcClient as OriginalGrpcClient} from '../../src/grpc';
 
 import * as protobuf from 'protobufjs';
-import {GoogleAuth, OAuth2Client, PassThroughClient} from 'google-auth-library';
+import {
+  Compute,
+  GoogleAuth,
+  OAuth2Client,
+  PassThroughClient,
+} from 'google-auth-library';
 import {clearMetadataCache, fallback, loggingUtils} from '../../src';
 import {OtelHarness} from './otelHarness';
 import {setMockFallbackResponse} from './utils';
@@ -1009,6 +1014,19 @@ describe('LocationsClient', () => {
       assert.throws(() => {
         new LocationsClient(grpcClient, {universe_domain: ''});
       }, /universe domain cannot be empty/);
+
+      const nonDefaultClient = new GrpcClient({universeDomain: 'example.com'});
+      assert.throws(() => {
+        new LocationsClient(nonDefaultClient, {
+          universeDomain: null as unknown as string,
+        });
+      }, /universe domain cannot be empty/);
+
+      assert.throws(() => {
+        new LocationsClient(nonDefaultClient, {
+          universe_domain: null as unknown as string,
+        });
+      }, /universe domain cannot be empty/);
     });
 
     it('validates inherited gaxGrpc universeDomain against OAuth2Client credentials through unstubbed createStub', async () => {
@@ -1051,6 +1069,57 @@ describe('LocationsClient', () => {
       });
       const stub = await legacyLocations.initialize();
       assert.ok(stub);
+    });
+
+    it('supports apiKey GrpcClient, inherited universe_domain, matching OAuth2Client, and Compute on gRPC', async () => {
+      const legacyGrpc = new GrpcClient({
+        universe_domain: 'example.com',
+      } as ConstructorParameters<typeof GrpcClient>[0]);
+      assert.throws(() => {
+        new LocationsClient(legacyGrpc, {});
+      }, /Cannot determine service API path for service Locations\./);
+      const createStub = sinon
+        .stub(legacyGrpc, 'createStub')
+        .resolves({} as never);
+      try {
+        const inherited = new LocationsClient(legacyGrpc, {
+          servicePath: 'secretmanager.example.com',
+        });
+        await inherited.initialize();
+        assert.strictEqual(
+          createStub.firstCall.args[1].universeDomain,
+          'example.com',
+        );
+      } finally {
+        createStub.restore();
+      }
+
+      const apiKeyGrpc = new OriginalGrpcClient({
+        apiKey: 'k',
+        universeDomain: 'example.com',
+        servicePath: 'secretmanager.example.com',
+      });
+      const apiKeyLocations = new LocationsClient(apiKeyGrpc, {});
+      assert.ok(await apiKeyLocations.initialize());
+      await apiKeyLocations.close();
+
+      const matchingGrpc = new OriginalGrpcClient({
+        authClient: new OAuth2Client({universeDomain: 'example.com'}),
+        universeDomain: 'example.com',
+        servicePath: 'secretmanager.example.com',
+      });
+      const matchingLocations = new LocationsClient(matchingGrpc, {});
+      assert.ok(await matchingLocations.initialize());
+      await matchingLocations.close();
+
+      const computeGrpc = new OriginalGrpcClient({
+        authClient: new Compute(),
+        universeDomain: 'example.com',
+        servicePath: 'secretmanager.example.com',
+      });
+      const computeLocations = new LocationsClient(computeGrpc, {});
+      assert.ok(await computeLocations.initialize());
+      await computeLocations.close();
     });
   });
 });

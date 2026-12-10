@@ -15,7 +15,13 @@
  */
 
 import assert from 'assert';
-import {afterEach, describe, it} from 'mocha';
+import {afterEach, beforeEach, describe, it} from 'mocha';
+import {
+  Compute,
+  DEFAULT_UNIVERSE,
+  OAuth2Client,
+  PassThroughClient,
+} from 'google-auth-library';
 import {
   toCamelCase as snakeToCamelCase,
   camelToSnakeCase,
@@ -25,6 +31,8 @@ import {
   decodeProtobufAny,
   decodeAnyProtosInArray,
   ignoredClientHeaderTokens,
+  resolveUniverseDomain,
+  shouldSkipUniverseValidation,
 } from '../../src/util';
 import {
   checkTracingEnabled,
@@ -478,6 +486,129 @@ describe('util.ts', () => {
       assert(ignoredClientHeaderTokens.includes('gl-node'));
       assert(ignoredClientHeaderTokens.includes('gax'));
       assert(ignoredClientHeaderTokens.includes('gapic'));
+    });
+  });
+
+  describe('universe domain helpers', () => {
+    let savedUniverseEnv: string | undefined;
+
+    beforeEach(() => {
+      savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
+
+    afterEach(() => {
+      if (savedUniverseEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
+      }
+    });
+
+    describe('resolveUniverseDomain', () => {
+      it('prefers explicit option over env var and falls back to DEFAULT_UNIVERSE', () => {
+        assert.strictEqual(resolveUniverseDomain(), DEFAULT_UNIVERSE);
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        assert.strictEqual(resolveUniverseDomain(), 'env.example.com');
+        assert.strictEqual(
+          resolveUniverseDomain('opt.example.com'),
+          'opt.example.com',
+        );
+        assert.strictEqual(
+          resolveUniverseDomain(undefined, 'alt.example.com'),
+          'alt.example.com',
+        );
+      });
+
+      it('accepts matching arguments and rejects conflicting arguments', () => {
+        assert.strictEqual(
+          resolveUniverseDomain('example.com', 'example.com'),
+          'example.com',
+        );
+        assert.throws(
+          () => resolveUniverseDomain('a.example.com', 'b.example.com'),
+          /Please set either universe_domain or universeDomain, but not both\./,
+        );
+      });
+
+      it('rejects empty option strings while treating empty env var as unset', () => {
+        assert.throws(
+          () => resolveUniverseDomain(''),
+          /The universe domain cannot be empty\./,
+        );
+        assert.throws(
+          () => resolveUniverseDomain(undefined, ''),
+          /The universe domain cannot be empty\./,
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+        assert.strictEqual(resolveUniverseDomain(), DEFAULT_UNIVERSE);
+      });
+
+      it('rejects null in either argument without falling back to env var', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        assert.throws(
+          () => resolveUniverseDomain(null as unknown as string),
+          /The universe domain cannot be empty\./,
+        );
+        assert.throws(
+          () => resolveUniverseDomain(undefined, null as unknown as string),
+          /The universe domain cannot be empty\./,
+        );
+      });
+
+      it('returns DEFAULT_UNIVERSE when global process is undefined', () => {
+        const descriptor = Object.getOwnPropertyDescriptor(
+          globalThis,
+          'process',
+        );
+        Object.defineProperty(globalThis, 'process', {
+          value: undefined,
+          configurable: true,
+          writable: true,
+        });
+        try {
+          assert.strictEqual(resolveUniverseDomain(), DEFAULT_UNIVERSE);
+        } finally {
+          if (descriptor) {
+            Object.defineProperty(globalThis, 'process', descriptor);
+          }
+        }
+      });
+    });
+
+    describe('shouldSkipUniverseValidation', () => {
+      it('returns true for Compute, PassThroughClient, and cross-copy equivalents', () => {
+        assert.strictEqual(shouldSkipUniverseValidation(new Compute()), true);
+        assert.strictEqual(
+          shouldSkipUniverseValidation(new PassThroughClient()),
+          true,
+        );
+        assert.strictEqual(
+          shouldSkipUniverseValidation({constructor: {name: 'Compute'}}),
+          true,
+        );
+        assert.strictEqual(
+          shouldSkipUniverseValidation({
+            constructor: {name: 'PassThroughClient'},
+          }),
+          true,
+        );
+      });
+
+      it('returns false for other credentials and nullish values', () => {
+        assert.strictEqual(
+          shouldSkipUniverseValidation(new OAuth2Client()),
+          false,
+        );
+        assert.strictEqual(
+          shouldSkipUniverseValidation({constructor: {name: 'OAuth2Client'}}),
+          false,
+        );
+        assert.strictEqual(shouldSkipUniverseValidation(null), false);
+        assert.strictEqual(shouldSkipUniverseValidation(undefined), false);
+      });
     });
   });
 });

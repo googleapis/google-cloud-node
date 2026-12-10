@@ -786,11 +786,70 @@ describe('IAM service', () => {
       assert.throws(
         () =>
           new IamClient(fallbackClient, {
+            universeDomain: null as unknown as string,
+          }),
+        /universe domain cannot be empty/,
+      );
+      assert.throws(
+        () =>
+          new IamClient(fallbackClient, {
+            universe_domain: null as unknown as string,
+          }),
+        /universe domain cannot be empty/,
+      );
+      assert.throws(
+        () =>
+          new IamClient(fallbackClient, {
             universeDomain: 'a.example.com',
             universe_domain: 'b.example.com',
           }),
         /Please set either universe_domain or universeDomain, but not both\./,
       );
+    });
+
+    it('supports apiKey GrpcClient, apiEndpoint, matching universe fields, and empty env var', async () => {
+      const apiKeyGrpc = new OriginalGrpcClient({
+        apiKey: 'k',
+        universeDomain: 'example.com',
+        servicePath: 'kms.example.com',
+      });
+      const apiKeyClient = new IamClient(apiKeyGrpc, {});
+      const apiKeyStub = await apiKeyClient.initialize();
+      assert.ok(apiKeyStub);
+      await apiKeyClient.close();
+
+      const matchingFallback = new fallback.GrpcClient({
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'example.com'}),
+        }),
+        fallback: true,
+        universeDomain: 'example.com',
+      });
+      const createStubSpy = sinon.spy(matchingFallback, 'createStub');
+      const endpointClient = new IamClient(matchingFallback, {
+        apiEndpoint: 'kms.example.com',
+        universeDomain: 'example.com',
+        universe_domain: 'example.com',
+      });
+      const endpointStub = await endpointClient.initialize();
+      assert.strictEqual(typeof endpointStub.getIamPolicy, 'function');
+      assert.strictEqual(
+        createStubSpy.firstCall.args[1].servicePath,
+        'kms.example.com',
+      );
+      assert.strictEqual(
+        createStubSpy.firstCall.args[1].universeDomain,
+        'example.com',
+      );
+
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+      const defaultFallback = new fallback.GrpcClient({
+        auth: new GoogleAuth({authClient: new OAuth2Client()}),
+        fallback: true,
+      });
+      const envEmptyClient = new IamClient(defaultFallback, {});
+      const envEmptyStub = await envEmptyClient.initialize();
+      assert.strictEqual(typeof envEmptyStub.getIamPolicy, 'function');
     });
   });
 });
