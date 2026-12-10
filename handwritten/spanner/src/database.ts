@@ -73,6 +73,7 @@ import {
   ExecuteSqlRequest,
   MutationGroup,
   MutationSet,
+  ReadRequest,
   RunCallback,
   RunResponse,
   RunUpdateCallback,
@@ -3307,6 +3308,17 @@ class Database extends common.GrpcServiceObject {
         this._runSingleUseStream(options, span, snapshot =>
           snapshot.runStream(query),
         ),
+    );
+  }
+
+  /** @private */
+  _createReadStream(
+    table: string,
+    request: ReadRequest,
+    options?: TimestampBounds,
+  ): PartialResultStream {
+    return this._runSingleUseStream(options, null, snapshot =>
+      snapshot.createReadStream(table, request),
     );
   }
 

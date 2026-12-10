@@ -55,11 +55,6 @@ class FakeTransaction {
   update() {}
 }
 
-interface GetSnapshotCallback {
-  (err: Error, snapshot?: null): void;
-  (err: null, snapshot: FakeTransaction): void;
-}
-
 describe('Table', () => {
   const sandbox = sinon.createSandbox();
 
@@ -74,6 +69,7 @@ describe('Table', () => {
   const DATABASE = {
     runTransaction: (opts, callback) => callback(null, transaction),
     getSnapshot: (options, callback) => callback(null, transaction),
+    _createReadStream: () => through.obj(),
   };
 
   const NAME = 'table-name';
@@ -139,76 +135,40 @@ describe('Table', () => {
 
   describe('createReadStream', () => {
     let fakeReadStream: Transform;
-    let getSnapshotStub: sinon.SinonStub<
-      [TimestampBounds, GetSnapshotCallback],
-      void
-    >;
+    let createReadStreamStub: sinon.SinonStub;
 
     const REQUEST = {keys: ['key']};
 
     beforeEach(() => {
       fakeReadStream = through.obj();
-      sandbox.stub(transaction, 'createReadStream').returns(fakeReadStream);
-      getSnapshotStub = sandbox
-        .stub(DATABASE, 'getSnapshot')
-        .callsFake((_, callback) => callback(null, transaction));
+      createReadStreamStub = sandbox
+        .stub(DATABASE, '_createReadStream')
+        .returns(fakeReadStream);
     });
 
-    it('should destroy the user stream if unable to get a snapshot', done => {
-      const fakeError = new Error('err');
+    it('should delegate to database._createReadStream and return the stream directly', () => {
+      const fakeOptions: TimestampBounds = {strong: true};
+      const stream = table.createReadStream(REQUEST, fakeOptions);
 
-      getSnapshotStub.callsFake((options, callback) => callback(fakeError));
-
-      table.createReadStream(REQUEST).on('error', err => {
-        assert.strictEqual(err, fakeError);
-        done();
-      });
+      assert.strictEqual(stream, fakeReadStream);
+      assert.strictEqual(createReadStreamStub.callCount, 1);
+      assert.deepStrictEqual(createReadStreamStub.lastCall.args, [
+        table.name,
+        REQUEST,
+        fakeOptions,
+      ]);
     });
 
-    it('should pass in timestamp bounds', () => {
-      const fakeOptions = {};
+    it('should default timestamp bounds options to an empty object', () => {
+      const stream = table.createReadStream(REQUEST);
 
-      table.createReadStream(REQUEST, fakeOptions);
-
-      const options = getSnapshotStub.lastCall.args[0];
-
-      assert.strictEqual(options, fakeOptions);
-    });
-
-    it('should destroy the user stream and end the txn on error', done => {
-      const endStub = sandbox.stub(transaction, 'end');
-      const fakeError = new Error('err');
-
-      table.createReadStream(REQUEST).on('error', err => {
-        assert.strictEqual(err, fakeError);
-        assert.strictEqual(endStub.callCount, 1);
-        done();
-      });
-
-      fakeReadStream.destroy(fakeError);
-    });
-
-    it('should pipe data into the user stream', done => {
-      const expectedData = [{}, {}, {}];
-      const received: Array<{}> = [];
-
-      table
-        .createReadStream(REQUEST)
-        .on('error', done)
-        .on('data', data => received.push(data))
-        .on('end', () => {
-          assert.deepStrictEqual(received, expectedData);
-          done();
-        });
-
-      expectedData.forEach(data => fakeReadStream.write(data));
-      fakeReadStream.end();
-    });
-
-    it('should end the transaction on stream end', done => {
-      sandbox.stub(transaction, 'end').callsFake(done);
-      table.createReadStream(REQUEST).on('error', done);
-      fakeReadStream.end();
+      assert.strictEqual(stream, fakeReadStream);
+      assert.strictEqual(createReadStreamStub.callCount, 1);
+      assert.deepStrictEqual(createReadStreamStub.lastCall.args, [
+        table.name,
+        REQUEST,
+        {},
+      ]);
     });
   });
 
