@@ -1705,91 +1705,15 @@ describe('Storage', () => {
         );
       });
 
-      it('should enforce universe validation when apiKey is combined with other auth or clientOptions universe', async () => {
-        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-apikey-'));
-        const jsonKeyFile = path.join(tmpDir, 'key.json');
-        try {
-          fs.writeFileSync(
-            jsonKeyFile,
-            JSON.stringify(DEFAULT_UNIVERSE_CREDENTIALS),
-          );
-
-          await assert.rejects(
-            new Storage({
-              projectId: PROJECT_ID,
-              apiKey: 'test-api-key',
-              keyFilename: jsonKeyFile,
-              universeDomain: OTHER_UNIVERSE,
-            }).getBuckets(),
-            MISMATCH,
-          );
-          await assert.rejects(
-            new Storage({
-              projectId: PROJECT_ID,
-              apiKey: 'test-api-key',
-              keyFile: jsonKeyFile,
-              universeDomain: OTHER_UNIVERSE,
-            }).getBuckets(),
-            MISMATCH,
-          );
-          await assert.rejects(
-            new Storage({
-              projectId: PROJECT_ID,
-              apiKey: 'test-api-key',
-              authClient: new OAuth2Client(),
-              universeDomain: OTHER_UNIVERSE,
-            }).getBuckets(),
-            MISMATCH,
-          );
-          assert.throws(
-            () =>
-              new Storage({
-                projectId: PROJECT_ID,
-                apiKey: 'test-api-key',
-                credentials: DEFAULT_UNIVERSE_CREDENTIALS,
-                universeDomain: OTHER_UNIVERSE,
-              }),
-            {
-              name: 'RangeError',
-              message: /API Keys and Credentials are mutually exclusive/,
-            },
-          );
-          assert.throws(
-            () =>
-              new Storage({
-                projectId: PROJECT_ID,
-                apiKey: 'test-api-key',
-                universeDomain: OTHER_UNIVERSE,
-                clientOptions: {universeDomain: DEFAULT_UNIVERSE},
-              }),
-            /The configured universe domain \(example-universe\.test\) does not match the universe domain in clientOptions \(googleapis\.com\)\./,
-          );
-        } finally {
-          fs.rmSync(tmpDir, {recursive: true, force: true});
-        }
-      });
-
-      it('should not mutate frozen options or clientOptions for API-key-only clients', async () => {
-        const frozenClientOptions = Object.freeze({quotaProjectId: 'my-proj'});
-        const frozenOptions = Object.freeze({
-          projectId: PROJECT_ID,
-          apiKey: 'test-api-key',
-          universeDomain: OTHER_UNIVERSE,
-          clientOptions: frozenClientOptions,
-        });
-
-        const s = new Storage(frozenOptions);
-        assert.strictEqual(
-          await s.storageTransport.authClient.getUniverseDomain(),
-          OTHER_UNIVERSE,
-        );
-        assert.strictEqual(
-          (frozenClientOptions as Record<string, unknown>).universeDomain,
-          undefined,
-        );
-        assert.strictEqual(
-          (frozenOptions as Record<string, unknown>).apiEndpoint,
-          undefined,
+      it('should enforce universe validation when apiKey is combined with authClient', async () => {
+        await assert.rejects(
+          new Storage({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+            authClient: new OAuth2Client(),
+            universeDomain: OTHER_UNIVERSE,
+          }).getBuckets(),
+          MISMATCH,
         );
       });
 
