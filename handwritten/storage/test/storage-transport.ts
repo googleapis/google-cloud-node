@@ -618,6 +618,8 @@ describe('Storage Transport', () => {
         showCustomEndpointHint?: boolean;
         clientOptions?: Record<string, unknown>;
         credentials?: Record<string, unknown>;
+        apiKey?: string;
+        projectId?: string;
       } = {},
     ) {
       return new StorageTransport({
@@ -747,6 +749,43 @@ describe('Storage Transport', () => {
       });
 
       assert.strictEqual(requestStub.calledOnce, true);
+    });
+
+    it('should allow API-key-only transport with a non-default universeDomain without mutating clientOptions', async () => {
+      const frozenClientOptions = Object.freeze({quotaProjectId: 'my-proj'});
+      const endpoint = `https://storage.${OTHER_UNIVERSE}`;
+      const transport = createTransport(undefined, OTHER_UNIVERSE, {
+        apiEndpoint: endpoint,
+        baseUrl: `${endpoint}/storage/v1`,
+        apiKey: 'test-api-key',
+        projectId: 'project-id',
+        clientOptions: frozenClientOptions,
+      });
+
+      const gaxiosReq = sandbox
+        .stub(transport.gaxiosInstance, 'request')
+        .resolves({
+          status: 200,
+          statusText: 'OK',
+          data: {},
+          headers: new Headers(),
+        } as never);
+
+      await transport.makeRequest({url: '/bucket/object'});
+
+      assert.strictEqual(gaxiosReq.calledOnce, true);
+      const callOpts = gaxiosReq.firstCall.args[0];
+      assert.ok(callOpts);
+      assert.strictEqual(
+        callOpts.url?.toString(),
+        `${endpoint}/bucket/object`,
+      );
+      const headers = new Headers(callOpts.headers);
+      assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
+      assert.strictEqual(
+        (frozenClientOptions as Record<string, unknown>).universeDomain,
+        undefined,
+      );
     });
 
     it('should not mutate caller clientOptions when setting universeDomain', () => {

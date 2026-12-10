@@ -2948,6 +2948,53 @@ describe('resumable-upload', () => {
         );
       });
 
+      it('should allow API-key-only authConfig with a non-default universeDomain and env var without mutating inputs', async () => {
+        const frozenClientOptions = Object.freeze({quotaProjectId: 'proj'});
+        const frozenAuthConfig = Object.freeze({
+          projectId: 'test-project',
+          apiKey: 'test-api-key',
+          clientOptions: frozenClientOptions,
+        });
+        const explicitUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'api-key-universe.test',
+          authConfig: frozenAuthConfig,
+          retryOptions: RETRY_OPTIONS,
+        });
+
+        assert.strictEqual(
+          explicitUp.apiEndpoint,
+          'https://storage.api-key-universe.test',
+        );
+        const explicitReq = sinon
+          .stub(explicitUp.authClient, 'request')
+          .resolves({data: {}} as never);
+        await explicitUp.makeRequest(REQ_OPTS);
+        assert.strictEqual(explicitReq.calledOnce, true);
+        assert.strictEqual(
+          (frozenClientOptions as Record<string, unknown>).universeDomain,
+          undefined,
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-apikey-universe.test';
+        const envUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          authConfig: {projectId: 'test-project', apiKey: 'test-api-key'},
+          retryOptions: RETRY_OPTIONS,
+        });
+        assert.strictEqual(
+          envUp.apiEndpoint,
+          'https://storage.env-apikey-universe.test',
+        );
+        const envReq = sinon
+          .stub(envUp.authClient, 'request')
+          .resolves({data: {}} as never);
+        await envUp.makeRequest(REQ_OPTS);
+        assert.strictEqual(envReq.calledOnce, true);
+      });
+
       it('should not mutate frozen clientOptions in authConfig', () => {
         const frozenClientOptions = Object.freeze({quotaProjectId: 'proj'});
         const authConfigUp = upload({

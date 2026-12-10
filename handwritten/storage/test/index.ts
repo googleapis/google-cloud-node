@@ -1649,24 +1649,227 @@ describe('Storage', () => {
         assert.strictEqual(req.calledOnce, true);
       });
 
-      it('should reject apiKey credentials when a non-default universeDomain is configured', async () => {
+      it('should allow API-key-only clients when a non-default universeDomain is configured', async () => {
         const s = new Storage({
           projectId: PROJECT_ID,
           apiKey: 'test-api-key',
           universeDomain: OTHER_UNIVERSE,
         });
 
-        await assert.rejects(s.getBuckets(), MISMATCH);
+        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
+        assert.strictEqual(s.apiEndpoint, `https://storage.${OTHER_UNIVERSE}`);
+
+        const gaxiosReq = sandbox
+          .stub(s.storageTransport.gaxiosInstance, 'request')
+          .resolves({
+            status: 200,
+            statusText: 'OK',
+            data: {items: []},
+            headers: new Headers(),
+          } as never);
+
+        await s.getBuckets();
+        assert.strictEqual(gaxiosReq.calledOnce, true);
+        const callOpts = gaxiosReq.firstCall.args[0];
+        assert.ok(callOpts);
+        assert.ok(
+          callOpts.url
+            ?.toString()
+            .startsWith(`https://storage.${OTHER_UNIVERSE}/`),
+        );
+        const headers = new Headers(callOpts.headers);
+        assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
       });
 
-      it('should reject apiKey credentials when GOOGLE_CLOUD_UNIVERSE_DOMAIN is non-default', async () => {
+      it('should allow API-key-only clients when GOOGLE_CLOUD_UNIVERSE_DOMAIN is non-default', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
         const s = new Storage({
           projectId: PROJECT_ID,
           apiKey: 'test-api-key',
         });
 
-        await assert.rejects(s.getBuckets(), MISMATCH);
+        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
+        assert.strictEqual(s.apiEndpoint, `https://storage.${OTHER_UNIVERSE}`);
+
+        const gaxiosReq = sandbox
+          .stub(s.storageTransport.gaxiosInstance, 'request')
+          .resolves({
+            status: 200,
+            statusText: 'OK',
+            data: {items: []},
+            headers: new Headers(),
+          } as never);
+
+        await s.getBuckets();
+        assert.strictEqual(gaxiosReq.calledOnce, true);
+        const callOpts = gaxiosReq.firstCall.args[0];
+        assert.ok(callOpts);
+        assert.ok(
+          callOpts.url
+            ?.toString()
+            .startsWith(`https://storage.${OTHER_UNIVERSE}/`),
+        );
+        const headers = new Headers(callOpts.headers);
+        assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
+      });
+
+      it('should resolve API-key-only clients to googleapis.com when universeDomain and env are unset', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+        });
+
+        assert.strictEqual(s.universeDomain, DEFAULT_UNIVERSE);
+        assert.strictEqual(
+          s.apiEndpoint,
+          `https://storage.${DEFAULT_UNIVERSE}`,
+        );
+        assert.strictEqual(
+          await s.storageTransport.authClient.getUniverseDomain(),
+          DEFAULT_UNIVERSE,
+        );
+
+        const gaxiosReq = sandbox
+          .stub(s.storageTransport.gaxiosInstance, 'request')
+          .resolves({
+            status: 200,
+            statusText: 'OK',
+            data: {items: []},
+            headers: new Headers(),
+          } as never);
+
+        await s.getBuckets();
+        assert.strictEqual(gaxiosReq.calledOnce, true);
+        const callOpts = gaxiosReq.firstCall.args[0];
+        assert.ok(callOpts);
+        assert.ok(
+          callOpts.url
+            ?.toString()
+            .startsWith(`https://storage.${DEFAULT_UNIVERSE}/`),
+        );
+        const headers = new Headers(callOpts.headers);
+        assert.strictEqual(headers.get('X-Goog-Api-Key'), 'test-api-key');
+      });
+
+      it('should enforce credential universe validation when apiKey is combined with keyFilename or keyFile', async () => {
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-apikey-'));
+        const jsonKeyFile = path.join(tmpDir, 'key.json');
+        const pemKeyFile = path.join(tmpDir, 'key.pem');
+        try {
+          fs.writeFileSync(
+            jsonKeyFile,
+            JSON.stringify(DEFAULT_UNIVERSE_CREDENTIALS),
+          );
+          fs.writeFileSync(
+            pemKeyFile,
+            '-----BEGIN PRIVATE KEY-----\nfake-key\n-----END PRIVATE KEY-----\n',
+          );
+
+          const withKeyFilename = new Storage({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+            keyFilename: jsonKeyFile,
+            universeDomain: OTHER_UNIVERSE,
+          });
+          await assert.rejects(withKeyFilename.getBuckets(), MISMATCH);
+
+          const withPemKeyFilename = new Storage({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+            keyFilename: pemKeyFile,
+            universeDomain: OTHER_UNIVERSE,
+          });
+          await assert.rejects(withPemKeyFilename.getBuckets(), MISMATCH);
+
+          const withKeyFile = new Storage({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+            keyFile: jsonKeyFile,
+            universeDomain: OTHER_UNIVERSE,
+          });
+          await assert.rejects(withKeyFile.getBuckets(), MISMATCH);
+        } finally {
+          fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
+      });
+
+      it('should reject apiKey combined with credentials', () => {
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              apiKey: 'test-api-key',
+              credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+              universeDomain: OTHER_UNIVERSE,
+            }),
+          RangeError,
+        );
+      });
+
+      it('should enforce universe validation when apiKey is combined with authClient', async () => {
+        const withOAuthClient = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+          authClient: new OAuth2Client(),
+          universeDomain: OTHER_UNIVERSE,
+        });
+        await assert.rejects(withOAuthClient.getBuckets(), MISMATCH);
+
+        const withGoogleAuth = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+          authClient: new GoogleAuth({apiKey: 'test-api-key'}),
+          universeDomain: OTHER_UNIVERSE,
+        });
+        await assert.rejects(withGoogleAuth.getBuckets(), MISMATCH);
+      });
+
+      it('should reject conflicting clientOptions.universeDomain when combined with apiKey', () => {
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              apiKey: 'test-api-key',
+              universeDomain: OTHER_UNIVERSE,
+              clientOptions: {universeDomain: DEFAULT_UNIVERSE},
+            }),
+          /The configured universe domain \(example-universe\.test\) does not match the universe domain in clientOptions \(googleapis\.com\)\./,
+        );
+        assert.throws(
+          () =>
+            new Storage({
+              projectId: PROJECT_ID,
+              apiKey: 'test-api-key',
+              universeDomain: OTHER_UNIVERSE,
+              clientOptions: {universe_domain: DEFAULT_UNIVERSE},
+            }),
+          /The configured universe domain \(example-universe\.test\) does not match the universe domain in clientOptions \(googleapis\.com\)\./,
+        );
+      });
+
+      it('should not mutate frozen options or clientOptions for API-key-only clients', async () => {
+        const frozenClientOptions = Object.freeze({quotaProjectId: 'my-proj'});
+        const frozenOptions = Object.freeze({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+          universeDomain: OTHER_UNIVERSE,
+          clientOptions: frozenClientOptions,
+        });
+
+        const s = new Storage(frozenOptions);
+        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
+        assert.strictEqual(
+          await s.storageTransport.authClient.getUniverseDomain(),
+          OTHER_UNIVERSE,
+        );
+        assert.strictEqual(
+          (frozenClientOptions as Record<string, unknown>).universeDomain,
+          undefined,
+        );
+        assert.strictEqual(
+          (frozenOptions as Record<string, unknown>).apiEndpoint,
+          undefined,
+        );
       });
 
       it('should reject PEM keyFilename credentials when a non-default universeDomain is configured', async () => {
