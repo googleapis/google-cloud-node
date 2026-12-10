@@ -93,6 +93,17 @@ function testWrapperTypes(root: protobuf.Root) {
     const deserialized = fromProto3JSON(MessageWithWrappers, jsonWithNulls);
     assert.deepStrictEqual(deserialized, messageWithNulls);
   });
+
+  it('serializes BytesValue with a non-zero-offset Uint8Array view', () => {
+    const backing = new Uint8Array(Buffer.from('header:value:footer'));
+    const slice = backing.subarray(7, 12);
+    const msg = MessageWithWrappers.fromObject({
+      bytesValueField: {value: slice},
+    });
+    assert.deepStrictEqual(toProto3JSON(msg), {
+      bytesValueField: Buffer.from('value').toString('base64'),
+    });
+  });
 }
 
 testTwoTypesOfLoad('wrapper types', testWrapperTypes);
