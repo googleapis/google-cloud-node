@@ -701,20 +701,25 @@ class UniverseDomainMismatchError extends Error {}
 export interface AssertUniverseDomainOptions {
   showCustomEndpointHint?: boolean;
   /**
-   * When true, validate `googleAuth.jsonContent` even when the active client
-   * is an API-key-only `JWT` (used by `signBlob`, because `GoogleAuth.sign()`
-   * falls back to `getCredentials()`, which reads `jsonContent`).
+   * When true, validate fallback credential sources (`googleAuth.jsonContent`
+   * and, when absent, the GCE metadata server universe) even when the active
+   * client is an API-key-only `JWT` (used by `signBlob`, because
+   * `GoogleAuth.sign()` falls back to `getCredentials()`).
    */
-  validateJsonContentForApiKey?: boolean;
+  validateApiKeyFallbackCredentials?: boolean;
 }
 
 /**
  * Verifies that the credentials of `auth` belong to `universeDomain`. An
- * absent auth object has no credentials to verify.
+ * absent auth object has no credentials to verify. For API-key-only `JWT`
+ * clients, `googleAuth.jsonContent` is skipped unless
+ * `options.validateApiKeyFallbackCredentials` is `true` (which also checks the
+ * GCE metadata server when `jsonContent` is absent), while
+ * `client.universeDomain` is always validated.
  *
  * @param auth The auth object used for the request.
  * @param universeDomain The universe domain the client is configured for.
- * @param options Additional context for error reporting.
+ * @param options Additional validation and error-reporting options.
  * @returns The normalized target universe domain.
  * @private
  * @internal
@@ -762,8 +767,8 @@ export async function assertUniverseDomain(
   // GOOGLE_APPLICATION_CREDENTIALS to discover projectId and populate
   // googleAuth.jsonContent even though the active client is an API-key-only
   // JWT. Skip jsonContent for request auth in that case (unless
-  // validateJsonContentForApiKey is set, e.g. for signBlob) and still validate
-  // client.universeDomain.
+  // validateApiKeyFallbackCredentials is set, e.g. for signBlob) and still
+  // validate client.universeDomain.
   const isApiKeyOnlyJwt =
     isA(client, JWT) &&
     typeof jwtLike?.apiKey === 'string' &&
@@ -780,8 +785,8 @@ export async function assertUniverseDomain(
     !jwtLike.credentials?.id_token &&
     (!jwtLike.credentials?.refresh_token ||
       jwtLike.credentials.refresh_token === 'jwt-placeholder');
-  const found = [
-    isApiKeyOnlyJwt && !options?.validateJsonContentForApiKey
+  let found = [
+    isApiKeyOnlyJwt && !options?.validateApiKeyFallbackCredentials
       ? undefined
       : universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     // Credentials of a VM report the default universe domain wherever the VM
@@ -789,6 +794,24 @@ export async function assertUniverseDomain(
     // reports its own, and an object that reports none has none to verify.
     isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
+  if (
+    found === undefined &&
+    isApiKeyOnlyJwt &&
+    options?.validateApiKeyFallbackCredentials &&
+    !googleAuth?.jsonContent
+  ) {
+    const gceAuth = googleAuth as
+      {_checkIsGCE?: () => Promise<boolean>} | undefined;
+    if (
+      typeof gceAuth?._checkIsGCE === 'function' &&
+      (await gceAuth._checkIsGCE())
+    ) {
+      const vmUniverse = await universeDomainOfVm(client!);
+      if (vmUniverse !== normalizedTarget) {
+        found = vmUniverse;
+      }
+    }
+  }
   if (found !== undefined) {
     const customEndpointHint = options?.showCustomEndpointHint
       ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
@@ -810,7 +833,7 @@ export async function assertUniverseDomain(
  *
  * @param auth The auth object of the client.
  * @param universeDomain The universe domain the client is configured for.
- * @param options Additional context for error reporting.
+ * @param options Additional validation and error-reporting options.
  * @private
  * @internal
  */
@@ -845,11 +868,14 @@ export async function signBlob(
   universeDomain: string,
   data: string,
   endpoint?: string,
-  options?: AssertUniverseDomainOptions,
+  options?: Omit<
+    AssertUniverseDomainOptions,
+    'validateApiKeyFallbackCredentials'
+  >,
 ) {
   const normalizedUniverse = await assertUniverseDomain(auth, universeDomain, {
     ...options,
-    validateJsonContentForApiKey: true,
+    validateApiKeyFallbackCredentials: true,
   });
   return auth.sign(
     data,

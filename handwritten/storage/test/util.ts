@@ -488,6 +488,12 @@ describe('universe domain', () => {
         assertUniverseDomain(auth, DEFAULT_UNIVERSE),
         MISMATCH,
       );
+      await assert.rejects(
+        assertUniverseDomain(auth, OTHER_UNIVERSE, {
+          validateApiKeyFallbackCredentials: true,
+        }),
+        MISMATCH,
+      );
     });
 
     it('should recognize an API-key-only JWT created by another copy of the auth library', async () => {
@@ -503,6 +509,12 @@ describe('universe domain', () => {
       await assertUniverseDomain(auth, OTHER_UNIVERSE);
       await assert.rejects(
         assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+        MISMATCH,
+      );
+      await assert.rejects(
+        assertUniverseDomain(auth, OTHER_UNIVERSE, {
+          validateApiKeyFallbackCredentials: true,
+        }),
         MISMATCH,
       );
     });
@@ -963,6 +975,76 @@ describe('universe domain', () => {
         }
         fs.rmSync(tmpDir, {recursive: true, force: true});
       }
+    });
+
+    it('should validate GCE metadata universe for signBlob with API-key-only GoogleAuth when jsonContent is absent', async () => {
+      const metadataStub = sandbox.stub(
+        GoogleAuth.prototype,
+        'getUniverseDomainFromMetadataServer',
+      );
+
+      // Default-universe VM with non-default target universe
+      metadataStub.resolves(DEFAULT_UNIVERSE);
+      const nonDefaultAuth = new GoogleAuth(
+        buildGoogleAuthOptions(
+          {projectId: 'test-project', apiKey: 'test-api-key'},
+          OTHER_UNIVERSE,
+        ),
+      );
+      sandbox.stub(nonDefaultAuth, '_checkIsGCE').resolves(true);
+      const sign1 = sandbox.stub(nonDefaultAuth, 'sign').resolves('sig');
+      await assert.rejects(
+        signBlob(nonDefaultAuth, OTHER_UNIVERSE, 'data'),
+        MISMATCH,
+      );
+      assert.strictEqual(sign1.called, false);
+
+      // Non-default VM with default target universe
+      metadataStub.resolves(OTHER_UNIVERSE);
+      const defaultAuth = new GoogleAuth(
+        buildGoogleAuthOptions({
+          projectId: 'test-project',
+          apiKey: 'test-api-key',
+        }),
+      );
+      sandbox.stub(defaultAuth, '_checkIsGCE').resolves(true);
+      const sign2 = sandbox.stub(defaultAuth, 'sign').resolves('sig');
+      await assert.rejects(
+        signBlob(defaultAuth, DEFAULT_UNIVERSE, 'data'),
+        MISMATCH,
+      );
+      assert.strictEqual(sign2.called, false);
+
+      // Matching VM universe and target universe
+      metadataStub.resolves(OTHER_UNIVERSE);
+      const matchingAuth = new GoogleAuth(
+        buildGoogleAuthOptions(
+          {projectId: 'test-project', apiKey: 'test-api-key'},
+          OTHER_UNIVERSE,
+        ),
+      );
+      sandbox.stub(matchingAuth, '_checkIsGCE').resolves(true);
+      const sign3 = sandbox.stub(matchingAuth, 'sign').resolves('sig');
+      const signature = await signBlob(matchingAuth, OTHER_UNIVERSE, 'data');
+      assert.strictEqual(signature, 'sig');
+      assert.deepStrictEqual(sign3.firstCall.args, [
+        'data',
+        `https://iamcredentials.${OTHER_UNIVERSE}/v1/projects/-/serviceAccounts/`,
+      ]);
+
+      // Non-GCE host does not query metadata server
+      const callsBefore = metadataStub.callCount;
+      const nonGceAuth = new GoogleAuth(
+        buildGoogleAuthOptions(
+          {projectId: 'test-project', apiKey: 'test-api-key'},
+          OTHER_UNIVERSE,
+        ),
+      );
+      sandbox.stub(nonGceAuth, '_checkIsGCE').resolves(false);
+      const sign4 = sandbox.stub(nonGceAuth, 'sign').resolves('sig');
+      await signBlob(nonGceAuth, OTHER_UNIVERSE, 'data');
+      assert.strictEqual(metadataStub.callCount, callsBefore);
+      assert.strictEqual(sign4.calledOnce, true);
     });
   });
 
