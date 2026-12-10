@@ -156,7 +156,6 @@ export class GrpcClient {
   private static protoCache = new Map<string, grpc.GrpcObject>();
   httpRules?: Array<google.api.IHttpRule>;
   private _servicePath?: string;
-  private _universeDomain?: string;
   private _port?: number;
   private _enableTelemetryTracing?: boolean;
   private _enableTelemetryLogging?: boolean;
@@ -213,15 +212,6 @@ export class GrpcClient {
    * @constructor
    */
   constructor(options: GrpcClientOptions = {}) {
-    if (
-      options.universeDomain !== undefined ||
-      (options as {universe_domain?: string}).universe_domain !== undefined
-    ) {
-      this._universeDomain = resolveUniverseDomain(
-        options.universeDomain,
-        (options as {universe_domain?: string}).universe_domain,
-      );
-    }
     if (options.auth) {
       this.auth = options.auth;
     } else {
@@ -232,21 +222,14 @@ export class GrpcClient {
       // Keep it when apiKey is the only auth option since API keys have no
       // embedded universe domain.
       const isApiKeyOnly = Boolean(
-        (options.apiKey || options.clientOptions?.apiKey) &&
+        options.apiKey &&
         !options.credentials &&
         !options.keyFilename &&
         !options.keyFile &&
         !options.authClient &&
-        options.clientOptions?.universeDomain === undefined &&
-        (options.clientOptions as {universe_domain?: string} | undefined)
-          ?.universe_domain === undefined,
+        !options.clientOptions?.universeDomain,
       );
-      if (isApiKeyOnly && this._universeDomain) {
-        if (authOptions.clientOptions) {
-          authOptions.clientOptions = {...authOptions.clientOptions};
-        }
-        authOptions.universeDomain = this._universeDomain;
-      } else {
+      if (!isApiKeyOnly) {
         delete authOptions.universeDomain;
       }
       this.auth = new GoogleAuth(authOptions);
@@ -534,14 +517,10 @@ export class GrpcClient {
       'grpc.gcpApiConfig',
     ];
     // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
-    const universeDomain =
-      options.universeDomain !== undefined ||
-      (options as {universe_domain?: string}).universe_domain !== undefined
-        ? resolveUniverseDomain(
-            options.universeDomain,
-            (options as {universe_domain?: string}).universe_domain,
-          )
-        : (this._universeDomain ?? resolveUniverseDomain());
+    const universeDomain = resolveUniverseDomain(
+      options.universeDomain,
+      (options as {universe_domain?: string}).universe_domain,
+    );
     const [cert, key] = await this._detectClientCertificate(
       options,
       universeDomain,

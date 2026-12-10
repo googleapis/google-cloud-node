@@ -80,14 +80,11 @@ export class OperationsClient {
     const gaxGrpcEndpoint = gaxGrpc as unknown as {
       _servicePath?: string;
       _port?: number;
-      _universeDomain?: string;
     };
-    const hasExplicitUniverse =
-      options?.universeDomain !== undefined ||
-      options?.universe_domain !== undefined;
-    const universeDomain = hasExplicitUniverse
-      ? resolveUniverseDomain(options?.universeDomain, options?.universe_domain)
-      : (gaxGrpcEndpoint._universeDomain ?? resolveUniverseDomain());
+    const universeDomain = resolveUniverseDomain(
+      options?.universeDomain,
+      options?.universe_domain,
+    );
     const explicitServicePath =
       options?.servicePath ||
       options?.apiEndpoint ||

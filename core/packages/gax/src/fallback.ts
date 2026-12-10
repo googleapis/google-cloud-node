@@ -113,7 +113,6 @@ export class GrpcClient {
   numericEnums: boolean;
   minifyJson: boolean;
   private _servicePath?: string;
-  private _universeDomain?: string;
   private _port?: number;
   private _enableTelemetryTracing?: boolean;
   private _enableTelemetryLogging?: boolean;
@@ -149,18 +148,6 @@ export class GrpcClient {
       fallback?: boolean | string;
     } = {},
   ) {
-    const grpcOptions = options as GrpcClientOptions & {
-      universe_domain?: string;
-    };
-    if (
-      grpcOptions.universeDomain !== undefined ||
-      grpcOptions.universe_domain !== undefined
-    ) {
-      this._universeDomain = resolveUniverseDomain(
-        grpcOptions.universeDomain,
-        grpcOptions.universe_domain,
-      );
-    }
     if (options.auth) {
       this.auth = options.auth;
     } else if ('authClient' in options) {
@@ -173,20 +160,13 @@ export class GrpcClient {
       // Keep it when apiKey is the only auth option since API keys have no
       // embedded universe domain.
       const isApiKeyOnly = Boolean(
-        (authOptions.apiKey || authOptions.clientOptions?.apiKey) &&
+        authOptions.apiKey &&
         !authOptions.credentials &&
         !authOptions.keyFilename &&
         !authOptions.keyFile &&
-        authOptions.clientOptions?.universeDomain === undefined &&
-        (authOptions.clientOptions as {universe_domain?: string} | undefined)
-          ?.universe_domain === undefined,
+        !authOptions.clientOptions?.universeDomain,
       );
-      if (isApiKeyOnly && this._universeDomain) {
-        if (authOptions.clientOptions) {
-          authOptions.clientOptions = {...authOptions.clientOptions};
-        }
-        authOptions.universeDomain = this._universeDomain;
-      } else {
+      if (!isApiKeyOnly) {
         delete authOptions.universeDomain;
       }
       this.auth = new GoogleAuth({
@@ -197,14 +177,20 @@ export class GrpcClient {
 
     this.fallback = options.fallback ? true : false;
     this.grpcVersion = require('../../package.json').version;
-    this.httpRules = grpcOptions.httpRules;
-    this.numericEnums = grpcOptions.numericEnums ?? false;
-    this.minifyJson = grpcOptions.minifyJson ?? false;
-    this._servicePath = grpcOptions.servicePath || grpcOptions.apiEndpoint;
-    const rawPort = grpcOptions.port;
+    this.httpRules = (options as GrpcClientOptions).httpRules;
+    this.numericEnums = (options as GrpcClientOptions).numericEnums ?? false;
+    this.minifyJson = (options as GrpcClientOptions).minifyJson ?? false;
+    this._servicePath =
+      (options as GrpcClientOptions).servicePath ||
+      (options as GrpcClientOptions).apiEndpoint;
+    const rawPort = (options as GrpcClientOptions).port;
     this._port = typeof rawPort === 'string' ? parseInt(rawPort, 10) : rawPort;
-    this._enableTelemetryTracing = grpcOptions.enableTelemetryTracing;
-    this._enableTelemetryLogging = grpcOptions.enableTelemetryLogging;
+    this._enableTelemetryTracing = (
+      options as GrpcClientOptions
+    ).enableTelemetryTracing;
+    this._enableTelemetryLogging = (
+      options as GrpcClientOptions
+    ).enableTelemetryLogging;
   }
 
   /**
@@ -399,14 +385,10 @@ export class GrpcClient {
     // Keep deprecated this.authClient populated when unset for backwards compatibility.
     this.authClient ??= authClient;
     // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
-    const universeDomain =
-      opts.universeDomain !== undefined ||
-      (opts as {universe_domain?: string}).universe_domain !== undefined
-        ? resolveUniverseDomain(
-            opts.universeDomain,
-            (opts as {universe_domain?: string}).universe_domain,
-          )
-        : (this._universeDomain ?? resolveUniverseDomain());
+    const universeDomain = resolveUniverseDomain(
+      opts.universeDomain,
+      (opts as {universe_domain?: string}).universe_domain,
+    );
     opts.universeDomain = universeDomain;
     if (!shouldSkipUniverseValidation(authClient)) {
       const universeFromAuth = authClient.universeDomain;

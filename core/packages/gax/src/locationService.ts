@@ -109,13 +109,11 @@ export class LocationsClient {
     const gaxGrpcEndpoint = gaxGrpc as unknown as {
       _servicePath?: string;
       _port?: number;
-      _universeDomain?: string;
     };
-    const hasExplicitUniverse =
-      opts?.universeDomain !== undefined || opts?.universe_domain !== undefined;
-    const universeDomain = hasExplicitUniverse
-      ? resolveUniverseDomain(opts?.universeDomain, opts?.universe_domain)
-      : (gaxGrpcEndpoint._universeDomain ?? resolveUniverseDomain());
+    const universeDomain = resolveUniverseDomain(
+      opts?.universeDomain,
+      opts?.universe_domain,
+    );
     const explicitServicePath =
       opts?.servicePath || opts?.apiEndpoint || gaxGrpcEndpoint._servicePath;
     const servicePath =

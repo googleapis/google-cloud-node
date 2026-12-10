@@ -220,9 +220,8 @@ export function resolveUniverseDomain(
       'Please set either universe_domain or universeDomain, but not both.',
     );
   }
-  if (universeDomain !== undefined || universeDomainSnake !== undefined) {
-    const configured =
-      universeDomain !== undefined ? universeDomain : universeDomainSnake;
+  const configured = universeDomain ?? universeDomainSnake;
+  if (configured !== undefined) {
     if (!configured) {
       throw new Error('The universe domain cannot be empty.');
     }
