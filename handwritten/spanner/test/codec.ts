@@ -1650,6 +1650,28 @@ describe('codec', () => {
       }
     });
 
+    it('should fall back to PreciseDate for short strings and non-UTC ISO offsets', () => {
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+
+      for (const validStr of [
+        '2021-05-11T16:46:04.123456789+02:00',
+        '2021-05-11',
+      ]) {
+        const expected = new PreciseDate(validStr);
+        const decoded = codec.decode(validStr, type);
+        assert.strictEqual(Number.isNaN(decoded.getTime()), false);
+        assert.deepStrictEqual(decoded, expected);
+        assert.strictEqual(
+          decoded.getFullTimeString(),
+          expected.getFullTimeString(),
+        );
+      }
+
+      const invalidShort = codec.decode('short', type);
+      assert.ok(invalidShort instanceof PreciseDate);
+      assert.strictEqual(Number.isNaN(invalidShort.getTime()), true);
+    });
+
     it('should decode DATE', () => {
       const value = new Date();
       const expected = new codec.SpannerDate(value.toISOString());

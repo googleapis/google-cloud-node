@@ -358,7 +358,7 @@ describe('helper', () => {
     it('should return true for valid UUIDs including nil and max UUIDs', () => {
       const validUuids = [
         '550e8400-e29b-11d4-a716-446655440000', // v1
-        '550e8400-e29b-41d4-a716-446655440000', // v4
+        'f47ac10b-58cc-4372-a567-0e02b2c3d479', // v4
         '0192b1a0-7b2c-7d3e-8f01-23456789abcd', // v7
         '0192b1a0-7b2c-8d3e-bf01-23456789abcd', // v8
         '550E8400-E29B-41D4-A716-446655440000', // uppercase
