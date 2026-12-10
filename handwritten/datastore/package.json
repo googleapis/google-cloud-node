@@ -50,7 +50,7 @@
     "extend": "^3.0.2",
     "google-gax": "^6.18.0",
     "is": "^3.3.0",
-    "protobufjs": "^7.5.5",
+    "protobufjs": "^7.6.6",
     "split-array-stream": "^2.0.0",
     "stream-events": "^1.0.5"
   },
