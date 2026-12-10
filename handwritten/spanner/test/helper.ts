@@ -19,11 +19,17 @@ import * as vm from 'vm';
 import {describe, it} from 'mocha';
 import {isReadOnlyPropertyError} from 'google-test-utils';
 import {
+  buildCreateDatabaseStatement,
+  buildDropTableStatement,
   hasProjectIdToken,
   isError,
+  isPostgresDialect,
   isUuid,
+  parseTableName,
   replaceProjectIdToken,
 } from '../src/helper';
+import {protos} from '@google-cloud/spanner-api';
+import {grpc} from 'google-gax';
 import {Stream} from 'stream';
 
 describe('helper', () => {
@@ -401,6 +407,167 @@ describe('helper', () => {
       assert.strictEqual(isError(undefined), false);
       assert.strictEqual(isError('error'), false);
       assert.strictEqual(isError({message: 'plain'}), false);
+    });
+  });
+
+  describe('DDL identifier helpers', () => {
+    const {DatabaseDialect} = protos.google.spanner.admin.database.v1;
+
+    describe('isPostgresDialect', () => {
+      it('should match numeric and string POSTGRESQL dialects only', () => {
+        assert.strictEqual(isPostgresDialect(DatabaseDialect.POSTGRESQL), true);
+        assert.strictEqual(isPostgresDialect('POSTGRESQL'), true);
+        assert.strictEqual(
+          isPostgresDialect(DatabaseDialect.GOOGLE_STANDARD_SQL),
+          false,
+        );
+        assert.strictEqual(isPostgresDialect('GOOGLE_STANDARD_SQL'), false);
+        assert.strictEqual(isPostgresDialect(undefined), false);
+        assert.strictEqual(isPostgresDialect(null), false);
+      });
+    });
+
+    describe('parseTableName', () => {
+      it('should parse simple and schema-qualified table names', () => {
+        assert.deepStrictEqual(parseTableName('table-name'), {
+          schema: null,
+          table: 'table-name',
+        });
+        assert.deepStrictEqual(parseTableName('my_schema.table-name'), {
+          schema: 'my_schema',
+          table: 'table-name',
+        });
+      });
+
+      it('should reject empty, multi-dot, empty-segment, and control-char names', () => {
+        for (const badName of [
+          '',
+          '.table',
+          'schema.',
+          'a.b.c',
+          'table\nname',
+          'table\0name',
+        ]) {
+          assert.throws(
+            () => parseTableName(badName),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
+    });
+
+    describe('buildDropTableStatement', () => {
+      it('should build quoted statements for GoogleSQL, PostgreSQL, and unspecified dialects', () => {
+        assert.strictEqual(
+          buildDropTableStatement(null, 'table-name', 'GOOGLE_STANDARD_SQL'),
+          'DROP TABLE `table-name`',
+        );
+        assert.strictEqual(
+          buildDropTableStatement(
+            'my_schema',
+            'table-name',
+            'GOOGLE_STANDARD_SQL',
+          ),
+          'DROP TABLE `my_schema`.`table-name`',
+        );
+        // Preserves schema when dialect is unspecified.
+        assert.strictEqual(
+          buildDropTableStatement('my_schema', 'table-name', undefined),
+          'DROP TABLE `my_schema`.`table-name`',
+        );
+        assert.strictEqual(
+          buildDropTableStatement(
+            'my_schema',
+            'table-name',
+            DatabaseDialect.POSTGRESQL,
+          ),
+          'DROP TABLE "my_schema"."table-name"',
+        );
+      });
+
+      it('should reject backticks and backslashes in GoogleSQL identifiers', () => {
+        for (const [schema, table] of [
+          ['target_tbl` --', 'tmp'],
+          [null, 'tbl` --'],
+          [null, 'tbl\\name'],
+        ] as Array<[string | null, string]>) {
+          assert.throws(
+            () => buildDropTableStatement(schema, table, 'GOOGLE_STANDARD_SQL'),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
+
+      it('should escape embedded double quotes in PostgreSQL identifiers', () => {
+        assert.strictEqual(
+          buildDropTableStatement(
+            'tenant_a',
+            'tmp", "target_tbl" --',
+            'POSTGRESQL',
+          ),
+          'DROP TABLE "tenant_a"."tmp"", ""target_tbl"" --"',
+        );
+      });
+
+      it('should reject empty or control-character identifiers when called directly', () => {
+        for (const [schema, table, dialect] of [
+          [null, '', 'GOOGLE_STANDARD_SQL'],
+          [null, 'tbl\nname', 'GOOGLE_STANDARD_SQL'],
+          [null, 'tbl\0name', 'POSTGRESQL'],
+          ['bad\rschema', 'tbl', 'POSTGRESQL'],
+        ] as Array<
+          [string | null, string, 'GOOGLE_STANDARD_SQL' | 'POSTGRESQL']
+        >) {
+          assert.throws(
+            () => buildDropTableStatement(schema, table, dialect),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
+    });
+
+    describe('buildCreateDatabaseStatement', () => {
+      it('should build quoted statements for valid database IDs and paths', () => {
+        assert.strictEqual(
+          buildCreateDatabaseStatement('clean-db'),
+          'CREATE DATABASE `clean-db`',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement(
+            'projects/p/instances/i/databases/clean_db1',
+            'POSTGRESQL',
+          ),
+          'CREATE DATABASE "clean_db1"',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement('clean-db', DatabaseDialect.POSTGRESQL),
+          'CREATE DATABASE "clean-db"',
+        );
+      });
+
+      it('should reject invalid or injected database IDs', () => {
+        for (const badName of [
+          '',
+          'a',
+          'a'.repeat(31),
+          'UpperCase',
+          '1starts-with-digit',
+          'ends-with-hyphen-',
+          "demo_db` OPTIONS (version_retention_period = '1h') --",
+          'demo_pg" OWNER "other',
+          'projects/p/instances/i/databases/',
+          'projects/p\n/instances/i/databases/clean-db',
+        ]) {
+          assert.throws(
+            () => buildCreateDatabaseStatement(badName),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
     });
   });
 });
