@@ -421,6 +421,12 @@ export interface RevokeCredentialsResult {
 
 export interface VerifyIdTokenOptions {
   idToken: string;
+  /**
+   * The audience(s) that this ID token is intended for. Defaults to the
+   * `clientId` configured on the `OAuth2Client` instance when omitted.
+   * Always provide either `audience` or `clientId` so the token's `aud` claim
+   * is verified.
+   */
   audience?: string | string[];
   maxExpiry?: number;
 }
@@ -510,8 +516,7 @@ interface OAuth2JSONOptions {
 }
 
 export interface OAuth2ClientOptions
-  extends AuthClientOptions,
-    OAuth2JSONOptions {
+  extends AuthClientOptions, OAuth2JSONOptions {
   /**
    * The authentication client ID.
    *
@@ -721,7 +726,7 @@ export class OAuth2Client extends AuthClient {
     const options =
       typeof codeOrOptions === 'string' ? {code: codeOrOptions} : codeOrOptions;
     if (callback) {
-      this.getTokenAsync(options).then(
+      void this.getTokenAsync(options).then(
         r => callback(null, r.tokens, r.res),
         e => callback(e, null, e.response),
       );
@@ -863,7 +868,7 @@ export class OAuth2Client extends AuthClient {
     callback?: RefreshAccessTokenCallback,
   ): Promise<RefreshAccessTokenResponse> | void {
     if (callback) {
-      this.refreshAccessTokenAsync().then(
+      void this.refreshAccessTokenAsync().then(
         r => callback(null, r.credentials, r.res),
         callback,
       );
@@ -891,7 +896,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetAccessTokenCallback,
   ): Promise<GetAccessTokenResponse> | void {
     if (callback) {
-      this.getAccessTokenAsync().then(
+      void this.getAccessTokenAsync().then(
         r => callback(null, r.token, r.res),
         callback,
       );
@@ -1052,7 +1057,7 @@ export class OAuth2Client extends AuthClient {
     };
     AuthClient.setMethodName(opts, 'revokeToken');
     if (callback) {
-      this.transporter
+      void this.transporter
         .request<RevokeCredentialsResult>(opts)
         .then(r => callback(null, r), callback);
     } else {
@@ -1072,7 +1077,10 @@ export class OAuth2Client extends AuthClient {
     callback?: BodyResponseCallback<RevokeCredentialsResult>,
   ): GaxiosPromise<RevokeCredentialsResult> | void {
     if (callback) {
-      this.revokeCredentialsAsync().then(res => callback(null, res), callback);
+      void this.revokeCredentialsAsync().then(
+        res => callback(null, res),
+        callback,
+      );
     } else {
       return this.revokeCredentialsAsync();
     }
@@ -1103,7 +1111,7 @@ export class OAuth2Client extends AuthClient {
     callback?: BodyResponseCallback<T>,
   ): GaxiosPromise<T> | void {
     if (callback) {
-      this.requestAsync<T>(opts).then(
+      void this.requestAsync<T>(opts).then(
         r => callback(null, r),
         e => {
           return callback(e, e.response);
@@ -1217,7 +1225,10 @@ export class OAuth2Client extends AuthClient {
     }
 
     if (callback) {
-      this.verifyIdTokenAsync(options).then(r => callback(null, r), callback);
+      void this.verifyIdTokenAsync(options).then(
+        r => callback(null, r),
+        callback,
+      );
     } else {
       return this.verifyIdTokenAsync(options);
     }
@@ -1229,11 +1240,12 @@ export class OAuth2Client extends AuthClient {
     if (!options.idToken) {
       throw new Error('The verifyIdToken method requires an ID Token');
     }
+    const audience = options.audience ?? this._clientId;
     const response = await this.getFederatedSignonCertsAsync();
     const login = await this.verifySignedJwtWithCertsAsync(
       options.idToken,
       response.certs,
-      options.audience,
+      audience,
       this.issuers,
       options.maxExpiry,
     );
@@ -1282,7 +1294,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetFederatedSignonCertsCallback,
   ): Promise<FederatedSignonCertsResponse> | void {
     if (callback) {
-      this.getFederatedSignonCertsAsync().then(
+      void this.getFederatedSignonCertsAsync().then(
         r => callback(null, r.certs, r.res),
         callback,
       );
@@ -1375,7 +1387,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetIapPublicKeysCallback,
   ): Promise<IapPublicKeysResponse> | void {
     if (callback) {
-      this.getIapPublicKeysAsync().then(
+      void this.getIapPublicKeysAsync().then(
         r => callback(null, r.pubkeys, r.res),
         callback,
       );
