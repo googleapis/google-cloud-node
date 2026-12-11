@@ -29847,6 +29847,20 @@ export namespace google {
                     public listSharedTemplateRevisions(request: google.cloud.designcenter.v1.IListSharedTemplateRevisionsRequest): Promise<google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse>;
 
                     /**
+                     * Calls FetchSharedTemplateRevisionAssessmentReport.
+                     * @param request FetchSharedTemplateRevisionAssessmentReportRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and FetchSharedTemplateRevisionAssessmentReportResponse
+                     */
+                    public fetchSharedTemplateRevisionAssessmentReport(request: google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest, callback: google.cloud.designcenter.v1.DesignCenter.FetchSharedTemplateRevisionAssessmentReportCallback): void;
+
+                    /**
+                     * Calls FetchSharedTemplateRevisionAssessmentReport.
+                     * @param request FetchSharedTemplateRevisionAssessmentReportRequest message or plain object
+                     * @returns Promise
+                     */
+                    public fetchSharedTemplateRevisionAssessmentReport(request: google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest): Promise<google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse>;
+
+                    /**
                      * Calls CreateCatalogTemplateRevision.
                      * @param request CreateCatalogTemplateRevisionRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -29887,6 +29901,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public listCatalogTemplateRevisions(request: google.cloud.designcenter.v1.IListCatalogTemplateRevisionsRequest): Promise<google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse>;
+
+                    /**
+                     * Calls FetchCatalogTemplateRevisionAssessmentReport.
+                     * @param request FetchCatalogTemplateRevisionAssessmentReportRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and FetchCatalogTemplateRevisionAssessmentReportResponse
+                     */
+                    public fetchCatalogTemplateRevisionAssessmentReport(request: google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest, callback: google.cloud.designcenter.v1.DesignCenter.FetchCatalogTemplateRevisionAssessmentReportCallback): void;
+
+                    /**
+                     * Calls FetchCatalogTemplateRevisionAssessmentReport.
+                     * @param request FetchCatalogTemplateRevisionAssessmentReportRequest message or plain object
+                     * @returns Promise
+                     */
+                    public fetchCatalogTemplateRevisionAssessmentReport(request: google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest): Promise<google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse>;
 
                     /**
                      * Calls DeleteCatalogTemplateRevision.
@@ -30627,6 +30655,13 @@ export namespace google {
                     type ListSharedTemplateRevisionsCallback = (error: (Error|null), response?: google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.designcenter.v1.DesignCenter|fetchSharedTemplateRevisionAssessmentReport}.
+                     * @param error Error, if any
+                     * @param [response] FetchSharedTemplateRevisionAssessmentReportResponse
+                     */
+                    type FetchSharedTemplateRevisionAssessmentReportCallback = (error: (Error|null), response?: google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.designcenter.v1.DesignCenter|createCatalogTemplateRevision}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -30646,6 +30681,13 @@ export namespace google {
                      * @param [response] ListCatalogTemplateRevisionsResponse
                      */
                     type ListCatalogTemplateRevisionsCallback = (error: (Error|null), response?: google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.designcenter.v1.DesignCenter|fetchCatalogTemplateRevisionAssessmentReport}.
+                     * @param error Error, if any
+                     * @param [response] FetchCatalogTemplateRevisionAssessmentReportResponse
+                     */
+                    type FetchCatalogTemplateRevisionAssessmentReportCallback = (error: (Error|null), response?: google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.designcenter.v1.DesignCenter|deleteCatalogTemplateRevision}.

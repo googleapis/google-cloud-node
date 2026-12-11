@@ -225,6 +225,14 @@ export class SessionControllerClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/autoscalingPolicies/{autoscaling_policy}',
         ),
+      projectLocationBatchSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/batches/{batch}/sparkApplications/{application}',
+        ),
+      projectLocationSessionSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/sessions/{session}/sparkApplications/{application}',
+        ),
       projectLocationWorkflowTemplatePathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/workflowTemplates/{workflow_template}',
@@ -254,6 +262,57 @@ export class SessionControllerClient {
         'nextPageToken',
         'sessions',
       ),
+      searchSessionSparkApplications: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'sparkApplications',
+      ),
+      searchSessionSparkApplicationJobs: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'sparkApplicationJobs',
+      ),
+      searchSessionSparkApplicationStages: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'sparkApplicationStages',
+      ),
+      searchSessionSparkApplicationStageAttempts:
+        new this._gaxModule.PageDescriptor(
+          'pageToken',
+          'nextPageToken',
+          'sparkApplicationStageAttempts',
+        ),
+      searchSessionSparkApplicationStageAttemptTasks:
+        new this._gaxModule.PageDescriptor(
+          'pageToken',
+          'nextPageToken',
+          'sparkApplicationStageAttemptTasks',
+        ),
+      searchSessionSparkApplicationExecutors:
+        new this._gaxModule.PageDescriptor(
+          'pageToken',
+          'nextPageToken',
+          'sparkApplicationExecutors',
+        ),
+      searchSessionSparkApplicationExecutorStageSummary:
+        new this._gaxModule.PageDescriptor(
+          'pageToken',
+          'nextPageToken',
+          'sparkApplicationStageExecutors',
+        ),
+      searchSessionSparkApplicationSqlQueries:
+        new this._gaxModule.PageDescriptor(
+          'pageToken',
+          'nextPageToken',
+          'sparkApplicationSqlQueries',
+        ),
+      searchSessionSparkApplicationNativeSqlQueries:
+        new this._gaxModule.PageDescriptor(
+          'pageToken',
+          'nextPageToken',
+          'sparkApplicationNativeSqlQueries',
+        ),
     };
 
     const protoFilesRoot = this._gaxModule.protobufFromJSON(jsonProtos);
@@ -485,6 +544,28 @@ export class SessionControllerClient {
       'listSessions',
       'terminateSession',
       'deleteSession',
+      'searchSessionSparkApplications',
+      'accessSessionSparkApplication',
+      'searchSessionSparkApplicationJobs',
+      'accessSessionSparkApplicationJob',
+      'searchSessionSparkApplicationStages',
+      'searchSessionSparkApplicationStageAttempts',
+      'accessSessionSparkApplicationStageAttempt',
+      'searchSessionSparkApplicationStageAttemptTasks',
+      'searchSessionSparkApplicationExecutors',
+      'searchSessionSparkApplicationExecutorStageSummary',
+      'searchSessionSparkApplicationSqlQueries',
+      'accessSessionSparkApplicationSqlQuery',
+      'accessSessionSparkApplicationSqlSparkPlanGraph',
+      'accessSessionSparkApplicationStageRddOperationGraph',
+      'accessSessionSparkApplicationEnvironmentInfo',
+      'summarizeSessionSparkApplicationJobs',
+      'summarizeSessionSparkApplicationStages',
+      'summarizeSessionSparkApplicationStageAttemptTasks',
+      'summarizeSessionSparkApplicationExecutors',
+      'searchSessionSparkApplicationNativeSqlQueries',
+      'accessSessionSparkApplicationNativeSqlQuery',
+      'accessSessionSparkApplicationNativeBuildInfo',
     ];
     for (const methodName of sessionControllerStubMethods) {
       const callPromise = this.sessionControllerStub.then(
@@ -710,6 +791,2094 @@ export class SessionControllerClient {
           {} | undefined,
         ]) => {
           this._log.debug('getSession response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain high level information corresponding to a single Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationResponse|AccessSessionSparkApplicationResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplication_async
+   */
+  accessSessionSparkApplication(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplication(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplication(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplication(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('accessSessionSparkApplication request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplication response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplication(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplication response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain data corresponding to a spark job for a Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.jobId
+   *   Required. Job ID to fetch data for.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobResponse|AccessSessionSparkApplicationJobResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_job.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationJob_async
+   */
+  accessSessionSparkApplicationJob(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationJob(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationJob(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationJob(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('accessSessionSparkApplicationJob request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationJob response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationJob(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationJob response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain data corresponding to a spark stage attempt for a Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {google.protobuf.FieldMask} [request.summaryMetricsMask]
+   *   Optional. The list of summary metrics fields to include. Empty list will
+   *   default to skip all summary metrics fields. Example, if the response should
+   *   include TaskQuantileMetrics, the request should have
+   *   `task_quantile_metrics` in summary_metrics_mask field
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptResponse|AccessSessionSparkApplicationStageAttemptResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_stage_attempt.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationStageAttempt_async
+   */
+  accessSessionSparkApplicationStageAttempt(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationStageAttempt(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationStageAttempt(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationStageAttempt(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'accessSessionSparkApplicationStageAttempt request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationStageAttempt response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationStageAttempt(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationStageAttempt response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain data corresponding to a particular SQL Query for a Spark
+   * Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.executionId
+   *   Required. Execution ID
+   * @param {boolean} [request.details]
+   *   Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+   *   false to hide.
+   * @param {boolean} [request.planDescription]
+   *   Optional. Enables/ disables physical plan description on demand
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryResponse|AccessSessionSparkApplicationSqlQueryResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_sql_query.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationSqlQuery_async
+   */
+  accessSessionSparkApplicationSqlQuery(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationSqlQuery(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationSqlQuery(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationSqlQuery(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'accessSessionSparkApplicationSqlQuery request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationSqlQuery response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationSqlQuery(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationSqlQuery response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+   * the number of clusters returned as part of the graph to 10000.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.executionId
+   *   Required. Execution ID
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphResponse|AccessSessionSparkApplicationSqlSparkPlanGraphResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_sql_spark_plan_graph.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationSqlSparkPlanGraph_async
+   */
+  accessSessionSparkApplicationSqlSparkPlanGraph(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationSqlSparkPlanGraph(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationSqlSparkPlanGraph(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationSqlSparkPlanGraph(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'accessSessionSparkApplicationSqlSparkPlanGraph request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationSqlSparkPlanGraph response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationSqlSparkPlanGraph(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationSqlSparkPlanGraph response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain RDD operation graph for a Spark Application Stage. Limits
+   * the number of clusters returned as part of the graph to 10000.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphResponse|AccessSessionSparkApplicationStageRddOperationGraphResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_stage_rdd_operation_graph.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationStageRddOperationGraph_async
+   */
+  accessSessionSparkApplicationStageRddOperationGraph(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationStageRddOperationGraph(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationStageRddOperationGraph(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationStageRddOperationGraph(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'accessSessionSparkApplicationStageRddOperationGraph request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationStageRddOperationGraph response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationStageRddOperationGraph(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationStageRddOperationGraph response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain environment details for a Spark Application
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoResponse|AccessSessionSparkApplicationEnvironmentInfoResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_environment_info.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationEnvironmentInfo_async
+   */
+  accessSessionSparkApplicationEnvironmentInfo(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationEnvironmentInfo(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationEnvironmentInfo(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationEnvironmentInfo(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'accessSessionSparkApplicationEnvironmentInfo request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationEnvironmentInfo response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationEnvironmentInfo(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationEnvironmentInfo response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain summary of Jobs for a Spark Application
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number[]} [request.jobIds]
+   *   Optional. List of Job IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsResponse|SummarizeSessionSparkApplicationJobsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.summarize_session_spark_application_jobs.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationJobs_async
+   */
+  summarizeSessionSparkApplicationJobs(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  summarizeSessionSparkApplicationJobs(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationJobs(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationJobs(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('summarizeSessionSparkApplicationJobs request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationJobs response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .summarizeSessionSparkApplicationJobs(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse,
+          (
+            | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationJobs response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain summary of Stages for a Spark Application
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number[]} [request.stageIds]
+   *   Optional. List of Stage IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesResponse|SummarizeSessionSparkApplicationStagesResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.summarize_session_spark_application_stages.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationStages_async
+   */
+  summarizeSessionSparkApplicationStages(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  summarizeSessionSparkApplicationStages(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationStages(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationStages(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'summarizeSessionSparkApplicationStages request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationStages response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .summarizeSessionSparkApplicationStages(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse,
+          (
+            | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationStages response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain summary of Tasks for a Spark Application Stage Attempt
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksResponse|SummarizeSessionSparkApplicationStageAttemptTasksResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.summarize_session_spark_application_stage_attempt_tasks.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationStageAttemptTasks_async
+   */
+  summarizeSessionSparkApplicationStageAttemptTasks(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  summarizeSessionSparkApplicationStageAttemptTasks(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationStageAttemptTasks(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationStageAttemptTasks(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'summarizeSessionSparkApplicationStageAttemptTasks request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationStageAttemptTasks response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .summarizeSessionSparkApplicationStageAttemptTasks(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse,
+          (
+            | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationStageAttemptTasks response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain summary of Executor Summary for a Spark Application
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse|SummarizeSessionSparkApplicationExecutorsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.summarize_session_spark_application_executors.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SummarizeSessionSparkApplicationExecutors_async
+   */
+  summarizeSessionSparkApplicationExecutors(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  summarizeSessionSparkApplicationExecutors(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationExecutors(
+    request: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  summarizeSessionSparkApplicationExecutors(
+    request?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+      | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+      (
+        | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'summarizeSessionSparkApplicationExecutors request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+          | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationExecutors response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .summarizeSessionSparkApplicationExecutors(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse,
+          (
+            | protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'summarizeSessionSparkApplicationExecutors response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain data corresponding to a particular Native SQL Query for a Spark
+   * Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.executionId
+   *   Required. Execution ID
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryResponse|AccessSessionSparkApplicationNativeSqlQueryResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_native_sql_query.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationNativeSqlQuery_async
+   */
+  accessSessionSparkApplicationNativeSqlQuery(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationNativeSqlQuery(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationNativeSqlQuery(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationNativeSqlQuery(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'accessSessionSparkApplicationNativeSqlQuery request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationNativeSqlQuery response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationNativeSqlQuery(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationNativeSqlQuery response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Obtain data corresponding to Native Build Information for a Spark
+   * Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoResponse|AccessSessionSparkApplicationNativeBuildInfoResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.access_session_spark_application_native_build_info.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_AccessSessionSparkApplicationNativeBuildInfo_async
+   */
+  accessSessionSparkApplicationNativeBuildInfo(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  accessSessionSparkApplicationNativeBuildInfo(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationNativeBuildInfo(
+    request: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest,
+    callback: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  accessSessionSparkApplicationNativeBuildInfo(
+    request?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+      | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+      (
+        | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'accessSessionSparkApplicationNativeBuildInfo request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+          | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'accessSessionSparkApplicationNativeBuildInfo response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .accessSessionSparkApplicationNativeBuildInfo(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse,
+          (
+            | protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'accessSessionSparkApplicationNativeBuildInfo response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -1551,6 +3720,2464 @@ export class SessionControllerClient {
     ) as AsyncIterable<protos.google.cloud.dataproc.v1.ISession>;
   }
   /**
+   * Obtain high level information and list of Spark Applications corresponding
+   * to a session
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The fully qualified name of the session to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID"
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of applications to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplications` call. Provide this token to retrieve the
+   *   subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.SparkApplication|SparkApplication}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplications(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISparkApplication[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse,
+    ]
+  >;
+  searchSessionSparkApplications(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ISparkApplication
+    >,
+  ): void;
+  searchSessionSparkApplications(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ISparkApplication
+    >,
+  ): void;
+  searchSessionSparkApplications(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.ISparkApplication
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ISparkApplication
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISparkApplication[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.ISparkApplication
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('searchSessionSparkApplications values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('searchSessionSparkApplications request %j', request);
+    return this.innerApiCalls
+      .searchSessionSparkApplications(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.ISparkApplication[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsResponse,
+        ]) => {
+          this._log.debug('searchSessionSparkApplications values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplications`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The fully qualified name of the session to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID"
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of applications to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplications` call. Provide this token to retrieve the
+   *   subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.SparkApplication|SparkApplication} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationsStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplications'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSessionSparkApplications stream %j', request);
+    return this.descriptors.page.searchSessionSparkApplications.createStream(
+      this.innerApiCalls.searchSessionSparkApplications as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplications`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The fully qualified name of the session to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID"
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of applications to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplications` call. Provide this token to retrieve the
+   *   subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.SparkApplication|SparkApplication}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_applications.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplications_async
+   */
+  searchSessionSparkApplicationsAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.ISparkApplication> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplications'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSessionSparkApplications iterate %j', request);
+    return this.descriptors.page.searchSessionSparkApplications.asyncIterate(
+      this.innerApiCalls['searchSessionSparkApplications'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.ISparkApplication>;
+  }
+  /**
+   * Obtain list of spark jobs corresponding to a Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.JobExecutionStatus} [request.jobStatus]
+   *   Optional. List only jobs in the specific state.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of jobs to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   SearchSessionSparkApplicationJobs call. Provide this token to retrieve the
+   *   subsequent page.
+   * @param {number[]} [request.jobIds]
+   *   Optional. List of Job IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.JobData|JobData}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationJobsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationJobs(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IJobData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse,
+    ]
+  >;
+  searchSessionSparkApplicationJobs(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IJobData
+    >,
+  ): void;
+  searchSessionSparkApplicationJobs(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IJobData
+    >,
+  ): void;
+  searchSessionSparkApplicationJobs(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IJobData
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IJobData
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IJobData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IJobData
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationJobs values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('searchSessionSparkApplicationJobs request %j', request);
+    return this.innerApiCalls
+      .searchSessionSparkApplicationJobs(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.IJobData[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationJobs values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationJobs`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.JobExecutionStatus} [request.jobStatus]
+   *   Optional. List only jobs in the specific state.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of jobs to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   SearchSessionSparkApplicationJobs call. Provide this token to retrieve the
+   *   subsequent page.
+   * @param {number[]} [request.jobIds]
+   *   Optional. List of Job IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.JobData|JobData} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationJobsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationJobsStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationJobs'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSessionSparkApplicationJobs stream %j', request);
+    return this.descriptors.page.searchSessionSparkApplicationJobs.createStream(
+      this.innerApiCalls.searchSessionSparkApplicationJobs as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationJobs`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.JobExecutionStatus} [request.jobStatus]
+   *   Optional. List only jobs in the specific state.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of jobs to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   SearchSessionSparkApplicationJobs call. Provide this token to retrieve the
+   *   subsequent page.
+   * @param {number[]} [request.jobIds]
+   *   Optional. List of Job IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.JobData|JobData}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_jobs.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationJobs_async
+   */
+  searchSessionSparkApplicationJobsAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationJobsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.IJobData> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationJobs'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSessionSparkApplicationJobs iterate %j', request);
+    return this.descriptors.page.searchSessionSparkApplicationJobs.asyncIterate(
+      this.innerApiCalls['searchSessionSparkApplicationJobs'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.IJobData>;
+  }
+  /**
+   * Obtain data corresponding to stages for a Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.StageStatus} [request.stageStatus]
+   *   Optional. List only stages in the given state.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of stages (paging based on stage_id) to return in
+   *   each response. The service may return fewer than this. The default page
+   *   size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStages` call. Provide this token to retrieve
+   *   the subsequent page.
+   * @param {google.protobuf.FieldMask} [request.summaryMetricsMask]
+   *   Optional. The list of summary metrics fields to include. Empty list will
+   *   default to skip all summary metrics fields. Example, if the response should
+   *   include TaskQuantileMetrics, the request should have
+   *   `task_quantile_metrics` in summary_metrics_mask field
+   * @param {number[]} [request.stageIds]
+   *   Optional. List of Stage IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.StageData|StageData}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationStagesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationStages(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IStageData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse,
+    ]
+  >;
+  searchSessionSparkApplicationStages(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IStageData
+    >,
+  ): void;
+  searchSessionSparkApplicationStages(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IStageData
+    >,
+  ): void;
+  searchSessionSparkApplicationStages(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IStageData
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IStageData
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IStageData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IStageData
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationStages values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('searchSessionSparkApplicationStages request %j', request);
+    return this.innerApiCalls
+      .searchSessionSparkApplicationStages(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.IStageData[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationStages values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationStages`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.StageStatus} [request.stageStatus]
+   *   Optional. List only stages in the given state.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of stages (paging based on stage_id) to return in
+   *   each response. The service may return fewer than this. The default page
+   *   size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStages` call. Provide this token to retrieve
+   *   the subsequent page.
+   * @param {google.protobuf.FieldMask} [request.summaryMetricsMask]
+   *   Optional. The list of summary metrics fields to include. Empty list will
+   *   default to skip all summary metrics fields. Example, if the response should
+   *   include TaskQuantileMetrics, the request should have
+   *   `task_quantile_metrics` in summary_metrics_mask field
+   * @param {number[]} [request.stageIds]
+   *   Optional. List of Stage IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.StageData|StageData} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationStagesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationStagesStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationStages'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSessionSparkApplicationStages stream %j', request);
+    return this.descriptors.page.searchSessionSparkApplicationStages.createStream(
+      this.innerApiCalls.searchSessionSparkApplicationStages as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationStages`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.StageStatus} [request.stageStatus]
+   *   Optional. List only stages in the given state.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of stages (paging based on stage_id) to return in
+   *   each response. The service may return fewer than this. The default page
+   *   size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStages` call. Provide this token to retrieve
+   *   the subsequent page.
+   * @param {google.protobuf.FieldMask} [request.summaryMetricsMask]
+   *   Optional. The list of summary metrics fields to include. Empty list will
+   *   default to skip all summary metrics fields. Example, if the response should
+   *   include TaskQuantileMetrics, the request should have
+   *   `task_quantile_metrics` in summary_metrics_mask field
+   * @param {number[]} [request.stageIds]
+   *   Optional. List of Stage IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.StageData|StageData}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_stages.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationStages_async
+   */
+  searchSessionSparkApplicationStagesAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStagesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.IStageData> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationStages'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('searchSessionSparkApplicationStages iterate %j', request);
+    return this.descriptors.page.searchSessionSparkApplicationStages.asyncIterate(
+      this.innerApiCalls['searchSessionSparkApplicationStages'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.IStageData>;
+  }
+  /**
+   * Obtain data corresponding to a spark stage attempts for a Spark
+   * Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID for which attempts are to be fetched
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of stage attempts (paging based on
+   *   stage_attempt_id) to return in each response. The service may return fewer
+   *   than this. The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStageAttempts` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {google.protobuf.FieldMask} [request.summaryMetricsMask]
+   *   Optional. The list of summary metrics fields to include. Empty list will
+   *   default to skip all summary metrics fields. Example, if the response should
+   *   include TaskQuantileMetrics, the request should have
+   *   `task_quantile_metrics` in summary_metrics_mask field
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.StageData|StageData}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationStageAttemptsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationStageAttempts(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IStageData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse,
+    ]
+  >;
+  searchSessionSparkApplicationStageAttempts(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IStageData
+    >,
+  ): void;
+  searchSessionSparkApplicationStageAttempts(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IStageData
+    >,
+  ): void;
+  searchSessionSparkApplicationStageAttempts(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IStageData
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IStageData
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IStageData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IStageData
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationStageAttempts values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'searchSessionSparkApplicationStageAttempts request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .searchSessionSparkApplicationStageAttempts(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.IStageData[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationStageAttempts values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationStageAttempts`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID for which attempts are to be fetched
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of stage attempts (paging based on
+   *   stage_attempt_id) to return in each response. The service may return fewer
+   *   than this. The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStageAttempts` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {google.protobuf.FieldMask} [request.summaryMetricsMask]
+   *   Optional. The list of summary metrics fields to include. Empty list will
+   *   default to skip all summary metrics fields. Example, if the response should
+   *   include TaskQuantileMetrics, the request should have
+   *   `task_quantile_metrics` in summary_metrics_mask field
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.StageData|StageData} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationStageAttemptsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationStageAttemptsStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationStageAttempts'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationStageAttempts stream %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationStageAttempts.createStream(
+      this.innerApiCalls.searchSessionSparkApplicationStageAttempts as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationStageAttempts`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID for which attempts are to be fetched
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of stage attempts (paging based on
+   *   stage_attempt_id) to return in each response. The service may return fewer
+   *   than this. The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStageAttempts` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {google.protobuf.FieldMask} [request.summaryMetricsMask]
+   *   Optional. The list of summary metrics fields to include. Empty list will
+   *   default to skip all summary metrics fields. Example, if the response should
+   *   include TaskQuantileMetrics, the request should have
+   *   `task_quantile_metrics` in summary_metrics_mask field
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.StageData|StageData}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_stage_attempts.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationStageAttempts_async
+   */
+  searchSessionSparkApplicationStageAttemptsAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.IStageData> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationStageAttempts'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationStageAttempts iterate %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationStageAttempts.asyncIterate(
+      this.innerApiCalls[
+        'searchSessionSparkApplicationStageAttempts'
+      ] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.IStageData>;
+  }
+  /**
+   * Obtain data corresponding to tasks for a spark stage attempt for a Spark
+   * Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of tasks to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStageAttemptTasks` call. Provide this token
+   *   to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.TaskData|TaskData}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationStageAttemptTasksAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationStageAttemptTasks(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ITaskData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse,
+    ]
+  >;
+  searchSessionSparkApplicationStageAttemptTasks(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ITaskData
+    >,
+  ): void;
+  searchSessionSparkApplicationStageAttemptTasks(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ITaskData
+    >,
+  ): void;
+  searchSessionSparkApplicationStageAttemptTasks(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.ITaskData
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ITaskData
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ITaskData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.ITaskData
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationStageAttemptTasks values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'searchSessionSparkApplicationStageAttemptTasks request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .searchSessionSparkApplicationStageAttemptTasks(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.ITaskData[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationStageAttemptTasks values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationStageAttemptTasks`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of tasks to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStageAttemptTasks` call. Provide this token
+   *   to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.TaskData|TaskData} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationStageAttemptTasksAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationStageAttemptTasksStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationStageAttemptTasks'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationStageAttemptTasks stream %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationStageAttemptTasks.createStream(
+      this.innerApiCalls
+        .searchSessionSparkApplicationStageAttemptTasks as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationStageAttemptTasks`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of tasks to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationStageAttemptTasks` call. Provide this token
+   *   to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.TaskData|TaskData}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_stage_attempt_tasks.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationStageAttemptTasks_async
+   */
+  searchSessionSparkApplicationStageAttemptTasksAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationStageAttemptTasksRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.ITaskData> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationStageAttemptTasks'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationStageAttemptTasks iterate %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationStageAttemptTasks.asyncIterate(
+      this.innerApiCalls[
+        'searchSessionSparkApplicationStageAttemptTasks'
+      ] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.ITaskData>;
+  }
+  /**
+   * Obtain data corresponding to executors for a Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.ExecutorStatus} [request.executorStatus]
+   *   Optional. Filter to select whether active/ dead or all executors should be
+   *   selected.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of executors to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationExecutors` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.ExecutorSummary|ExecutorSummary}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationExecutorsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationExecutors(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IExecutorSummary[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse,
+    ]
+  >;
+  searchSessionSparkApplicationExecutors(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IExecutorSummary
+    >,
+  ): void;
+  searchSessionSparkApplicationExecutors(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IExecutorSummary
+    >,
+  ): void;
+  searchSessionSparkApplicationExecutors(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IExecutorSummary
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IExecutorSummary
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IExecutorSummary[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IExecutorSummary
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationExecutors values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'searchSessionSparkApplicationExecutors request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .searchSessionSparkApplicationExecutors(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.IExecutorSummary[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationExecutors values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationExecutors`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.ExecutorStatus} [request.executorStatus]
+   *   Optional. Filter to select whether active/ dead or all executors should be
+   *   selected.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of executors to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationExecutors` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.ExecutorSummary|ExecutorSummary} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationExecutorsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationExecutorsStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationExecutors'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationExecutors stream %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationExecutors.createStream(
+      this.innerApiCalls.searchSessionSparkApplicationExecutors as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationExecutors`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {google.cloud.dataproc.v1.ExecutorStatus} [request.executorStatus]
+   *   Optional. Filter to select whether active/ dead or all executors should be
+   *   selected.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of executors to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationExecutors` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.ExecutorSummary|ExecutorSummary}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_executors.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationExecutors_async
+   */
+  searchSessionSparkApplicationExecutorsAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.IExecutorSummary> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationExecutors'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationExecutors iterate %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationExecutors.asyncIterate(
+      this.innerApiCalls['searchSessionSparkApplicationExecutors'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.IExecutorSummary>;
+  }
+  /**
+   * Obtain executor summary with respect to a spark stage attempt.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of executors to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationExecutorStageSummary` call. Provide this
+   *   token to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.ExecutorStageSummary|ExecutorStageSummary}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationExecutorStageSummaryAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationExecutorStageSummary(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IExecutorStageSummary[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse,
+    ]
+  >;
+  searchSessionSparkApplicationExecutorStageSummary(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IExecutorStageSummary
+    >,
+  ): void;
+  searchSessionSparkApplicationExecutorStageSummary(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IExecutorStageSummary
+    >,
+  ): void;
+  searchSessionSparkApplicationExecutorStageSummary(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IExecutorStageSummary
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.IExecutorStageSummary
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.IExecutorStageSummary[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.IExecutorStageSummary
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationExecutorStageSummary values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'searchSessionSparkApplicationExecutorStageSummary request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .searchSessionSparkApplicationExecutorStageSummary(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.IExecutorStageSummary[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationExecutorStageSummary values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationExecutorStageSummary`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of executors to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationExecutorStageSummary` call. Provide this
+   *   token to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.ExecutorStageSummary|ExecutorStageSummary} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationExecutorStageSummaryAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationExecutorStageSummaryStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationExecutorStageSummary'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationExecutorStageSummary stream %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationExecutorStageSummary.createStream(
+      this.innerApiCalls
+        .searchSessionSparkApplicationExecutorStageSummary as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationExecutorStageSummary`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} request.stageId
+   *   Required. Stage ID
+   * @param {number} request.stageAttemptId
+   *   Required. Stage Attempt ID
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of executors to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationExecutorStageSummary` call. Provide this
+   *   token to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.ExecutorStageSummary|ExecutorStageSummary}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_executor_stage_summary.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationExecutorStageSummary_async
+   */
+  searchSessionSparkApplicationExecutorStageSummaryAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationExecutorStageSummaryRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.IExecutorStageSummary> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationExecutorStageSummary'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationExecutorStageSummary iterate %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationExecutorStageSummary.asyncIterate(
+      this.innerApiCalls[
+        'searchSessionSparkApplicationExecutorStageSummary'
+      ] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.IExecutorStageSummary>;
+  }
+  /**
+   * Obtain data corresponding to SQL Queries for a Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {boolean} [request.details]
+   *   Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+   *   false to hide.
+   * @param {boolean} [request.planDescription]
+   *   Optional. Enables/ disables physical plan description on demand
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of queries to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationSqlQueries` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {string[]} [request.operationIds]
+   *   Optional. List of Spark Connect operation IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.SqlExecutionUiData|SqlExecutionUiData}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationSqlQueriesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationSqlQueries(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISqlExecutionUiData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse,
+    ]
+  >;
+  searchSessionSparkApplicationSqlQueries(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ISqlExecutionUiData
+    >,
+  ): void;
+  searchSessionSparkApplicationSqlQueries(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ISqlExecutionUiData
+    >,
+  ): void;
+  searchSessionSparkApplicationSqlQueries(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.ISqlExecutionUiData
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.ISqlExecutionUiData
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.ISqlExecutionUiData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.ISqlExecutionUiData
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationSqlQueries values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'searchSessionSparkApplicationSqlQueries request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .searchSessionSparkApplicationSqlQueries(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.ISqlExecutionUiData[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationSqlQueries values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationSqlQueries`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {boolean} [request.details]
+   *   Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+   *   false to hide.
+   * @param {boolean} [request.planDescription]
+   *   Optional. Enables/ disables physical plan description on demand
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of queries to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationSqlQueries` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {string[]} [request.operationIds]
+   *   Optional. List of Spark Connect operation IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.SqlExecutionUiData|SqlExecutionUiData} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationSqlQueriesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationSqlQueriesStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationSqlQueries'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationSqlQueries stream %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationSqlQueries.createStream(
+      this.innerApiCalls.searchSessionSparkApplicationSqlQueries as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationSqlQueries`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {boolean} [request.details]
+   *   Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+   *   false to hide.
+   * @param {boolean} [request.planDescription]
+   *   Optional. Enables/ disables physical plan description on demand
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of queries to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationSqlQueries` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {string[]} [request.operationIds]
+   *   Optional. List of Spark Connect operation IDs to filter by if provided.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.SqlExecutionUiData|SqlExecutionUiData}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_sql_queries.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationSqlQueries_async
+   */
+  searchSessionSparkApplicationSqlQueriesAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationSqlQueriesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.ISqlExecutionUiData> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationSqlQueries'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationSqlQueries iterate %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationSqlQueries.asyncIterate(
+      this.innerApiCalls['searchSessionSparkApplicationSqlQueries'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.ISqlExecutionUiData>;
+  }
+  /**
+   * Obtain data corresponding to Native SQL Queries for a Spark Application.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of queries to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationNativeSqlQueries` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData|NativeSqlExecutionUiData}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationNativeSqlQueriesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationNativeSqlQueries(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse,
+    ]
+  >;
+  searchSessionSparkApplicationNativeSqlQueries(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData
+    >,
+  ): void;
+  searchSessionSparkApplicationNativeSqlQueries(
+    request: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData
+    >,
+  ): void;
+  searchSessionSparkApplicationNativeSqlQueries(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+      | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse
+      | null
+      | undefined,
+      protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData[],
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest | null,
+      protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+          | protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse
+          | null
+          | undefined,
+          protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug(
+            'searchSessionSparkApplicationNativeSqlQueries values %j',
+            values,
+          );
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'searchSessionSparkApplicationNativeSqlQueries request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .searchSessionSparkApplicationNativeSqlQueries(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData[],
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest | null,
+          protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesResponse,
+        ]) => {
+          this._log.debug(
+            'searchSessionSparkApplicationNativeSqlQueries values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationNativeSqlQueries`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of queries to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationNativeSqlQueries` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData|NativeSqlExecutionUiData} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `searchSessionSparkApplicationNativeSqlQueriesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  searchSessionSparkApplicationNativeSqlQueriesStream(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationNativeSqlQueries'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationNativeSqlQueries stream %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationNativeSqlQueries.createStream(
+      this.innerApiCalls
+        .searchSessionSparkApplicationNativeSqlQueries as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `searchSessionSparkApplicationNativeSqlQueries`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The fully qualified name of the spark application to retrieve
+   *   in the format
+   *   "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+   * @param {string} request.parent
+   *   Required. Parent (Session) resource reference.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of queries to return in each response.
+   *   The service may return fewer than this.
+   *   The default page size is 10; the maximum page size is 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous
+   *   `SearchSessionSparkApplicationNativeSqlQueries` call. Provide this token to
+   *   retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData|NativeSqlExecutionUiData}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/session_controller.search_session_spark_application_native_sql_queries.js</caption>
+   * region_tag:dataproc_v1_generated_SessionController_SearchSessionSparkApplicationNativeSqlQueries_async
+   */
+  searchSessionSparkApplicationNativeSqlQueriesAsync(
+    request?: protos.google.cloud.dataproc.v1.ISearchSessionSparkApplicationNativeSqlQueriesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['searchSessionSparkApplicationNativeSqlQueries'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'searchSessionSparkApplicationNativeSqlQueries iterate %j',
+      request,
+    );
+    return this.descriptors.page.searchSessionSparkApplicationNativeSqlQueries.asyncIterate(
+      this.innerApiCalls[
+        'searchSessionSparkApplicationNativeSqlQueries'
+      ] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData>;
+  }
+  /**
    * Gets the access control policy for a resource. Returns an empty policy
    * if the resource exists and does not have a policy set.
    *
@@ -2158,6 +6785,176 @@ export class SessionControllerClient {
     return this.pathTemplates.projectLocationAutoscalingPolicyPathTemplate.match(
       projectLocationAutoscalingPolicyName,
     ).autoscaling_policy;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationBatchSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} batch
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationBatchSparkApplicationsPath(
+    project: string,
+    location: string,
+    batch: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        batch: batch,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the batch from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the batch.
+   */
+  matchBatchFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).batch;
+  }
+
+  /**
+   * Parse the application from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).application;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationSessionSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} session
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationSessionSparkApplicationsPath(
+    project: string,
+    location: string,
+    session: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        session: session,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the session from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the session.
+   */
+  matchSessionFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).session;
+  }
+
+  /**
+   * Parse the application from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).application;
   }
 
   /**

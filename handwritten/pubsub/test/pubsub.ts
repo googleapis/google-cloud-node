@@ -894,6 +894,10 @@ describe('PubSub', () => {
       unsetVariables();
     });
 
+    afterEach(() => {
+      unsetVariables();
+    });
+
     it('should do nothing if correct options are not set', () => {
       pubsub.determineBaseUrl_();
 
@@ -1028,6 +1032,71 @@ describe('PubSub', () => {
         assert.strictEqual(pubsub.isEmulator, false);
         assert.strictEqual(pubsub.options.sslCreds, undefined);
       });
+    });
+
+    it('should keep TLS for custom https:// apiEndpoint outside googleapis.com', () => {
+      pubsub!.options!.apiEndpoint = 'https://pubsub.my-universe.com:443';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'pubsub.my-universe.com');
+      assert.strictEqual(pubsub.options?.port, 443);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should keep TLS for custom bare non-loopback apiEndpoint', () => {
+      pubsub!.options!.apiEndpoint = 'pubsub.my-universe.com:443';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'pubsub.my-universe.com');
+      assert.strictEqual(pubsub.options?.port, 443);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should keep TLS for custom https:// CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB', () => {
+      setSdkUrl('https://pubsub.my-universe.com/');
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'pubsub.my-universe.com');
+      assert.strictEqual(pubsub.options?.port, 443);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should keep TLS for explicit https:// localhost apiEndpoint', () => {
+      pubsub!.options!.apiEndpoint = 'https://localhost:8085';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'localhost');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should enable emulator mode for explicit http:// non-loopback apiEndpoint', () => {
+      pubsub!.options!.apiEndpoint = 'http://emulator-host:8085';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'emulator-host');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, true);
+      assert.strictEqual(pubsub.options?.sslCreds, fakeCreds);
+    });
+
+    it('should enable emulator mode for non-loopback PUBSUB_EMULATOR_HOST', () => {
+      setHost('emulator-host:8085');
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'emulator-host');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, true);
+      assert.strictEqual(pubsub.options?.sslCreds, fakeCreds);
+    });
+
+    it('should not overwrite caller-supplied sslCreds on loopback apiEndpoint', () => {
+      const customSslCreds = {} as gax.grpc.ChannelCredentials;
+      pubsub!.options!.apiEndpoint = 'localhost:8085';
+      pubsub!.options!.sslCreds = customSslCreds;
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'localhost');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, customSslCreds);
     });
   });
 

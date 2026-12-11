@@ -1,7 +1,7 @@
 {
   "name": "@google-cloud/dns",
   "description": "Cloud DNS Client Library for Node.js",
-  "version": "6.4.0",
+  "version": "6.4.1",
   "license": "Apache-2.0",
   "author": "Google Inc.",
   "engines": {
@@ -46,7 +46,7 @@
     "precompile": "gts clean"
   },
   "dependencies": {
-    "@google-cloud/common": "^8.2.2",
+    "@google-cloud/common": "^8.3.0",
     "@google-cloud/paginator": "^7.2.0",
     "@google-cloud/promisify": "^6.2.0",
     "arrify": "^2.0.0",
