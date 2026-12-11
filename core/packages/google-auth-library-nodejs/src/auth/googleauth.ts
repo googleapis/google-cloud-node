@@ -572,16 +572,20 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
 
   /**
    * Determines whether the auth layer is running on Google Compute Engine.
-   * Checks for GCP Residency, then fallback to checking if metadata server
-   * is available.
+   * Respects `METADATA_SERVER_DETECTION` when set; otherwise checks for GCP
+   * Residency and falls back to checking if the metadata server is available.
    *
    * @returns A promise that resolves with the boolean.
    * @api private
    */
   async _checkIsGCE() {
     if (this.checkIsGCE === undefined) {
-      this.checkIsGCE =
-        gcpMetadata.getGCPResidency() || (await gcpMetadata.isAvailable());
+      if (process.env['METADATA_SERVER_DETECTION']) {
+        this.checkIsGCE = await gcpMetadata.isAvailable();
+      } else {
+        this.checkIsGCE =
+          gcpMetadata.getGCPResidency() || (await gcpMetadata.isAvailable());
+      }
     }
 
     return this.checkIsGCE;
