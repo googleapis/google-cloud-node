@@ -5,6 +5,39 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "fix",
+          "sha": "64c3a2bafc62273f7cdc3b9612756d631afc3f97",
+          "message": "Use npm in prepare/compile lifecycle scripts",
+          "issues": [
+            "9587"
+          ]
+        },
+        {
+          "type": "feat",
+          "sha": "1ea27c9c9bf4e4cbf79381321dcb9bce7951a76f",
+          "message": "PNPM workspace",
+          "issues": [
+            "8973"
+          ]
+        }
+      ],
+      "version": "1.0.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/spanner-driver",
+      "id": "31157ed7-f28a-4474-89c6-23206baf4f2a",
+      "createTime": "2026-12-11T16:09:59.113Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
           "message": "Update API sources and regenerate",
           "issues": [
@@ -113484,5 +113517,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-09T03:05:16.844Z"
+  "updateTime": "2026-12-11T16:09:59.113Z"
 }
