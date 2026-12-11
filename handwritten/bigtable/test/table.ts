@@ -22,7 +22,7 @@ import {PassThrough, Writable, Duplex} from 'stream';
 import {ServiceError} from 'google-gax';
 
 import * as inst from '../src/instance';
-import {ChunkTransformer} from '../src/chunktransformer.js';
+import {ChunkTransformer, RAW_ROW_KEY} from '../src/chunktransformer.js';
 import {Family} from '../src/family.js';
 import {Mutation} from '../src/mutation.js';
 import '../src/table.js';
@@ -93,13 +93,19 @@ FakeRow.formatChunks_ = sinon.spy(chunks => {
   return chunks;
 });
 
+const attachRawRowKey = <T extends {key?: unknown}>(row: T): T =>
+  Object.defineProperty(row, RAW_ROW_KEY, {
+    value: row.key,
+    configurable: true,
+  });
+
 const FakeChunkTransformer = createFake(ChunkTransformer);
 FakeChunkTransformer.prototype._transform = function (
   rows: Row[],
   enc: {},
   next: Function,
 ) {
-  rows.forEach(row => this.push(row));
+  rows.forEach(row => this.push(attachRawRowKey(row)));
   next();
 };
 
@@ -1025,7 +1031,9 @@ describe('Bigtable/Table', () => {
           enc: {},
           next: Function,
         ) {
-          formattedRows.forEach(row => this.push(row));
+          formattedRows.forEach(row =>
+            this.push(attachRawRowKey(row as {key?: unknown})),
+          );
           next();
         };
         FakeChunkTransformer.prototype._flush = (cb: Function) => {
@@ -1266,7 +1274,7 @@ describe('Bigtable/Table', () => {
           enc: {},
           next: Function,
         ) {
-          rows.forEach(row => this.push(row));
+          rows.forEach(row => this.push(attachRawRowKey(row)));
           this.lastRowKey = rows[rows.length - 1].key;
           next();
         };

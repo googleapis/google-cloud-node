@@ -17,7 +17,7 @@ import {Bigtable, Row, Table} from '../src';
 import * as assert from 'assert';
 import {Transform, PassThrough, pipeline} from 'stream';
 
-import {GoogleError} from 'google-gax';
+import {GoogleError, Status} from 'google-gax';
 import {MockServer} from '../src/util/mock-servers/mock-server';
 import {BigtableClientMockService} from '../src/util/mock-servers/service-implementations/bigtable-client-mock-service';
 import {MockService} from '../src/util/mock-servers/mock-service';
@@ -506,6 +506,71 @@ describe('Bigtable/ReadRows', () => {
       // Assert that no retry attempted.
       assert.strictEqual(requests.length, 1);
     }
+  });
+
+  it('should resume and deduplicate non-UTF-8 binary row keys using raw bytes', async () => {
+    const key80 = Buffer.from([0x80]);
+    const key81 = Buffer.from([0x81]);
+    let attempt = 0;
+    let retryStartKeyOpen: Uint8Array | string | null | undefined;
+
+    service.setService({
+      ReadRows: ((stream: ReadRowsWritableStream) => {
+        attempt++;
+        if (attempt === 1) {
+          stream.write({
+            chunks: [
+              {
+                rowKey: key80,
+                familyName: {value: 'cf'},
+                qualifier: {value: Buffer.from('q1')},
+                value: Buffer.from('val-80'),
+                valueSize: 0,
+                commitRow: true,
+                resetRow: false,
+              },
+            ],
+          });
+          setImmediate(() => {
+            const err = new GoogleError('Transient unavailable');
+            err.code = Status.UNAVAILABLE;
+            stream.emit('error', err);
+          });
+        } else {
+          retryStartKeyOpen = stream.request.rows?.rowRanges?.[0]?.startKeyOpen;
+          stream.write({
+            chunks: [
+              {
+                rowKey: key80,
+                familyName: {value: 'cf'},
+                qualifier: {value: Buffer.from('q1')},
+                value: Buffer.from('val-80'),
+                valueSize: 0,
+                commitRow: true,
+                resetRow: false,
+              },
+              {
+                rowKey: key81,
+                familyName: {value: 'cf'},
+                qualifier: {value: Buffer.from('q1')},
+                value: Buffer.from('val-81'),
+                valueSize: 0,
+                commitRow: true,
+                resetRow: false,
+              },
+            ],
+          });
+          stream.end();
+        }
+      }) as ServerImplementationInterface,
+    });
+
+    const [rows] = await table.getRows();
+    assert.deepStrictEqual(Buffer.from(retryStartKeyOpen as Uint8Array), key80);
+    assert.deepStrictEqual(
+      rows.map(row => row.data.cf.q1[0].value),
+      ['val-80', 'val-81'],
+    );
   });
 
   after(async () => {

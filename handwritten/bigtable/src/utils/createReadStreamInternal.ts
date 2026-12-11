@@ -13,16 +13,17 @@
 // limitations under the License.
 
 import {GetRowsOptions} from '../table';
-import {Row} from '../row';
 import * as is from 'is';
 import {Filter, BoundData} from '../filter';
-import {Mutation} from '../mutation';
+import {Bytes, Mutation} from '../mutation';
 import {AbortableDuplex} from '../index';
 import {
   ChunkPushData,
   ChunkPushLastScannedRowData,
   ChunkTransformer,
   DataEvent,
+  RAW_ROW_KEY,
+  Row as ChunkRow,
 } from '../chunktransformer';
 import {TableUtils} from './table';
 import {Duplex, PassThrough, Transform} from 'stream';
@@ -124,7 +125,7 @@ export function createReadStreamInternal(
   // The key of the last row that was emitted by the per attempt pipeline
   // Note: this must be updated from the operation level userStream to avoid referencing buffered rows that will be
   // discarded in the per attempt subpipeline (rowStream)
-  let lastRowKey = '';
+  let lastRowKey: Bytes = '';
   let rowsRead = 0;
   const userStream = new TimedStream({
     transformHook(event, _encoding, callback) {
@@ -147,8 +148,10 @@ export function createReadStreamInternal(
         callback();
         return;
       }
-      const row = event;
-      if (TableUtils.lessThanOrEqualTo(row.id, lastRowKey)) {
+      const {row, rawRowKey} = event;
+      if (
+        TableUtils.lessThanOrEqualTo(rawRowKey as string, lastRowKey as string)
+      ) {
         /*
         Sometimes duplicate rows reach this point. To avoid delivering
         duplicate rows to the user, rows are thrown away if they don't exceed
@@ -161,7 +164,7 @@ export function createReadStreamInternal(
         callback();
         return;
       }
-      lastRowKey = row.id;
+      lastRowKey = rawRowKey;
       rowsRead++;
       callback(null, row);
     },
@@ -353,9 +356,10 @@ export function createReadStreamInternal(
            * chunk transformer then the rows are encoded so that they
            * can be consumed by the user stream.
            */
-          const row = table.row((rowData as Row).key as string);
-          row.data = (rowData as Row).data;
-          next(null, row);
+          const chunkRow = rowData as ChunkRow;
+          const row = table.row(chunkRow.key as string);
+          row.data = chunkRow.data;
+          next(null, {row, rawRowKey: chunkRow[RAW_ROW_KEY]!});
         }
       },
       objectMode: true,
