@@ -818,9 +818,11 @@ export class DesignCenterClient {
       'listSharedTemplates',
       'getSharedTemplateRevision',
       'listSharedTemplateRevisions',
+      'fetchSharedTemplateRevisionAssessmentReport',
       'createCatalogTemplateRevision',
       'getCatalogTemplateRevision',
       'listCatalogTemplateRevisions',
+      'fetchCatalogTemplateRevisionAssessmentReport',
       'deleteCatalogTemplateRevision',
       'createApplication',
       'getApplication',
@@ -5383,6 +5385,163 @@ export class DesignCenterClient {
       });
   }
   /**
+   * Fetches the assessment report of a shared template revision if present.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The shared template revision name in the following format:
+   *   `projects/{project}/locations/{location}/spaces/{space}/sharedTemplates/{shared_template}/revisions/{revision}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse|FetchSharedTemplateRevisionAssessmentReportResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/design_center.fetch_shared_template_revision_assessment_report.js</caption>
+   * region_tag:designcenter_v1_generated_DesignCenter_FetchSharedTemplateRevisionAssessmentReport_async
+   */
+  fetchSharedTemplateRevisionAssessmentReport(
+    request?: protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+      (
+        | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  fetchSharedTemplateRevisionAssessmentReport(
+    request: protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+      | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  fetchSharedTemplateRevisionAssessmentReport(
+    request: protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest,
+    callback: Callback<
+      protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+      | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  fetchSharedTemplateRevisionAssessmentReport(
+    request?: protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+          | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+      | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+      (
+        | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'fetchSharedTemplateRevisionAssessmentReport request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+          | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'fetchSharedTemplateRevisionAssessmentReport response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .fetchSharedTemplateRevisionAssessmentReport(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse,
+          (
+            | protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'fetchSharedTemplateRevisionAssessmentReport response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
    * Gets details about a template revision.
    *
    * @param {Object} request
@@ -5505,6 +5664,163 @@ export class DesignCenterClient {
           {} | undefined,
         ]) => {
           this._log.debug('getCatalogTemplateRevision response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Fetches the assessment report of a catalog template revision if present.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The catalog template revision name in the following format:
+   *   `projects/{project}/locations/{location}/spaces/{space}/catalogs/{catalog}/templates/{template}/revisions/{revision}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse|FetchCatalogTemplateRevisionAssessmentReportResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/design_center.fetch_catalog_template_revision_assessment_report.js</caption>
+   * region_tag:designcenter_v1_generated_DesignCenter_FetchCatalogTemplateRevisionAssessmentReport_async
+   */
+  fetchCatalogTemplateRevisionAssessmentReport(
+    request?: protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+      (
+        | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  fetchCatalogTemplateRevisionAssessmentReport(
+    request: protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+      | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  fetchCatalogTemplateRevisionAssessmentReport(
+    request: protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest,
+    callback: Callback<
+      protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+      | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  fetchCatalogTemplateRevisionAssessmentReport(
+    request?: protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+          | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+      | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+      (
+        | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'fetchCatalogTemplateRevisionAssessmentReport request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+          | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'fetchCatalogTemplateRevisionAssessmentReport response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .fetchCatalogTemplateRevisionAssessmentReport(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse,
+          (
+            | protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'fetchCatalogTemplateRevisionAssessmentReport response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )

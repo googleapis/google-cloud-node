@@ -1,6 +1,6 @@
 {
   "name": "@google-cloud/bigtable",
-  "version": "7.6.0",
+  "version": "7.6.1",
   "description": "Cloud Bigtable Client Library for Node.js",
   "keywords": [
     "bigtable",

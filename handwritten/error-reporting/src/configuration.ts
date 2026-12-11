@@ -14,6 +14,8 @@
 
 const env = process.env;
 
+export const DEFAULT_UNIVERSE = 'googleapis.com';
+
 // The Logger interface defined below matches the interface
 // used by console-log-level.  If the console-log-level
 // module is imported here to get the Logger interface,
@@ -49,6 +51,7 @@ export interface ConfigurationOptions {
   reportMode?: ReportMode;
   credentials?: {};
   reportUnhandledRejections?: boolean;
+  universeDomain?: string;
 }
 
 export interface ServiceContext {
@@ -86,6 +89,7 @@ export class Configuration {
   credentials: {} | null;
   _serviceContext: ServiceContext;
   _reportUnhandledRejections: boolean;
+  _universeDomain: string;
   _givenConfiguration: ConfigurationOptions;
 
   constructor(givenConfig: ConfigurationOptions | undefined, logger: Logger) {
@@ -168,6 +172,7 @@ export class Configuration {
      * @type {Boolean}
      */
     this._reportUnhandledRejections = false;
+    this._universeDomain = DEFAULT_UNIVERSE;
     /**
      * The _givenConfiguration property holds a ConfigurationOptions object
      * which, if valid, will be merged against by the values taken from the
@@ -384,6 +389,26 @@ export class Configuration {
     ) {
       throw new Error('config.reportUnhandledRejections must be a boolean');
     }
+
+    let configuredUniverseDomain: string | undefined;
+    if (this._givenConfiguration?.universeDomain !== undefined) {
+      if (typeof this._givenConfiguration.universeDomain !== 'string') {
+        throw new Error('config.universeDomain must be a string');
+      }
+      configuredUniverseDomain = this._givenConfiguration.universeDomain.trim();
+      if (configuredUniverseDomain === '') {
+        throw new Error('The universe domain cannot be empty.');
+      }
+    }
+
+    const rawEnvUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    const envUniverse =
+      typeof rawEnvUniverse === 'string' ? rawEnvUniverse.trim() : undefined;
+
+    this._universeDomain =
+      configuredUniverseDomain ??
+      (envUniverse || undefined) ??
+      DEFAULT_UNIVERSE;
   }
   /**
    * The _checkLocalProjectId function is responsible for determing whether the
@@ -500,5 +525,15 @@ export class Configuration {
    */
   getReportUnhandledRejections() {
     return this._reportUnhandledRejections;
+  }
+  /**
+   * Returns the resolved universe domain for the Error Reporting API.
+   * @memberof Configuration
+   * @public
+   * @function getUniverseDomain
+   * @returns {String} - returns the resolved universe domain
+   */
+  getUniverseDomain() {
+    return this._universeDomain;
   }
 }
