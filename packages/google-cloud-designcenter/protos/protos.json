@@ -9023,6 +9023,24 @@
                             }
                           ]
                         },
+                        "FetchSharedTemplateRevisionAssessmentReport": {
+                          "requestType": "FetchSharedTemplateRevisionAssessmentReportRequest",
+                          "responseType": "FetchSharedTemplateRevisionAssessmentReportResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/spaces/*/sharedTemplates/*/revisions/*}:fetchAssessmentReport",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/spaces/*/sharedTemplates/*/revisions/*}:fetchAssessmentReport"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
                         "CreateCatalogTemplateRevision": {
                           "requestType": "CreateCatalogTemplateRevisionRequest",
                           "responseType": "google.longrunning.Operation",
@@ -9084,6 +9102,24 @@
                             },
                             {
                               "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "FetchCatalogTemplateRevisionAssessmentReport": {
+                          "requestType": "FetchCatalogTemplateRevisionAssessmentReportRequest",
+                          "responseType": "FetchCatalogTemplateRevisionAssessmentReportResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}:fetchAssessmentReport",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}:fetchAssessmentReport"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
                             }
                           ]
                         },

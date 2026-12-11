@@ -282,6 +282,41 @@ export function checkArrowDependencies(requireFn: NodeRequire = require): {
 }
 
 /**
+ * Ensures `bq` uses the canonical default `apiEndpoint` and `baseUrl` for its
+ * `universeDomain` before creating a `BigQueryReadClient`, which routes to
+ * `bigquerystorage.<universeDomain>` and does not inherit custom endpoints or
+ * `BIGQUERY_EMULATOR_HOST`.
+ *
+ * @private
+ */
+function assertDefaultEndpoint(bq: BigQuery): void {
+  const norm = (raw: string) => {
+    try {
+      // Reject characters and path segments that WHATWG `URL` would silently
+      // normalize or strip from `origin + pathname`:
+      // - `[\\?#@%]`: backslashes, query/fragment delimiters, userinfo (`@`),
+      //   and percent-encoding
+      // - `[^\x21-\x7e]`: whitespace, control chars, and non-ASCII/IDN chars
+      // - `\/\.{1,2}(?:\/|$)`: dot-segments (`/.`, `/..`, `/./`, `/../`)
+      const bad = /[\\?#@%]|[^\x21-\x7e]|\/\.{1,2}(?:\/|$)/.test(raw);
+      const u = new URL(raw);
+      return bad ? '' : u.origin + u.pathname.replace(/\/+$/, '');
+    } catch {
+      return '';
+    }
+  };
+  const ud = bq.universeDomain || '';
+  const host = `https://bigquery.${ud.toLowerCase()}`;
+  // Reject leading/trailing/consecutive dots, slashes, and ports in
+  // `universeDomain`.
+  const exp = ud && !/^\.|\.$|\.\.|[/:]/.test(ud) ? norm(host) : '';
+  const ok = exp === host && norm(bq.apiEndpoint) === exp;
+  if (!ok || norm(bq.baseUrl) !== `${exp}/bigquery/v2`) {
+    throw new Error('Arrow requires default endpoint for universeDomain.');
+  }
+}
+
+/**
  * Returns the shared `BigQueryReadClient` for a `BigQuery` instance, creating
  * it lazily on first use with the `BigQuery` client's credentials, universe
  * domain, and gRPC keepalive settings.
@@ -292,6 +327,7 @@ export function getStorageReadClient(
   bq: BigQuery,
   storage: StorageModule,
 ): BigQueryReadClient {
+  assertDefaultEndpoint(bq);
   let client = readClients.get(bq);
   if (!client) {
     client = new storage.BigQueryReadClient({

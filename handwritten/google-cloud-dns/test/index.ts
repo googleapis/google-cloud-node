@@ -21,7 +21,7 @@ import {
 import * as promisify from '@google-cloud/promisify';
 import arrify = require('arrify');
 import * as assert from 'assert';
-import {describe, it, before, beforeEach} from 'mocha';
+import {describe, it, before, beforeEach, afterEach} from 'mocha';
 import {proxyquire} from 'google-test-utils';
 import {CoreOptions, OptionsWithUri, Response} from 'request';
 
@@ -148,6 +148,126 @@ describe('DNS', () => {
       const calledWith = dns.calledWith_[0];
       assert.strictEqual(calledWith.apiEndpoint, apiEndpoint);
       assert.strictEqual(calledWith.baseUrl, `https://${apiEndpoint}/dns/v1`);
+    });
+
+    describe('universeDomain', () => {
+      const originalEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+
+      beforeEach(() => {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      });
+
+      afterEach(() => {
+        if (originalEnv === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = originalEnv;
+        }
+      });
+
+      it('should default universeDomain to googleapis.com', () => {
+        dns = new DNS({projectId: PROJECT_ID});
+        const calledConfig = dns.calledWith_[0];
+        assert.strictEqual(dns.universeDomain, 'googleapis.com');
+        assert.strictEqual(calledConfig.apiEndpoint, 'dns.googleapis.com');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://dns.googleapis.com/dns/v1',
+        );
+        assert.strictEqual(calledConfig.universeDomain, undefined);
+      });
+
+      it('should derive apiEndpoint and baseUrl from universeDomain option', () => {
+        const inputOptions = {
+          projectId: PROJECT_ID,
+          universeDomain: 'my-universe.com',
+        };
+        dns = new DNS(inputOptions);
+        const [calledConfig, calledOptions] = dns.calledWith_;
+        assert.strictEqual(dns.universeDomain, 'my-universe.com');
+        assert.strictEqual(calledConfig.apiEndpoint, 'dns.my-universe.com');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://dns.my-universe.com/dns/v1',
+        );
+        assert.strictEqual(calledConfig.universeDomain, undefined);
+        assert.strictEqual(calledOptions.universeDomain, 'my-universe.com');
+        assert.strictEqual(
+          (inputOptions as {apiEndpoint?: string}).apiEndpoint,
+          undefined,
+        );
+      });
+
+      it('should read universeDomain from GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'my-universe.com';
+        dns = new DNS({projectId: PROJECT_ID});
+        const calledConfig = dns.calledWith_[0];
+        assert.strictEqual(dns.universeDomain, 'my-universe.com');
+        assert.strictEqual(calledConfig.apiEndpoint, 'dns.my-universe.com');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://dns.my-universe.com/dns/v1',
+        );
+      });
+
+      it('should prioritize explicit universeDomain option over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.com';
+        dns = new DNS({
+          projectId: PROJECT_ID,
+          universeDomain: 'code-universe.com',
+        });
+        const calledConfig = dns.calledWith_[0];
+        assert.strictEqual(dns.universeDomain, 'code-universe.com');
+        assert.strictEqual(calledConfig.apiEndpoint, 'dns.code-universe.com');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://dns.code-universe.com/dns/v1',
+        );
+      });
+
+      it('should allow explicit googleapis.com to override GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.com';
+        dns = new DNS({
+          projectId: PROJECT_ID,
+          universeDomain: 'googleapis.com',
+        });
+        const calledConfig = dns.calledWith_[0];
+        assert.strictEqual(dns.universeDomain, 'googleapis.com');
+        assert.strictEqual(calledConfig.apiEndpoint, 'dns.googleapis.com');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://dns.googleapis.com/dns/v1',
+        );
+      });
+
+      it('should treat empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+        dns = new DNS({projectId: PROJECT_ID});
+        const calledConfig = dns.calledWith_[0];
+        assert.strictEqual(dns.universeDomain, 'googleapis.com');
+        assert.strictEqual(calledConfig.apiEndpoint, 'dns.googleapis.com');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://dns.googleapis.com/dns/v1',
+        );
+      });
+
+      it('should prioritize explicit apiEndpoint over universeDomain and env var', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.com';
+        dns = new DNS({
+          projectId: PROJECT_ID,
+          universeDomain: 'my-universe.com',
+          apiEndpoint: 'custom.dns.endpoint',
+        });
+        const [calledConfig, calledOptions] = dns.calledWith_;
+        assert.strictEqual(dns.universeDomain, 'my-universe.com');
+        assert.strictEqual(calledConfig.apiEndpoint, 'custom.dns.endpoint');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://custom.dns.endpoint/dns/v1',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'my-universe.com');
+      });
     });
   });
 

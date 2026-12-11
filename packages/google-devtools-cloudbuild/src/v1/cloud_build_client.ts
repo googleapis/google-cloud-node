@@ -27,6 +27,10 @@ import type {
   LROperation,
   PaginationCallback,
   GaxCall,
+  IamClient,
+  IamProtos,
+  LocationsClient,
+  LocationProtos,
 } from 'google-gax';
 import {Transform} from 'stream';
 import * as protos from '../../protos/protos';
@@ -74,6 +78,8 @@ export class CloudBuildClient {
   };
   warn: (code: string, message: string, warnType?: string) => void;
   innerApiCalls: {[name: string]: Function};
+  iamClient: IamClient;
+  locationsClient: LocationsClient;
   pathTemplates: {[name: string]: gax.PathTemplate};
   operationsClient: gax.OperationsClient;
   cloudBuildStub?: Promise<{[name: string]: Function}>;
@@ -189,6 +195,12 @@ export class CloudBuildClient {
     if (servicePath === this._servicePath) {
       this.auth.defaultScopes = staticMembers.scopes;
     }
+    this.iamClient = new this._gaxModule.IamClient(this._gaxGrpc, opts);
+
+    this.locationsClient = new this._gaxModule.LocationsClient(
+      this._gaxGrpc,
+      opts,
+    );
 
     // Determine the client header string.
     const clientHeader = [`gax/${this._gaxModule.version}`, `gapic/${version}`];
@@ -212,11 +224,20 @@ export class CloudBuildClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      bitbucketServerConfigPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/bitbucketServerConfigs/{config}',
+      ),
+      bitbucketServerRepositoryPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/bitbucketServerConfigs/{config}/repos/{repo}',
+      ),
       cryptoKeyPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}',
       ),
       defaultServiceAccountPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/defaultServiceAccount',
+      ),
+      gitRepositoryLinkPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/connections/{connection}/gitRepositoryLinks/{git_repository_link}',
       ),
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
@@ -248,6 +269,9 @@ export class CloudBuildClient {
       repositoryPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}',
       ),
+      secretPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/secrets/{secret}',
+      ),
       secretVersionPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/secrets/{secret}/versions/{version}',
       ),
@@ -278,6 +302,16 @@ export class CloudBuildClient {
         'pageToken',
         'nextPageToken',
         'triggers',
+      ),
+      listBitbucketServerConfigs: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'bitbucketServerConfigs',
+      ),
+      listBitbucketServerRepositories: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'bitbucketServerRepositories',
       ),
       listWorkerPools: new this._gaxModule.PageDescriptor(
         'pageToken',
@@ -344,6 +378,50 @@ export class CloudBuildClient {
     const runBuildTriggerMetadata = protoFilesRoot.lookup(
       '.google.devtools.cloudbuild.v1.BuildOperationMetadata',
     ) as gax.protobuf.Type;
+    const createBitbucketServerConfigResponse = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.BitbucketServerConfig',
+    ) as gax.protobuf.Type;
+    const createBitbucketServerConfigMetadata = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateBitbucketServerConfigResponse = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.BitbucketServerConfig',
+    ) as gax.protobuf.Type;
+    const updateBitbucketServerConfigMetadata = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteBitbucketServerConfigResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteBitbucketServerConfigMetadata = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata',
+    ) as gax.protobuf.Type;
+    const batchCreateBitbucketServerConnectedRepositoriesResponse =
+      protoFilesRoot.lookup(
+        '.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse',
+      ) as gax.protobuf.Type;
+    const batchCreateBitbucketServerConnectedRepositoriesMetadata =
+      protoFilesRoot.lookup(
+        '.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata',
+      ) as gax.protobuf.Type;
+    const createGitHubEnterpriseConfigResponse = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig',
+    ) as gax.protobuf.Type;
+    const createGitHubEnterpriseConfigMetadata = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateGitHubEnterpriseConfigResponse = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig',
+    ) as gax.protobuf.Type;
+    const updateGitHubEnterpriseConfigMetadata = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteGitHubEnterpriseConfigResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteGitHubEnterpriseConfigMetadata = protoFilesRoot.lookup(
+      '.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata',
+    ) as gax.protobuf.Type;
     const createWorkerPoolResponse = protoFilesRoot.lookup(
       '.google.devtools.cloudbuild.v1.WorkerPool',
     ) as gax.protobuf.Type;
@@ -383,6 +461,70 @@ export class CloudBuildClient {
         this.operationsClient,
         runBuildTriggerResponse.decode.bind(runBuildTriggerResponse),
         runBuildTriggerMetadata.decode.bind(runBuildTriggerMetadata),
+      ),
+      createBitbucketServerConfig: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createBitbucketServerConfigResponse.decode.bind(
+          createBitbucketServerConfigResponse,
+        ),
+        createBitbucketServerConfigMetadata.decode.bind(
+          createBitbucketServerConfigMetadata,
+        ),
+      ),
+      updateBitbucketServerConfig: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateBitbucketServerConfigResponse.decode.bind(
+          updateBitbucketServerConfigResponse,
+        ),
+        updateBitbucketServerConfigMetadata.decode.bind(
+          updateBitbucketServerConfigMetadata,
+        ),
+      ),
+      deleteBitbucketServerConfig: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteBitbucketServerConfigResponse.decode.bind(
+          deleteBitbucketServerConfigResponse,
+        ),
+        deleteBitbucketServerConfigMetadata.decode.bind(
+          deleteBitbucketServerConfigMetadata,
+        ),
+      ),
+      batchCreateBitbucketServerConnectedRepositories:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          batchCreateBitbucketServerConnectedRepositoriesResponse.decode.bind(
+            batchCreateBitbucketServerConnectedRepositoriesResponse,
+          ),
+          batchCreateBitbucketServerConnectedRepositoriesMetadata.decode.bind(
+            batchCreateBitbucketServerConnectedRepositoriesMetadata,
+          ),
+        ),
+      createGitHubEnterpriseConfig: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createGitHubEnterpriseConfigResponse.decode.bind(
+          createGitHubEnterpriseConfigResponse,
+        ),
+        createGitHubEnterpriseConfigMetadata.decode.bind(
+          createGitHubEnterpriseConfigMetadata,
+        ),
+      ),
+      updateGitHubEnterpriseConfig: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateGitHubEnterpriseConfigResponse.decode.bind(
+          updateGitHubEnterpriseConfigResponse,
+        ),
+        updateGitHubEnterpriseConfigMetadata.decode.bind(
+          updateGitHubEnterpriseConfigMetadata,
+        ),
+      ),
+      deleteGitHubEnterpriseConfig: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteGitHubEnterpriseConfigResponse.decode.bind(
+          deleteGitHubEnterpriseConfigResponse,
+        ),
+        deleteGitHubEnterpriseConfigMetadata.decode.bind(
+          deleteGitHubEnterpriseConfigMetadata,
+        ),
       ),
       createWorkerPool: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
@@ -463,7 +605,23 @@ export class CloudBuildClient {
       'deleteBuildTrigger',
       'updateBuildTrigger',
       'runBuildTrigger',
+      'receiveGitHubDotComWebhook',
+      'receiveRegionalWebhook',
+      'receiveWebhook',
       'receiveTriggerWebhook',
+      'createBitbucketServerConfig',
+      'updateBitbucketServerConfig',
+      'getBitbucketServerConfig',
+      'listBitbucketServerConfigs',
+      'deleteBitbucketServerConfig',
+      'listBitbucketServerRepositories',
+      'removeBitbucketServerConnectedRepository',
+      'batchCreateBitbucketServerConnectedRepositories',
+      'createGitHubEnterpriseConfig',
+      'updateGitHubEnterpriseConfig',
+      'getGitHubEnterpriseConfig',
+      'listGitHubEnterpriseConfigs',
+      'deleteGitHubEnterpriseConfig',
       'createWorkerPool',
       'getWorkerPool',
       'deleteWorkerPool',
@@ -592,6 +750,12 @@ export class CloudBuildClient {
    *
    * The `Build` that is returned includes its status (such as `SUCCESS`,
    * `FAILURE`, or `WORKING`), and timing information.
+   *
+   * Note: This method only gets builds in the "global" region when using
+   * the legacy resource path projects/{project_id}/builds/{id}. For all
+   * regions,
+   * use the regional resource path:
+   * `projects/{project_id}/locations/{location}/builds/{id}`.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -738,6 +902,11 @@ export class CloudBuildClient {
   }
   /**
    * Cancels a build in progress.
+   *
+   * Note: This method only cancels builds in the "global" region when using the
+   * legacy resource path projects/{project_id}/builds/{id}:cancel. For all
+   * regions, use the regional resource path:
+   * `projects/{project_id}/locations/{location}/builds/{id}:cancel`.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -890,6 +1059,11 @@ export class CloudBuildClient {
   }
   /**
    * Creates a new `BuildTrigger`.
+   *
+   * Note: This method only creates triggers in the "global" region when using
+   * the legacy resource path projects/{project_id}/triggers. For all regions,
+   * use the regional resource path:
+   * `projects/{project_id}/locations/{location}/triggers`.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1050,6 +1224,11 @@ export class CloudBuildClient {
   /**
    * Returns information about a `BuildTrigger`.
    *
+   * Note: This method only gets triggers in the "global" region when using the
+   * legacy resource path projects/{project_id}/triggers/{trigger_id}. For all
+   * regions, use the regional resource path:
+   * `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
+   *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.name
@@ -1206,6 +1385,11 @@ export class CloudBuildClient {
   }
   /**
    * Deletes a `BuildTrigger` by its project ID and trigger ID.
+   *
+   * Note: This method only deletes triggers in the "global" region when using
+   * the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+   * all regions, use the regional resource path:
+   * `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1369,6 +1553,11 @@ export class CloudBuildClient {
   }
   /**
    * Updates a `BuildTrigger` by its project ID and trigger ID.
+   *
+   * Note: This method only updates triggers in the "global" region when using
+   * the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+   * all regions, use the regional resource path:
+   * `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1534,6 +1723,404 @@ export class CloudBuildClient {
       });
   }
   /**
+   * ReceiveGitHubDotComWebhook is called when the API receives a github.com
+   * webhook.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.api.HttpBody} request.body
+   *   HTTP request body.
+   * @param {string} request.webhookKey
+   *   For GitHub Enterprise webhooks, this key is used to associate the webhook
+   *   request with the GitHubEnterpriseConfig to use for validation.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.protobuf.Empty|Empty}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.receive_git_hub_dot_com_webhook.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_ReceiveGitHubDotComWebhook_async
+   */
+  receiveGitHubDotComWebhook(
+    request?: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  receiveGitHubDotComWebhook(
+    request: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  receiveGitHubDotComWebhook(
+    request: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  receiveGitHubDotComWebhook(
+    request?: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IWebhookRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('receiveGitHubDotComWebhook request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IWebhookRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('receiveGitHubDotComWebhook response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .receiveGitHubDotComWebhook(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.protobuf.IEmpty,
+          protos.google.devtools.cloudbuild.v1.IWebhookRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('receiveGitHubDotComWebhook response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * ReceiveRegionalWebhook is called when the API receives a regional GitHub
+   * webhook.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.location
+   *   Required. The location where the webhook should be sent.
+   * @param {google.api.HttpBody} request.body
+   *   HTTP request body.
+   * @param {string} request.webhookKey
+   *   For GitHub Enterprise webhooks, this key is used to associate the webhook
+   *   request with the GitHubEnterpriseConfig to use for validation.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.protobuf.Empty|Empty}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.receive_regional_webhook.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_ReceiveRegionalWebhook_async
+   */
+  receiveRegionalWebhook(
+    request?: protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  receiveRegionalWebhook(
+    request: protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  receiveRegionalWebhook(
+    request: protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  receiveRegionalWebhook(
+    request?: protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        location: request.location ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('receiveRegionalWebhook request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('receiveRegionalWebhook response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .receiveRegionalWebhook(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.protobuf.IEmpty,
+          (
+            | protos.google.devtools.cloudbuild.v1.IRegionalWebhookRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('receiveRegionalWebhook response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * ReceiveWebhook is called when the API receives a GitHub webhook.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.api.HttpBody} request.body
+   *   HTTP request body.
+   * @param {string} request.webhookKey
+   *   For GitHub Enterprise webhooks, this key is used to associate the webhook
+   *   request with the GitHubEnterpriseConfig to use for validation.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.protobuf.Empty|Empty}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.receive_webhook.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_ReceiveWebhook_async
+   */
+  receiveWebhook(
+    request?: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  receiveWebhook(
+    request: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  receiveWebhook(
+    request: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  receiveWebhook(
+    request?: protos.google.devtools.cloudbuild.v1.IWebhookRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IWebhookRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.devtools.cloudbuild.v1.IWebhookRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('receiveWebhook request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IWebhookRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('receiveWebhook response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .receiveWebhook(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.protobuf.IEmpty,
+          protos.google.devtools.cloudbuild.v1.IWebhookRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('receiveWebhook response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
    * ReceiveTriggerWebhook [Experimental] is called when the API receives a
    * webhook request targeted at a specific trigger.
    *
@@ -1668,6 +2255,665 @@ export class CloudBuildClient {
           {} | undefined,
         ]) => {
           this._log.debug('receiveTriggerWebhook response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Retrieve a `BitbucketServerConfig`.
+   *
+   * This API is experimental.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The config resource name.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.devtools.cloudbuild.v1.BitbucketServerConfig|BitbucketServerConfig}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.get_bitbucket_server_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_GetBitbucketServerConfig_async
+   */
+  getBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+      (
+        | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+      | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest,
+    callback: Callback<
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+      | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+          | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+      | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+      (
+        | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.name;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getBitbucketServerConfig request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+          | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getBitbucketServerConfig response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getBitbucketServerConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+          (
+            | protos.google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getBitbucketServerConfig response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Remove a Bitbucket Server repository from a given
+   * BitbucketServerConfig's connected repositories.
+   *
+   * This API is experimental.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.config
+   *   Required. The name of the `BitbucketServerConfig` to remove a connected
+   *   repository. Format:
+   *   `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+   * @param {google.devtools.cloudbuild.v1.BitbucketServerRepositoryId} request.connectedRepository
+   *   The connected repository to remove.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.protobuf.Empty|Empty}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.remove_bitbucket_server_connected_repository.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_RemoveBitbucketServerConnectedRepository_async
+   */
+  removeBitbucketServerConnectedRepository(
+    request?: protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      (
+        | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  removeBitbucketServerConnectedRepository(
+    request: protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  removeBitbucketServerConnectedRepository(
+    request: protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  removeBitbucketServerConnectedRepository(
+    request?: protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      (
+        | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.config;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug(
+      'removeBitbucketServerConnectedRepository request %j',
+      request,
+    );
+    const wrappedCallback:
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug(
+            'removeBitbucketServerConnectedRepository response %j',
+            response,
+          );
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .removeBitbucketServerConnectedRepository(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.protobuf.IEmpty,
+          (
+            | protos.google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'removeBitbucketServerConnectedRepository response %j',
+            response,
+          );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Retrieve a GitHubEnterpriseConfig.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.projectId
+   *   ID of the project
+   * @param {string} request.configId
+   *   Unique identifier of the `GitHubEnterpriseConfig`
+   * @param {string} request.name
+   *   This field should contain the name of the enterprise config resource.
+   *   For example:
+   *   "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig|GitHubEnterpriseConfig}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.get_git_hub_enterprise_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_GetGitHubEnterpriseConfig_async
+   */
+  getGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+      (
+        | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+      | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest,
+    callback: Callback<
+      protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+      | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+          | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+      | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+      (
+        | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.name;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/githubEnterpriseConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getGitHubEnterpriseConfig request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+          | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getGitHubEnterpriseConfig response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getGitHubEnterpriseConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+          (
+            | protos.google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getGitHubEnterpriseConfig response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * List all GitHubEnterpriseConfigs for a given project.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.projectId
+   *   ID of the project
+   * @param {string} request.parent
+   *   Name of the parent project.
+   *   For example: projects/{$project_number} or projects/{$project_id}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse|ListGithubEnterpriseConfigsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.list_git_hub_enterprise_configs.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_ListGitHubEnterpriseConfigs_async
+   */
+  listGitHubEnterpriseConfigs(
+    request?: protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+      (
+        | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  listGitHubEnterpriseConfigs(
+    request: protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+      | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  listGitHubEnterpriseConfigs(
+    request: protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest,
+    callback: Callback<
+      protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+      | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  listGitHubEnterpriseConfigs(
+    request?: protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+          | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+      | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+      (
+        | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(RegExp('projects/[^/]+/locations/(?<location>[^/]+)'));
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listGitHubEnterpriseConfigs request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+          | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('listGitHubEnterpriseConfigs response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .listGitHubEnterpriseConfigs(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse,
+          (
+            | protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('listGitHubEnterpriseConfigs response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2009,6 +3255,11 @@ export class CloudBuildClient {
    * ID. Pass the build ID to `GetBuild` to determine the build status (such as
    * `SUCCESS` or `FAILURE`).
    *
+   * Note: This method only creates builds in the "global" region when using the
+   * legacy resource path projects/{project_id}/builds. For all regions,
+   * use the regional resource path:
+   * `projects/{project_id}/locations/{location}/builds`.
+   *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
@@ -2193,6 +3444,11 @@ export class CloudBuildClient {
   }
   /**
    * Creates a new build based on the specified build.
+   *
+   * Note: This method only creates builds in the "global" region when using the
+   * legacy resource path projects/{project_id}/builds/{id}:retry. For all
+   * regions, use the regional resource path:
+   * `projects/{project_id}/locations/{location}/builds/{id}:retry`.
    *
    * This method creates a new build using the original build request, which may
    * or may not result in an identical build.
@@ -2411,6 +3667,12 @@ export class CloudBuildClient {
    * the LRO returned from a CreateBuild call.
    *
    * If rejected, the returned LRO will be immediately done.
+   *
+   * Note: This method only approves or rejects builds in the "global" region
+   * when using the legacy resource path
+   * projects/{project_id}/builds/{id}:approve. For all regions, use the
+   * regional resource path:
+   * `projects/{project_id}/locations/{location}/builds/{id}:approve`.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -2790,6 +4052,1389 @@ export class CloudBuildClient {
     return decodeOperation as LROperation<
       protos.google.devtools.cloudbuild.v1.Build,
       protos.google.devtools.cloudbuild.v1.BuildOperationMetadata
+    >;
+  }
+  /**
+   * Creates a new `BitbucketServerConfig`.
+   *
+   * This API is experimental.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Name of the parent resource.
+   * @param {google.devtools.cloudbuild.v1.BitbucketServerConfig} request.bitbucketServerConfig
+   *   Required. The Bitbucket Server configuration. Name should not be set.
+   * @param {string} [request.bitbucketServerConfigId]
+   *   Optional. The ID to use for the BitbucketServerConfig, which will become
+   *   the final component of the BitbucketServerConfig's resource name.
+   *
+   *   bitbucket_server_config_id must meet the following requirements:
+   *   + They must contain only alphanumeric characters and dashes.
+   *   + They can be 1-64 characters long.
+   *   + They must begin and end with an alphanumeric character.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.create_bitbucket_server_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_CreateBitbucketServerConfig_async
+   */
+  createBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+            protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(RegExp('projects/[^/]+/locations/(?<location>[^/]+)'));
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+            protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'createBitbucketServerConfig response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createBitbucketServerConfig request %j', request);
+    return this.innerApiCalls
+      .createBitbucketServerConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+            protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'createBitbucketServerConfig response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createBitbucketServerConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.create_bitbucket_server_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_CreateBitbucketServerConfig_async
+   */
+  async checkCreateBitbucketServerConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.devtools.cloudbuild.v1.BitbucketServerConfig,
+      protos.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata
+    >
+  > {
+    this._log.info('createBitbucketServerConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createBitbucketServerConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.devtools.cloudbuild.v1.BitbucketServerConfig,
+      protos.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata
+    >;
+  }
+  /**
+   * Updates an existing `BitbucketServerConfig`.
+   *
+   * This API is experimental.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.devtools.cloudbuild.v1.BitbucketServerConfig} request.bitbucketServerConfig
+   *   Required. The config to update. Name is used to identify the config to
+   *   update.
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Update mask for the resource. If this is set, the server will only update
+   *   the fields specified in the field mask. Otherwise, a full update of the
+   *   mutable resource fields will be performed.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.update_bitbucket_server_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_UpdateBitbucketServerConfig_async
+   */
+  updateBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+            protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.bitbucketServerConfig?.name;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+            protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateBitbucketServerConfig response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateBitbucketServerConfig request %j', request);
+    return this.innerApiCalls
+      .updateBitbucketServerConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+            protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateBitbucketServerConfig response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateBitbucketServerConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.update_bitbucket_server_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_UpdateBitbucketServerConfig_async
+   */
+  async checkUpdateBitbucketServerConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.devtools.cloudbuild.v1.BitbucketServerConfig,
+      protos.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata
+    >
+  > {
+    this._log.info('updateBitbucketServerConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateBitbucketServerConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.devtools.cloudbuild.v1.BitbucketServerConfig,
+      protos.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata
+    >;
+  }
+  /**
+   * Delete a `BitbucketServerConfig`.
+   *
+   * This API is experimental.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The config resource name.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.delete_bitbucket_server_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_DeleteBitbucketServerConfig_async
+   */
+  deleteBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteBitbucketServerConfig(
+    request: protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteBitbucketServerConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.name;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'deleteBitbucketServerConfig response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteBitbucketServerConfig request %j', request);
+    return this.innerApiCalls
+      .deleteBitbucketServerConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'deleteBitbucketServerConfig response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteBitbucketServerConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.delete_bitbucket_server_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_DeleteBitbucketServerConfig_async
+   */
+  async checkDeleteBitbucketServerConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata
+    >
+  > {
+    this._log.info('deleteBitbucketServerConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteBitbucketServerConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata
+    >;
+  }
+  /**
+   * Batch connecting Bitbucket Server repositories to Cloud Build.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   The name of the `BitbucketServerConfig` that added connected repository.
+   *   Format:
+   *   `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+   * @param {number[]} request.requests
+   *   Required. Requests to connect Bitbucket Server repositories.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.batch_create_bitbucket_server_connected_repositories.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_BatchCreateBitbucketServerConnectedRepositories_async
+   */
+  batchCreateBitbucketServerConnectedRepositories(
+    request?: protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchCreateBitbucketServerConnectedRepositories(
+    request: protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchCreateBitbucketServerConnectedRepositories(
+    request: protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchCreateBitbucketServerConnectedRepositories(
+    request?: protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+            protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+            protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'batchCreateBitbucketServerConnectedRepositories response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'batchCreateBitbucketServerConnectedRepositories request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .batchCreateBitbucketServerConnectedRepositories(
+        request,
+        options,
+        wrappedCallback,
+      )
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+            protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'batchCreateBitbucketServerConnectedRepositories response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `batchCreateBitbucketServerConnectedRepositories()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.batch_create_bitbucket_server_connected_repositories.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_BatchCreateBitbucketServerConnectedRepositories_async
+   */
+  async checkBatchCreateBitbucketServerConnectedRepositoriesProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse,
+      protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+    >
+  > {
+    this._log.info(
+      'batchCreateBitbucketServerConnectedRepositories long-running',
+    );
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning
+        .batchCreateBitbucketServerConnectedRepositories,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse,
+      protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+    >;
+  }
+  /**
+   * Create an association between a GCP project and a GitHub Enterprise server.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.projectId
+   *   ID of the project.
+   * @param {string} request.parent
+   *   Name of the parent project.
+   *   For example: projects/{$project_number} or projects/{$project_id}
+   * @param {google.devtools.cloudbuild.v1.GitHubEnterpriseConfig} request.config
+   *   Required. The GitHubEnterprise configuration. Name should not be set.
+   * @param {string} [request.gheConfigId]
+   *   Optional. The ID to use for the GithubEnterpriseConfig, which will become
+   *   the final component of the GithubEnterpriseConfig's resource name.
+   *
+   *   ghe_config_id must meet the following requirements:
+   *   + They must contain only alphanumeric characters and dashes.
+   *   + They can be 1-64 characters long.
+   *   + They must begin and end with an alphanumeric character
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.create_git_hub_enterprise_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_CreateGitHubEnterpriseConfig_async
+   */
+  createGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+            protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(RegExp('projects/[^/]+/locations/(?<location>[^/]+)'));
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+            protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'createGitHubEnterpriseConfig response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createGitHubEnterpriseConfig request %j', request);
+    return this.innerApiCalls
+      .createGitHubEnterpriseConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+            protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'createGitHubEnterpriseConfig response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createGitHubEnterpriseConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.create_git_hub_enterprise_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_CreateGitHubEnterpriseConfig_async
+   */
+  async checkCreateGitHubEnterpriseConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig,
+      protos.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata
+    >
+  > {
+    this._log.info('createGitHubEnterpriseConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createGitHubEnterpriseConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig,
+      protos.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata
+    >;
+  }
+  /**
+   * Update an association between a GCP project and a GitHub Enterprise server.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.devtools.cloudbuild.v1.GitHubEnterpriseConfig} request.githubEnterpriseConfig
+   *   Required. The `GitHubEnterpriseConfig` to update.
+   *   The `name` field is used to identify the `GitHubEnterpriseConfig`
+   *   to be updated.
+   *   Format: "projects/project-1/githubEnterpriseConfigs/id"
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Update mask for the resource. If this is set,
+   *   the server will only update the fields specified in the field mask.
+   *   Otherwise, a full update of the mutable resource fields will be performed.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.update_git_hub_enterprise_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_UpdateGitHubEnterpriseConfig_async
+   */
+  updateGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+            protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.githubEnterpriseConfig?.name;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/githubEnterpriseConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+            protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateGitHubEnterpriseConfig response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateGitHubEnterpriseConfig request %j', request);
+    return this.innerApiCalls
+      .updateGitHubEnterpriseConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+            protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateGitHubEnterpriseConfig response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateGitHubEnterpriseConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.update_git_hub_enterprise_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_UpdateGitHubEnterpriseConfig_async
+   */
+  async checkUpdateGitHubEnterpriseConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig,
+      protos.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata
+    >
+  > {
+    this._log.info('updateGitHubEnterpriseConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateGitHubEnterpriseConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig,
+      protos.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata
+    >;
+  }
+  /**
+   * Delete an association between a GCP project and a GitHub Enterprise server.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.projectId
+   *   ID of the project
+   * @param {string} request.configId
+   *   Unique identifier of the `GitHubEnterpriseConfig`
+   * @param {string} request.name
+   *   This field should contain the name of the enterprise config resource.
+   *   For example:
+   *   "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.delete_git_hub_enterprise_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_DeleteGitHubEnterpriseConfig_async
+   */
+  deleteGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteGitHubEnterpriseConfig(
+    request: protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteGitHubEnterpriseConfig(
+    request?: protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.name;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/githubEnterpriseConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'deleteGitHubEnterpriseConfig response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteGitHubEnterpriseConfig request %j', request);
+    return this.innerApiCalls
+      .deleteGitHubEnterpriseConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'deleteGitHubEnterpriseConfig response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteGitHubEnterpriseConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.delete_git_hub_enterprise_config.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_DeleteGitHubEnterpriseConfig_async
+   */
+  async checkDeleteGitHubEnterpriseConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata
+    >
+  > {
+    this._log.info('deleteGitHubEnterpriseConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteGitHubEnterpriseConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata
     >;
   }
   /**
@@ -3377,6 +6022,11 @@ export class CloudBuildClient {
    * Previously requested builds may still be in-progress, or may have finished
    * successfully or unsuccessfully.
    *
+   * Note: This method only lists builds in the "global" region when using the
+   * legacy resource path projects/{project_id}/builds. For all regions,
+   * use the regional resource path:
+   * `projects/{project_id}/locations/{location}/builds`.
+   *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
@@ -3669,6 +6319,11 @@ export class CloudBuildClient {
   /**
    * Lists existing `BuildTrigger`s.
    *
+   * Note: This method only lists triggers in the "global" region when using the
+   * legacy resource path projects/{project_id}/triggers. For all regions,
+   * use the regional resource path:
+   * `projects/{project_id}/locations/{location}/triggers`.
+   *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
@@ -3927,6 +6582,581 @@ export class CloudBuildClient {
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.devtools.cloudbuild.v1.IBuildTrigger>;
+  }
+  /**
+   * List all `BitbucketServerConfigs` for a given project.
+   *
+   * This API is experimental.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Name of the parent resource.
+   * @param {number} request.pageSize
+   *   The maximum number of configs to return. The service may return fewer than
+   *   this value.
+   *   If unspecified, at most 50 configs will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} request.pageToken
+   *   A page token, received from a previous `ListBitbucketServerConfigsRequest`
+   *   call. Provide this to retrieve the subsequent page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListBitbucketServerConfigsRequest` must match the call that provided the
+   *   page token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.devtools.cloudbuild.v1.BitbucketServerConfig|BitbucketServerConfig}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listBitbucketServerConfigsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listBitbucketServerConfigs(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig[],
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest | null,
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse,
+    ]
+  >;
+  listBitbucketServerConfigs(
+    request: protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+      | protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse
+      | null
+      | undefined,
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig
+    >,
+  ): void;
+  listBitbucketServerConfigs(
+    request: protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+    callback: PaginationCallback<
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+      | protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse
+      | null
+      | undefined,
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig
+    >,
+  ): void;
+  listBitbucketServerConfigs(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+          | protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse
+          | null
+          | undefined,
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig
+        >,
+    callback?: PaginationCallback<
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+      | protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse
+      | null
+      | undefined,
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig
+    >,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig[],
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest | null,
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(RegExp('projects/[^/]+/locations/(?<location>[^/]+)'));
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+          | protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse
+          | null
+          | undefined,
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listBitbucketServerConfigs values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listBitbucketServerConfigs request %j', request);
+    return this.innerApiCalls
+      .listBitbucketServerConfigs(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig[],
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest | null,
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse,
+        ]) => {
+          this._log.debug('listBitbucketServerConfigs values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listBitbucketServerConfigs`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Name of the parent resource.
+   * @param {number} request.pageSize
+   *   The maximum number of configs to return. The service may return fewer than
+   *   this value.
+   *   If unspecified, at most 50 configs will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} request.pageToken
+   *   A page token, received from a previous `ListBitbucketServerConfigsRequest`
+   *   call. Provide this to retrieve the subsequent page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListBitbucketServerConfigsRequest` must match the call that provided the
+   *   page token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.devtools.cloudbuild.v1.BitbucketServerConfig|BitbucketServerConfig} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listBitbucketServerConfigsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listBitbucketServerConfigsStream(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(RegExp('projects/[^/]+/locations/(?<location>[^/]+)'));
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    const defaultCallSettings = this._defaults['listBitbucketServerConfigs'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listBitbucketServerConfigs stream %j', request);
+    return this.descriptors.page.listBitbucketServerConfigs.createStream(
+      this.innerApiCalls.listBitbucketServerConfigs as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listBitbucketServerConfigs`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Name of the parent resource.
+   * @param {number} request.pageSize
+   *   The maximum number of configs to return. The service may return fewer than
+   *   this value.
+   *   If unspecified, at most 50 configs will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} request.pageToken
+   *   A page token, received from a previous `ListBitbucketServerConfigsRequest`
+   *   call. Provide this to retrieve the subsequent page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListBitbucketServerConfigsRequest` must match the call that provided the
+   *   page token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.devtools.cloudbuild.v1.BitbucketServerConfig|BitbucketServerConfig}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.list_bitbucket_server_configs.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_ListBitbucketServerConfigs_async
+   */
+  listBitbucketServerConfigsAsync(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(RegExp('projects/[^/]+/locations/(?<location>[^/]+)'));
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    const defaultCallSettings = this._defaults['listBitbucketServerConfigs'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listBitbucketServerConfigs iterate %j', request);
+    return this.descriptors.page.listBitbucketServerConfigs.asyncIterate(
+      this.innerApiCalls['listBitbucketServerConfigs'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig>;
+  }
+  /**
+   * List all repositories for a given `BitbucketServerConfig`.
+   *
+   * This API is experimental.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Name of the parent resource.
+   * @param {number} request.pageSize
+   *   The maximum number of configs to return. The service may return fewer than
+   *   this value.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} request.pageToken
+   *   A page token, received from a previous
+   *   `ListBitbucketServerRepositoriesRequest` call. Provide this to retrieve
+   *   the subsequent page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListBitbucketServerConfigsRequest` must match the call that provided the
+   *   page token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.devtools.cloudbuild.v1.BitbucketServerRepository|BitbucketServerRepository}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listBitbucketServerRepositoriesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listBitbucketServerRepositories(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository[],
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest | null,
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse,
+    ]
+  >;
+  listBitbucketServerRepositories(
+    request: protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+      | protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse
+      | null
+      | undefined,
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository
+    >,
+  ): void;
+  listBitbucketServerRepositories(
+    request: protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+    callback: PaginationCallback<
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+      | protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse
+      | null
+      | undefined,
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository
+    >,
+  ): void;
+  listBitbucketServerRepositories(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+          | protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse
+          | null
+          | undefined,
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository
+        >,
+    callback?: PaginationCallback<
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+      | protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse
+      | null
+      | undefined,
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository
+    >,
+  ): Promise<
+    [
+      protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository[],
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest | null,
+      protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+          | protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse
+          | null
+          | undefined,
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listBitbucketServerRepositories values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listBitbucketServerRepositories request %j', request);
+    return this.innerApiCalls
+      .listBitbucketServerRepositories(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository[],
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest | null,
+          protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse,
+        ]) => {
+          this._log.debug(
+            'listBitbucketServerRepositories values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listBitbucketServerRepositories`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Name of the parent resource.
+   * @param {number} request.pageSize
+   *   The maximum number of configs to return. The service may return fewer than
+   *   this value.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} request.pageToken
+   *   A page token, received from a previous
+   *   `ListBitbucketServerRepositoriesRequest` call. Provide this to retrieve
+   *   the subsequent page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListBitbucketServerConfigsRequest` must match the call that provided the
+   *   page token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.devtools.cloudbuild.v1.BitbucketServerRepository|BitbucketServerRepository} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listBitbucketServerRepositoriesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listBitbucketServerRepositoriesStream(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    const defaultCallSettings =
+      this._defaults['listBitbucketServerRepositories'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listBitbucketServerRepositories stream %j', request);
+    return this.descriptors.page.listBitbucketServerRepositories.createStream(
+      this.innerApiCalls.listBitbucketServerRepositories as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listBitbucketServerRepositories`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Name of the parent resource.
+   * @param {number} request.pageSize
+   *   The maximum number of configs to return. The service may return fewer than
+   *   this value.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} request.pageToken
+   *   A page token, received from a previous
+   *   `ListBitbucketServerRepositoriesRequest` call. Provide this to retrieve
+   *   the subsequent page.
+   *
+   *   When paginating, all other parameters provided to
+   *   `ListBitbucketServerConfigsRequest` must match the call that provided the
+   *   page token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.devtools.cloudbuild.v1.BitbucketServerRepository|BitbucketServerRepository}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/cloud_build.list_bitbucket_server_repositories.js</caption>
+   * region_tag:cloudbuild_v1_generated_CloudBuild_ListBitbucketServerRepositories_async
+   */
+  listBitbucketServerRepositoriesAsync(
+    request?: protos.google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    let routingParameter = {};
+    {
+      const fieldValue = request.parent;
+      if (fieldValue !== undefined && fieldValue !== null) {
+        const match = fieldValue
+          .toString()
+          .match(
+            RegExp(
+              'projects/[^/]+/locations/(?<location>[^/]+)/bitbucketServerConfigs/[^/]+',
+            ),
+          );
+        if (match) {
+          const parameterValue = match.groups?.['location'] ?? fieldValue;
+          Object.assign(routingParameter, {location: parameterValue});
+        }
+      }
+    }
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams(routingParameter);
+    const defaultCallSettings =
+      this._defaults['listBitbucketServerRepositories'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listBitbucketServerRepositories iterate %j', request);
+    return this.descriptors.page.listBitbucketServerRepositories.asyncIterate(
+      this.innerApiCalls['listBitbucketServerRepositories'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository>;
   }
   /**
    * Lists `WorkerPool`s.
@@ -4190,9 +7420,587 @@ export class CloudBuildClient {
       callSettings,
     ) as AsyncIterable<protos.google.devtools.cloudbuild.v1.IWorkerPool>;
   }
+  /**
+   * Gets the access control policy for a resource. Returns an empty policy
+   * if the resource exists and does not have a policy set.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.resource
+   *   REQUIRED: The resource for which the policy is being requested.
+   *   See the operation documentation for the appropriate value for this field.
+   * @param {Object} [request.options]
+   *   OPTIONAL: A `GetPolicyOptions` object for specifying options to
+   *   `GetIamPolicy`. This field is only used by Cloud IAM.
+   *
+   *   This object should have the same structure as {@link google.iam.v1.GetPolicyOptions | GetPolicyOptions}.
+   * @param {Object} [options]
+   *   Optional parameters. You can override the default settings for this call, e.g, timeout,
+   *   retries, paginations, etc. See {@link https://googleapis.github.io/gax-nodejs/interfaces/CallOptions.html | gax.CallOptions} for the details.
+   * @param {function(?Error, ?Object)} [callback]
+   *   The function which will be called with the result of the API call.
+   *
+   *   The second parameter to the callback is an object representing {@link google.iam.v1.Policy | Policy}.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link google.iam.v1.Policy | Policy}.
+   *   The promise has a method named "cancel" which cancels the ongoing API call.
+   */
+  getIamPolicy(
+    request: IamProtos.google.iam.v1.GetIamPolicyRequest,
+    options?:
+      | gax.CallOptions
+      | Callback<
+          IamProtos.google.iam.v1.Policy,
+          IamProtos.google.iam.v1.GetIamPolicyRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      IamProtos.google.iam.v1.Policy,
+      IamProtos.google.iam.v1.GetIamPolicyRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<[IamProtos.google.iam.v1.Policy]> {
+    return this.iamClient.getIamPolicy(request, options, callback);
+  }
+
+  /**
+   * Returns permissions that a caller has on the specified resource. If the
+   * resource does not exist, this will return an empty set of
+   * permissions, not a NOT_FOUND error.
+   *
+   * Note: This operation is designed to be used for building
+   * permission-aware UIs and command-line tools, not for authorization
+   * checking. This operation may "fail open" without warning.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.resource
+   *   REQUIRED: The resource for which the policy detail is being requested.
+   *   See the operation documentation for the appropriate value for this field.
+   * @param {string[]} request.permissions
+   *   The set of permissions to check for the `resource`. Permissions with
+   *   wildcards (such as '*' or 'storage.*') are not allowed. For more
+   *   information see {@link https://cloud.google.com/iam/docs/overview#permissions | IAM Overview }.
+   * @param {Object} [options]
+   *   Optional parameters. You can override the default settings for this call, e.g, timeout,
+   *   retries, paginations, etc. See {@link https://googleapis.github.io/gax-nodejs/interfaces/CallOptions.html | gax.CallOptions} for the details.
+   * @param {function(?Error, ?Object)} [callback]
+   *   The function which will be called with the result of the API call.
+   *
+   *   The second parameter to the callback is an object representing {@link google.iam.v1.TestIamPermissionsResponse | TestIamPermissionsResponse}.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link google.iam.v1.TestIamPermissionsResponse | TestIamPermissionsResponse}.
+   *   The promise has a method named "cancel" which cancels the ongoing API call.
+   */
+  setIamPolicy(
+    request: IamProtos.google.iam.v1.SetIamPolicyRequest,
+    options?:
+      | gax.CallOptions
+      | Callback<
+          IamProtos.google.iam.v1.Policy,
+          IamProtos.google.iam.v1.SetIamPolicyRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      IamProtos.google.iam.v1.Policy,
+      IamProtos.google.iam.v1.SetIamPolicyRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<[IamProtos.google.iam.v1.Policy]> {
+    return this.iamClient.setIamPolicy(request, options, callback);
+  }
+
+  /**
+   * Returns permissions that a caller has on the specified resource. If the
+   * resource does not exist, this will return an empty set of
+   * permissions, not a NOT_FOUND error.
+   *
+   * Note: This operation is designed to be used for building
+   * permission-aware UIs and command-line tools, not for authorization
+   * checking. This operation may "fail open" without warning.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.resource
+   *   REQUIRED: The resource for which the policy detail is being requested.
+   *   See the operation documentation for the appropriate value for this field.
+   * @param {string[]} request.permissions
+   *   The set of permissions to check for the `resource`. Permissions with
+   *   wildcards (such as '*' or 'storage.*') are not allowed. For more
+   *   information see {@link https://cloud.google.com/iam/docs/overview#permissions | IAM Overview }.
+   * @param {Object} [options]
+   *   Optional parameters. You can override the default settings for this call, e.g, timeout,
+   *   retries, paginations, etc. See {@link https://googleapis.github.io/gax-nodejs/interfaces/CallOptions.html | gax.CallOptions} for the details.
+   * @param {function(?Error, ?Object)} [callback]
+   *   The function which will be called with the result of the API call.
+   *
+   *   The second parameter to the callback is an object representing {@link google.iam.v1.TestIamPermissionsResponse | TestIamPermissionsResponse}.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link google.iam.v1.TestIamPermissionsResponse | TestIamPermissionsResponse}.
+   *   The promise has a method named "cancel" which cancels the ongoing API call.
+   *
+   */
+  testIamPermissions(
+    request: IamProtos.google.iam.v1.TestIamPermissionsRequest,
+    options?:
+      | gax.CallOptions
+      | Callback<
+          IamProtos.google.iam.v1.TestIamPermissionsResponse,
+          IamProtos.google.iam.v1.TestIamPermissionsRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      IamProtos.google.iam.v1.TestIamPermissionsResponse,
+      IamProtos.google.iam.v1.TestIamPermissionsRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<[IamProtos.google.iam.v1.TestIamPermissionsResponse]> {
+    return this.iamClient.testIamPermissions(request, options, callback);
+  }
+
+  /**
+   * Gets information about a location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Resource name for the location.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html | CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link google.cloud.location.Location | Location}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example
+   * ```
+   * const [response] = await client.getLocation(request);
+   * ```
+   */
+  getLocation(
+    request: LocationProtos.google.cloud.location.IGetLocationRequest,
+    options?:
+      | gax.CallOptions
+      | Callback<
+          LocationProtos.google.cloud.location.ILocation,
+          | LocationProtos.google.cloud.location.IGetLocationRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LocationProtos.google.cloud.location.ILocation,
+      | LocationProtos.google.cloud.location.IGetLocationRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<LocationProtos.google.cloud.location.ILocation> {
+    return this.locationsClient.getLocation(request, options, callback);
+  }
+  /**
+   * Lists information about the supported locations for this service. Returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   The resource that owns the locations collection, if applicable.
+   * @param {string} request.filter
+   *   The standard list filter.
+   * @param {number} request.pageSize
+   *   The standard list page size.
+   * @param {string} request.pageToken
+   *   The standard list page token.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link google.cloud.location.Location | Location}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example
+   * ```
+   * const iterable = client.listLocationsAsync(request);
+   * for await (const response of iterable) {
+   *   // process response
+   * }
+   * ```
+   */
+  listLocationsAsync(
+    request: LocationProtos.google.cloud.location.IListLocationsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<LocationProtos.google.cloud.location.ILocation> {
+    return this.locationsClient.listLocationsAsync(request, options);
+  }
+
+  /**
+   * Gets the latest state of a long-running operation.  Clients can use this
+   * method to poll the operation result at intervals as recommended by the API
+   * service.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation resource.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   *   e.g, timeout, retries, paginations, etc. See {@link
+   *   https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions}
+   *   for the details.
+   * @param {function(?Error, ?Object)=} callback
+   *   The function which will be called with the result of the API call.
+   *
+   *   The second parameter to the callback is an object representing
+   *   {@link google.longrunning.Operation | google.longrunning.Operation}.
+   * @return {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   * {@link google.longrunning.Operation | google.longrunning.Operation}.
+   * The promise has a method named "cancel" which cancels the ongoing API call.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * const name = '';
+   * const [response] = await client.getOperation({name});
+   * // doThingsWith(response)
+   * ```
+   */
+  getOperation(
+    request: protos.google.longrunning.GetOperationRequest,
+    optionsOrCallback?:
+      | gax.CallOptions
+      | Callback<
+          protos.google.longrunning.Operation,
+          protos.google.longrunning.GetOperationRequest,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.longrunning.Operation,
+      protos.google.longrunning.GetOperationRequest,
+      {} | null | undefined
+    >,
+  ): Promise<[protos.google.longrunning.Operation]> {
+    let options: gax.CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as gax.CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.getOperation(request, options, callback);
+  }
+  /**
+   * Lists operations that match the specified filter in the request. If the
+   * server doesn't support this method, it returns `UNIMPLEMENTED`. Returns an iterable object.
+   *
+   * For-await-of syntax is used with the iterable to recursively get response element on-demand.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation collection.
+   * @param {string} request.filter - The standard list filter.
+   * @param {number=} request.pageSize -
+   *   The maximum number of resources contained in the underlying API
+   *   response. If page streaming is performed per-resource, this
+   *   parameter does not affect the return value. If page streaming is
+   *   performed per-page, this determines the maximum number of
+   *   resources in a page.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   *   e.g, timeout, retries, paginations, etc. See {@link
+   *   https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions} for the
+   *   details.
+   * @returns {Object}
+   *   An iterable Object that conforms to {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | iteration protocols}.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * for await (const response of client.listOperationsAsync(request));
+   * // doThingsWith(response)
+   * ```
+   */
+  listOperationsAsync(
+    request: protos.google.longrunning.ListOperationsRequest,
+    options?: gax.CallOptions,
+  ): AsyncIterable<protos.google.longrunning.IOperation> {
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.listOperationsAsync(request, options);
+  }
+  /**
+   * Starts asynchronous cancellation on a long-running operation.  The server
+   * makes a best effort to cancel the operation, but success is not
+   * guaranteed.  If the server doesn't support this method, it returns
+   * `google.rpc.Code.UNIMPLEMENTED`.  Clients can use
+   * {@link Operations.GetOperation} or
+   * other methods to check whether the cancellation succeeded or whether the
+   * operation completed despite cancellation. On successful cancellation,
+   * the operation is not deleted; instead, it becomes an operation with
+   * an {@link Operation.error} value with a {@link google.rpc.Status.code} of
+   * 1, corresponding to `Code.CANCELLED`.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation resource to be cancelled.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   * e.g, timeout, retries, paginations, etc. See {@link
+   * https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions} for the
+   * details.
+   * @param {function(?Error)=} callback
+   *   The function which will be called with the result of the API call.
+   * @return {Promise} - The promise which resolves when API call finishes.
+   *   The promise has a method named "cancel" which cancels the ongoing API
+   * call.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * await client.cancelOperation({name: ''});
+   * ```
+   */
+  cancelOperation(
+    request: protos.google.longrunning.CancelOperationRequest,
+    optionsOrCallback?:
+      | gax.CallOptions
+      | Callback<
+          protos.google.longrunning.CancelOperationRequest,
+          protos.google.protobuf.Empty,
+          {} | undefined | null
+        >,
+    callback?: Callback<
+      protos.google.longrunning.CancelOperationRequest,
+      protos.google.protobuf.Empty,
+      {} | undefined | null
+    >,
+  ): Promise<protos.google.protobuf.Empty> {
+    let options: gax.CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as gax.CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.cancelOperation(request, options, callback);
+  }
+  /**
+   * Deletes a long-running operation. This method indicates that the client is
+   * no longer interested in the operation result. It does not cancel the
+   * operation. If the server doesn't support this method, it returns
+   * `google.rpc.Code.UNIMPLEMENTED`.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation resource to be deleted.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   * e.g, timeout, retries, paginations, etc. See {@link
+   * https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions}
+   * for the details.
+   * @param {function(?Error)=} callback
+   *   The function which will be called with the result of the API call.
+   * @return {Promise} - The promise which resolves when API call finishes.
+   *   The promise has a method named "cancel" which cancels the ongoing API
+   * call.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * await client.deleteOperation({name: ''});
+   * ```
+   */
+  deleteOperation(
+    request: protos.google.longrunning.DeleteOperationRequest,
+    optionsOrCallback?:
+      | gax.CallOptions
+      | Callback<
+          protos.google.protobuf.Empty,
+          protos.google.longrunning.DeleteOperationRequest,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.Empty,
+      protos.google.longrunning.DeleteOperationRequest,
+      {} | null | undefined
+    >,
+  ): Promise<protos.google.protobuf.Empty> {
+    let options: gax.CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as gax.CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.deleteOperation(request, options, callback);
+  }
+
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified bitbucketServerConfig resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} config
+   * @returns {string} Resource name string.
+   */
+  bitbucketServerConfigPath(project: string, location: string, config: string) {
+    return this.pathTemplates.bitbucketServerConfigPathTemplate.render({
+      project: project,
+      location: location,
+      config: config,
+    });
+  }
+
+  /**
+   * Parse the project from BitbucketServerConfig resource.
+   *
+   * @param {string} bitbucketServerConfigName
+   *   A fully-qualified path representing BitbucketServerConfig resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromBitbucketServerConfigName(bitbucketServerConfigName: string) {
+    return this.pathTemplates.bitbucketServerConfigPathTemplate.match(
+      bitbucketServerConfigName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from BitbucketServerConfig resource.
+   *
+   * @param {string} bitbucketServerConfigName
+   *   A fully-qualified path representing BitbucketServerConfig resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromBitbucketServerConfigName(
+    bitbucketServerConfigName: string,
+  ) {
+    return this.pathTemplates.bitbucketServerConfigPathTemplate.match(
+      bitbucketServerConfigName,
+    ).location;
+  }
+
+  /**
+   * Parse the config from BitbucketServerConfig resource.
+   *
+   * @param {string} bitbucketServerConfigName
+   *   A fully-qualified path representing BitbucketServerConfig resource.
+   * @returns {string} A string representing the config.
+   */
+  matchConfigFromBitbucketServerConfigName(bitbucketServerConfigName: string) {
+    return this.pathTemplates.bitbucketServerConfigPathTemplate.match(
+      bitbucketServerConfigName,
+    ).config;
+  }
+
+  /**
+   * Return a fully-qualified bitbucketServerRepository resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} config
+   * @param {string} repo
+   * @returns {string} Resource name string.
+   */
+  bitbucketServerRepositoryPath(
+    project: string,
+    location: string,
+    config: string,
+    repo: string,
+  ) {
+    return this.pathTemplates.bitbucketServerRepositoryPathTemplate.render({
+      project: project,
+      location: location,
+      config: config,
+      repo: repo,
+    });
+  }
+
+  /**
+   * Parse the project from BitbucketServerRepository resource.
+   *
+   * @param {string} bitbucketServerRepositoryName
+   *   A fully-qualified path representing BitbucketServerRepository resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromBitbucketServerRepositoryName(
+    bitbucketServerRepositoryName: string,
+  ) {
+    return this.pathTemplates.bitbucketServerRepositoryPathTemplate.match(
+      bitbucketServerRepositoryName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from BitbucketServerRepository resource.
+   *
+   * @param {string} bitbucketServerRepositoryName
+   *   A fully-qualified path representing BitbucketServerRepository resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromBitbucketServerRepositoryName(
+    bitbucketServerRepositoryName: string,
+  ) {
+    return this.pathTemplates.bitbucketServerRepositoryPathTemplate.match(
+      bitbucketServerRepositoryName,
+    ).location;
+  }
+
+  /**
+   * Parse the config from BitbucketServerRepository resource.
+   *
+   * @param {string} bitbucketServerRepositoryName
+   *   A fully-qualified path representing BitbucketServerRepository resource.
+   * @returns {string} A string representing the config.
+   */
+  matchConfigFromBitbucketServerRepositoryName(
+    bitbucketServerRepositoryName: string,
+  ) {
+    return this.pathTemplates.bitbucketServerRepositoryPathTemplate.match(
+      bitbucketServerRepositoryName,
+    ).config;
+  }
+
+  /**
+   * Parse the repo from BitbucketServerRepository resource.
+   *
+   * @param {string} bitbucketServerRepositoryName
+   *   A fully-qualified path representing BitbucketServerRepository resource.
+   * @returns {string} A string representing the repo.
+   */
+  matchRepoFromBitbucketServerRepositoryName(
+    bitbucketServerRepositoryName: string,
+  ) {
+    return this.pathTemplates.bitbucketServerRepositoryPathTemplate.match(
+      bitbucketServerRepositoryName,
+    ).repo;
+  }
 
   /**
    * Return a fully-qualified cryptoKey resource name string.
@@ -4304,6 +8112,83 @@ export class CloudBuildClient {
     return this.pathTemplates.defaultServiceAccountPathTemplate.match(
       defaultServiceAccountName,
     ).location;
+  }
+
+  /**
+   * Return a fully-qualified gitRepositoryLink resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} connection
+   * @param {string} git_repository_link
+   * @returns {string} Resource name string.
+   */
+  gitRepositoryLinkPath(
+    project: string,
+    location: string,
+    connection: string,
+    gitRepositoryLink: string,
+  ) {
+    return this.pathTemplates.gitRepositoryLinkPathTemplate.render({
+      project: project,
+      location: location,
+      connection: connection,
+      git_repository_link: gitRepositoryLink,
+    });
+  }
+
+  /**
+   * Parse the project from GitRepositoryLink resource.
+   *
+   * @param {string} gitRepositoryLinkName
+   *   A fully-qualified path representing GitRepositoryLink resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromGitRepositoryLinkName(gitRepositoryLinkName: string) {
+    return this.pathTemplates.gitRepositoryLinkPathTemplate.match(
+      gitRepositoryLinkName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from GitRepositoryLink resource.
+   *
+   * @param {string} gitRepositoryLinkName
+   *   A fully-qualified path representing GitRepositoryLink resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromGitRepositoryLinkName(gitRepositoryLinkName: string) {
+    return this.pathTemplates.gitRepositoryLinkPathTemplate.match(
+      gitRepositoryLinkName,
+    ).location;
+  }
+
+  /**
+   * Parse the connection from GitRepositoryLink resource.
+   *
+   * @param {string} gitRepositoryLinkName
+   *   A fully-qualified path representing GitRepositoryLink resource.
+   * @returns {string} A string representing the connection.
+   */
+  matchConnectionFromGitRepositoryLinkName(gitRepositoryLinkName: string) {
+    return this.pathTemplates.gitRepositoryLinkPathTemplate.match(
+      gitRepositoryLinkName,
+    ).connection;
+  }
+
+  /**
+   * Parse the git_repository_link from GitRepositoryLink resource.
+   *
+   * @param {string} gitRepositoryLinkName
+   *   A fully-qualified path representing GitRepositoryLink resource.
+   * @returns {string} A string representing the git_repository_link.
+   */
+  matchGitRepositoryLinkFromGitRepositoryLinkName(
+    gitRepositoryLinkName: string,
+  ) {
+    return this.pathTemplates.gitRepositoryLinkPathTemplate.match(
+      gitRepositoryLinkName,
+    ).git_repository_link;
   }
 
   /**
@@ -4768,6 +8653,42 @@ export class CloudBuildClient {
   }
 
   /**
+   * Return a fully-qualified secret resource name string.
+   *
+   * @param {string} project
+   * @param {string} secret
+   * @returns {string} Resource name string.
+   */
+  secretPath(project: string, secret: string) {
+    return this.pathTemplates.secretPathTemplate.render({
+      project: project,
+      secret: secret,
+    });
+  }
+
+  /**
+   * Parse the project from Secret resource.
+   *
+   * @param {string} secretName
+   *   A fully-qualified path representing Secret resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSecretName(secretName: string) {
+    return this.pathTemplates.secretPathTemplate.match(secretName).project;
+  }
+
+  /**
+   * Parse the secret from Secret resource.
+   *
+   * @param {string} secretName
+   *   A fully-qualified path representing Secret resource.
+   * @returns {string} A string representing the secret.
+   */
+  matchSecretFromSecretName(secretName: string) {
+    return this.pathTemplates.secretPathTemplate.match(secretName).secret;
+  }
+
+  /**
    * Return a fully-qualified secretVersion resource name string.
    *
    * @param {string} project
@@ -4997,6 +8918,12 @@ export class CloudBuildClient {
         this._log.info('ending gRPC channel');
         this._terminated = true;
         stub.close();
+        this.iamClient.close().catch(err => {
+          throw err;
+        });
+        this.locationsClient.close().catch(err => {
+          throw err;
+        });
         void this.operationsClient.close();
       });
     }
