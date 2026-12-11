@@ -124,7 +124,7 @@ class FakeServiceObject extends ServiceObject {
 
 interface MakeWritableStreamOptions {
   metadata: bigquery.IJob;
-  request: {uri: string};
+  request: {uri: string; headers?: Record<string, string>};
 }
 
 const sandbox = sinon.createSandbox();
@@ -1777,6 +1777,7 @@ describe('BigQuery/Table', () => {
             table.dataset.projectId +
             '/jobs';
           assert.strictEqual(options.request.uri, uri);
+          assert.deepStrictEqual(options.request.headers, {});
           done();
         };
 
