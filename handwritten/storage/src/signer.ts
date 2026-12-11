@@ -93,9 +93,27 @@ export interface SignerGetSignedUrlConfig {
   expires: string | number | Date;
   accessibleAt?: string | number | Date;
   virtualHostedStyle?: boolean;
+  /**
+   * The signing version to use.
+   *
+   * Warning: The legacy V2 signing process isn't considered secure and lacks
+   * the security protections of V4 signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   *
+   * @default 'v2'
+   */
   version?: 'v2' | 'v4';
   cname?: string;
   extensionHeaders?: http.OutgoingHttpHeaders;
+  /**
+   * Additional query parameters to include in the generated signed URL.
+   *
+   * Warning: The legacy V2 signing process isn't considered secure and lacks
+   * the security protections of V4 signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   */
   queryParams?: Query;
   contentMd5?: string;
   contentType?: string;
@@ -161,6 +179,14 @@ export class URLSigner {
     private storage: Storage = new Storage(),
   ) {}
 
+  /**
+   * Generates a signed URL using either V2 or V4 signing.
+   *
+   * Warning: The legacy V2 signing process isn't considered secure and lacks
+   * the security protections of V4 signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   */
   getSignedUrl(
     cfg: SignerGetSignedUrlConfig,
   ): Promise<SignerGetSignedUrlResponse> {
