@@ -464,11 +464,29 @@ export interface GetBucketSignedUrlConfig extends Pick<
   'host' | 'signingEndpoint'
 > {
   action: 'list';
+  /**
+   * The signing version to use.
+   *
+   * Warning: The legacy V2 signing process isn't considered secure and lacks
+   * the security protections of V4 signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   *
+   * @default 'v2'
+   */
   version?: 'v2' | 'v4';
   cname?: string;
   virtualHostedStyle?: boolean;
   expires: string | number | Date;
   extensionHeaders?: http.OutgoingHttpHeaders;
+  /**
+   * Additional query parameters to include in the generated signed URL.
+   *
+   * Warning: The legacy V2 signing process isn't considered secure and lacks
+   * the security protections of V4 signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   */
   queryParams?: Query;
 }
 
@@ -3307,7 +3325,11 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *     given is passed to `new Date()`.
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    * @property {string} [version='v2'] The signing version to use, either
-   *     'v2' or 'v4'.
+   *     'v2' or 'v4'. Warning: The legacy V2 signing process isn't considered
+   *     secure and lacks the security protections of V4 signing. For stronger
+   *     security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @property {boolean} [virtualHostedStyle=false] Use virtual hosted-style
    *     URLs ('https://mybucket.storage.googleapis.com/...') instead of path-style
    *     ('https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -3330,7 +3352,11 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
    * @property {object} [queryParams] Additional query parameters to include
-   *     in the signed URL.
+   *     in the signed URL. Warning: The legacy V2 signing process isn't
+   *     considered secure and lacks the security protections of V4 signing.
+   *     For stronger security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    */
   /**
    * Get a signed URL to allow limited time access to a bucket.
@@ -3354,7 +3380,11 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *     given is passed to `new Date()`.
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    * @param {string} [config.version='v2'] The signing version to use, either
-   *     'v2' or 'v4'.
+   *     'v2' or 'v4'. Warning: The legacy V2 signing process isn't considered
+   *     secure and lacks the security protections of V4 signing. For stronger
+   *     security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {boolean} [config.virtualHostedStyle=false] Use virtual hosted-style
    *     URLs ('https://mybucket.storage.googleapis.com/...') instead of path-style
    *     ('https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -3376,8 +3406,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *       no space. Requests made using the signed URL will need to
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
-   * @property {object} [config.queryParams] Additional query parameters to include
-   *     in the signed URL.
+   * @property {object} [config.queryParams] Additional query parameters to
+   *     include in the signed URL. Warning: The legacy V2 signing process isn't
+   *     considered secure and lacks the security protections of V4 signing.
+   *     For stronger security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {GetSignedUrlCallback} [callback] Callback function.
    * @returns {Promise<GetSignedUrlResponse>}
    *
