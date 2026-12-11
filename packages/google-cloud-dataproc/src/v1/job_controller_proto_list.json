@@ -8,5 +8,6 @@
   "../../protos/google/cloud/dataproc/v1/session_templates.proto",
   "../../protos/google/cloud/dataproc/v1/sessions.proto",
   "../../protos/google/cloud/dataproc/v1/shared.proto",
+  "../../protos/google/cloud/dataproc/v1/spark_common.proto",
   "../../protos/google/cloud/dataproc/v1/workflow_templates.proto"
 ]

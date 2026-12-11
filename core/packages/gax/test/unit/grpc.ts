@@ -493,6 +493,53 @@ describe('grpc', () => {
       );
     });
 
+    it('uses GOOGLE_CLOUD_UNIVERSE_DOMAIN and snake_case universe_domain for apiKey-only clients', async () => {
+      const saved = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      try {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+
+        const envClient = gaxGrpc({
+          apiKey: 'my-api-key',
+          projectId: 'test-project',
+          grpc: stubGrpc as unknown as GrpcModule,
+        });
+        assert.strictEqual(
+          await envClient.auth.getUniverseDomain(),
+          'env.example.com',
+        );
+        // @ts-ignore
+        const envStub = await envClient.createStub(DummyStub, {
+          servicePath: 'foo.env.example.com',
+          port: 443,
+        });
+        assert(envStub instanceof DummyStub);
+
+        const snakeClient = gaxGrpc({
+          apiKey: 'my-api-key',
+          projectId: 'test-project',
+          universe_domain: 'snake.example.com',
+          grpc: stubGrpc as unknown as GrpcModule,
+        } as GrpcClientOptions);
+        assert.strictEqual(
+          await snakeClient.auth.getUniverseDomain(),
+          'snake.example.com',
+        );
+        // @ts-ignore
+        const snakeStub = await snakeClient.createStub(DummyStub, {
+          servicePath: 'foo.snake.example.com',
+          port: 443,
+          universe_domain: 'snake.example.com',
+        });
+        assert(snakeStub instanceof DummyStub);
+      } finally {
+        if (saved === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = saved;
+        }
+      }
+    });
+
     it('validates snake_case universe_domain and rejects conflicting options', async () => {
       stubAuth.getClient.resolves(new OAuth2Client());
       await assert.rejects(
