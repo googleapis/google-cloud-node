@@ -258,24 +258,20 @@ class Iam {
       qs.optionsRequestedPolicyVersion = options.requestedPolicyVersion;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'GET',
-          url: `/storage/v1/b/${this.bucket.name}/iam`,
-          queryParameters: qs as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            cb(err);
-            return;
-          }
-          cb(null, data as Policy, resp);
-        },
-      )
-      .catch(err => {
-        callback!(err);
-      });
+    void this.storageTransport.makeRequest(
+      {
+        method: 'GET',
+        url: `/storage/v1/b/${this.bucket.name}/iam`,
+        queryParameters: qs as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          cb(err);
+          return;
+        }
+        cb(null, data as Policy, resp);
+      },
+    );
   }
 
   setPolicy(
@@ -355,26 +351,23 @@ class Iam {
       maxRetries = 0;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'PUT',
-          url: `/storage/v1/b/${this.bucket.name}/iam`,
-          maxRetries,
-          body: JSON.stringify(policy),
-          headers: {'Content-Type': 'application/json'},
-          queryParameters: options as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            cb(err);
-            return;
-          }
-          cb(null, data as Policy, resp);
-        },
-      )
-      // eslint-disable-next-line promise/no-callback-in-promise
-      .catch(err => cb(err));
+    void this.storageTransport.makeRequest(
+      {
+        method: 'PUT',
+        url: `/storage/v1/b/${this.bucket.name}/iam`,
+        maxRetries,
+        body: JSON.stringify(policy),
+        headers: {'Content-Type': 'application/json'},
+        queryParameters: options as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          cb(err);
+          return;
+        }
+        cb(null, data as Policy, resp);
+      },
+    );
   }
 
   testPermissions(
@@ -470,34 +463,32 @@ class Iam {
       req.userProject = options.userProject;
     }
 
-    this.storageTransport
-      .makeRequest<TestPermissionsResponse>(
-        {
-          method: 'GET',
-          url: `/storage/v1/b/${this.bucket.name}/iam/testPermissions`,
-          queryParameters: req as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            cb!(err, null, resp);
-            return;
-          }
-          const availablePermissions = Array.isArray(data?.permissions)
-            ? data?.permissions
-            : [];
+    void this.storageTransport.makeRequest<TestPermissionsResponse>(
+      {
+        method: 'GET',
+        url: `/storage/v1/b/${this.bucket.name}/iam/testPermissions`,
+        queryParameters: req as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          cb!(err, null, resp);
+          return;
+        }
+        const availablePermissions = Array.isArray(data?.permissions)
+          ? data?.permissions
+          : [];
 
-          const permissionsHash = permissionsArray.reduce(
-            (acc: {[index: string]: boolean}, permission) => {
-              acc[permission] = availablePermissions.indexOf(permission) > -1;
-              return acc;
-            },
-            {},
-          );
+        const permissionsHash = permissionsArray.reduce(
+          (acc: {[index: string]: boolean}, permission) => {
+            acc[permission] = availablePermissions.indexOf(permission) > -1;
+            return acc;
+          },
+          {},
+        );
 
-          cb!(null, permissionsHash, resp);
-        },
-      )
-      .catch(err => cb!(err));
+        cb!(null, permissionsHash, resp);
+      },
+    );
   }
 }
 

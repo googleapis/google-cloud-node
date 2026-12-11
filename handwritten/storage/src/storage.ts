@@ -1254,30 +1254,28 @@ export class Storage {
       delete body.projection;
     }
 
-    this.storageTransport
-      .makeRequest<BucketMetadata>(
-        {
-          method: 'POST',
-          queryParameters: query,
-          body: JSON.stringify(body),
-          url: '/storage/v1/b',
-          responseType: 'json',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+    void this.storageTransport.makeRequest<BucketMetadata>(
+      {
+        method: 'POST',
+        queryParameters: query,
+        body: JSON.stringify(body),
+        url: '/storage/v1/b',
+        responseType: 'json',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        (err, data) => {
-          if (err) {
-            callback(err);
-            return;
-          }
-          const bucket = this.bucket(name);
-          bucket.metadata = data!;
+      },
+      (err, data) => {
+        if (err) {
+          callback(err);
+          return;
+        }
+        const bucket = this.bucket(name);
+        bucket.metadata = data!;
 
-          callback(null, bucket, data);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, bucket, data);
+      },
+    );
   }
 
   createHmacKey(
@@ -1383,36 +1381,34 @@ export class Storage {
     const projectId = query.projectId || this.projectId;
     delete query.projectId;
 
-    this.storageTransport
-      .makeRequest<HmacKeyResourceResponse>(
-        {
-          method: 'POST',
-          url: `/storage/v1/projects/${projectId}/hmacKeys`,
-          queryParameters: query as unknown as StorageQueryParameters,
-          retry: false,
-          responseType: 'json',
-        },
-        (err, data) => {
-          if (err) {
-            callback(err);
-            return;
-          }
-          const hmacMetadata = data!.metadata;
-          const hmacKey = this.hmacKey(hmacMetadata.accessId!, {
-            projectId: hmacMetadata?.projectId,
-          });
-          hmacKey.metadata = hmacMetadata;
-          hmacKey.secret = data?.secret;
+    void this.storageTransport.makeRequest<HmacKeyResourceResponse>(
+      {
+        method: 'POST',
+        url: `/storage/v1/projects/${projectId}/hmacKeys`,
+        queryParameters: query as unknown as StorageQueryParameters,
+        retry: false,
+        responseType: 'json',
+      },
+      (err, data) => {
+        if (err) {
+          callback(err);
+          return;
+        }
+        const hmacMetadata = data!.metadata;
+        const hmacKey = this.hmacKey(hmacMetadata.accessId!, {
+          projectId: hmacMetadata?.projectId,
+        });
+        hmacKey.metadata = hmacMetadata;
+        hmacKey.secret = data?.secret;
 
-          callback(
-            null,
-            hmacKey,
-            hmacKey.secret,
-            data as HmacKeyResourceResponse,
-          );
-        },
-      )
-      .catch(err => callback!(err));
+        callback(
+          null,
+          hmacKey,
+          hmacKey.secret,
+          data as HmacKeyResourceResponse,
+        );
+      },
+    );
   }
 
   getBuckets(options?: GetBucketsRequest): Promise<GetBucketsResponse>;
@@ -1515,51 +1511,49 @@ export class Storage {
     );
     options.project = options.project || this.projectId;
 
-    this.storageTransport
-      .makeRequest<{
-        kind: string;
-        nextPageToken?: string;
-        items: BucketMetadata[];
-        unreachable?: [];
-      }>(
-        {
-          url: '/storage/v1/b',
-          method: 'GET',
-          queryParameters: options as unknown as StorageQueryParameters,
-          responseType: 'json',
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback(err, null, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ? data?.items : [];
-          const unreachableArray = data?.unreachable ? data.unreachable : [];
+    void this.storageTransport.makeRequest<{
+      kind: string;
+      nextPageToken?: string;
+      items: BucketMetadata[];
+      unreachable?: [];
+    }>(
+      {
+        url: '/storage/v1/b',
+        method: 'GET',
+        queryParameters: options as unknown as StorageQueryParameters,
+        responseType: 'json',
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback(err, null, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ? data?.items : [];
+        const unreachableArray = data?.unreachable ? data.unreachable : [];
 
-          const buckets = itemsArray.map((bucket: BucketMetadata) => {
-            const bucketInstance = this.bucket(bucket.id!);
-            bucketInstance.metadata = bucket;
-            return bucketInstance;
+        const buckets = itemsArray.map((bucket: BucketMetadata) => {
+          const bucketInstance = this.bucket(bucket.id!);
+          bucketInstance.metadata = bucket;
+          return bucketInstance;
+        });
+        if (unreachableArray.length > 0) {
+          unreachableArray.forEach((fullPath: string) => {
+            const name = fullPath.split('/').pop();
+            if (name) {
+              const placeholder = this.bucket(name);
+              placeholder.unreachable = true;
+              placeholder.metadata = {};
+              buckets.push(placeholder);
+            }
           });
-          if (unreachableArray.length > 0) {
-            unreachableArray.forEach((fullPath: string) => {
-              const name = fullPath.split('/').pop();
-              if (name) {
-                const placeholder = this.bucket(name);
-                placeholder.unreachable = true;
-                placeholder.metadata = {};
-                buckets.push(placeholder);
-              }
-            });
-          }
-          const nextQuery = data?.nextPageToken
-            ? Object.assign({}, options, {pageToken: data.nextPageToken})
-            : null;
+        }
+        const nextQuery = data?.nextPageToken
+          ? Object.assign({}, options, {pageToken: data.nextPageToken})
+          : null;
 
-          callback(null, buckets, nextQuery, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, buckets, nextQuery, resp);
+      },
+    );
   }
 
   /**
@@ -1657,40 +1651,38 @@ export class Storage {
     const projectId = query.projectId || this.projectId;
     delete query.projectId;
 
-    this.storageTransport
-      .makeRequest<{
-        kind: string;
-        nextPageToken?: string;
-        items: HmacKeyMetadata[];
-      }>(
-        {
-          url: `/storage/v1/projects/${projectId}/hmacKeys`,
-          responseType: 'json',
-          queryParameters: query as unknown as StorageQueryParameters,
-          method: 'GET',
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback(err, null, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ? data.items : [];
-          const hmacKeys = itemsArray.map((hmacKey: HmacKeyMetadata) => {
-            const hmacKeyInstance = this.hmacKey(hmacKey.accessId!, {
-              projectId: hmacKey.projectId,
-            });
-            hmacKeyInstance.metadata = hmacKey;
-            return hmacKeyInstance;
+    void this.storageTransport.makeRequest<{
+      kind: string;
+      nextPageToken?: string;
+      items: HmacKeyMetadata[];
+    }>(
+      {
+        url: `/storage/v1/projects/${projectId}/hmacKeys`,
+        responseType: 'json',
+        queryParameters: query as unknown as StorageQueryParameters,
+        method: 'GET',
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback(err, null, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ? data.items : [];
+        const hmacKeys = itemsArray.map((hmacKey: HmacKeyMetadata) => {
+          const hmacKeyInstance = this.hmacKey(hmacKey.accessId!, {
+            projectId: hmacKey.projectId,
           });
+          hmacKeyInstance.metadata = hmacKey;
+          return hmacKeyInstance;
+        });
 
-          const nextQuery = data?.nextPageToken
-            ? Object.assign({}, options, {pageToken: data.nextPageToken})
-            : null;
+        const nextQuery = data?.nextPageToken
+          ? Object.assign({}, options, {pageToken: data.nextPageToken})
+          : null;
 
-          callback(null, hmacKeys, nextQuery, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, hmacKeys, nextQuery, resp);
+      },
+    );
   }
 
   getServiceAccount(
@@ -1761,35 +1753,33 @@ export class Storage {
       cb,
     );
 
-    this.storageTransport
-      .makeRequest<ServiceAccount>(
-        {
-          method: 'GET',
-          url: `/storage/v1/projects/${this.projectId}/serviceAccount`,
-          queryParameters: (options || {}) as StorageQueryParameters,
-          responseType: 'json',
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback(err, null, resp);
-            return;
-          }
-          const camelCaseResponse = {} as {[index: string]: string};
+    void this.storageTransport.makeRequest<ServiceAccount>(
+      {
+        method: 'GET',
+        url: `/storage/v1/projects/${this.projectId}/serviceAccount`,
+        queryParameters: (options || {}) as StorageQueryParameters,
+        responseType: 'json',
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback(err, null, resp);
+          return;
+        }
+        const camelCaseResponse = {} as {[index: string]: string};
 
-          for (const prop in data) {
-            // eslint-disable-next-line no-prototype-builtins
-            if (data.hasOwnProperty(prop)) {
-              const camelCaseProp = prop.replace(/_(\w)/g, (_, match) =>
-                match.toUpperCase(),
-              );
-              camelCaseResponse[camelCaseProp] = data![prop]!;
-            }
+        for (const prop in data) {
+          // eslint-disable-next-line no-prototype-builtins
+          if (data.hasOwnProperty(prop)) {
+            const camelCaseProp = prop.replace(/_(\w)/g, (_, match) =>
+              match.toUpperCase(),
+            );
+            camelCaseResponse[camelCaseProp] = data![prop]!;
           }
+        }
 
-          callback(null, camelCaseResponse, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, camelCaseResponse, resp);
+      },
+    );
   }
 
   /**

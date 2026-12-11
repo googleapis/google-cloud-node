@@ -21,7 +21,8 @@ import * as SO from '../../src/nodejs-common/service-object.js';
 import {util} from '../../src/nodejs-common/util.js';
 import {ServiceObject} from '../../src/nodejs-common/service-object.js';
 import {StorageTransport} from '../../src/storage-transport.js';
-import {GaxiosError, GaxiosOptionsPrepared} from 'gaxios';
+import {GaxiosError, GaxiosOptionsPrepared, GaxiosResponse} from 'gaxios';
+import {GoogleAuth, PassThroughClient} from 'google-auth-library';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FakeServiceObject = any;
@@ -232,29 +233,37 @@ describe('ServiceObject', () => {
       serviceObject.delete(options, assert.ifError);
     });
 
-    it('should respect ignoreNotFound option', () => {
+    it('should respect ignoreNotFound option', done => {
       const options = {ignoreNotFound: true};
       const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
       error.status = 404;
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects(error);
+        .callsFake((_reqOpts, callback) => {
+          callback(error);
+          return Promise.resolve();
+        });
       serviceObject.delete(options, (err, apiResponse_) => {
         assert.ifError(err);
         assert.strictEqual(apiResponse_, undefined);
+        done();
       });
     });
 
-    it('should propagate other then 404 error', () => {
+    it('should propagate other then 404 error', done => {
       const options = {ignoreNotFound: true};
       const error = new GaxiosError('406', {} as GaxiosOptionsPrepared);
       error.status = 406;
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects(error);
+        .callsFake((_reqOpts, callback) => {
+          callback(error);
+          return Promise.resolve();
+        });
       serviceObject.delete(options, (err, apiResponse_) => {
         assert.strictEqual(err, error);
         assert.strictEqual(apiResponse_, undefined);
+        done();
       });
     });
 
@@ -282,15 +291,19 @@ describe('ServiceObject', () => {
       });
     });
 
-    it('should execute with correct arguments', () => {
+    it('should execute with correct arguments', done => {
       const error = new Error('🦃');
       const serviceObject = new ServiceObject(CONFIG);
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects(error);
+        .callsFake((_reqOpts, callback) => {
+          callback(error);
+          return Promise.resolve();
+        });
       serviceObject.delete((err, apiResponse_) => {
         assert.strictEqual(err, error);
         assert.strictEqual(apiResponse_, undefined);
+        done();
       });
     });
   });
@@ -639,5 +652,61 @@ describe('ServiceObject', () => {
         assert.strictEqual(metadata, body);
       });
     });
+  });
+
+  it('should invoke delete callback once with null on 404 when ignoreNotFound is true', async () => {
+    const unhandledRejections: unknown[] = [];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+    process.on('unhandledRejection', onUnhandledRejection);
+
+    try {
+      const realTransport = new StorageTransport({
+        apiEndpoint: 'https://storage.googleapis.com',
+        baseUrl: 'https://storage.googleapis.com/storage/v1',
+        packageJson: {name: '@google-cloud/storage', version: '9.0.0'},
+        projectId: 'test-project',
+        retryOptions: {autoRetry: false},
+        scopes: [],
+        authClient: new GoogleAuth({authClient: new PassThroughClient()}),
+      });
+      realTransport.gaxiosInstance.defaults.fetchImplementation = async () =>
+        new Response(
+          JSON.stringify({error: {code: 404, message: 'Not Found'}}),
+          {
+            status: 404,
+            headers: {'content-type': 'application/json'},
+          },
+        );
+
+      const obj = new ServiceObject<FakeServiceObject, SO.BaseMetadata>({
+        baseUrl: '/b',
+        id: 'missing-bucket',
+        parent: {},
+        storageTransport: realTransport,
+      });
+
+      let calls = 0;
+      const seenErrors: Array<Error | null> = [];
+      let capturedResp: GaxiosResponse | undefined;
+
+      await new Promise<void>(resolve => {
+        obj.delete({ignoreNotFound: true}, (err, resp) => {
+          calls++;
+          seenErrors.push(err);
+          capturedResp = resp;
+          resolve();
+        });
+      });
+      await new Promise<void>(resolve => setImmediate(resolve));
+
+      assert.strictEqual(calls, 1);
+      assert.deepStrictEqual(seenErrors, [null]);
+      assert.strictEqual(capturedResp?.status, 404);
+      assert.strictEqual(unhandledRejections.length, 0);
+    } finally {
+      process.off('unhandledRejection', onUnhandledRejection);
+    }
   });
 });

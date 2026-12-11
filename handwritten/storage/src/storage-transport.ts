@@ -158,9 +158,49 @@ export class StorageTransport {
     this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
   }
 
+  makeRequest<T>(reqOpts: StorageRequestOptions): Promise<GaxiosResponse<T>>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback: StorageTransportCallback<T>,
+  ): Promise<void>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback?: StorageTransportCallback<T>,
+  ): Promise<GaxiosResponse<T> | void>;
   async makeRequest<T>(
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
+  ): Promise<GaxiosResponse<T> | void> {
+    let resp: GaxiosResponse<T>;
+    let decoratedData: T | undefined;
+    try {
+      resp = await this.#executeRequest<T>(reqOpts);
+      if (callback) {
+        decoratedData = this.#decorateMetadata(resp);
+      }
+    } catch (e: unknown) {
+      const err = this.#decorateError(e);
+      if (callback) {
+        callback(
+          err as GaxiosError,
+          null,
+          (err as {response?: GaxiosResponse} | null | undefined)?.response,
+        );
+        return;
+      }
+      throw err;
+    }
+
+    if (callback) {
+      callback(null, decoratedData, resp);
+      return;
+    }
+
+    return resp;
+  }
+
+  async #executeRequest<T>(
+    reqOpts: StorageRequestOptions,
   ): Promise<GaxiosResponse<T>> {
     await assertUniverseDomain(this.authClient, this.universeDomain, {
       showCustomEndpointHint: this.showCustomEndpointHint,
@@ -309,34 +349,6 @@ export class StorageTransport {
       hasEtagInBody
     );
 
-    // Helper to enrich GaxiosError objects with legacy ApiError properties
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const decorateError = (err: any) => {
-      if (err && typeof err === 'object') {
-        err.code = err.response?.status || err.status || err.code;
-        if (err.response?.data?.error) {
-          const apiError = err.response.data.error;
-          if (typeof apiError === 'string') {
-            err.message = apiError;
-          } else if (apiError && typeof apiError === 'object') {
-            if (typeof apiError.message === 'string') {
-              err.message = apiError.message;
-            } else if (
-              apiError.message &&
-              typeof apiError.message === 'object'
-            ) {
-              err.message =
-                apiError.message.error?.message ||
-                apiError.message.message ||
-                JSON.stringify(apiError.message);
-            }
-            if (apiError.errors) err.errors = apiError.errors;
-          }
-        }
-      }
-      return err;
-    };
-
     const isRetryDisabled =
       this.retryOptions.autoRetry === false ||
       this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
@@ -344,118 +356,113 @@ export class StorageTransport {
       ? 0
       : (reqOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);
 
-    try {
-      const requestPromise = this.authClient.request<T>({
-        adapter: async (opts: GaxiosOptions) => {
-          const urlHasParams = opts.url
-            ? opts.url.toString() !== requestUrl
-            : false;
-          const innerOpts = {
-            ...opts,
-            adapter: undefined,
-            params: urlHasParams ? undefined : opts.params,
-          };
-          return requestGaxiosInstance.request(innerOpts);
-        },
-        retryConfig: {
-          retry: maxRetries,
-          noResponseRetries: maxRetries,
-          maxRetryDelay: this.retryOptions.maxRetryDelay,
-          retryDelayMultiplier: this.retryOptions.retryDelayMultiplier,
-          totalTimeout: this.retryOptions.totalTimeout,
-          shouldRetry: (err: GaxiosError) =>
-            !isRetryDisabled && !!this.retryOptions.retryableErrorFn?.(err),
-        },
-        ...reqOpts,
-        hasPrecondition, // Pass flag to Gaxios / AuthClient options
-        params: reqOpts.queryParameters,
-        paramsSerializer: this.#paramsSerializer,
-        headers,
-        url: requestUrl,
-        timeout: this.timeout,
-        validateStatus: (status: number): boolean => {
-          const isResumable = !!(
-            reqOpts.queryParameters?.uploadType === 'resumable' ||
-            reqOpts.url?.toString().includes('uploadType=resumable')
-          );
-          return (
-            (status >= 200 && status < 300) || (isResumable && status === 308)
-          );
-        },
-      } as unknown as GaxiosOptions);
+    return this.authClient.request<T>({
+      adapter: async (opts: GaxiosOptions) => {
+        const urlHasParams = opts.url
+          ? opts.url.toString() !== requestUrl
+          : false;
+        const innerOpts = {
+          ...opts,
+          adapter: undefined,
+          params: urlHasParams ? undefined : opts.params,
+        };
+        return requestGaxiosInstance.request(innerOpts);
+      },
+      retryConfig: {
+        retry: maxRetries,
+        noResponseRetries: maxRetries,
+        maxRetryDelay: this.retryOptions.maxRetryDelay,
+        retryDelayMultiplier: this.retryOptions.retryDelayMultiplier,
+        totalTimeout: this.retryOptions.totalTimeout,
+        shouldRetry: (err: GaxiosError) =>
+          !isRetryDisabled && !!this.retryOptions.retryableErrorFn?.(err),
+      },
+      ...reqOpts,
+      hasPrecondition, // Pass flag to Gaxios / AuthClient options
+      params: reqOpts.queryParameters,
+      paramsSerializer: this.#paramsSerializer,
+      headers,
+      url: requestUrl,
+      timeout: this.timeout,
+      validateStatus: (status: number): boolean => {
+        const isResumable = !!(
+          reqOpts.queryParameters?.uploadType === 'resumable' ||
+          reqOpts.url?.toString().includes('uploadType=resumable')
+        );
+        return (
+          (status >= 200 && status < 300) || (isResumable && status === 308)
+        );
+      },
+    } as unknown as GaxiosOptions);
+  }
 
-      // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
-      const decorateMetadata = (resp: GaxiosResponse<T>) => {
-        const data = resp.data;
-        const isPlainObject = (obj: unknown): boolean =>
-          obj !== null &&
-          typeof obj === 'object' &&
-          !(obj instanceof Buffer) &&
-          !(typeof (obj as {on?: unknown}).on === 'function') &&
-          !Array.isArray(obj);
-
-        if (isPlainObject(data)) {
-          Object.defineProperties(data, {
-            headers: {
-              value: resp.headers,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-            status: {
-              value: resp.status,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-          });
-          return data;
-        }
-
-        const isBufferOrStream =
-          data instanceof Buffer ||
-          (data !== null &&
-            typeof data === 'object' &&
-            typeof (data as {on?: unknown}).on === 'function');
-
-        if (isBufferOrStream) {
-          return data;
-        }
-
-        return resp as unknown as T;
-      };
-
-      const enrichedPromise = requestPromise.catch(err => {
-        throw decorateError(err);
-      });
-
-      if (callback) {
-        void (async () => {
-          let resp: GaxiosResponse<T>;
-          try {
-            resp = await enrichedPromise;
-          } catch (err: unknown) {
-            callback(
-              err as GaxiosError,
-              null,
-              (err as {response?: GaxiosResponse}).response,
-            );
-            return;
+  // Helper to enrich GaxiosError objects with legacy ApiError properties
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  #decorateError(err: any) {
+    if (err && typeof err === 'object') {
+      const code = err.response?.status || err.status || err.code;
+      if (code !== undefined) {
+        err.code = code;
+      }
+      if (err.response?.data?.error) {
+        const apiError = err.response.data.error;
+        if (typeof apiError === 'string') {
+          err.message = apiError;
+        } else if (apiError && typeof apiError === 'object') {
+          if (typeof apiError.message === 'string') {
+            err.message = apiError.message;
+          } else if (apiError.message && typeof apiError.message === 'object') {
+            err.message =
+              apiError.message.error?.message ||
+              apiError.message.message ||
+              JSON.stringify(apiError.message);
           }
-          callback(null, decorateMetadata(resp), resp);
-        })();
-        return enrichedPromise;
+          if (apiError.errors) err.errors = apiError.errors;
+        }
       }
-
-      return enrichedPromise;
-    } catch (e) {
-      const err = decorateError(e);
-      if (callback) {
-        callback(err as GaxiosError);
-        return Promise.reject(err);
-      }
-      throw err;
     }
+    return err;
+  }
+
+  // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
+  #decorateMetadata<T>(resp: GaxiosResponse<T>): T {
+    const data = resp?.data;
+    const isPlainObject = (obj: unknown): boolean =>
+      obj !== null &&
+      typeof obj === 'object' &&
+      !(obj instanceof Buffer) &&
+      !(typeof (obj as {on?: unknown}).on === 'function') &&
+      !Array.isArray(obj);
+
+    if (isPlainObject(data)) {
+      Object.defineProperties(data, {
+        headers: {
+          value: resp.headers,
+          writable: true,
+          configurable: true,
+          enumerable: false,
+        },
+        status: {
+          value: resp.status,
+          writable: true,
+          configurable: true,
+          enumerable: false,
+        },
+      });
+      return data;
+    }
+
+    const isBufferOrStream =
+      data instanceof Buffer ||
+      (data !== null &&
+        typeof data === 'object' &&
+        typeof (data as {on?: unknown}).on === 'function');
+
+    if (isBufferOrStream) {
+      return data;
+    }
+
+    return resp as unknown as T;
   }
 
   #prepareHeaders(reqOpts: StorageRequestOptions): Record<string, string> {

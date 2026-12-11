@@ -83,24 +83,20 @@ class Channel extends ServiceObject<Channel, BaseMetadata> {
    */
   stop(callback?: StopCallback): Promise<unknown> | void {
     callback = callback || util.noop;
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `${this.baseUrl}/stop`,
-          body: JSON.stringify(this.metadata),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          responseType: 'json',
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `${this.baseUrl}/stop`,
+        body: JSON.stringify(this.metadata),
+        headers: {
+          'Content-Type': 'application/json',
         },
-        (err, data, resp) => {
-          callback!(err, resp);
-        },
-      )
-      .catch(err => {
-        callback!(err);
-      });
+        responseType: 'json',
+      },
+      (err, data, resp) => {
+        callback!(err, resp);
+      },
+    );
   }
 }
 
