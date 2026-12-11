@@ -238,6 +238,9 @@ export const GoogleAuthExceptionMessages = {
     'https://cloud.google.com/compute/docs/metadata/predefined-metadata-keys',
 } as const;
 
+const resolvedComputeUniverseDomains = new WeakMap<object, string>();
+const pendingComputeUniverseDomains = new WeakMap<object, Promise<string>>();
+
 export class GoogleAuth<T extends AuthClient = AuthClient> {
   /**
    * Caches a value indicating whether the auth layer is running on Google
@@ -444,17 +447,69 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    * @returns The universe domain
    */
   async getUniverseDomain(): Promise<string> {
-    let universeDomain = originalOrCamelOptions(this.clientOptions).get(
+    const configuredUniverse = originalOrCamelOptions(this.clientOptions).get(
       'universe_domain',
     );
-    try {
-      universeDomain ??= (await this.getClient()).universeDomain;
-    } catch {
-      // client or ADC is not available
-      universeDomain ??= DEFAULT_UNIVERSE;
+    if (configuredUniverse !== undefined) {
+      return configuredUniverse;
     }
 
-    return universeDomain;
+    let client: AnyAuthClient | T;
+    try {
+      client = await this.getClient();
+    } catch {
+      // client or ADC is not available
+      return DEFAULT_UNIVERSE;
+    }
+
+    if (
+      client instanceof Compute ||
+      (typeof client === 'object' &&
+        client !== null &&
+        client.constructor?.name === 'Compute')
+    ) {
+      return await this.#getComputeUniverseDomain(client);
+    }
+
+    return client.universeDomain;
+  }
+
+  async #getComputeUniverseDomain(client: object): Promise<string> {
+    const compute = client as Partial<Compute>;
+    if (
+      compute.hasExplicitUniverseDomain ||
+      (compute.hasExplicitUniverseDomain === undefined &&
+        compute.universeDomain &&
+        compute.universeDomain !== DEFAULT_UNIVERSE)
+    ) {
+      return compute.universeDomain!;
+    }
+
+    const cached = resolvedComputeUniverseDomains.get(client);
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    let pending = pendingComputeUniverseDomains.get(client);
+    if (!pending) {
+      pending = this.getUniverseDomainFromMetadataServer()
+        .then(universeDomain => {
+          resolvedComputeUniverseDomains.set(client, universeDomain);
+          if ('universeDomain' in client) {
+            (client as {universeDomain: string}).universeDomain =
+              universeDomain;
+          }
+          return universeDomain;
+        })
+        .finally(() => {
+          if (pendingComputeUniverseDomains.get(client) === pending) {
+            pendingComputeUniverseDomains.delete(client);
+          }
+        });
+      pendingComputeUniverseDomains.set(client, pending);
+    }
+
+    return await pending;
   }
 
   /**
