@@ -132,6 +132,12 @@ export class Mutation {
   ): Buffer | Value | string {
     const buf =
       bytes instanceof Buffer ? bytes : Buffer.from(bytes as string, 'base64');
+    const userOptions = (options && options.userOptions) || {};
+
+    if (userOptions.decode === false) {
+      return buf;
+    }
+
     if (options && options.isPossibleNumber && buf.length === 8) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const num = Long.fromBytes(buf as any).toNumber();
@@ -139,12 +145,6 @@ export class Mutation {
       if (Number.isSafeInteger(num)) {
         return num;
       }
-    }
-
-    const userOptions = (options && options.userOptions) || {};
-
-    if (userOptions.decode === false) {
-      return buf;
     }
 
     return buf.toString(userOptions.encoding);

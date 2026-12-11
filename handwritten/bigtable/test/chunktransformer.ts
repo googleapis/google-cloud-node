@@ -1208,4 +1208,112 @@ describe('Bigtable/ChunkTransformer', () => {
       chunkTransformer.destroy();
     });
   });
+  describe('cell value decoding', () => {
+    const int42Buf = Buffer.from(Long.fromNumber(42).toBytesBE());
+    const suffixBuf = Buffer.from('ABCD');
+    const combinedBuf = Buffer.concat([int42Buf, suffixBuf]);
+
+    const runChunks = (options: {decode?: boolean}, chunks: object[]) => {
+      const RealChunkTransformer =
+        require('../src/chunktransformer.js').ChunkTransformer;
+      const transformer = new RealChunkTransformer(options);
+      const emitted: Row[] = [];
+      transformer.push = (row: Row) => {
+        emitted.push(row);
+      };
+      transformer._transform({chunks}, '', () => {});
+      return emitted;
+    };
+
+    it('should keep an unsplit 8-byte integer as a Buffer when decode is false', () => {
+      const emitted = runChunks({decode: false}, [
+        {
+          rowKey: Buffer.from('row-1'),
+          familyName: {value: 'cf'},
+          qualifier: {value: Buffer.from('q1')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: 0,
+          commitRow: true,
+        },
+      ]);
+      const value = emitted[0].data.cf.q1[0].value;
+      assert(Buffer.isBuffer(value));
+      assert.deepStrictEqual(value, int42Buf);
+    });
+
+    it('should reassemble split cells starting with 8 bytes when decode is false', () => {
+      const emitted = runChunks({decode: false}, [
+        {
+          rowKey: Buffer.from('row-1'),
+          familyName: {value: 'cf'},
+          qualifier: {value: Buffer.from('q1')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: combinedBuf.length,
+          commitRow: false,
+        },
+        {
+          value: suffixBuf,
+          valueSize: 0,
+          commitRow: false,
+        },
+        {
+          qualifier: {value: Buffer.from('q2')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: combinedBuf.length,
+          commitRow: false,
+        },
+        {
+          value: suffixBuf,
+          valueSize: 0,
+          commitRow: true,
+        },
+      ]);
+      assert.deepStrictEqual(emitted[0].data.cf.q1[0].value, combinedBuf);
+      assert.deepStrictEqual(emitted[0].data.cf.q2[0].value, combinedBuf);
+    });
+
+    it('should decode split cells only after concatenation when decode is true', () => {
+      const emitted = runChunks({decode: true}, [
+        {
+          rowKey: Buffer.from('row-1'),
+          familyName: {value: 'cf'},
+          qualifier: {value: Buffer.from('q1')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: combinedBuf.length,
+          commitRow: false,
+        },
+        {
+          value: suffixBuf,
+          valueSize: 0,
+          commitRow: false,
+        },
+        {
+          qualifier: {value: Buffer.from('q2')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf.subarray(0, 4),
+          valueSize: int42Buf.length,
+          commitRow: false,
+        },
+        {
+          value: int42Buf.subarray(4),
+          valueSize: 0,
+          commitRow: true,
+        },
+      ]);
+      assert.strictEqual(
+        emitted[0].data.cf.q1[0].value,
+        combinedBuf.toString('utf8'),
+      );
+      assert.strictEqual(emitted[0].data.cf.q2[0].value, 42);
+    });
+  });
 });

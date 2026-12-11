@@ -145,6 +145,17 @@ describe('Bigtable/Mutation', () => {
       assert.strictEqual(decoded.toString(), message);
     });
 
+    it('should return a buffer for an 8-byte integer when decode is false', () => {
+      const encoded = Buffer.from(Long.fromNumber(42).toBytesBE());
+      const decoded = Mutation.convertFromBytes(encoded, {
+        isPossibleNumber: true,
+        userOptions: {decode: false},
+      });
+
+      assert(decoded instanceof Buffer);
+      assert.deepStrictEqual(decoded, encoded);
+    });
+
     it('should not create a new Buffer needlessly', function () {
       if (process.platform === 'win32') {
         // stubbing Buffer.from does not work on Windows since sinon 15.1.0
