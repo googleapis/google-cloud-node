@@ -197,6 +197,42 @@ describe('Storage', () => {
       assert.strictEqual(storage.retryOptions.maxRetries, maxRetries);
     });
 
+    it('should preserve zero values in retryOptions', () => {
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          maxRetries: 0,
+          maxRetryDelay: 0,
+          totalTimeout: 0,
+        },
+      });
+      assert.strictEqual(storage.retryOptions.maxRetries, 0);
+      assert.strictEqual(storage.retryOptions.maxRetryDelay, 0);
+      assert.strictEqual(storage.retryOptions.totalTimeout, 0);
+    });
+
+    it('should preserve default retryOptions on storageTransport when partial retryOptions are provided', async () => {
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {maxRetries: 2},
+      });
+      const requestStub = sandbox
+        .stub(storage.storageTransport.authClient, 'request')
+        .resolves({data: {}, headers: new Headers(), status: 200} as never);
+      sandbox
+        .stub(storage.storageTransport.authClient, 'getClient')
+        .resolves({} as never);
+
+      await storage.storageTransport.makeRequest({url: '/b/test'});
+
+      const calledWith = requestStub.getCall(0).args[0];
+      assert.ok(calledWith.retryConfig);
+      assert.strictEqual(calledWith.retryConfig.retry, 2);
+      assert.strictEqual(calledWith.retryConfig.maxRetryDelay, 64_000);
+      assert.strictEqual(calledWith.retryConfig.totalTimeout, 600_000);
+      assert.strictEqual(calledWith.retryConfig.retryDelayMultiplier, 2);
+    });
+
     it('should set retryFunction', () => {
       const storage = new Storage({
         projectId: PROJECT_ID,

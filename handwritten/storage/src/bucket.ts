@@ -1738,12 +1738,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       if (validationError) return validationError;
     }
 
-    this.disableAutoRetryConditionallyIdempotent_(
-      this.methods.setMetadata, // Not relevant but param is required
-      AvailableServiceObjectMethods.setMetadata, // Same as above
-      options,
-    );
-
     const convertToFile = (file: string | File): File => {
       if (file instanceof File) {
         return file;
@@ -4575,12 +4569,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       const returnValue = AsyncRetry(
         async (bail: (err: GaxiosError | Error) => void) => {
           await new Promise<void>((resolve, reject) => {
-            if (
-              numberOfRetries === 0 &&
-              newFile?.storage?.retryOptions?.autoRetry
-            ) {
-              newFile.storage.retryOptions.autoRetry = false;
-            }
             const writable = newFile.createWriteStream({
               ...options,
               invocationId: persistentInvocationId,
@@ -4599,6 +4587,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
               .on('error', err => {
                 readStream.destroy();
                 if (
+                  Boolean(numberOfRetries) &&
                   this.storage.retryOptions.autoRetry &&
                   this.storage.retryOptions.retryableErrorFn!(
                     err as GaxiosError,
@@ -4803,6 +4792,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     if (
       typeof coreOpts === 'object' &&
       coreOpts?.reqOpts?.qs?.ifMetagenerationMatch === undefined &&
+      coreOpts?.reqOpts?.queryParameters?.ifMetagenerationMatch === undefined &&
       localPreconditionOptions?.ifMetagenerationMatch === undefined &&
       this.instancePreconditionOpts?.ifMetagenerationMatch === undefined &&
       (methodType === AvailableServiceObjectMethods.setMetadata ||
