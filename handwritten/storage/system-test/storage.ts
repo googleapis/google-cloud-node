@@ -117,11 +117,12 @@ describe('storage', function () {
     await bucket.create();
     const data = await pubsub.createTopic(generateName());
     topic = data[0];
+    const [serviceAccount] = await storage.getServiceAccount();
     await topic.iam.setPolicy({
       bindings: [
         {
-          role: 'roles/pubsub.editor',
-          members: ['allUsers'],
+          role: 'roles/pubsub.publisher',
+          members: [`serviceAccount:${serviceAccount!.emailAddress}`],
         },
       ],
     });
