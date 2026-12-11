@@ -17856,6 +17856,33 @@
                             "(google.api.field_behavior)": "OPTIONAL",
                             "proto3_optional": true
                           }
+                        },
+                        "autoReencryptConfig": {
+                          "type": "AutoReencryptConfig",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "AutoReencryptConfig": {
+                      "fields": {
+                        "resources": {
+                          "rule": "repeated",
+                          "type": "Resource",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Resource": {
+                          "values": {
+                            "RESOURCE_UNSPECIFIED": 0,
+                            "INSTANCE": 1
+                          }
                         }
                       }
                     },
@@ -18172,6 +18199,45 @@
                         }
                       }
                     },
+                    "SqlServerPasswordValidationPolicy": {
+                      "fields": {
+                        "enablePasswordPolicy": {
+                          "type": "google.protobuf.BoolValue",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "passwordMinimumLength": {
+                          "type": "google.protobuf.Int32Value",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "passwordHistoryLength": {
+                          "type": "google.protobuf.Int32Value",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "passwordMinimumAge": {
+                          "type": "google.protobuf.Duration",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "passwordMaximumAge": {
+                          "type": "google.protobuf.Duration",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
                     "OperationsListResponse": {
                       "fields": {
                         "kind": {
@@ -18363,6 +18429,11 @@
                         "_dataApiAccess": {
                           "oneof": [
                             "dataApiAccess"
+                          ]
+                        },
+                        "_connectTunnelAccess": {
+                          "oneof": [
+                            "connectTunnelAccess"
                           ]
                         }
                       },
@@ -18637,6 +18708,21 @@
                           "options": {
                             "(google.api.field_behavior)": "INPUT_ONLY"
                           }
+                        },
+                        "sqlServerPasswordValidationPolicy": {
+                          "type": "SqlServerPasswordValidationPolicy",
+                          "id": 61,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "connectTunnelAccess": {
+                          "type": "ConnectTunnelAccess",
+                          "id": 63,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
                         }
                       },
                       "nested": {
@@ -18681,6 +18767,13 @@
                             "DATA_API_ACCESS_UNSPECIFIED": 0,
                             "DISALLOW_DATA_API": 1,
                             "ALLOW_DATA_API": 2
+                          }
+                        },
+                        "ConnectTunnelAccess": {
+                          "values": {
+                            "CONNECT_TUNNEL_ACCESS_UNSPECIFIED": 0,
+                            "DISABLED": 1,
+                            "ENABLED": 2
                           }
                         }
                       }
@@ -20746,6 +20839,22 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "authenticationType": {
+                          "type": "DatabaseAuthenticationType",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "DatabaseAuthenticationType": {
+                          "values": {
+                            "DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED": 0,
+                            "PASSWORD": 1,
+                            "AUTO_IAM_AUTHENTICATION": 2
+                          }
                         }
                       }
                     },
@@ -21375,6 +21484,45 @@
                           "rule": "repeated",
                           "type": "string",
                           "id": 2
+                        },
+                        "passwordPolicy": {
+                          "type": "SqlServerUserPasswordPolicy",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "SqlServerUserPasswordPolicy": {
+                      "oneofs": {
+                        "_checkPolicy": {
+                          "oneof": [
+                            "checkPolicy"
+                          ]
+                        },
+                        "_checkExpiry": {
+                          "oneof": [
+                            "checkExpiry"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "checkPolicy": {
+                          "type": "bool",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "checkExpiry": {
+                          "type": "bool",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
                         }
                       }
                     },
@@ -21700,6 +21848,13 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY",
                             "proto3_optional": true
+                          }
+                        },
+                        "maxCaptureDuration": {
+                          "type": "google.protobuf.Duration",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         },
                         "captureMode": {

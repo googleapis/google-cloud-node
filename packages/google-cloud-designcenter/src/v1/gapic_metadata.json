@@ -165,9 +165,19 @@
                 "getSharedTemplateRevision"
               ]
             },
+            "FetchSharedTemplateRevisionAssessmentReport": {
+              "methods": [
+                "fetchSharedTemplateRevisionAssessmentReport"
+              ]
+            },
             "GetCatalogTemplateRevision": {
               "methods": [
                 "getCatalogTemplateRevision"
+              ]
+            },
+            "FetchCatalogTemplateRevisionAssessmentReport": {
+              "methods": [
+                "fetchCatalogTemplateRevisionAssessmentReport"
               ]
             },
             "CreateApplication": {
@@ -600,9 +610,19 @@
                 "getSharedTemplateRevision"
               ]
             },
+            "FetchSharedTemplateRevisionAssessmentReport": {
+              "methods": [
+                "fetchSharedTemplateRevisionAssessmentReport"
+              ]
+            },
             "GetCatalogTemplateRevision": {
               "methods": [
                 "getCatalogTemplateRevision"
+              ]
+            },
+            "FetchCatalogTemplateRevisionAssessmentReport": {
+              "methods": [
+                "fetchCatalogTemplateRevisionAssessmentReport"
               ]
             },
             "CreateApplication": {

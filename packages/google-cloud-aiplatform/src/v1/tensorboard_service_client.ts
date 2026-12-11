@@ -377,6 +377,9 @@ export class TensorboardServiceClient {
       schedulePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/schedules/{schedule}',
       ),
+      semanticGovernancePolicyPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}',
+      ),
       sessionPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/sessions/{session}',
       ),
@@ -751,6 +754,9 @@ export class TensorboardServiceClient {
               post: '/ui/{name=projects/*/locations/*/ragEngineConfig/operations/*}:cancel',
             },
             {
+              post: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+            },
+            {
               post: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}:cancel',
             },
             {
@@ -866,6 +872,9 @@ export class TensorboardServiceClient {
               post: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}:cancel',
             },
             {
+              post: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+            },
+            {
               post: '/v1/{name=projects/*/locations/*/studies/*/operations/*}:cancel',
             },
             {
@@ -897,6 +906,9 @@ export class TensorboardServiceClient {
             },
             {
               post: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:cancel',
+            },
+            {
+              post: '/v1/{name=semanticGovernancePolicies/*/operations/*}:cancel',
             },
           ],
         },
@@ -1046,6 +1058,10 @@ export class TensorboardServiceClient {
             {
               delete:
                 '/ui/{name=projects/*/locations/*/schedules/*/operations/*}',
+            },
+            {
+              delete:
+                '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
             },
             {
               delete:
@@ -1215,6 +1231,10 @@ export class TensorboardServiceClient {
             },
             {
               delete:
+                '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
+            {
+              delete:
                 '/v1/{name=projects/*/locations/*/studies/*/operations/*}',
             },
             {
@@ -1274,6 +1294,7 @@ export class TensorboardServiceClient {
                 '/v1/{name=projects/*/locations/*/featureOnlineStores/*/featureViews/*/operations/*}',
             },
             {delete: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}'},
+            {delete: '/v1/{name=semanticGovernancePolicies/*/operations/*}'},
           ],
         },
         {
@@ -1387,6 +1408,9 @@ export class TensorboardServiceClient {
               get: '/ui/{name=projects/*/locations/*/ragEngineConfig/operations/*}',
             },
             {get: '/ui/{name=projects/*/locations/*/schedules/*/operations/*}'},
+            {
+              get: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
             {
               get: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}',
             },
@@ -1506,6 +1530,9 @@ export class TensorboardServiceClient {
             {
               get: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}',
             },
+            {
+              get: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
             {get: '/v1/{name=projects/*/locations/*/studies/*/operations/*}'},
             {
               get: '/v1/{name=projects/*/locations/*/studies/*/trials/*/operations/*}',
@@ -1548,6 +1575,7 @@ export class TensorboardServiceClient {
               get: '/v1/{name=projects/*/locations/*/featureGroups/*/features/*/operations/*}',
             },
             {get: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}'},
+            {get: '/v1/{name=semanticGovernancePolicies/*/operations/*}'},
           ],
         },
         {
@@ -1650,6 +1678,9 @@ export class TensorboardServiceClient {
               get: '/ui/{name=projects/*/locations/*/ragEngineConfig}/operations',
             },
             {get: '/ui/{name=projects/*/locations/*/schedules/*}/operations'},
+            {
+              get: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+            },
             {
               get: '/ui/{name=projects/*/locations/*/specialistPools/*}/operations',
             },
@@ -1756,6 +1787,9 @@ export class TensorboardServiceClient {
             {
               get: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*}/operations',
             },
+            {
+              get: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+            },
             {get: '/v1/{name=projects/*/locations/*/studies/*}/operations'},
             {
               get: '/v1/{name=projects/*/locations/*/studies/*/trials/*}/operations',
@@ -1805,6 +1839,7 @@ export class TensorboardServiceClient {
               get: '/v1/{name=projects/*/locations/*/featureGroups/*/features/*/operations/*}:wait',
             },
             {get: '/v1/{name=reasoningEngines/*/sessions/*}/operations'},
+            {get: '/v1/{name=semanticGovernancePolicies/*}/operations'},
           ],
         },
         {
@@ -1927,6 +1962,9 @@ export class TensorboardServiceClient {
             },
             {
               post: '/ui/{name=projects/*/locations/*/schedules/*/operations/*}:wait',
+            },
+            {
+              post: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
             },
             {
               post: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}:wait',
@@ -2056,6 +2094,9 @@ export class TensorboardServiceClient {
               post: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}:wait',
             },
             {
+              post: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
+            },
+            {
               post: '/v1/{name=projects/*/locations/*/studies/*/operations/*}:wait',
             },
             {
@@ -2103,6 +2144,7 @@ export class TensorboardServiceClient {
             {
               post: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:wait',
             },
+            {post: '/v1/{name=semanticGovernancePolicies/*/operations/*}:wait'},
           ],
         },
       ];
@@ -11290,6 +11332,71 @@ export class TensorboardServiceClient {
    */
   matchScheduleFromScheduleName(scheduleName: string) {
     return this.pathTemplates.schedulePathTemplate.match(scheduleName).schedule;
+  }
+
+  /**
+   * Return a fully-qualified semanticGovernancePolicy resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} semantic_governance_policy
+   * @returns {string} Resource name string.
+   */
+  semanticGovernancePolicyPath(
+    project: string,
+    location: string,
+    semanticGovernancePolicy: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.render({
+      project: project,
+      location: location,
+      semantic_governance_policy: semanticGovernancePolicy,
+    });
+  }
+
+  /**
+   * Parse the project from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).location;
+  }
+
+  /**
+   * Parse the semantic_governance_policy from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the semantic_governance_policy.
+   */
+  matchSemanticGovernancePolicyFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).semantic_governance_policy;
   }
 
   /**
