@@ -31,7 +31,12 @@ import {
 import {encodeURI, formatAsUTCISO, qsStringify} from '../src/util.js';
 import {ExceptionMessages, Storage} from '../src/storage.js';
 import {OutgoingHttpHeaders} from 'http';
-import {Compute, DEFAULT_UNIVERSE, GoogleAuth} from 'google-auth-library';
+import {
+  Compute,
+  DEFAULT_UNIVERSE,
+  gcpMetadata,
+  GoogleAuth,
+} from 'google-auth-library';
 
 interface SignedUrlArgs {
   bucket: string;
@@ -106,44 +111,76 @@ describe('signer', () => {
 
       describe('universe domain', () => {
         const OTHER_UNIVERSE = 'example-universe.test';
-        let auth: GoogleAuth;
-        let sign: sinon.SinonStub;
         let lookup: sinon.SinonStub;
+        let metadataUniverse: sinon.SinonStub;
 
-        beforeEach(() => {
-          auth = new GoogleAuth({authClient: new Compute()});
-          sign = sandbox.stub(auth, 'sign').resolves('signature');
+        function createSignerFor(auth: GoogleAuth) {
+          const sign = sandbox.stub(auth, 'sign').resolves('signature');
           (sandbox.stub(auth, 'getCredentials') as sinon.SinonStub).resolves({
             client_email: CLIENT_EMAIL,
           });
-          lookup = sandbox.stub(
-            GoogleAuth.prototype,
-            'getUniverseDomainFromMetadataServer',
-          );
+          return {
+            sign,
+            urlSigner: new URLSigner(auth, bucket, file, storage),
+          };
+        }
+
+        beforeEach(() => {
+          lookup = sandbox
+            .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+            .rejects(new Error('unexpected metadata server call'));
+          metadataUniverse = sandbox
+            .stub(gcpMetadata, 'universe')
+            .rejects(new Error('unexpected metadata server call'));
           storage.universeDomain = OTHER_UNIVERSE;
-          signer = new URLSigner(auth, bucket, file, storage);
         });
 
         for (const version of ['v2', 'v4'] as const) {
           it(`should sign ${version} URLs with the IAM endpoint of the configured universe domain`, async () => {
-            lookup.resolves(OTHER_UNIVERSE);
+            const {sign, urlSigner} = createSignerFor(
+              new GoogleAuth({authClient: new Compute()}),
+            );
 
-            await signer.getSignedUrl({...CONFIG, version});
+            await urlSigner.getSignedUrl({...CONFIG, version});
 
             assert.strictEqual(
               sign.firstCall.args[1],
               `https://iamcredentials.${OTHER_UNIVERSE}/v1/projects/-/serviceAccounts/`,
             );
+            assert.strictEqual(lookup.called, false);
+            assert.strictEqual(metadataUniverse.called, false);
           });
 
           it(`should not sign ${version} URLs with credentials of another universe domain`, async () => {
-            lookup.resolves(DEFAULT_UNIVERSE);
+            const {sign: optionSign, urlSigner: optionSigner} = createSignerFor(
+              new GoogleAuth({
+                authClient: new Compute(),
+                universeDomain: DEFAULT_UNIVERSE,
+              }),
+            );
 
             await assert.rejects(
-              signer.getSignedUrl({...CONFIG, version}),
+              optionSigner.getSignedUrl({...CONFIG, version}),
               /does not match the universe domain found in the credentials/,
             );
-            assert.strictEqual(sign.called, false);
+            assert.strictEqual(optionSign.called, false);
+
+            const {sign: computeSign, urlSigner: computeSigner} =
+              createSignerFor(
+                new GoogleAuth({
+                  authClient: new Compute({
+                    universeDomain: 'another-universe.test',
+                  }),
+                }),
+              );
+
+            await assert.rejects(
+              computeSigner.getSignedUrl({...CONFIG, version}),
+              /does not match the universe domain found in the credentials/,
+            );
+            assert.strictEqual(computeSign.called, false);
+            assert.strictEqual(lookup.called, false);
+            assert.strictEqual(metadataUniverse.called, false);
           });
         }
       });

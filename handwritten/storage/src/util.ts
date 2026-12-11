@@ -587,30 +587,45 @@ function universeDomainOfFile(
     : DEFAULT_UNIVERSE;
 }
 
-const vmUniverseDomains = new WeakMap<object, Promise<string>>();
+// `GoogleAuth` declares `clientOptions` as TypeScript-`private`; reading it
+// directly lets `assertUniverseDomain` distinguish explicit `DEFAULT_UNIVERSE`
+// overrides from default `Compute` credentials.
+interface GoogleAuthWithClientOptions extends Omit<
+  Partial<GoogleAuth>,
+  'clientOptions'
+> {
+  clientOptions?: {
+    universeDomain?: unknown;
+    universe_domain?: unknown;
+  };
+}
 
 /**
- * Returns the universe domain a VM belongs to, as reported by its metadata
- * server. Credentials of a VM do not carry one themselves. Concurrent calls
- * share one read, and a failed read is not remembered.
+ * Returns any explicit universe domain overrides configured for a `Compute`
+ * client via `googleAuth.clientOptions` or a non-default `client.universeDomain`.
+ * Default `Compute` credentials report `DEFAULT_UNIVERSE` without querying the
+ * metadata server, so `DEFAULT_UNIVERSE` on `client.universeDomain` is skipped.
  *
- * @param client The credentials of the VM.
+ * @param googleAuth The auth object holding optional `clientOptions`.
+ * @param client The `Compute` auth client.
  */
-function universeDomainOfVm(client: object) {
-  let universeDomain = vmUniverseDomains.get(client);
-  if (!universeDomain) {
-    universeDomain = new GoogleAuth()
-      .getUniverseDomainFromMetadataServer()
-      .then(trimUniverseDomain)
-      .catch(e => {
-        vmUniverseDomains.delete(client);
-        throw new Error(
-          `Unable to read the universe domain from the metadata server: ${(e as Error).message}`,
-        );
-      });
-    vmUniverseDomains.set(client, universeDomain);
-  }
-  return universeDomain;
+function universeDomainsOfCompute(
+  googleAuth: GoogleAuthWithClientOptions | undefined,
+  client: {universeDomain?: unknown} | undefined,
+): Array<string | undefined> {
+  const clientOptions = googleAuth?.clientOptions;
+  return [
+    typeof clientOptions?.universeDomain === 'string'
+      ? clientOptions.universeDomain
+      : undefined,
+    typeof clientOptions?.universe_domain === 'string'
+      ? clientOptions.universe_domain
+      : undefined,
+    typeof client?.universeDomain === 'string' &&
+    client.universeDomain !== DEFAULT_UNIVERSE
+      ? client.universeDomain
+      : undefined,
+  ];
 }
 
 /**
@@ -655,14 +670,14 @@ export async function assertUniverseDomain(
   options?: AssertUniverseDomainOptions,
 ): Promise<string> {
   const normalizedTarget = trimUniverseDomain(universeDomain);
-  let googleAuth = auth as Partial<GoogleAuth> | undefined;
+  let googleAuth = auth as GoogleAuthWithClientOptions | undefined;
   // An object that does not create a client is the client itself.
   let client: {universeDomain?: string} | undefined =
     (await googleAuth?.getClient?.()) ??
     (auth as {universeDomain?: string} | undefined);
   // An auth object created by another copy of the auth library is held as the
   // client of a new auth object. Its own credentials are the ones to verify.
-  const nested = client as Partial<GoogleAuth> | undefined;
+  const nested = client as GoogleAuthWithClientOptions | undefined;
   if (typeof nested?.getClient === 'function' && nested !== googleAuth) {
     googleAuth = nested;
     client = await nested.getClient();
@@ -672,10 +687,9 @@ export async function assertUniverseDomain(
   const isVm = isA(client, Compute);
   const found = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
-    // Credentials of a VM report the default universe domain wherever the VM
-    // is, so the metadata server of the VM is asked instead. Any other client
-    // reports its own, and an object that reports none has none to verify.
-    isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
+    ...(isVm
+      ? universeDomainsOfCompute(googleAuth, client)
+      : [client?.universeDomain]),
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
   if (found !== undefined) {
     const customEndpointHint = options?.showCustomEndpointHint
