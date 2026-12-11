@@ -27,9 +27,12 @@ import * as extend from 'extend';
 import {proxyquire} from 'google-test-utils';
 import * as sinon from 'sinon';
 import * as crypto from 'crypto';
+import * as http from 'http';
+import {AddressInfo} from 'net';
 
 import {toArray} from '../src/util';
 import {
+  BigQuery as RealBigQuery,
   BigQueryInt,
   BigQueryDate,
   IntegerTypeCastValue,
@@ -69,6 +72,7 @@ interface InputObject {
 interface CalledWithService extends Service {
   calledWith_: Array<{
     baseUrl: string;
+    customEndpoint?: boolean;
     scopes: string[];
     packageJson: {};
   }>;
@@ -232,6 +236,7 @@ describe('BigQuery', () => {
 
       const baseUrl = 'https://bigquery.googleapis.com/bigquery/v2';
       assert.strictEqual(calledWith.baseUrl, baseUrl);
+      assert.strictEqual(calledWith.customEndpoint, false);
       assert.deepStrictEqual(calledWith.scopes, [
         'https://www.googleapis.com/auth/bigquery',
       ]);
@@ -250,6 +255,7 @@ describe('BigQuery', () => {
       const calledWith = bq.calledWith_[0];
       assert.strictEqual(calledWith.baseUrl, `${apiEndpoint}/bigquery/v2`);
       assert.strictEqual(calledWith.apiEndpoint, `${apiEndpoint}`);
+      assert.strictEqual(calledWith.customEndpoint, false);
     });
 
     it('should prepend apiEndpoint with default protocol', () => {
@@ -528,11 +534,11 @@ describe('BigQuery', () => {
     describe('BIGQUERY_EMULATOR_HOST', () => {
       const EMULATOR_HOST = 'https://internal.benchmark.com/path';
 
-      before(() => {
+      beforeEach(() => {
         process.env.BIGQUERY_EMULATOR_HOST = EMULATOR_HOST;
       });
 
-      after(() => {
+      afterEach(() => {
         delete process.env.BIGQUERY_EMULATOR_HOST;
       });
 
@@ -547,6 +553,7 @@ describe('BigQuery', () => {
           calledWith.apiEndpoint,
           'https://internal.benchmark.com/path',
         );
+        assert.strictEqual(calledWith.customEndpoint, true);
       });
 
       it('should be overriden by apiEndpoint', () => {
@@ -558,6 +565,7 @@ describe('BigQuery', () => {
         const calledWith = bq.calledWith_[0];
         assert.strictEqual(calledWith.baseUrl, EMULATOR_HOST);
         assert.strictEqual(calledWith.apiEndpoint, 'https://some.api.com');
+        assert.strictEqual(calledWith.customEndpoint, true);
       });
 
       it('should prepend default protocol and strip trailing slash', () => {
@@ -574,6 +582,243 @@ describe('BigQuery', () => {
           calledWith.apiEndpoint,
           'https://internal.benchmark.com/path',
         );
+        assert.strictEqual(calledWith.customEndpoint, true);
+      });
+
+      it('should set customEndpoint for http:// BIGQUERY_EMULATOR_HOST', () => {
+        process.env.BIGQUERY_EMULATOR_HOST = 'http://127.0.0.1:9050';
+
+        bq = new BigQuery({
+          projectId: PROJECT_ID,
+        });
+
+        const calledWith = bq.calledWith_[0];
+        assert.strictEqual(calledWith.baseUrl, 'http://127.0.0.1:9050');
+        assert.strictEqual(calledWith.apiEndpoint, 'http://127.0.0.1:9050');
+        assert.strictEqual(calledWith.customEndpoint, true);
+      });
+
+      it('should fail closed on empty BIGQUERY_EMULATOR_HOST unless apiEndpoint overrides it', () => {
+        process.env.BIGQUERY_EMULATOR_HOST = '';
+
+        bq = new BigQuery({
+          projectId: PROJECT_ID,
+        });
+        assert.strictEqual(bq.calledWith_[0].customEndpoint, true);
+
+        bq = new BigQuery({
+          projectId: PROJECT_ID,
+          apiEndpoint: 'https://some.api.com',
+        });
+        assert.strictEqual(
+          bq.calledWith_[0].baseUrl,
+          'https://some.api.com/bigquery/v2',
+        );
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'https://some.api.com',
+        );
+        assert.strictEqual(bq.calledWith_[0].customEndpoint, false);
+      });
+
+      it('should omit Authorization header for queries and multipart uploads in emulator mode', async () => {
+        const receivedRequests: Array<{
+          method?: string;
+          url?: string;
+          headers: http.IncomingHttpHeaders;
+        }> = [];
+        const server = http.createServer((req, res) => {
+          receivedRequests.push({
+            method: req.method,
+            url: req.url,
+            headers: req.headers,
+          });
+          req.resume();
+          req.on('end', () => {
+            res.writeHead(200, {
+              'Content-Type': 'application/json',
+              Connection: 'close',
+            });
+            if (req.url?.includes('/upload/bigquery/v2/')) {
+              res.end(
+                JSON.stringify({
+                  jobReference: {
+                    projectId: PROJECT_ID,
+                    jobId: 'upload-job-1',
+                  },
+                }),
+              );
+            } else if (req.url?.includes(`/projects/${PROJECT_ID}/jobs/`)) {
+              res.end(
+                JSON.stringify({
+                  jobReference: {
+                    projectId: PROJECT_ID,
+                    jobId: 'upload-job-1',
+                  },
+                  status: {state: 'DONE'},
+                }),
+              );
+            } else {
+              res.end(
+                JSON.stringify({
+                  jobReference: {
+                    projectId: PROJECT_ID,
+                    jobId: 'query-job-1',
+                  },
+                  jobComplete: true,
+                  schema: {fields: [{name: 'f0_', type: 'INTEGER'}]},
+                  rows: [{f: [{v: '1'}]}],
+                }),
+              );
+            }
+          });
+        });
+
+        const savedNoProxy = process.env.NO_PROXY;
+        process.env.NO_PROXY = savedNoProxy
+          ? `${savedNoProxy},127.0.0.1`
+          : '127.0.0.1';
+        await new Promise<void>(resolve =>
+          server.listen(0, '127.0.0.1', () => resolve()),
+        );
+        try {
+          const {port} = server.address() as AddressInfo;
+          const emulatorUrl = `http://127.0.0.1:${port}`;
+          process.env.BIGQUERY_EMULATOR_HOST = emulatorUrl;
+
+          const client = new RealBigQuery({
+            projectId: PROJECT_ID,
+            autoRetry: false,
+          });
+          const authorizeStub = sandbox
+            .stub(client.authClient, 'authorizeRequest')
+            .callsFake(async (opts = {}) => {
+              const headers = new Headers(opts.headers);
+              headers.set('Authorization', 'Bearer synthetic-live-token');
+              return {...opts, headers};
+            });
+
+          const [rows] = await client.query('SELECT 1');
+          assert.deepStrictEqual(rows, [{f0_: 1}]);
+
+          const table = client.dataset('test_dataset').table('test_table');
+          const uploadJob = await new Promise<Job>((resolve, reject) => {
+            const ws = table.createWriteStream('csv');
+            ws.on('error', reject);
+            ws.on('complete', resolve);
+            ws.end('col1\n1\n');
+          });
+          assert.strictEqual(uploadJob.id, 'upload-job-1');
+
+          assert.strictEqual(authorizeStub.called, false);
+          assert.strictEqual(receivedRequests.length, 3);
+          assert.strictEqual(
+            receivedRequests[0].url,
+            `/projects/${PROJECT_ID}/queries?prettyPrint=false`,
+          );
+          assert.strictEqual(
+            receivedRequests[0].headers.authorization,
+            undefined,
+          );
+          assert.strictEqual(
+            receivedRequests[1].url,
+            `/upload/bigquery/v2/projects/${PROJECT_ID}/jobs?uploadType=multipart`,
+          );
+          assert.strictEqual(
+            receivedRequests[1].headers.authorization,
+            undefined,
+          );
+          assert.match(
+            receivedRequests[1].headers['content-type'] || '',
+            /^multipart\/related; boundary=/,
+          );
+          assert.strictEqual(
+            receivedRequests[2].url,
+            `/projects/${PROJECT_ID}/jobs/upload-job-1?prettyPrint=false`,
+          );
+          assert.strictEqual(
+            receivedRequests[2].headers.authorization,
+            undefined,
+          );
+        } finally {
+          if (savedNoProxy === undefined) {
+            delete process.env.NO_PROXY;
+          } else {
+            process.env.NO_PROXY = savedNoProxy;
+          }
+          server.closeAllConnections?.();
+          await new Promise<void>(resolve => server.close(() => resolve()));
+        }
+      });
+
+      it('should still authenticate when apiEndpoint is set without BIGQUERY_EMULATOR_HOST', async () => {
+        delete process.env.BIGQUERY_EMULATOR_HOST;
+        const receivedRequests: Array<{headers: http.IncomingHttpHeaders}> = [];
+        const server = http.createServer((req, res) => {
+          receivedRequests.push({headers: req.headers});
+          req.resume();
+          req.on('end', () => {
+            res.writeHead(200, {
+              'Content-Type': 'application/json',
+              Connection: 'close',
+            });
+            res.end(
+              JSON.stringify({
+                jobReference: {
+                  projectId: PROJECT_ID,
+                  jobId: 'query-job-2',
+                },
+                jobComplete: true,
+                schema: {fields: [{name: 'f0_', type: 'INTEGER'}]},
+                rows: [{f: [{v: '1'}]}],
+              }),
+            );
+          });
+        });
+
+        const savedNoProxy = process.env.NO_PROXY;
+        process.env.NO_PROXY = savedNoProxy
+          ? `${savedNoProxy},127.0.0.1`
+          : '127.0.0.1';
+        await new Promise<void>(resolve =>
+          server.listen(0, '127.0.0.1', () => resolve()),
+        );
+        try {
+          const {port} = server.address() as AddressInfo;
+          const client = new RealBigQuery({
+            projectId: PROJECT_ID,
+            apiEndpoint: `http://127.0.0.1:${port}`,
+            credentials: {
+              client_email: 'test@test-project.iam.gserviceaccount.com',
+              private_key: 'fake-private-key',
+            },
+            autoRetry: false,
+          });
+          const authorizeStub = sandbox
+            .stub(client.authClient, 'authorizeRequest')
+            .callsFake(async (opts = {}) => {
+              const headers = new Headers(opts.headers);
+              headers.set('Authorization', 'Bearer synthetic-live-token');
+              return {...opts, headers};
+            });
+
+          const [rows] = await client.query('SELECT 1');
+          assert.deepStrictEqual(rows, [{f0_: 1}]);
+          assert.strictEqual(authorizeStub.calledOnce, true);
+          assert.strictEqual(receivedRequests.length, 1);
+          assert.strictEqual(
+            receivedRequests[0].headers.authorization,
+            'Bearer synthetic-live-token',
+          );
+        } finally {
+          if (savedNoProxy === undefined) {
+            delete process.env.NO_PROXY;
+          } else {
+            process.env.NO_PROXY = savedNoProxy;
+          }
+          server.closeAllConnections?.();
+          await new Promise<void>(resolve => server.close(() => resolve()));
+        }
       });
     });
 

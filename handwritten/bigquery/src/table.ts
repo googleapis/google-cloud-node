@@ -1570,6 +1570,7 @@ class Table extends ServiceObject {
           metadata: jobMetadata as {},
           request: {
             uri: `${this.bigQuery.apiEndpoint}/upload/bigquery/v2/projects/${this.dataset.projectId}/jobs`,
+            headers: {},
           },
         },
         (data: bigquery.IJob) => {
