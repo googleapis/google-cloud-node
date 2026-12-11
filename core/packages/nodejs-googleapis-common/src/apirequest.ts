@@ -80,6 +80,8 @@ export function createAPIRequest<T>(
   callback?: BodyResponseCallback<T>,
 ): void | Promise<GaxiosResponseWithHTTP2<T>> {
   if (callback) {
+    // Pre-existing callback wrapper flagged by strict linting; leave refactor
+    // to a separate PR to avoid mixing control-flow changes into this fix.
     // eslint-disable-next-line promise/catch-or-return, promise/no-callback-in-promise
     createAPIRequestAsync<T>(parameters).then(r => callback(null, r), callback);
   } else {
