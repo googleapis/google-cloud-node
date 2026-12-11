@@ -587,7 +587,13 @@ function universeDomainOfFile(
     : DEFAULT_UNIVERSE;
 }
 
-interface GoogleAuthWithClientOptions extends Partial<GoogleAuth> {
+// `GoogleAuth` declares `clientOptions` as TypeScript-`private`; reading it
+// directly lets `assertUniverseDomain` distinguish explicit `DEFAULT_UNIVERSE`
+// overrides from default `Compute` credentials.
+interface GoogleAuthWithClientOptions extends Omit<
+  Partial<GoogleAuth>,
+  'clientOptions'
+> {
   clientOptions?: {
     universeDomain?: unknown;
     universe_domain?: unknown;
@@ -605,7 +611,7 @@ interface GoogleAuthWithClientOptions extends Partial<GoogleAuth> {
  */
 function universeDomainsOfCompute(
   googleAuth: GoogleAuthWithClientOptions | undefined,
-  client: {universeDomain?: string} | undefined,
+  client: {universeDomain?: unknown} | undefined,
 ): Array<string | undefined> {
   const clientOptions = googleAuth?.clientOptions;
   return [

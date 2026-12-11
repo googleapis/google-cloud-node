@@ -19,6 +19,7 @@ import * as sinon from 'sinon';
 import {
   Compute,
   DEFAULT_UNIVERSE,
+  gcpMetadata,
   GoogleAuth,
   JWTInput,
   OAuth2Client,
@@ -471,10 +472,14 @@ describe('universe domain', () => {
 
     describe('credentials of a VM', () => {
       let lookup: sinon.SinonStub;
+      let metadataUniverse: sinon.SinonStub;
 
       beforeEach(() => {
         lookup = sandbox
           .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+          .rejects(new Error('unexpected metadata server call'));
+        metadataUniverse = sandbox
+          .stub(gcpMetadata, 'universe')
           .rejects(new Error('unexpected metadata server call'));
       });
 
@@ -489,6 +494,7 @@ describe('universe domain', () => {
         );
         await assertUniverseDomain(new Compute(), OTHER_UNIVERSE);
         assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
       });
 
       it('should validate explicit non-default universeDomain on Compute credentials', async () => {
@@ -499,7 +505,11 @@ describe('universe domain', () => {
         await assertUniverseDomain(auth, OTHER_UNIVERSE);
         await assert.rejects(
           assertUniverseDomain(auth, DEFAULT_UNIVERSE),
-          MISMATCH,
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, new RegExp(`\\(${OTHER_UNIVERSE}\\)`));
+            return true;
+          },
         );
         await assert.rejects(
           assertUniverseDomain(auth, 'another-universe.test'),
@@ -513,6 +523,7 @@ describe('universe domain', () => {
           MISMATCH,
         );
         assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
       });
 
       it('should validate explicit googleAuth.clientOptions overrides for Compute credentials', async () => {
@@ -556,7 +567,11 @@ describe('universe domain', () => {
         );
         await assert.rejects(
           assertUniverseDomain(authWithDefaultCamelOption, OTHER_UNIVERSE),
-          MISMATCH,
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, new RegExp(`\\(${DEFAULT_UNIVERSE}\\)`));
+            return true;
+          },
         );
 
         const authWithDefaultSnakeOption = new GoogleAuth({
@@ -572,7 +587,29 @@ describe('universe domain', () => {
           MISMATCH,
         );
 
+        // Conflicting overrides reject whichever universe is configured.
+        const conflictingAuth = new GoogleAuth({
+          authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
+          clientOptions: {universeDomain: DEFAULT_UNIVERSE},
+        });
+        await assert.rejects(
+          assertUniverseDomain(conflictingAuth, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+        await assert.rejects(
+          assertUniverseDomain(conflictingAuth, OTHER_UNIVERSE),
+          MISMATCH,
+        );
+
+        // Non-string values in clientOptions are ignored.
+        const nonStringClientOptionsAuth = {
+          clientOptions: {universeDomain: null, universe_domain: 123},
+          getClient: async () => new Compute(),
+        };
+        await assertUniverseDomain(nonStringClientOptionsAuth, OTHER_UNIVERSE);
+
         assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
       });
 
       it('should recognise credentials of a VM created by another copy of the auth library', async () => {
@@ -596,17 +633,23 @@ describe('universe domain', () => {
           MISMATCH,
         );
 
+        // Cross-copy GoogleAuth wrapped inside an outer GoogleAuth exercises
+        // the nested auth unwrapping path.
         const clientOptionsAuth = {
           clientOptions: {universeDomain: OTHER_UNIVERSE},
           getClient: async () => defaultClient,
         };
-        await assertUniverseDomain(clientOptionsAuth, OTHER_UNIVERSE);
+        const wrappedAuth = new GoogleAuth({
+          authClient: clientOptionsAuth as never,
+        });
+        await assertUniverseDomain(wrappedAuth, OTHER_UNIVERSE);
         await assert.rejects(
-          assertUniverseDomain(clientOptionsAuth, DEFAULT_UNIVERSE),
+          assertUniverseDomain(wrappedAuth, DEFAULT_UNIVERSE),
           MISMATCH,
         );
 
         assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
       });
 
       it('should reject empty, whitespace-only, or padded explicit Compute overrides', async () => {
@@ -626,8 +669,25 @@ describe('universe domain', () => {
         );
         await assert.rejects(
           assertUniverseDomain(
+            new Compute({universeDomain: ` ${DEFAULT_UNIVERSE} `}),
+            DEFAULT_UNIVERSE,
+          ),
+          MISMATCH,
+        );
+        await assert.rejects(
+          assertUniverseDomain(
             new Compute({universeDomain: ` ${OTHER_UNIVERSE} `}),
             OTHER_UNIVERSE,
+          ),
+          MISMATCH,
+        );
+        await assert.rejects(
+          assertUniverseDomain(
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universeDomain: ''},
+            }),
+            DEFAULT_UNIVERSE,
           ),
           MISMATCH,
         );
@@ -641,7 +701,28 @@ describe('universe domain', () => {
           ),
           MISMATCH,
         );
+        await assert.rejects(
+          assertUniverseDomain(
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universe_domain: ''},
+            }),
+            DEFAULT_UNIVERSE,
+          ),
+          MISMATCH,
+        );
+        await assert.rejects(
+          assertUniverseDomain(
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universe_domain: ` ${OTHER_UNIVERSE} `},
+            }),
+            OTHER_UNIVERSE,
+          ),
+          MISMATCH,
+        );
         assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
       });
     });
 
@@ -729,6 +810,9 @@ describe('universe domain', () => {
       const lookup = sandbox
         .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
         .rejects(new Error('unexpected metadata server call'));
+      const metadataUniverse = sandbox
+        .stub(gcpMetadata, 'universe')
+        .rejects(new Error('unexpected metadata server call'));
 
       await assertUniverseDomainIfKnown(
         new GoogleAuth({authClient: new Compute()}),
@@ -739,11 +823,15 @@ describe('universe domain', () => {
         OTHER_UNIVERSE,
       );
       assert.strictEqual(lookup.called, false);
+      assert.strictEqual(metadataUniverse.called, false);
     });
 
     it('should reject mismatched explicit Compute overrides', async () => {
       const lookup = sandbox
         .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+        .rejects(new Error('unexpected metadata server call'));
+      const metadataUniverse = sandbox
+        .stub(gcpMetadata, 'universe')
         .rejects(new Error('unexpected metadata server call'));
 
       await assert.rejects(
@@ -755,7 +843,18 @@ describe('universe domain', () => {
         ),
         MISMATCH,
       );
+      await assert.rejects(
+        assertUniverseDomainIfKnown(
+          new GoogleAuth({
+            authClient: new Compute(),
+            clientOptions: {universeDomain: DEFAULT_UNIVERSE},
+          }),
+          OTHER_UNIVERSE,
+        ),
+        MISMATCH,
+      );
       assert.strictEqual(lookup.called, false);
+      assert.strictEqual(metadataUniverse.called, false);
     });
   });
 
