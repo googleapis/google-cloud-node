@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.17.0...admanager-v1.0.0) (2026-12-11)
+
+
+### Documentation
+
+* **google-ads-admanager:** Promote to GA ([72fa55a](https://github.com/googleapis/google-cloud-node/commit/72fa55a67efd4720e25e2d7600a1e6f49bf651b3))
+
 ## [0.17.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.16.0...admanager-v0.17.0) (2026-12-07)
 
 
@@ -230,4 +237,3 @@
 * [Many APIs] update Nodejs generator to send API versions in headers for GAPICs ([#5351](https://github.com/googleapis/google-cloud-node/issues/5351)) ([01f48fc](https://github.com/googleapis/google-cloud-node/commit/01f48fce63ec4ddf801d59ee2b8c0db9f6fb8372))
 * [Many APIs] update Nodejs generator to send API versions in headers for GAPICs ([#5354](https://github.com/googleapis/google-cloud-node/issues/5354)) ([a9784ed](https://github.com/googleapis/google-cloud-node/commit/a9784ed3db6ee96d171762308bbbcd57390b6866))
 * Add initial files for google.ads.admanager.v1 ([#5885](https://github.com/googleapis/google-cloud-node/issues/5885)) ([0e5e132](https://github.com/googleapis/google-cloud-node/commit/0e5e132dca3d0b54301c66d264fd26bf04c7b3d2))
-

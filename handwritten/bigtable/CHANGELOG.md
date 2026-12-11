@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigtable?activeTab=versions
 
+## [7.6.2](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.1...bigtable-v7.6.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **bigtable:** Implement PushMetricExporter without mutating options ([#9955](https://github.com/googleapis/google-cloud-node/issues/9955)) ([f8795bd](https://github.com/googleapis/google-cloud-node/commit/f8795bd1d30130e7cdc79166563d9bc8cc60219f))
+
 ## [7.6.1](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.0...bigtable-v7.6.1) (2026-12-09)
 
 

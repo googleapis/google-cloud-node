@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/nodejs-googleapis-common?activeTab=versions
 
+## [9.4.1](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.0...googleapis-common-v9.4.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **googleapis-common:** Preserve constructor options in AuthPlus.getClient ([#10081](https://github.com/googleapis/google-cloud-node/issues/10081)) ([9ce33dd](https://github.com/googleapis/google-cloud-node/commit/9ce33ddbc13085c6deb5138603880e34ef1f72dc))
+
 ## [9.4.0](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.3.1...googleapis-common-v9.4.0) (2026-12-07)
 
 

@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/pubsub?activeTab=versions
 
+## [6.5.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.5.0...pubsub-v6.5.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **pubsub:** Keep TLS for custom and https:// endpoints ([#10072](https://github.com/googleapis/google-cloud-node/issues/10072)) ([ac844fe](https://github.com/googleapis/google-cloud-node/commit/ac844fe5fff2c2d802a76342da6581071226ba1b))
+
 ## [6.5.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.4.1...pubsub-v6.5.0) (2026-12-07)
 
 
