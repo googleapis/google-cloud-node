@@ -339,4 +339,95 @@ describe('Operation', () => {
       });
     });
   });
+
+  describe('operation ID URI validation', () => {
+    it('should reject getMetadata when operation id is an HTTP(S) URL', async () => {
+      let parentCalled = false;
+      const service = new Service({
+        baseUrl: 'https://api.example.com/v1',
+        apiEndpoint: 'api.example.com',
+        scopes: [],
+        packageJson: {name: '@google-cloud/test', version: '1.0.0'},
+      });
+      service.makeAuthenticatedRequest = (() => {
+        parentCalled = true;
+      }) as unknown as Service['makeAuthenticatedRequest'];
+
+      const httpOp = new Operation({
+        parent: service,
+        id: 'http://other.example.com/operations/1',
+      });
+      await assert.rejects(
+        () => httpOp.getMetadata(),
+        /Relative request URI components cannot resolve to an absolute HTTP\(S\) URL/,
+      );
+
+      const sameOriginOp = new Operation({
+        parent: service,
+        id: 'https://api.example.com/v1/projects/other/operations/1',
+      });
+      await assert.rejects(
+        () => sameOriginOp.getMetadata(),
+        /Relative request URI components cannot resolve to an absolute HTTP\(S\) URL/,
+      );
+
+      assert.strictEqual(parentCalled, false);
+    });
+
+    it('should reject promise polling when operation id is an HTTP(S) URL', async () => {
+      let parentCalled = false;
+      const service = new Service({
+        baseUrl: 'https://api.example.com/v1',
+        apiEndpoint: 'api.example.com',
+        scopes: [],
+        packageJson: {name: '@google-cloud/test', version: '1.0.0'},
+      });
+      service.makeAuthenticatedRequest = (() => {
+        parentCalled = true;
+      }) as unknown as Service['makeAuthenticatedRequest'];
+
+      const httpOp = new Operation({
+        parent: service,
+        id: 'http://other.example.com/operations/1',
+      });
+
+      await assert.rejects(
+        () => httpOp.promise(),
+        /Relative request URI components cannot resolve to an absolute HTTP\(S\) URL/,
+      );
+      assert.strictEqual(parentCalled, false);
+    });
+
+    it('should allow normal operation IDs starting with http prefix', async () => {
+      let capturedUri: string | undefined;
+      const service = new Service(
+        {
+          baseUrl: 'https://api.example.com/v1',
+          apiEndpoint: 'api.example.com',
+          scopes: [],
+          packageJson: {name: '@google-cloud/test', version: '1.0.0'},
+          projectIdRequired: true,
+        },
+        {projectId: 'my-project'},
+      );
+      service.makeAuthenticatedRequest = ((
+        reqOpts: {uri: string},
+        cb: (err: Error | null, body?: {}) => void,
+      ) => {
+        capturedUri = reqOpts.uri;
+        cb(null, {done: true});
+      }) as unknown as Service['makeAuthenticatedRequest'];
+
+      const op = new Operation({
+        parent: service,
+        id: 'http-op-123',
+      });
+      const [metadata] = await op.getMetadata();
+      assert.deepStrictEqual(metadata, {done: true});
+      assert.strictEqual(
+        capturedUri,
+        'https://api.example.com/v1/projects/my-project/http-op-123',
+      );
+    });
+  });
 });

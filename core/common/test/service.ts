@@ -488,15 +488,230 @@ describe('Service', () => {
       service.request_(reqOpts, () => done());
     });
 
-    it('should support absolute uris', done => {
-      const expectedUri = 'http://www.google.com';
+    it('should support same-origin absolute uris', done => {
+      const svc = new Service(
+        extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+        OPTIONS,
+      );
+      const expectedUri = 'https://api.example.com/v2/items';
 
-      service.makeAuthenticatedRequest = (reqOpts: DecorateRequestOptions) => {
+      svc.makeAuthenticatedRequest = (reqOpts: DecorateRequestOptions) => {
         assert.strictEqual(reqOpts.uri, expectedUri);
         done();
       };
 
-      service.request_({uri: expectedUri}, assert.ifError);
+      svc.request_({uri: expectedUri}, assert.ifError);
+    });
+
+    it('should support same-origin absolute uris with default port and host case normalization', done => {
+      const svc = new Service(
+        extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+        OPTIONS,
+      );
+
+      svc.makeAuthenticatedRequest = (reqOpts: DecorateRequestOptions) => {
+        assert.strictEqual(reqOpts.uri, 'https://api.example.com/v2/items');
+        done();
+      };
+
+      svc.request_(
+        {uri: 'HTTPS://API.EXAMPLE.COM:443/v2/items'},
+        assert.ifError,
+      );
+    });
+
+    it('should support same-origin absolute uris for HTTP baseUrl endpoints', done => {
+      const svc = new Service(
+        extend({}, CONFIG, {baseUrl: 'http://localhost:9050/v1'}),
+        OPTIONS,
+      );
+      const expectedUri = 'http://localhost:9050/upload/v1/items';
+
+      svc.makeAuthenticatedRequest = (reqOpts: DecorateRequestOptions) => {
+        assert.strictEqual(reqOpts.uri, expectedUri);
+        done();
+      };
+
+      svc.request_({uri: expectedUri}, assert.ifError);
+    });
+
+    it('should treat http-prefixed relative paths and colon paths as relative uris', done => {
+      const svc = new Service(
+        extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+        OPTIONS,
+      );
+      const seenUris: string[] = [];
+
+      svc.makeAuthenticatedRequest = (
+        reqOpts: DecorateRequestOptions,
+        cb: BodyResponseCallback,
+      ) => {
+        seenUris.push(reqOpts.uri);
+        cb(null);
+      };
+
+      svc.request_({uri: 'http-checks/123'}, (err: Error | null) => {
+        assert.ifError(err);
+        svc.request_({uri: 'events:report'}, (err2: Error | null) => {
+          assert.ifError(err2);
+          assert.deepStrictEqual(seenUris, [
+            'https://api.example.com/v1/http-checks/123',
+            'https://api.example.com/v1/events:report',
+          ]);
+          done();
+        });
+      });
+    });
+
+    describe('absolute URI origin validation', () => {
+      const invalidCases = [
+        {
+          name: 'cross-origin host',
+          uri: 'https://other.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'HTTP protocol downgrade on same host',
+          uri: 'http://api.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'different port on same host',
+          uri: 'https://api.example.com:8443/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'subdomain suffix mismatch',
+          uri: 'https://api.example.com.other.example/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'userinfo host redirect',
+          uri: 'https://api.example.com@other.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'embedded credentials on same host',
+          uri: 'https://user:pass@api.example.com/v1/items',
+          expectedError:
+            /must not contain credentials that differ from baseUrl/,
+        },
+        {
+          name: 'uppercase HTTP scheme',
+          uri: 'HTTP://other.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'leading whitespace before scheme',
+          uri: '  https://other.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'embedded tab in scheme',
+          uri: 'ht\ttp://other.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'slashless http scheme',
+          uri: 'http:other.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'single-slash http scheme',
+          uri: 'http:/other.example.com/v1/items',
+          expectedError: /does not match configured baseUrl origin/,
+        },
+        {
+          name: 'malformed absolute http URI',
+          uri: 'http://',
+          expectedError: /Invalid absolute request URI/,
+        },
+      ];
+
+      for (const {name, uri, expectedError} of invalidCases) {
+        it(`should reject ${name} via callback without making a request`, done => {
+          const svc = new Service(
+            extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+            OPTIONS,
+          );
+          let called = false;
+          svc.makeAuthenticatedRequest = () => {
+            called = true;
+          };
+
+          svc.request_({uri}, (err: Error | null) => {
+            assert(err instanceof Error);
+            assert.match(err.message, expectedError);
+            assert.strictEqual(called, false);
+            done();
+          });
+        });
+      }
+
+      it('should reject absolute URIs when baseUrl is not an HTTP(S) URL', done => {
+        let called = false;
+        service.makeAuthenticatedRequest = () => {
+          called = true;
+        };
+
+        service.request_(
+          {uri: 'https://api.example.com/v1/items'},
+          (err: Error | null) => {
+            assert(err instanceof Error);
+            assert.match(err.message, /require a valid HTTP\(S\) baseUrl/);
+            assert.strictEqual(called, false);
+            done();
+          },
+        );
+      });
+
+      it('should reject relative colon-prefixed URI that alters port on a pathless baseUrl', done => {
+        const svc = new Service(
+          extend({}, CONFIG, {baseUrl: 'https://api.example.com'}),
+          OPTIONS,
+        );
+        let called = false;
+        svc.makeAuthenticatedRequest = () => {
+          called = true;
+        };
+
+        svc.request_({uri: ':8443/items'}, (err: Error | null) => {
+          assert(err instanceof Error);
+          assert.match(err.message, /does not match configured baseUrl origin/);
+          assert.strictEqual(called, false);
+          done();
+        });
+      });
+
+      it('should emit error on returned stream for cross-origin absolute URI', done => {
+        const svc = new Service(
+          extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+          OPTIONS,
+        );
+        let called = false;
+        svc.makeAuthenticatedRequest = () => {
+          called = true;
+        };
+
+        const reqStream = svc.requestStream({
+          uri: 'http://other.example.com/v1/items',
+        });
+        reqStream.on('error', (err: Error) => {
+          assert.match(err.message, /does not match configured baseUrl origin/);
+          assert.strictEqual(called, false);
+          done();
+        });
+      });
+
+      it('should throw when request_ is called without callback or stream mode', () => {
+        const svc = new Service(
+          extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+          OPTIONS,
+        );
+        assert.throws(() => {
+          svc.request_({uri: 'http://other.example.com/v1/items'});
+        }, /does not match configured baseUrl origin/);
+      });
     });
 
     it('should trim slashes', done => {

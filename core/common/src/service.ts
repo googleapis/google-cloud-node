@@ -27,10 +27,13 @@ import {
   DecorateRequestOptions,
   MakeAuthenticatedRequest,
   PackageJson,
+  deliverRequestError,
   encodeAbsoluteURI,
+  isAbsoluteHttpUri,
   joinURIComponents,
   resolveUniverseDomain,
   util,
+  validateAbsoluteUriOrigin,
 } from './util';
 
 export const DEFAULT_PROJECT_ID_TOKEN = '{{projectId}}';
@@ -207,7 +210,7 @@ export class Service {
     callback?: BodyResponseCallback,
   ): void | Request {
     reqOpts = extend(true, {}, reqOpts, {timeout: this.timeout});
-    const isAbsoluteUrl = reqOpts.uri.indexOf('http') === 0;
+    const isAbsoluteUrl = isAbsoluteHttpUri(reqOpts.uri);
     const uriComponents = [this.baseUrl];
 
     if (this.projectIdRequired) {
@@ -223,6 +226,11 @@ export class Service {
     uriComponents.push(reqOpts.uri);
 
     if (isAbsoluteUrl) {
+      try {
+        validateAbsoluteUriOrigin(reqOpts.uri, this.baseUrl);
+      } catch (err) {
+        return deliverRequestError(err as Error, reqOpts, callback);
+      }
       // Encode only the pathname to preserve protocol, host, and query params.
       // We cannot pass uriComponents through encodeURIPath after splicing
       // because it will percent-encode parts we do not want to encode.
@@ -235,6 +243,14 @@ export class Service {
         // Bad: https://.../projects/:list
         // Good: https://.../projects:list
         .replace(/\/:/g, ':');
+
+      if (typeof this.baseUrl === 'string' && isAbsoluteHttpUri(this.baseUrl)) {
+        try {
+          validateAbsoluteUriOrigin(reqOpts.uri, this.baseUrl);
+        } catch (err) {
+          return deliverRequestError(err as Error, reqOpts, callback);
+        }
+      }
     }
 
     const requestInterceptors = this.getRequestInterceptors();
