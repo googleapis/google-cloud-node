@@ -509,12 +509,21 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       return await this.#prepareAndCacheClient(this.cachedCredential, null);
     }
 
+    const mergedOptions: AuthClientOptions = {
+      ...this.clientOptions,
+      ...options,
+    };
+    if (options?.universeDomain && !options.universe_domain) {
+      delete mergedOptions.universe_domain;
+    }
     let credential: JSONClient | null;
     // Check for the existence of a local environment variable pointing to the
     // location of the credential file. This is typically used in local
     // developer scenarios.
     credential =
-      await this._tryGetApplicationCredentialsFromEnvironmentVariable(options);
+      await this._tryGetApplicationCredentialsFromEnvironmentVariable(
+        mergedOptions,
+      );
     if (credential) {
       if (credential instanceof JWT) {
         credential.scopes = this.scopes;
@@ -527,7 +536,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
 
     // Look in the well-known credential file location.
     credential =
-      await this._tryGetApplicationCredentialsFromWellKnownFile(options);
+      await this._tryGetApplicationCredentialsFromWellKnownFile(mergedOptions);
     if (credential) {
       if (credential instanceof JWT) {
         credential.scopes = this.scopes;
@@ -539,8 +548,8 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
 
     // Determine if we're running on GCE.
     if (await this._checkIsGCE()) {
-      (options as ComputeOptions).scopes = this.getAnyScopes();
-      return await this.#prepareAndCacheClient(new Compute(options));
+      (mergedOptions as ComputeOptions).scopes = this.getAnyScopes();
+      return await this.#prepareAndCacheClient(new Compute(mergedOptions));
     }
 
     throw new Error(GoogleAuthExceptionMessages.NO_ADC_FOUND);
@@ -747,8 +756,11 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     const targetScopes =
       (this.scopes || json.scopes || this.defaultScopes) ?? [];
 
+    const endpoint = new URL(json.service_account_impersonation_url).origin;
+
     return new Impersonated({
       ...json,
+      endpoint,
       sourceClient,
       targetPrincipal,
       targetScopes: Array.isArray(targetScopes) ? targetScopes : [targetScopes],
@@ -1081,7 +1093,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     }
 
     // Try to load a credentials file and read its project ID
-    const r = await this._tryGetApplicationCredentialsFromEnvironmentVariable();
+    const r = await this._tryGetApplicationCredentialsFromEnvironmentVariable({
+      ...this.clientOptions,
+    });
     if (r) {
       return r.projectId;
     } else {
