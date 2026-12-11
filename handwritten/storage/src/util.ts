@@ -587,12 +587,40 @@ function universeDomainOfFile(
     : DEFAULT_UNIVERSE;
 }
 
-type GoogleAuthWithClientOptions = Partial<GoogleAuth> & {
+interface GoogleAuthWithClientOptions extends Partial<GoogleAuth> {
   clientOptions?: {
     universeDomain?: unknown;
     universe_domain?: unknown;
   };
-};
+}
+
+/**
+ * Returns any explicit universe domain overrides configured for a `Compute`
+ * client via `googleAuth.clientOptions` or a non-default `client.universeDomain`.
+ * Default `Compute` credentials report `DEFAULT_UNIVERSE` without querying the
+ * metadata server, so `DEFAULT_UNIVERSE` on `client.universeDomain` is skipped.
+ *
+ * @param googleAuth The auth object holding optional `clientOptions`.
+ * @param client The `Compute` auth client.
+ */
+function universeDomainsOfCompute(
+  googleAuth: GoogleAuthWithClientOptions | undefined,
+  client: {universeDomain?: string} | undefined,
+): Array<string | undefined> {
+  const clientOptions = googleAuth?.clientOptions;
+  return [
+    typeof clientOptions?.universeDomain === 'string'
+      ? clientOptions.universeDomain
+      : undefined,
+    typeof clientOptions?.universe_domain === 'string'
+      ? clientOptions.universe_domain
+      : undefined,
+    typeof client?.universeDomain === 'string' &&
+    client.universeDomain !== DEFAULT_UNIVERSE
+      ? client.universeDomain
+      : undefined,
+  ];
+}
 
 /**
  * Whether `client` is an instance of `type`. An instance created by another
@@ -651,25 +679,10 @@ export async function assertUniverseDomain(
   // A pass-through client sends no credentials.
   if (isA(client, PassThroughClient)) return normalizedTarget;
   const isVm = isA(client, Compute);
-  const clientOptions = isVm ? googleAuth?.clientOptions : undefined;
   const found = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     ...(isVm
-      ? [
-          typeof clientOptions?.universeDomain === 'string'
-            ? clientOptions.universeDomain
-            : undefined,
-          typeof clientOptions?.universe_domain === 'string'
-            ? clientOptions.universe_domain
-            : undefined,
-          // Default Compute credentials report DEFAULT_UNIVERSE without
-          // querying the metadata server; only a non-default value indicates
-          // an explicit override.
-          typeof client?.universeDomain === 'string' &&
-          client.universeDomain !== DEFAULT_UNIVERSE
-            ? client.universeDomain
-            : undefined,
-        ]
+      ? universeDomainsOfCompute(googleAuth, client)
       : [client?.universeDomain]),
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
   if (found !== undefined) {
