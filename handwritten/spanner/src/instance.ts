@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
-import {resolveProjectIdIfKnown, toArray} from './helper';
+import {
+  buildCreateDatabaseStatement,
+  resolveProjectIdIfKnown,
+  toArray,
+} from './helper';
 import {ServiceObjectConfig, GetConfig} from '@google-cloud/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const common = require('./common-grpc/service-object');
@@ -922,20 +926,21 @@ class Instance extends common.GrpcServiceObject {
       resp?: databaseAdmin.longrunning.IOperation,
     ) => void,
   ): void {
-    let createStatement = 'CREATE DATABASE `' + name.split('/').pop() + '`';
-    if (
-      databaseAdmin.spanner.admin.database.v1.DatabaseDialect.POSTGRESQL ===
-      options.databaseDialect
-    ) {
-      createStatement = 'CREATE DATABASE "' + name.split('/').pop() + '"';
+    let createStatement: string;
+    try {
+      createStatement = buildCreateDatabaseStatement(
+        name,
+        options?.databaseDialect,
+      );
+    } catch (err) {
+      callback(err as grpc.ServiceError);
+      return;
     }
-    const reqOpts = Object.assign(
-      {
-        parent: this.formattedName_,
-        createStatement: createStatement,
-      },
-      options,
-    );
+
+    const reqOpts = Object.assign({}, options, {
+      parent: this.formattedName_,
+      createStatement,
+    });
 
     delete reqOpts.poolOptions;
     delete reqOpts.poolCtor;
@@ -950,7 +955,7 @@ class Instance extends common.GrpcServiceObject {
         client: 'DatabaseAdminClient',
         method: 'createDatabase',
         reqOpts,
-        gaxOpts: options.gaxOptions,
+        gaxOpts: options?.gaxOptions,
         headers: this.commonHeaders_,
       },
       callback,

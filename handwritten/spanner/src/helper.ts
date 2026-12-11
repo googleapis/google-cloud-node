@@ -13,8 +13,11 @@
  * limitations under the License.
  */
 
-import {grpc} from 'google-gax';
+import {GoogleError, grpc} from 'google-gax';
+import {protos} from '@google-cloud/spanner-api';
 import {Stream} from 'stream';
+
+import DatabaseDialect = protos.google.spanner.admin.database.v1.DatabaseDialect;
 
 /**
  * Checks whether the given error is a 'Database not found' error.
@@ -449,4 +452,120 @@ class MissingProjectIdError extends Error {
     "GOOGLE_CLOUD_PROJECT".`.replace(/ +/g, ' '),
     );
   }
+}
+
+// ASCII control characters (0x00-0x1F, 0x7F) are never valid in DDL identifiers.
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHAR_REGEX = /[\x00-\x1f\x7f]/;
+
+// Spanner database IDs must be 2-30 characters, start with a lowercase letter,
+// contain only lowercase letters, digits, underscores, or hyphens, and end with
+// a lowercase letter or digit.
+const SPANNER_DATABASE_ID_REGEX = /^[a-z][a-z0-9_-]{0,28}[a-z0-9]$/;
+
+const POSTGRESQL_DIALECT_NAME = 'POSTGRESQL';
+
+export type DatabaseDialectInput =
+  DatabaseDialect | keyof typeof DatabaseDialect | null | undefined;
+
+function createInvalidArgumentError(message: string): GoogleError {
+  const err = new GoogleError(message);
+  err.code = grpc.status.INVALID_ARGUMENT;
+  return err;
+}
+
+/**
+ * Checks whether the given database dialect represents PostgreSQL.
+ */
+export function isPostgresDialect(dialect?: DatabaseDialectInput): boolean {
+  return (
+    dialect === DatabaseDialect.POSTGRESQL ||
+    dialect === POSTGRESQL_DIALECT_NAME
+  );
+}
+
+function quoteDdlIdentifier(identifier: string, isPostgres: boolean): string {
+  if (
+    typeof identifier !== 'string' ||
+    !identifier ||
+    CONTROL_CHAR_REGEX.test(identifier)
+  ) {
+    throw createInvalidArgumentError(
+      `Invalid identifier: ${JSON.stringify(identifier)}`,
+    );
+  }
+  if (isPostgres) {
+    return `"${identifier.replace(/"/g, '""')}"`;
+  }
+  if (identifier.includes('`') || identifier.includes('\\')) {
+    throw createInvalidArgumentError(
+      `Invalid GoogleSQL identifier: ${JSON.stringify(identifier)}`,
+    );
+  }
+  return '`' + identifier + '`';
+}
+
+/**
+ * Parses and validates a table name (`table` or `schema.table`).
+ */
+export function parseTableName(name: string): {
+  schema: string | null;
+  table: string;
+} {
+  if (typeof name !== 'string' || !name || CONTROL_CHAR_REGEX.test(name)) {
+    throw createInvalidArgumentError(
+      `Invalid table name: ${JSON.stringify(name)}`,
+    );
+  }
+  const parts = name.split('.');
+  if (parts.length > 2 || parts.some(part => !part)) {
+    throw createInvalidArgumentError(
+      `Invalid table name: ${JSON.stringify(name)}`,
+    );
+  }
+  return parts.length === 2
+    ? {schema: parts[0], table: parts[1]}
+    : {schema: null, table: parts[0]};
+}
+
+/**
+ * Builds a safely quoted `DROP TABLE` DDL statement for the given dialect.
+ */
+export function buildDropTableStatement(
+  schema: string | null,
+  table: string,
+  dialect?: DatabaseDialectInput,
+): string {
+  const isPostgres = isPostgresDialect(dialect);
+  const quotedTable = quoteDdlIdentifier(table, isPostgres);
+  if (schema) {
+    const quotedSchema = quoteDdlIdentifier(schema, isPostgres);
+    return `DROP TABLE ${quotedSchema}.${quotedTable}`;
+  }
+  return `DROP TABLE ${quotedTable}`;
+}
+
+/**
+ * Validates the database ID and builds a safely quoted `CREATE DATABASE`
+ * DDL statement for the given dialect.
+ */
+export function buildCreateDatabaseStatement(
+  name: string,
+  dialect?: DatabaseDialectInput,
+): string {
+  if (typeof name !== 'string' || !name || CONTROL_CHAR_REGEX.test(name)) {
+    throw createInvalidArgumentError(
+      `Invalid database name: ${JSON.stringify(name)}`,
+    );
+  }
+  const databaseId = name.split('/').pop() ?? '';
+  if (!SPANNER_DATABASE_ID_REGEX.test(databaseId)) {
+    throw createInvalidArgumentError(
+      `Invalid database ID: ${JSON.stringify(databaseId)}`,
+    );
+  }
+  return `CREATE DATABASE ${quoteDdlIdentifier(
+    databaseId,
+    isPostgresDialect(dialect),
+  )}`;
 }

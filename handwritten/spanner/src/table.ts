@@ -42,6 +42,7 @@ import google = protos.google;
 import IsolationLevel = google.spanner.v1.TransactionOptions.IsolationLevel;
 import ReadLockMode = google.spanner.v1.TransactionOptions.ReadWrite.ReadLockMode;
 import {Int, SpannerDate, Numeric, Float32, Float} from './codec';
+import {buildDropTableStatement, parseTableName} from './helper';
 
 // valid scalar types that Spanner accepts in a Key
 export type KeyScalar =
@@ -95,8 +96,6 @@ export type UpsertRowsCallback = CommitCallback;
 export type UpsertRowsResponse = CommitResponse;
 export type UpsertRowsOptions = MutateRowsOptions;
 
-const GOOGLE_STANDARD_SQL = 'GOOGLE_STANDARD_SQL';
-const POSTGRESQL = 'POSTGRESQL';
 /**
  * Create a Table object to interact with a table in a Cloud Spanner
  * database.
@@ -378,23 +377,18 @@ class Table {
     const callback =
       typeof gaxOptionsOrCallback === 'function' ? gaxOptionsOrCallback : cb!;
 
-    const [schema, table] = this.name.includes('.')
-      ? this.name.split('.')
-      : [null, this.name];
-
-    let dropStatement = 'DROP TABLE `' + table + '`';
-
     const performDelete = async (): Promise<void | DropTableResponse> => {
-      const result = await this.database.getDatabaseDialect(gaxOptions);
-
-      if (result && result.includes(POSTGRESQL)) {
-        dropStatement = schema
-          ? `DROP TABLE "${schema}"."${table}"`
-          : `DROP TABLE "${table}"`;
-      } else if (result && result.includes(GOOGLE_STANDARD_SQL)) {
-        dropStatement = schema
-          ? 'DROP TABLE `' + schema + '`.`' + table + '`'
-          : dropStatement;
+      let dropStatement: string;
+      try {
+        const {schema, table} = parseTableName(this.name);
+        const dialect = await this.database.getDatabaseDialect(gaxOptions);
+        dropStatement = buildDropTableStatement(schema, table, dialect);
+      } catch (err) {
+        if (callback) {
+          callback(err as Parameters<DropTableCallback>[0]);
+          return;
+        }
+        throw err;
       }
 
       const updateSchemaResult = callback
@@ -406,9 +400,8 @@ class Table {
 
     if (!callback) {
       return performDelete() as Promise<DropTableResponse>;
-    } else {
-      void performDelete();
     }
+    void performDelete();
   }
   /**
    * @typedef {array} DeleteRowsResponse
