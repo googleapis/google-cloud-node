@@ -272,5 +272,14 @@ export {
   NotificationMetadata,
 } from './notification.js';
 export {GetSignedUrlCallback, GetSignedUrlResponse} from './signer.js';
-export * from './transfer-manager.js';
+export {
+  DownloadFileInChunksOptions,
+  DownloadManyFilesOptions,
+  MultiPartHelperGenerator,
+  MultiPartUploadError,
+  MultiPartUploadHelper,
+  TransferManager,
+  UploadFileInChunksOptions,
+  UploadManyFilesOptions,
+} from './transfer-manager.js';
 export * from 'gaxios';
