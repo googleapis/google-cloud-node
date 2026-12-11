@@ -2388,16 +2388,21 @@ describe('BigQuery', () => {
     });
 
     for (const dataset of datasets) {
-      const [metadata] = await dataset.getMetadata();
-      const creationTime = Number(metadata.creationTime);
+      try {
+        const [metadata] = await dataset.getMetadata();
+        const creationTime = Number(metadata.creationTime);
 
-      if (isResourceStale(creationTime)) {
-        try {
+        if (isResourceStale(creationTime)) {
           await dataset.delete({force: true});
-        } catch (e) {
-          console.log(`dataset(${dataset.id}).delete() failed`);
-          console.log(e);
         }
+      } catch (e) {
+        // Another suite or parallel CI run may delete a dataset between
+        // getDatasets() and getMetadata()/delete().
+        if ((e as ApiError | undefined)?.code === 404) {
+          continue;
+        }
+        console.log(`dataset(${dataset.id}) cleanup failed`);
+        console.log(e);
       }
     }
   }
