@@ -116,34 +116,50 @@ describe('signer', () => {
           (sandbox.stub(auth, 'getCredentials') as sinon.SinonStub).resolves({
             client_email: CLIENT_EMAIL,
           });
-          lookup = sandbox.stub(
-            GoogleAuth.prototype,
-            'getUniverseDomainFromMetadataServer',
-          );
+          lookup = sandbox
+            .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+            .rejects(new Error('unexpected metadata server call'));
           storage.universeDomain = OTHER_UNIVERSE;
           signer = new URLSigner(auth, bucket, file, storage);
         });
 
         for (const version of ['v2', 'v4'] as const) {
           it(`should sign ${version} URLs with the IAM endpoint of the configured universe domain`, async () => {
-            lookup.resolves(OTHER_UNIVERSE);
-
             await signer.getSignedUrl({...CONFIG, version});
 
             assert.strictEqual(
               sign.firstCall.args[1],
               `https://iamcredentials.${OTHER_UNIVERSE}/v1/projects/-/serviceAccounts/`,
             );
+            assert.strictEqual(lookup.called, false);
           });
 
           it(`should not sign ${version} URLs with credentials of another universe domain`, async () => {
-            lookup.resolves(DEFAULT_UNIVERSE);
+            const mismatchedAuth = new GoogleAuth({
+              authClient: new Compute(),
+              universeDomain: DEFAULT_UNIVERSE,
+            });
+            const mismatchedSign = sandbox
+              .stub(mismatchedAuth, 'sign')
+              .resolves('signature');
+            (
+              sandbox.stub(mismatchedAuth, 'getCredentials') as sinon.SinonStub
+            ).resolves({
+              client_email: CLIENT_EMAIL,
+            });
+            const mismatchedSigner = new URLSigner(
+              mismatchedAuth,
+              bucket,
+              file,
+              storage,
+            );
 
             await assert.rejects(
-              signer.getSignedUrl({...CONFIG, version}),
+              mismatchedSigner.getSignedUrl({...CONFIG, version}),
               /does not match the universe domain found in the credentials/,
             );
-            assert.strictEqual(sign.called, false);
+            assert.strictEqual(mismatchedSign.called, false);
+            assert.strictEqual(lookup.called, false);
           });
         }
       });

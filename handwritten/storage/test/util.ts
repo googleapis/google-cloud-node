@@ -473,96 +473,175 @@ describe('universe domain', () => {
       let lookup: sinon.SinonStub;
 
       beforeEach(() => {
-        lookup = sandbox.stub(
-          GoogleAuth.prototype,
-          'getUniverseDomainFromMetadataServer',
-        );
+        lookup = sandbox
+          .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+          .rejects(new Error('unexpected metadata server call'));
       });
 
-      it('should use the universe domain reported by the metadata server', async () => {
-        lookup.resolves(OTHER_UNIVERSE);
-
+      it('should skip validation for default Compute credentials without querying the metadata server', async () => {
+        await assertUniverseDomain(
+          new GoogleAuth({authClient: new Compute()}),
+          DEFAULT_UNIVERSE,
+        );
         await assertUniverseDomain(
           new GoogleAuth({authClient: new Compute()}),
           OTHER_UNIVERSE,
         );
+        await assertUniverseDomain(new Compute(), OTHER_UNIVERSE);
+        assert.strictEqual(lookup.called, false);
+      });
+
+      it('should validate explicit non-default universeDomain on Compute credentials', async () => {
+        const auth = new GoogleAuth({
+          authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
+        });
+
+        await assertUniverseDomain(auth, OTHER_UNIVERSE);
+        await assert.rejects(
+          assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+        await assert.rejects(
+          assertUniverseDomain(auth, 'another-universe.test'),
+          MISMATCH,
+        );
+
+        const directCompute = new Compute({universe_domain: OTHER_UNIVERSE});
+        await assertUniverseDomain(directCompute, OTHER_UNIVERSE);
+        await assert.rejects(
+          assertUniverseDomain(directCompute, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+        assert.strictEqual(lookup.called, false);
+      });
+
+      it('should validate explicit googleAuth.clientOptions overrides for Compute credentials', async () => {
+        const authWithUniverse = new GoogleAuth({
+          authClient: new Compute(),
+          universeDomain: OTHER_UNIVERSE,
+        });
+        await assertUniverseDomain(authWithUniverse, OTHER_UNIVERSE);
+        await assert.rejects(
+          assertUniverseDomain(authWithUniverse, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+
+        const authWithCamelOption = new GoogleAuth({
+          authClient: new Compute(),
+          clientOptions: {universeDomain: OTHER_UNIVERSE},
+        });
+        await assertUniverseDomain(authWithCamelOption, OTHER_UNIVERSE);
+        await assert.rejects(
+          assertUniverseDomain(authWithCamelOption, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+
+        const authWithSnakeOption = new GoogleAuth({
+          authClient: new Compute(),
+          clientOptions: {universe_domain: OTHER_UNIVERSE},
+        });
+        await assertUniverseDomain(authWithSnakeOption, OTHER_UNIVERSE);
+        await assert.rejects(
+          assertUniverseDomain(authWithSnakeOption, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+
+        const authWithDefaultCamelOption = new GoogleAuth({
+          authClient: new Compute(),
+          clientOptions: {universeDomain: DEFAULT_UNIVERSE},
+        });
+        await assertUniverseDomain(
+          authWithDefaultCamelOption,
+          DEFAULT_UNIVERSE,
+        );
+        await assert.rejects(
+          assertUniverseDomain(authWithDefaultCamelOption, OTHER_UNIVERSE),
+          MISMATCH,
+        );
+
+        const authWithDefaultSnakeOption = new GoogleAuth({
+          authClient: new Compute(),
+          clientOptions: {universe_domain: DEFAULT_UNIVERSE},
+        });
+        await assertUniverseDomain(
+          authWithDefaultSnakeOption,
+          DEFAULT_UNIVERSE,
+        );
+        await assert.rejects(
+          assertUniverseDomain(authWithDefaultSnakeOption, OTHER_UNIVERSE),
+          MISMATCH,
+        );
+
+        assert.strictEqual(lookup.called, false);
+      });
+
+      it('should recognise credentials of a VM created by another copy of the auth library', async () => {
+        // Has the name of the class, without being an instance of it.
+        const defaultClient = new (class Compute {
+          universeDomain = DEFAULT_UNIVERSE;
+        })();
+        const defaultAuth = {getClient: async () => defaultClient};
+
+        await assertUniverseDomain(defaultAuth, DEFAULT_UNIVERSE);
+        await assertUniverseDomain(defaultAuth, OTHER_UNIVERSE);
+
+        const overrideClient = new (class Compute {
+          universeDomain = OTHER_UNIVERSE;
+        })();
+        const overrideAuth = {getClient: async () => overrideClient};
+
+        await assertUniverseDomain(overrideAuth, OTHER_UNIVERSE);
+        await assert.rejects(
+          assertUniverseDomain(overrideAuth, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+
+        const clientOptionsAuth = {
+          clientOptions: {universeDomain: OTHER_UNIVERSE},
+          getClient: async () => defaultClient,
+        };
+        await assertUniverseDomain(clientOptionsAuth, OTHER_UNIVERSE);
+        await assert.rejects(
+          assertUniverseDomain(clientOptionsAuth, DEFAULT_UNIVERSE),
+          MISMATCH,
+        );
+
+        assert.strictEqual(lookup.called, false);
+      });
+
+      it('should reject empty, whitespace-only, or padded explicit Compute overrides', async () => {
         await assert.rejects(
           assertUniverseDomain(
-            new GoogleAuth({authClient: new Compute()}),
+            new Compute({universeDomain: ''}),
             DEFAULT_UNIVERSE,
           ),
           MISMATCH,
         );
-      });
-
-      it('should not use the universe domain given to the credentials of the VM', async () => {
-        lookup.resolves(DEFAULT_UNIVERSE);
-        const auth = new GoogleAuth({
-          authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
-          universeDomain: OTHER_UNIVERSE,
-        });
-
-        await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
         await assert.rejects(
-          assertUniverseDomain(auth, OTHER_UNIVERSE),
+          assertUniverseDomain(
+            new Compute({universeDomain: '   '}),
+            DEFAULT_UNIVERSE,
+          ),
           MISMATCH,
         );
-      });
-
-      it('should recognise credentials of a VM created by another copy of the auth library', async () => {
-        lookup.resolves(OTHER_UNIVERSE);
-        // Has the name of the class, without being an instance of it.
-        const client = new (class Compute {
-          universeDomain = DEFAULT_UNIVERSE;
-        })();
-        const auth = {getClient: async () => client};
-
-        await assertUniverseDomain(auth, OTHER_UNIVERSE);
         await assert.rejects(
-          assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+          assertUniverseDomain(
+            new Compute({universeDomain: ` ${OTHER_UNIVERSE} `}),
+            OTHER_UNIVERSE,
+          ),
           MISMATCH,
         );
-      });
-
-      it('should share one read of the universe domain for the same credentials', async () => {
-        lookup.resolves(DEFAULT_UNIVERSE);
-        const auth = new GoogleAuth({authClient: new Compute()});
-
-        await Promise.all([
-          assertUniverseDomain(auth, DEFAULT_UNIVERSE),
-          assertUniverseDomain(auth, DEFAULT_UNIVERSE),
-        ]);
-        await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
-
-        assert.strictEqual(lookup.callCount, 1);
-      });
-
-      it('should reject when the metadata server cannot be read', async () => {
-        lookup.rejects(new Error('unavailable'));
-        const auth = new GoogleAuth({authClient: new Compute()});
-
         await assert.rejects(
-          assertUniverseDomain(auth, DEFAULT_UNIVERSE),
-          /Unable to read the universe domain from the metadata server: unavailable/,
-        );
-
-        // A failed read is not remembered.
-        lookup.resolves(DEFAULT_UNIVERSE);
-        await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
-      });
-
-      it('should normalize valid VM metadata server responses and still reject whitespace-only ones', async () => {
-        lookup.resolves(` ${OTHER_UNIVERSE}\n`);
-        const auth = new GoogleAuth({authClient: new Compute()});
-
-        await assertUniverseDomain(auth, OTHER_UNIVERSE);
-
-        lookup.resolves('   ');
-        const badVmAuth = new GoogleAuth({authClient: new Compute()});
-        await assert.rejects(
-          assertUniverseDomain(badVmAuth, DEFAULT_UNIVERSE),
+          assertUniverseDomain(
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universeDomain: '   '},
+            }),
+            DEFAULT_UNIVERSE,
+          ),
           MISMATCH,
         );
+        assert.strictEqual(lookup.called, false);
       });
     });
 
@@ -646,15 +725,37 @@ describe('universe domain', () => {
       await assertUniverseDomainIfKnown(auth, OTHER_UNIVERSE);
     });
 
-    it('should accept a VM when the metadata server cannot be read', async () => {
-      sandbox
+    it('should accept default Compute credentials without querying the metadata server', async () => {
+      const lookup = sandbox
         .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
-        .rejects(new Error('unavailable'));
+        .rejects(new Error('unexpected metadata server call'));
 
       await assertUniverseDomainIfKnown(
         new GoogleAuth({authClient: new Compute()}),
         DEFAULT_UNIVERSE,
       );
+      await assertUniverseDomainIfKnown(
+        new GoogleAuth({authClient: new Compute()}),
+        OTHER_UNIVERSE,
+      );
+      assert.strictEqual(lookup.called, false);
+    });
+
+    it('should reject mismatched explicit Compute overrides', async () => {
+      const lookup = sandbox
+        .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+        .rejects(new Error('unexpected metadata server call'));
+
+      await assert.rejects(
+        assertUniverseDomainIfKnown(
+          new GoogleAuth({
+            authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
+          }),
+          DEFAULT_UNIVERSE,
+        ),
+        MISMATCH,
+      );
+      assert.strictEqual(lookup.called, false);
     });
   });
 
