@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/googleapis/google-cloud-node/compare/health-v0.11.0...health-v0.12.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
 ## [0.11.0](https://github.com/googleapis/google-cloud-node/compare/health-v0.10.0...health-v0.11.0) (2026-12-07)
 
 

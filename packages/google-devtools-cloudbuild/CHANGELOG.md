@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.7.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.6.0...cloudbuild-v6.7.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
 ## [6.6.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.5.0...cloudbuild-v6.6.0) (2026-12-07)
 
 
