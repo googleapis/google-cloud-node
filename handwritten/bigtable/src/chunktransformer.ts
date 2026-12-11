@@ -22,6 +22,8 @@ export enum DataEvent {
   LAST_ROW_KEY_UPDATE,
 }
 
+export const RAW_ROW_KEY = Symbol('rawRowKey');
+
 export interface Chunk {
   rowContents: Value;
   commitRow: boolean;
@@ -50,6 +52,7 @@ export interface Qualifier {
 export interface Row {
   key?: Value;
   data?: {[index: string]: Family};
+  [RAW_ROW_KEY]?: Bytes;
 }
 export interface TransformErrorProps {
   message: string;
@@ -57,7 +60,7 @@ export interface TransformErrorProps {
 }
 export interface ChunkPushLastScannedRowData {
   eventType: DataEvent.LAST_ROW_KEY_UPDATE;
-  lastScannedRowKey?: string;
+  lastScannedRowKey?: Bytes;
 }
 
 export type ChunkPushData = Row | ChunkPushLastScannedRowData;
@@ -91,6 +94,7 @@ export class ChunkTransformer extends Transform {
   options: TransformOptions;
   _destroyed: boolean;
   lastRowKey?: Value;
+  private currentRawRowKey?: Bytes;
   state?: number;
   row?: Row;
   family?: Family;
@@ -103,6 +107,14 @@ export class ChunkTransformer extends Transform {
     this._destroyed = false;
     this.lastRowKey = undefined;
     this.reset();
+  }
+
+  // Reuse convertFromBytes with decode: false to normalize Buffer or base64
+  // string keys to raw bytes while remaining compatible with test stubs.
+  private static toRawRowKey(bytes: Bytes): Buffer {
+    return Mutation.convertFromBytes(bytes, {
+      userOptions: {decode: false},
+    });
   }
 
   /**
@@ -163,12 +175,10 @@ export class ChunkTransformer extends Transform {
       }
     }
     if (data.lastScannedRowKey && data.lastScannedRowKey.length > 0) {
-      this.lastRowKey = Mutation.convertFromBytes(
+      const rawLastScannedRowKey = ChunkTransformer.toRawRowKey(
         data.lastScannedRowKey as Bytes,
-        {
-          userOptions: this.options,
-        },
       );
+      this.lastRowKey = rawLastScannedRowKey;
       /**
        * Push an event that will update the lastRowKey in the user stream after
        * all rows ahead of this event have reached the user stream. This will
@@ -180,7 +190,7 @@ export class ChunkTransformer extends Transform {
        */
       this.push({
         eventType: DataEvent.LAST_ROW_KEY_UPDATE,
-        lastScannedRowKey: this.lastRowKey,
+        lastScannedRowKey: rawLastScannedRowKey,
       });
     }
     next();
@@ -210,6 +220,7 @@ export class ChunkTransformer extends Transform {
     this.qualifiers = [];
     this.qualifier = {};
     this.row = {};
+    this.currentRawRowKey = undefined;
     this.state = RowStateEnum.NEW_ROW;
   }
 
@@ -219,8 +230,9 @@ export class ChunkTransformer extends Transform {
    */
   commit(): void {
     const row = this.row;
+    const rawRowKey = this.currentRawRowKey;
     this.reset();
-    this.lastRowKey = row!.key;
+    this.lastRowKey = rawRowKey ?? row!.key;
   }
 
   /**
@@ -278,7 +290,7 @@ export class ChunkTransformer extends Transform {
    */
   validateNewRow(chunk: Chunk, newRowKey: string | Buffer): void {
     const row = this.row;
-    const lastRowKey = this.lastRowKey;
+    const lastRowKey = this.lastRowKey as Bytes | undefined;
     let errorMessage: string | undefined;
 
     if (typeof row!.key !== 'undefined') {
@@ -291,13 +303,14 @@ export class ChunkTransformer extends Transform {
       errorMessage = 'A row key must be set';
     } else if (chunk.resetRow) {
       errorMessage = 'A new row cannot be reset';
-    } else if (lastRowKey === newRowKey) {
-      errorMessage = 'A commit happened but the same key followed';
     } else if (
       typeof lastRowKey !== 'undefined' &&
-      TableUtils.lessThanOrEqualTo(newRowKey as string, lastRowKey as string)
+      TableUtils.compare(newRowKey, lastRowKey) <= 0
     ) {
-      errorMessage = 'A row key must be strictly increasing';
+      errorMessage =
+        TableUtils.compare(newRowKey, lastRowKey) === 0
+          ? 'A commit happened but the same key followed'
+          : 'A row key must be strictly increasing';
     } else if (!chunk.familyName) {
       errorMessage = 'A family must be set';
     } else if (chunk.qualifier === null || chunk.qualifier === undefined) {
@@ -318,15 +331,12 @@ export class ChunkTransformer extends Transform {
   validateRowInProgress(chunk: Chunk): void {
     const row = this.row;
     if (chunk.rowKey && chunk.rowKey.length) {
-      const newRowKey = Mutation.convertFromBytes(chunk.rowKey as Bytes, {
-        userOptions: this.options,
-      });
-      const oldRowKey = row!.key || '';
+      const newRawRowKey = ChunkTransformer.toRawRowKey(chunk.rowKey as Bytes);
+      const oldRawRowKey = (this.currentRawRowKey ?? row!.key ?? '') as Bytes;
       if (
-        newRowKey &&
-        chunk.rowKey &&
-        (newRowKey as string).length !== 0 &&
-        newRowKey.toString() !== oldRowKey.toString()
+        newRawRowKey &&
+        newRawRowKey.length !== 0 &&
+        TableUtils.compare(newRawRowKey, oldRawRowKey) !== 0
       ) {
         this.destroy(
           new TransformError({
@@ -371,9 +381,13 @@ export class ChunkTransformer extends Transform {
   moveToNextState(chunk: Chunk): void {
     const row = this.row;
     if (chunk.commitRow) {
+      if (typeof this.currentRawRowKey !== 'undefined') {
+        Object.defineProperty(row, RAW_ROW_KEY, {
+          value: this.currentRawRowKey,
+        });
+      }
       this.push(row);
       this.commit();
-      this.lastRowKey = row!.key;
     } else {
       if (chunk.valueSize! > 0) {
         this.state = RowStateEnum.CELL_IN_PROGRESS;
@@ -389,12 +403,14 @@ export class ChunkTransformer extends Transform {
    * @param {chunks} chunk chunk to process
    */
   processNewRow(chunk: Chunk): void {
+    const rawRowKey = ChunkTransformer.toRawRowKey(chunk.rowKey! as Bytes);
     const newRowKey = Mutation.convertFromBytes(chunk.rowKey! as Bytes, {
       userOptions: this.options,
     }) as string;
-    this.validateNewRow(chunk, newRowKey);
+    this.validateNewRow(chunk, rawRowKey);
     if (chunk.familyName && chunk.qualifier) {
       const row = this.row!;
+      this.currentRawRowKey = rawRowKey;
       row.key = newRowKey;
       row.data = {};
       this.family = row.data[chunk.familyName.value] = {} as Family;

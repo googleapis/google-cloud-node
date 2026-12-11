@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import {GetRowsOptions, PrefixRange} from '../tabular-api-surface';
-import {Mutation} from '../mutation';
+import {Bytes, Mutation} from '../mutation';
 
 export class TableUtils {
   static getRanges(options: GetRowsOptions) {
@@ -50,20 +50,23 @@ export class TableUtils {
     return ranges;
   }
 
-  // TODO: lhs and rhs type shouldn't be string, it could be
-  // string, number, Uint8Array, boolean. Fix the type
-  // and clean up the casting.
-  static lessThan(lhs: string, rhs: string) {
+  // TODO: lhs and rhs type shouldn't be limited to Bytes, it could also be
+  // number, Uint8Array, or boolean. Widen further if needed.
+  static compare(lhs: Bytes, rhs: Bytes) {
     const lhsBytes = Mutation.convertToBytes(lhs);
     const rhsBytes = Mutation.convertToBytes(rhs);
-    return (lhsBytes as Buffer).compare(rhsBytes as Uint8Array) === -1;
+    return (lhsBytes as Buffer).compare(rhsBytes as Uint8Array);
   }
 
-  static greaterThan(lhs: string, rhs: string) {
+  static lessThan(lhs: Bytes, rhs: Bytes) {
+    return this.compare(lhs, rhs) === -1;
+  }
+
+  static greaterThan(lhs: Bytes, rhs: Bytes) {
     return this.lessThan(rhs, lhs);
   }
 
-  static lessThanOrEqualTo(lhs: string, rhs: string) {
+  static lessThanOrEqualTo(lhs: Bytes, rhs: Bytes) {
     return !this.greaterThan(lhs, rhs);
   }
 
