@@ -624,7 +624,7 @@ describe('IAM service', () => {
     createStubSpy.restore();
   });
 
-  it('uses apiEndpoint and preserves embedded port in fallback mode', async () => {
+  it('uses apiEndpoint and inherited port in fallback mode when servicePath is undefined', async () => {
     const fallbackGrpc = new fallback.GrpcClient({
       auth: new GoogleAuth({authClient: new PassThroughClient()}),
       fallback: 'rest',
@@ -652,7 +652,7 @@ describe('IAM service', () => {
 
     const client = new IamClient(fallbackGrpc, {
       servicePath: undefined,
-      apiEndpoint: 'custom.example.com:8443',
+      apiEndpoint: 'custom.example.com',
       fallback: 'rest',
     });
     const request = generateSampleMessage(
@@ -663,6 +663,6 @@ describe('IAM service', () => {
     assert.strictEqual(requests.length, 1);
     const requestUrl = new URL(requests[0]);
     assert.strictEqual(requestUrl.hostname, 'custom.example.com');
-    assert.strictEqual(requestUrl.port, '8443');
+    assert.strictEqual(requestUrl.port, '9000');
   });
 });

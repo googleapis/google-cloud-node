@@ -107,18 +107,13 @@ export class IamClient {
     if (servicePath && !opts.servicePath) {
       opts.servicePath = servicePath;
     }
-    const hasEmbeddedPort = !!servicePath && /:\d+$/.test(servicePath);
-    const defaultPort = servicePath
-      ? (this.constructor as typeof IamClient).port
-      : undefined;
     const rawPort =
       opts.port ??
-      (hasEmbeddedPort ? undefined : (gaxGrpcEndpoint._port ?? defaultPort));
+      gaxGrpcEndpoint._port ??
+      (servicePath ? (this.constructor as typeof IamClient).port : undefined);
     const parsedPort =
       typeof rawPort === 'string' ? parseInt(rawPort, 10) : rawPort;
-    const hasValidPort =
-      parsedPort !== undefined && !Number.isNaN(parsedPort) && parsedPort !== 0;
-    if (hasValidPort && opts.port === undefined) {
+    if (parsedPort !== undefined && !Number.isNaN(parsedPort)) {
       opts.port = parsedPort;
     }
     for (const methodName of Object.keys(this._defaults)) {
@@ -127,7 +122,7 @@ export class IamClient {
         if (servicePath) {
           otherArgs.servicePath = servicePath;
         }
-        if (hasValidPort) {
+        if (parsedPort !== undefined && !Number.isNaN(parsedPort)) {
           otherArgs.port = parsedPort;
         }
       }
