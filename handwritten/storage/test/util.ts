@@ -527,65 +527,67 @@ describe('universe domain', () => {
       });
 
       it('should validate explicit googleAuth.clientOptions overrides for Compute credentials', async () => {
-        const authWithUniverse = new GoogleAuth({
-          authClient: new Compute(),
-          universeDomain: OTHER_UNIVERSE,
-        });
-        await assertUniverseDomain(authWithUniverse, OTHER_UNIVERSE);
-        await assert.rejects(
-          assertUniverseDomain(authWithUniverse, DEFAULT_UNIVERSE),
-          MISMATCH,
-        );
+        const singleOverrideCases: Array<[GoogleAuth, string, string]> = [
+          [
+            new GoogleAuth({
+              authClient: new Compute(),
+              universeDomain: OTHER_UNIVERSE,
+            }),
+            OTHER_UNIVERSE,
+            DEFAULT_UNIVERSE,
+          ],
+          [
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universeDomain: OTHER_UNIVERSE},
+            }),
+            OTHER_UNIVERSE,
+            DEFAULT_UNIVERSE,
+          ],
+          [
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universe_domain: OTHER_UNIVERSE},
+            }),
+            OTHER_UNIVERSE,
+            DEFAULT_UNIVERSE,
+          ],
+          [
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universeDomain: DEFAULT_UNIVERSE},
+            }),
+            DEFAULT_UNIVERSE,
+            OTHER_UNIVERSE,
+          ],
+          [
+            new GoogleAuth({
+              authClient: new Compute(),
+              clientOptions: {universe_domain: DEFAULT_UNIVERSE},
+            }),
+            DEFAULT_UNIVERSE,
+            OTHER_UNIVERSE,
+          ],
+        ];
 
-        const authWithCamelOption = new GoogleAuth({
-          authClient: new Compute(),
-          clientOptions: {universeDomain: OTHER_UNIVERSE},
-        });
-        await assertUniverseDomain(authWithCamelOption, OTHER_UNIVERSE);
-        await assert.rejects(
-          assertUniverseDomain(authWithCamelOption, DEFAULT_UNIVERSE),
-          MISMATCH,
-        );
-
-        const authWithSnakeOption = new GoogleAuth({
-          authClient: new Compute(),
-          clientOptions: {universe_domain: OTHER_UNIVERSE},
-        });
-        await assertUniverseDomain(authWithSnakeOption, OTHER_UNIVERSE);
-        await assert.rejects(
-          assertUniverseDomain(authWithSnakeOption, DEFAULT_UNIVERSE),
-          MISMATCH,
-        );
-
-        const authWithDefaultCamelOption = new GoogleAuth({
-          authClient: new Compute(),
-          clientOptions: {universeDomain: DEFAULT_UNIVERSE},
-        });
-        await assertUniverseDomain(
-          authWithDefaultCamelOption,
-          DEFAULT_UNIVERSE,
-        );
-        await assert.rejects(
-          assertUniverseDomain(authWithDefaultCamelOption, OTHER_UNIVERSE),
-          (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, new RegExp(`\\(${DEFAULT_UNIVERSE}\\)`));
-            return true;
-          },
-        );
-
-        const authWithDefaultSnakeOption = new GoogleAuth({
-          authClient: new Compute(),
-          clientOptions: {universe_domain: DEFAULT_UNIVERSE},
-        });
-        await assertUniverseDomain(
-          authWithDefaultSnakeOption,
-          DEFAULT_UNIVERSE,
-        );
-        await assert.rejects(
-          assertUniverseDomain(authWithDefaultSnakeOption, OTHER_UNIVERSE),
-          MISMATCH,
-        );
+        for (const [
+          auth,
+          matchingUniverse,
+          mismatchedUniverse,
+        ] of singleOverrideCases) {
+          await assertUniverseDomain(auth, matchingUniverse);
+          await assert.rejects(
+            assertUniverseDomain(auth, mismatchedUniverse),
+            (err: Error) => {
+              assert.match(err.message, MISMATCH);
+              assert.strictEqual(
+                err.message.includes(`(${matchingUniverse})`),
+                true,
+              );
+              return true;
+            },
+          );
+        }
 
         // Conflicting overrides reject whichever universe is configured.
         const conflictingAuth = new GoogleAuth({
@@ -653,74 +655,53 @@ describe('universe domain', () => {
       });
 
       it('should reject empty, whitespace-only, or padded explicit Compute overrides', async () => {
-        await assert.rejects(
-          assertUniverseDomain(
-            new Compute({universeDomain: ''}),
-            DEFAULT_UNIVERSE,
-          ),
-          MISMATCH,
-        );
-        await assert.rejects(
-          assertUniverseDomain(
-            new Compute({universeDomain: '   '}),
-            DEFAULT_UNIVERSE,
-          ),
-          MISMATCH,
-        );
-        await assert.rejects(
-          assertUniverseDomain(
+        const invalidOverrideCases: Array<[object, string]> = [
+          [new Compute({universeDomain: ''}), DEFAULT_UNIVERSE],
+          [new Compute({universeDomain: '   '}), DEFAULT_UNIVERSE],
+          [
             new Compute({universeDomain: ` ${DEFAULT_UNIVERSE} `}),
             DEFAULT_UNIVERSE,
-          ),
-          MISMATCH,
-        );
-        await assert.rejects(
-          assertUniverseDomain(
+          ],
+          [
             new Compute({universeDomain: ` ${OTHER_UNIVERSE} `}),
             OTHER_UNIVERSE,
-          ),
-          MISMATCH,
-        );
-        await assert.rejects(
-          assertUniverseDomain(
+          ],
+          [
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universeDomain: ''},
             }),
             DEFAULT_UNIVERSE,
-          ),
-          MISMATCH,
-        );
-        await assert.rejects(
-          assertUniverseDomain(
+          ],
+          [
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universeDomain: '   '},
             }),
             DEFAULT_UNIVERSE,
-          ),
-          MISMATCH,
-        );
-        await assert.rejects(
-          assertUniverseDomain(
+          ],
+          [
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universe_domain: ''},
             }),
             DEFAULT_UNIVERSE,
-          ),
-          MISMATCH,
-        );
-        await assert.rejects(
-          assertUniverseDomain(
+          ],
+          [
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universe_domain: ` ${OTHER_UNIVERSE} `},
             }),
             OTHER_UNIVERSE,
-          ),
-          MISMATCH,
-        );
+          ],
+        ];
+
+        for (const [auth, targetUniverse] of invalidOverrideCases) {
+          await assert.rejects(
+            assertUniverseDomain(auth, targetUniverse),
+            MISMATCH,
+          );
+        }
         assert.strictEqual(lookup.called, false);
         assert.strictEqual(metadataUniverse.called, false);
       });

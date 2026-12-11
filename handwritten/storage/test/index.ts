@@ -2296,180 +2296,113 @@ describe('Storage', () => {
           assert.strictEqual(reqEnv.calledOnce, true);
         });
 
-        it('should allow default GCE Compute credentials with default and custom universeDomain without querying the metadata server', async () => {
-          const metadataLookup = sandbox
-            .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
-            .rejects(new Error('unexpected metadata server call'));
-          const metadataUniverse = sandbox
-            .stub(gcpMetadata, 'universe')
-            .rejects(new Error('unexpected metadata server call'));
+        describe('GCE Compute credentials', () => {
+          let metadataLookup: sinon.SinonStub;
+          let metadataUniverse: sinon.SinonStub;
 
-          const defaultComputeStorage = new Storage({
-            projectId: PROJECT_ID,
-            authClient: new Compute(),
+          beforeEach(() => {
+            metadataLookup = sandbox
+              .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+              .rejects(new Error('unexpected metadata server call'));
+            metadataUniverse = sandbox
+              .stub(gcpMetadata, 'universe')
+              .rejects(new Error('unexpected metadata server call'));
           });
-          assert.strictEqual(
-            defaultComputeStorage.universeDomain,
-            DEFAULT_UNIVERSE,
-          );
-          const defaultRequestStub = sandbox
-            .stub(defaultComputeStorage.storageTransport.authClient, 'request')
-            .resolves({data: {items: []}, headers: new Headers()} as never);
 
-          await defaultComputeStorage.getBuckets();
-          assert.strictEqual(defaultRequestStub.calledOnce, true);
-
-          const customComputeStorage = new Storage({
-            projectId: PROJECT_ID,
-            universeDomain: OTHER_UNIVERSE,
-            authClient: new Compute(),
+          afterEach(() => {
+            assert.strictEqual(metadataLookup.called, false);
+            assert.strictEqual(metadataUniverse.called, false);
           });
-          const customRequestStub = sandbox
-            .stub(customComputeStorage.storageTransport.authClient, 'request')
-            .resolves({data: {items: []}, headers: new Headers()} as never);
 
-          await customComputeStorage.getBuckets();
-          assert.strictEqual(customRequestStub.calledOnce, true);
-          assert.strictEqual(metadataLookup.called, false);
-          assert.strictEqual(metadataUniverse.called, false);
-        });
-
-        it('should validate explicit non-default Compute universeDomain overrides without querying the metadata server', async () => {
-          const metadataLookup = sandbox
-            .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
-            .rejects(new Error('unexpected metadata server call'));
-          const metadataUniverse = sandbox
-            .stub(gcpMetadata, 'universe')
-            .rejects(new Error('unexpected metadata server call'));
-
-          const mismatchedStorage = new Storage({
-            projectId: PROJECT_ID,
-            authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
-          });
-          const mismatchedRequestStub = sandbox.stub(
-            mismatchedStorage.storageTransport.authClient,
-            'request',
-          );
-
-          await assert.rejects(mismatchedStorage.getBuckets(), MISMATCH);
-          assert.strictEqual(mismatchedRequestStub.called, false);
-
-          const matchingStorage = new Storage({
-            projectId: PROJECT_ID,
-            universeDomain: OTHER_UNIVERSE,
-            authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
-          });
-          const matchingRequestStub = sandbox
-            .stub(matchingStorage.storageTransport.authClient, 'request')
-            .resolves({data: {items: []}, headers: new Headers()} as never);
-
-          await matchingStorage.getBuckets();
-          assert.strictEqual(matchingRequestStub.calledOnce, true);
-          assert.strictEqual(metadataLookup.called, false);
-          assert.strictEqual(metadataUniverse.called, false);
-        });
-
-        it('should validate explicit googleAuth.clientOptions overrides for Compute credentials without querying the metadata server', async () => {
-          const metadataLookup = sandbox
-            .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
-            .rejects(new Error('unexpected metadata server call'));
-          const metadataUniverse = sandbox
-            .stub(gcpMetadata, 'universe')
-            .rejects(new Error('unexpected metadata server call'));
-
-          const mismatchedCamelStorage = new Storage({
-            projectId: PROJECT_ID,
-            authClient: new GoogleAuth({
+          it('should allow default GCE Compute credentials with default and custom universeDomain without querying the metadata server', async () => {
+            const defaultComputeStorage = new Storage({
+              projectId: PROJECT_ID,
               authClient: new Compute(),
-              clientOptions: {universeDomain: OTHER_UNIVERSE},
-            }),
-          });
-          const mismatchedCamelRequest = sandbox.stub(
-            mismatchedCamelStorage.storageTransport.authClient,
-            'request',
-          );
-          await assert.rejects(mismatchedCamelStorage.getBuckets(), MISMATCH);
-          assert.strictEqual(mismatchedCamelRequest.called, false);
+            });
+            assert.strictEqual(
+              defaultComputeStorage.universeDomain,
+              DEFAULT_UNIVERSE,
+            );
+            const defaultRequestStub = sandbox
+              .stub(
+                defaultComputeStorage.storageTransport.authClient,
+                'request',
+              )
+              .resolves({data: {items: []}, headers: new Headers()} as never);
 
-          const mismatchedSnakeStorage = new Storage({
-            projectId: PROJECT_ID,
-            authClient: new GoogleAuth({
-              authClient: new Compute(),
-              clientOptions: {universe_domain: OTHER_UNIVERSE},
-            }),
-          });
-          const mismatchedSnakeRequest = sandbox.stub(
-            mismatchedSnakeStorage.storageTransport.authClient,
-            'request',
-          );
-          await assert.rejects(mismatchedSnakeStorage.getBuckets(), MISMATCH);
-          assert.strictEqual(mismatchedSnakeRequest.called, false);
+            await defaultComputeStorage.getBuckets();
+            assert.strictEqual(defaultRequestStub.calledOnce, true);
 
-          const mismatchedDefaultCamelStorage = new Storage({
-            projectId: PROJECT_ID,
-            universeDomain: OTHER_UNIVERSE,
-            authClient: new GoogleAuth({
+            const customComputeStorage = new Storage({
+              projectId: PROJECT_ID,
+              universeDomain: OTHER_UNIVERSE,
               authClient: new Compute(),
-              clientOptions: {universeDomain: DEFAULT_UNIVERSE},
-            }),
-          });
-          const mismatchedDefaultCamelRequest = sandbox.stub(
-            mismatchedDefaultCamelStorage.storageTransport.authClient,
-            'request',
-          );
-          await assert.rejects(
-            mismatchedDefaultCamelStorage.getBuckets(),
-            MISMATCH,
-          );
-          assert.strictEqual(mismatchedDefaultCamelRequest.called, false);
+            });
+            const customRequestStub = sandbox
+              .stub(customComputeStorage.storageTransport.authClient, 'request')
+              .resolves({data: {items: []}, headers: new Headers()} as never);
 
-          const mismatchedDefaultSnakeStorage = new Storage({
-            projectId: PROJECT_ID,
-            universeDomain: OTHER_UNIVERSE,
-            authClient: new GoogleAuth({
-              authClient: new Compute(),
-              clientOptions: {universe_domain: DEFAULT_UNIVERSE},
-            }),
+            await customComputeStorage.getBuckets();
+            assert.strictEqual(customRequestStub.calledOnce, true);
           });
-          const mismatchedDefaultSnakeRequest = sandbox.stub(
-            mismatchedDefaultSnakeStorage.storageTransport.authClient,
-            'request',
-          );
-          await assert.rejects(
-            mismatchedDefaultSnakeStorage.getBuckets(),
-            MISMATCH,
-          );
-          assert.strictEqual(mismatchedDefaultSnakeRequest.called, false);
 
-          const matchingCamelStorage = new Storage({
-            projectId: PROJECT_ID,
-            universeDomain: OTHER_UNIVERSE,
-            authClient: new GoogleAuth({
-              authClient: new Compute(),
-              clientOptions: {universeDomain: OTHER_UNIVERSE},
-            }),
-          });
-          const matchingCamelRequest = sandbox
-            .stub(matchingCamelStorage.storageTransport.authClient, 'request')
-            .resolves({data: {items: []}, headers: new Headers()} as never);
-          await matchingCamelStorage.getBuckets();
-          assert.strictEqual(matchingCamelRequest.calledOnce, true);
+          it('should validate explicit non-default Compute universeDomain overrides without querying the metadata server', async () => {
+            const mismatchedStorage = new Storage({
+              projectId: PROJECT_ID,
+              authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
+            });
+            const mismatchedRequestStub = sandbox.stub(
+              mismatchedStorage.storageTransport.authClient,
+              'request',
+            );
 
-          const matchingSnakeStorage = new Storage({
-            projectId: PROJECT_ID,
-            universeDomain: OTHER_UNIVERSE,
-            authClient: new GoogleAuth({
-              authClient: new Compute(),
-              clientOptions: {universe_domain: OTHER_UNIVERSE},
-            }),
+            await assert.rejects(mismatchedStorage.getBuckets(), MISMATCH);
+            assert.strictEqual(mismatchedRequestStub.called, false);
+
+            const matchingStorage = new Storage({
+              projectId: PROJECT_ID,
+              universeDomain: OTHER_UNIVERSE,
+              authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
+            });
+            const matchingRequestStub = sandbox
+              .stub(matchingStorage.storageTransport.authClient, 'request')
+              .resolves({data: {items: []}, headers: new Headers()} as never);
+
+            await matchingStorage.getBuckets();
+            assert.strictEqual(matchingRequestStub.calledOnce, true);
           });
-          const matchingSnakeRequest = sandbox
-            .stub(matchingSnakeStorage.storageTransport.authClient, 'request')
-            .resolves({data: {items: []}, headers: new Headers()} as never);
-          await matchingSnakeStorage.getBuckets();
-          assert.strictEqual(matchingSnakeRequest.calledOnce, true);
-          assert.strictEqual(metadataLookup.called, false);
-          assert.strictEqual(metadataUniverse.called, false);
+
+          it('should validate explicit googleAuth.clientOptions overrides for Compute credentials without querying the metadata server', async () => {
+            const mismatchedStorage = new Storage({
+              projectId: PROJECT_ID,
+              authClient: new GoogleAuth({
+                authClient: new Compute(),
+                clientOptions: {universeDomain: OTHER_UNIVERSE},
+              }),
+            });
+            const mismatchedRequestStub = sandbox.stub(
+              mismatchedStorage.storageTransport.authClient,
+              'request',
+            );
+
+            await assert.rejects(mismatchedStorage.getBuckets(), MISMATCH);
+            assert.strictEqual(mismatchedRequestStub.called, false);
+
+            const matchingStorage = new Storage({
+              projectId: PROJECT_ID,
+              universeDomain: OTHER_UNIVERSE,
+              authClient: new GoogleAuth({
+                authClient: new Compute(),
+                clientOptions: {universe_domain: OTHER_UNIVERSE},
+              }),
+            });
+            const matchingRequestStub = sandbox
+              .stub(matchingStorage.storageTransport.authClient, 'request')
+              .resolves({data: {items: []}, headers: new Headers()} as never);
+
+            await matchingStorage.getBuckets();
+            assert.strictEqual(matchingRequestStub.calledOnce, true);
+          });
         });
 
         it('should allow PassThroughClient for emulator workflows without universe mismatch', async () => {
