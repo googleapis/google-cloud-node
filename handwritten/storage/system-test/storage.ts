@@ -117,6 +117,8 @@ describe('storage', function () {
     await bucket.create();
     const data = await pubsub.createTopic(generateName());
     topic = data[0];
+    storage.projectId ||=
+      await storage.storageTransport.authClient.getProjectId();
     const [serviceAccount] = await storage.getServiceAccount();
     await topic.iam.setPolicy({
       bindings: [
