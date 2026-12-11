@@ -43,6 +43,23 @@ describe('getCredentials', () => {
     });
   });
 
+  it('should return universeDomain and privateKeyId from .json keyFile when present', async () => {
+    const creds = {
+      private_key: 'private-key',
+      private_key_id: 'key-id-123',
+      client_email: 'client-email',
+      universe_domain: 'example.com',
+    };
+    const keyPath = writeTempFile('key-universe.json', JSON.stringify(creds));
+    const credentials = await getCredentials(keyPath);
+    assert.deepStrictEqual(credentials, {
+      privateKey: creds.private_key,
+      privateKeyId: 'key-id-123',
+      clientEmail: creds.client_email,
+      universeDomain: 'example.com',
+    });
+  });
+
   it('should throw if private_key is missing from JSON', async () => {
     const creds = {client_email: 'client-email'};
     const keyPath = writeTempFile('key-no-pk.json', JSON.stringify(creds));
