@@ -15,7 +15,13 @@
 import * as assert from 'assert';
 import {afterEach, beforeEach, describe, it} from 'mocha';
 import * as sinon from 'sinon';
-import {Client, Pool, Query, QueryResult} from '../../src/index.js';
+import {
+  Client,
+  Pool,
+  Query,
+  QueryResult,
+  TypeOverrides,
+} from '../../src/index.js';
 import {Pool as NativePool} from '../../src/lib/native.js';
 import {createMockPool} from './mock_native.js';
 
@@ -695,11 +701,20 @@ describe('Pool Class', () => {
       await pool.end();
     });
 
-    it('should retain and return client to idle pool when pool.query() encounters a query execution error', async () => {
+    it('should destroy client when pool.query() encounters a query execution error', async () => {
       const pool = new Pool({
         project: 'p',
         instance: 'i',
         database: 'd',
+      });
+
+      let releaseErr: Error | null | undefined;
+      let removedCount = 0;
+      pool.on('release', err => {
+        releaseErr = err;
+      });
+      pool.on('remove', () => {
+        removedCount++;
       });
 
       const origQuery = Client.prototype.query;
@@ -716,12 +731,21 @@ describe('Pool Class', () => {
         Client.prototype.query = origQuery;
       }
 
-      // Client should NOT be destroyed; it should be returned to idle pool
+      // Errored client should be destroyed instead of returned to idle pool
+      assert.ok(releaseErr instanceof Error);
+      assert.strictEqual(releaseErr?.message, 'Table not found: users');
+      assert.strictEqual(removedCount, 1);
       assert.strictEqual(
         pool.idleCount,
-        1,
-        'Client should be returned to idle pool',
+        0,
+        'Errored client should not be returned to idle pool',
       );
+      assert.strictEqual(pool.totalCount, 0);
+
+      // Pool remains healthy for subsequent queries on a fresh client
+      const res = await pool.query('SELECT 1');
+      assert.strictEqual(res.rowCount, 1);
+      assert.strictEqual(pool.idleCount, 1);
       assert.strictEqual(pool.totalCount, 1);
 
       await pool.end();
@@ -1204,6 +1228,338 @@ describe('Pool Class', () => {
       await client.end();
       assert.strictEqual(removeEmitted, true);
       assert.strictEqual(pool.totalCount, 0);
+      await pool.end();
+    });
+
+    it('should destroy client released with an open transaction (txStatus T) instead of reusing it', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+      await clientA.query('BEGIN');
+      assert.strictEqual(clientA.txStatus, 'T');
+
+      let removedClient: Client | undefined;
+      pool.on('remove', c => {
+        removedClient = c;
+      });
+
+      await clientA.release();
+
+      assert.strictEqual(removedClient, clientA);
+      assert.strictEqual(clientA.isEnded, true);
+      assert.strictEqual(pool.totalCount, 0);
+      assert.strictEqual(pool.idleCount, 0);
+
+      const clientB = await pool.connect();
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(clientB.txStatus, 'I');
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should deliver a fresh client to queued waiter when active client is released with open transaction', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+      await clientA.query('BEGIN');
+      assert.strictEqual(clientA.txStatus, 'T');
+
+      const waiterPromise = pool.connect();
+      assert.strictEqual(pool.waitingCount, 1);
+
+      await clientA.release();
+      const clientB = await waiterPromise;
+
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(clientA.isEnded, true);
+      assert.strictEqual(clientB.txStatus, 'I');
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should destroy client released with an aborted transaction (txStatus E)', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+      });
+
+      const clientA = await pool.connect();
+      await clientA.query('BEGIN');
+      try {
+        await clientA.query('FAIL_QUERY');
+        assert.fail('Expected query to fail');
+      } catch {
+        // Expected
+      }
+      assert.strictEqual(clientA.txStatus, 'E');
+
+      await clientA.release();
+
+      assert.strictEqual(clientA.isEnded, true);
+      assert.strictEqual(pool.totalCount, 0);
+      assert.strictEqual(pool.idleCount, 0);
+
+      const clientB = await pool.connect();
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(clientB.txStatus, 'I');
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should reuse client cleanly after COMMIT or ROLLBACK returns txStatus to I', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+      });
+
+      const client1 = await pool.connect();
+      await client1.query('BEGIN');
+      await client1.query('SELECT 1');
+      await client1.query('COMMIT');
+      assert.strictEqual(client1.txStatus, 'I');
+      await client1.release();
+
+      assert.strictEqual(pool.idleCount, 1);
+      const client2 = await pool.connect();
+      assert.strictEqual(client2, client1);
+
+      await client2.query('BEGIN');
+      await client2.query('ROLLBACK');
+      await client2.release();
+
+      assert.strictEqual(pool.idleCount, 1);
+      const client3 = await pool.connect();
+      assert.strictEqual(client3, client1);
+      await client3.release();
+      await pool.end();
+    });
+
+    it('should destroy client released after session-level SET, RESET, DISCARD, set_config, or type parser mutations', async () => {
+      const sharedTypes = new TypeOverrides();
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        types: sharedTypes,
+      });
+
+      const dirtyQueries = [
+        'SET READONLY = true',
+        'SELECT 1; SET statement_timeout = 100',
+        'RESET ALL',
+        'DISCARD ALL',
+        "SELECT set_config('statement_timeout', '100', false)",
+      ];
+
+      for (const sql of dirtyQueries) {
+        const clientA = await pool.connect();
+        await clientA.query(sql);
+        await clientA.release();
+
+        assert.strictEqual(clientA.isEnded, true, `Failed for SQL: ${sql}`);
+        assert.strictEqual(pool.totalCount, 0, `Failed for SQL: ${sql}`);
+        assert.strictEqual(pool.idleCount, 0, `Failed for SQL: ${sql}`);
+      }
+
+      // Mutating type parsers via client.setTypeParser() marks session dirty without mutating shared PoolConfig.types
+      const customParserA = (val: string) => `a_${val}`;
+      const clientWithParser = await pool.connect();
+      clientWithParser.setTypeParser(16, customParserA);
+      await clientWithParser.release();
+      assert.strictEqual(clientWithParser.isEnded, true);
+      assert.strictEqual(pool.totalCount, 0);
+
+      // Direct mutation via client.types.setTypeParser() must also mark session dirty and stay isolated
+      const customParserB = (val: string) => `b_${val}`;
+      const clientWithDirectTypes = await pool.connect();
+      assert.notStrictEqual(
+        clientWithDirectTypes.getTypeParser(16),
+        customParserA,
+      );
+      clientWithDirectTypes.types.setTypeParser(16, customParserB);
+      await clientWithDirectTypes.release();
+      assert.strictEqual(clientWithDirectTypes.isEnded, true);
+      assert.strictEqual(pool.totalCount, 0);
+
+      // Next borrower does not inherit either parser override
+      const cleanClient = await pool.connect();
+      assert.notStrictEqual(cleanClient.getTypeParser(16), customParserA);
+      assert.notStrictEqual(cleanClient.getTypeParser(16), customParserB);
+      await cleanClient.release();
+
+      await pool.end();
+    });
+
+    it('should NOT mark client dirty for UPDATE ... SET or baseline SET/setTypeParser in onConnect', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        onConnect: async client => {
+          await client.query('SET statement_timeout = 5000');
+          client.setTypeParser(16, val => val === 'true');
+        },
+      });
+
+      const client1 = await pool.connect();
+      await client1.query("UPDATE users SET name = 'alice' WHERE id = 1");
+      await client1.release();
+
+      assert.strictEqual(pool.idleCount, 1);
+      const client2 = await pool.connect();
+      assert.strictEqual(client2, client1);
+      await client2.release();
+      await pool.end();
+    });
+
+    it('should destroy client released with in-flight and queued queries without blocking next borrower', async () => {
+      let resolveBlockedExecute!: () => void;
+      const blockedExecutePromise = new Promise<void>(resolve => {
+        resolveBlockedExecute = resolve;
+      });
+
+      let createdCount = 0;
+      poolStub.restore();
+      poolStub = sinon.stub(NativePool, 'create').callsFake(async () => {
+        createdCount++;
+        const mockPool = createMockPool();
+        if (createdCount === 1) {
+          const nativeConn = await mockPool.createConnection();
+          const origExecute = nativeConn.execute.bind(nativeConn);
+          nativeConn.execute = async req => {
+            const sql = typeof req === 'string' ? req : req.sql;
+            if (sql === 'SELECT SLOW') {
+              await blockedExecutePromise;
+            }
+            return origExecute(req);
+          };
+        }
+        return mockPool;
+      });
+
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+      const slowQuery = clientA.query('SELECT SLOW');
+      const queuedQuery = clientA.query('SELECT 1');
+
+      // Borrower B waits while pool is at max=1
+      const borrowerBPromise = pool.connect();
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Borrower A times out and releases client while queries are still in-flight/queued
+      await clientA.release();
+
+      assert.strictEqual(clientA.isEnded, true);
+
+      // Queued query must be cancelled rather than running after release
+      await assert.rejects(async () => {
+        await queuedQuery;
+      }, /Client was closed and is not queryable/);
+
+      // Borrower B receives a fresh client and executes immediately while slowQuery is still blocked
+      const clientB = await borrowerBPromise;
+      assert.notStrictEqual(clientB, clientA);
+      const resB = await clientB.query('SELECT 1');
+      assert.strictEqual(resB.rowCount, 1);
+      await clientB.release();
+
+      // Unblock slowQuery so test finishes cleanly
+      resolveBlockedExecute();
+      await Promise.allSettled([slowQuery]);
+      await pool.end();
+    });
+
+    it('should destroy client when pool.query() leaves open transaction or session SET even on success', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      await pool.query('BEGIN');
+      assert.strictEqual(pool.totalCount, 0);
+      assert.strictEqual(pool.idleCount, 0);
+
+      await pool.query('SET READONLY = true');
+      assert.strictEqual(pool.totalCount, 0);
+      assert.strictEqual(pool.idleCount, 0);
+
+      // Next clean query gets a fresh client and returns it to idle pool
+      const res = await pool.query('SELECT 1');
+      assert.strictEqual(res.rowCount, 1);
+      assert.strictEqual(pool.totalCount, 1);
+      assert.strictEqual(pool.idleCount, 1);
+
+      await pool.end();
+    });
+
+    it('should destroy dirty client released via callback done() and hand fresh client to waiter', done => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      pool.connect((errA, clientA, doneA) => {
+        assert.ifError(errA);
+        assert.ok(clientA);
+
+        // Queue second borrower
+        pool.connect((errB, clientB, doneB) => {
+          assert.ifError(errB);
+          assert.ok(clientB);
+          assert.notStrictEqual(clientB, clientA);
+          assert.strictEqual(clientA!.isEnded, true);
+          assert.strictEqual(clientB!.txStatus, 'I');
+          doneB!();
+          void pool.end().then(() => done());
+        });
+
+        void clientA!.query('BEGIN').then(() => {
+          doneA!();
+        });
+      });
+    });
+
+    it('should evict an idle client if it is found dirty on checkout', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+      });
+
+      const clientA = await pool.connect();
+      await clientA.release();
+      assert.strictEqual(pool.idleCount, 1);
+
+      // Simulate state corruption on an idle client
+      clientA.txStatus = 'T';
+
+      const clientB = await pool.connect();
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(clientA.isEnded, true);
+      assert.strictEqual(clientB.txStatus, 'I');
+      await clientB.release();
       await pool.end();
     });
   });
