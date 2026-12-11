@@ -5,6 +5,14 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigquery?activeTab=versions
 
+## [9.7.1](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.7.0...bigquery-v9.7.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **bigquery:** Require default endpoint for Arrow Storage Read client ([#10065](https://github.com/googleapis/google-cloud-node/issues/10065)) ([9aa1e29](https://github.com/googleapis/google-cloud-node/commit/9aa1e299f15278d34ccce798e1e14b9dead24ec7))
+* **bigquery:** Resolve and forward universeDomain from options and env ([#10054](https://github.com/googleapis/google-cloud-node/issues/10054)) ([c06e79d](https://github.com/googleapis/google-cloud-node/commit/c06e79d4c935f1daae55d0f7ac3735817de76b35))
+
 ## [9.7.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.6.1...bigquery-v9.7.0) (2026-12-07)
 
 

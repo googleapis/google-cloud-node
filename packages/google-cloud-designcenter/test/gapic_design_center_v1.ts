@@ -4560,6 +4560,150 @@ describe('v1.DesignCenterClient', () => {
     });
   });
 
+  describe('fetchSharedTemplateRevisionAssessmentReport', () => {
+    it('invokes fetchSharedTemplateRevisionAssessmentReport without error', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse(),
+      );
+      client.innerApiCalls.fetchSharedTemplateRevisionAssessmentReport =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.fetchSharedTemplateRevisionAssessmentReport(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .fetchSharedTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .fetchSharedTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes fetchSharedTemplateRevisionAssessmentReport without error using callback', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse(),
+      );
+      client.innerApiCalls.fetchSharedTemplateRevisionAssessmentReport =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.fetchSharedTemplateRevisionAssessmentReport(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.designcenter.v1.IFetchSharedTemplateRevisionAssessmentReportResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .fetchSharedTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .fetchSharedTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes fetchSharedTemplateRevisionAssessmentReport with error', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.fetchSharedTemplateRevisionAssessmentReport =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.fetchSharedTemplateRevisionAssessmentReport(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .fetchSharedTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .fetchSharedTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes fetchSharedTemplateRevisionAssessmentReport with closed client', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.fetchSharedTemplateRevisionAssessmentReport(request),
+        expectedError,
+      );
+    });
+  });
+
   describe('getCatalogTemplateRevision', () => {
     it('invokes getCatalogTemplateRevision without error', async () => {
       const client = new designcenterModule.v1.DesignCenterClient({
@@ -4694,6 +4838,150 @@ describe('v1.DesignCenterClient', () => {
       });
       await assert.rejects(
         client.getCatalogTemplateRevision(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('fetchCatalogTemplateRevisionAssessmentReport', () => {
+    it('invokes fetchCatalogTemplateRevisionAssessmentReport without error', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse(),
+      );
+      client.innerApiCalls.fetchCatalogTemplateRevisionAssessmentReport =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.fetchCatalogTemplateRevisionAssessmentReport(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .fetchCatalogTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .fetchCatalogTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes fetchCatalogTemplateRevisionAssessmentReport without error using callback', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse(),
+      );
+      client.innerApiCalls.fetchCatalogTemplateRevisionAssessmentReport =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.fetchCatalogTemplateRevisionAssessmentReport(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.designcenter.v1.IFetchCatalogTemplateRevisionAssessmentReportResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .fetchCatalogTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .fetchCatalogTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes fetchCatalogTemplateRevisionAssessmentReport with error', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.fetchCatalogTemplateRevisionAssessmentReport =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.fetchCatalogTemplateRevisionAssessmentReport(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .fetchCatalogTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .fetchCatalogTemplateRevisionAssessmentReport as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes fetchCatalogTemplateRevisionAssessmentReport with closed client', async () => {
+      const client = new designcenterModule.v1.DesignCenterClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.fetchCatalogTemplateRevisionAssessmentReport(request),
         expectedError,
       );
     });
