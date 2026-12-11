@@ -100,7 +100,7 @@ import {
   CLOUD_RESOURCE_HEADER,
   addLeaderAwareRoutingHeader,
 } from './common';
-import {finished, Duplex, Readable, Transform} from 'stream';
+import {Duplex, Readable, Transform} from 'stream';
 import {PreciseDate} from '@google-cloud/precise-date';
 import {EnumKey, RequestConfig, TranslateEnumKeys, Spanner} from '.';
 import {toArray} from './helper';
@@ -3271,40 +3271,99 @@ class Database extends common.GrpcServiceObject {
         ...getQueryTraceConfig(query),
       },
       span => {
-        this.sessionFactory_.getSession((err, session) => {
+        let spanEnded = false;
+        const endSpan = (err?: Error | null) => {
+          if (spanEnded) {
+            return;
+          }
+          spanEnded = true;
           if (err) {
             setSpanError(span, err);
+          }
+          span.end();
+        };
+
+        let dataStream: PartialResultStream | undefined;
+        let snapshot: Snapshot | undefined;
+        let settled = false;
+
+        // Cancel the underlying query stream and end the snapshot synchronously
+        // when the caller stops consuming early (`stream.destroy()`, or the
+        // documented `this.end()` inside a 'data' handler) so subsequent rows
+        // in the same chunk cannot write after end/destroy.
+        const stopEarly = (destroyErr?: Error | null) => {
+          if (!settled) {
+            settled = true;
+            if (dataStream) {
+              dataStream.unpipe(proxyStream);
+              if (!dataStream.destroyed) {
+                dataStream.destroy();
+              }
+            }
+            snapshot?.end();
+          }
+          endSpan(destroyErr);
+        };
+
+        const originalDestroy = proxyStream._destroy;
+        proxyStream._destroy = function (
+          destroyErr: Error | null,
+          callback: (error?: Error | null) => void,
+        ) {
+          stopEarly(destroyErr);
+          if (typeof originalDestroy === 'function') {
+            originalDestroy.call(this, destroyErr, callback);
+          } else {
+            callback(destroyErr);
+          }
+        };
+
+        const originalEnd = proxyStream.end;
+        proxyStream.end = function (this: Transform, ...args: unknown[]) {
+          stopEarly();
+          return Reflect.apply(originalEnd, this, args);
+        } as typeof proxyStream.end;
+
+        this.sessionFactory_.getSession((err, session) => {
+          if (settled || proxyStream.destroyed || !proxyStream.writable) {
+            endSpan();
+            return;
+          }
+
+          if (err) {
+            settled = true;
+            endSpan(err);
             proxyStream.destroy(err);
-            span.end();
             return;
           }
 
           span.addEvent('Using Session', {'session.id': session?.id});
 
-          const snapshot = session!.snapshot(options, this.queryOptions_);
+          snapshot = session!.snapshot(options, this.queryOptions_);
+          dataStream = snapshot.runStream(query);
 
-          const dataStream = snapshot.runStream(query);
-
-          const endListener = () => {
-            snapshot.end();
-          };
           dataStream
-            .once('error', err => {
-              setSpanError(span, err);
-              proxyStream.destroy(err);
-              snapshot.end();
+            .on('error', streamErr => {
+              if (settled) {
+                return;
+              }
+              settled = true;
+              snapshot!.end();
+              endSpan(streamErr);
+              if (!proxyStream.destroyed && proxyStream.writable) {
+                proxyStream.destroy(streamErr);
+              }
             })
             .on('stats', stats => proxyStream.emit('stats', stats))
             .on('response', response => proxyStream.emit('response', response))
-            .once('end', endListener)
+            .once('end', () => {
+              if (!settled) {
+                settled = true;
+                snapshot!.end();
+              }
+              endSpan();
+            })
             .pipe(proxyStream);
-        });
-
-        finished(proxyStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
         });
 
         return proxyStream as PartialResultStream;

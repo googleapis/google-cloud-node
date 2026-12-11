@@ -1805,6 +1805,36 @@ describe('Database', () => {
 
       fakeStream.destroy(fakeError);
     });
+
+    it('ends span cleanly without error on early destroy, unconsumed end, and late stream error', done => {
+      const proxyStream = database.runStream(QUERY);
+      proxyStream.destroy();
+      fakeStream.emit('error', new Error('late stream error'));
+
+      // Also verify unconsumed end() before getSession resolves does not leak a span.
+      let sessionCb:
+        ((err: Error | null, session?: FakeSession) => void) | undefined;
+      getSessionStub.onSecondCall().callsFake(cb => {
+        sessionCb = cb;
+      });
+      const endedEarly = database.runStream(QUERY);
+      endedEarly.end();
+      sessionCb!(new Error('late session error'));
+
+      setImmediate(() => {
+        const spans = traceExporter.getFinishedSpans();
+        assert.strictEqual(spans.length, 2, 'Exactly 2 spans expected');
+        for (const span of spans) {
+          assert.strictEqual(span.name, 'CloudSpanner.Database.runStream');
+          assert.strictEqual(
+            span.status.code,
+            SpanStatusCode.UNSET,
+            `Expected UNSET status on clean early stop, got ${span.status.code}: ${span.status.message}`,
+          );
+        }
+        done();
+      });
+    });
   });
 
   describe('runPartitionedUpdate', () => {

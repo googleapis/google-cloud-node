@@ -2069,7 +2069,10 @@ export class Snapshot extends EventEmitter {
 
       if (resultStream instanceof Stream) {
         finished(resultStream, err => {
-          if (err) {
+          if (
+            err &&
+            (err as NodeJS.ErrnoException).code !== 'ERR_STREAM_PREMATURE_CLOSE'
+          ) {
             setSpanError(span, err);
           }
           span.end();
