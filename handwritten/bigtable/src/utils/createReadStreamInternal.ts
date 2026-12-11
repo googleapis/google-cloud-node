@@ -125,7 +125,7 @@ export function createReadStreamInternal(
   // The key of the last row that was emitted by the per attempt pipeline
   // Note: this must be updated from the operation level userStream to avoid referencing buffered rows that will be
   // discarded in the per attempt subpipeline (rowStream)
-  let lastRowKey: Bytes = '';
+  let lastRowKey: Bytes | undefined;
   let rowsRead = 0;
   const userStream = new TimedStream({
     transformHook(event, _encoding, callback) {
@@ -150,7 +150,8 @@ export function createReadStreamInternal(
       }
       const {row, rawRowKey} = event;
       if (
-        TableUtils.lessThanOrEqualTo(rawRowKey as string, lastRowKey as string)
+        typeof lastRowKey !== 'undefined' &&
+        TableUtils.lessThanOrEqualTo(rawRowKey, lastRowKey)
       ) {
         /*
         Sometimes duplicate rows reach this point. To avoid delivering
@@ -236,7 +237,7 @@ export function createReadStreamInternal(
       },
     };
 
-    if (lastRowKey) {
+    if (typeof lastRowKey !== 'undefined') {
       // Readjust and/or remove ranges based on previous valid row reads.
       // Iterate backward since items may need to be removed.
       for (let index = ranges.length - 1; index >= 0; index--) {
@@ -249,14 +250,11 @@ export function createReadStreamInternal(
           : range.end;
         const startKeyIsRead =
           !startValue ||
-          TableUtils.lessThanOrEqualTo(
-            startValue as string,
-            lastRowKey as string,
-          );
+          TableUtils.lessThanOrEqualTo(startValue as Bytes, lastRowKey);
         const endKeyIsNotRead =
           !endValue ||
           (endValue as Buffer).length === 0 ||
-          TableUtils.lessThan(lastRowKey as string, endValue as string);
+          TableUtils.lessThan(lastRowKey, endValue as Bytes);
         if (startKeyIsRead) {
           if (endKeyIsNotRead) {
             // EndKey is not read, reset the range to start from lastRowKey open
@@ -273,7 +271,7 @@ export function createReadStreamInternal(
 
       // Remove rowKeys already read.
       rowKeys = rowKeys.filter(rowKey =>
-        TableUtils.greaterThan(rowKey, lastRowKey as string),
+        TableUtils.greaterThan(rowKey, lastRowKey!),
       );
 
       // If there was a row limit in the original request and

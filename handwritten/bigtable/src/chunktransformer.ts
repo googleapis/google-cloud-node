@@ -109,10 +109,12 @@ export class ChunkTransformer extends Transform {
     this.reset();
   }
 
-  private static toRawRowKey(bytes: Bytes): Bytes {
+  // Reuse convertFromBytes with decode: false to normalize Buffer or base64
+  // string keys to raw bytes while remaining compatible with test stubs.
+  private static toRawRowKey(bytes: Bytes): Buffer {
     return Mutation.convertFromBytes(bytes, {
       userOptions: {decode: false},
-    }) as Bytes;
+    });
   }
 
   /**
@@ -288,7 +290,7 @@ export class ChunkTransformer extends Transform {
    */
   validateNewRow(chunk: Chunk, newRowKey: string | Buffer): void {
     const row = this.row;
-    const lastRowKey = this.lastRowKey;
+    const lastRowKey = this.lastRowKey as Bytes | undefined;
     let errorMessage: string | undefined;
 
     if (typeof row!.key !== 'undefined') {
@@ -303,10 +305,10 @@ export class ChunkTransformer extends Transform {
       errorMessage = 'A new row cannot be reset';
     } else if (
       typeof lastRowKey !== 'undefined' &&
-      TableUtils.compare(newRowKey as string, lastRowKey as string) <= 0
+      TableUtils.compare(newRowKey, lastRowKey) <= 0
     ) {
       errorMessage =
-        TableUtils.compare(newRowKey as string, lastRowKey as string) === 0
+        TableUtils.compare(newRowKey, lastRowKey) === 0
           ? 'A commit happened but the same key followed'
           : 'A row key must be strictly increasing';
     } else if (!chunk.familyName) {
@@ -334,7 +336,7 @@ export class ChunkTransformer extends Transform {
       if (
         newRawRowKey &&
         newRawRowKey.length !== 0 &&
-        TableUtils.compare(newRawRowKey as string, oldRawRowKey as string) !== 0
+        TableUtils.compare(newRawRowKey, oldRawRowKey) !== 0
       ) {
         this.destroy(
           new TransformError({
