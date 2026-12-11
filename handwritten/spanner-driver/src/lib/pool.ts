@@ -58,10 +58,15 @@ export class Pool extends EventEmitter {
   /** Queue of idle Client instances available for immediate checkout. */
   private idleClients: Array<{client: Client; timer?: NodeJS.Timeout}> = [];
 
-  /** Internal metadata tracking client creation time and checkout count. */
+  /** Internal metadata tracking client creation time, checkout count, active generation, and current handle. */
   private clientMeta = new WeakMap<
     Client,
-    {checkoutCount: number; createdAt: number}
+    {
+      checkoutCount: number;
+      createdAt: number;
+      checkoutGeneration: number;
+      activeHandle?: Client;
+    }
   >();
 
   /** Pending acquirers waiting for a client when totalCount >= max. */
@@ -141,11 +146,12 @@ export class Pool extends EventEmitter {
   ): Promise<Client> | void {
     if (callback) {
       this._doConnect()
-        .then(client =>
+        .then(client => {
+          const release = client.release;
           callback(null, client, (releaseErr?: boolean | Error) => {
-            void client.release(releaseErr);
-          }),
-        )
+            void release(releaseErr);
+          });
+        })
         .catch(err => callback(err, undefined, () => {}));
       return;
     }
@@ -175,9 +181,9 @@ export class Pool extends EventEmitter {
         continue;
       }
 
-      this.attachReleaseWrapper(item.client);
-      this.emit('acquire', item.client);
-      return item.client;
+      const handle = this.createCheckoutHandle(item.client);
+      this.emit('acquire', handle);
+      return handle;
     }
 
     // 2. Create a new client if pool capacity allows
@@ -187,13 +193,19 @@ export class Pool extends EventEmitter {
         : this.config;
       const client = new Client(clientConfig);
       this.allClients.add(client);
-      this.clientMeta.set(client, {checkoutCount: 0, createdAt: Date.now()});
+      this.clientMeta.set(client, {
+        checkoutCount: 0,
+        createdAt: Date.now(),
+        checkoutGeneration: 0,
+      });
 
       // Remove dead client on background error and forward to pool error listener if attached
       client.on('error', (err: Error) => {
+        const emittedClient =
+          this.clientMeta.get(client)?.activeHandle ?? client;
         this.removeClient(client);
         if (this.listenerCount('error') > 0) {
-          this.emit('error', err, client);
+          this.emit('error', err, emittedClient);
         }
       });
 
@@ -216,9 +228,9 @@ export class Pool extends EventEmitter {
 
       // Emit 'connect' lifecycle event (synchronous / non-blocking EventEmitter notification)
       this.emit('connect', client);
-      this.attachReleaseWrapper(client);
-      this.emit('acquire', client);
-      return client;
+      const handle = this.createCheckoutHandle(client);
+      this.emit('acquire', handle);
+      return handle;
     }
 
     // 3. Queue acquisition request if max clients reached
@@ -284,20 +296,18 @@ export class Pool extends EventEmitter {
   }
 
   /**
-   * Binds a pool release handler to `client.release` on checked-out Client instances.
+   * Creates a per-checkout Proxy handle for a pooled `Client` with its own lease-bound `release` method.
    *
-   * While a standalone Client delegates `release()` directly to `client.end()` to close
-   * its connection, a pooled Client must notify this Pool instance upon release so it can:
-   * 1. Check if the connection errored or reached maxUses / maxLifetimeSeconds limits.
-   * 2. Hand the client immediately to pending requesters in `waitQueue` (FIFO).
-   * 3. Or return the client to `idleClients` (LIFO) and schedule `idleTimeoutMillis` eviction.
-   * 4. Emit the pool `'release'` event.
-   *
+   * Each checkout receives a distinct handle whose `release` method is permanently bound to that
+   * checkout's generation token. Once released (or once the underlying client is removed), any
+   * subsequent call to that handle's `release()` safely no-ops and cannot release a later borrower's
+   * checkout, even after `await client.release()` or re-acquisition from the idle pool.
    */
-  private attachReleaseWrapper(client: Client): void {
-    let released = false;
+  private createCheckoutHandle(client: Client): Client {
+    const meta = this.clientMeta.get(client)!;
+    const checkoutGeneration = ++meta.checkoutGeneration;
 
-    client.release = ((
+    let releaseFn = ((
       err?: boolean | Error | ((err: Error | null) => void),
     ): Promise<void> | void => {
       let callback: ((err: Error | null) => void) | undefined;
@@ -309,33 +319,35 @@ export class Pool extends EventEmitter {
         isErrored = true;
       }
 
-      if (released) {
+      if (meta.checkoutGeneration !== checkoutGeneration) {
+        process.emitWarning(
+          'Release called on client which has already been released to the pool.',
+          {code: 'SPANNER_POOL_DUPLICATE_RELEASE'},
+        );
         if (callback) {
           callback(null);
           return;
         }
         return Promise.resolve();
       }
-      released = true;
+      // Invalidate this checkout's lease immediately so any duplicate or stale
+      // invocation of this handle's release() is ignored.
+      meta.checkoutGeneration++;
+      meta.activeHandle = undefined;
 
       const doRelease = async (): Promise<void> => {
         if (!this.allClients.has(client)) {
           return;
         }
 
-        const meta = this.clientMeta.get(client);
-        if (meta) {
-          meta.checkoutCount++;
-        }
+        meta.checkoutCount++;
 
         const isExpiredByUses =
           this.options.maxUses > 0 &&
-          meta !== undefined &&
           meta.checkoutCount >= this.options.maxUses;
 
         const isExpiredByLifetime =
           this.options.maxLifetimeSeconds > 0 &&
-          meta !== undefined &&
           (Date.now() - meta.createdAt) / 1000 >=
             this.options.maxLifetimeSeconds;
 
@@ -348,11 +360,11 @@ export class Pool extends EventEmitter {
           !client.isConnected
         ) {
           this.removeClient(client);
-          this.emit('release', isErrored ? err : null, client);
+          this.emit('release', isErrored ? err : null, handle);
           return;
         }
 
-        this.emit('release', null, client);
+        this.emit('release', null, handle);
 
         // If callers are waiting in queue, hand client directly to next waiter
         if (this.waitQueue.length > 0) {
@@ -360,9 +372,9 @@ export class Pool extends EventEmitter {
           if (waiter.timer) {
             clearTimeout(waiter.timer);
           }
-          this.attachReleaseWrapper(client);
-          this.emit('acquire', client);
-          waiter.resolve(client);
+          const nextHandle = this.createCheckoutHandle(client);
+          this.emit('acquire', nextHandle);
+          waiter.resolve(nextHandle);
           return;
         }
 
@@ -397,6 +409,26 @@ export class Pool extends EventEmitter {
       }
       return doRelease();
     }) as typeof client.release;
+
+    const handle = new Proxy(client, {
+      get(target, prop) {
+        if (prop === 'release') {
+          return releaseFn;
+        }
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+      set(target, prop, value) {
+        if (prop === 'release') {
+          releaseFn = value;
+          return true;
+        }
+        return Reflect.set(target, prop, value, target);
+      },
+    });
+
+    meta.activeHandle = handle;
+    return handle;
   }
 
   /**
@@ -426,6 +458,12 @@ export class Pool extends EventEmitter {
       return;
     }
     this.allClients.delete(client);
+    const meta = this.clientMeta.get(client);
+    const emittedClient = meta?.activeHandle ?? client;
+    if (meta) {
+      meta.checkoutGeneration++;
+      meta.activeHandle = undefined;
+    }
     const idx = this.idleClients.findIndex(item => item.client === client);
     if (idx !== -1) {
       const [{timer}] = this.idleClients.splice(idx, 1);
@@ -435,7 +473,7 @@ export class Pool extends EventEmitter {
     }
 
     void client.end();
-    this.emit('remove', client);
+    this.emit('remove', emittedClient);
 
     if (this.isEnding && this.allClients.size === 0) {
       this.finishEnd();
