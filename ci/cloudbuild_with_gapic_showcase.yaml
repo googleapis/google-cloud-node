@@ -30,7 +30,7 @@ timeout: 32400s
 steps:
   - id: 'Clone Showcase'
     name: 'gcr.io/cloud-builders/git'
-    args: ['clone', 'https://github.com/googleapis/gapic-showcase.git']
+    args: ['clone', 'https://github.com/googleapis/gapic-showcase.git', 'gapic-showcase']
 
   - id: 'Build Showcase'
     name: 'golang:1.25'
