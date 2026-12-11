@@ -5,6 +5,249 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "6.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudbuild",
+      "id": "a1dbcd1e-ee91-448f-86f7-bf0f41f25929",
+      "createTime": "2026-12-09T03:05:16.844Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/health",
+      "id": "78734e2a-67dc-4306-99ac-bc953b88b17b",
+      "createTime": "2026-12-09T03:05:16.817Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/universalledger",
+      "id": "1823c0fa-afe7-4898-98d9-2ef0341fe955",
+      "createTime": "2026-12-09T03:05:16.787Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.35.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/sql",
+      "id": "dde06f9e-9f4d-4f42-a338-ab8869240f13",
+      "createTime": "2026-12-09T03:05:16.758Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/designcenter",
+      "id": "acedeb7b-b05b-4fac-88be-9190de329ca9",
+      "createTime": "2026-12-09T03:05:16.725Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "7.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataproc",
+      "id": "458c6878-db37-4644-9b36-e202d96827c4",
+      "createTime": "2026-12-09T03:05:16.697Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.13.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable-api",
+      "id": "1ac045fd-9995-4d9e-a4dc-cf35071472bf",
+      "createTime": "2026-12-09T03:05:16.657Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "3.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/batch",
+      "id": "f5025f60-14e6-47be-a1dd-5524c8c31018",
+      "createTime": "2026-12-09T03:05:16.620Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "7.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/aiplatform",
+      "id": "a310e906-67ea-420c-ab83-498772e61599",
+      "createTime": "2026-12-09T03:05:16.578Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "a7a14b121bcf70fb364c40f10d055fb4dd216625",
+          "message": "Support universeDomain",
+          "issues": [
+            "10027"
+          ],
+          "scope": "dns"
+        }
+      ],
+      "version": "6.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dns",
+      "id": "334d4c86-4872-4e4c-ae88-d1375c05aaf1",
+      "createTime": "2026-12-09T03:05:16.541Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "86d0bfcfa5883419030dfd67b61d2eae95c05d31",
+          "message": "Update service config",
+          "issues": [
+            "10010"
+          ],
+          "scope": "error-reporting"
+        }
+      ],
+      "version": "4.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/error-reporting",
+      "id": "205aed8e-bb62-48d1-bd9f-3b2290148a6e",
+      "createTime": "2026-12-09T03:05:16.502Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "1956434a2bedb4be8ca5063d130a6eb95f728a2c",
+          "message": "Disable default metrics for custom and insecure endpoints",
+          "issues": [
+            "9954"
+          ],
+          "scope": "bigtable"
+        },
+        {
+          "type": "fix",
+          "sha": "4de5e9714b5761894067b5c3cbc744b0ee17d263",
+          "message": "Resolve and propagate universeDomain across clients",
+          "issues": [
+            "9953"
+          ],
+          "scope": "bigtable"
+        }
+      ],
+      "version": "7.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable",
+      "id": "c945d970-83cd-400f-a314-07ae127a752a",
+      "createTime": "2026-12-09T03:05:16.464Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "9aa1e299f15278d34ccce798e1e14b9dead24ec7",
+          "message": "Require default endpoint for Arrow Storage Read client",
+          "issues": [
+            "10065"
+          ],
+          "scope": "bigquery"
+        },
+        {
+          "type": "fix",
+          "sha": "c06e79d4c935f1daae55d0f7ac3735817de76b35",
+          "message": "Resolve and forward universeDomain from options and env",
+          "issues": [
+            "10054"
+          ],
+          "scope": "bigquery"
+        }
+      ],
+      "version": "9.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery",
+      "id": "0e16aab7-b46b-445c-a76c-280a3a45e14e",
+      "createTime": "2026-12-09T03:05:16.433Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
           "message": "Update API sources and regenerate",
           "issues": [
@@ -113241,5 +113484,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-07T19:56:14.495Z"
+  "updateTime": "2026-12-09T03:05:16.844Z"
 }
