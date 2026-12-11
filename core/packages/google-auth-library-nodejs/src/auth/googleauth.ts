@@ -513,6 +513,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       ...this.clientOptions,
       ...options,
     };
+    if (options?.universeDomain && !options.universe_domain) {
+      delete mergedOptions.universe_domain;
+    }
     let credential: JSONClient | null;
     // Check for the existence of a local environment variable pointing to the
     // location of the credential file. This is typically used in local
@@ -753,13 +756,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     const targetScopes =
       (this.scopes || json.scopes || this.defaultScopes) ?? [];
 
-    // Derive endpoint from service_account_impersonation_url
-    let endpoint: string | undefined;
-    try {
-      endpoint = new URL(json.service_account_impersonation_url).origin;
-    } catch {
-      // Fall back to Impersonated's default universe-based endpoint.
-    }
+    const endpoint = new URL(json.service_account_impersonation_url).origin;
 
     return new Impersonated({
       ...json,

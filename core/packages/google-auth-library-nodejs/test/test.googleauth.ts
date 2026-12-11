@@ -3423,11 +3423,18 @@ describe('googleauth', () => {
       process.env.GOOGLE_APPLICATION_CREDENTIALS =
         './test/fixtures/private.json';
       const auth = new GoogleAuth({universeDomain: 'my-universe.com'});
-
       const {credential} = await auth.getApplicationDefault({
         universeDomain: 'override-universe.com',
       });
       assert.strictEqual(credential.universeDomain, 'override-universe.com');
+
+      const snakeAuth = new GoogleAuth({
+        clientOptions: {universe_domain: 'my-universe.com'},
+      });
+      const {credential: snakeCred} = await snakeAuth.getApplicationDefault({
+        universeDomain: 'override-universe.com',
+      });
+      assert.strictEqual(snakeCred.universeDomain, 'override-universe.com');
     });
 
     it('should preserve custom service_account_impersonation_url origin in fromImpersonatedJSON()', async () => {
@@ -3469,6 +3476,23 @@ describe('googleauth', () => {
       const token = await client.getAccessToken();
       assert.strictEqual(token.token, 'impersonated-token');
       scopes.forEach(s => s.done());
+    });
+
+    it('should throw when service_account_impersonation_url is not a valid URL', () => {
+      const auth = new GoogleAuth();
+      assert.throws(() => {
+        auth.fromImpersonatedJSON({
+          type: IMPERSONATED_ACCOUNT_TYPE,
+          service_account_impersonation_url:
+            'not-a-url/target@project.iam.gserviceaccount.com:generateAccessToken',
+          source_credentials: {
+            type: 'authorized_user',
+            client_id: 'client',
+            client_secret: 'secret',
+            refresh_token: 'refresh',
+          },
+        });
+      }, TypeError);
     });
 
     it('should preserve service_account_impersonation_url origin when fromJSON() applies universeDomain option', async () => {
