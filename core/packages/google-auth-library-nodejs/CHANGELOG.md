@@ -5,6 +5,19 @@
 
 [1]: https://www.npmjs.com/package/google-auth-library?activeTab=versions
 
+## [11.4.1](https://github.com/googleapis/google-cloud-node/compare/google-auth-library-v11.4.0...google-auth-library-v11.4.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **auth:** Preserve clientOptions and impersonation URL origin when loading credentials ([#10071](https://github.com/googleapis/google-cloud-node/issues/10071)) ([c69fdad](https://github.com/googleapis/google-cloud-node/commit/c69fdad2caa6d5e67e32437cce5697ade14f8783))
+* **google-auth-library:** Default verifyIdToken audience to clientId ([#10079](https://github.com/googleapis/google-cloud-node/issues/10079)) ([0fc7cff](https://github.com/googleapis/google-cloud-node/commit/0fc7cff3c9935b016bab80a022134d39896b99cd))
+* **google-auth-library:** Fail closed in getUniverseDomain and cache ([#10074](https://github.com/googleapis/google-cloud-node/issues/10074)) ([1ab6d89](https://github.com/googleapis/google-cloud-node/commit/1ab6d899b0f3167751576744f4e8a7438491b290))
+* **google-auth-library:** Fail closed on default OAuth2 endpoints ([#10076](https://github.com/googleapis/google-cloud-node/issues/10076)) ([dab04c7](https://github.com/googleapis/google-cloud-node/commit/dab04c793f3289676c0f6d606bff54ec2cf4103a))
+* **google-auth-library:** Pin GDCH CA cert by exact hostname ([#10077](https://github.com/googleapis/google-cloud-node/issues/10077)) ([bb70dda](https://github.com/googleapis/google-cloud-node/commit/bb70ddab6ebce70e754b5afbd115d7be92c2b1c5))
+* **google-auth-library:** Propagate universeDomain in DownscopedClient ([#10073](https://github.com/googleapis/google-cloud-node/issues/10073)) ([5286d63](https://github.com/googleapis/google-cloud-node/commit/5286d631bf12f46baed3cd2882ce31985340537e))
+* **google-auth-library:** Support non-default universes in JWT and gtoken ([#10075](https://github.com/googleapis/google-cloud-node/issues/10075)) ([4f6b307](https://github.com/googleapis/google-cloud-node/commit/4f6b30702813471afbf139938dd3ca30cfbad8eb))
+
 ## [11.4.0](https://github.com/googleapis/google-cloud-node/compare/google-auth-library-v11.3.4...google-auth-library-v11.4.0) (2026-12-07)
 
 

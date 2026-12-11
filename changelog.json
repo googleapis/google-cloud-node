@@ -4,6 +4,168 @@
     {
       "changes": [
         {
+          "type": "fix",
+          "sha": "ac844fe5fff2c2d802a76342da6581071226ba1b",
+          "message": "Keep TLS for custom and https:// endpoints",
+          "issues": [
+            "10072"
+          ],
+          "scope": "pubsub"
+        }
+      ],
+      "version": "6.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/pubsub",
+      "id": "2b595302-ce7a-4d23-b357-2fa7b17fad74",
+      "createTime": "2026-12-11T21:54:21.107Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "f8795bd1d30130e7cdc79166563d9bc8cc60219f",
+          "message": "Implement PushMetricExporter without mutating options",
+          "issues": [
+            "9955"
+          ],
+          "scope": "bigtable"
+        }
+      ],
+      "version": "7.6.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable",
+      "id": "2a49278c-6110-4ccf-863b-c66b416b5e35",
+      "createTime": "2026-12-11T21:54:21.070Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "9ce33ddbc13085c6deb5138603880e34ef1f72dc",
+          "message": "Preserve constructor options in AuthPlus.getClient",
+          "issues": [
+            "10081"
+          ],
+          "scope": "googleapis-common"
+        }
+      ],
+      "version": "9.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "googleapis-common",
+      "id": "646b5754-082c-45cc-814c-d520ddcd23eb",
+      "createTime": "2026-12-11T21:54:21.036Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "dab04c793f3289676c0f6d606bff54ec2cf4103a",
+          "message": "Fail closed on default OAuth2 endpoints",
+          "issues": [
+            "10076"
+          ],
+          "scope": "google-auth-library"
+        },
+        {
+          "type": "fix",
+          "sha": "bb70ddab6ebce70e754b5afbd115d7be92c2b1c5",
+          "message": "Pin GDCH CA cert by exact hostname",
+          "issues": [
+            "10077"
+          ],
+          "scope": "google-auth-library"
+        },
+        {
+          "type": "fix",
+          "sha": "4f6b30702813471afbf139938dd3ca30cfbad8eb",
+          "message": "Support non-default universes in JWT and gtoken",
+          "issues": [
+            "10075"
+          ],
+          "scope": "google-auth-library"
+        },
+        {
+          "type": "fix",
+          "sha": "1ab6d899b0f3167751576744f4e8a7438491b290",
+          "message": "Fail closed in getUniverseDomain and cache",
+          "issues": [
+            "10074"
+          ],
+          "scope": "google-auth-library"
+        },
+        {
+          "type": "fix",
+          "sha": "5286d631bf12f46baed3cd2882ce31985340537e",
+          "message": "Propagate universeDomain in DownscopedClient",
+          "issues": [
+            "10073"
+          ],
+          "scope": "google-auth-library"
+        },
+        {
+          "type": "fix",
+          "sha": "0fc7cff3c9935b016bab80a022134d39896b99cd",
+          "message": "Default verifyIdToken audience to clientId",
+          "issues": [
+            "10079"
+          ],
+          "scope": "google-auth-library"
+        },
+        {
+          "type": "fix",
+          "sha": "c69fdad2caa6d5e67e32437cce5697ade14f8783",
+          "message": "Preserve clientOptions and impersonation URL origin when loading credentials",
+          "issues": [
+            "10071"
+          ],
+          "scope": "auth"
+        }
+      ],
+      "version": "11.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-auth-library",
+      "id": "b63b0572-342b-4b92-a468-466f8fecfcf2",
+      "createTime": "2026-12-11T21:54:21.008Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "fb032b9755f5236809c26b5df109a92ad64f88c7",
+          "message": "Call auth.getUniverseDomain() in fallback createStub",
+          "issues": [
+            "10080"
+          ],
+          "scope": "gax"
+        },
+        {
+          "type": "fix",
+          "sha": "6d13d0c9ca05c0b2390773c548c889447186a9e1",
+          "message": "Restrict default host fallback for standalone OperationsClient and LocationsClient",
+          "issues": [
+            "10047"
+          ],
+          "scope": "gax"
+        },
+        {
+          "type": "fix",
+          "sha": "9ff92a73be007ec6f4fc44ed57be76586dad9087",
+          "message": "Resolve universeDomain from env for apiKey-only clients",
+          "issues": [
+            "10102"
+          ],
+          "scope": "gax"
+        }
+      ],
+      "version": "6.18.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-gax",
+      "id": "1a2251d3-3d3d-40c0-9eb8-366e0f9ae192",
+      "createTime": "2026-12-11T21:54:20.963Z"
+    },
+    {
+      "changes": [
+        {
           "type": "feat",
           "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
           "message": "Update API sources and regenerate",
@@ -113484,5 +113646,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-09T03:05:16.844Z"
+  "updateTime": "2026-12-11T21:54:21.107Z"
 }

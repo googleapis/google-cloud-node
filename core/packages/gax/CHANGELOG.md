@@ -5,6 +5,15 @@
 
 [1]: https://www.npmjs.com/package/gax-nodejs?activeTab=versions
 
+## [6.18.1](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.18.0...google-gax-v6.18.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **gax:** Call auth.getUniverseDomain() in fallback createStub ([#10080](https://github.com/googleapis/google-cloud-node/issues/10080)) ([fb032b9](https://github.com/googleapis/google-cloud-node/commit/fb032b9755f5236809c26b5df109a92ad64f88c7))
+* **gax:** Resolve universeDomain from env for apiKey-only clients ([#10102](https://github.com/googleapis/google-cloud-node/issues/10102)) ([9ff92a7](https://github.com/googleapis/google-cloud-node/commit/9ff92a73be007ec6f4fc44ed57be76586dad9087))
+* **gax:** Restrict default host fallback for standalone OperationsClient and LocationsClient ([#10047](https://github.com/googleapis/google-cloud-node/issues/10047)) ([6d13d0c](https://github.com/googleapis/google-cloud-node/commit/6d13d0c9ca05c0b2390773c548c889447186a9e1))
+
 ## [6.18.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.17.0...google-gax-v6.18.0) (2026-12-07)
 
 
