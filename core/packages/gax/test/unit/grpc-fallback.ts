@@ -26,6 +26,7 @@ import echoProtoJson = require('../fixtures/echo.json');
 import {GrpcClient} from '../../src/fallback';
 import {
   CallSettings,
+  ClientOptions,
   ClientStubOptions,
   GoogleAuth,
   GoogleError,
@@ -235,6 +236,37 @@ describe('createStub', () => {
       }),
       /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
     );
+  });
+
+  it('uses GOOGLE_CLOUD_UNIVERSE_DOMAIN and snake_case universe_domain for apiKey-only clients', async () => {
+    const saved = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    try {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+
+      const envClient = new GrpcClient({
+        apiKey: 'my-api-key',
+        projectId: 'test-project',
+      });
+      const envStub = await envClient.createStub(echoService, {...stubOptions});
+      assert.strictEqual(typeof envStub.echo, 'function');
+
+      const snakeClient = new GrpcClient({
+        apiKey: 'my-api-key',
+        projectId: 'test-project',
+        universe_domain: 'snake.example.com',
+      } as ClientOptions);
+      const snakeStub = await snakeClient.createStub(echoService, {
+        ...stubOptions,
+        universe_domain: 'snake.example.com',
+      } as ClientStubOptions);
+      assert.strictEqual(typeof snakeStub.echo, 'function');
+    } finally {
+      if (saved === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = saved;
+      }
+    }
   });
 
   it('validates this.auth even when deprecated authClient is already set', async () => {
