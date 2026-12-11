@@ -411,6 +411,144 @@ describe('createStub', () => {
     }
   });
 
+  it('uses opts.apiEndpoint instead of default_host when servicePath is omitted or undefined', async () => {
+    const requests: string[] = [];
+    class RecordingAuthClient extends PassThroughClient {
+      async request<T>(
+        reqOpts: gaxios.GaxiosOptions,
+      ): Promise<gaxios.GaxiosResponse<T>> {
+        requests.push(String(reqOpts.url));
+        const res = new Response(Buffer.from(JSON.stringify({content: 'ok'})));
+        return Object.assign(res, {
+          config: {
+            headers: res.headers,
+            url: new URL(reqOpts.url || 'https://example.com'),
+          },
+          data: res.body as T,
+        });
+      }
+    }
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new RecordingAuthClient()}),
+    });
+    const prevOptions = echoService.options;
+    echoService.options = {'(google.api.default_host)': 'echo.googleapis.com'};
+    try {
+      for (const createOpts of [
+        {apiEndpoint: 'custom.example.com'},
+        {servicePath: undefined, apiEndpoint: 'custom.example.com'},
+      ]) {
+        const echoStub = await client.createStub(
+          echoService,
+          createOpts as ClientStubOptions,
+        );
+        await new Promise<void>((resolve, reject) => {
+          echoStub.echo({content: 'hi'}, {}, {}, (err?: Error) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
+      }
+      assert.strictEqual(requests.length, 2);
+      for (const reqUrl of requests) {
+        const parsed = new URL(reqUrl);
+        assert.strictEqual(parsed.hostname, 'custom.example.com');
+        assert.strictEqual(parsed.port, '');
+      }
+    } finally {
+      echoService.options = prevOptions;
+    }
+  });
+
+  it('inherits constructor apiEndpoint and port when stub options omit them', async () => {
+    const requests: string[] = [];
+    class RecordingAuthClient extends PassThroughClient {
+      async request<T>(
+        reqOpts: gaxios.GaxiosOptions,
+      ): Promise<gaxios.GaxiosResponse<T>> {
+        requests.push(String(reqOpts.url));
+        const res = new Response(Buffer.from(JSON.stringify({content: 'ok'})));
+        return Object.assign(res, {
+          config: {
+            headers: res.headers,
+            url: new URL(reqOpts.url || 'https://example.com'),
+          },
+          data: res.body as T,
+        });
+      }
+    }
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new RecordingAuthClient()}),
+      apiEndpoint: 'ctor.example.com',
+      port: 8443,
+    });
+    const prevOptions = echoService.options;
+    echoService.options = {'(google.api.default_host)': 'echo.googleapis.com'};
+    try {
+      const echoStub = await client.createStub(echoService, {});
+      await new Promise<void>((resolve, reject) => {
+        echoStub.echo({content: 'hi'}, {}, {}, (err?: Error) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
+      assert.strictEqual(requests.length, 1);
+      const parsed = new URL(requests[0]);
+      assert.strictEqual(parsed.hostname, 'ctor.example.com');
+      assert.strictEqual(parsed.port, '8443');
+    } finally {
+      echoService.options = prevOptions;
+    }
+  });
+
+  it('preserves embedded port in apiEndpoint over constructor port and lets opts.port take precedence', async () => {
+    const requests: string[] = [];
+    class RecordingAuthClient extends PassThroughClient {
+      async request<T>(
+        reqOpts: gaxios.GaxiosOptions,
+      ): Promise<gaxios.GaxiosResponse<T>> {
+        requests.push(String(reqOpts.url));
+        const res = new Response(Buffer.from(JSON.stringify({content: 'ok'})));
+        return Object.assign(res, {
+          config: {
+            headers: res.headers,
+            url: new URL(reqOpts.url || 'https://example.com'),
+          },
+          data: res.body as T,
+        });
+      }
+    }
+    const client = new GrpcClient({
+      auth: new GoogleAuth({authClient: new RecordingAuthClient()}),
+      port: 9000,
+    });
+
+    const embeddedStub = await client.createStub(echoService, {
+      apiEndpoint: 'custom.example.com:8443',
+    } as ClientStubOptions);
+    await new Promise<void>((resolve, reject) => {
+      embeddedStub.echo({content: 'hi'}, {}, {}, (err?: Error) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    const explicitPortStub = await client.createStub(echoService, {
+      apiEndpoint: 'custom.example.com:8443',
+      port: 9443,
+    } as ClientStubOptions);
+    await new Promise<void>((resolve, reject) => {
+      explicitPortStub.echo({content: 'hi'}, {}, {}, (err?: Error) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    assert.strictEqual(requests.length, 2);
+    assert.strictEqual(new URL(requests[0]).port, '8443');
+    assert.strictEqual(new URL(requests[1]).port, '9443');
+  });
+
   it('should support optional parameters', async () => {
     const echoStub = await gaxGrpc.createStub(echoService, stubExtraOptions);
 
