@@ -94,7 +94,6 @@ export class ChunkTransformer extends Transform {
   options: TransformOptions;
   _destroyed: boolean;
   lastRowKey?: Value;
-  private lastRawRowKey?: Bytes;
   private currentRawRowKey?: Bytes;
   state?: number;
   row?: Row;
@@ -107,15 +106,13 @@ export class ChunkTransformer extends Transform {
     this.options = options;
     this._destroyed = false;
     this.lastRowKey = undefined;
-    this.lastRawRowKey = undefined;
     this.reset();
   }
 
-  private static rowKeysEqual(lhs: Value, rhs: Value): boolean {
-    return (
-      !TableUtils.lessThan(lhs as string, rhs as string) &&
-      !TableUtils.greaterThan(lhs as string, rhs as string)
-    );
+  private static toRawRowKey(bytes: Bytes): Bytes {
+    return Mutation.convertFromBytes(bytes, {
+      userOptions: {decode: false},
+    }) as Bytes;
   }
 
   /**
@@ -176,18 +173,10 @@ export class ChunkTransformer extends Transform {
       }
     }
     if (data.lastScannedRowKey && data.lastScannedRowKey.length > 0) {
-      this.lastRawRowKey = Mutation.convertFromBytes(
+      const rawLastScannedRowKey = ChunkTransformer.toRawRowKey(
         data.lastScannedRowKey as Bytes,
-        {
-          userOptions: {decode: false},
-        },
-      ) as Bytes;
-      this.lastRowKey = Mutation.convertFromBytes(
-        data.lastScannedRowKey as Bytes,
-        {
-          userOptions: this.options,
-        },
       );
+      this.lastRowKey = rawLastScannedRowKey;
       /**
        * Push an event that will update the lastRowKey in the user stream after
        * all rows ahead of this event have reached the user stream. This will
@@ -199,7 +188,7 @@ export class ChunkTransformer extends Transform {
        */
       this.push({
         eventType: DataEvent.LAST_ROW_KEY_UPDATE,
-        lastScannedRowKey: this.lastRawRowKey,
+        lastScannedRowKey: rawLastScannedRowKey,
       });
     }
     next();
@@ -241,8 +230,7 @@ export class ChunkTransformer extends Transform {
     const row = this.row;
     const rawRowKey = this.currentRawRowKey;
     this.reset();
-    this.lastRowKey = row!.key;
-    this.lastRawRowKey = rawRowKey;
+    this.lastRowKey = rawRowKey ?? row!.key;
   }
 
   /**
@@ -300,7 +288,7 @@ export class ChunkTransformer extends Transform {
    */
   validateNewRow(chunk: Chunk, newRowKey: string | Buffer): void {
     const row = this.row;
-    const lastRowKey = this.lastRawRowKey ?? this.lastRowKey;
+    const lastRowKey = this.lastRowKey;
     let errorMessage: string | undefined;
 
     if (typeof row!.key !== 'undefined') {
@@ -315,14 +303,12 @@ export class ChunkTransformer extends Transform {
       errorMessage = 'A new row cannot be reset';
     } else if (
       typeof lastRowKey !== 'undefined' &&
-      ChunkTransformer.rowKeysEqual(newRowKey, lastRowKey)
+      TableUtils.compare(newRowKey as string, lastRowKey as string) <= 0
     ) {
-      errorMessage = 'A commit happened but the same key followed';
-    } else if (
-      typeof lastRowKey !== 'undefined' &&
-      TableUtils.lessThan(newRowKey as string, lastRowKey as string)
-    ) {
-      errorMessage = 'A row key must be strictly increasing';
+      errorMessage =
+        TableUtils.compare(newRowKey as string, lastRowKey as string) === 0
+          ? 'A commit happened but the same key followed'
+          : 'A row key must be strictly increasing';
     } else if (!chunk.familyName) {
       errorMessage = 'A family must be set';
     } else if (chunk.qualifier === null || chunk.qualifier === undefined) {
@@ -343,15 +329,12 @@ export class ChunkTransformer extends Transform {
   validateRowInProgress(chunk: Chunk): void {
     const row = this.row;
     if (chunk.rowKey && chunk.rowKey.length) {
-      const newRawRowKey = Mutation.convertFromBytes(chunk.rowKey as Bytes, {
-        userOptions: {decode: false},
-      }) as Bytes;
+      const newRawRowKey = ChunkTransformer.toRawRowKey(chunk.rowKey as Bytes);
       const oldRawRowKey = (this.currentRawRowKey ?? row!.key ?? '') as Bytes;
       if (
         newRawRowKey &&
-        chunk.rowKey &&
         newRawRowKey.length !== 0 &&
-        !ChunkTransformer.rowKeysEqual(newRawRowKey, oldRawRowKey)
+        TableUtils.compare(newRawRowKey as string, oldRawRowKey as string) !== 0
       ) {
         this.destroy(
           new TransformError({
@@ -403,7 +386,6 @@ export class ChunkTransformer extends Transform {
       }
       this.push(row);
       this.commit();
-      this.lastRowKey = row!.key;
     } else {
       if (chunk.valueSize! > 0) {
         this.state = RowStateEnum.CELL_IN_PROGRESS;
@@ -419,9 +401,7 @@ export class ChunkTransformer extends Transform {
    * @param {chunks} chunk chunk to process
    */
   processNewRow(chunk: Chunk): void {
-    const rawRowKey = Mutation.convertFromBytes(chunk.rowKey! as Bytes, {
-      userOptions: {decode: false},
-    }) as Bytes;
+    const rawRowKey = ChunkTransformer.toRawRowKey(chunk.rowKey! as Bytes);
     const newRowKey = Mutation.convertFromBytes(chunk.rowKey! as Bytes, {
       userOptions: this.options,
     }) as string;

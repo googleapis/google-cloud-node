@@ -53,10 +53,14 @@ export class TableUtils {
   // TODO: lhs and rhs type shouldn't be string, it could be
   // string, number, Uint8Array, boolean. Fix the type
   // and clean up the casting.
-  static lessThan(lhs: string, rhs: string) {
+  static compare(lhs: string, rhs: string) {
     const lhsBytes = Mutation.convertToBytes(lhs);
     const rhsBytes = Mutation.convertToBytes(rhs);
-    return (lhsBytes as Buffer).compare(rhsBytes as Uint8Array) === -1;
+    return (lhsBytes as Buffer).compare(rhsBytes as Uint8Array);
+  }
+
+  static lessThan(lhs: string, rhs: string) {
+    return this.compare(lhs, rhs) === -1;
   }
 
   static greaterThan(lhs: string, rhs: string) {
