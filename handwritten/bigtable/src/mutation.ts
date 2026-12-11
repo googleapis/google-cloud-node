@@ -128,6 +128,14 @@ export class Mutation {
    */
   static convertFromBytes(
     bytes: Buffer | string,
+    options: {userOptions: {decode: false}; isPossibleNumber?: false},
+  ): Buffer;
+  static convertFromBytes(
+    bytes: Buffer | string,
+    options?: ConvertFromBytesOptions,
+  ): Buffer | Value | string;
+  static convertFromBytes(
+    bytes: Buffer | string,
     options?: ConvertFromBytesOptions,
   ): Buffer | Value | string {
     const buf =
