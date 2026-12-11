@@ -5,6 +5,41 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "feat",
+          "sha": "232b3acc352454b1587f4973d11f034bc136ac47",
+          "message": "Added support for window functions in Pipelines",
+          "issues": [
+            "9437"
+          ],
+          "scope": "firestore"
+        },
+        {
+          "type": "fix",
+          "sha": "70fa398279636cc5b0725cfaa5f6481f1e6c038b",
+          "message": "Update upsert documentIdExpression test and docs for omitted collection",
+          "issues": [
+            "10023"
+          ],
+          "scope": "firestore"
+        }
+      ],
+      "version": "9.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/firestore",
+      "id": "dc42b40e-741d-47aa-a96b-e7c97ab339dd",
+      "createTime": "2026-12-11T16:09:59.729Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
           "message": "Update API sources and regenerate",
           "issues": [
@@ -113484,5 +113519,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-09T03:05:16.844Z"
+  "updateTime": "2026-12-11T16:09:59.729Z"
 }
