@@ -5,6 +5,32 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "fix",
+          "sha": "4663119236d00dcc044afc0c1a046faa1d8dd390",
+          "message": "Disable stripInternal in tsconfig",
+          "issues": [
+            "9866"
+          ],
+          "scope": "storage-control"
+        }
+      ],
+      "version": "0.15.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage-control",
+      "id": "a9a1a4f7-6297-49ff-8288-2459dd217dbc",
+      "createTime": "2026-12-11T16:09:59.608Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
           "message": "Update API sources and regenerate",
           "issues": [
@@ -113484,5 +113510,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-09T03:05:16.844Z"
+  "updateTime": "2026-12-11T16:09:59.608Z"
 }
