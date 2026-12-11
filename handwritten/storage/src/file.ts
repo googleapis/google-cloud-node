@@ -4425,7 +4425,7 @@ class File extends ServiceObject<File, FileMetadata> {
       options = optionsOrCallback as EncryptionKeyOptions;
     }
 
-    const newFile = this.bucket.file(this.id!, options);
+    const newFile = this.bucket.file(this.name, options);
     const copyOptions =
       options.preconditionOpts?.ifGenerationMatch !== undefined
         ? {preconditionOpts: options.preconditionOpts}
