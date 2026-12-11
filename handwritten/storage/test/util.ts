@@ -912,15 +912,69 @@ describe('universe domain', () => {
       assert.strictEqual('universeDomain' in result, false);
     });
 
-    it('should not let configured universeDomain overwrite client.universeDomain for apiKey clients', async () => {
-      const auth = new GoogleAuth(
-        buildGoogleAuthOptions({apiKey: 'test-api-key'}, OTHER_UNIVERSE),
+    it('should preserve resolved universeDomain for API-key-only options without mutating inputs', async () => {
+      const frozenClientOptions = Object.freeze({quotaProjectId: 'my-proj'});
+      const frozenOptions = Object.freeze({
+        projectId: 'test-project',
+        apiKey: 'test-api-key',
+        universeDomain: OTHER_UNIVERSE,
+        universe_domain: 'forwarded.test',
+        clientOptions: frozenClientOptions,
+      });
+      const result = buildGoogleAuthOptions(
+        frozenOptions as unknown as Parameters<
+          typeof buildGoogleAuthOptions
+        >[0],
+        OTHER_UNIVERSE,
       );
 
-      await assert.rejects(
-        assertUniverseDomain(auth, OTHER_UNIVERSE),
-        MISMATCH,
+      assert.notStrictEqual(result, frozenOptions);
+      assert.notStrictEqual(result.clientOptions, frozenClientOptions);
+      assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
+      assert.strictEqual('universe_domain' in result, false);
+      await assertUniverseDomain(new GoogleAuth(result), OTHER_UNIVERSE);
+
+      const defaultResult = buildGoogleAuthOptions({
+        projectId: 'test-project',
+        apiKey: 'test-api-key',
+      });
+      assert.strictEqual(defaultResult.universeDomain, DEFAULT_UNIVERSE);
+      await assertUniverseDomain(
+        new GoogleAuth(defaultResult),
+        DEFAULT_UNIVERSE,
       );
+    });
+
+    it('should strip universeDomain when apiKey is combined with another auth option or clientOptions universe', () => {
+      type AuthOpts = Parameters<typeof buildGoogleAuthOptions>[0];
+      const cases: Array<[string, AuthOpts]> = [
+        ['keyFilename', {apiKey: 'k', keyFilename: '/path/to/key.json'}],
+        ['keyFile', {apiKey: 'k', keyFile: '/path/to/key.json'}],
+        ['credentials', {apiKey: 'k', credentials: serviceAccount()}],
+        ['authClient', {apiKey: 'k', authClient: new OAuth2Client()}],
+        ['auth', {apiKey: 'k', auth: new GoogleAuth()} as unknown as AuthOpts],
+        [
+          'clientOptions.universeDomain',
+          {apiKey: 'k', clientOptions: {universeDomain: OTHER_UNIVERSE}},
+        ],
+        [
+          'clientOptions.universe_domain',
+          {apiKey: 'k', clientOptions: {universe_domain: OTHER_UNIVERSE}},
+        ],
+        ['whitespace apiKey', {apiKey: '   '}],
+      ];
+
+      for (const [label, opts] of cases) {
+        const result = buildGoogleAuthOptions(
+          {...opts, universeDomain: OTHER_UNIVERSE},
+          OTHER_UNIVERSE,
+        );
+        assert.strictEqual(
+          'universeDomain' in result,
+          false,
+          `expected universeDomain stripped for ${label}`,
+        );
+      }
     });
 
     it('should delete universeDomain when not explicitly configured and normalize matching clientOptions', () => {

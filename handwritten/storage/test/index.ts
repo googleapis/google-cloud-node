@@ -1649,24 +1649,72 @@ describe('Storage', () => {
         assert.strictEqual(req.calledOnce, true);
       });
 
-      it('should reject apiKey credentials when a non-default universeDomain is configured', async () => {
-        const s = new Storage({
-          projectId: PROJECT_ID,
-          apiKey: 'test-api-key',
-          universeDomain: OTHER_UNIVERSE,
-        });
+      it('should allow API-key-only clients with explicit universeDomain, env var, or default googleapis.com', async () => {
+        const assertApiKeyBuckets = async (
+          s: Storage,
+          expectedUniverse: string,
+        ) => {
+          assert.strictEqual(s.universeDomain, expectedUniverse);
+          assert.strictEqual(
+            s.apiEndpoint,
+            `https://storage.${expectedUniverse}`,
+          );
+          const req = sandbox
+            .stub(s.storageTransport.gaxiosInstance, 'request')
+            .resolves({
+              status: 200,
+              statusText: 'OK',
+              data: {items: []},
+              headers: new Headers(),
+            } as never);
 
-        await assert.rejects(s.getBuckets(), MISMATCH);
+          await s.getBuckets();
+          assert.strictEqual(req.calledOnce, true);
+          const callOpts = req.firstCall.args[0];
+          assert.ok(callOpts);
+          assert.ok(
+            callOpts.url
+              ?.toString()
+              .startsWith(`https://storage.${expectedUniverse}/`),
+          );
+          assert.strictEqual(
+            new Headers(callOpts.headers).get('X-Goog-Api-Key'),
+            'test-api-key',
+          );
+        };
+
+        await assertApiKeyBuckets(
+          new Storage({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+            universeDomain: OTHER_UNIVERSE,
+          }),
+          OTHER_UNIVERSE,
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+        await assertApiKeyBuckets(
+          new Storage({projectId: PROJECT_ID, apiKey: 'test-api-key'}),
+          OTHER_UNIVERSE,
+        );
+
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        await assertApiKeyBuckets(
+          new Storage({projectId: PROJECT_ID, apiKey: 'test-api-key'}),
+          DEFAULT_UNIVERSE,
+        );
       });
 
-      it('should reject apiKey credentials when GOOGLE_CLOUD_UNIVERSE_DOMAIN is non-default', async () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
-        const s = new Storage({
-          projectId: PROJECT_ID,
-          apiKey: 'test-api-key',
-        });
-
-        await assert.rejects(s.getBuckets(), MISMATCH);
+      it('should enforce universe validation when apiKey is combined with authClient', async () => {
+        await assert.rejects(
+          new Storage({
+            projectId: PROJECT_ID,
+            apiKey: 'test-api-key',
+            authClient: new OAuth2Client(),
+            universeDomain: OTHER_UNIVERSE,
+          }).getBuckets(),
+          MISMATCH,
+        );
       });
 
       it('should reject PEM keyFilename credentials when a non-default universeDomain is configured', async () => {

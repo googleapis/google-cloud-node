@@ -127,6 +127,12 @@ export interface StorageOptions extends Omit<GoogleAuthOptions, 'authClient'> {
    * variable.
    */
   apiEndpoint?: string;
+  /**
+   * An API key to use, optional. Cannot be used with `credentials`.
+   * Specifying `universeDomain` explicitly is recommended; if omitted, it
+   * defaults to `GOOGLE_CLOUD_UNIVERSE_DOMAIN` if set, or `'googleapis.com'`.
+   */
+  apiKey?: string;
   crc32cGenerator?: CRC32CValidatorGenerator;
   retryOptions?: RetryOptions;
   authClient?: AuthClient | GoogleAuth;
@@ -779,6 +785,9 @@ export class Storage {
    * @property {object} [credentials] Credentials object.
    * @property {string} [credentials.client_email]
    * @property {string} [credentials.private_key]
+   * @property {string} [apiKey] An API key to use, optional. Cannot be used with `credentials`.
+   *     Specifying `universeDomain` explicitly is recommended; if omitted, it defaults to
+   *     the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable if set, or `'googleapis.com'`.
    * @property {object} [retryOptions] Options for customizing retries. Retriable server errors
    *     will be retried with exponential delay between them dictated by the formula
    *     max(maxRetryDelay, retryDelayMultiplier*retryNumber) until maxRetries or totalTimeout
