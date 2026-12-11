@@ -108,8 +108,12 @@ export class IamClient {
       opts.servicePath = servicePath;
     }
     const hasEmbeddedPort = !!servicePath && /:\d+$/.test(servicePath);
+    const defaultPort = servicePath
+      ? (this.constructor as typeof IamClient).port
+      : undefined;
     const rawPort =
-      opts.port ?? (hasEmbeddedPort ? undefined : gaxGrpcEndpoint._port);
+      opts.port ??
+      (hasEmbeddedPort ? undefined : (gaxGrpcEndpoint._port ?? defaultPort));
     const parsedPort =
       typeof rawPort === 'string' ? parseInt(rawPort, 10) : rawPort;
     const hasValidPort =

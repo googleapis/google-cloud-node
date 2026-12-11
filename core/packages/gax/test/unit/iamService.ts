@@ -595,6 +595,35 @@ describe('IAM service', () => {
     createStubSpy.restore();
   });
 
+  it('defaults port to IamClient.port when apiEndpoint is set without a port', async () => {
+    const grpcClient = new GrpcClient();
+    const createStubSpy = sinon
+      .stub(grpcClient, 'createStub')
+      .resolves({} as never);
+    const client = new IamClient(grpcClient, {
+      apiEndpoint: 'custom.example.com',
+    });
+    await client.initialize();
+    assert.strictEqual(
+      createStubSpy.firstCall.args[1].servicePath,
+      'custom.example.com',
+    );
+    assert.strictEqual(createStubSpy.firstCall.args[1].port, IamClient.port);
+    assert.strictEqual(
+      (
+        client as unknown as {
+          _defaults: {getIamPolicy: {otherArgs?: {port?: number}}};
+        }
+      )._defaults.getIamPolicy.otherArgs?.port,
+      IamClient.port,
+    );
+
+    const noEndpointClient = new IamClient(grpcClient, {});
+    await noEndpointClient.initialize();
+    assert.strictEqual(createStubSpy.secondCall.args[1].port, undefined);
+    createStubSpy.restore();
+  });
+
   it('uses apiEndpoint and preserves embedded port in fallback mode', async () => {
     const fallbackGrpc = new fallback.GrpcClient({
       auth: new GoogleAuth({authClient: new PassThroughClient()}),
