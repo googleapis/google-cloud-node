@@ -5,6 +5,59 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "fix",
+          "sha": "73934495029f89f9d30b891b74d0e3612fecbf7c",
+          "message": "Resolve universe domain from options and env",
+          "issues": [
+            "10001"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "571d9673d06fcd873c940bd6b9213b3445dac415",
+          "message": "Check the universe domain in File.isPublic",
+          "issues": [
+            "10012"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "63f316505200a3b4a93dee7c8e70fc93fd68a011",
+          "message": "Omit internal upload helper from emitted declarations",
+          "issues": [
+            "10011"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "f0ea01dd3c53730e36e9ae779b5fed757945198e",
+          "message": "Check credentials against the configured universe domain",
+          "issues": [
+            "9961"
+          ],
+          "scope": "storage"
+        }
+      ],
+      "version": "9.1.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage",
+      "id": "001dba51-49a4-4069-97cb-2c5afe194366",
+      "createTime": "2026-12-11T16:09:59.500Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
           "message": "Update API sources and regenerate",
           "issues": [
@@ -113484,5 +113537,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-09T03:05:16.844Z"
+  "updateTime": "2026-12-11T16:09:59.500Z"
 }
