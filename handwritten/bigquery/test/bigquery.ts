@@ -614,7 +614,10 @@ describe('BigQuery', () => {
           bq.calledWith_[0].baseUrl,
           'https://some.api.com/bigquery/v2',
         );
-        assert.strictEqual(bq.calledWith_[0].apiEndpoint, 'https://some.api.com');
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'https://some.api.com',
+        );
         assert.strictEqual(bq.calledWith_[0].customEndpoint, false);
       });
 
@@ -645,9 +648,23 @@ describe('BigQuery', () => {
                   },
                 }),
               );
+            } else if (req.url?.includes(`/projects/${PROJECT_ID}/jobs/`)) {
+              res.end(
+                JSON.stringify({
+                  jobReference: {
+                    projectId: PROJECT_ID,
+                    jobId: 'upload-job-1',
+                  },
+                  status: {state: 'DONE'},
+                }),
+              );
             } else {
               res.end(
                 JSON.stringify({
+                  jobReference: {
+                    projectId: PROJECT_ID,
+                    jobId: 'query-job-1',
+                  },
                   jobComplete: true,
                   schema: {fields: [{name: 'f0_', type: 'INTEGER'}]},
                   rows: [{f: [{v: '1'}]}],
@@ -688,13 +705,13 @@ describe('BigQuery', () => {
           const uploadJob = await new Promise<Job>((resolve, reject) => {
             const ws = table.createWriteStream('csv');
             ws.on('error', reject);
-            ws.on('job', resolve);
+            ws.on('complete', resolve);
             ws.end('col1\n1\n');
           });
           assert.strictEqual(uploadJob.id, 'upload-job-1');
 
           assert.strictEqual(authorizeStub.called, false);
-          assert.strictEqual(receivedRequests.length, 2);
+          assert.strictEqual(receivedRequests.length, 3);
           assert.strictEqual(
             receivedRequests[0].url,
             `/projects/${PROJECT_ID}/queries?prettyPrint=false`,
@@ -714,6 +731,14 @@ describe('BigQuery', () => {
           assert.match(
             receivedRequests[1].headers['content-type'] || '',
             /^multipart\/related; boundary=/,
+          );
+          assert.strictEqual(
+            receivedRequests[2].url,
+            `/projects/${PROJECT_ID}/jobs/upload-job-1?prettyPrint=false`,
+          );
+          assert.strictEqual(
+            receivedRequests[2].headers.authorization,
+            undefined,
           );
         } finally {
           if (savedNoProxy === undefined) {
@@ -739,6 +764,10 @@ describe('BigQuery', () => {
             });
             res.end(
               JSON.stringify({
+                jobReference: {
+                  projectId: PROJECT_ID,
+                  jobId: 'query-job-2',
+                },
                 jobComplete: true,
                 schema: {fields: [{name: 'f0_', type: 'INTEGER'}]},
                 rows: [{f: [{v: '1'}]}],
