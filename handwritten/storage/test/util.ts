@@ -25,15 +25,21 @@ import {
   PassThroughClient,
 } from 'google-auth-library';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   buildGoogleAuthOptions,
+  encodeObjectName,
+  encodePathSegment,
   isCustomEndpoint,
+  normalizeObjectName,
   normalizeUniverseDomain,
   resolveConfiguredUniverseDomain,
   sanitizeEndpoint,
   assertUniverseDomainIfKnown,
   signBlob,
 } from '../src/util.js';
+import {BucketExceptionMessages} from '../src/bucket.js';
+import {FileExceptionMessages} from '../src/file.js';
 
 const utilPath = require.resolve('../src/util.js');
 
@@ -1100,5 +1106,193 @@ describe('universe domain', () => {
         },
       );
     });
+  });
+});
+
+describe('path segment encoding and validation', () => {
+  describe('normalizeObjectName', () => {
+    it('should return normalized primitive string for valid object names', () => {
+      assert.strictEqual(normalizeObjectName('.env'), '.env');
+      assert.strictEqual(
+        normalizeObjectName(new String('folder/../file') as unknown as string),
+        'folder/../file',
+      );
+    });
+
+    it('should reject empty, nullish, and dot-only object names', () => {
+      assert.throws(() => normalizeObjectName(''), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => normalizeObjectName('.'), {
+        message: FileExceptionMessages.INVALID_FILE_NAME,
+      });
+      assert.throws(() => normalizeObjectName('..'), {
+        message: FileExceptionMessages.INVALID_FILE_NAME,
+      });
+    });
+  });
+
+  describe('encodeObjectName', () => {
+    it('should reject an empty object name', () => {
+      assert.throws(() => encodeObjectName(''), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => encodeObjectName(null as unknown as string), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => encodeObjectName(undefined as unknown as string), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => encodeObjectName([''] as unknown as string), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+    });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should reject dot-only object name "${invalidName}"`, () => {
+        assert.throws(() => encodeObjectName(invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+      });
+    }
+
+    it('should reject non-string values coercing to "." or ".."', () => {
+      for (const nonString of [
+        ['.'],
+        ['..'],
+        new String('.'),
+        new String('..'),
+        {toString: () => '..'},
+      ]) {
+        assert.throws(() => encodeObjectName(nonString as unknown as string), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+      }
+    });
+
+    for (const validName of [
+      '.env',
+      '.gitignore',
+      'folder/../file',
+      '../file',
+      'folder/..',
+      'a/./b',
+      '...',
+      '..foo',
+      'foo..',
+      '%2e',
+      '%2e%2e',
+    ]) {
+      it(`should encode valid dot-containing object name "${validName}" without collapsing path segments`, () => {
+        const encoded = encodeObjectName(validName);
+        assert.strictEqual(encoded, encodeURIComponent(validName));
+
+        const resolved = new URL(
+          `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          'https://storage.googleapis.com/storage/v1',
+        );
+        assert.strictEqual(
+          resolved.pathname,
+          `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        );
+        assert.notStrictEqual(resolved.pathname, '/storage/v1/b/my-bucket/acl');
+      });
+    }
+  });
+
+  describe('encodePathSegment', () => {
+    for (const invalidSegment of ['.', '..']) {
+      it(`should reject dot-only segment "${invalidSegment}"`, () => {
+        assert.throws(() => encodePathSegment(invalidSegment, 'ACL entity'), {
+          message: "Invalid ACL entity: value cannot be '.' or '..'.",
+        });
+        assert.throws(() => encodePathSegment(invalidSegment), {
+          message: "Invalid path segment: value cannot be '.' or '..'.",
+        });
+      });
+    }
+
+    it('should reject non-string segments coercing to "." or ".."', () => {
+      assert.throws(
+        () => encodePathSegment(['..'] as unknown as string, 'ACL entity'),
+        {
+          message: "Invalid ACL entity: value cannot be '.' or '..'.",
+        },
+      );
+    });
+
+    it('should encode valid path segments with encodeURIComponent', () => {
+      assert.strictEqual(
+        encodePathSegment('user-test@example.com', 'ACL entity'),
+        encodeURIComponent('user-test@example.com'),
+      );
+      assert.strictEqual(
+        encodePathSegment('domain-example.com', 'ACL entity'),
+        'domain-example.com',
+      );
+    });
+  });
+
+  describe('assertNoDotPathSegments', () => {
+    for (const badUrl of [
+      '/storage/v1/b/my-bucket/o/./acl',
+      '/storage/v1/b/my-bucket/o/../acl',
+      '/storage/v1/b/my-bucket/o/../restore',
+      '/storage/v1/b/my-bucket/o/%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2e/acl',
+      '/storage/v1/b/my-bucket/o/%2E%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2e%2e/restore',
+      '/storage/v1/b/my-bucket/o/.%2e/acl',
+      '/storage/v1/b/my-bucket/o/%2e./acl',
+      '/storage/v1/b/my-bucket/o/..',
+      '/storage/v1/b/my-bucket/o/.',
+      '/storage/v1/b/my-bucket/o\\..\\acl',
+      '/storage/v1/b/my-bucket/o/.\t./acl',
+      '/storage/v1/b/my-bucket/o/%2\ne%2e/acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl?generation=1',
+      'https://user:pass@storage.googleapis.com:8080/storage/v1/b/my-bucket/o/../acl#frag',
+      '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'storage/v1/b/my-bucket/o/../acl',
+      '..',
+    ]) {
+      it(`should reject URL with dot path segment: ${JSON.stringify(badUrl)}`, () => {
+        assert.throws(() => assertNoDotPathSegments(badUrl), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+      });
+    }
+
+    for (const badRelative of [
+      '/\\..\\acl',
+      '\\..\\acl',
+      '/\t/../acl',
+      '//../acl',
+    ]) {
+      it(`should reject relative URL disguised as scheme-relative path: ${JSON.stringify(badRelative)}`, () => {
+        assert.throws(() => assertNoDotPathSegments(badRelative, false), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+      });
+    }
+
+    for (const validUrl of [
+      '/storage/v1/b/my-bucket/o/.gitignore/acl',
+      '/storage/v1/b/my-bucket/o/.env/restore',
+      '/storage/v1/b/my-bucket/o/folder%2F..%2Ffile/acl',
+      '/storage/v1/b/my-bucket/o/.../acl',
+      '/storage/v1/b/my-bucket/o/%252e%252e/acl',
+      '/storage/v1/b/my-bucket/o?prefix=..&delimiter=/',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/.env',
+      'https://storage.googleapis.com',
+      'http://test',
+    ]) {
+      it(`should allow valid URL: ${validUrl}`, () => {
+        assert.doesNotThrow(() => assertNoDotPathSegments(validUrl));
+      });
+    }
   });
 });

@@ -18,7 +18,36 @@ import {StorageQueryParameters, StorageTransport} from './storage-transport.js';
 import {ServiceObjectParent} from './nodejs-common/service-object.js';
 import {Bucket} from './bucket.js';
 import {File} from './file.js';
+import {encodeObjectName, encodePathSegment} from './util.js';
 import {GaxiosError} from 'gaxios';
+
+function buildAclUrl(parent: ServiceObjectParent, path: string): string {
+  if (parent instanceof File) {
+    const bucket = parent.parent;
+    return `/storage/v1/b/${bucket.name}/o/${encodeObjectName(parent.name)}${path}`;
+  } else if (parent instanceof Bucket) {
+    return `/storage/v1/b/${parent.name}${path}`;
+  }
+  return path;
+}
+
+function resolveAclUrl(
+  buildUrl: () => string,
+  callback?: (err: GaxiosError) => void,
+): string | undefined {
+  try {
+    return buildUrl();
+  } catch (err) {
+    const error = err instanceof Error ? err : new Error(String(err));
+    if (callback) {
+      // AddAclCallback retains legacy `GaxiosError | null` typing for
+      // backwards compatibility, matching the catch handler in Acl methods.
+      callback(error as GaxiosError);
+      return undefined;
+    }
+    throw error;
+  }
+}
 
 export interface AclOptions {
   pathPrefix: string;
@@ -524,14 +553,12 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    let url = this.pathPrefix;
-    if (this.parent instanceof File) {
-      const file = this.parent as File;
-      const bucket = file.parent;
-      url = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url}`;
-    } else if (this.parent instanceof Bucket) {
-      const bucket = this.parent as Bucket;
-      url = `/storage/v1/b/${bucket.name}${url}`;
+    const url = resolveAclUrl(
+      () => buildAclUrl(this.parent, this.pathPrefix),
+      callback,
+    );
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport
@@ -644,14 +671,16 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    let url = `${this.pathPrefix}/${encodeURIComponent(options.entity)}`;
-    if (this.parent instanceof File) {
-      const file = this.parent as File;
-      const bucket = file.parent;
-      url = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url}`;
-    } else if (this.parent instanceof Bucket) {
-      const bucket = this.parent as Bucket;
-      url = `/storage/v1/b/${bucket.name}${url}`;
+    const url = resolveAclUrl(
+      () =>
+        buildAclUrl(
+          this.parent,
+          `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
+        ),
+      callback,
+    );
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport
@@ -766,9 +795,7 @@ class Acl extends AclRoleAccessorMethods {
       typeof optionsOrCallback === 'function' ? optionsOrCallback : cb;
     const query = {} as AclQuery;
 
-    let url = `${this.pathPrefix}`;
     if (options) {
-      url = `${url}/${encodeURIComponent(options.entity)}`;
       if (options.generation) {
         query.generation = options.generation;
       }
@@ -778,13 +805,14 @@ class Acl extends AclRoleAccessorMethods {
       }
     }
 
-    if (this.parent instanceof File) {
-      const file = this.parent as File;
-      const bucket = file.parent;
-      url = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url}`;
-    } else if (this.parent instanceof Bucket) {
-      const bucket = this.parent as Bucket;
-      url = `/storage/v1/b/${bucket.name}${url}`;
+    const url = resolveAclUrl(() => {
+      const path = options
+        ? `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`
+        : this.pathPrefix;
+      return buildAclUrl(this.parent, path);
+    }, callback);
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport
@@ -888,14 +916,16 @@ class Acl extends AclRoleAccessorMethods {
       query.userProject = options.userProject;
     }
 
-    let url = `${this.pathPrefix}/${encodeURIComponent(options.entity)}`;
-    if (this.parent instanceof File) {
-      const file = this.parent as File;
-      const bucket = file.parent;
-      url = `/storage/v1/b/${bucket.name}/o/${encodeURIComponent(file.name)}${url}`;
-    } else if (this.parent instanceof Bucket) {
-      const bucket = this.parent as Bucket;
-      url = `/storage/v1/b/${bucket.name}${url}`;
+    const url = resolveAclUrl(
+      () =>
+        buildAclUrl(
+          this.parent,
+          `${this.pathPrefix}/${encodePathSegment(options.entity, 'ACL entity')}`,
+        ),
+      callback,
+    );
+    if (url === undefined) {
+      return;
     }
 
     this.storageTransport

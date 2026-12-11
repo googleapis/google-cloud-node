@@ -22,6 +22,7 @@ import {
   GaxiosOptionsPrepared,
   Storage,
 } from '../src/index.js';
+import {BucketExceptionMessages} from '../src/bucket.js';
 import {
   StorageRequestOptions,
   StorageTransport,
@@ -208,6 +209,28 @@ describe('File', () => {
     it("should use the bucket's `crc32cGenerator` by default", () => {
       assert.strictEqual(file.crc32cGenerator, BUCKET.crc32cGenerator);
     });
+
+    it('should throw if no name is provided', () => {
+      assert.throws(() => new File(BUCKET, ''), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+    });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should throw for dot-only object name "${invalidName}"`, () => {
+        assert.throws(() => new File(BUCKET, invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+      });
+    }
+
+    for (const validName of ['.env', '.gitignore', 'folder/../file']) {
+      it(`should accept valid dot-containing object name "${validName}"`, () => {
+        const dotFile = new File(BUCKET, validName);
+        assert.strictEqual(dotFile.name, validName);
+        assert.strictEqual(dotFile.id, encodeURIComponent(validName));
+      });
+    }
 
     describe('delete', () => {
       it('should set the correct query string with options', async done => {
@@ -6340,5 +6363,276 @@ describe('File', () => {
 
       assert.throws(() => File.from(invalidUrl, STORAGE));
     });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should throw when gs:// URL has dot-only object name "${invalidName}"`, () => {
+        assert.throws(
+          () => File.from(`gs://mybucket/${invalidName}`, STORAGE),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+      });
+
+      it(`should throw when https:// URL has dot-only object name "${invalidName}"`, () => {
+        assert.throws(
+          () =>
+            File.from(
+              `https://storage.googleapis.com/mybucket/${invalidName}`,
+              STORAGE,
+            ),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+      });
+    }
+  });
+
+  describe('dot-only object name protection', () => {
+    let realStorage: Storage;
+    let realBucket: Bucket;
+    let authRequestStub: sinon.SinonStub;
+    let authSignStub: sinon.SinonStub;
+    let authCredentialsStub: sinon.SinonStub;
+    let gaxiosRequestStub: sinon.SinonStub;
+
+    beforeEach(() => {
+      const authClient = new GoogleAuth();
+      authRequestStub = sandbox
+        .stub(authClient, 'request')
+        .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
+      sandbox.stub(authClient, 'getClient').resolves();
+      sandbox.stub(authClient, 'getProjectId').resolves(PROJECT_ID);
+      authSignStub = sandbox.stub(authClient, 'sign').resolves('signed');
+      authCredentialsStub = sandbox
+        .stub(authClient, 'getCredentials')
+        .resolves({client_email: 'test@example.com'});
+      gaxiosRequestStub = sandbox
+        .stub(Gaxios.prototype, 'request')
+        .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
+
+      realStorage = new Storage({projectId: PROJECT_ID, authClient});
+      realBucket = realStorage.bucket('my-bucket');
+    });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should reject bucket.file("${invalidName}") upfront before any ACL or restore request`, () => {
+        assert.throws(() => realBucket.file(invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.throws(
+          () => realBucket.file([invalidName] as unknown as string),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
+      });
+
+      it(`should block makePublic, acl methods, restore, and URL builders when file.name is mutated to "${invalidName}"`, async () => {
+        const mutatedFile = realBucket.file('safe-name');
+        mutatedFile.name = invalidName;
+
+        await assert.rejects(mutatedFile.makePublic(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.acl.get(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(
+          mutatedFile.acl.add({entity: 'allUsers', role: 'READER'}),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        await assert.rejects(
+          mutatedFile.acl.update({entity: 'allUsers', role: 'READER'}),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        await assert.rejects(mutatedFile.acl.delete({entity: 'allUsers'}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.restore({generation: 1}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.throws(() => mutatedFile.publicUrl(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.throws(() => mutatedFile.cloudStorageURI, {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(
+          mutatedFile.getSignedUrl({
+            action: 'read',
+            expires: Date.now() + 60_000,
+          }),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        await assert.rejects(mutatedFile.isPublic(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.copy('dest-name'), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.moveFileAtomic('dest-name'), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          const readStream = mutatedFile.createReadStream();
+          readStream.on('error', err => {
+            try {
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
+          readStream.on('end', () => {
+            reject(new Error('Expected createReadStream to emit an error.'));
+          });
+          readStream.resume();
+        });
+
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(authSignStub.called, false);
+        assert.strictEqual(authCredentialsStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
+      });
+
+      it(`should deliver "${invalidName}" validation errors to callbacks in makePublic, isPublic, getSignedUrl, copy, and moveFileAtomic`, async () => {
+        const sourceFile = realBucket.file('safe-source');
+        const mutatedDest = realBucket.file('safe-dest');
+        mutatedDest.name = invalidName;
+        const mutatedSource = realBucket.file('mutated-source');
+        mutatedSource.name = invalidName;
+
+        const expectInvalidCallback = (
+          invoke: (cb: (err?: Error | null) => void) => void,
+        ) =>
+          new Promise<void>((resolve, reject) => {
+            invoke(err => {
+              try {
+                assert.ok(err instanceof Error);
+                assert.strictEqual(
+                  err.message,
+                  FileExceptionMessages.INVALID_FILE_NAME,
+                );
+                resolve();
+              } catch (assertionErr) {
+                reject(assertionErr);
+              }
+            });
+          });
+
+        await expectInvalidCallback(cb => mutatedSource.makePublic(cb));
+        await expectInvalidCallback(cb => mutatedSource.isPublic(cb));
+        await expectInvalidCallback(cb =>
+          mutatedSource.getSignedUrl(
+            {action: 'read', expires: Date.now() + 60_000},
+            cb,
+          ),
+        );
+        await expectInvalidCallback(cb => sourceFile.copy(invalidName, cb));
+        await expectInvalidCallback(cb =>
+          sourceFile.copy(`gs://my-bucket/${invalidName}`, cb),
+        );
+        await expectInvalidCallback(cb => sourceFile.copy(mutatedDest, cb));
+        await expectInvalidCallback(cb => mutatedSource.copy('valid-dest', cb));
+        await expectInvalidCallback(cb =>
+          sourceFile.moveFileAtomic(invalidName, cb),
+        );
+        await expectInvalidCallback(cb =>
+          sourceFile.moveFileAtomic(mutatedDest, cb),
+        );
+        await expectInvalidCallback(cb =>
+          mutatedSource.moveFileAtomic('valid-dest', cb),
+        );
+
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(authSignStub.called, false);
+        assert.strictEqual(authCredentialsStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
+      });
+    }
+
+    it('should reject empty mutated file.name and bucket dot traversal in isPublic and copy without leaking autoRetry', async () => {
+      realStorage.retryOptions.autoRetry = true;
+      const freshBucket = realStorage.bucket('my-bucket');
+      const mutatedEmpty = freshBucket.file('safe-name');
+      mutatedEmpty.name = '';
+
+      await assert.rejects(mutatedEmpty.makePublic(), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+
+      const dotBucketFile = realStorage.bucket('..').file('foo');
+      await assert.rejects(dotBucketFile.isPublic(), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+
+      const validFile = freshBucket.file('valid-source');
+      await assert.rejects(validFile.copy('gs://../dest'), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(realStorage.retryOptions.autoRetry, true);
+
+      await assert.rejects(dotBucketFile.moveFileAtomic('dest'), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(realStorage.retryOptions.autoRetry, true);
+
+      assert.strictEqual(authRequestStub.called, false);
+      assert.strictEqual(gaxiosRequestStub.called, false);
+    });
+
+    for (const validName of ['.gitignore', 'folder/../file']) {
+      it(`should resolve object-level ACL and restore URLs for valid dot-containing name "${validName}"`, async () => {
+        const dotFile = realBucket.file(validName);
+        const encoded = encodeURIComponent(validName);
+
+        await dotFile.makePublic();
+        await dotFile.acl.get();
+        await dotFile.acl.add({entity: 'allUsers', role: 'READER'});
+        await dotFile.acl.update({entity: 'allUsers', role: 'READER'});
+        await dotFile.acl.delete({entity: 'allUsers'});
+        await dotFile.restore({generation: 1});
+
+        const calledUrls = authRequestStub
+          .getCalls()
+          .map(call => call.args[0].url as string);
+
+        assert.deepStrictEqual(calledUrls, [
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl/allUsers`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl/allUsers`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/restore`,
+        ]);
+        for (const calledUrl of calledUrls) {
+          assert.notStrictEqual(
+            calledUrl,
+            'https://storage.googleapis.com/storage/v1/b/my-bucket/acl',
+          );
+          assert.notStrictEqual(
+            calledUrl,
+            'https://storage.googleapis.com/storage/v1/b/my-bucket/restore',
+          );
+        }
+      });
+    }
   });
 });

@@ -32,6 +32,7 @@ import AsyncRetry from 'async-retry';
 import {randomUUID} from 'crypto';
 import {
   convertObjKeysToSnakeCase,
+  encodeObjectName,
   handleContextValidation,
   getMime,
   getPLimit,
@@ -1738,12 +1739,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       if (validationError) return validationError;
     }
 
-    this.disableAutoRetryConditionallyIdempotent_(
-      this.methods.setMetadata, // Not relevant but param is required
-      AvailableServiceObjectMethods.setMetadata, // Same as above
-      options,
-    );
-
     const convertToFile = (file: string | File): File => {
       if (file instanceof File) {
         return file;
@@ -1751,9 +1746,27 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       return this.file(file);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sources = (sources as any).map(convertToFile);
-    const destinationFile = convertToFile(destination);
+    const userCallback = callback;
+    let destinationFile: File;
+    let encodedDestinationName: string;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sources = (sources as any).map(convertToFile);
+      destinationFile = convertToFile(destination);
+      encodedDestinationName = encodeObjectName(destinationFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error, null, null);
+        return;
+      }
+      throw err;
+    }
+
+    this.disableAutoRetryConditionallyIdempotent_(
+      this.methods.setMetadata, // Not relevant but param is required
+      AvailableServiceObjectMethods.setMetadata, // Same as above
+      options,
+    );
     callback = callback || util.noop;
 
     void (async () => {
@@ -1845,7 +1858,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           .makeRequest(
             {
               method: 'POST',
-              url: `/storage/v1/b/${this.name}/o/${encodeURIComponent(destinationFile.name)}/compose`,
+              url: `/storage/v1/b/${this.name}/o/${encodedDestinationName}/compose`,
               maxRetries,
               body: JSON.stringify({
                 destination: {
@@ -1889,8 +1902,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
               }
             },
           )
-          ?.catch(err => callback!(err, null, null));
+          ?.catch(err => {
+            this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+            callback!(err, null, null);
+          });
       } catch (err) {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
         callback!(err as Error, null, null);
       }
     })();
@@ -3076,27 +3093,34 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
             return;
           }
           const itemsArray = data?.items ?? [];
-          const files = itemsArray.map((file: FileMetadata) => {
-            const options = {} as FileOptions;
+          let files: Array<File | FileMetadata>;
+          try {
+            files = itemsArray.map((file: FileMetadata) => {
+              const options = {} as FileOptions;
 
-            if (query.fields) {
-              const fileInstance = file;
+              if (query.fields) {
+                const fileInstance = file;
+                return fileInstance;
+              }
+
+              if (query.versions) {
+                options.generation = file.generation;
+              }
+
+              if (file.kmsKeyName) {
+                options.kmsKeyName = file.kmsKeyName;
+              }
+
+              const fileInstance = this.file(file.name!, options);
+              fileInstance.metadata = file;
+
               return fileInstance;
-            }
-
-            if (query.versions) {
-              options.generation = file.generation;
-            }
-
-            if (file.kmsKeyName) {
-              options.kmsKeyName = file.kmsKeyName;
-            }
-
-            const fileInstance = this.file(file.name!, options);
-            fileInstance.metadata = file;
-
-            return fileInstance;
-          });
+            });
+          } catch (mapErr) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (callback as any)(mapErr, null, null, resp);
+            return;
+          }
 
           let nextQuery: object | null = null;
           if (data?.nextPageToken) {

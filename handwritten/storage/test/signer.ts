@@ -30,6 +30,8 @@ import {
 } from '../src/signer.js';
 import {encodeURI, formatAsUTCISO, qsStringify} from '../src/util.js';
 import {ExceptionMessages, Storage} from '../src/storage.js';
+import {BucketExceptionMessages} from '../src/bucket.js';
+import {FileExceptionMessages} from '../src/file.js';
 import {OutgoingHttpHeaders} from 'http';
 import {Compute, DEFAULT_UNIVERSE, GoogleAuth} from 'google-auth-library';
 
@@ -1112,6 +1114,76 @@ describe('signer', () => {
       it('returns expiration date in seconds', () => {
         const expires = signer.parseExpires(NOW);
         assert.strictEqual(expires, Math.floor(NOW.valueOf() / 1000));
+      });
+    });
+
+    describe('file name validation', () => {
+      for (const invalidName of ['.', '..']) {
+        it(`should reject dot-only file name "${invalidName}" before signing`, () => {
+          const signStub = sinon.stub().resolves('sig');
+          const credsStub = sinon
+            .stub()
+            .resolves({client_email: 'test@example.com'});
+          const signer = new URLSigner(
+            {sign: signStub, getCredentials: credsStub},
+            bucket,
+            {name: invalidName},
+          );
+
+          assert.throws(
+            () =>
+              signer.getSignedUrl({
+                method: 'GET',
+                expires: Date.now() + 60_000,
+              }),
+            {
+              message: FileExceptionMessages.INVALID_FILE_NAME,
+            },
+          );
+          assert.strictEqual(signStub.called, false);
+          assert.strictEqual(credsStub.called, false);
+        });
+      }
+
+      it('should reject empty and coerced dot-only file names before signing', () => {
+        const signStub = sinon.stub().resolves('sig');
+        const credsStub = sinon
+          .stub()
+          .resolves({client_email: 'test@example.com'});
+
+        const emptySigner = new URLSigner(
+          {sign: signStub, getCredentials: credsStub},
+          bucket,
+          {name: ''},
+        );
+        assert.throws(
+          () =>
+            emptySigner.getSignedUrl({
+              method: 'GET',
+              expires: Date.now() + 60_000,
+            }),
+          {
+            message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+          },
+        );
+
+        const coercedSigner = new URLSigner(
+          {sign: signStub, getCredentials: credsStub},
+          bucket,
+          {name: ['..'] as unknown as string},
+        );
+        assert.throws(
+          () =>
+            coercedSigner.getSignedUrl({
+              method: 'GET',
+              expires: Date.now() + 60_000,
+            }),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        assert.strictEqual(signStub.called, false);
+        assert.strictEqual(credsStub.called, false);
       });
     });
   });

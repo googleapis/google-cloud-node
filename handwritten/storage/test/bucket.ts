@@ -43,7 +43,10 @@ import {
   IpFilter,
 } from '../src/bucket.js';
 import mime from 'mime';
-import {CreateWriteStreamOptionsInternal} from '../src/file.js';
+import {
+  CreateWriteStreamOptionsInternal,
+  FileExceptionMessages,
+} from '../src/file.js';
 import {convertObjKeysToSnakeCase, getDirName} from '../src/util.js';
 import {DeleteOptions, util} from '../src/nodejs-common/index.js';
 import {RetryOptions} from '../src/nodejs-common/util.js';
@@ -687,6 +690,99 @@ describe('Bucket', () => {
 
       bucket.combine(sources, destination, done);
     });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should reject a mutated dot-only destination file name "${invalidName}" without sending a request`, async () => {
+        const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
+        const destination = bucket.file('destination.txt');
+        destination.name = invalidName;
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        const initialAutoRetry = bucket.storage.retryOptions.autoRetry;
+
+        await assert.rejects(bucket.combine(sources, destination), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(makeRequestStub.called, false);
+        assert.strictEqual(
+          bucket.storage.retryOptions.autoRetry,
+          initialAutoRetry,
+        );
+      });
+
+      it(`should deliver mutated dot-only destination error "${invalidName}" to callback`, async () => {
+        const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
+        const destination = bucket.file('destination.txt');
+        destination.name = invalidName;
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        const initialAutoRetry = bucket.storage.retryOptions.autoRetry;
+
+        await new Promise<void>((resolve, reject) => {
+          bucket.combine(sources, destination, err => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              assert.strictEqual(makeRequestStub.called, false);
+              assert.strictEqual(
+                bucket.storage.retryOptions.autoRetry,
+                initialAutoRetry,
+              );
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
+        });
+      });
+
+      it(`should reject string dot-only source/destination "${invalidName}" in Promise and callback modes without leaking autoRetry`, async () => {
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        bucket.storage.retryOptions.autoRetry = true;
+        const freshBucket = new Bucket(bucket.storage, BUCKET_NAME);
+
+        await assert.rejects(freshBucket.combine(['1.txt'], invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(freshBucket.storage.retryOptions.autoRetry, true);
+
+        await assert.rejects(freshBucket.combine([invalidName], 'dest.txt'), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(freshBucket.storage.retryOptions.autoRetry, true);
+
+        const expectInvalidCallback = (
+          sources: string[],
+          destination: string,
+        ) =>
+          new Promise<void>((resolve, reject) => {
+            freshBucket.combine(sources, destination, err => {
+              try {
+                assert.ok(err instanceof Error);
+                assert.strictEqual(
+                  err.message,
+                  FileExceptionMessages.INVALID_FILE_NAME,
+                );
+                assert.strictEqual(
+                  freshBucket.storage.retryOptions.autoRetry,
+                  true,
+                );
+                resolve();
+              } catch (assertionErr) {
+                reject(assertionErr);
+              }
+            });
+          });
+
+        await expectInvalidCallback(['1.txt'], invalidName);
+        await expectInvalidCallback([invalidName], 'dest.txt');
+        assert.strictEqual(makeRequestStub.called, false);
+      });
+    }
 
     it('should send a source generation value if available', done => {
       const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
@@ -1707,6 +1803,30 @@ describe('Bucket', () => {
       );
     });
 
+    for (const invalidName of ['.', '..']) {
+      it(`should throw if name is "${invalidName}"`, () => {
+        assert.throws(
+          () => {
+            bucket.file(invalidName);
+          },
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              FileExceptionMessages.INVALID_FILE_NAME,
+            );
+            return true;
+          },
+        );
+      });
+    }
+
+    for (const validName of ['.env', '.gitignore', 'folder/../file']) {
+      it(`should allow valid dot-containing name "${validName}"`, () => {
+        const dotFile = bucket.file(validName);
+        assert.strictEqual(dotFile.name, validName);
+      });
+    }
+
     it('should return a File object', () => {
       assert(file instanceof File);
     });
@@ -2001,6 +2121,45 @@ describe('Bucket', () => {
           fileMetadata.contexts,
         );
         done();
+      });
+    });
+
+    it('should pass invalid object name error from listing item to callback', async () => {
+      const apiResponse = {status: 200, data: {items: [{name: '..'}]}};
+      bucket.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          if (typeof callback === 'function') {
+            process.nextTick(() =>
+              callback(null, apiResponse.data, apiResponse),
+            );
+          }
+          return Promise.resolve(apiResponse);
+        });
+
+      await new Promise<void>((resolve, reject) => {
+        bucket.getFiles(
+          {autoPaginate: false},
+          (err, files, nextQuery, resp) => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              assert.strictEqual(files, null);
+              assert.strictEqual(nextQuery, null);
+              assert.strictEqual(resp, apiResponse);
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          },
+        );
+      });
+
+      await assert.rejects(bucket.getFiles(), {
+        message: FileExceptionMessages.INVALID_FILE_NAME,
       });
     });
   });

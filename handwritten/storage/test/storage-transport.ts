@@ -835,4 +835,55 @@ describe('Storage Transport', () => {
       assert.strictEqual(requestStub.calledOnce, true);
     });
   });
+
+  describe('dot-segment path validation', () => {
+    for (const badUrl of [
+      '/storage/v1/b/my-bucket/o/../acl',
+      '/storage/v1/b/my-bucket/o/./acl',
+      '/storage/v1/b/my-bucket/o/../restore',
+      '/storage/v1/b/my-bucket/o/%2E%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2E/acl',
+      '/storage/v1/b/my-bucket/o/.%2e/restore',
+      '/storage/v1/b/my-bucket/o/..',
+      'storage/v1/b/my-bucket/o/../acl',
+      '..',
+      '\\..\\acl',
+      '\t/../acl',
+      '//../acl',
+      '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
+    ]) {
+      it(`should reject request URL containing dot path segment before authClient.request: ${JSON.stringify(badUrl)}`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        const getClientStub = authClientStub.getClient as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+
+        await assert.rejects(transport.makeRequest({url: badUrl}), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+        assert.strictEqual(requestStub.called, false);
+        assert.strictEqual(getClientStub.called, false);
+      });
+    }
+
+    for (const validName of ['.gitignore', 'folder/../file']) {
+      it(`should allow encoded dot-containing object name "${validName}" and resolve under /o/`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+        const encoded = encodeURIComponent(validName);
+
+        await transport.makeRequest({
+          url: `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        });
+
+        assert.strictEqual(requestStub.calledOnce, true);
+        assert.strictEqual(
+          requestStub.firstCall.args[0].url,
+          `${baseUrl}/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        );
+      });
+    }
+  });
 });
