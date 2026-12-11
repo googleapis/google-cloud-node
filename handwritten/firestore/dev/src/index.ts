@@ -858,6 +858,37 @@ export class Firestore implements firestore.Firestore {
   }
 
   /**
+   * Returns the initialized Project ID, or `undefined` if `initializeIfNeeded()`
+   * has not yet run.
+   *
+   * @private
+   * @internal
+   */
+  get _initializedProjectId(): string | undefined {
+    return this._projectId;
+  }
+
+  /**
+   * Runs `fn` synchronously with a temporary placeholder project ID when the
+   * client's project ID has not yet been auto-detected, restoring `_projectId`
+   * before returning or throwing.
+   *
+   * @private
+   * @internal
+   */
+  _withPlaceholderProjectId<T>(placeholder: string, fn: () => T): T {
+    if (this._projectId !== undefined) {
+      return fn();
+    }
+    this._projectId = placeholder;
+    try {
+      return fn();
+    } finally {
+      this._projectId = undefined;
+    }
+  }
+
+  /**
    * Returns the Database ID for this Firestore instance.
    */
   get databaseId(): string {
