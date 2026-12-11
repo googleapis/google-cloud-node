@@ -28,6 +28,8 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const PKG = require('../../../package.json');
 
+const DEFAULT_UNIVERSE = 'googleapis.com';
+
 export interface TranslateRequest {
   format?: string;
   from?: string;
@@ -68,9 +70,14 @@ export interface TranslateConfig extends GoogleAuthOptions {
   maxRetries?: number;
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `translation.googleapis.com`.
+   * Defaults to `translation.<universeDomain>`.
    */
   apiEndpoint?: string;
+  /**
+   * The default service domain for a given Cloud universe.
+   * Defaults to `GOOGLE_CLOUD_UNIVERSE_DOMAIN` or `googleapis.com`.
+   */
+  universeDomain?: string;
 }
 
 /**
@@ -135,22 +142,31 @@ export class Translate extends Service {
   options: TranslateConfig;
   key?: string;
   constructor(options: TranslateConfig = {}) {
-    options.apiEndpoint = options.apiEndpoint || 'translation.googleapis.com';
-    let baseUrl = `https://${options.apiEndpoint}/language/translate/v2`;
+    const universeDomain =
+      options.universeDomain ??
+      (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN || DEFAULT_UNIVERSE);
+    const apiEndpoint = options.apiEndpoint || `translation.${universeDomain}`;
+    let baseUrl = `https://${apiEndpoint}/language/translate/v2`;
     if (process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT) {
       baseUrl = process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT.replace(/\/+$/, '');
     }
 
+    const serviceOptions: TranslateConfig = {
+      ...options,
+      apiEndpoint,
+      universeDomain,
+    };
+
     const config = {
-      apiEndpoint: options.apiEndpoint,
+      apiEndpoint,
       baseUrl,
       scopes: ['https://www.googleapis.com/auth/cloud-platform'],
       packageJson: require('../../../package.json'),
       projectIdRequired: false,
     };
 
-    super(config, options);
-    this.options = options || {};
+    super(config, serviceOptions);
+    this.options = serviceOptions;
     if (this.options.key) {
       this.key = this.options.key;
     }

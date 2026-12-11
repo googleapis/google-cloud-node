@@ -12334,8 +12334,8 @@ importers:
   packages/google-cloud-translate:
     dependencies:
       '@google-cloud/common':
-        specifier: ^8.2.2
-        version: 8.2.2
+        specifier: ^8.3.0
+        version: 8.3.0
       '@google-cloud/promisify':
         specifier: ^6.2.0
         version: 6.2.1
