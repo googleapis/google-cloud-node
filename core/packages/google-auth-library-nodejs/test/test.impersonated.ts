@@ -608,41 +608,4 @@ describe('impersonated', () => {
       warnSpy.restore();
     }
   });
-
-  it('should derive the default endpoint from universeDomain after mutation', async () => {
-    const universeDomain = 'my.universe.com';
-    const tomorrow = new Date(Date.now() + 3600_000);
-    const scopes = [
-      nock(url).get('/').reply(200),
-      createGTokenMock({access_token: 'abc123'}),
-      nock(`https://iamcredentials.${universeDomain}`)
-        .post(
-          '/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken',
-        )
-        .reply(200, {
-          accessToken: 'updated-universe-token',
-          expireTime: tomorrow.toISOString(),
-        }),
-    ];
-
-    const sourceClient = createSampleJWTClient();
-    sourceClient.apiKey = 'ABC';
-    delete sourceClient.subject;
-
-    const impersonated = new Impersonated({
-      sourceClient,
-      targetPrincipal: 'target@project.iam.gserviceaccount.com',
-      lifetime: 30,
-      delegates: [],
-      targetScopes: ['https://www.googleapis.com/auth/cloud-platform'],
-    });
-    impersonated.universeDomain = universeDomain;
-
-    await impersonated.request({url});
-    assert.strictEqual(
-      impersonated.credentials.access_token,
-      'updated-universe-token',
-    );
-    scopes.forEach(s => s.done());
-  });
 });

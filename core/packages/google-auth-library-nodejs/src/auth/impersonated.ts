@@ -78,7 +78,7 @@ export class Impersonated extends OAuth2Client implements IdTokenProvider {
   private targetScopes: string[];
   private delegates: string[];
   private lifetime: number;
-  private customEndpoint?: string;
+  private endpoint: string;
 
   /**
    * Impersonated service account credentials.
@@ -151,13 +151,8 @@ export class Impersonated extends OAuth2Client implements IdTokenProvider {
       );
     }
 
-    this.customEndpoint = options.endpoint;
-  }
-
-  private get endpoint(): string {
-    return (
-      this.customEndpoint ?? `https://iamcredentials.${this.universeDomain}`
-    );
+    this.endpoint =
+      options.endpoint ?? `https://iamcredentials.${this.universeDomain}`;
   }
 
   /**
