@@ -214,10 +214,12 @@ describe('Service', () => {
         assert.strictEqual(svc.universeDomain, 'opt.example.com');
       });
 
-      it('should preserve an explicit empty universeDomain instead of falling back', () => {
+      it('should reject an explicit empty universeDomain instead of falling back', () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
-        const svc = new Service(CONFIG, {universeDomain: ''});
-        assert.strictEqual(svc.universeDomain, '');
+        assert.throws(
+          () => new Service(CONFIG, {universeDomain: ''}),
+          /universe domain cannot be empty/,
+        );
       });
 
       it('should treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset', () => {
