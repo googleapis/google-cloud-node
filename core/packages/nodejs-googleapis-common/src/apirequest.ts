@@ -240,6 +240,10 @@ async function createAPIRequestAsync<T>(
             options.onUploadProgress({bytesRead});
           }
         });
+        // pipe() does not forward errors, so pass them on to the request
+        // stream. Otherwise a failing body is an unhandled 'error' event.
+        part.body.on('error', err => rStream.destroy(err));
+        pStream.on('error', err => rStream.destroy(err));
         part.body.pipe(pStream).pipe(rStream);
       }
     }

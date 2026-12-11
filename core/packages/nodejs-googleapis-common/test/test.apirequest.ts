@@ -393,6 +393,32 @@ describe('createAPIRequest', () => {
       });
       assert.strictEqual(totalBytesSent, totalBytesReceived);
     });
+
+    it('should fail the request when the media body errors', async () => {
+      const failingBody = new stream.Readable({read() {}});
+      const failingAuth = {
+        request: (opts: GlobalOptions & MethodOptions) =>
+          new Promise((_, reject) => {
+            const data = opts.data as stream.Readable;
+            data.on('error', reject);
+            data.resume();
+          }),
+      };
+      const pending = createAPIRequest<FakeParams>({
+        options: {url},
+        params: {
+          requestBody: {},
+          media: {mimeType: 'application/octet-stream', body: failingBody},
+          auth: failingAuth,
+        },
+        requiredParams: [],
+        pathParams: [],
+        context: fakeContext,
+        mediaUrl: 'https://example.com',
+      });
+      setTimeout(() => failingBody.destroy(new Error('read failed')), 20);
+      await assert.rejects(pending, /read failed/);
+    });
   });
 
   describe('options', () => {
