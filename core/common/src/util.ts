@@ -37,6 +37,7 @@ import {
   CoreOptions,
   Options,
   OptionsWithUri,
+  Request,
   Response,
   teenyRequest,
 } from 'teeny-request';
@@ -1205,6 +1206,118 @@ export function joinURIComponents(components: string[]): string {
       return encodeURIPath(trimmed); // Encode and prevent path traversal.
     })
     .join('/');
+}
+
+/**
+ * Returns whether a URI string starts with an HTTP or HTTPS scheme after
+ * stripping leading ASCII whitespace/control characters and embedded
+ * tabs/newlines per WHATWG URL parsing rules.
+ *
+ * @param {string} uri - The URI string to inspect.
+ * @return {boolean} True if the URI specifies an HTTP(S) scheme.
+ */
+export function isAbsoluteHttpUri(uri: string): boolean {
+  if (typeof uri !== 'string') {
+    return false;
+  }
+  let normalized = '';
+  for (let i = 0; i < uri.length; i++) {
+    const code = uri.charCodeAt(i);
+    if (code === 0x09 || code === 0x0a || code === 0x0d) {
+      continue;
+    }
+    if (normalized.length === 0 && code <= 0x20) {
+      continue;
+    }
+    normalized += uri[i];
+    if (normalized.length >= 6) {
+      break;
+    }
+  }
+  const lower = normalized.toLowerCase();
+  return lower.startsWith('http:') || lower.startsWith('https:');
+}
+
+/**
+ * Validates that an absolute HTTP(S) request URI has the same origin (scheme,
+ * hostname, and effective port) and credentials as the configured `baseUrl`.
+ *
+ * @param {string} uri - The absolute request URI to validate.
+ * @param {string} baseUrl - The configured service base URL.
+ * @return {URL} The parsed target URL.
+ */
+export function validateAbsoluteUriOrigin(uri: string, baseUrl: string): URL {
+  let targetUrl: URL;
+  try {
+    targetUrl = new URL(uri);
+  } catch {
+    throw new Error('Invalid absolute request URI.');
+  }
+
+  if (targetUrl.protocol !== 'http:' && targetUrl.protocol !== 'https:') {
+    throw new Error(
+      `Unsupported protocol "${targetUrl.protocol}" in request URI.`,
+    );
+  }
+
+  let baseParsed: URL;
+  try {
+    baseParsed = new URL(baseUrl);
+  } catch {
+    throw new Error('Absolute request URIs require a valid HTTP(S) baseUrl.');
+  }
+
+  if (baseParsed.protocol !== 'http:' && baseParsed.protocol !== 'https:') {
+    throw new Error('Absolute request URIs require a valid HTTP(S) baseUrl.');
+  }
+
+  if (targetUrl.origin !== baseParsed.origin) {
+    throw new Error(
+      `Request URI origin "${targetUrl.origin}" does not match configured baseUrl origin "${baseParsed.origin}".`,
+    );
+  }
+
+  if (
+    targetUrl.username !== baseParsed.username ||
+    targetUrl.password !== baseParsed.password
+  ) {
+    throw new Error(
+      'Request URI must not contain credentials that differ from baseUrl.',
+    );
+  }
+
+  return targetUrl;
+}
+
+/**
+ * Delivers a request validation error via the appropriate channel: destroying
+ * a returned stream asynchronously, invoking a callback, or throwing when
+ * neither is used.
+ *
+ * @param {Error} err - The validation error to deliver.
+ * @param {DecorateRequestOptions} reqOpts - The request options.
+ * @param {BodyResponseCallback=} callback - Optional response callback.
+ * @return {Request|void} A destroyed stream when `shouldReturnStream` is set.
+ */
+export function deliverRequestError(
+  err: Error,
+  reqOpts: DecorateRequestOptions,
+  callback?: BodyResponseCallback,
+): Request | void {
+  if (reqOpts.shouldReturnStream) {
+    const stream = duplexify();
+    setImmediate(() => {
+      if (!stream.destroyed) {
+        stream.destroy(err);
+      }
+    });
+    return stream as unknown as Request;
+  }
+  if (typeof callback === 'function') {
+    callback(err);
+    return;
+  }
+  throw err;
 }
 
 /**
