@@ -42,7 +42,13 @@ import {
   traceConfig,
   getQueryTraceConfig,
 } from './instrument';
-import {NormalCallback, addLeaderAwareRoutingHeader} from './common';
+import {
+  NormalCallback,
+  addLeaderAwareRoutingHeader,
+  getNextRetryDelayMs,
+  isRetryableStreamError,
+  resolveStreamRetryOptions,
+} from './common';
 import {protos} from '@google-cloud/spanner-api';
 import spannerClient = protos.google;
 import google = protos.google;
@@ -56,11 +62,7 @@ import IResultSetMetadata = google.spanner.v1.IResultSetMetadata;
 import ResultSetMetadata = google.spanner.v1.ResultSetMetadata;
 import {Database, Spanner} from '.';
 import ReadLockMode = google.spanner.v1.TransactionOptions.ReadWrite.ReadLockMode;
-import {
-  DeadlineError,
-  RunTransactionOptions,
-  isRetryableInternalError,
-} from './transaction-runner';
+import {DeadlineError, RunTransactionOptions} from './transaction-runner';
 import {
   injectRequestIDIntoHeaders,
   nextNthRequest,
@@ -1543,6 +1545,7 @@ export class Snapshot extends EventEmitter {
       const nthRequest = nextNthRequest(database);
 
       let completed = false;
+      let retryTimer: NodeJS.Timeout | null = null;
       const complete = (
         err: Error | null,
         rows: Rows = [],
@@ -1553,6 +1556,10 @@ export class Snapshot extends EventEmitter {
           return;
         }
         completed = true;
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
         if (err) {
           setSpanError(streamSpan, err);
         }
@@ -1623,35 +1630,39 @@ export class Snapshot extends EventEmitter {
         });
       };
 
-      const retryableCodes = [grpc.status.UNAVAILABLE];
+      const {backoffSettings, timeout, maxRetries} = resolveStreamRetryOptions(
+        gaxOptions,
+        {
+          fallbackMaxRetries: maxResumeRetries,
+          defaultMaxRetriesWithoutTimeout: 10,
+        },
+      );
       const wrappedMakeRequest = this._wrapWithIdWaiter(makeRequest);
       const startTime = Date.now();
-      const timeout = gaxOptions?.timeout ?? Infinity;
 
       const executeRequest = () => {
+        if (completed) {
+          return;
+        }
         const requestStream = this.id ? makeRequest() : wrappedMakeRequest();
 
         const onError = (err: grpc.ServiceError) => {
           const elapsed = Date.now() - startTime;
-          let maxRetries = Infinity;
-          if (maxResumeRetries !== undefined) {
-            maxRetries = maxResumeRetries;
-          } else if (timeout === Infinity) {
-            maxRetries = 10;
-          }
-          if (
-            elapsed < timeout &&
-            attempt <= maxRetries &&
-            err.code &&
-            (retryableCodes.includes(err.code) || isRetryableInternalError(err))
-          ) {
-            requestStream.removeAllListeners();
-            requestStream.on('error', () => {});
-            requestStream.destroy();
-            setImmediate(() => {
-              executeRequest();
-            });
-            return;
+          const isRetryable = isRetryableStreamError(err, gaxOptions?.retry);
+          let deadlineExceeded = elapsed >= timeout;
+          if (!deadlineExceeded && attempt <= maxRetries && isRetryable) {
+            const delayMs = getNextRetryDelayMs(err, attempt, backoffSettings);
+            if (elapsed + delayMs < timeout) {
+              requestStream.removeAllListeners();
+              requestStream.on('error', () => {});
+              requestStream.destroy();
+              retryTimer = setTimeout(() => {
+                retryTimer = null;
+                executeRequest();
+              }, delayMs);
+              return;
+            }
+            deadlineExceeded = true;
           }
 
           const wasAborted = isErrorAborted(err);
@@ -1664,7 +1675,8 @@ export class Snapshot extends EventEmitter {
             });
           }
 
-          const finalError = elapsed >= timeout ? new DeadlineError(err) : err;
+          const finalError =
+            deadlineExceeded && isRetryable ? new DeadlineError(err) : err;
           complete(finalError);
         };
 

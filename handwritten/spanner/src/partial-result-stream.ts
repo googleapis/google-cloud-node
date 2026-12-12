@@ -18,7 +18,12 @@ import {GrpcService} from './common-grpc/service';
 import {Readable, Transform} from 'stream';
 import * as streamEvents from 'stream-events';
 import {grpc, CallOptions} from 'google-gax';
-import {DeadlineError, isRetryableInternalError} from './transaction-runner';
+import {DeadlineError} from './transaction-runner';
+import {
+  getNextRetryDelayMs,
+  isRetryableStreamError,
+  resolveStreamRetryOptions,
+} from './common';
 
 import {
   codec,
@@ -756,7 +761,9 @@ export function partialResultStream(
   requestFn: RequestFunction,
   options?: RowOptions,
 ): PartialResultStream {
-  const retryableCodes = [grpc.status.UNAVAILABLE];
+  const gaxOptions = options?.gaxOptions;
+  const {backoffSettings, timeout, maxRetries} =
+    resolveStreamRetryOptions(gaxOptions);
   const maxQueued = 10;
   let lastResumeToken: ResumeToken | undefined;
   let lastRequestStream: Readable | undefined;
@@ -764,8 +771,9 @@ export function partialResultStream(
     ((chunk: google.spanner.v1.PartialResultSet) => void) | undefined;
   let endListener: (() => void) | undefined;
   let errorListener: ((err: grpc.ServiceError) => void) | undefined;
+  let retryTimer: NodeJS.Timeout | null = null;
+  let retryCount = 0;
   const startTime = Date.now();
-  const timeout = options?.gaxOptions?.timeout ?? Infinity;
 
   const chunkQueue: google.spanner.v1.PartialResultSet[] = [];
   const partialResultStreamInstance = new PartialResultStream(options);
@@ -880,8 +888,16 @@ export function partialResultStream(
     }
   };
 
+  const clearRetryTimer = (): void => {
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
+
   const flushAndDestroy = (err: Error): void => {
     isDestroyed = true;
+    clearRetryTimer();
     destroyRequestStream(false);
     if (!userStream.destroyed && userStream.writable) {
       while (chunkQueue.length > 0) {
@@ -916,6 +932,9 @@ export function partialResultStream(
       }
 
       if (_hasResumeToken(chunk)) {
+        if (!_resumeTokensEqual(lastResumeToken, chunk.resumeToken)) {
+          retryCount = 0;
+        }
         lastResumeToken = chunk.resumeToken;
         safeToRetry = true;
         withoutCheckpointCount = 0;
@@ -940,7 +959,7 @@ export function partialResultStream(
         return;
       }
       destroyRequestStream(false);
-      setImmediate(() => retry(err));
+      retry(err);
     };
 
     lastRequestStream.on('data', dataListener);
@@ -949,7 +968,14 @@ export function partialResultStream(
   };
 
   const retry = (err: grpc.ServiceError): void => {
-    if (isDestroyed || userStream.destroyed) {
+    if (isDestroyed || userStream.destroyed || retryTimer !== null) {
+      return;
+    }
+
+    const isRetryable = isRetryableStreamError(err, gaxOptions?.retry);
+
+    if (!isRetryable || !safeToRetry || retryCount >= maxRetries) {
+      flushAndDestroy(err);
       return;
     }
 
@@ -959,14 +985,10 @@ export function partialResultStream(
       return;
     }
 
-    if (
-      !(
-        err.code &&
-        (retryableCodes.includes(err.code) || isRetryableInternalError(err))
-      ) ||
-      !safeToRetry
-    ) {
-      flushAndDestroy(err);
+    retryCount++;
+    const delayMs = getNextRetryDelayMs(err, retryCount, backoffSettings);
+    if (elapsed + delayMs >= timeout) {
+      flushAndDestroy(new DeadlineError(err));
       return;
     }
 
@@ -978,12 +1000,18 @@ export function partialResultStream(
     }
     withoutCheckpointCount = 0;
 
-    makeRequest();
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (!isDestroyed && !userStream.destroyed) {
+        makeRequest();
+      }
+    }, delayMs);
   };
 
   userStream.once('reading', makeRequest);
   userStream.once('close', () => {
     isDestroyed = true;
+    clearRetryTimer();
     destroyRequestStream(false);
     chunkQueue.length = 0;
   });
@@ -993,4 +1021,28 @@ export function partialResultStream(
 
 function _hasResumeToken(chunk: google.spanner.v1.PartialResultSet): boolean {
   return isDefined(chunk.resumeToken) && chunk.resumeToken.length > 0;
+}
+
+function _resumeTokensEqual(
+  a: ResumeToken | null | undefined,
+  b: ResumeToken | null | undefined,
+): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b) {
+    return false;
+  }
+  if (typeof a === 'string' && typeof b === 'string') {
+    return false;
+  }
+  const bufA =
+    typeof a === 'string'
+      ? Buffer.from(a)
+      : Buffer.from(a.buffer, a.byteOffset, a.byteLength);
+  const bufB =
+    typeof b === 'string'
+      ? Buffer.from(b)
+      : Buffer.from(b.buffer, b.byteOffset, b.byteLength);
+  return bufA.equals(bufB);
 }
