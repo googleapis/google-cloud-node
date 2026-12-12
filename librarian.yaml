@@ -1661,7 +1661,7 @@ libraries:
     nodejs:
       default_version: v3
       dependencies:
-        '@google-cloud/common': ^8.2.2
+        '@google-cloud/common': ^8.3.0
         '@google-cloud/promisify': ^6.2.0
         arrify: ^2.0.0
         extend: ^3.0.2
