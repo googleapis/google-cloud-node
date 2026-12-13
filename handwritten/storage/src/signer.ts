@@ -182,8 +182,9 @@ export class URLSigner {
   /**
    * Generates a signed URL using either V2 or V4 signing.
    *
-   * Warning: The legacy V2 signing process isn't considered secure and lacks
-   * the security protections of V4 signing. For stronger security, use the
+   * Warning: This method defaults to the legacy V2 signing process (`'v2'`),
+   * which isn't considered secure and lacks the security protections of V4
+   * signing. For stronger security, use the
    * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
    * instead and migrate any existing V2 signed URL workflows to V4.
    */

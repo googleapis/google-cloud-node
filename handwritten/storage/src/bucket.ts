@@ -3361,6 +3361,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   /**
    * Get a signed URL to allow limited time access to a bucket.
    *
+   * Warning: This method defaults to the legacy V2 signing process (`'v2'`),
+   * which isn't considered secure and lacks the security protections of V4
+   * signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   *
    * In Google Cloud Platform environments, such as Cloud Functions and App
    * Engine, you usually don't provide a `keyFilename` or `credentials` during
    * instantiation. In those environments, we call the
