@@ -5,6 +5,18 @@
 
 [1]: https://www.npmjs.com/package/google-auth-library?activeTab=versions
 
+## [11.4.0](https://github.com/googleapis/google-cloud-node/compare/google-auth-library-v11.3.4...google-auth-library-v11.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **gax:** Preserve universeDomain for apiKey-only options ([#10040](https://github.com/googleapis/google-cloud-node/issues/10040)) ([5d545c1](https://github.com/googleapis/google-cloud-node/commit/5d545c1a9f8c6b29447d0d8d2b0f40b68a5040c0))
+
 ## [11.3.4](https://github.com/googleapis/google-cloud-node/compare/google-auth-library-v11.3.3...google-auth-library-v11.3.4) (2026-11-09)
 
 

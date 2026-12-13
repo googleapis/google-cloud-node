@@ -1,0 +1,97 @@
+{
+  "schema": "1.0",
+  "comment": "This file maps proto services/RPCs to the corresponding library clients/methods",
+  "language": "typescript",
+  "protoPackage": "google.cloud.universalledger.v1",
+  "libraryPackage": "@google-cloud/universalledger",
+  "services": {
+    "UniversalLedger": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "UniversalLedgerClient",
+          "rpcs": {
+            "SubmitTransaction": {
+              "methods": [
+                "submitTransaction"
+              ]
+            },
+            "GetEndpoint": {
+              "methods": [
+                "getEndpoint"
+              ]
+            },
+            "SubmitOperationalTransaction": {
+              "methods": [
+                "submitOperationalTransaction"
+              ]
+            },
+            "QueryTransactionState": {
+              "methods": [
+                "queryTransactionState"
+              ]
+            },
+            "QueryAccount": {
+              "methods": [
+                "queryAccount"
+              ]
+            },
+            "QueryData": {
+              "methods": [
+                "queryData"
+              ]
+            },
+            "ListEndpoints": {
+              "methods": [
+                "listEndpoints",
+                "listEndpointsStream",
+                "listEndpointsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "UniversalLedgerClient",
+          "rpcs": {
+            "SubmitTransaction": {
+              "methods": [
+                "submitTransaction"
+              ]
+            },
+            "GetEndpoint": {
+              "methods": [
+                "getEndpoint"
+              ]
+            },
+            "SubmitOperationalTransaction": {
+              "methods": [
+                "submitOperationalTransaction"
+              ]
+            },
+            "QueryTransactionState": {
+              "methods": [
+                "queryTransactionState"
+              ]
+            },
+            "QueryAccount": {
+              "methods": [
+                "queryAccount"
+              ]
+            },
+            "QueryData": {
+              "methods": [
+                "queryData"
+              ]
+            },
+            "ListEndpoints": {
+              "methods": [
+                "listEndpoints",
+                "listEndpointsStream",
+                "listEndpointsAsync"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

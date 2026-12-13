@@ -277,7 +277,7 @@ export function isInfinite(value: any): boolean {
  * @param {*} value The value to check.
  * @returns {Boolean} `true` if the value is an `Error` object, otherwise `false`.
  */
-export function isError(value: any): boolean {
+export function isError(value: unknown): value is Error {
   return (
     value instanceof Error ||
     Object.prototype.toString.call(value) === '[object Error]'
@@ -292,8 +292,10 @@ const UUID_REGEX =
  * @param {*} value The value to check.
  * @returns {Boolean} `true` if the value is a UUID, otherwise `false`.
  */
-export function isUuid(value: any): boolean {
-  return typeof value === 'string' && UUID_REGEX.test(value);
+export function isUuid(value: unknown): boolean {
+  return (
+    typeof value === 'string' && value.length === 36 && UUID_REGEX.test(value)
+  );
 }
 
 const PROJECT_ID_TOKEN = '{{projectId}}';
@@ -414,6 +416,26 @@ export function hasProjectIdToken(value: any): boolean {
   }
 
   return false;
+}
+
+/**
+ * Replaces the {{projectId}} placeholder in `name` when `projectId` has
+ * already been resolved.
+ */
+export function resolveProjectIdIfKnown(
+  name: string,
+  projectId?: string,
+): string {
+  // replaceProjectIdToken throws MissingProjectIdError if projectId is still
+  // the unresolved placeholder token.
+  if (
+    projectId &&
+    projectId !== PROJECT_ID_TOKEN &&
+    name.includes(PROJECT_ID_TOKEN)
+  ) {
+    return replaceProjectIdToken(name, projectId);
+  }
+  return name;
 }
 
 /**

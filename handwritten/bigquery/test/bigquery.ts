@@ -163,9 +163,12 @@ describe('BigQuery', () => {
   let bq: any;
 
   const BIGQUERY_EMULATOR_HOST = process.env.BIGQUERY_EMULATOR_HOST;
+  let originalUniverseDomain: string | undefined;
 
   before(() => {
+    originalUniverseDomain = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     delete process.env.BIGQUERY_EMULATOR_HOST;
+    delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     BigQuery = proxyquire('../src/bigquery', {
       crypto: fakeCrypto,
       './dataset': {
@@ -199,6 +202,11 @@ describe('BigQuery', () => {
   after(() => {
     if (BIGQUERY_EMULATOR_HOST) {
       process.env.BIGQUERY_EMULATOR_HOST = BIGQUERY_EMULATOR_HOST;
+    }
+    if (originalUniverseDomain !== undefined) {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = originalUniverseDomain;
+    } else {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     }
   });
 
@@ -284,6 +292,167 @@ describe('BigQuery', () => {
         calledWith.apiEndpoint,
         'https://bigquery.fake-tpc-env.example.com',
       );
+      assert.strictEqual(bq.universeDomain, 'fake-tpc-env.example.com');
+      assert.strictEqual(
+        bq.calledWith_[1].universeDomain,
+        'fake-tpc-env.example.com',
+      );
+    });
+
+    describe('GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+      beforeEach(() => {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        delete process.env.BIGQUERY_EMULATOR_HOST;
+      });
+
+      afterEach(() => {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        delete process.env.BIGQUERY_EMULATOR_HOST;
+      });
+
+      it('should resolve universeDomain from GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com///';
+        bq = new BigQuery();
+        const calledWith = bq.calledWith_[0];
+        assert.strictEqual(bq.universeDomain, 'env-tpc.example.com');
+        assert.strictEqual(
+          calledWith.apiEndpoint,
+          'https://bigquery.env-tpc.example.com',
+        );
+        assert.strictEqual(
+          calledWith.baseUrl,
+          'https://bigquery.env-tpc.example.com/bigquery/v2',
+        );
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'env-tpc.example.com',
+        );
+      });
+
+      it('should prefer options.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        bq = new BigQuery({universeDomain: 'opt-tpc.example.com/'});
+        assert.strictEqual(bq.universeDomain, 'opt-tpc.example.com');
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'https://bigquery.opt-tpc.example.com',
+        );
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'opt-tpc.example.com',
+        );
+      });
+
+      it('should fall back to GOOGLE_CLOUD_UNIVERSE_DOMAIN when options.universeDomain is undefined', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        bq = new BigQuery({universeDomain: undefined});
+        assert.strictEqual(bq.universeDomain, 'env-tpc.example.com');
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'env-tpc.example.com',
+        );
+      });
+
+      it('should keep apiEndpoint override while resolving universeDomain from env', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        bq = new BigQuery({apiEndpoint: 'https://custom.example.com'});
+        assert.strictEqual(bq.universeDomain, 'env-tpc.example.com');
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'https://custom.example.com',
+        );
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'env-tpc.example.com',
+        );
+      });
+
+      it('should keep BIGQUERY_EMULATOR_HOST while resolving universeDomain from env', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        process.env.BIGQUERY_EMULATOR_HOST = 'http://localhost:9050';
+        bq = new BigQuery();
+        assert.strictEqual(bq.universeDomain, 'env-tpc.example.com');
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'http://localhost:9050',
+        );
+        assert.strictEqual(bq.calledWith_[0].baseUrl, 'http://localhost:9050');
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'env-tpc.example.com',
+        );
+      });
+
+      it('should trim surrounding whitespace from universeDomain', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '  env-tpc.example.com///  ';
+        bq = new BigQuery();
+        assert.strictEqual(bq.universeDomain, 'env-tpc.example.com');
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'https://bigquery.env-tpc.example.com',
+        );
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'env-tpc.example.com',
+        );
+
+        bq = new BigQuery({universeDomain: '  opt-tpc.example.com/  '});
+        assert.strictEqual(bq.universeDomain, 'opt-tpc.example.com');
+        assert.strictEqual(
+          bq.calledWith_[0].apiEndpoint,
+          'https://bigquery.opt-tpc.example.com',
+        );
+        assert.strictEqual(
+          bq.calledWith_[1].universeDomain,
+          'opt-tpc.example.com',
+        );
+      });
+
+      it('should treat empty or whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN as unset', () => {
+        for (const rawEnv of ['', '   ']) {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = rawEnv;
+          bq = new BigQuery();
+          assert.strictEqual(bq.universeDomain, 'googleapis.com');
+          assert.strictEqual(
+            bq.calledWith_[0].apiEndpoint,
+            'https://bigquery.googleapis.com',
+          );
+          assert.strictEqual(
+            bq.calledWith_[1].universeDomain,
+            'googleapis.com',
+          );
+        }
+      });
+
+      it('should throw when resolved universeDomain is empty after sanitization', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        assert.throws(
+          () => new BigQuery({universeDomain: ''}),
+          /The universe domain cannot be an empty string\./,
+        );
+        assert.throws(
+          () => new BigQuery({universeDomain: '   '}),
+          /The universe domain cannot be an empty string\./,
+        );
+        assert.throws(
+          () => new BigQuery({universeDomain: '///'}),
+          /The universe domain cannot be an empty string\./,
+        );
+        assert.throws(
+          () => new BigQuery({universeDomain: '  ///  '}),
+          /The universe domain cannot be an empty string\./,
+        );
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '///';
+        assert.throws(
+          () => new BigQuery(),
+          /The universe domain cannot be an empty string\./,
+        );
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '  ///  ';
+        assert.throws(
+          () => new BigQuery(),
+          /The universe domain cannot be an empty string\./,
+        );
+      });
     });
 
     it('should capture any user specified location', () => {
@@ -347,6 +516,7 @@ describe('BigQuery', () => {
       };
       const expectedCalledWith = Object.assign({}, options, {
         apiEndpoint: 'https://bigquery.googleapis.com',
+        universeDomain: 'googleapis.com',
       });
       const bigquery = new BigQuery(options);
       const calledWith = bigquery.calledWith_[1];

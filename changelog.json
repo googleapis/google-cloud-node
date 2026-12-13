@@ -5,6 +5,5039 @@
       "changes": [
         {
           "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "6.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudbuild",
+      "id": "a1dbcd1e-ee91-448f-86f7-bf0f41f25929",
+      "createTime": "2026-12-09T03:05:16.844Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/health",
+      "id": "78734e2a-67dc-4306-99ac-bc953b88b17b",
+      "createTime": "2026-12-09T03:05:16.817Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/universalledger",
+      "id": "1823c0fa-afe7-4898-98d9-2ef0341fe955",
+      "createTime": "2026-12-09T03:05:16.787Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.35.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/sql",
+      "id": "dde06f9e-9f4d-4f42-a338-ab8869240f13",
+      "createTime": "2026-12-09T03:05:16.758Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/designcenter",
+      "id": "acedeb7b-b05b-4fac-88be-9190de329ca9",
+      "createTime": "2026-12-09T03:05:16.725Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "7.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataproc",
+      "id": "458c6878-db37-4644-9b36-e202d96827c4",
+      "createTime": "2026-12-09T03:05:16.697Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "0.13.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable-api",
+      "id": "1ac045fd-9995-4d9e-a4dc-cf35071472bf",
+      "createTime": "2026-12-09T03:05:16.657Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "3.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/batch",
+      "id": "f5025f60-14e6-47be-a1dd-5524c8c31018",
+      "createTime": "2026-12-09T03:05:16.620Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10067"
+          ]
+        }
+      ],
+      "version": "7.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/aiplatform",
+      "id": "a310e906-67ea-420c-ab83-498772e61599",
+      "createTime": "2026-12-09T03:05:16.578Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "a7a14b121bcf70fb364c40f10d055fb4dd216625",
+          "message": "Support universeDomain",
+          "issues": [
+            "10027"
+          ],
+          "scope": "dns"
+        }
+      ],
+      "version": "6.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dns",
+      "id": "334d4c86-4872-4e4c-ae88-d1375c05aaf1",
+      "createTime": "2026-12-09T03:05:16.541Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "86d0bfcfa5883419030dfd67b61d2eae95c05d31",
+          "message": "Update service config",
+          "issues": [
+            "10010"
+          ],
+          "scope": "error-reporting"
+        }
+      ],
+      "version": "4.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/error-reporting",
+      "id": "205aed8e-bb62-48d1-bd9f-3b2290148a6e",
+      "createTime": "2026-12-09T03:05:16.502Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "1956434a2bedb4be8ca5063d130a6eb95f728a2c",
+          "message": "Disable default metrics for custom and insecure endpoints",
+          "issues": [
+            "9954"
+          ],
+          "scope": "bigtable"
+        },
+        {
+          "type": "fix",
+          "sha": "4de5e9714b5761894067b5c3cbc744b0ee17d263",
+          "message": "Resolve and propagate universeDomain across clients",
+          "issues": [
+            "9953"
+          ],
+          "scope": "bigtable"
+        }
+      ],
+      "version": "7.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable",
+      "id": "c945d970-83cd-400f-a314-07ae127a752a",
+      "createTime": "2026-12-09T03:05:16.464Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "9aa1e299f15278d34ccce798e1e14b9dead24ec7",
+          "message": "Require default endpoint for Arrow Storage Read client",
+          "issues": [
+            "10065"
+          ],
+          "scope": "bigquery"
+        },
+        {
+          "type": "fix",
+          "sha": "c06e79d4c935f1daae55d0f7ac3735817de76b35",
+          "message": "Resolve and forward universeDomain from options and env",
+          "issues": [
+            "10054"
+          ],
+          "scope": "bigquery"
+        }
+      ],
+      "version": "9.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery",
+      "id": "0e16aab7-b46b-445c-a76c-280a3a45e14e",
+      "createTime": "2026-12-09T03:05:16.433Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/grafeas",
+      "id": "00156d51-1211-49af-b9fd-ccaeb9a91cb5",
+      "createTime": "2026-12-07T19:56:14.495Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/streetview-publish",
+      "id": "153c24e0-6637-498c-bc93-ebe492110175",
+      "createTime": "2026-12-07T19:56:14.457Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage-transfer",
+      "id": "ed968d7a-2eee-4ea2-a740-7d25a098073b",
+      "createTime": "2026-12-07T19:56:14.421Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.11.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/reviews",
+      "id": "930a8412-c315-44d7-9a1d-19b72e3d280b",
+      "createTime": "2026-12-07T19:56:14.382Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.20.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/reports",
+      "id": "e85150b3-09ad-425d-accc-3973fe68cb9d",
+      "createTime": "2026-12-07T19:56:14.345Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.14.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/quota",
+      "id": "8a53402f-70b1-41d5-8bd3-a52a22aec426",
+      "createTime": "2026-12-07T19:56:14.304Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/promotions",
+      "id": "9f265600-b3d7-4785-b076-7281b2f38212",
+      "createTime": "2026-12-07T19:56:14.268Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.15.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/products",
+      "id": "9a2f199a-7c6f-46ec-a111-c7acccf1e80f",
+      "createTime": "2026-12-07T19:56:14.227Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/ordertracking",
+      "id": "493a4786-2b56-43ad-ad96-bc3f4b5f59c6",
+      "createTime": "2026-12-07T19:56:14.191Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.13.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/notifications",
+      "id": "97a09cb2-ea53-4abf-9cef-59419e85fdd4",
+      "createTime": "2026-12-07T19:56:14.150Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/loyaltycustomers",
+      "id": "118ba7f0-0f1d-4ec6-a4d9-4c6daa3b8671",
+      "createTime": "2026-12-07T19:56:14.113Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.14.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/lfp",
+      "id": "5a2b403a-7f76-4d71-bbd6-985151c5df90",
+      "createTime": "2026-12-07T19:56:14.071Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/issueresolution",
+      "id": "b716f6bc-be8a-4763-85e9-a6e526ce784d",
+      "createTime": "2026-12-07T19:56:14.035Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.17.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/inventories",
+      "id": "b88cbda6-0053-4947-ab46-79b7a7d4084e",
+      "createTime": "2026-12-07T19:56:13.995Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.15.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/datasources",
+      "id": "ecbda313-20e0-43e4-a14b-ffc38718e170",
+      "createTime": "2026-12-07T19:56:13.957Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.11.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/conversions",
+      "id": "2a13cebe-8425-4c77-b4ab-19e4760c2fd9",
+      "createTime": "2026-12-07T19:56:13.918Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.1.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/accounts",
+      "id": "e11dd728-7e49-41cf-877a-44d05f3f4504",
+      "createTime": "2026-12-07T19:56:13.883Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.14.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/css",
+      "id": "8b6f2bce-cbf4-46e7-8c73-960e266d2a0b",
+      "createTime": "2026-12-07T19:56:13.842Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dlp",
+      "id": "08b6cb8d-6007-4a32-9e8e-78815a070a05",
+      "createTime": "2026-12-07T19:56:13.806Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/monitoring-dashboards",
+      "id": "efeed851-0526-4332-a824-f789eeec5332",
+      "createTime": "2026-12-07T19:56:13.765Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ads/marketing-platform-admin",
+      "id": "b09625a8-0555-4658-8417-646d2df76dba",
+      "createTime": "2026-12-07T19:56:13.728Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/solar",
+      "id": "1c299c6e-62f7-4fe4-b214-7ba4d15d4427",
+      "createTime": "2026-12-07T19:56:13.687Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/routing",
+      "id": "fc30d80a-550b-4100-9ad4-873247f8e995",
+      "createTime": "2026-12-07T19:56:13.652Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/routeoptimization",
+      "id": "453e4a1d-51d7-431a-a387-d411d787c0a4",
+      "createTime": "2026-12-07T19:56:13.609Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/places",
+      "id": "b848603e-1117-47b6-8a92-24e2ad858e8b",
+      "createTime": "2026-12-07T19:56:13.571Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/navconnect",
+      "id": "e111f0ea-72f7-491b-98fd-289b5f10b322",
+      "createTime": "2026-12-07T19:56:13.530Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/maps-platform-datasets",
+      "id": "d657ecdf-435b-4bec-ad90-8eac746ffefe",
+      "createTime": "2026-12-07T19:56:13.490Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/mapmanagement",
+      "id": "1e1ff248-1221-4ef6-81f8-eb2412bcfcfe",
+      "createTime": "2026-12-07T19:56:13.452Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-maps/isochrones",
+      "id": "aff0c019-b183-4595-b610-6776ce461ebb",
+      "createTime": "2026-12-07T19:56:13.416Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/geocode",
+      "id": "51078432-ab58-40c8-9f61-795b71d606c7",
+      "createTime": "2026-12-07T19:56:13.377Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/fleetengine-delivery",
+      "id": "159f1357-7490-413c-9264-5100bd3a76ac",
+      "createTime": "2026-12-07T19:56:13.342Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.11.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/fleetengine",
+      "id": "4c23b729-191f-44ca-8866-c0aaf7170753",
+      "createTime": "2026-12-07T19:56:13.303Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/areainsights",
+      "id": "5f36f394-5622-4b31-9ace-e7dac6ee58d4",
+      "createTime": "2026-12-07T19:56:13.269Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/addressvalidation",
+      "id": "e001ba1d-3a8a-48cd-9adb-261ac84cbe46",
+      "createTime": "2026-12-07T19:56:13.230Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/access-context-manager",
+      "id": "b9907df4-2c2b-492b-8e77-069b5b0f88c8",
+      "createTime": "2026-12-07T19:56:13.194Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iam-credentials",
+      "id": "bbd85d3e-d4a2-48ce-8a5c-9fb7d0d619c8",
+      "createTime": "2026-12-07T19:56:13.155Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iam",
+      "id": "35f426e5-8296-42cb-8882-37ecec0f333d",
+      "createTime": "2026-12-07T19:56:13.117Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/containeranalysis",
+      "id": "d715caa3-e860-42a8-8306-9944c5b4fc83",
+      "createTime": "2026-12-07T19:56:13.077Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudprofiler",
+      "id": "405f2381-98a4-498c-8ae1-5958dfba53e8",
+      "createTime": "2026-12-07T19:56:13.039Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudbuild",
+      "id": "29566597-cbe6-454e-b753-92abd9fe829d",
+      "createTime": "2026-12-07T19:56:12.994Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/artifact-registry",
+      "id": "886734b6-0b7f-4c81-8e82-032a151607b6",
+      "createTime": "2026-12-07T19:56:12.958Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.11.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/health",
+      "id": "8e019e41-8b6c-4ffb-8e80-fe49d0414d84",
+      "createTime": "2026-12-07T19:56:12.917Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.11.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google/developer-knowledge",
+      "id": "1c3cf4bd-d996-4bea-bb03-3eeddbf569af",
+      "createTime": "2026-12-07T19:56:12.877Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataflow",
+      "id": "affe274a-d811-4923-abce-51eea74ed9b4",
+      "createTime": "2026-12-07T19:56:12.838Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/container",
+      "id": "c7825b3e-87be-4648-b779-17b5148d7318",
+      "createTime": "2026-12-07T19:56:12.800Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workstations",
+      "id": "24ef6e8f-e026-4aca-830d-28562071d2fa",
+      "createTime": "2026-12-07T19:56:12.754Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workloadmanager",
+      "id": "1bc6c088-aeff-4fc9-b4cd-b2eb56fa14d2",
+      "createTime": "2026-12-07T19:56:12.715Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workloadidentity",
+      "id": "728e5763-5830-4f3f-9064-41eeb19ea4bb",
+      "createTime": "2026-12-07T19:56:12.676Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workflows",
+      "id": "05ee3bc5-6d85-4a99-9870-827f48bf4281",
+      "createTime": "2026-12-07T19:56:12.629Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/web-security-scanner",
+      "id": "10c33cfb-aa48-4daf-8b77-6983c9748cd0",
+      "createTime": "2026-12-07T19:56:12.589Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/web-risk",
+      "id": "12302796-8817-4fc1-bf50-53c85c637760",
+      "createTime": "2026-12-07T19:56:12.552Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vpc-access",
+      "id": "a29f6f96-a3f4-4bcf-b021-0959971a8d5b",
+      "createTime": "2026-12-07T19:56:12.515Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vmwareengine",
+      "id": "8eabbc23-5555-4bad-aa3e-0e6303b2f9dc",
+      "createTime": "2026-12-07T19:56:12.480Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vmmigration",
+      "id": "7d9e37d4-3963-48bf-bdf4-352fafba5009",
+      "createTime": "2026-12-07T19:56:12.442Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/visionai",
+      "id": "dd0e3d00-5002-4023-8afe-f5a28dd44c02",
+      "createTime": "2026-12-07T19:56:12.406Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vision",
+      "id": "76e18bb7-5371-448e-9890-364cf75fc91b",
+      "createTime": "2026-12-07T19:56:12.367Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/video-intelligence",
+      "id": "1aa559f0-9526-44f9-b3d8-1f737033afe2",
+      "createTime": "2026-12-07T19:56:12.333Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/video-transcoder",
+      "id": "6d7d912e-54f8-4577-9a2c-0d68e4915022",
+      "createTime": "2026-12-07T19:56:12.295Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/video-stitcher",
+      "id": "ef764ceb-0072-441a-8fcb-987a502efebe",
+      "createTime": "2026-12-07T19:56:12.260Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/livestream",
+      "id": "887a7c29-5ede-4442-a4a7-9ab56551d0be",
+      "createTime": "2026-12-07T19:56:12.221Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.16.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vectorsearch",
+      "id": "c3d2d6d7-847b-4b57-b83d-fcf232ef8b99",
+      "createTime": "2026-12-07T19:56:12.185Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "21de12e1c1718e7644f71d5399215811c4876ea2",
+          "message": "Onboard a new library",
+          "issues": [
+            "10020"
+          ],
+          "scope": "google/cloud/universalledger/v1"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/universalledger",
+      "id": "e2b664e9-9e5f-4e99-81ba-8fa82e5845b5",
+      "createTime": "2026-12-07T19:56:12.147Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "10.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/translate",
+      "id": "f62289e2-1c8b-49b9-8e65-26efffba1383",
+      "createTime": "2026-12-07T19:56:12.112Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/tpu",
+      "id": "8f056be1-b2bb-4368-919e-07405fa84935",
+      "createTime": "2026-12-07T19:56:12.068Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/text-to-speech",
+      "id": "63e1b79c-b693-4bf4-a1f4-77d0b110cc01",
+      "createTime": "2026-12-07T19:56:12.031Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/telcoautomation",
+      "id": "848c5805-60e8-42b7-8b5d-cc993569ad09",
+      "createTime": "2026-12-07T19:56:11.987Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/tasks",
+      "id": "a8162dc4-0325-474b-b9f5-22115c4e28bb",
+      "createTime": "2026-12-07T19:56:11.952Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/talent",
+      "id": "829f8009-d377-4b58-b88f-3951753042cd",
+      "createTime": "2026-12-07T19:56:11.912Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/support",
+      "id": "3cdddb53-9fa1-4bbd-a61a-92fb33a1b443",
+      "createTime": "2026-12-07T19:56:11.877Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storageinsights",
+      "id": "8a5cd7c1-a40d-424a-98dd-2374ead45800",
+      "createTime": "2026-12-07T19:56:11.839Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storagebatchoperations",
+      "id": "d7bc8f32-c0e6-4291-9626-9a704d9cde64",
+      "createTime": "2026-12-07T19:56:11.802Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.34.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/sql",
+      "id": "38150b82-fca2-4126-872e-989ac3631fbb",
+      "createTime": "2026-12-07T19:56:11.763Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/speech",
+      "id": "b5923c3d-15f3-4f15-a2d6-9d08d189c371",
+      "createTime": "2026-12-07T19:56:11.725Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/spanner-api",
+      "id": "31a3051e-fc00-4188-8592-038a3fcf802b",
+      "createTime": "2026-12-07T19:56:11.686Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/shell",
+      "id": "a17616ac-2957-4651-96b4-99f535bd162e",
+      "createTime": "2026-12-07T19:56:11.649Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/servicehealth",
+      "id": "7dd79c00-9b4a-403f-91e2-803a3224cc43",
+      "createTime": "2026-12-07T19:56:11.607Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-directory",
+      "id": "54f0a9f8-57bd-4062-858d-c676387e29ca",
+      "createTime": "2026-12-07T19:56:11.569Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/securitycentermanagement",
+      "id": "e865324e-83b1-4391-9edb-c9517d9c783f",
+      "createTime": "2026-12-07T19:56:11.527Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "10.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/security-center",
+      "id": "c7ea2e52-54ab-4fe8-8769-7957a6817b53",
+      "createTime": "2026-12-07T19:56:11.491Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/publicca",
+      "id": "57430d88-4363-4528-8cae-c4f756e8f255",
+      "createTime": "2026-12-07T19:56:11.445Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/security-private-ca",
+      "id": "dedb24d8-f81e-4abe-93a6-25b5d22059cf",
+      "createTime": "2026-12-07T19:56:11.405Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.16.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/securesourcemanager",
+      "id": "243cd2d8-abe3-4c8b-bea6-461e935994e6",
+      "createTime": "2026-12-07T19:56:11.365Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.1.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/secret-manager",
+      "id": "2c47e29b-3990-432c-95e1-c09985e06c8c",
+      "createTime": "2026-12-07T19:56:11.328Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/scheduler",
+      "id": "79acbf0d-8e7d-4267-86c1-c56197367bbf",
+      "createTime": "2026-12-07T19:56:11.288Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/saasservicemgmt",
+      "id": "c00ef392-6b68-409c-9da5-7f9b49f697af",
+      "createTime": "2026-12-07T19:56:11.244Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/run",
+      "id": "4313d872-3667-48e0-9b03-60b0a4299f47",
+      "createTime": "2026-12-07T19:56:11.204Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/retail",
+      "id": "b73d9c65-6ee1-44eb-ac4e-cb4783036dc2",
+      "createTime": "2026-12-07T19:56:11.168Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/resource-manager",
+      "id": "4d42c941-921f-49f3-9dd9-a2b0c4793484",
+      "createTime": "2026-12-07T19:56:11.127Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.20.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/redis-cluster",
+      "id": "0a0036a7-7f46-4204-b53a-71cbb54f9f73",
+      "createTime": "2026-12-07T19:56:11.091Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/redis",
+      "id": "f2cc3da0-bcd6-4562-a57c-dd924cefcd2f",
+      "createTime": "2026-12-07T19:56:11.050Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/recommender",
+      "id": "9e57e6d0-7b5e-4ee8-9cfb-22a0899438c2",
+      "createTime": "2026-12-07T19:56:11.014Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/recaptcha-enterprise",
+      "id": "e25bfde7-5737-4d76-b20f-07a97d98293e",
+      "createTime": "2026-12-07T19:56:10.971Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/rapidmigrationassessment",
+      "id": "0fa60d56-70cd-4226-80f9-a0478a073991",
+      "createTime": "2026-12-07T19:56:10.934Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/pubsub-api",
+      "id": "ae0ab410-3308-4a6b-a23b-84cf261bf3eb",
+      "createTime": "2026-12-07T19:56:10.894Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "2.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/productregistry",
+      "id": "76d875cb-4bbc-40d3-bd7d-e18a608f0b15",
+      "createTime": "2026-12-07T19:56:10.858Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/privilegedaccessmanager",
+      "id": "8f352cb5-cbf6-463c-b784-013489dc9f01",
+      "createTime": "2026-12-07T19:56:10.817Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/private-catalog",
+      "id": "457a9bd1-9d52-41d4-a587-23a6f678d2f1",
+      "createTime": "2026-12-07T19:56:10.782Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/policy-troubleshooter-iam",
+      "id": "190686a8-41b1-4940-9292-382f1ab32e77",
+      "createTime": "2026-12-07T19:56:10.741Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/policy-troubleshooter",
+      "id": "ab8b71f8-a8ea-4642-91d1-cb1d83e4a49b",
+      "createTime": "2026-12-07T19:56:10.705Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/policysimulator",
+      "id": "72b01bba-b6a7-487a-bcd9-bc779453dd8c",
+      "createTime": "2026-12-07T19:56:10.665Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/phishing-protection",
+      "id": "807d96a0-599e-45d2-9360-91146e9a2486",
+      "createTime": "2026-12-07T19:56:10.629Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/parametermanager",
+      "id": "2e1c44c7-73a7-442f-8057-11fbcf7408a6",
+      "createTime": "2026-12-07T19:56:10.589Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.16.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/parallelstore",
+      "id": "923741ff-507b-44e0-b8c2-f007337c8e7f",
+      "createTime": "2026-12-07T19:56:10.554Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/os-login",
+      "id": "dc6b797c-f9c5-406f-91f7-ab38a29d509a",
+      "createTime": "2026-12-07T19:56:10.515Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/os-config",
+      "id": "56429a9b-8327-46aa-bc15-37e190d45b10",
+      "createTime": "2026-12-07T19:56:10.477Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/org-policy",
+      "id": "64b598da-d639-46c6-bfe0-4fea7a4e6f8d",
+      "createTime": "2026-12-07T19:56:10.438Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/orchestration-airflow",
+      "id": "c87ff572-9750-41a4-94e5-d4158f448e38",
+      "createTime": "2026-12-07T19:56:10.404Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.14.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/oracledatabase",
+      "id": "6959e4a7-28a2-49a1-8d9e-6ab87541891c",
+      "createTime": "2026-12-07T19:56:10.365Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/observability",
+      "id": "6ca8be0c-84fe-4b14-a521-30c3eebc5753",
+      "createTime": "2026-12-07T19:56:10.329Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/notebooks",
+      "id": "4253a01a-db39-4d50-9851-0c5853719bb5",
+      "createTime": "2026-12-07T19:56:10.291Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.19.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/networkservices",
+      "id": "93fc59a2-c0b6-44cc-9dbf-2dead6bc9ce0",
+      "createTime": "2026-12-07T19:56:10.255Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/network-security",
+      "id": "9875c524-524c-43c3-b8f2-da2aadb6947e",
+      "createTime": "2026-12-07T19:56:10.217Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/network-management",
+      "id": "8d8fe4e1-661d-4253-b8e1-77a0816921cc",
+      "createTime": "2026-12-07T19:56:10.182Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/network-connectivity",
+      "id": "f1f641d6-352a-4a7e-ae0c-67f9b79bcea8",
+      "createTime": "2026-12-07T19:56:10.141Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.22.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/netapp",
+      "id": "7dadfe3f-9f65-4de1-9a55-2c1b13337a40",
+      "createTime": "2026-12-07T19:56:10.105Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/monitoring",
+      "id": "8850e22d-8aac-4cf6-b6f1-411cbeb39534",
+      "createTime": "2026-12-07T19:56:10.065Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.14.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/modelarmor",
+      "id": "945cfcca-c29c-4aff-a8c2-0c1e611d757a",
+      "createTime": "2026-12-07T19:56:10.025Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/migrationcenter",
+      "id": "151c6abe-f119-4c88-a72d-fea405d3982c",
+      "createTime": "2026-12-07T19:56:09.985Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataproc-metastore",
+      "id": "83985f2a-d3a9-4150-8936-32ef153a0b70",
+      "createTime": "2026-12-07T19:56:09.951Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.16.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/memorystore",
+      "id": "723e372c-f31f-4b7b-b8c0-5f851b097153",
+      "createTime": "2026-12-07T19:56:09.910Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/memcache",
+      "id": "78945efe-801c-4ca1-b4e7-941cf03bc1ae",
+      "createTime": "2026-12-07T19:56:09.874Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/media-translation",
+      "id": "2ae08ab6-11c8-402d-a253-a1dbb89661a7",
+      "createTime": "2026-12-07T19:56:09.834Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/managedkafka-schemaregistry",
+      "id": "202c653e-529c-401b-95aa-e0052d3c4663",
+      "createTime": "2026-12-07T19:56:09.797Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/managedkafka",
+      "id": "bb3d8806-079f-4951-9b9a-0f8b8f158f41",
+      "createTime": "2026-12-07T19:56:09.758Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/managed-identities",
+      "id": "132209d6-25c8-4152-9aa0-5694aaf8ad65",
+      "createTime": "2026-12-07T19:56:09.723Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/maintenance-api",
+      "id": "bd8d8320-504d-430b-8898-29a8040bc89d",
+      "createTime": "2026-12-07T19:56:09.683Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/lustre",
+      "id": "82c10bd0-88c1-460e-b087-03cc0f17e8a0",
+      "createTime": "2026-12-07T19:56:09.639Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/logging-api",
+      "id": "b0d0fe08-b90d-4c92-9aaa-2a6e514aa1c3",
+      "createTime": "2026-12-07T19:56:09.598Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/locationfinder",
+      "id": "8c4e2ab9-f19c-4339-93c8-d5804e0c819e",
+      "createTime": "2026-12-07T19:56:09.538Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/life-sciences",
+      "id": "b3660da5-359e-4967-9881-f6a1ec3d8cce",
+      "createTime": "2026-12-07T19:56:09.491Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/licensemanager",
+      "id": "965e9638-0137-4b72-bf28-719e72f2a0cf",
+      "createTime": "2026-12-07T19:56:09.457Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/language",
+      "id": "2ee39d14-521c-486b-9e49-7805fd33af76",
+      "createTime": "2026-12-07T19:56:09.419Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/kms-inventory",
+      "id": "3c4fd4c3-ab72-41c9-ae5c-ca2c53cf3cc2",
+      "createTime": "2026-12-07T19:56:09.384Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/kms",
+      "id": "5e25b9f0-8ba2-4290-a204-5e243dbc7ddf",
+      "createTime": "2026-12-07T19:56:09.345Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iot",
+      "id": "0bcf85b8-ed85-4712-b378-4df94630f20b",
+      "createTime": "2026-12-07T19:56:09.310Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/ids",
+      "id": "245f09c1-9535-4fca-a647-e6ba3b4830ea",
+      "createTime": "2026-12-07T19:56:09.271Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iap",
+      "id": "67e5f8b9-295c-4093-b7ef-53ce9b08d368",
+      "createTime": "2026-12-07T19:56:09.231Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/hypercomputecluster",
+      "id": "96a998ab-b73c-4f4d-a478-31ea9c71ef06",
+      "createTime": "2026-12-07T19:56:09.192Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gsuiteaddons",
+      "id": "15e6fa17-c824-47e5-8c31-4b27c4703a4f",
+      "createTime": "2026-12-07T19:56:09.157Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gkerecommender",
+      "id": "2c21670f-a88e-4e9e-923c-e84636482af8",
+      "createTime": "2026-12-07T19:56:09.118Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gkemulticloud",
+      "id": "d75bc72b-a25d-4544-8686-1480b675384c",
+      "createTime": "2026-12-07T19:56:09.082Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gke-hub",
+      "id": "a6cbefdb-4b09-42a4-af58-c045bb42dca6",
+      "createTime": "2026-12-07T19:56:09.042Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gke-connect-gateway",
+      "id": "f1864d87-7eb0-4df7-9bd9-f97db300b4d6",
+      "createTime": "2026-12-07T19:56:09.007Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gke-backup",
+      "id": "b92aae30-d144-4399-82af-564c8ee0c2bf",
+      "createTime": "2026-12-07T19:56:08.969Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.17.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/geminidataanalytics",
+      "id": "f63e6144-7c8d-493b-8e2c-020026cfb2fa",
+      "createTime": "2026-12-07T19:56:08.934Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.14.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gdchardwaremanagement",
+      "id": "0d4c7542-7862-4eb6-aa2b-20bdf7e47a4a",
+      "createTime": "2026-12-07T19:56:08.897Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/functions",
+      "id": "f58856b7-a2a6-476f-9b13-8aaab9eb6308",
+      "createTime": "2026-12-07T19:56:08.862Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/ftp",
+      "id": "3700451a-0b9d-4c6b-9ce2-69281af944cd",
+      "createTime": "2026-12-07T19:56:08.823Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/firestore-api",
+      "id": "9905d44f-c20a-40cb-a38f-000acc81fc65",
+      "createTime": "2026-12-07T19:56:08.789Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/financialservices",
+      "id": "ee082a69-e353-4f83-8018-651e3a2f2d85",
+      "createTime": "2026-12-07T19:56:08.750Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/filestore",
+      "id": "56724144-5df7-4b3c-9287-409189b3462c",
+      "createTime": "2026-12-07T19:56:08.713Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/eventarc-publishing",
+      "id": "162560d6-e0e4-4dc0-9e56-1a1e025bc0c6",
+      "createTime": "2026-12-07T19:56:08.672Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/eventarc",
+      "id": "80807e8e-98ef-4c68-bb99-0d85722a4448",
+      "createTime": "2026-12-07T19:56:08.633Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/essential-contacts",
+      "id": "fa3b2902-d1cf-4b5a-b37e-af308c25e131",
+      "createTime": "2026-12-07T19:56:08.595Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.15.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/edgenetwork",
+      "id": "9f2a7707-f60a-4b34-8c94-df0e46c7ac68",
+      "createTime": "2026-12-07T19:56:08.560Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/edgecontainer",
+      "id": "c55f799b-e904-46d0-8b76-e0c44dc5fc25",
+      "createTime": "2026-12-07T19:56:08.521Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/domains",
+      "id": "16176c52-2122-4984-bb4e-249dbf33f862",
+      "createTime": "2026-12-07T19:56:08.485Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "10.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/documentai",
+      "id": "ce3ee90a-d7ac-4f97-90de-2124576a09c4",
+      "createTime": "2026-12-07T19:56:08.447Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/discoveryengine",
+      "id": "e57eb855-8a52-41ef-a018-7b7fe4c061ef",
+      "createTime": "2026-12-07T19:56:08.412Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dialogflow-cx",
+      "id": "fd08e864-3f0a-43e8-94c1-0671cb710962",
+      "createTime": "2026-12-07T19:56:08.372Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dialogflow",
+      "id": "68abccb7-54aa-4f34-bdfb-5043ad871c3f",
+      "createTime": "2026-12-07T19:56:08.334Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/devicestreaming",
+      "id": "8abc2302-f182-452a-b5be-dd2c0499e29f",
+      "createTime": "2026-12-07T19:56:08.293Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/developerconnect",
+      "id": "4ad02038-528b-4ef9-b0b1-aced826d49e6",
+      "createTime": "2026-12-07T19:56:08.259Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/designcenter",
+      "id": "9b584b1d-6e68-4b5e-87f7-c25e2112616a",
+      "createTime": "2026-12-07T19:56:08.219Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/deploy",
+      "id": "4f43b9a2-1b5e-4c76-894c-dcc835e4470b",
+      "createTime": "2026-12-07T19:56:08.183Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datastream",
+      "id": "82dc447d-7f66-4d43-b4bc-4e36cb1a3a24",
+      "createTime": "2026-12-07T19:56:08.144Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datastore-api",
+      "id": "a46b256b-9008-4512-b56a-c214f7d190ce",
+      "createTime": "2026-12-07T19:56:08.106Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/data-qna",
+      "id": "35386866-364b-48bf-b6d8-b20f4e8e018c",
+      "createTime": "2026-12-07T19:56:08.066Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataproc",
+      "id": "1a9646f6-1ed0-4b60-8c79-214eb6172bde",
+      "createTime": "2026-12-07T19:56:08.028Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataplex",
+      "id": "2b8c7b94-3756-46ec-a6fb-8e6e0ee8b0f5",
+      "createTime": "2026-12-07T19:56:07.989Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datalabeling",
+      "id": "ef130508-865a-47b9-844a-41a4001f45d9",
+      "createTime": "2026-12-07T19:56:07.953Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/data-fusion",
+      "id": "393be0b3-ff04-40c4-8052-bbc9597a5a64",
+      "createTime": "2026-12-07T19:56:07.916Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataform",
+      "id": "bcf30891-cac3-44bc-872c-b823e6dc322e",
+      "createTime": "2026-12-07T19:56:07.881Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/configmanagement",
+      "id": "d835c339-a1a1-43d4-ad4a-25c61ad2e2b3",
+      "createTime": "2026-12-07T19:56:07.843Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/lineage",
+      "id": "102afb0b-719c-4341-bfda-aaaf1cc34079",
+      "createTime": "2026-12-07T19:56:07.808Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datacatalog",
+      "id": "bee682ca-f79e-449b-815d-38e38c72eef7",
+      "createTime": "2026-12-07T19:56:07.771Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/databasecenter",
+      "id": "684a0969-5686-4c3a-9988-47b73c760cfe",
+      "createTime": "2026-12-07T19:56:07.737Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/contentwarehouse",
+      "id": "28ff9c5f-1b54-4b02-ac13-3a750a405312",
+      "createTime": "2026-12-07T19:56:07.698Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/contact-center-insights",
+      "id": "64154e5b-ca2d-4859-9fc5-59c923e3701d",
+      "createTime": "2026-12-07T19:56:07.663Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/connectors",
+      "id": "f2489643-923b-4767-b21c-61cfa4f884de",
+      "createTime": "2026-12-07T19:56:07.624Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/configdelivery",
+      "id": "ab430c40-30b4-4567-89eb-77a6f83e148e",
+      "createTime": "2026-12-07T19:56:07.590Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.17.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/config",
+      "id": "05b90b40-5626-4b2c-b333-b90d1f3ea34f",
+      "createTime": "2026-12-07T19:56:07.553Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/confidentialcomputing",
+      "id": "724ebfb6-c174-4fa7-8d40-a2f7495d1cf8",
+      "createTime": "2026-12-07T19:56:07.518Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.11.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/compute",
+      "id": "3fc028c9-edb3-4496-9191-86d3b80ffbf9",
+      "createTime": "2026-12-07T19:56:07.479Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/commerceproducer",
+      "id": "2220396f-2c1a-40ab-89e5-ddfa59feb94a",
+      "createTime": "2026-12-07T19:56:07.443Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/procurement",
+      "id": "29eb147b-ec4c-444f-9acd-070978643846",
+      "createTime": "2026-12-07T19:56:07.405Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudsecuritycompliance",
+      "id": "05763dbf-5dce-48c1-86b7-e94a29324bdb",
+      "createTime": "2026-12-07T19:56:07.371Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dms",
+      "id": "4a478789-4c6c-4a83-84b2-29f3ca52f6b7",
+      "createTime": "2026-12-07T19:56:07.333Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudcontrolspartner",
+      "id": "94282048-b881-4347-bde0-615277d118ef",
+      "createTime": "2026-12-07T19:56:07.298Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.13.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/chronicle",
+      "id": "39bf0d8c-2561-4140-82fd-0db67fb95982",
+      "createTime": "2026-12-07T19:56:07.259Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/channel",
+      "id": "c8b42de4-2056-4e4e-96bc-871cbb7aaa70",
+      "createTime": "2026-12-07T19:56:07.223Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.13.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/ces",
+      "id": "d99fddc8-75db-4eef-b4cb-f7cde474bd80",
+      "createTime": "2026-12-07T19:56:07.183Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/certificate-manager",
+      "id": "5b692652-13a8-4a08-aa50-7723b43bccd0",
+      "createTime": "2026-12-07T19:56:07.149Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/capacityplanner",
+      "id": "46d950e4-60d8-4fd4-8810-329b6781b6b8",
+      "createTime": "2026-12-07T19:56:07.110Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/binary-authorization",
+      "id": "1fee785e-dfe2-4cc1-8aac-c8f557638ea0",
+      "createTime": "2026-12-07T19:56:07.074Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/billing-budgets",
+      "id": "24d32197-770e-46df-8c12-fb245553af82",
+      "createTime": "2026-12-07T19:56:07.035Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/billing",
+      "id": "bb935f7d-974a-4cd6-9abc-024561093c76",
+      "createTime": "2026-12-07T19:56:07.000Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable-api",
+      "id": "c149b9b7-d03d-4f0a-ba6b-e38d49de09e4",
+      "createTime": "2026-12-07T19:56:06.962Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-storage-api",
+      "id": "c46c1e50-91e6-422f-b023-4836cdeb56a4",
+      "createTime": "2026-12-07T19:56:06.927Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-reservation",
+      "id": "f5303fda-b2c5-4557-9ada-f7d06cca2941",
+      "createTime": "2026-12-07T19:56:06.888Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-migration",
+      "id": "f976e72f-075d-439f-8c7b-535576a2c7fc",
+      "createTime": "2026-12-07T19:56:06.852Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-data-transfer",
+      "id": "2c0eef43-44f0-4e5a-987f-5bf0197dcd2b",
+      "createTime": "2026-12-07T19:56:06.814Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-datapolicies",
+      "id": "d95e95da-3719-42e8-9541-bef018877ec9",
+      "createTime": "2026-12-07T19:56:06.781Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-data-exchange",
+      "id": "47cbd104-ff96-403b-b6d5-235727f3d061",
+      "createTime": "2026-12-07T19:56:06.742Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-connection",
+      "id": "fa901710-d90f-4b4a-9d91-d80b06b6a479",
+      "createTime": "2026-12-07T19:56:06.705Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-analyticshub",
+      "id": "87a07581-8ae9-4759-8162-4eb3ada996c3",
+      "createTime": "2026-12-07T19:56:06.668Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/batch",
+      "id": "7f4f48b4-cdd0-422a-b9ef-fbf0ca0483cd",
+      "createTime": "2026-12-07T19:56:06.629Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bare-metal-solution",
+      "id": "6cbe196c-407c-42f8-8d61-e9ab708379e8",
+      "createTime": "2026-12-07T19:56:06.589Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.15.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/backupdr",
+      "id": "f7fc09ff-27c1-4ca3-af5d-64962640b317",
+      "createTime": "2026-12-07T19:56:06.552Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/automl",
+      "id": "c4ef6e87-3cd6-41c9-ba10-16303a4f68fb",
+      "createTime": "2026-12-07T19:56:06.513Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/auditmanager",
+      "id": "57d09947-a43e-4bb7-8ad3-98e9b4dc59b4",
+      "createTime": "2026-12-07T19:56:06.479Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/assured-workloads",
+      "id": "13d741ed-5e92-4737-ba6f-e5a727f8887d",
+      "createTime": "2026-12-07T19:56:06.432Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/asset",
+      "id": "afeafa64-5e61-4bdd-8796-16b28acd20a2",
+      "createTime": "2026-12-07T19:56:06.392Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apptopology",
+      "id": "60b605c8-590f-43ec-8e0f-d23d6e83faeb",
+      "createTime": "2026-12-07T19:56:06.351Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/appoptimize",
+      "id": "27bcb5a2-2098-4d42-95e6-6183cc42b63b",
+      "createTime": "2026-12-07T19:56:06.299Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.10.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apphub",
+      "id": "7fbbfddf-f3af-4ed3-9f7d-2dfa787e2ae9",
+      "createTime": "2026-12-07T19:56:06.258Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apiregistry",
+      "id": "fee98cc7-dee3-4d5e-ac97-d664f6db6008",
+      "createTime": "2026-12-07T19:56:06.213Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apihub",
+      "id": "35523d9f-b0ae-408a-87e4-163b65bd2237",
+      "createTime": "2026-12-07T19:56:06.170Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apigee-registry",
+      "id": "9210dd19-27af-4280-bc07-c6c3381d725a",
+      "createTime": "2026-12-07T19:56:06.127Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apigee-connect",
+      "id": "3150693b-7662-47e2-96db-370ed66ceb63",
+      "createTime": "2026-12-07T19:56:06.073Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/api-gateway",
+      "id": "c9155c41-e825-4494-93db-0af242ae5c32",
+      "createTime": "2026-12-07T19:56:06.037Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/alloydb",
+      "id": "370d02ad-a472-4b4e-8c0c-b81eee2911d1",
+      "createTime": "2026-12-07T19:56:05.996Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.9.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/aiplatform",
+      "id": "2a22d65f-4248-4013-bde2-e08dfa9fd87c",
+      "createTime": "2026-12-07T19:56:05.961Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "d8ad30bdf066c6b0bbdba5826ed5376c9a5dd3ae",
+          "message": "Onboard a new library",
+          "issues": [
+            "10019"
+          ],
+          "scope": "google/cloud/agentregistryendpoint/v1"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/agentregistryendpoint",
+      "id": "add38a9b-5623-41e4-bd01-df1b4369e1e7",
+      "createTime": "2026-12-07T19:56:05.921Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/agentregistry",
+      "id": "d7d19655-360f-4dd4-ace8-bd84929cfb86",
+      "createTime": "2026-12-07T19:56:05.880Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/agentidentity",
+      "id": "470afa72-2e80-4517-9a64-4d1fb3474fd0",
+      "createTime": "2026-12-07T19:56:05.842Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/advisorynotifications",
+      "id": "eeb3a11f-9a34-4412-ae72-602ec2d2b430",
+      "createTime": "2026-12-07T19:56:05.805Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/access-approval",
+      "id": "4b17851c-ac9b-4b5b-9e62-92616d8a8632",
+      "createTime": "2026-12-07T19:56:05.766Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.37.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-apps/chat",
+      "id": "c4581f2e-bf94-498a-848f-96fcb774617c",
+      "createTime": "2026-12-07T19:56:05.724Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google/area120-tables",
+      "id": "4992ff79-6413-4565-beaa-544443dcf8a7",
+      "createTime": "2026-12-07T19:56:05.684Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-apps/meet",
+      "id": "45ae0a4e-d1f2-4821-8b55-67e135bbe64c",
+      "createTime": "2026-12-07T19:56:05.647Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/subscriptions",
+      "id": "a6847938-58fc-445f-96ce-1a1a39af9e5b",
+      "createTime": "2026-12-07T19:56:05.606Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/appengine-admin",
+      "id": "35410283-608f-470d-8fda-6f3cf52a1ac1",
+      "createTime": "2026-12-07T19:56:05.570Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-usage",
+      "id": "66980611-32a5-4884-baef-fc395b09f22c",
+      "createTime": "2026-12-07T19:56:05.522Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-management",
+      "id": "abae3f8f-fd5d-460e-9c36-61eb2963696a",
+      "createTime": "2026-12-07T19:56:05.486Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-control",
+      "id": "1f506b4e-a2fe-41c5-b319-5f530804b2e7",
+      "createTime": "2026-12-07T19:56:05.445Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudquotas",
+      "id": "16a2cb5d-233c-4ec3-ba19-4091795a6a71",
+      "createTime": "2026-12-07T19:56:05.408Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apikeys",
+      "id": "de775c9c-e813-47c3-85b1-d78cf3bd7673",
+      "createTime": "2026-12-07T19:56:05.369Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-analytics/data",
+      "id": "fc00f518-435f-4832-9502-e36905595c8b",
+      "createTime": "2026-12-07T19:56:05.327Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "10.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-analytics/admin",
+      "id": "206b66db-767c-4313-9f48-38b9ecb4f7f3",
+      "createTime": "2026-12-07T19:56:05.290Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ai/generativelanguage",
+      "id": "3a82daef-a1f3-4c09-8cfb-151504475da2",
+      "createTime": "2026-12-07T19:56:05.254Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "1.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ads/datamanager",
+      "id": "6c67705a-8008-4431-b8f2-6261df8cd71f",
+      "createTime": "2026-12-07T19:56:05.207Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.17.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ads/admanager",
+      "id": "a247f902-b4c7-48bf-a7d4-98dcf650b1c2",
+      "createTime": "2026-12-07T19:56:05.173Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/pubsub",
+      "id": "c12ea449-42f4-40e8-893e-56b459081362",
+      "createTime": "2026-12-07T19:56:05.132Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/logging-winston",
+      "id": "3ebc4de0-a8d4-4598-b760-37ff901fd4d7",
+      "createTime": "2026-12-07T19:56:05.093Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/logging-bunyan",
+      "id": "0db65fca-71c3-4bb7-8493-b08ac0220e40",
+      "createTime": "2026-12-07T19:56:05.054Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "12.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/logging",
+      "id": "b3bcadd2-955e-44df-81cb-7a0a07dd3961",
+      "createTime": "2026-12-07T19:56:05.017Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dns",
+      "id": "9ae1a281-7a78-4a9b-9471-30949321b584",
+      "createTime": "2026-12-07T19:56:04.978Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/error-reporting",
+      "id": "c3be80fc-1ba6-4a1d-9b5a-cd4c85420689",
+      "createTime": "2026-12-07T19:56:04.939Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "8dc1fec2e88ec4f05ca126e966a27e58bc165d15",
+          "message": "Respect universeDomain and remove it from GoogleAuth",
+          "issues": [
+            "10030"
+          ],
+          "scope": "datastore"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "11.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datastore",
+      "id": "8f5292c1-94f0-41d5-82bd-f0eb92d7d3a7",
+      "createTime": "2026-12-07T19:56:04.897Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/profiler",
+      "id": "cd3ed3d3-19f7-44c1-b27c-9a663fcc3d8b",
+      "createTime": "2026-12-07T19:56:04.856Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.6.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable",
+      "id": "9ecc3b67-c7c5-4812-84b9-21d55ed9d3f3",
+      "createTime": "2026-12-07T19:56:04.814Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-storage",
+      "id": "1cd8b6e8-b31c-495f-8a9e-daa1a2fcef64",
+      "createTime": "2026-12-07T19:56:04.779Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "9.7.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery",
+      "id": "1de908e4-086b-4424-8ed0-048bd9af8d91",
+      "createTime": "2026-12-07T19:56:04.728Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-test-utils",
+      "id": "ccbd5f92-6295-43d2-a509-6f2384b3abff",
+      "createTime": "2026-12-07T19:56:04.690Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/promisify",
+      "id": "e1a9136c-77bf-4e96-b0cb-143a09a3f731",
+      "createTime": "2026-12-07T19:56:04.651Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/projectify",
+      "id": "f4742c3c-4982-4719-863c-15496d13e61b",
+      "createTime": "2026-12-07T19:56:04.615Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/precise-date",
+      "id": "7c1fd52f-c99d-4d20-ad84-3fe785eccbd9",
+      "createTime": "2026-12-07T19:56:04.574Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "7.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/paginator",
+      "id": "4b2f3a1a-d570-4714-a34a-53b2a297d715",
+      "createTime": "2026-12-07T19:56:04.535Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/typeless-sample-bot",
+      "id": "cd50b044-2907-4f9c-b7f8-b9b5766377a8",
+      "createTime": "2026-12-07T19:56:04.473Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "2.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "gapic-tools",
+      "id": "14a3e82c-6fc7-4579-bfe9-a2516b2601d8",
+      "createTime": "2026-12-07T19:56:04.434Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "11.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "teeny-request",
+      "id": "786a7668-aebf-4087-b61b-78b9df20b726",
+      "createTime": "2026-12-07T19:56:04.386Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "9.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "retry-request",
+      "id": "34892316-1f3d-4f1c-83c1-5280dbf93b26",
+      "createTime": "2026-12-07T19:56:04.313Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "4.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "proto3-json-serializer",
+      "id": "4cd43c5d-6a7a-49ef-88a6-beb6e2bb7da4",
+      "createTime": "2026-12-07T19:56:04.241Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-proto-files",
+      "id": "51785ebd-8b0c-4a10-b68c-ccfdb8d033e8",
+      "createTime": "2026-12-07T19:56:04.202Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "9.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "googleapis-common",
+      "id": "27e49e9c-5320-4861-b877-ea41a31a9e9a",
+      "createTime": "2026-12-07T19:56:04.155Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "2.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-logging-utils",
+      "id": "da6aa4d0-97e4-4016-be25-664c1b459c57",
+      "createTime": "2026-12-07T19:56:04.117Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "5d545c1a9f8c6b29447d0d8d2b0f40b68a5040c0",
+          "message": "Preserve universeDomain for apiKey-only options",
+          "issues": [
+            "10040"
+          ],
+          "scope": "gax"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "11.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-auth-library",
+      "id": "f2671b50-0c3a-4c54-9ad9-6a8cf22a28bd",
+      "createTime": "2026-12-07T19:56:04.060Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "9.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "gcp-metadata",
+      "id": "32dd9371-13de-4890-91ee-2ef78005d743",
+      "createTime": "2026-12-07T19:56:04.019Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "gaxios",
+      "id": "bccf4119-815e-4a94-894d-a9159c13f599",
+      "createTime": "2026-12-07T19:56:03.967Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "b51f488ac293b427fa9ec1f1f76fada7190b948e",
+          "message": "Resolve universeDomain in createStub, mTLS, and fallback default_host",
+          "issues": [
+            "10038"
+          ],
+          "scope": "gax"
+        },
+        {
+          "type": "fix",
+          "sha": "5d545c1a9f8c6b29447d0d8d2b0f40b68a5040c0",
+          "message": "Preserve universeDomain for apiKey-only options",
+          "issues": [
+            "10040"
+          ],
+          "scope": "gax"
+        },
+        {
+          "type": "feat",
+          "sha": "0ee7b457816a008287f2d89fd71669fd8b2377f3",
+          "message": "Emit top-level OTel log attributes and require google-logging-utils ^2.3.0",
+          "issues": [
+            "9857"
+          ],
+          "scope": "gax"
+        },
+        {
+          "type": "fix",
+          "sha": "12511f837d1c419de36e0909472887ac09acec2d",
+          "message": "Strip universeDomain before constructing GoogleAuth",
+          "issues": [
+            "10008"
+          ],
+          "scope": "gax"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.18.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-gax",
+      "id": "866be258-54bb-44f2-85b6-80ee30c8cd4f",
+      "createTime": "2026-12-07T19:56:03.899Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "0.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "gapic-node-processing",
+      "id": "23300c99-131c-4c28-8078-8e829171a7a3",
+      "createTime": "2026-12-07T19:56:03.857Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gapic-generator",
+      "id": "1848b6d2-751a-44b7-b56f-15cc20c324bf",
+      "createTime": "2026-12-07T19:56:03.817Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "pack-n-play",
+      "id": "3d5b3722-dd01-422f-a615-e0bcd688a83e",
+      "createTime": "2026-12-07T19:56:03.775Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "5.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "jsdoc-region-tag",
+      "id": "6bb7bdb5-500e-4cc3-a60f-0606b0793d5b",
+      "createTime": "2026-12-07T19:56:03.739Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "6.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "jsdoc-fresh",
+      "id": "bc121f98-dc1f-4a5f-bb6c-ecdcabc2f03b",
+      "createTime": "2026-12-07T19:56:03.698Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "7b82eb743cd46df08e13567eb6c19a4fa14f6300",
+          "message": "Support and validate universeDomain",
+          "issues": [
+            "10006"
+          ],
+          "scope": "common"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        }
+      ],
+      "version": "8.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/common",
+      "id": "c6bfdce6-1109-410a-91b2-055549f520c9",
+      "createTime": "2026-12-07T19:56:03.637Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
           "sha": "433ca868b43c5cb40be11c9104268f860272c296",
           "message": "Remove discontinued Merchant API v1beta",
           "issues": [
@@ -108451,5 +113484,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-03T17:22:31.760Z"
+  "updateTime": "2026-12-09T03:05:16.844Z"
 }

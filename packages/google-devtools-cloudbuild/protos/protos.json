@@ -490,6 +490,54 @@
                             }
                           ]
                         },
+                        "ReceiveGitHubDotComWebhook": {
+                          "requestType": "WebhookRequest",
+                          "responseType": "google.protobuf.Empty",
+                          "options": {
+                            "(google.api.http).post": "/v1/githubDotComWebhook:receive",
+                            "(google.api.http).body": "body"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/githubDotComWebhook:receive",
+                                "body": "body"
+                              }
+                            }
+                          ]
+                        },
+                        "ReceiveRegionalWebhook": {
+                          "requestType": "RegionalWebhookRequest",
+                          "responseType": "google.protobuf.Empty",
+                          "options": {
+                            "(google.api.http).post": "/v1/{location=locations/*}/regionalWebhook",
+                            "(google.api.http).body": "body"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{location=locations/*}/regionalWebhook",
+                                "body": "body"
+                              }
+                            }
+                          ]
+                        },
+                        "ReceiveWebhook": {
+                          "requestType": "WebhookRequest",
+                          "responseType": "google.protobuf.Empty",
+                          "options": {
+                            "(google.api.http).post": "/v1/webhook",
+                            "(google.api.http).body": "body"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/webhook",
+                                "body": "body"
+                              }
+                            }
+                          ]
+                        },
                         "ReceiveTriggerWebhook": {
                           "requestType": "ReceiveTriggerWebhookRequest",
                           "responseType": "ReceiveTriggerWebhookResponse",
@@ -508,6 +556,461 @@
                                   "post": "/v1/{name=projects/*/locations/*/triggers/*}:webhook",
                                   "body": "body"
                                 }
+                              }
+                            }
+                          ]
+                        },
+                        "CreateBitbucketServerConfig": {
+                          "requestType": "CreateBitbucketServerConfigRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*}/bitbucketServerConfigs",
+                            "(google.api.http).body": "bitbucket_server_config",
+                            "(google.api.routing).routing_parameters.field": "parent",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}",
+                            "(google.api.method_signature)": "parent,bitbucket_server_config,bitbucket_server_config_id",
+                            "(google.longrunning.operation_info).response_type": "BitbucketServerConfig",
+                            "(google.longrunning.operation_info).metadata_type": "CreateBitbucketServerConfigOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*}/bitbucketServerConfigs",
+                                "body": "bitbucket_server_config"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "parent",
+                                  "path_template": "projects/*/locations/{location=*}"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,bitbucket_server_config,bitbucket_server_config_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "BitbucketServerConfig",
+                                "metadata_type": "CreateBitbucketServerConfigOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "UpdateBitbucketServerConfig": {
+                          "requestType": "UpdateBitbucketServerConfigRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{bitbucket_server_config.name=projects/*/locations/*/bitbucketServerConfigs/*}",
+                            "(google.api.http).body": "bitbucket_server_config",
+                            "(google.api.routing).routing_parameters.field": "bitbucket_server_config.name",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*",
+                            "(google.api.method_signature)": "bitbucket_server_config,update_mask",
+                            "(google.longrunning.operation_info).response_type": "BitbucketServerConfig",
+                            "(google.longrunning.operation_info).metadata_type": "UpdateBitbucketServerConfigOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{bitbucket_server_config.name=projects/*/locations/*/bitbucketServerConfigs/*}",
+                                "body": "bitbucket_server_config"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "bitbucket_server_config.name",
+                                  "path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "bitbucket_server_config,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "BitbucketServerConfig",
+                                "metadata_type": "UpdateBitbucketServerConfigOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "GetBitbucketServerConfig": {
+                          "requestType": "GetBitbucketServerConfigRequest",
+                          "responseType": "BitbucketServerConfig",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}",
+                            "(google.api.routing).routing_parameters.field": "name",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "name",
+                                  "path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListBitbucketServerConfigs": {
+                          "requestType": "ListBitbucketServerConfigsRequest",
+                          "responseType": "ListBitbucketServerConfigsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/bitbucketServerConfigs",
+                            "(google.api.routing).routing_parameters.field": "parent",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/bitbucketServerConfigs"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "parent",
+                                  "path_template": "projects/*/locations/{location=*}"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "DeleteBitbucketServerConfig": {
+                          "requestType": "DeleteBitbucketServerConfigRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}",
+                            "(google.api.routing).routing_parameters.field": "name",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "DeleteBitbucketServerConfigOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "name",
+                                  "path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "DeleteBitbucketServerConfigOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "ListBitbucketServerRepositories": {
+                          "requestType": "ListBitbucketServerRepositoriesRequest",
+                          "responseType": "ListBitbucketServerRepositoriesResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/bitbucketServerConfigs/*}/repos",
+                            "(google.api.routing).routing_parameters.field": "parent",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/bitbucketServerConfigs/*}/repos"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "parent",
+                                  "path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "RemoveBitbucketServerConnectedRepository": {
+                          "requestType": "RemoveBitbucketServerConnectedRepositoryRequest",
+                          "responseType": "google.protobuf.Empty",
+                          "options": {
+                            "(google.api.http).post": "/v1/{config=projects/*/locations/*/bitbucketServerConfigs/*}:removeBitbucketServerConnectedRepository",
+                            "(google.api.http).body": "*",
+                            "(google.api.routing).routing_parameters.field": "config",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{config=projects/*/locations/*/bitbucketServerConfigs/*}:removeBitbucketServerConnectedRepository",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "config",
+                                  "path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "BatchCreateBitbucketServerConnectedRepositories": {
+                          "requestType": "BatchCreateBitbucketServerConnectedRepositoriesRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/bitbucketServerConfigs/*}/connectedRepositories:batchCreate",
+                            "(google.api.http).body": "*",
+                            "(google.api.routing).routing_parameters.field": "parent",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*",
+                            "(google.api.method_signature)": "parent",
+                            "(google.longrunning.operation_info).response_type": "BatchCreateBitbucketServerConnectedRepositoriesResponse",
+                            "(google.longrunning.operation_info).metadata_type": "BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*/bitbucketServerConfigs/*}/connectedRepositories:batchCreate",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "parent",
+                                  "path_template": "projects/*/locations/{location=*}/bitbucketServerConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "BatchCreateBitbucketServerConnectedRepositoriesResponse",
+                                "metadata_type": "BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "CreateGitHubEnterpriseConfig": {
+                          "requestType": "CreateGitHubEnterpriseConfigRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*}/githubEnterpriseConfigs",
+                            "(google.api.http).body": "config",
+                            "(google.api.http).additional_bindings.post": "/v1/{parent=projects/*/locations/*}/githubEnterpriseConfigs",
+                            "(google.api.http).additional_bindings.body": "config",
+                            "(google.api.routing).routing_parameters.field": "parent",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}",
+                            "(google.api.method_signature)": "parent,config,ghe_config_id",
+                            "(google.longrunning.operation_info).response_type": "GitHubEnterpriseConfig",
+                            "(google.longrunning.operation_info).metadata_type": "CreateGitHubEnterpriseConfigOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*}/githubEnterpriseConfigs",
+                                "body": "config",
+                                "additional_bindings": {
+                                  "post": "/v1/{parent=projects/*/locations/*}/githubEnterpriseConfigs",
+                                  "body": "config"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "parent",
+                                  "path_template": "projects/*/locations/{location=*}"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,config"
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,config,ghe_config_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "GitHubEnterpriseConfig",
+                                "metadata_type": "CreateGitHubEnterpriseConfigOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "UpdateGitHubEnterpriseConfig": {
+                          "requestType": "UpdateGitHubEnterpriseConfigRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{github_enterprise_config.name=projects/*/githubEnterpriseConfigs/*}",
+                            "(google.api.http).body": "github_enterprise_config",
+                            "(google.api.http).additional_bindings.patch": "/v1/{github_enterprise_config.name=projects/*/locations/*/githubEnterpriseConfigs/*}",
+                            "(google.api.http).additional_bindings.body": "github_enterprise_config",
+                            "(google.api.routing).routing_parameters.field": "github_enterprise_config.name",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/githubEnterpriseConfigs/*",
+                            "(google.api.method_signature)": "github_enterprise_config,update_mask",
+                            "(google.longrunning.operation_info).response_type": "GitHubEnterpriseConfig",
+                            "(google.longrunning.operation_info).metadata_type": "UpdateGitHubEnterpriseConfigOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{github_enterprise_config.name=projects/*/githubEnterpriseConfigs/*}",
+                                "body": "github_enterprise_config",
+                                "additional_bindings": {
+                                  "patch": "/v1/{github_enterprise_config.name=projects/*/locations/*/githubEnterpriseConfigs/*}",
+                                  "body": "github_enterprise_config"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "github_enterprise_config.name",
+                                  "path_template": "projects/*/locations/{location=*}/githubEnterpriseConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "github_enterprise_config,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "GitHubEnterpriseConfig",
+                                "metadata_type": "UpdateGitHubEnterpriseConfigOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "GetGitHubEnterpriseConfig": {
+                          "requestType": "GetGitHubEnterpriseConfigRequest",
+                          "responseType": "GitHubEnterpriseConfig",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/githubEnterpriseConfigs/*}",
+                            "(google.api.http).additional_bindings.get": "/v1/{name=projects/*/locations/*/githubEnterpriseConfigs/*}",
+                            "(google.api.routing).routing_parameters.field": "name",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/githubEnterpriseConfigs/*",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/githubEnterpriseConfigs/*}",
+                                "additional_bindings": {
+                                  "get": "/v1/{name=projects/*/locations/*/githubEnterpriseConfigs/*}"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "name",
+                                  "path_template": "projects/*/locations/{location=*}/githubEnterpriseConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListGitHubEnterpriseConfigs": {
+                          "requestType": "ListGithubEnterpriseConfigsRequest",
+                          "responseType": "ListGithubEnterpriseConfigsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*}/githubEnterpriseConfigs",
+                            "(google.api.http).additional_bindings.get": "/v1/{parent=projects/*/locations/*}/githubEnterpriseConfigs",
+                            "(google.api.routing).routing_parameters.field": "parent",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*}/githubEnterpriseConfigs",
+                                "additional_bindings": {
+                                  "get": "/v1/{parent=projects/*/locations/*}/githubEnterpriseConfigs"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "parent",
+                                  "path_template": "projects/*/locations/{location=*}"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "DeleteGitHubEnterpriseConfig": {
+                          "requestType": "DeleteGitHubEnterpriseConfigRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/githubEnterpriseConfigs/*}",
+                            "(google.api.http).additional_bindings.delete": "/v1/{name=projects/*/locations/*/githubEnterpriseConfigs/*}",
+                            "(google.api.routing).routing_parameters.field": "name",
+                            "(google.api.routing).routing_parameters.path_template": "projects/*/locations/{location=*}/githubEnterpriseConfigs/*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "DeleteGitHubEnterpriseConfigOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/githubEnterpriseConfigs/*}",
+                                "additional_bindings": {
+                                  "delete": "/v1/{name=projects/*/locations/*/githubEnterpriseConfigs/*}"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.routing)": {
+                                "routing_parameters": {
+                                  "field": "name",
+                                  "path_template": "projects/*/locations/{location=*}/githubEnterpriseConfigs/*"
+                                }
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "DeleteGitHubEnterpriseConfigOperationMetadata"
                               }
                             }
                           ]
@@ -726,6 +1229,7 @@
                       "options": {
                         "(google.api.resource).type": "cloudbuild.googleapis.com/DefaultServiceAccount",
                         "(google.api.resource).pattern": "projects/{project}/locations/{location}/defaultServiceAccount",
+                        "(google.api.resource).plural": "defaultServiceAccounts",
                         "(google.api.resource).singular": "defaultServiceAccount"
                       },
                       "fields": {
@@ -980,7 +1484,8 @@
                             "repoSource",
                             "gitSource",
                             "storageSourceManifest",
-                            "connectedRepository"
+                            "connectedRepository",
+                            "developerConnectConfig"
                           ]
                         }
                       },
@@ -1007,6 +1512,36 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "developerConnectConfig": {
+                          "type": "DeveloperConnectConfig",
+                          "id": 10
+                        }
+                      }
+                    },
+                    "DeveloperConnectConfig": {
+                      "fields": {
+                        "gitRepositoryLink": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "developerconnect.googleapis.com/GitRepositoryLink"
+                          }
+                        },
+                        "dir": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "revision": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
                         }
                       }
                     },
@@ -1032,6 +1567,22 @@
                           "id": 5,
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "ociMediaType": {
+                          "type": "OCIMediaType",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "OCIMediaType": {
+                          "values": {
+                            "OCI_MEDIA_TYPE_UNSPECIFIED": 0,
+                            "IMAGE_MANIFEST": 1,
+                            "IMAGE_INDEX": 2
                           }
                         }
                       }
@@ -1140,6 +1691,46 @@
                         }
                       }
                     },
+                    "UploadedGenericArtifact": {
+                      "fields": {
+                        "uri": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "artifactFingerprint": {
+                          "type": "FileHashes",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "fileHashes": {
+                          "keyType": "string",
+                          "type": "FileHashes",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "pushTiming": {
+                          "type": "TimeSpan",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "artifactRegistryPackage": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
                     "BuildStep": {
                       "oneofs": {
                         "_automapSubstitutions": {
@@ -1241,6 +1832,36 @@
                           "options": {
                             "proto3_optional": true
                           }
+                        },
+                        "results": {
+                          "rule": "repeated",
+                          "type": "StepResult",
+                          "id": 21
+                        }
+                      }
+                    },
+                    "StepResult": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "attestationContent": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "attestationType": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       }
                     },
@@ -1281,6 +1902,11 @@
                           "type": "bytes",
                           "id": 6
                         },
+                        "buildStepResults": {
+                          "keyType": "string",
+                          "type": "BuildStepResults",
+                          "id": 15
+                        },
                         "artifactTiming": {
                           "type": "TimeSpan",
                           "id": 7
@@ -1307,6 +1933,69 @@
                           "rule": "repeated",
                           "type": "UploadedNpmPackage",
                           "id": 12
+                        },
+                        "genericArtifacts": {
+                          "rule": "repeated",
+                          "type": "UploadedGenericArtifact",
+                          "id": 17,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "resourceUsage": {
+                          "type": "BuildResourceUsage",
+                          "id": 18,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "BuildResourceUsage": {
+                      "fields": {
+                        "totalCpuDuration": {
+                          "type": "google.protobuf.Duration",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "averageCpuUtilization": {
+                          "type": "float",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "peakCpuUtilization": {
+                          "type": "float",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "averageMemoryUtilization": {
+                          "type": "float",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "peakMemoryUtilization": {
+                          "type": "float",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "BuildStepResults": {
+                      "fields": {
+                        "results": {
+                          "keyType": "string",
+                          "type": "string",
+                          "id": 1
                         }
                       }
                     },
@@ -1593,7 +2282,8 @@
                         "dep": {
                           "oneof": [
                             "empty",
-                            "gitSource"
+                            "gitSource",
+                            "genericArtifact"
                           ]
                         }
                       },
@@ -1605,9 +2295,31 @@
                         "gitSource": {
                           "type": "GitSourceDependency",
                           "id": 2
+                        },
+                        "genericArtifact": {
+                          "type": "GenericArtifactDependency",
+                          "id": 3
                         }
                       },
                       "nested": {
+                        "GenericArtifactDependency": {
+                          "fields": {
+                            "resource": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "destPath": {
+                              "type": "string",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            }
+                          }
+                        },
                         "GitSourceDependency": {
                           "fields": {
                             "repository": {
@@ -1733,6 +2445,22 @@
                           "rule": "repeated",
                           "type": "NpmPackage",
                           "id": 6
+                        },
+                        "oci": {
+                          "rule": "repeated",
+                          "type": "Oci",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "genericArtifacts": {
+                          "rule": "repeated",
+                          "type": "GenericArtifact",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       },
                       "nested": {
@@ -1780,6 +2508,13 @@
                             "version": {
                               "type": "string",
                               "id": 5
+                            },
+                            "deployFolder": {
+                              "type": "string",
+                              "id": 7,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
                             }
                           }
                         },
@@ -1853,6 +2588,50 @@
                               "id": 2,
                               "options": {
                                 "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            }
+                          }
+                        },
+                        "Oci": {
+                          "fields": {
+                            "file": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "registryPath": {
+                              "type": "string",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "tags": {
+                              "rule": "repeated",
+                              "type": "string",
+                              "id": 3,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            }
+                          }
+                        },
+                        "GenericArtifact": {
+                          "fields": {
+                            "registryPath": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "folder": {
+                              "type": "string",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
                               }
                             }
                           }
@@ -1944,7 +2723,8 @@
                             "SHA256": 1,
                             "MD5": 2,
                             "GO_MODULE_H1": 3,
-                            "SHA512": 4
+                            "SHA512": 4,
+                            "DIRSUM_SHA256": 5
                           }
                         }
                       }
@@ -2241,7 +3021,8 @@
                         },
                         "enterpriseConfig": {
                           "oneof": [
-                            "githubEnterpriseConfig"
+                            "githubEnterpriseConfig",
+                            "bitbucketServerConfig"
                           ]
                         }
                       },
@@ -2271,6 +3052,13 @@
                           "options": {
                             "(google.api.resource_reference).type": "cloudbuild.googleapis.com/GithubEnterpriseConfig"
                           }
+                        },
+                        "bitbucketServerConfig": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
                         }
                       }
                     },
@@ -2283,7 +3071,8 @@
                         },
                         "enterpriseConfig": {
                           "oneof": [
-                            "githubEnterpriseConfig"
+                            "githubEnterpriseConfig",
+                            "bitbucketServerConfig"
                           ]
                         }
                       },
@@ -2317,6 +3106,13 @@
                           "options": {
                             "(google.api.resource_reference).type": "cloudbuild.googleapis.com/GithubEnterpriseConfig"
                           }
+                        },
+                        "bitbucketServerConfig": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
                         }
                       },
                       "nested": {
@@ -2326,7 +3122,8 @@
                             "CLOUD_SOURCE_REPOSITORIES": 1,
                             "GITHUB": 2,
                             "BITBUCKET_SERVER": 3,
-                            "GITLAB": 4
+                            "GITLAB": 4,
+                            "BITBUCKET_CLOUD": 5
                           }
                         }
                       }
@@ -2389,6 +3186,10 @@
                           "type": "WebhookConfig",
                           "id": 31
                         },
+                        "bitbucketServerTriggerConfig": {
+                          "type": "BitbucketServerTriggerConfig",
+                          "id": 32
+                        },
                         "autodetect": {
                           "type": "bool",
                           "id": 18
@@ -2431,13 +3232,6 @@
                           "type": "string",
                           "id": 16
                         },
-                        "filter": {
-                          "type": "string",
-                          "id": 30,
-                          "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
-                          }
-                        },
                         "sourceToBuild": {
                           "type": "GitRepoSource",
                           "id": 26
@@ -2446,6 +3240,10 @@
                           "type": "ApprovalConfig",
                           "id": 28
                         },
+                        "filter": {
+                          "type": "string",
+                          "id": 30
+                        },
                         "serviceAccount": {
                           "type": "string",
                           "id": 33,
@@ -2453,9 +3251,32 @@
                             "(google.api.resource_reference).type": "iam.googleapis.com/ServiceAccount"
                           }
                         },
+                        "eventType": {
+                          "type": "EventType",
+                          "id": 37
+                        },
+                        "includeBuildLogs": {
+                          "type": "IncludeBuildLogs",
+                          "id": 38
+                        },
                         "repositoryEventConfig": {
                           "type": "RepositoryEventConfig",
                           "id": 39
+                        },
+                        "developerConnectEventConfig": {
+                          "type": "DeveloperConnectEventConfig",
+                          "id": 40,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "IncludeBuildLogs": {
+                          "values": {
+                            "INCLUDE_BUILD_LOGS_UNSPECIFIED": 0,
+                            "INCLUDE_BUILD_LOGS_WITH_STATUS": 1
+                          }
                         }
                       }
                     },
@@ -2498,7 +3319,57 @@
                             "REPOSITORY_TYPE_UNSPECIFIED": 0,
                             "GITHUB": 1,
                             "GITHUB_ENTERPRISE": 2,
-                            "GITLAB_ENTERPRISE": 3
+                            "GITLAB_ENTERPRISE": 3,
+                            "BITBUCKET_DATA_CENTER": 4,
+                            "BITBUCKET_CLOUD": 5
+                          }
+                        }
+                      }
+                    },
+                    "DeveloperConnectEventConfig": {
+                      "oneofs": {
+                        "filter": {
+                          "oneof": [
+                            "pullRequest",
+                            "push"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "gitRepositoryLink": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "developerconnect.googleapis.com/GitRepositoryLink"
+                          }
+                        },
+                        "gitRepositoryLinkType": {
+                          "type": "GitRepositoryLinkType",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "pullRequest": {
+                          "type": "PullRequestFilter",
+                          "id": 3
+                        },
+                        "push": {
+                          "type": "PushFilter",
+                          "id": 4
+                        }
+                      },
+                      "nested": {
+                        "GitRepositoryLinkType": {
+                          "values": {
+                            "GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED": 0,
+                            "GITHUB": 1,
+                            "GITHUB_ENTERPRISE": 2,
+                            "GITLAB": 3,
+                            "GITLAB_ENTERPRISE": 4,
+                            "BITBUCKET_DATA_CENTER": 5,
+                            "BITBUCKET_CLOUD": 6
                           }
                         }
                       }
@@ -2535,6 +3406,10 @@
                         "push": {
                           "type": "PushFilter",
                           "id": 5
+                        },
+                        "enterpriseConfigResourceName": {
+                          "type": "string",
+                          "id": 10
                         }
                       }
                     },
@@ -2608,6 +3483,55 @@
                             "STATE_UNSPECIFIED": 0,
                             "OK": 1,
                             "SECRET_DELETED": 2
+                          }
+                        }
+                      }
+                    },
+                    "BitbucketServerTriggerConfig": {
+                      "oneofs": {
+                        "event": {
+                          "oneof": [
+                            "pullRequest",
+                            "push"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "repoSlug": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "projectKey": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "pullRequest": {
+                          "type": "PullRequestFilter",
+                          "id": 3
+                        },
+                        "push": {
+                          "type": "PushFilter",
+                          "id": 4
+                        },
+                        "bitbucketServerConfigResource": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "bitbucketServerConfig": {
+                          "type": "BitbucketServerConfig",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         }
                       }
@@ -2893,6 +3817,14 @@
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
                         },
+                        "pubsubTopic": {
+                          "type": "string",
+                          "id": 24,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "pubsub.googleapis.com/Topic"
+                          }
+                        },
                         "workerRelease": {
                           "type": "string",
                           "id": 25,
@@ -2905,6 +3837,15 @@
                           "id": 26,
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "rankedMachineSeries": {
+                          "rule": "repeated",
+                          "type": "MachineSeries",
+                          "id": 30,
+                          "options": {
+                            "deprecated": true,
+                            "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
                       },
@@ -3002,6 +3943,37 @@
                         }
                       }
                     },
+                    "WebhookRequest": {
+                      "fields": {
+                        "body": {
+                          "type": "google.api.HttpBody",
+                          "id": 2
+                        },
+                        "webhookKey": {
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "RegionalWebhookRequest": {
+                      "fields": {
+                        "location": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "body": {
+                          "type": "google.api.HttpBody",
+                          "id": 2
+                        },
+                        "webhookKey": {
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
                     "ReceiveTriggerWebhookRequest": {
                       "fields": {
                         "name": {
@@ -3029,6 +4001,403 @@
                     "ReceiveTriggerWebhookResponse": {
                       "fields": {}
                     },
+                    "BitbucketServerConfig": {
+                      "options": {
+                        "(google.api.resource).type": "cloudbuild.googleapis.com/BitbucketServerConfig",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/bitbucketServerConfigs/{config}"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "hostUri": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "secrets": {
+                          "type": "BitbucketServerSecrets",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 4
+                        },
+                        "username": {
+                          "type": "string",
+                          "id": 5
+                        },
+                        "webhookKey": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "apiKey": {
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "connectedRepositories": {
+                          "rule": "repeated",
+                          "type": "BitbucketServerRepositoryId",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "peeredNetwork": {
+                          "type": "string",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "compute.googleapis.com/Network"
+                          }
+                        },
+                        "sslCa": {
+                          "type": "string",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "peeredNetworkIpRange": {
+                          "type": "string",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        }
+                      }
+                    },
+                    "BitbucketServerSecrets": {
+                      "fields": {
+                        "adminAccessTokenVersionName": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
+                        },
+                        "readAccessTokenVersionName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
+                        },
+                        "webhookSecretVersionName": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
+                        }
+                      }
+                    },
+                    "CreateBitbucketServerConfigRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
+                          }
+                        },
+                        "bitbucketServerConfig": {
+                          "type": "BitbucketServerConfig",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "bitbucketServerConfigId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateBitbucketServerConfigRequest": {
+                      "fields": {
+                        "bitbucketServerConfig": {
+                          "type": "BitbucketServerConfig",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetBitbucketServerConfigRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        }
+                      }
+                    },
+                    "ListBitbucketServerConfigsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "ListBitbucketServerConfigsResponse": {
+                      "fields": {
+                        "bitbucketServerConfigs": {
+                          "rule": "repeated",
+                          "type": "BitbucketServerConfig",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "RemoveBitbucketServerConnectedRepositoryRequest": {
+                      "fields": {
+                        "config": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "connectedRepository": {
+                          "type": "BitbucketServerRepositoryId",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "DeleteBitbucketServerConfigRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        }
+                      }
+                    },
+                    "BatchCreateBitbucketServerConnectedRepositoriesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "requests": {
+                          "rule": "repeated",
+                          "type": "CreateBitbucketServerConnectedRepositoryRequest",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "CreateBitbucketServerConnectedRepositoryRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "bitbucketServerConnectedRepository": {
+                          "type": "BitbucketServerConnectedRepository",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "BatchCreateBitbucketServerConnectedRepositoriesResponse": {
+                      "fields": {
+                        "bitbucketServerConnectedRepositories": {
+                          "rule": "repeated",
+                          "type": "BitbucketServerConnectedRepository",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "BitbucketServerConnectedRepository": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "repo": {
+                          "type": "BitbucketServerRepositoryId",
+                          "id": 2
+                        },
+                        "status": {
+                          "type": "google.rpc.Status",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata": {
+                      "fields": {
+                        "config": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "BitbucketServerRepositoryId": {
+                      "fields": {
+                        "projectKey": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "repoSlug": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "webhookId": {
+                          "type": "int32",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "BitbucketServerRepository": {
+                      "options": {
+                        "(google.api.resource).type": "cloudbuild.googleapis.com/BitbucketServerRepository",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/bitbucketServerConfigs/{config}/repos/{repo}"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 3
+                        },
+                        "browseUri": {
+                          "type": "string",
+                          "id": 4
+                        },
+                        "repoId": {
+                          "type": "BitbucketServerRepositoryId",
+                          "id": 7
+                        }
+                      }
+                    },
+                    "ListBitbucketServerRepositoriesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "ListBitbucketServerRepositoriesResponse": {
+                      "fields": {
+                        "bitbucketServerRepositories": {
+                          "rule": "repeated",
+                          "type": "BitbucketServerRepository",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
                     "GitHubEnterpriseConfig": {
                       "options": {
                         "(google.api.resource).type": "cloudbuild.googleapis.com/GithubEnterpriseConfig",
@@ -3037,7 +4406,10 @@
                       "fields": {
                         "name": {
                           "type": "string",
-                          "id": 7
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
                         },
                         "hostUrl": {
                           "type": "string",
@@ -3094,6 +4466,38 @@
                     },
                     "GitHubEnterpriseSecrets": {
                       "fields": {
+                        "privateKeyName": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "deprecated": true,
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/Secret"
+                          }
+                        },
+                        "webhookSecretName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "deprecated": true,
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/Secret"
+                          }
+                        },
+                        "oauthSecretName": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "deprecated": true,
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/Secret"
+                          }
+                        },
+                        "oauthClientIdName": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "deprecated": true,
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/Secret"
+                          }
+                        },
                         "privateKeyVersionName": {
                           "type": "string",
                           "id": 5,
@@ -3121,6 +4525,118 @@
                           "options": {
                             "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
                           }
+                        }
+                      }
+                    },
+                    "CreateGitHubEnterpriseConfigRequest": {
+                      "fields": {
+                        "projectId": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "deprecated": true
+                          }
+                        },
+                        "parent": {
+                          "type": "string",
+                          "id": 3
+                        },
+                        "config": {
+                          "type": "GitHubEnterpriseConfig",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "gheConfigId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateGitHubEnterpriseConfigRequest": {
+                      "fields": {
+                        "githubEnterpriseConfig": {
+                          "type": "GitHubEnterpriseConfig",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetGitHubEnterpriseConfigRequest": {
+                      "fields": {
+                        "projectId": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "deprecated": true
+                          }
+                        },
+                        "configId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "deprecated": true
+                          }
+                        },
+                        "name": {
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "ListGithubEnterpriseConfigsRequest": {
+                      "fields": {
+                        "projectId": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "deprecated": true
+                          }
+                        },
+                        "parent": {
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "ListGithubEnterpriseConfigsResponse": {
+                      "fields": {
+                        "configs": {
+                          "rule": "repeated",
+                          "type": "GitHubEnterpriseConfig",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "DeleteGitHubEnterpriseConfigRequest": {
+                      "fields": {
+                        "projectId": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "deprecated": true
+                          }
+                        },
+                        "configId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "deprecated": true
+                          }
+                        },
+                        "name": {
+                          "type": "string",
+                          "id": 3
                         }
                       }
                     },
@@ -3248,6 +4764,14 @@
                             "machineType": {
                               "type": "string",
                               "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            },
+                            "rankedMachineSeries": {
+                              "rule": "repeated",
+                              "type": "MachineSeries",
+                              "id": 6,
                               "options": {
                                 "(google.api.field_behavior)": "OPTIONAL"
                               }
@@ -3515,6 +5039,156 @@
                           "type": "google.protobuf.Timestamp",
                           "id": 3
                         }
+                      }
+                    },
+                    "CreateGitHubEnterpriseConfigOperationMetadata": {
+                      "fields": {
+                        "githubEnterpriseConfig": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/GithubEnterpriseConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "UpdateGitHubEnterpriseConfigOperationMetadata": {
+                      "fields": {
+                        "githubEnterpriseConfig": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/GithubEnterpriseConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "DeleteGitHubEnterpriseConfigOperationMetadata": {
+                      "fields": {
+                        "githubEnterpriseConfig": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/GithubEnterpriseConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "ProcessAppManifestCallbackOperationMetadata": {
+                      "fields": {
+                        "githubEnterpriseConfig": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/GithubEnterpriseConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "EventType": {
+                      "values": {
+                        "EVENT_TYPE_UNSPECIFIED": 0,
+                        "REPO": 1,
+                        "WEBHOOK": 2,
+                        "PUBSUB": 3,
+                        "MANUAL": 4
+                      }
+                    },
+                    "CreateBitbucketServerConfigOperationMetadata": {
+                      "fields": {
+                        "bitbucketServerConfig": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "UpdateBitbucketServerConfigOperationMetadata": {
+                      "fields": {
+                        "bitbucketServerConfig": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "DeleteBitbucketServerConfigOperationMetadata": {
+                      "fields": {
+                        "bitbucketServerConfig": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "cloudbuild.googleapis.com/BitbucketServerConfig"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2
+                        },
+                        "completeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "MachineSeries": {
+                      "values": {
+                        "MACHINE_SERIES_UNSPECIFIED": 0,
+                        "MACHINE_SERIES_E": 1,
+                        "MACHINE_SERIES_N": 2,
+                        "MACHINE_SERIES_C": 3
                       }
                     }
                   }
@@ -5312,6 +6986,43 @@
                 "UNORDERED_LIST": 6,
                 "NON_EMPTY_DEFAULT": 7,
                 "IDENTIFIER": 8
+              }
+            },
+            "fieldInfo": {
+              "type": "google.api.FieldInfo",
+              "id": 291403980,
+              "extend": "google.protobuf.FieldOptions"
+            },
+            "FieldInfo": {
+              "fields": {
+                "format": {
+                  "type": "Format",
+                  "id": 1
+                },
+                "referencedTypes": {
+                  "rule": "repeated",
+                  "type": "TypeReference",
+                  "id": 2
+                }
+              },
+              "nested": {
+                "Format": {
+                  "values": {
+                    "FORMAT_UNSPECIFIED": 0,
+                    "UUID4": 1,
+                    "IPV4": 2,
+                    "IPV6": 3,
+                    "IPV4_OR_IPV6": 4
+                  }
+                }
+              }
+            },
+            "TypeReference": {
+              "fields": {
+                "typeName": {
+                  "type": "string",
+                  "id": 1
+                }
               }
             },
             "HttpBody": {
