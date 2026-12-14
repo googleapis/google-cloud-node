@@ -526,55 +526,69 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
-      it('should validate explicit googleAuth.clientOptions overrides for Compute credentials', async () => {
-        const singleOverrideCases: Array<[GoogleAuth, string, string]> = [
-          [
+      const singleOverrideCases: Array<
+        [string, () => GoogleAuth, string, string]
+      > = [
+        [
+          'top-level universeDomain set to custom universe',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               universeDomain: OTHER_UNIVERSE,
             }),
-            OTHER_UNIVERSE,
-            DEFAULT_UNIVERSE,
-          ],
-          [
+          OTHER_UNIVERSE,
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'clientOptions.universeDomain set to custom universe',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universeDomain: OTHER_UNIVERSE},
             }),
-            OTHER_UNIVERSE,
-            DEFAULT_UNIVERSE,
-          ],
-          [
+          OTHER_UNIVERSE,
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'clientOptions.universe_domain set to custom universe',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universe_domain: OTHER_UNIVERSE},
             }),
-            OTHER_UNIVERSE,
-            DEFAULT_UNIVERSE,
-          ],
-          [
+          OTHER_UNIVERSE,
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'clientOptions.universeDomain set to default universe',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universeDomain: DEFAULT_UNIVERSE},
             }),
-            DEFAULT_UNIVERSE,
-            OTHER_UNIVERSE,
-          ],
-          [
+          DEFAULT_UNIVERSE,
+          OTHER_UNIVERSE,
+        ],
+        [
+          'clientOptions.universe_domain set to default universe',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universe_domain: DEFAULT_UNIVERSE},
             }),
-            DEFAULT_UNIVERSE,
-            OTHER_UNIVERSE,
-          ],
-        ];
+          DEFAULT_UNIVERSE,
+          OTHER_UNIVERSE,
+        ],
+      ];
 
-        for (const [
-          auth,
-          matchingUniverse,
-          mismatchedUniverse,
-        ] of singleOverrideCases) {
+      for (const [
+        label,
+        createAuth,
+        matchingUniverse,
+        mismatchedUniverse,
+      ] of singleOverrideCases) {
+        it(`should validate Compute override for ${label}`, async () => {
+          const auth = createAuth();
           await assertUniverseDomain(auth, matchingUniverse);
           await assert.rejects(
             assertUniverseDomain(auth, mismatchedUniverse),
@@ -587,9 +601,12 @@ describe('universe domain', () => {
               return true;
             },
           );
-        }
+          assert.strictEqual(lookup.called, false);
+          assert.strictEqual(metadataUniverse.called, false);
+        });
+      }
 
-        // Conflicting overrides reject whichever universe is configured.
+      it('should reject conflicting clientOptions and Compute universeDomain overrides', async () => {
         const conflictingAuth = new GoogleAuth({
           authClient: new Compute({universeDomain: OTHER_UNIVERSE}),
           clientOptions: {universeDomain: DEFAULT_UNIVERSE},
@@ -602,14 +619,16 @@ describe('universe domain', () => {
           assertUniverseDomain(conflictingAuth, OTHER_UNIVERSE),
           MISMATCH,
         );
+        assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
+      });
 
-        // Non-string values in clientOptions are ignored.
+      it('should ignore non-string values in googleAuth.clientOptions for Compute credentials', async () => {
         const nonStringClientOptionsAuth = {
           clientOptions: {universeDomain: null, universe_domain: 123},
           getClient: async () => new Compute(),
         };
         await assertUniverseDomain(nonStringClientOptionsAuth, OTHER_UNIVERSE);
-
         assert.strictEqual(lookup.called, false);
         assert.strictEqual(metadataUniverse.called, false);
       });
@@ -654,57 +673,75 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
-      it('should reject empty, whitespace-only, or padded explicit Compute overrides', async () => {
-        const invalidOverrideCases: Array<[object, string]> = [
-          [new Compute({universeDomain: ''}), DEFAULT_UNIVERSE],
-          [new Compute({universeDomain: '   '}), DEFAULT_UNIVERSE],
-          [
-            new Compute({universeDomain: ` ${DEFAULT_UNIVERSE} `}),
-            DEFAULT_UNIVERSE,
-          ],
-          [
-            new Compute({universeDomain: ` ${OTHER_UNIVERSE} `}),
-            OTHER_UNIVERSE,
-          ],
-          [
+      const invalidOverrideCases: Array<[string, () => object, string]> = [
+        [
+          'empty Compute universeDomain',
+          () => new Compute({universeDomain: ''}),
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'whitespace-only Compute universeDomain',
+          () => new Compute({universeDomain: '   '}),
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'padded default Compute universeDomain',
+          () => new Compute({universeDomain: ` ${DEFAULT_UNIVERSE} `}),
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'padded custom Compute universeDomain',
+          () => new Compute({universeDomain: ` ${OTHER_UNIVERSE} `}),
+          OTHER_UNIVERSE,
+        ],
+        [
+          'empty clientOptions.universeDomain',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universeDomain: ''},
             }),
-            DEFAULT_UNIVERSE,
-          ],
-          [
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'whitespace-only clientOptions.universeDomain',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universeDomain: '   '},
             }),
-            DEFAULT_UNIVERSE,
-          ],
-          [
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'empty clientOptions.universe_domain',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universe_domain: ''},
             }),
-            DEFAULT_UNIVERSE,
-          ],
-          [
+          DEFAULT_UNIVERSE,
+        ],
+        [
+          'padded custom clientOptions.universe_domain',
+          () =>
             new GoogleAuth({
               authClient: new Compute(),
               clientOptions: {universe_domain: ` ${OTHER_UNIVERSE} `},
             }),
-            OTHER_UNIVERSE,
-          ],
-        ];
+          OTHER_UNIVERSE,
+        ],
+      ];
 
-        for (const [auth, targetUniverse] of invalidOverrideCases) {
+      for (const [label, createAuth, targetUniverse] of invalidOverrideCases) {
+        it(`should reject ${label}`, async () => {
           await assert.rejects(
-            assertUniverseDomain(auth, targetUniverse),
+            assertUniverseDomain(createAuth(), targetUniverse),
             MISMATCH,
           );
-        }
-        assert.strictEqual(lookup.called, false);
-        assert.strictEqual(metadataUniverse.called, false);
-      });
+          assert.strictEqual(lookup.called, false);
+          assert.strictEqual(metadataUniverse.called, false);
+        });
+      }
     });
 
     it('should reject credentials reporting empty, whitespace-only, or padded universe domains', async () => {
