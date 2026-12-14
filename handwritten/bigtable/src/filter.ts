@@ -34,7 +34,7 @@ export interface Column {
   name?: string | RegExp;
   cellLimit?: number;
   start?: BoundData | string | number | Uint8Array;
-  end?: BoundData | string | number | Uint8Array;
+  end?: {};
   family?: BoundData;
 }
 
@@ -487,7 +487,11 @@ export class Filter {
 
     if (hasBound(col.start) || hasBound(col.end)) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const range: any = Filter.createRange(col.start, col.end, 'Qualifier');
+      const range: any = Filter.createRange(
+        col.start,
+        col.end as BoundData | string | number | Uint8Array | undefined,
+        'Qualifier',
+      );
 
       range.familyName = col.family;
       this.set('columnRangeFilter', range);

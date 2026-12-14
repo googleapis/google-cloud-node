@@ -421,7 +421,7 @@ describe('Bigtable/Filter', () => {
         [0, 0, 'Qualifier'],
       ]);
       assert.strictEqual(set.callCount, 3);
-      assert(set.alwaysCalledWith('columnRangeFilter'));
+      assert(set.alwaysCalledWith('columnRangeFilter', sinon.match.any));
     });
 
     it('should not create a column range for empty bounds', () => {
@@ -737,7 +737,7 @@ describe('Bigtable/Filter', () => {
         [0, 0, 'Value'],
       ]);
       assert.strictEqual(set.callCount, 3);
-      assert(set.alwaysCalledWith('valueRangeFilter'));
+      assert(set.alwaysCalledWith('valueRangeFilter', sinon.match.any));
     });
 
     it('should not create a value range for empty bounds', () => {
