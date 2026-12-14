@@ -121,12 +121,12 @@ export class StorageTransport {
 
   constructor(options: TransportParameters) {
     const configuredUniverse = normalizeUniverseDomain(options.universeDomain);
-    this.universeDomain = configuredUniverse || DEFAULT_UNIVERSE;
+    this.universeDomain = configuredUniverse ?? DEFAULT_UNIVERSE;
     this.showCustomEndpointHint =
       options.showCustomEndpointHint !== undefined
         ? options.showCustomEndpointHint
         : Boolean(
-            !configuredUniverse &&
+            configuredUniverse === undefined &&
             isCustomEndpoint(options.apiEndpoint, this.universeDomain),
           );
 

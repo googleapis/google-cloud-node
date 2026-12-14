@@ -819,6 +819,31 @@ describe('Storage Transport', () => {
       );
     });
 
+    it('should preserve explicit empty or whitespace-only universeDomain and reject default credentials without custom-endpoint hint', async () => {
+      for (const explicit of ['', '   ', '\t']) {
+        const auth = new GoogleAuth({credentials: defaultCredentials});
+        const requestStub = sandbox.stub(auth, 'request');
+        const transport = createTransport(auth, explicit, {
+          apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
+        });
+
+        await assert.rejects(
+          transport.makeRequest({url: '/bucket/object'}),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.strictEqual(
+              err.message.includes(`(${explicit})`),
+              true,
+            );
+            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            return true;
+          },
+        );
+        assert.strictEqual(requestStub.called, false);
+      }
+    });
+
     it('should verify the credentials on every request', async () => {
       const {auth, requestStub} = createAuth();
       const transport = createTransport(auth, OTHER_UNIVERSE);

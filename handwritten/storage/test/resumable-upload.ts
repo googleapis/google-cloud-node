@@ -2900,8 +2900,8 @@ describe('resumable-upload', () => {
         await assert.rejects(envUp.makeRequest(REQ_OPTS), MISMATCH);
       });
 
-      it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+      it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
         const defaultUp = upload({
           bucket: BUCKET,
           file: FILE,
@@ -2911,6 +2911,77 @@ describe('resumable-upload', () => {
           defaultUp.apiEndpoint,
           'https://storage.googleapis.com',
         );
+      });
+
+      it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN and reject credentials', async () => {
+        for (const whitespace of ['   ', '\t']) {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = whitespace;
+          const whitespaceUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            authConfig: {keyFile},
+            retryOptions: RETRY_OPTIONS,
+          });
+          assert.strictEqual(
+            whitespaceUp.apiEndpoint,
+            `https://storage.${whitespace}`,
+          );
+          await assert.rejects(whitespaceUp.makeRequest(REQ_OPTS), MISMATCH);
+        }
+      });
+
+      it('should preserve explicit empty or whitespace-only cfg.universeDomain instead of falling back', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
+        for (const explicit of ['', '   ', '\t']) {
+          const explicitUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            universeDomain: explicit,
+            authConfig: {
+              universeDomain: 'auth-config-universe.test',
+              keyFile,
+            },
+            retryOptions: RETRY_OPTIONS,
+          });
+          assert.strictEqual(
+            explicitUp.apiEndpoint,
+            `https://storage.${explicit}`,
+          );
+          await assert.rejects(explicitUp.makeRequest(REQ_OPTS), MISMATCH);
+        }
+      });
+
+      it('should preserve explicit empty or whitespace-only cfg.authConfig.universeDomain when cfg.universeDomain is undefined', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
+        for (const explicit of ['', '   ', '\t']) {
+          const authConfigUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            universeDomain: undefined,
+            authConfig: {
+              universeDomain: explicit,
+              keyFile,
+            },
+            retryOptions: RETRY_OPTIONS,
+          });
+          assert.strictEqual(
+            authConfigUp.apiEndpoint,
+            `https://storage.${explicit}`,
+          );
+          await assert.rejects(authConfigUp.makeRequest(REQ_OPTS), MISMATCH);
+        }
+      });
+
+      it('should not treat trailing-dot custom apiEndpoint as a subdomain when universeDomain is empty', () => {
+        const trailingDotUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: '',
+          apiEndpoint: 'https://example.com.',
+          retryOptions: RETRY_OPTIONS,
+        });
+        assert.strictEqual(trailingDotUp.apiEndpoint, 'https://example.com.');
+        assert.strictEqual('getClient' in trailingDotUp.authClient, false);
       });
 
       it('should prioritize cfg.authConfig.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {

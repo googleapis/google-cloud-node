@@ -1558,17 +1558,46 @@ describe('Storage', () => {
         );
       });
 
-      it('should fall through to googleapis.com when GOOGLE_CLOUD_UNIVERSE_DOMAIN is whitespace', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
-        const whitespaceEnvStorage = new Storage({projectId: PROJECT_ID});
-        assert.strictEqual(
-          whitespaceEnvStorage.universeDomain,
-          DEFAULT_UNIVERSE,
-        );
-        assert.strictEqual(
-          whitespaceEnvStorage.apiEndpoint,
-          `https://storage.${DEFAULT_UNIVERSE}`,
-        );
+      it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN and reject default credentials', async () => {
+        for (const whitespace of ['   ', '\t']) {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = whitespace;
+          const whitespaceEnvStorage = new Storage({
+            projectId: PROJECT_ID,
+            credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+          });
+          assert.strictEqual(whitespaceEnvStorage.universeDomain, whitespace);
+          assert.strictEqual(
+            whitespaceEnvStorage.apiEndpoint,
+            `https://storage.${whitespace}`,
+          );
+          await assert.rejects(whitespaceEnvStorage.getBuckets(), MISMATCH);
+        }
+      });
+
+      it('should preserve explicit empty or whitespace-only universeDomain instead of falling back', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+        for (const explicit of ['', '   ', '\t']) {
+          const explicitStorage = new Storage({
+            projectId: PROJECT_ID,
+            universeDomain: explicit,
+            credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+          });
+          assert.strictEqual(explicitStorage.universeDomain, explicit);
+          assert.strictEqual(
+            explicitStorage.apiEndpoint,
+            `https://storage.${explicit}`,
+          );
+          await assert.rejects(explicitStorage.getBuckets(), MISMATCH);
+        }
+      });
+
+      it('should use GOOGLE_CLOUD_UNIVERSE_DOMAIN when universeDomain option is undefined', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          universeDomain: undefined,
+        });
+        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
       });
 
       it('should prioritize universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {

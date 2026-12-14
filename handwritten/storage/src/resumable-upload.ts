@@ -398,10 +398,10 @@ export class Upload extends Writable {
     }
 
     const configuredUniverse = resolveConfiguredUniverseDomain(
-      normalizeUniverseDomain(cfg.universeDomain) ||
+      normalizeUniverseDomain(cfg.universeDomain) ??
         normalizeUniverseDomain(cfg.authConfig?.universeDomain),
     );
-    const universe = configuredUniverse || DEFAULT_UNIVERSE;
+    const universe = configuredUniverse ?? DEFAULT_UNIVERSE;
     this.universeDomain = universe;
 
     this.apiEndpoint = `https://storage.${universe}`;
@@ -420,9 +420,9 @@ export class Upload extends Writable {
         const isDomain = hostname === normalizedUniverseHost;
 
         // check if it is a subdomain of the configured universe
-        const isSubDomainOfUniverse = hostname.endsWith(
-          `.${normalizedUniverseHost}`,
-        );
+        const isSubDomainOfUniverse =
+          normalizedUniverseHost.length > 0 &&
+          hostname.endsWith(`.${normalizedUniverseHost}`);
 
         if (!isDomain && !isSubDomainOfUniverse) {
           // a custom, non-universe domain,
@@ -451,7 +451,7 @@ export class Upload extends Writable {
     this.showCustomEndpointHint =
       cfg.showCustomEndpointHint !== undefined
         ? cfg.showCustomEndpointHint
-        : Boolean(!configuredUniverse && hasCustomApiEndpoint);
+        : Boolean(configuredUniverse === undefined && hasCustomApiEndpoint);
 
     this.baseURI = `${this.apiEndpoint}/upload/storage/v1/b`;
     this.bucket = cfg.bucket;

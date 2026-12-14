@@ -890,7 +890,7 @@ export class Storage {
     const configuredUniverse = resolveConfiguredUniverseDomain(
       options.universeDomain,
     );
-    const universe = configuredUniverse || DEFAULT_UNIVERSE;
+    const universe = configuredUniverse ?? DEFAULT_UNIVERSE;
 
     let apiEndpoint = `https://storage.${universe}`;
     this.projectId = options.projectId;
@@ -974,7 +974,7 @@ export class Storage {
       ...config,
       ...options,
       showCustomEndpointHint: Boolean(
-        !configuredUniverse && hasCustomApiEndpoint,
+        configuredUniverse === undefined && hasCustomApiEndpoint,
       ),
       universeDomain: configuredUniverse,
       interceptors: this.interceptors,

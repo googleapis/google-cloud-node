@@ -430,7 +430,7 @@ export function isCustomEndpoint(
     return false;
   }
   const normalizedUniverse = (
-    normalizeUniverseDomain(universeDomain) || DEFAULT_UNIVERSE
+    normalizeUniverseDomain(universeDomain) ?? DEFAULT_UNIVERSE
   ).toLowerCase();
   const sanitized = sanitizeEndpoint(apiEndpoint);
   try {
@@ -451,8 +451,9 @@ export function isCustomEndpoint(
 }
 
 /**
- * Trims user-provided universe domain input, returning `undefined` for
- * non-string or empty/whitespace-only values.
+ * Trims leading and trailing whitespace from non-whitespace-only universe
+ * domain strings, while preserving empty or whitespace-only strings as-is and
+ * returning `undefined` for non-string values.
  *
  * @param value The candidate universe domain value.
  * @private
@@ -463,11 +464,11 @@ export function normalizeUniverseDomain(value: unknown): string | undefined {
     return undefined;
   }
   const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
+  return trimmed.length > 0 ? trimmed : value;
 }
 
 function trimUniverseDomain(universeDomain: string): string {
-  return normalizeUniverseDomain(universeDomain) || universeDomain;
+  return normalizeUniverseDomain(universeDomain) ?? universeDomain;
 }
 
 /**
@@ -475,7 +476,13 @@ function trimUniverseDomain(universeDomain: string): string {
  * `DEFAULT_UNIVERSE`.
  *
  * Precedence:
- * `universeDomain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
+ * `universeDomain` -> non-empty `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
+ *
+ * An empty `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable is treated as
+ * unset (`undefined`), while an explicit `universeDomain` option (including
+ * `""`) and whitespace-only values from either source are preserved so
+ * validation catches them instead of silently falling back to
+ * `DEFAULT_UNIVERSE`.
  *
  * @param universeDomain Explicit `universeDomain` option, if provided.
  * @private
@@ -485,12 +492,14 @@ export function resolveConfiguredUniverseDomain(
   universeDomain?: string,
 ): string | undefined {
   const explicitUniverse = normalizeUniverseDomain(universeDomain);
-  if (explicitUniverse) {
+  if (explicitUniverse !== undefined) {
     return explicitUniverse;
   }
-  return typeof process === 'object' && typeof process.env === 'object'
-    ? normalizeUniverseDomain(process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'])
-    : undefined;
+  const envUniverse =
+    typeof process === 'object' && typeof process.env === 'object'
+      ? normalizeUniverseDomain(process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'])
+      : undefined;
+  return envUniverse || undefined;
 }
 
 /**
@@ -505,8 +514,8 @@ export function resolveConfiguredUniverseDomain(
  * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
  * with the resolved universe domain. When `options.authClient` is provided,
  * universe keys are stripped from the cloned `clientOptions` so they cannot
- * override the provided client. Empty or whitespace-only universe keys are
- * also removed from the cloned `clientOptions`.
+ * override the provided client. Non-string universe keys are also removed from
+ * the cloned `clientOptions`.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -521,7 +530,7 @@ export function buildGoogleAuthOptions(
     ? {...options.clientOptions}
     : undefined;
   const normalizedConfigured = normalizeUniverseDomain(configuredUniverse);
-  const resolvedUniverse = normalizedConfigured || DEFAULT_UNIVERSE;
+  const resolvedUniverse = normalizedConfigured ?? DEFAULT_UNIVERSE;
   const clientOptionsRecord = clientOptions as
     {universeDomain?: unknown; universe_domain?: unknown} | undefined;
   if (clientOptionsRecord) {
@@ -538,22 +547,23 @@ export function buildGoogleAuthOptions(
       const conflictingClientUniverse = [
         clientUniverseDomain,
         clientUniverseDomainSnake,
-      ].find(domain => domain && domain !== resolvedUniverse);
-      if (conflictingClientUniverse) {
-        const defaultUniverseNote = normalizedConfigured
-          ? ''
-          : " If you haven't configured the universe domain explicitly, googleapis.com is the default.";
+      ].find(domain => domain !== undefined && domain !== resolvedUniverse);
+      if (conflictingClientUniverse !== undefined) {
+        const defaultUniverseNote =
+          normalizedConfigured !== undefined
+            ? ''
+            : " If you haven't configured the universe domain explicitly, googleapis.com is the default.";
         throw new Error(
           `The configured universe domain (${resolvedUniverse}) does not match the universe domain in clientOptions (${conflictingClientUniverse}).` +
             `${defaultUniverseNote} Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.`,
         );
       }
-      if (clientUniverseDomain) {
+      if (clientUniverseDomain !== undefined) {
         clientOptionsRecord.universeDomain = clientUniverseDomain;
       } else {
         delete clientOptionsRecord.universeDomain;
       }
-      if (clientUniverseDomainSnake) {
+      if (clientUniverseDomainSnake !== undefined) {
         clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
       } else {
         delete clientOptionsRecord.universe_domain;
