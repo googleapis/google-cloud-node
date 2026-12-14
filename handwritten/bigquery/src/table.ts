@@ -1570,6 +1570,9 @@ class Table extends ServiceObject {
           metadata: jobMetadata as {},
           request: {
             uri: `${this.bigQuery.apiEndpoint}/upload/bigquery/v2/projects/${this.dataset.projectId}/jobs`,
+            // Initialize headers so teeny-request does not throw on multipart
+            // uploads when unauthenticated emulator mode skips auth header
+            // injection.
             headers: {},
           },
         },
