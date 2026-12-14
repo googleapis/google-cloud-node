@@ -494,12 +494,18 @@ export function resolveConfiguredUniverseDomain(
 }
 
 /**
- * Builds options for `new GoogleAuth(...)` with a shallow-cloned
- * `clientOptions` (so `GoogleAuth` never mutates frozen or shared caller
- * objects) and strips top-level `universeDomain` so `GoogleAuth` does not copy
- * the client's configured universe into `this.clientOptions.universeDomain`
- * and overwrite credential-derived `client.universeDomain` values (such as
- * `apiKey` or `.pem`/`.p12` clients where `jsonContent` is `null`).
+ * Builds options for `new GoogleAuth(...)` with shallow-cloned top-level
+ * options and `clientOptions` (so `GoogleAuth` never mutates frozen or shared
+ * caller objects) and strips top-level `universeDomain` (and any forwarded
+ * `universe_domain`) so `GoogleAuth` does not overwrite credential-derived
+ * `client.universeDomain` values (such as `.pem`/`.p12` clients where
+ * `jsonContent` is `null`), except when a direct string `apiKey` (top-level or
+ * via `clientOptions.apiKey`) is the sole auth option (with none of
+ * `authClient`, `credentials`, `clientOptions.credentials`, `keyFilename`,
+ * `keyFile`, `auth`, `clientOptions.universeDomain`, or
+ * `clientOptions.universe_domain` set). In that API-key-only case, the
+ * resolved `universeDomain` is preserved because API keys have no embedded
+ * universe domain.
  *
  * When `options.authClient` is not provided, throws if
  * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
@@ -523,7 +529,14 @@ export function buildGoogleAuthOptions(
   const normalizedConfigured = normalizeUniverseDomain(configuredUniverse);
   const resolvedUniverse = normalizedConfigured || DEFAULT_UNIVERSE;
   const clientOptionsRecord = clientOptions as
-    {universeDomain?: unknown; universe_domain?: unknown} | undefined;
+    | {
+        apiKey?: unknown;
+        credentials?: unknown;
+        universeDomain?: unknown;
+        universe_domain?: unknown;
+      }
+    | undefined;
+  let hasClientOptionsUniverse = false;
   if (clientOptionsRecord) {
     if (options.authClient) {
       delete clientOptionsRecord.universeDomain;
@@ -550,22 +563,42 @@ export function buildGoogleAuthOptions(
       }
       if (clientUniverseDomain) {
         clientOptionsRecord.universeDomain = clientUniverseDomain;
+        hasClientOptionsUniverse = true;
       } else {
         delete clientOptionsRecord.universeDomain;
       }
       if (clientUniverseDomainSnake) {
         clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
+        hasClientOptionsUniverse = true;
       } else {
         delete clientOptionsRecord.universe_domain;
       }
     }
   }
 
-  const authOptions: GoogleAuthOptions = {
+  const apiKey = options.apiKey || clientOptionsRecord?.apiKey;
+  const isApiKeyOnly = Boolean(
+    typeof apiKey === 'string' &&
+    apiKey.trim().length > 0 &&
+    !options.authClient &&
+    !options.credentials &&
+    !clientOptionsRecord?.credentials &&
+    !options.keyFilename &&
+    !options.keyFile &&
+    !(options as {auth?: unknown}).auth &&
+    !hasClientOptionsUniverse,
+  );
+
+  const authOptions: GoogleAuthOptions & {universe_domain?: unknown} = {
     ...options,
     clientOptions,
   };
-  delete authOptions.universeDomain;
+  delete authOptions.universe_domain;
+  if (isApiKeyOnly) {
+    authOptions.universeDomain = resolvedUniverse;
+  } else {
+    delete authOptions.universeDomain;
+  }
   return authOptions;
 }
 
