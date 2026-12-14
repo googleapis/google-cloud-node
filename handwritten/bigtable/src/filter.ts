@@ -213,27 +213,46 @@ export class Filter {
    * ```
    */
   static createRange(
-    start: BoundData | null,
-    end: BoundData | null,
+    start: BoundData | string | number | Uint8Array | null | undefined,
+    end: BoundData | string | number | Uint8Array | null | undefined,
     key: string,
   ) {
     const range = {};
 
-    if (start) {
+    if (start !== null && start !== undefined && start !== '') {
       Object.assign(range, createBound('start', start, key));
     }
 
-    if (end) {
+    if (end !== null && end !== undefined && end !== '') {
       Object.assign(range, createBound('end', end, key));
     }
 
     return range;
 
-    function createBound(boundName: string, boundData: BoundData, key: string) {
-      const isInclusive = boundData.inclusive !== false;
-      const boundKey = boundName + key + (isInclusive ? 'Closed' : 'Open');
+    function createBound(
+      boundName: string,
+      boundData: BoundData | string | number | Uint8Array,
+      key: string,
+    ) {
+      const isBoundObj =
+        typeof boundData === 'object' &&
+        boundData !== null &&
+        !(boundData instanceof Uint8Array);
+      const isInclusive = isBoundObj ? boundData.inclusive !== false : true;
+      const boundValue = isBoundObj ? boundData.value : boundData;
       const bound = {} as {[index: string]: {}};
-      bound[boundKey] = Mutation.convertToBytes(boundData.value || boundData);
+      if (boundValue === null || boundValue === undefined) {
+        return bound;
+      }
+      if (
+        boundName === 'end' &&
+        (boundValue === '' ||
+          (boundValue instanceof Uint8Array && boundValue.length === 0))
+      ) {
+        return bound;
+      }
+      const boundKey = boundName + key + (isInclusive ? 'Closed' : 'Open');
+      bound[boundKey] = Mutation.convertToBytes(boundValue);
       return bound;
     }
   }

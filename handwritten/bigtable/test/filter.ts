@@ -158,6 +158,100 @@ describe('Bigtable/Filter', () => {
         endKeyOpen: end.value,
       });
     });
+
+    it('should preserve numeric 0 bounds', () => {
+      assert.deepStrictEqual(Filter.createRange(0, 0, 'Value'), {
+        startValueClosed: 0,
+        endValueClosed: 0,
+      });
+
+      assert.deepStrictEqual(
+        Filter.createRange(
+          {value: 0, inclusive: true},
+          {value: 0, inclusive: false},
+          'Value',
+        ),
+        {
+          startValueClosed: 0,
+          endValueOpen: 0,
+        },
+      );
+
+      assert.deepStrictEqual(
+        fr.Filter.createRange(
+          {value: 0, inclusive: false},
+          {value: 0, inclusive: true},
+          'Value',
+        ),
+        {
+          startValueOpen: Buffer.alloc(8),
+          endValueClosed: Buffer.alloc(8),
+        },
+      );
+    });
+
+    it('should preserve wrapped empty start bounds', () => {
+      assert.deepStrictEqual(
+        Filter.createRange({value: '', inclusive: false}, 'b', 'Qualifier'),
+        {
+          startQualifierOpen: '',
+          endQualifierClosed: 'b',
+        },
+      );
+
+      assert.deepStrictEqual(
+        Filter.createRange({value: '', inclusive: true}, 'b', 'Qualifier'),
+        {
+          startQualifierClosed: '',
+          endQualifierClosed: 'b',
+        },
+      );
+
+      assert.deepStrictEqual(
+        fr.Filter.createRange({value: '', inclusive: false}, null, 'Qualifier'),
+        {
+          startQualifierOpen: Buffer.alloc(0),
+        },
+      );
+    });
+
+    it('should omit empty end bounds so upper end remains unbounded', () => {
+      assert.deepStrictEqual(
+        Filter.createRange('a', {value: '', inclusive: true}, 'Key'),
+        {
+          startKeyClosed: 'a',
+        },
+      );
+
+      assert.deepStrictEqual(
+        Filter.createRange('a', {value: '', inclusive: false}, 'Key'),
+        {
+          startKeyClosed: 'a',
+        },
+      );
+
+      assert.deepStrictEqual(
+        Filter.createRange(
+          'a',
+          {value: Buffer.alloc(0), inclusive: true},
+          'Key',
+        ),
+        {
+          startKeyClosed: 'a',
+        },
+      );
+
+      assert.deepStrictEqual(Filter.createRange('a', Buffer.alloc(0), 'Key'), {
+        startKeyClosed: 'a',
+      });
+    });
+
+    it('should omit BoundData wrappers with null or undefined value', () => {
+      assert.deepStrictEqual(
+        Filter.createRange({inclusive: false}, {value: undefined}, 'Key'),
+        {},
+      );
+    });
   });
 
   describe('parse', () => {
