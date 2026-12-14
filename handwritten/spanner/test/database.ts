@@ -387,7 +387,7 @@ describe('Database', () => {
     });
 
     it('should reject invalid database names in createMethod via createDatabaseRequest_', done => {
-      const badName = "demo_db` OPTIONS (version_retention_period = '1h') --";
+      const invalidName = 'demo_db`name';
       const instanceInstance = Object.assign({}, INSTANCE, {
         createDatabaseRequest_: Instance.prototype.createDatabaseRequest_,
         request() {
@@ -396,12 +396,12 @@ describe('Database', () => {
       });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const database: any = new Database(instanceInstance, badName);
+      const database: any = new Database(instanceInstance, invalidName);
       const calledWith = database.calledWith_[0];
 
       calledWith.createMethod(null, {}, (err: Error) => {
         assert(err instanceof Error);
-        assert.match(err.message, /Invalid database ID/);
+        assert.match(err.message, /Invalid GoogleSQL identifier/);
         done();
       });
     });

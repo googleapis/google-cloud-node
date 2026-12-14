@@ -464,40 +464,114 @@ describe('Instance', () => {
         NAME,
         {
           parent: 'projects/other-proj/instances/other-inst',
-          createStatement: 'CREATE DATABASE `injected`',
+          createStatement: 'CREATE DATABASE `other`',
         },
         assert.ifError,
       );
     });
 
-    it('should reject injected database names without sending an RPC', done => {
+    it('should reject GoogleSQL database names containing backticks asynchronously without sending an RPC', done => {
+      let returned = false;
       instance.request = () => {
-        assert.fail('request should not be called for invalid database ID');
+        assert.fail('request should not be called for invalid database name');
+      };
+
+      instance.createDatabase('demo_db`name', err => {
+        assert.strictEqual(returned, true);
+        assert(err instanceof Error);
+        assert.match(err.message, /Invalid GoogleSQL identifier/);
+        done();
+      });
+      returned = true;
+    });
+
+    it('should escape double quotes in PostgreSQL database names', done => {
+      instance.request = config => {
+        assert.strictEqual(
+          config.reqOpts.createStatement,
+          'CREATE DATABASE "demo_pg""name"',
+        );
+        done();
       };
 
       instance.createDatabase(
-        "demo_db` OPTIONS (version_retention_period = '1h') --",
-        err => {
-          assert(err instanceof Error);
-          assert.match(err.message, /Invalid database ID/);
-          done();
-        },
+        'demo_pg"name',
+        {databaseDialect: Spanner.POSTGRESQL},
+        assert.ifError,
       );
     });
 
-    it('should reject PostgreSQL injected database names without sending an RPC', done => {
+    it('should reject invalid database paths without sending an RPC', done => {
       instance.request = () => {
-        assert.fail('request should not be called for invalid database ID');
+        assert.fail('request should not be called for invalid database path');
       };
 
-      instance.createDatabase(
-        'demo_pg" OWNER "other',
-        {databaseDialect: Spanner.POSTGRESQL},
-        err => {
+      const invalidPaths = [
+        '/clean-db',
+        'projects/other-project/instances/other-instance/databases/clean-db',
+      ];
+      let remaining = invalidPaths.length;
+
+      for (const invalidPath of invalidPaths) {
+        instance.createDatabase(invalidPath, err => {
           assert(err instanceof Error);
-          assert.match(err.message, /Invalid database ID/);
-          done();
-        },
+          assert.match(err.message, /Invalid database name/);
+          remaining--;
+          if (remaining === 0) {
+            done();
+          }
+        });
+      }
+    });
+
+    it('should handle escaping and rejection in promise mode across dialects', async () => {
+      const realInstance = new inst.Instance(SPANNER, 'instance-name');
+      const capturedStatements: string[] = [];
+
+      realInstance.database = () => ({}) as Database;
+      realInstance.request = (config, callback: Function) => {
+        capturedStatements.push(config.reqOpts.createStatement);
+        process.nextTick(() => callback(null, {}, {}));
+      };
+
+      await realInstance.createDatabase('clean-db');
+      await realInstance.createDatabase('gsql-db', {
+        databaseDialect: Spanner.GOOGLE_STANDARD_SQL,
+      });
+      await realInstance.createDatabase('demo_pg"name', {
+        databaseDialect: Spanner.POSTGRESQL,
+      });
+
+      assert.deepStrictEqual(capturedStatements, [
+        'CREATE DATABASE `clean-db`',
+        'CREATE DATABASE `gsql-db`',
+        'CREATE DATABASE "demo_pg""name"',
+      ]);
+
+      await assert.rejects(
+        () => realInstance.createDatabase('invalid\nname'),
+        /Invalid database name/,
+      );
+      await assert.rejects(
+        () =>
+          realInstance.createDatabase('invalid\nname', {
+            databaseDialect: Spanner.POSTGRESQL,
+          }),
+        /Invalid database name/,
+      );
+      await assert.rejects(
+        () =>
+          realInstance.createDatabase('demo_db`name', {
+            databaseDialect: Spanner.GOOGLE_STANDARD_SQL,
+          }),
+        /Invalid GoogleSQL identifier/,
+      );
+      await assert.rejects(
+        () =>
+          realInstance.createDatabase(
+            'projects/other-project/instances/other-instance/databases/clean-db',
+          ),
+        /Invalid database name/,
       );
     });
   });

@@ -931,9 +931,10 @@ class Instance extends common.GrpcServiceObject {
       createStatement = buildCreateDatabaseStatement(
         name,
         options?.databaseDialect,
+        this.formattedName_,
       );
     } catch (err) {
-      callback(err as grpc.ServiceError);
+      process.nextTick(() => callback(err as grpc.ServiceError));
       return;
     }
 

@@ -385,7 +385,9 @@ class Table {
         dropStatement = buildDropTableStatement(schema, table, dialect);
       } catch (err) {
         if (callback) {
-          callback(err as Parameters<DropTableCallback>[0]);
+          process.nextTick(() =>
+            callback(err as Parameters<DropTableCallback>[0]),
+          );
           return;
         }
         throw err;
