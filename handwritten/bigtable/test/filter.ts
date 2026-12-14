@@ -406,6 +406,34 @@ describe('Bigtable/Filter', () => {
       };
       filter.column(column);
     });
+
+    it('should create a column range for numeric 0 bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+
+      filter.column({family: 'f', start: 0});
+      filter.column({family: 'f', end: 0});
+      filter.column({family: 'f', start: 0, end: 0});
+
+      assert.deepStrictEqual(spy.args, [
+        [0, undefined, 'Qualifier'],
+        [undefined, 0, 'Qualifier'],
+        [0, 0, 'Qualifier'],
+      ]);
+      assert.strictEqual(set.callCount, 3);
+      assert(set.alwaysCalledWith('columnRangeFilter'));
+    });
+
+    it('should not create a column range for empty bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+
+      filter.column({family: 'f', start: '', end: ''});
+      filter.column({family: 'f'});
+
+      assert.strictEqual(spy.callCount, 0);
+      assert.strictEqual(set.callCount, 0);
+    });
   });
 
   describe('condition', () => {
@@ -693,6 +721,33 @@ describe('Bigtable/Filter', () => {
         done();
       };
       filter.value(value);
+    });
+
+    it('should create a value range for numeric 0 bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+
+      filter.value({start: 0});
+      filter.value({end: 0});
+      filter.value({start: 0, end: 0});
+
+      assert.deepStrictEqual(spy.args, [
+        [0, undefined, 'Value'],
+        [undefined, 0, 'Value'],
+        [0, 0, 'Value'],
+      ]);
+      assert.strictEqual(set.callCount, 3);
+      assert(set.alwaysCalledWith('valueRangeFilter'));
+    });
+
+    it('should not create a value range for empty bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+
+      filter.value({start: '', end: ''});
+
+      assert.strictEqual(spy.callCount, 0);
+      assert.strictEqual(set.callCount, 0);
     });
 
     it('should apply the strip label transformer', done => {

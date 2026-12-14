@@ -33,14 +33,22 @@ export class FilterError extends Error {
 export interface Column {
   name?: string | RegExp;
   cellLimit?: number;
-  start?: BoundData;
-  end?: {};
+  start?: BoundData | string | number | Uint8Array;
+  end?: BoundData | string | number | Uint8Array;
   family?: BoundData;
 }
 
 export interface BoundData {
   inclusive?: boolean;
   value?: {};
+}
+
+/**
+ * Whether a range bound was given. A numeric 0 is a real bound; null,
+ * undefined and '' mean unbounded.
+ */
+function hasBound(bound: unknown): boolean {
+  return bound !== null && bound !== undefined && bound !== '';
 }
 
 export interface Time {
@@ -66,8 +74,8 @@ export interface Row {
 
 export interface ValueFilter {
   value?: string;
-  start?: BoundData;
-  end?: BoundData;
+  start?: BoundData | string | number | Uint8Array;
+  end?: BoundData | string | number | Uint8Array;
   strip?: boolean;
 }
 
@@ -477,9 +485,9 @@ export class Filter {
       this.set('cellsPerColumnLimitFilter', col.cellLimit!);
     }
 
-    if (col.start || col.end) {
+    if (hasBound(col.start) || hasBound(col.end)) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const range: any = Filter.createRange(col.start!, col.end!, 'Qualifier');
+      const range: any = Filter.createRange(col.start, col.end, 'Qualifier');
 
       range.familyName = col.family;
       this.set('columnRangeFilter', range);
@@ -1020,8 +1028,8 @@ export class Filter {
       this.set('valueRegexFilter', valueReg);
     }
 
-    if (v.start || v.end) {
-      const range = Filter.createRange(v.start!, v.end!, 'Value');
+    if (hasBound(v.start) || hasBound(v.end)) {
+      const range = Filter.createRange(v.start, v.end, 'Value');
       this.set('valueRangeFilter', range);
     }
 
