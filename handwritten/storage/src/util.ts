@@ -433,6 +433,9 @@ export function isCustomEndpoint(
     normalizeUniverseDomain(universeDomain) ?? DEFAULT_UNIVERSE
   ).toLowerCase();
   const sanitized = sanitizeEndpoint(apiEndpoint);
+  if (normalizedUniverse.trim().length === 0) {
+    return sanitized.toLowerCase() !== `https://storage.${normalizedUniverse}`;
+  }
   try {
     const parsed = new URL(sanitized);
     return !(
@@ -446,7 +449,7 @@ export function isCustomEndpoint(
       parsed.hash === ''
     );
   } catch {
-    return sanitized !== `https://storage.${normalizedUniverse}`;
+    return sanitized.toLowerCase() !== `https://storage.${normalizedUniverse}`;
   }
 }
 
@@ -514,8 +517,9 @@ export function resolveConfiguredUniverseDomain(
  * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
  * with the resolved universe domain. When `options.authClient` is provided,
  * universe keys are stripped from the cloned `clientOptions` so they cannot
- * override the provided client. Non-string universe keys are also removed from
- * the cloned `clientOptions`.
+ * override the provided client. Non-string, empty, or whitespace-only universe
+ * keys are also removed from the cloned `clientOptions` after conflict
+ * validation so they cannot overwrite credential-derived universe domains.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -558,12 +562,15 @@ export function buildGoogleAuthOptions(
             `${defaultUniverseNote} Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.`,
         );
       }
-      if (clientUniverseDomain !== undefined) {
+      if (clientUniverseDomain && clientUniverseDomain.trim().length > 0) {
         clientOptionsRecord.universeDomain = clientUniverseDomain;
       } else {
         delete clientOptionsRecord.universeDomain;
       }
-      if (clientUniverseDomainSnake !== undefined) {
+      if (
+        clientUniverseDomainSnake &&
+        clientUniverseDomainSnake.trim().length > 0
+      ) {
         clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
       } else {
         delete clientOptionsRecord.universe_domain;
@@ -680,13 +687,16 @@ export async function assertUniverseDomain(
   // A pass-through client sends no credentials.
   if (isA(client, PassThroughClient)) return normalizedTarget;
   const isVm = isA(client, Compute);
-  const found = [
+  const reported = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     // Credentials of a VM report the default universe domain wherever the VM
     // is, so the metadata server of the VM is asked instead. Any other client
     // reports its own, and an object that reports none has none to verify.
     isVm ? await universeDomainOfVm(client!) : client?.universeDomain,
-  ].find(domain => domain !== undefined && domain !== normalizedTarget);
+  ];
+  const found = reported.find(
+    domain => domain !== undefined && domain !== normalizedTarget,
+  );
   if (found !== undefined) {
     const customEndpointHint = options?.showCustomEndpointHint
       ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
@@ -695,6 +705,14 @@ export async function assertUniverseDomain(
       `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
         "If you haven't configured the universe domain explicitly, googleapis.com is the default." +
         customEndpointHint,
+    );
+  }
+  if (
+    normalizedTarget.trim().length === 0 &&
+    reported.some(domain => domain !== undefined)
+  ) {
+    throw new UniverseDomainMismatchError(
+      'The configured universe domain cannot be empty or whitespace-only.',
     );
   }
   return normalizedTarget;
@@ -750,6 +768,11 @@ export async function signBlob(
     universeDomain,
     options,
   );
+  if (!endpoint && normalizedUniverse.trim().length === 0) {
+    throw new Error(
+      'The configured universe domain cannot be empty or whitespace-only.',
+    );
+  }
   return auth.sign(
     data,
     endpoint ||

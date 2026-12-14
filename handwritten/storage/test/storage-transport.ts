@@ -823,21 +823,53 @@ describe('Storage Transport', () => {
       for (const explicit of ['', '   ', '\t']) {
         const auth = new GoogleAuth({credentials: defaultCredentials});
         const requestStub = sandbox.stub(auth, 'request');
-        const transport = createTransport(auth, explicit, {
+        const transportWithAuth = createTransport(auth, explicit, {
+          apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
+        });
+        const transportWithOptions = createTransport(undefined, explicit, {
+          credentials: defaultCredentials,
           apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
           baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
         });
 
+        const expectMismatch = (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(
+            err.message.includes(
+              `The configured universe domain (${explicit})`,
+            ),
+            true,
+          );
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        };
+
         await assert.rejects(
-          transport.makeRequest({url: '/bucket/object'}),
+          transportWithAuth.makeRequest({url: '/bucket/object'}),
+          expectMismatch,
+        );
+        await assert.rejects(
+          transportWithOptions.makeRequest({url: '/bucket/object'}),
+          expectMismatch,
+        );
+        assert.strictEqual(requestStub.called, false);
+
+        assert.throws(
+          () =>
+            createTransport(undefined, explicit, {
+              clientOptions: {universeDomain: 'googleapis.com'},
+              credentials: defaultCredentials,
+            }),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes(`(${explicit})`), true);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              `The configured universe domain (${explicit}) does not match the universe domain in clientOptions (googleapis.com). ` +
+                'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
+            );
             return true;
           },
         );
-        assert.strictEqual(requestStub.called, false);
       }
     });
 

@@ -606,7 +606,28 @@ describe('universe domain', () => {
       for (const target of ['', '   ', '\t']) {
         await assert.rejects(
           assertUniverseDomain(authFor(serviceAccount()), target),
-          MISMATCH,
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.strictEqual(
+              err.message.includes(
+                `The configured universe domain (${target})`,
+              ),
+              true,
+            );
+            return true;
+          },
+        );
+      }
+    });
+
+    it('should reject when both target and credential universe domain are empty or whitespace-only', async () => {
+      for (const blank of ['', '   ', '\t']) {
+        await assert.rejects(
+          assertUniverseDomain(
+            new OAuth2Client({universeDomain: blank}),
+            blank,
+          ),
+          /The configured universe domain cannot be empty or whitespace-only\./,
         );
       }
     });
@@ -730,6 +751,17 @@ describe('universe domain', () => {
           return true;
         },
       );
+      assert.strictEqual(sign.called, false);
+    });
+
+    it('should reject empty or whitespace-only universe domain without a custom signing endpoint', async () => {
+      const sign = sandbox.stub().resolves('signature');
+      for (const blank of ['', '   ', '\t']) {
+        await assert.rejects(
+          signBlob({sign}, blank, 'data'),
+          /The configured universe domain cannot be empty or whitespace-only\./,
+        );
+      }
       assert.strictEqual(sign.called, false);
     });
   });
@@ -921,6 +953,15 @@ describe('universe domain', () => {
         isCustomEndpoint('https://storage.googleapis.com', ''),
         true,
       );
+      assert.strictEqual(isCustomEndpoint('https://storage.   ', '   '), false);
+      assert.strictEqual(isCustomEndpoint('https://storage.\t', '\t'), false);
+      assert.strictEqual(isCustomEndpoint('https://storage.', ''), false);
+      assert.strictEqual(isCustomEndpoint('https://storage.   ', ''), true);
+      assert.strictEqual(isCustomEndpoint('https://storage.', '   '), true);
+      assert.strictEqual(
+        isCustomEndpoint('HTTPS://STORAGE.BAD HOST', 'BAD HOST'),
+        false,
+      );
     });
   });
 
@@ -1095,24 +1136,38 @@ describe('universe domain', () => {
       }
     });
 
-    it('should allow matching empty or whitespace-only clientOptions universe keys', () => {
+    it('should strip matching empty or whitespace-only clientOptions universe keys so apiKey clients still fail closed', async () => {
       for (const configured of ['', '   ', '\t']) {
         const result = buildGoogleAuthOptions(
           {
+            apiKey: 'test-api-key',
             clientOptions: {
+              quotaProjectId: 'my-proj',
               universeDomain: configured,
               universe_domain: configured,
             },
           },
           configured,
         );
-        assert.strictEqual(
-          (result.clientOptions as {universeDomain?: string}).universeDomain,
-          configured,
-        );
-        assert.strictEqual(
-          (result.clientOptions as {universe_domain?: string}).universe_domain,
-          configured,
+        assert.strictEqual('universeDomain' in result.clientOptions!, false);
+        assert.strictEqual('universe_domain' in result.clientOptions!, false);
+        assert.deepStrictEqual(result.clientOptions, {
+          quotaProjectId: 'my-proj',
+        });
+
+        const auth = new GoogleAuth(result);
+        await assert.rejects(
+          assertUniverseDomain(auth, configured),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.strictEqual(
+              err.message.includes(
+                `The configured universe domain (${configured})`,
+              ),
+              true,
+            );
+            return true;
+          },
         );
       }
     });

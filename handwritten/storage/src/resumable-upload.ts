@@ -228,8 +228,8 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   /**
    * The service domain for a given Cloud universe.
    * Defaults to `authConfig.universeDomain`, then the
-   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, and finally
-   * `'googleapis.com'`.
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable (if set to a non-empty
+   * value), and finally `'googleapis.com'`.
    */
   universeDomain?: string;
 
@@ -413,11 +413,18 @@ export class Upload extends Writable {
       if (hasCustomApiEndpoint) {
         this.apiEndpoint = sanitizedEndpoint;
 
-        const hostname = new URL(this.apiEndpoint).hostname;
+        let hostname = '';
+        try {
+          hostname = new URL(this.apiEndpoint).hostname;
+        } catch {
+          // Treat unparseable custom endpoints as non-universe domains.
+        }
         const normalizedUniverseHost = universe.toLowerCase();
 
         // check if it is a domain of the configured universe
-        const isDomain = hostname === normalizedUniverseHost;
+        const isDomain =
+          normalizedUniverseHost.length > 0 &&
+          hostname === normalizedUniverseHost;
 
         // check if it is a subdomain of the configured universe
         const isSubDomainOfUniverse =

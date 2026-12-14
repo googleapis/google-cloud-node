@@ -1570,7 +1570,27 @@ describe('Storage', () => {
             whitespaceEnvStorage.apiEndpoint,
             `https://storage.${whitespace}`,
           );
-          await assert.rejects(whitespaceEnvStorage.getBuckets(), MISMATCH);
+          const expectMismatch = (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.strictEqual(
+              err.message.includes(
+                `The configured universe domain (${whitespace})`,
+              ),
+              true,
+            );
+            return true;
+          };
+          await assert.rejects(
+            whitespaceEnvStorage.getBuckets(),
+            expectMismatch,
+          );
+          await assert.rejects(
+            whitespaceEnvStorage
+              .bucket(BUCKET_NAME)
+              .file('file-name')
+              .createResumableUpload(),
+            expectMismatch,
+          );
         }
       });
 
@@ -1587,8 +1607,44 @@ describe('Storage', () => {
             explicitStorage.apiEndpoint,
             `https://storage.${explicit}`,
           );
-          await assert.rejects(explicitStorage.getBuckets(), MISMATCH);
+          const expectMismatch = (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.strictEqual(
+              err.message.includes(
+                `The configured universe domain (${explicit})`,
+              ),
+              true,
+            );
+            return true;
+          };
+          await assert.rejects(explicitStorage.getBuckets(), expectMismatch);
+          await assert.rejects(
+            explicitStorage
+              .bucket(BUCKET_NAME)
+              .file('file-name')
+              .createResumableUpload(),
+            expectMismatch,
+          );
         }
+      });
+
+      it('should omit custom-endpoint guidance hint when explicit empty universeDomain is paired with custom apiEndpoint', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          universeDomain: '',
+          apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+        });
+        assert.strictEqual(s.showCustomEndpointHint, false);
+        await assert.rejects(s.getBuckets(), (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(
+            err.message.includes('The configured universe domain ()'),
+            true,
+          );
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        });
       });
 
       it('should use GOOGLE_CLOUD_UNIVERSE_DOMAIN when universeDomain option is undefined', () => {

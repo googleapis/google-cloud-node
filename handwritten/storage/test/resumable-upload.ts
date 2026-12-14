@@ -2926,7 +2926,46 @@ describe('resumable-upload', () => {
             whitespaceUp.apiEndpoint,
             `https://storage.${whitespace}`,
           );
-          await assert.rejects(whitespaceUp.makeRequest(REQ_OPTS), MISMATCH);
+          await assert.rejects(
+            whitespaceUp.makeRequest(REQ_OPTS),
+            (err: Error) => {
+              assert.match(err.message, MISMATCH);
+              assert.strictEqual(
+                err.message.includes(
+                  `The configured universe domain (${whitespace})`,
+                ),
+                true,
+              );
+              return true;
+            },
+          );
+        }
+      });
+
+      it('should preserve authClient and reject credentials when default whitespace apiEndpoint is passed explicitly', async () => {
+        for (const whitespace of ['   ', '\t']) {
+          const explicitUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            apiEndpoint: `https://storage.${whitespace}`,
+            universeDomain: whitespace,
+            authConfig: {keyFile},
+            retryOptions: RETRY_OPTIONS,
+          });
+          assert.strictEqual('getClient' in explicitUp.authClient, true);
+          await assert.rejects(
+            explicitUp.makeRequest(REQ_OPTS),
+            (err: Error) => {
+              assert.match(err.message, MISMATCH);
+              assert.strictEqual(
+                err.message.includes(
+                  `The configured universe domain (${whitespace})`,
+                ),
+                true,
+              );
+              return true;
+            },
+          );
         }
       });
 
@@ -2947,7 +2986,19 @@ describe('resumable-upload', () => {
             explicitUp.apiEndpoint,
             `https://storage.${explicit}`,
           );
-          await assert.rejects(explicitUp.makeRequest(REQ_OPTS), MISMATCH);
+          await assert.rejects(
+            explicitUp.makeRequest(REQ_OPTS),
+            (err: Error) => {
+              assert.match(err.message, MISMATCH);
+              assert.strictEqual(
+                err.message.includes(
+                  `The configured universe domain (${explicit})`,
+                ),
+                true,
+              );
+              return true;
+            },
+          );
         }
       });
 
@@ -2968,20 +3019,59 @@ describe('resumable-upload', () => {
             authConfigUp.apiEndpoint,
             `https://storage.${explicit}`,
           );
-          await assert.rejects(authConfigUp.makeRequest(REQ_OPTS), MISMATCH);
+          await assert.rejects(
+            authConfigUp.makeRequest(REQ_OPTS),
+            (err: Error) => {
+              assert.match(err.message, MISMATCH);
+              assert.strictEqual(
+                err.message.includes(
+                  `The configured universe domain (${explicit})`,
+                ),
+                true,
+              );
+              return true;
+            },
+          );
         }
       });
 
-      it('should not treat trailing-dot custom apiEndpoint as a subdomain when universeDomain is empty', () => {
-        const trailingDotUp = upload({
+      it('should omit custom-endpoint guidance hint when explicit empty universeDomain is paired with custom apiEndpoint', async () => {
+        const customUp = upload({
           bucket: BUCKET,
           file: FILE,
           universeDomain: '',
-          apiEndpoint: 'https://example.com.',
+          apiEndpoint: 'https://storage.other-universe.test',
+          useAuthWithCustomEndpoint: true,
+          authConfig: {keyFile},
           retryOptions: RETRY_OPTIONS,
         });
-        assert.strictEqual(trailingDotUp.apiEndpoint, 'https://example.com.');
-        assert.strictEqual('getClient' in trailingDotUp.authClient, false);
+        await assert.rejects(customUp.makeRequest(REQ_OPTS), (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.strictEqual(
+            err.message.includes('The configured universe domain ()'),
+            true,
+          );
+          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          return true;
+        });
+      });
+
+      it('should treat trailing-dot, empty-hostname, and unparseable custom apiEndpoints as non-universe when universeDomain is empty', () => {
+        for (const endpoint of [
+          'https://example.com.',
+          'file:///tmp/object',
+          'https://[invalid-url',
+        ]) {
+          const customUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            universeDomain: '',
+            apiEndpoint: endpoint,
+            retryOptions: RETRY_OPTIONS,
+          });
+          assert.strictEqual(customUp.apiEndpoint, endpoint);
+          assert.strictEqual('getClient' in customUp.authClient, false);
+        }
       });
 
       it('should prioritize cfg.authConfig.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
