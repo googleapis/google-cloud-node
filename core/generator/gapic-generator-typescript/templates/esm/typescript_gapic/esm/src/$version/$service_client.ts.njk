@@ -215,21 +215,25 @@ export class {{ service.name }}Client {
 
     // Create a `gaxGrpc` object, with any grpc-specific options sent to the client.
     this._gaxGrpc = new this._gaxModule.GrpcClient(opts);
-{%- if not api.legacyProtoLoad and service.resumableUploads.length > 0 %}
-
-    // This service contains resumable upload methods, which are HTTPS-only.
-    // Make sure the REST transport is available even when the client was
-    // configured for gRPC.
-    this._fallbackRest = opts.fallback
-      ? this._gaxGrpc
-      : new gaxInstance.fallback.GrpcClient({...opts, fallback: true});
-{%- endif %}
 
     // Save options to use in {{ id.get("initialize") }}() method.
     this._opts = opts;
 
     // Save the auth object to the client, for use by other methods.
     this.auth = (this._gaxGrpc.auth as gax.GoogleAuth);
+{%- if not api.legacyProtoLoad and service.resumableUploads.length > 0 %}
+
+    // This service contains resumable upload methods, which are HTTPS-only.
+    // Make sure the REST transport is available even when the client was
+    // configured for gRPC, reusing the client's auth instance.
+    this._fallbackRest = opts.fallback
+      ? this._gaxGrpc
+      : new gaxInstance.fallback.GrpcClient({
+          ...opts,
+          auth: this.auth,
+          fallback: true,
+        });
+{%- endif %}
 
 {%- if not api.diregapic %}
 
@@ -846,29 +850,36 @@ export class {{ service.name }}Client {
         ),
       );
     }
-    this.{{ id.get("initialize") }}().catch(err => {throw err});
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
     this._log.debug('{{ method.name.toCamelCase() }} request %j', request);
-    return (
-      this.innerApiCalls['{{ method.name.toCamelCase() }}'](request, {
-        ...options,
-        resumableUpload: {
-          auth: this._fallbackRest!.auth as gax.GoogleAuth,
-          servicePath: this._opts.servicePath ?? this._servicePath,
-          servicePort: this._opts.port || 443,
-          protocol: this._opts.protocol || 'https',
-          rpc: this._gaxModule.protobuf.Root.fromJSON(jsonProtos)
-            .lookupService('{{api.naming.protoPackage}}.{{ service.name }}')
-            .methods['{{ method.name }}'],
-          request,
-          uploadPrefix: '{{ method.resumableUpload.uploadPrefix }}',
-          numericEnums: this._opts.numericEnums,
-          minifyJson: this._opts.minifyJson,
-        },
-      }) as Promise<[gax.ResumableUploadSession]>
-    ).then(([session]) => session);
+    return this.{{ id.get("initialize") }}().then(() => {
+      if (this._terminated) {
+        throw new this._gaxModule.GoogleError(
+          'The client has already been closed.',
+        );
+      }
+      return (
+        this.innerApiCalls['{{ method.name.toCamelCase() }}'](request, {
+          ...options,
+          resumableUpload: {
+            auth: this._fallbackRest!.auth as gax.GoogleAuth,
+            servicePath: this._opts.servicePath ?? this._servicePath,
+            servicePort: this._opts.port || 443,
+            protocol: this._opts.protocol || 'https',
+            universeDomain: this._universeDomain,
+            rpc: this._gaxModule.protobuf.Root.fromJSON(jsonProtos)
+              .lookupService('{{api.naming.protoPackage}}.{{ service.name }}')
+              .methods['{{ method.name }}'],
+            request,
+            uploadPrefix: '{{ method.resumableUpload.uploadPrefix }}',
+            numericEnums: this._opts.numericEnums,
+            minifyJson: this._opts.minifyJson,
+          },
+        }) as Promise<[gax.ResumableUploadSession]>
+      ).then(([session]) => session);
+    });
   }
 {%- endif %}
 {%- endfor %}

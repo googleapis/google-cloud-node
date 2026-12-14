@@ -160,18 +160,22 @@ export class ResumableUploadServiceClient {
     // Create a `gaxGrpc` object, with any grpc-specific options sent to the client.
     this._gaxGrpc = new this._gaxModule.GrpcClient(opts);
 
-    // This service contains resumable upload methods, which are HTTPS-only.
-    // Make sure the REST transport is available even when the client was
-    // configured for gRPC.
-    this._fallbackRest = opts.fallback
-      ? this._gaxGrpc
-      : new gaxInstance.fallback.GrpcClient({ ...opts, fallback: true });
-
     // Save options to use in initialize() method.
     this._opts = opts;
 
     // Save the auth object to the client, for use by other methods.
     this.auth = this._gaxGrpc.auth as gax.GoogleAuth;
+
+    // This service contains resumable upload methods, which are HTTPS-only.
+    // Make sure the REST transport is available even when the client was
+    // configured for gRPC, reusing the client's auth instance.
+    this._fallbackRest = opts.fallback
+      ? this._gaxGrpc
+      : new gaxInstance.fallback.GrpcClient({
+          ...opts,
+          auth: this.auth,
+          fallback: true,
+        });
 
     // Set useJWTAccessWithScope on the auth object.
     this.auth.useJWTAccessWithScope = true;
@@ -398,28 +402,34 @@ export class ResumableUploadServiceClient {
         ),
       );
     }
-    this.initialize().catch((err) => {
-      throw err;
-    });
     this._log.info('uploadMedia request %j', request);
-    return (
-      this.innerApiCalls['uploadMedia'](request, {
-        ...options,
-        resumableUpload: {
-          auth: this._fallbackRest!.auth as gax.GoogleAuth,
-          servicePath: this._opts.servicePath ?? this._servicePath,
-          servicePort: this._opts.port || 443,
-          protocol: this._opts.protocol || 'https',
-          rpc: this._gaxModule.protobuf.Root.fromJSON(jsonProtos).lookupService(
-            'google.showcase.v1beta1.ResumableUploadService',
-          ).methods['UploadMedia'],
-          request,
-          uploadPrefix: '/resumable/upload',
-          numericEnums: this._opts.numericEnums,
-          minifyJson: this._opts.minifyJson,
-        },
-      }) as Promise<[gax.ResumableUploadSession]>
-    ).then(([session]) => session);
+    return this.initialize().then(() => {
+      if (this._terminated) {
+        throw new this._gaxModule.GoogleError(
+          'The client has already been closed.',
+        );
+      }
+      return (
+        this.innerApiCalls['uploadMedia'](request, {
+          ...options,
+          resumableUpload: {
+            auth: this._fallbackRest!.auth as gax.GoogleAuth,
+            servicePath: this._opts.servicePath ?? this._servicePath,
+            servicePort: this._opts.port || 443,
+            protocol: this._opts.protocol || 'https',
+            universeDomain: this._universeDomain,
+            rpc: this._gaxModule.protobuf.Root.fromJSON(
+              jsonProtos,
+            ).lookupService('google.showcase.v1beta1.ResumableUploadService')
+              .methods['UploadMedia'],
+            request,
+            uploadPrefix: '/resumable/upload',
+            numericEnums: this._opts.numericEnums,
+            minifyJson: this._opts.minifyJson,
+          },
+        }) as Promise<[gax.ResumableUploadSession]>
+      ).then(([session]) => session);
+    });
   }
 
   /**
