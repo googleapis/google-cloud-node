@@ -120,7 +120,7 @@ describe('OpenTelemetry Context Isolation Tests', () => {
 
       tracer.startActiveSpan('request-span', span => {
         try {
-          MetricsTracerFactory.getInstance('mock-project-id');
+          MetricsTracerFactory.create('mock-project-id');
         } finally {
           span.end();
         }
