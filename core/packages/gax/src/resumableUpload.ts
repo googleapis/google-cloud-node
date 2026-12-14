@@ -338,6 +338,16 @@ function parsePositiveHeaderInt(value: string | null): number | null {
   return parsed === null || parsed <= 0 ? null : parsed;
 }
 
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Descriptor that identifies a method as a resumable upload method and
  * provides the caller that constructs the {@link ResumableUploadSession}
@@ -518,6 +528,7 @@ export class ResumableUploadSession {
           responseType: 'text',
           timeout: this.getPerRequestTimeoutMs(),
           validateStatus: () => true,
+          redirect: 'manual',
         })
         .catch(() => {});
     }
@@ -563,11 +574,14 @@ export class ResumableUploadSession {
     let finalResponse: {} | undefined;
 
     try {
+      this.getEndpointUrl();
       const resumeUrl = params.resumeUrl;
       if (resumeUrl !== undefined) {
         this.validateUploadUrl(resumeUrl, 'resumeUrl');
       }
       await this.validateUniverseDomain();
+      this.assertActive();
+      this.assertDeadline();
       if (resumeUrl !== undefined) {
         this.state_ = ResumableUploadState.RECOVERY;
         const queried = await this.queryOffset(resumeUrl);
@@ -717,6 +731,7 @@ export class ResumableUploadSession {
     const url = `${this.getEndpointBase()}${uploadPrefix}${transcodedPath}${
       queryString ? `?${queryString}` : ''
     }`;
+    this.validateUploadUrl(url, 'start URL');
     const body = JSON.stringify(bodyPayload);
     const knownSize = this.params ? this.uploadSizeForDeadline(this.params) : 0;
     const startHeaders: {[name: string]: string} = {
@@ -783,22 +798,63 @@ export class ResumableUploadSession {
   }
 
   /**
+   * Parses and validates the configured endpoint base URL.
+   */
+  private getEndpointUrl(): URL {
+    let endpointUrl: URL;
+    try {
+      endpointUrl = new URL(this.getEndpointBase());
+    } catch {
+      throw createGoogleError(
+        'The resumable upload endpoint configuration is invalid.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    if (
+      (endpointUrl.protocol !== 'https:' && endpointUrl.protocol !== 'http:') ||
+      endpointUrl.username ||
+      endpointUrl.password ||
+      endpointUrl.pathname !== '/' ||
+      endpointUrl.search ||
+      endpointUrl.hash
+    ) {
+      throw createGoogleError(
+        'The resumable upload endpoint configuration is invalid.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    return endpointUrl;
+  }
+
+  /**
    * Validates that an upload or resume URL uses an allowed scheme (requiring
    * `https:` when the client is configured for HTTPS) and matches the
-   * configured service endpoint origin.
+   * configured service endpoint origin without embedded credentials.
    */
   private validateUploadUrl(
     rawUrl: string,
     source: string,
     errorCode: Status = Status.INVALID_ARGUMENT,
   ): void {
-    const endpointUrl = new URL(this.getEndpointBase());
+    const endpointUrl = this.getEndpointUrl();
+    if (typeof rawUrl !== 'string' || hasControlChars(rawUrl)) {
+      throw createGoogleError(
+        `The resumable upload ${source} is not a valid URL.`,
+        errorCode,
+      );
+    }
     let parsedUrl: URL;
     try {
       parsedUrl = new URL(rawUrl);
     } catch {
       throw createGoogleError(
         `The resumable upload ${source} is not a valid URL.`,
+        errorCode,
+      );
+    }
+    if (parsedUrl.username || parsedUrl.password) {
+      throw createGoogleError(
+        `The resumable upload ${source} must not include credentials.`,
         errorCode,
       );
     }
@@ -1527,7 +1583,8 @@ export class ResumableUploadSession {
       // `responseType: 'stream'` returns a Response-like object with access
       // to status, headers, and the body. `validateStatus` is disabled so
       // error statuses can be classified as Category 1/2/3 by the state
-      // machine instead of being rejected by gaxios.
+      // machine instead of being rejected by gaxios. `redirect: 'manual'`
+      // prevents HTTP 3xx responses from bypassing upload URL validation.
       const response = (await this.context.auth.request({
         url,
         method: 'POST',
@@ -1542,6 +1599,7 @@ export class ResumableUploadSession {
         responseType: 'stream',
         timeout: this.getPerRequestTimeoutMs(),
         validateStatus: () => true,
+        redirect: 'manual',
       })) as unknown as Response;
       const responseBody = Buffer.from(await response.arrayBuffer());
       const uploadResponse: ResumableUploadResponse = {
@@ -1631,6 +1689,12 @@ export class ResumableUploadSession {
         );
       }
       return;
+    }
+    if (response.status >= 300 && response.status < 400) {
+      throw createGoogleError(
+        `Resumable upload failed: unexpected HTTP ${response.status} redirect.`,
+        rpcCodeFromHttpStatusCode(response.status),
+      );
     }
     // If the server returns X-Goog-Upload-Status: final on a non-2xx response,
     // the upload session has been terminated by the server and cannot be
