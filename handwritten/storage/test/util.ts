@@ -945,37 +945,51 @@ describe('universe domain', () => {
       );
     });
 
-    it('should strip universeDomain when apiKey is combined with another auth option or clientOptions universe', () => {
-      type AuthOpts = Parameters<typeof buildGoogleAuthOptions>[0];
-      const cases: Array<[string, AuthOpts]> = [
-        ['keyFilename', {apiKey: 'k', keyFilename: '/path/to/key.json'}],
-        ['keyFile', {apiKey: 'k', keyFile: '/path/to/key.json'}],
-        ['credentials', {apiKey: 'k', credentials: serviceAccount()}],
-        ['authClient', {apiKey: 'k', authClient: new OAuth2Client()}],
-        ['auth', {apiKey: 'k', auth: new GoogleAuth()} as unknown as AuthOpts],
-        [
-          'clientOptions.universeDomain',
-          {apiKey: 'k', clientOptions: {universeDomain: OTHER_UNIVERSE}},
-        ],
-        [
-          'clientOptions.universe_domain',
-          {apiKey: 'k', clientOptions: {universe_domain: OTHER_UNIVERSE}},
-        ],
-        ['whitespace apiKey', {apiKey: '   '}],
-      ];
+    type AuthOpts = Parameters<typeof buildGoogleAuthOptions>[0];
+    const stripUniverseCases: Array<[string, () => AuthOpts]> = [
+      [
+        'apiKey combined with keyFilename',
+        () => ({apiKey: 'k', keyFilename: '/path/to/key.json'}),
+      ],
+      [
+        'apiKey combined with keyFile',
+        () => ({apiKey: 'k', keyFile: '/path/to/key.json'}),
+      ],
+      [
+        'apiKey combined with credentials',
+        () => ({apiKey: 'k', credentials: serviceAccount()}),
+      ],
+      [
+        'apiKey combined with authClient',
+        () => ({apiKey: 'k', authClient: new OAuth2Client()}),
+      ],
+      [
+        'apiKey combined with auth',
+        () => ({apiKey: 'k', auth: new GoogleAuth()}) as unknown as AuthOpts,
+      ],
+      [
+        'apiKey combined with clientOptions.universeDomain',
+        () => ({apiKey: 'k', clientOptions: {universeDomain: OTHER_UNIVERSE}}),
+      ],
+      [
+        'apiKey combined with clientOptions.universe_domain',
+        () => ({
+          apiKey: 'k',
+          clientOptions: {universe_domain: OTHER_UNIVERSE},
+        }),
+      ],
+      ['whitespace-only apiKey', () => ({apiKey: '   '})],
+    ];
 
-      for (const [label, opts] of cases) {
+    for (const [label, createOpts] of stripUniverseCases) {
+      it(`should strip universeDomain for ${label}`, () => {
         const result = buildGoogleAuthOptions(
-          {...opts, universeDomain: OTHER_UNIVERSE},
+          {...createOpts(), universeDomain: OTHER_UNIVERSE},
           OTHER_UNIVERSE,
         );
-        assert.strictEqual(
-          'universeDomain' in result,
-          false,
-          `expected universeDomain stripped for ${label}`,
-        );
-      }
-    });
+        assert.strictEqual('universeDomain' in result, false);
+      });
+    }
 
     it('should delete universeDomain when not explicitly configured and normalize matching clientOptions', () => {
       const result = buildGoogleAuthOptions(

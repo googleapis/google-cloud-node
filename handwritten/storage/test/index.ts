@@ -1649,40 +1649,40 @@ describe('Storage', () => {
         assert.strictEqual(req.calledOnce, true);
       });
 
-      it('should allow API-key-only clients with explicit universeDomain, env var, or default googleapis.com', async () => {
-        const assertApiKeyBuckets = async (
-          s: Storage,
-          expectedUniverse: string,
-        ) => {
-          assert.strictEqual(s.universeDomain, expectedUniverse);
-          assert.strictEqual(
-            s.apiEndpoint,
-            `https://storage.${expectedUniverse}`,
-          );
-          const req = sandbox
-            .stub(s.storageTransport.gaxiosInstance, 'request')
-            .resolves({
-              status: 200,
-              statusText: 'OK',
-              data: {items: []},
-              headers: new Headers(),
-            } as never);
+      const assertApiKeyBuckets = async (
+        s: Storage,
+        expectedUniverse: string,
+      ) => {
+        assert.strictEqual(s.universeDomain, expectedUniverse);
+        assert.strictEqual(
+          s.apiEndpoint,
+          `https://storage.${expectedUniverse}`,
+        );
+        const req = sandbox
+          .stub(s.storageTransport.gaxiosInstance, 'request')
+          .resolves({
+            status: 200,
+            statusText: 'OK',
+            data: {items: []},
+            headers: new Headers(),
+          } as never);
 
-          await s.getBuckets();
-          assert.strictEqual(req.calledOnce, true);
-          const callOpts = req.firstCall.args[0];
-          assert.ok(callOpts);
-          assert.ok(
-            callOpts.url
-              ?.toString()
-              .startsWith(`https://storage.${expectedUniverse}/`),
-          );
-          assert.strictEqual(
-            new Headers(callOpts.headers).get('X-Goog-Api-Key'),
-            'test-api-key',
-          );
-        };
+        await s.getBuckets();
+        assert.strictEqual(req.calledOnce, true);
+        const callOpts = req.firstCall.args[0];
+        assert.ok(callOpts);
+        assert.ok(
+          callOpts.url
+            ?.toString()
+            .startsWith(`https://storage.${expectedUniverse}/`),
+        );
+        assert.strictEqual(
+          new Headers(callOpts.headers).get('X-Goog-Api-Key'),
+          'test-api-key',
+        );
+      };
 
+      it('should allow API-key-only clients with explicit universeDomain', async () => {
         await assertApiKeyBuckets(
           new Storage({
             projectId: PROJECT_ID,
@@ -1691,14 +1691,17 @@ describe('Storage', () => {
           }),
           OTHER_UNIVERSE,
         );
+      });
 
+      it('should allow API-key-only clients with GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
         await assertApiKeyBuckets(
           new Storage({projectId: PROJECT_ID, apiKey: 'test-api-key'}),
           OTHER_UNIVERSE,
         );
+      });
 
-        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      it('should default API-key-only clients to googleapis.com when no universeDomain is configured', async () => {
         await assertApiKeyBuckets(
           new Storage({projectId: PROJECT_ID, apiKey: 'test-api-key'}),
           DEFAULT_UNIVERSE,
