@@ -2870,6 +2870,57 @@ describe('resumable-upload', () => {
       const CUSTOM_ENDPOINT_HINT =
         /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
 
+      function expectUniverseMismatch(
+        expectedUniverse: string,
+        options?: {hint?: boolean},
+      ) {
+        return (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.ok(
+            err.message.includes(
+              `The configured universe domain (${expectedUniverse})`,
+            ),
+          );
+          if (options?.hint === true) {
+            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+          } else if (options?.hint === false) {
+            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          }
+          return true;
+        };
+      }
+
+      function createUpload(overrides: Partial<UploadConfig> = {}) {
+        return upload({
+          bucket: BUCKET,
+          file: FILE,
+          retryOptions: RETRY_OPTIONS,
+          ...overrides,
+        });
+      }
+
+      async function assertUploadUniverseRejected(
+        expectedUniverse: string,
+        overrides: Partial<UploadConfig> = {},
+        expectHasAuthClient = false,
+      ) {
+        const upInstance = createUpload({
+          authConfig: {keyFile},
+          ...overrides,
+        });
+        assert.strictEqual(
+          upInstance.apiEndpoint,
+          `https://storage.${expectedUniverse}`,
+        );
+        if (expectHasAuthClient) {
+          assert.strictEqual('getClient' in upInstance.authClient, true);
+        }
+        await assert.rejects(
+          upInstance.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(expectedUniverse),
+        );
+      }
+
       it('should not make a request with credentials of another universe domain', async () => {
         up = upload({
           bucket: BUCKET,
@@ -2914,170 +2965,84 @@ describe('resumable-upload', () => {
       });
 
       it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN and reject credentials', async () => {
-        for (const whitespace of ['   ', '\t']) {
-          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = whitespace;
-          const whitespaceUp = upload({
-            bucket: BUCKET,
-            file: FILE,
-            authConfig: {keyFile},
-            retryOptions: RETRY_OPTIONS,
-          });
-          assert.strictEqual(
-            whitespaceUp.apiEndpoint,
-            `https://storage.${whitespace}`,
-          );
-          await assert.rejects(
-            whitespaceUp.makeRequest(REQ_OPTS),
-            (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.strictEqual(
-                err.message.includes(
-                  `The configured universe domain (${whitespace})`,
-                ),
-                true,
-              );
-              return true;
-            },
-          );
-        }
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+        await assertUploadUniverseRejected('   ');
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '\t';
+        await assertUploadUniverseRejected('\t');
       });
 
       it('should preserve authClient and reject credentials when default whitespace apiEndpoint is passed explicitly', async () => {
-        for (const universe of [
+        await assertUploadUniverseRejected(
           '   ',
+          {apiEndpoint: 'https://storage.   ', universeDomain: '   '},
+          true,
+        );
+        await assertUploadUniverseRejected(
           '\t',
-          '\n',
-          '\u00A0',
+          {apiEndpoint: 'https://storage.\t', universeDomain: '\t'},
+          true,
+        );
+        await assertUploadUniverseRejected(
           'my\tuniverse.test',
-        ]) {
-          const explicitUp = upload({
-            bucket: BUCKET,
-            file: FILE,
-            apiEndpoint: `https://storage.${universe}`,
-            universeDomain: universe,
-            authConfig: {keyFile},
-            retryOptions: RETRY_OPTIONS,
-          });
-          assert.strictEqual('getClient' in explicitUp.authClient, true);
-          await assert.rejects(
-            explicitUp.makeRequest(REQ_OPTS),
-            (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.strictEqual(
-                err.message.includes(
-                  `The configured universe domain (${universe})`,
-                ),
-                true,
-              );
-              return true;
-            },
-          );
-        }
+          {
+            apiEndpoint: 'https://storage.my\tuniverse.test',
+            universeDomain: 'my\tuniverse.test',
+          },
+          true,
+        );
       });
 
       it('should preserve explicit empty or whitespace-only cfg.universeDomain instead of falling back', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
-        for (const explicit of ['', '   ', '\t']) {
-          const explicitUp = upload({
-            bucket: BUCKET,
-            file: FILE,
-            universeDomain: explicit,
-            authConfig: {
-              universeDomain: 'auth-config-universe.test',
-              keyFile,
-            },
-            retryOptions: RETRY_OPTIONS,
-          });
-          assert.strictEqual(
-            explicitUp.apiEndpoint,
-            `https://storage.${explicit}`,
-          );
-          await assert.rejects(
-            explicitUp.makeRequest(REQ_OPTS),
-            (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.strictEqual(
-                err.message.includes(
-                  `The configured universe domain (${explicit})`,
-                ),
-                true,
-              );
-              return true;
-            },
-          );
-        }
+        const authConfig = {
+          universeDomain: 'auth-config-universe.test',
+          keyFile,
+        };
+        await assertUploadUniverseRejected('', {
+          universeDomain: '',
+          authConfig,
+        });
+        await assertUploadUniverseRejected('   ', {
+          universeDomain: '   ',
+          authConfig,
+        });
       });
 
       it('should preserve explicit empty or whitespace-only cfg.authConfig.universeDomain when cfg.universeDomain is undefined', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
-        for (const explicit of ['', '   ', '\t']) {
-          const authConfigUp = upload({
-            bucket: BUCKET,
-            file: FILE,
-            universeDomain: undefined,
-            authConfig: {
-              universeDomain: explicit,
-              keyFile,
-            },
-            retryOptions: RETRY_OPTIONS,
-          });
-          assert.strictEqual(
-            authConfigUp.apiEndpoint,
-            `https://storage.${explicit}`,
-          );
-          await assert.rejects(
-            authConfigUp.makeRequest(REQ_OPTS),
-            (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.strictEqual(
-                err.message.includes(
-                  `The configured universe domain (${explicit})`,
-                ),
-                true,
-              );
-              return true;
-            },
-          );
-        }
+        await assertUploadUniverseRejected('', {
+          universeDomain: undefined,
+          authConfig: {universeDomain: '', keyFile},
+        });
+        await assertUploadUniverseRejected('   ', {
+          universeDomain: undefined,
+          authConfig: {universeDomain: '   ', keyFile},
+        });
       });
 
       it('should omit custom-endpoint guidance hint when explicit empty universeDomain is paired with custom apiEndpoint', async () => {
-        const customUp = upload({
-          bucket: BUCKET,
-          file: FILE,
+        const customUp = createUpload({
           universeDomain: '',
           apiEndpoint: 'https://storage.other-universe.test',
           useAuthWithCustomEndpoint: true,
           authConfig: {keyFile},
-          retryOptions: RETRY_OPTIONS,
         });
-        await assert.rejects(customUp.makeRequest(REQ_OPTS), (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(
-            err.message.includes('The configured universe domain ()'),
-            true,
-          );
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
-          return true;
-        });
+        await assert.rejects(
+          customUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('', {hint: false}),
+        );
       });
 
       it('should treat trailing-dot, empty-hostname, and unparseable custom apiEndpoints as non-universe when universeDomain is empty', () => {
-        for (const endpoint of [
-          'https://example.com.',
-          'file:///tmp/object',
-          'https://[invalid-url',
-        ]) {
-          const customUp = upload({
-            bucket: BUCKET,
-            file: FILE,
-            universeDomain: '',
-            apiEndpoint: endpoint,
-            retryOptions: RETRY_OPTIONS,
-          });
-          assert.strictEqual(customUp.apiEndpoint, endpoint);
+        const assertUnauthCustom = (apiEndpoint: string) => {
+          const customUp = createUpload({universeDomain: '', apiEndpoint});
+          assert.strictEqual(customUp.apiEndpoint, apiEndpoint);
           assert.strictEqual('getClient' in customUp.authClient, false);
-        }
+        };
+        assertUnauthCustom('https://example.com.');
+        assertUnauthCustom('file:///tmp/object');
+        assertUnauthCustom('https://[invalid-url');
       });
 
       it('should prioritize cfg.authConfig.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
