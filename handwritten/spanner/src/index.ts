@@ -279,16 +279,25 @@ function isJwtLike(client: unknown): client is JwtLikeClient {
 }
 
 /**
- * Returns a fresh copy of a `JWT` auth client with its existing scopes so the
- * caller's instance is not mutated. Non-JWT clients are returned as-is.
+ * Returns a fresh copy of a `JWT` auth client so the caller's instance is not
+ * mutated. Already-scoped `JWT`s are re-scoped to `scopes` (for metrics),
+ * while unscoped `JWT`s keep their existing scopes so they stay in self-signed
+ * JWT mode (`jwtclient.js`). Non-JWT clients are returned as-is.
  *
  * @param client Auth client to clone if it is a `JWT`.
+ * @param scopes OAuth scopes to apply when `client` already has user scopes.
  * @returns Cloned `JWT` client, or the original client if not a `JWT`.
  */
 function cloneAuthClient(
   client: GoogleAuthOptions['authClient'],
+  scopes: string[],
 ): GoogleAuthOptions['authClient'] {
-  return isJwtLike(client) ? client.createScoped(client.scopes) : client;
+  if (!isJwtLike(client)) {
+    return client;
+  }
+  // Matches private JWT.hasUserScopes(); unscoped JWTs must stay self-signed
+  // (jwtclient.js:73) rather than switching to OAuth2 token exchange.
+  return client.createScoped(client.scopes?.length ? scopes : client.scopes);
 }
 
 /**
@@ -356,7 +365,7 @@ function cloneGoogleAuth(auth: GoogleAuth, scopes: string[]): GoogleAuth {
     auth.cachedCredential &&
     !isDefaultCompute(auth.cachedCredential)
   ) {
-    authOpts.authClient = cloneAuthClient(auth.cachedCredential);
+    authOpts.authClient = cloneAuthClient(auth.cachedCredential, scopes);
   }
   return new GoogleAuth(authOpts);
 }
@@ -2001,7 +2010,7 @@ class Spanner extends GrpcService {
     if (isJwtLike(opts.authClient)) {
       return new GoogleAuth({
         ...authOpts,
-        authClient: cloneAuthClient(opts.authClient),
+        authClient: cloneAuthClient(opts.authClient, METRICS_SCOPES),
         scopes: METRICS_SCOPES,
       });
     }

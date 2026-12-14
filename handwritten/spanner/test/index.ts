@@ -1324,8 +1324,9 @@ describe('Spanner', () => {
       assert.strictEqual(recordedExporterCalls.length, 1);
     });
 
-    it('should clone JWT authClient preserving scopes and metadata, and pass through non-JWT authClient unchanged', async () => {
+    it('should clone JWT authClient with metrics scopes when scoped, keep unscoped JWTs self-signed, and pass through non-JWT authClient unchanged', async () => {
       for (const jwtScopes of [
+        ['https://www.googleapis.com/auth/spanner.data'],
         ['https://www.googleapis.com/auth/cloud-platform'],
         'https://www.googleapis.com/auth/spanner.data',
       ]) {
@@ -1341,7 +1342,45 @@ describe('Spanner', () => {
           .calledWith_[0].authClient as JWT;
         assert.ok(cloned instanceof JWT);
         assert.notStrictEqual(cloned, scopedJwt);
-        assert.deepStrictEqual(cloned.scopes, jwtScopes);
+        assert.deepStrictEqual(cloned.scopes, [
+          'https://www.googleapis.com/auth/monitoring.write',
+        ]);
+        assert.deepStrictEqual(scopedJwt.scopes, jwtScopes);
+
+        await MetricsTracerFactory.resetInstance();
+        recordedExporterCalls = [];
+        const cachedAuth = {
+          getClient: async () => scopedJwt,
+          getProjectId: async () => 'scoped-jwt-auth',
+          cachedCredential: scopedJwt,
+        };
+        new Spanner(asAny({projectId: 'scoped-jwt-auth', auth: cachedAuth}));
+        const clonedFromAuth = getFake(recordedExporterCalls[0].options.auth)
+          .calledWith_[0].authClient as JWT;
+        assert.ok(clonedFromAuth instanceof JWT);
+        assert.notStrictEqual(clonedFromAuth, scopedJwt);
+        assert.deepStrictEqual(clonedFromAuth.scopes, [
+          'https://www.googleapis.com/auth/monitoring.write',
+        ]);
+        assert.deepStrictEqual(scopedJwt.scopes, jwtScopes);
+      }
+
+      for (const unscopedScopes of [undefined, [] as string[], '']) {
+        await MetricsTracerFactory.resetInstance();
+        recordedExporterCalls = [];
+        const unscopedJwt = new JWT({
+          email: 'sa@proj.iam.gserviceaccount.com',
+          key: 'fake-key',
+          scopes: unscopedScopes,
+        });
+        new Spanner(
+          asAny({projectId: 'unscoped-jwt', authClient: unscopedJwt}),
+        );
+        const clonedUnscoped = getFake(recordedExporterCalls[0].options.auth)
+          .calledWith_[0].authClient as JWT;
+        assert.ok(clonedUnscoped instanceof JWT);
+        assert.notStrictEqual(clonedUnscoped, unscopedJwt);
+        assert.deepStrictEqual(clonedUnscoped.scopes, unscopedScopes);
       }
 
       await MetricsTracerFactory.resetInstance();
@@ -1352,6 +1391,7 @@ describe('Spanner', () => {
         .calledWith_[0].authClient as JWT;
       assert.notStrictEqual(clonedKeyFile, keyFileJwt);
       assert.strictEqual(clonedKeyFile.keyFile, '/tmp/sa.json');
+      assert.strictEqual(clonedKeyFile.scopes, undefined);
 
       await MetricsTracerFactory.resetInstance();
       recordedExporterCalls = [];
@@ -1366,6 +1406,7 @@ describe('Spanner', () => {
       const clonedRich = getFake(recordedExporterCalls[0].options.auth)
         .calledWith_[0].authClient as JWT;
       assert.notStrictEqual(clonedRich, richJwt);
+      assert.strictEqual(clonedRich.scopes, undefined);
       assert.strictEqual(clonedRich.subject, 'delegated@example.com');
       assert.deepStrictEqual(clonedRich.additionalClaims, {custom: 'claim'});
       assert.strictEqual(clonedRich.quotaProjectId, 'billing-proj');

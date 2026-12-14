@@ -971,7 +971,35 @@ describe('CustomExporter', () => {
         metricsClient = undefined;
       }
 
-      // 3. Caller GoogleAuth wrapping a scoped JWT with rich metadata clones without mutating callerJwt.
+      const captureTokenAssertionPayload = async (
+        jwt: JWT,
+      ): Promise<Record<string, unknown>> => {
+        let capturedAssertion: string | undefined;
+        jwt.transporter.request = (async (opts: {data: URLSearchParams}) => {
+          capturedAssertion = opts.data.get('assertion') ?? undefined;
+          return {
+            data: {
+              access_token: 'synthetic-monitoring-token',
+              token_type: 'Bearer',
+              expires_in: 3600,
+            },
+          };
+        }) as unknown as typeof jwt.transporter.request;
+        await jwt.getRequestHeaders(
+          'https://monitoring.googleapis.com/google.monitoring.v3.MetricService',
+        );
+        assert.ok(
+          capturedAssertion,
+          'Expected OAuth2 token exchange assertion JWT',
+        );
+        return JSON.parse(
+          Buffer.from(capturedAssertion.split('.')[1], 'base64url').toString(
+            'utf8',
+          ),
+        );
+      };
+
+      // 3. Caller GoogleAuth wrapping a scoped JWT with rich metadata clones with monitoring.write without mutating callerJwt.
       await MetricsTracerFactory.resetInstance();
       try {
         const callerJwt = new JWT({
@@ -993,12 +1021,55 @@ describe('CustomExporter', () => {
         const clonedJwt = (await metricsClient.auth.getClient()) as JWT;
         assert.notStrictEqual(clonedJwt, callerJwt);
         assert.deepStrictEqual(clonedJwt.scopes, [
+          'https://www.googleapis.com/auth/monitoring.write',
+        ]);
+        assert.deepStrictEqual(callerJwt.scopes, [
           'https://www.googleapis.com/auth/spanner.data',
         ]);
         assert.strictEqual(clonedJwt.subject, 'delegated@example.com');
         assert.deepStrictEqual(clonedJwt.additionalClaims, {role: 'reader'});
         assert.strictEqual(clonedJwt.quotaProjectId, 'qp-jwt');
         assert.strictEqual(callerJwt.defaultServicePath, undefined);
+        const assertionPayload = await captureTokenAssertionPayload(clonedJwt);
+        assert.strictEqual(
+          assertionPayload.scope,
+          'https://www.googleapis.com/auth/monitoring.write',
+        );
+        assert.strictEqual(assertionPayload.sub, 'delegated@example.com');
+      } finally {
+        await metricsClient?.close().catch(() => {});
+        metricsClient = undefined;
+      }
+
+      // 3b. Direct scoped JWT authClient clones with monitoring.write for metrics without mutating callerJwt.
+      await MetricsTracerFactory.resetInstance();
+      try {
+        const callerJwt = new JWT({
+          email: 'sa@proj.iam.gserviceaccount.com',
+          key: pem,
+          scopes: ['https://www.googleapis.com/auth/spanner.data'],
+        });
+        new Spanner({projectId: PROJECT_ID, authClient: callerJwt});
+        const factory = MetricsTracerFactory.getInstance(
+          PROJECT_ID,
+          'googleapis.com',
+        );
+        assert.ok(factory);
+        metricsClient = (factory as any)._metricReaders[0]._exporter._client;
+        const clonedJwt = (await metricsClient.auth.getClient()) as JWT;
+        assert.notStrictEqual(clonedJwt, callerJwt);
+        assert.deepStrictEqual(clonedJwt.scopes, [
+          'https://www.googleapis.com/auth/monitoring.write',
+        ]);
+        assert.deepStrictEqual(callerJwt.scopes, [
+          'https://www.googleapis.com/auth/spanner.data',
+        ]);
+        assert.strictEqual(callerJwt.defaultServicePath, undefined);
+        const assertionPayload = await captureTokenAssertionPayload(clonedJwt);
+        assert.strictEqual(
+          assertionPayload.scope,
+          'https://www.googleapis.com/auth/monitoring.write',
+        );
       } finally {
         await metricsClient?.close().catch(() => {});
         metricsClient = undefined;
