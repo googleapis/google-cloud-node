@@ -1693,6 +1693,17 @@ describe('Storage', () => {
         );
       });
 
+      it('should allow API-key-only clients configured via clientOptions.apiKey with explicit universeDomain', async () => {
+        await assertApiKeyBuckets(
+          new Storage({
+            projectId: PROJECT_ID,
+            clientOptions: {apiKey: 'test-api-key'},
+            universeDomain: OTHER_UNIVERSE,
+          }),
+          OTHER_UNIVERSE,
+        );
+      });
+
       it('should allow API-key-only clients with GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
         await assertApiKeyBuckets(

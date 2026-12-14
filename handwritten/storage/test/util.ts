@@ -945,6 +945,21 @@ describe('universe domain', () => {
       );
     });
 
+    it('should preserve resolved universeDomain for clientOptions.apiKey without mutating inputs', async () => {
+      const frozenClientOptions = Object.freeze({apiKey: 'test-api-key'});
+      const frozenOptions = Object.freeze({
+        projectId: 'test-project',
+        universeDomain: OTHER_UNIVERSE,
+        clientOptions: frozenClientOptions,
+      });
+      const result = buildGoogleAuthOptions(frozenOptions, OTHER_UNIVERSE);
+
+      assert.notStrictEqual(result, frozenOptions);
+      assert.notStrictEqual(result.clientOptions, frozenClientOptions);
+      assert.strictEqual(result.universeDomain, OTHER_UNIVERSE);
+      await assertUniverseDomain(new GoogleAuth(result), OTHER_UNIVERSE);
+    });
+
     type AuthOpts = Parameters<typeof buildGoogleAuthOptions>[0];
     const stripUniverseCases: Array<[string, () => AuthOpts]> = [
       [
@@ -958,6 +973,20 @@ describe('universe domain', () => {
       [
         'apiKey combined with credentials',
         () => ({apiKey: 'k', credentials: serviceAccount()}),
+      ],
+      [
+        'apiKey combined with clientOptions.credentials',
+        () => ({
+          apiKey: 'k',
+          clientOptions: {credentials: {access_token: 'test-token'}},
+        }),
+      ],
+      [
+        'clientOptions.apiKey combined with credentials',
+        () => ({
+          clientOptions: {apiKey: 'k'},
+          credentials: serviceAccount(),
+        }),
       ],
       [
         'apiKey combined with authClient',
@@ -979,6 +1008,14 @@ describe('universe domain', () => {
         }),
       ],
       ['whitespace-only apiKey', () => ({apiKey: '   '})],
+      [
+        'whitespace-only clientOptions.apiKey',
+        () => ({clientOptions: {apiKey: '   '}}),
+      ],
+      [
+        'whitespace-only apiKey shadowing clientOptions.apiKey',
+        () => ({apiKey: '   ', clientOptions: {apiKey: 'k'}}),
+      ],
     ];
 
     for (const [label, createOpts] of stripUniverseCases) {

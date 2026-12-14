@@ -499,8 +499,9 @@ export function resolveConfiguredUniverseDomain(
  * caller objects) and strips top-level `universeDomain` (and any forwarded
  * `universe_domain`) so `GoogleAuth` does not overwrite credential-derived
  * `client.universeDomain` values (such as `.pem`/`.p12` clients where
- * `jsonContent` is `null`), except when a direct string `apiKey` is the sole
- * auth option (with none of `authClient`, `credentials`, `keyFilename`,
+ * `jsonContent` is `null`), except when a direct string `apiKey` (top-level or
+ * via `clientOptions.apiKey`) is the sole auth option (with none of
+ * `authClient`, `credentials`, `clientOptions.credentials`, `keyFilename`,
  * `keyFile`, `auth`, `clientOptions.universeDomain`, or
  * `clientOptions.universe_domain` set). In that API-key-only case, the
  * resolved `universeDomain` is preserved because API keys have no embedded
@@ -525,12 +526,16 @@ export function buildGoogleAuthOptions(
   const clientOptions = options.clientOptions
     ? {...options.clientOptions}
     : undefined;
-  const normalizedConfigured =
-    normalizeUniverseDomain(configuredUniverse) ??
-    normalizeUniverseDomain(options.universeDomain);
+  const normalizedConfigured = normalizeUniverseDomain(configuredUniverse);
   const resolvedUniverse = normalizedConfigured || DEFAULT_UNIVERSE;
   const clientOptionsRecord = clientOptions as
-    {universeDomain?: unknown; universe_domain?: unknown} | undefined;
+    | {
+        apiKey?: unknown;
+        credentials?: unknown;
+        universeDomain?: unknown;
+        universe_domain?: unknown;
+      }
+    | undefined;
   let hasClientOptionsUniverse = false;
   if (clientOptionsRecord) {
     if (options.authClient) {
@@ -571,11 +576,13 @@ export function buildGoogleAuthOptions(
     }
   }
 
+  const apiKey = options.apiKey || clientOptionsRecord?.apiKey;
   const isApiKeyOnly = Boolean(
-    typeof options.apiKey === 'string' &&
-    options.apiKey.trim().length > 0 &&
+    typeof apiKey === 'string' &&
+    apiKey.trim().length > 0 &&
     !options.authClient &&
     !options.credentials &&
+    !clientOptionsRecord?.credentials &&
     !options.keyFilename &&
     !options.keyFile &&
     !(options as {auth?: unknown}).auth &&
