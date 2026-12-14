@@ -433,8 +433,12 @@ export function isCustomEndpoint(
     normalizeUniverseDomain(universeDomain) ?? DEFAULT_UNIVERSE
   ).toLowerCase();
   const sanitized = sanitizeEndpoint(apiEndpoint);
+  const defaultEndpoint = `https://storage.${normalizedUniverse}`;
+  if (sanitized.toLowerCase() === defaultEndpoint) {
+    return false;
+  }
   if (normalizedUniverse.trim().length === 0) {
-    return sanitized.toLowerCase() !== `https://storage.${normalizedUniverse}`;
+    return true;
   }
   try {
     const parsed = new URL(sanitized);
@@ -449,7 +453,7 @@ export function isCustomEndpoint(
       parsed.hash === ''
     );
   } catch {
-    return sanitized.toLowerCase() !== `https://storage.${normalizedUniverse}`;
+    return true;
   }
 }
 

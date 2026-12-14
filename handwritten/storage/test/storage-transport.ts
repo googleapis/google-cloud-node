@@ -832,6 +832,10 @@ describe('Storage Transport', () => {
           apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
           baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
         });
+        const optionsRequestStub = sandbox.stub(
+          transportWithOptions.authClient,
+          'request',
+        );
 
         const expectMismatch = (err: Error) => {
           assert.match(err.message, MISMATCH);
@@ -854,6 +858,7 @@ describe('Storage Transport', () => {
           expectMismatch,
         );
         assert.strictEqual(requestStub.called, false);
+        assert.strictEqual(optionsRequestStub.called, false);
 
         assert.throws(
           () =>

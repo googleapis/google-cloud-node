@@ -2943,12 +2943,18 @@ describe('resumable-upload', () => {
       });
 
       it('should preserve authClient and reject credentials when default whitespace apiEndpoint is passed explicitly', async () => {
-        for (const whitespace of ['   ', '\t']) {
+        for (const universe of [
+          '   ',
+          '\t',
+          '\n',
+          '\u00A0',
+          'my\tuniverse.test',
+        ]) {
           const explicitUp = upload({
             bucket: BUCKET,
             file: FILE,
-            apiEndpoint: `https://storage.${whitespace}`,
-            universeDomain: whitespace,
+            apiEndpoint: `https://storage.${universe}`,
+            universeDomain: universe,
             authConfig: {keyFile},
             retryOptions: RETRY_OPTIONS,
           });
@@ -2959,7 +2965,7 @@ describe('resumable-upload', () => {
               assert.match(err.message, MISMATCH);
               assert.strictEqual(
                 err.message.includes(
-                  `The configured universe domain (${whitespace})`,
+                  `The configured universe domain (${universe})`,
                 ),
                 true,
               );

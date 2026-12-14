@@ -603,7 +603,7 @@ describe('universe domain', () => {
     });
 
     it('should reject default credentials when target universe domain is empty or whitespace-only', async () => {
-      for (const target of ['', '   ', '\t']) {
+      for (const target of ['', '   ', '\t', '\n', '\u00A0']) {
         await assert.rejects(
           assertUniverseDomain(authFor(serviceAccount()), target),
           (err: Error) => {
@@ -621,7 +621,7 @@ describe('universe domain', () => {
     });
 
     it('should reject when both target and credential universe domain are empty or whitespace-only', async () => {
-      for (const blank of ['', '   ', '\t']) {
+      for (const blank of ['', '   ', '\t', '\n', '\u00A0']) {
         await assert.rejects(
           assertUniverseDomain(
             new OAuth2Client({universeDomain: blank}),
@@ -646,6 +646,18 @@ describe('universe domain', () => {
           return true;
         },
       );
+    });
+
+    it('should rethrow when both target and credential universe domain are empty or whitespace-only', async () => {
+      for (const blank of ['', '   ', '\t', '\n', '\u00A0']) {
+        await assert.rejects(
+          assertUniverseDomainIfKnown(
+            new OAuth2Client({universeDomain: blank}),
+            blank,
+          ),
+          /The configured universe domain cannot be empty or whitespace-only\./,
+        );
+      }
     });
 
     it('should include custom-endpoint guidance hint when showCustomEndpointHint is true', async () => {
@@ -775,6 +787,8 @@ describe('universe domain', () => {
       assert.strictEqual(normalizeUniverseDomain(''), '');
       assert.strictEqual(normalizeUniverseDomain('   '), '   ');
       assert.strictEqual(normalizeUniverseDomain('\t'), '\t');
+      assert.strictEqual(normalizeUniverseDomain('\n'), '\n');
+      assert.strictEqual(normalizeUniverseDomain('\u00A0'), '\u00A0');
       assert.strictEqual(normalizeUniverseDomain(undefined), undefined);
       assert.strictEqual(normalizeUniverseDomain(null), undefined);
     });
@@ -818,7 +832,7 @@ describe('universe domain', () => {
     });
 
     it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN values instead of treating them as unset', () => {
-      for (const whitespace of ['   ', '\t']) {
+      for (const whitespace of ['   ', '\t', '\n', '\u00A0']) {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = whitespace;
         assert.strictEqual(resolveConfiguredUniverseDomain(), whitespace);
       }
@@ -834,7 +848,7 @@ describe('universe domain', () => {
 
     it('should preserve explicit empty and whitespace-only universeDomain options instead of falling through to GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
-      for (const explicit of ['', '   ', '\t']) {
+      for (const explicit of ['', '   ', '\t', '\n', '\u00A0']) {
         assert.strictEqual(resolveConfiguredUniverseDomain(explicit), explicit);
       }
     });
@@ -955,9 +969,21 @@ describe('universe domain', () => {
       );
       assert.strictEqual(isCustomEndpoint('https://storage.   ', '   '), false);
       assert.strictEqual(isCustomEndpoint('https://storage.\t', '\t'), false);
+      assert.strictEqual(isCustomEndpoint('https://storage.\n', '\n'), false);
+      assert.strictEqual(
+        isCustomEndpoint('https://storage.\u00A0', '\u00A0'),
+        false,
+      );
       assert.strictEqual(isCustomEndpoint('https://storage.', ''), false);
       assert.strictEqual(isCustomEndpoint('https://storage.   ', ''), true);
       assert.strictEqual(isCustomEndpoint('https://storage.', '   '), true);
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://storage.my\tuniverse.test',
+          'my\tuniverse.test',
+        ),
+        false,
+      );
       assert.strictEqual(
         isCustomEndpoint('HTTPS://STORAGE.BAD HOST', 'BAD HOST'),
         false,
@@ -980,7 +1006,10 @@ describe('universe domain', () => {
 
     it('should not let configured universeDomain overwrite client.universeDomain for apiKey clients', async () => {
       const auth = new GoogleAuth(
-        buildGoogleAuthOptions({apiKey: 'test-api-key'}, OTHER_UNIVERSE),
+        buildGoogleAuthOptions(
+          {apiKey: 'test-api-key', projectId: 'my-proj'},
+          OTHER_UNIVERSE,
+        ),
       );
 
       await assert.rejects(
@@ -1137,10 +1166,11 @@ describe('universe domain', () => {
     });
 
     it('should strip matching empty or whitespace-only clientOptions universe keys so apiKey clients still fail closed', async () => {
-      for (const configured of ['', '   ', '\t']) {
+      for (const configured of ['', '   ', '\t', '\n', '\u00A0']) {
         const result = buildGoogleAuthOptions(
           {
             apiKey: 'test-api-key',
+            projectId: 'my-proj',
             clientOptions: {
               quotaProjectId: 'my-proj',
               universeDomain: configured,
