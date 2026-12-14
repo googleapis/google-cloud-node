@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {toArray} from './helper';
+import {resolveProjectIdIfKnown, toArray} from './helper';
 import {ServiceObjectConfig, GetConfig} from '@google-cloud/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const common = require('./common-grpc/service-object');
@@ -892,6 +892,36 @@ class Instance extends common.GrpcServiceObject {
 
     const poolOptions = options.poolOptions;
     const poolCtor = options.poolCtor;
+    this.createDatabaseRequest_(name, options, (err, operation, resp) => {
+      if (err) {
+        callback(err, null, null, resp);
+        return;
+      }
+      const resolvedName = resolveProjectIdIfKnown(
+        name,
+        (this.parent as Spanner)?.projectId,
+      );
+      const database = this.database(resolvedName, poolOptions || poolCtor);
+      database._observabilityOptions = this._observabilityOptions;
+      callback(null, database, operation, resp);
+    });
+  }
+
+  /**
+   * Sends the CreateDatabase RPC without creating or looking up a Database
+   * cache entry.
+   *
+   * @private
+   */
+  createDatabaseRequest_(
+    name: string,
+    options: CreateDatabaseOptions,
+    callback: (
+      err: grpc.ServiceError | null,
+      operation?: GaxOperation | null,
+      resp?: databaseAdmin.longrunning.IOperation,
+    ) => void,
+  ): void {
     let createStatement = 'CREATE DATABASE `' + name.split('/').pop() + '`';
     if (
       databaseAdmin.spanner.admin.database.v1.DatabaseDialect.POSTGRESQL ===
@@ -923,15 +953,7 @@ class Instance extends common.GrpcServiceObject {
         gaxOpts: options.gaxOptions,
         headers: this.commonHeaders_,
       },
-      (err, operation, resp) => {
-        if (err) {
-          callback(err, null, null, resp);
-          return;
-        }
-        const database = this.database(name, poolOptions || poolCtor);
-        database._observabilityOptions = this._observabilityOptions;
-        callback(null, database, operation, resp);
-      },
+      callback,
     );
   }
 
@@ -985,8 +1007,8 @@ class Instance extends common.GrpcServiceObject {
     if (databaseRole) {
       optionsKey = optionsKey + '/' + databaseRole;
     }
-    const key = name.split('/').pop() + optionsKey;
-    if (!this.databases_.has(key!)) {
+    const key = Database.formatName_(this.formattedName_, name) + optionsKey;
+    if (!this.databases_.has(key)) {
       const db = new Database(
         this,
         name,
@@ -999,9 +1021,9 @@ class Instance extends common.GrpcServiceObject {
       if (parent && parent._nthClientId) {
         db._clientId = parent._nthClientId;
       }
-      this.databases_.set(key!, db);
+      this.databases_.set(key, db);
     }
-    return this.databases_.get(key!)!;
+    return this.databases_.get(key)!;
   }
 
   /**
@@ -1082,8 +1104,11 @@ class Instance extends common.GrpcServiceObject {
             headers: this.commonHeaders_,
           },
           (err, resp) => {
-            if (!err) {
-              this.parent.instances_.delete(this.id);
+            if (
+              !err &&
+              this.parent.instances_.get(this.formattedName_) === this
+            ) {
+              this.parent.instances_.delete(this.formattedName_);
             }
             callback!(err, resp!);
           },

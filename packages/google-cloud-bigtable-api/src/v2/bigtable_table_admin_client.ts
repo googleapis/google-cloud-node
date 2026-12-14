@@ -4579,6 +4579,23 @@ export class BigtableTableAdminClient {
    * @param {string} request.backup
    *   Name of the backup from which to restore.  Values are of the form
    *   `projects/<project>/instances/<instance>/clusters/<cluster>/backups/<backup>`.
+   * @param {google.bigtable.admin.v2.Table} [request.table]
+   *   Optional. Properties of the table to be restored. Only the fields specified
+   *   in update_mask will be used to set the restored table's properties.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. The list of fields to set on the new table.
+   *   A mask specifying which fields (e.g. `deletion_protection`) in the `table`
+   *   field should be set. This mask is relative to the `table` field, not
+   *   to the request message. The wildcard (*) path is currently not supported.
+   *   Currently RestoreTable only supports the following fields for modification:
+   *
+   *   * `deletion_protection`: Defaults to `false` if not set.
+   *   * `automated_backup_policy`: Defaults to no automated backup policy if not
+   *   set.
+   *
+   *   Output-only fields in the mask will be ignored. If any other field not
+   *   listed above is included in `update_mask`, it will result in an
+   *   INVALID_ARGUMENT error.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.

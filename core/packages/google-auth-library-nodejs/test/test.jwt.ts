@@ -1272,5 +1272,177 @@ describe('jwt', () => {
       scope.done();
       assert.strictEqual(headers.get('authorization'), want);
     });
+
+    it('mints a self-signed JWT locally for getAccessToken and authorize in non-default universes without calling oauth2.googleapis.com', async () => {
+      const jwt = new JWT({
+        email: 'foo@serviceaccount.com',
+        keyFile: PEM_PATH,
+        scopes: ['scope1', 'scope2'],
+        universeDomain: 'my-universe.com',
+      });
+      jwt.useJWTAccessWithScope = false;
+
+      const tokenRes = await jwt.getAccessToken();
+      assert.ok(tokenRes.token);
+      assert.strictEqual(tokenRes.token.split('.').length, 3);
+      const payload = JSON.parse(
+        Buffer.from(tokenRes.token.split('.')[1], 'base64url').toString('utf8'),
+      );
+      assert.strictEqual(payload.iss, 'foo@serviceaccount.com');
+      assert.strictEqual(payload.scope, 'scope1 scope2');
+
+      const baseNow = Date.now();
+      sandbox.stub(Date, 'now').returns(baseNow + 5000);
+      const creds = await jwt.authorize();
+      assert.ok(creds.access_token);
+      assert.notStrictEqual(creds.access_token, tokenRes.token);
+      assert.strictEqual(creds.token_type, 'Bearer');
+      assert.strictEqual(typeof creds.expiry_date, 'number');
+    });
+
+    it('rejects domain-wide delegation in authorize, getAccessToken, and fetchIdToken on non-default universes', async () => {
+      const jwt = new JWT({
+        email: 'foo@serviceaccount.com',
+        key: fs.readFileSync(PEM_PATH, 'utf8'),
+        scopes: ['scope1'],
+        subject: 'bar@subjectaccount.com',
+        universeDomain: 'my-universe.com',
+      });
+
+      await assert.rejects(
+        () => jwt.getAccessToken(),
+        /Domain-wide delegation is not supported in universes other than/,
+      );
+      await assert.rejects(
+        () => jwt.authorize(),
+        /Domain-wide delegation is not supported in universes other than/,
+      );
+      await assert.rejects(
+        () => jwt.fetchIdToken('https://target.example'),
+        /Domain-wide delegation is not supported in universes other than/,
+      );
+    });
+
+    it('rejects fetchIdToken and target_audience on non-default universes without calling oauth2.googleapis.com', async () => {
+      const jwt = new JWT({
+        email: 'foo@serviceaccount.com',
+        key: fs.readFileSync(PEM_PATH, 'utf8'),
+        scopes: ['scope1'],
+        universeDomain: 'my-universe.com',
+      });
+
+      await assert.rejects(
+        () => jwt.fetchIdToken('https://target.example'),
+        /does not support getting an ID token in universes other than/,
+      );
+
+      const jwtWithTargetAudience = new JWT({
+        email: 'foo@serviceaccount.com',
+        key: fs.readFileSync(PEM_PATH, 'utf8'),
+        additionalClaims: {target_audience: 'https://target.example'},
+        universeDomain: 'my-universe.com',
+      });
+
+      await assert.rejects(
+        () =>
+          jwtWithTargetAudience.getRequestHeaders(
+            'https://api.my-universe.com/',
+          ),
+        /does not support getting an ID token in universes other than/,
+      );
+      await assert.rejects(
+        () => jwtWithTargetAudience.getAccessToken(),
+        /does not support getting an ID token in universes other than/,
+      );
+    });
+
+    it('detects universe_domain and keyId from JSON keyFile for self-signed JWTs, DWD, and ID token guards', async () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jwt-universe-'));
+      const keyFile = path.join(dir, 'key.json');
+      try {
+        const keyJson = {
+          ...createJSON(),
+          private_key: PEM_CONTENTS,
+          private_key_id: 'universe-kid-123',
+          universe_domain: 'my-universe.com',
+        };
+        fs.writeFileSync(keyFile, JSON.stringify(keyJson));
+
+        const jwt = new JWT({keyFile, scopes: ['scope1']});
+        jwt.useJWTAccessWithScope = false;
+        const tokenRes = await jwt.getAccessToken();
+        assert.strictEqual(jwt.universeDomain, 'my-universe.com');
+        assert.ok(tokenRes.token);
+        const header = JSON.parse(
+          Buffer.from(tokenRes.token.split('.')[0], 'base64url').toString(
+            'utf8',
+          ),
+        );
+        assert.strictEqual(header.kid, 'universe-kid-123');
+        const payload = JSON.parse(
+          Buffer.from(tokenRes.token.split('.')[1], 'base64url').toString(
+            'utf8',
+          ),
+        );
+        assert.strictEqual(payload.scope, 'scope1');
+
+        // Scopeless keyFile JWT calling request({url}) loads universe_domain
+        // first and sends a self-signed JWT with aud set to the request origin.
+        const scopelessJwt = new JWT({keyFile});
+        let capturedAuthHeader: string | undefined;
+        const apiScope = nock('https://storage.my-universe.com')
+          .get('/v1/b')
+          .reply(function () {
+            capturedAuthHeader = this.req.headers.authorization;
+            return [200, {ok: true}];
+          });
+        await scopelessJwt.request({
+          url: 'https://storage.my-universe.com/v1/b',
+        });
+        apiScope.done();
+        assert.ok(capturedAuthHeader?.startsWith('Bearer '));
+        const reqToken = capturedAuthHeader!.slice('Bearer '.length);
+        const reqPayload = JSON.parse(
+          Buffer.from(reqToken.split('.')[1], 'base64url').toString('utf8'),
+        );
+        assert.strictEqual(reqPayload.aud, 'https://storage.my-universe.com/');
+
+        const jwtDwd = new JWT({
+          keyFile,
+          subject: 'bar@subjectaccount.com',
+        });
+        await assert.rejects(
+          () => jwtDwd.getRequestHeaders('https://api.my-universe.com/'),
+          /Domain-wide delegation is not supported in universes other than/,
+        );
+
+        const jwtIdToken = new JWT({keyFile});
+        await assert.rejects(
+          () => jwtIdToken.fetchIdToken('https://target.example'),
+          /does not support getting an ID token in universes other than/,
+        );
+
+        // Explicit constructor universeDomain takes precedence over keyFile and fromJSON.
+        const jwtExplicitDefault = new JWT({
+          keyFile,
+          scopes: ['scope1'],
+          universeDomain: 'googleapis.com',
+        });
+        const defaultScope = createGTokenMock({access_token: 'default-token'});
+        const defaultToken = await jwtExplicitDefault.getAccessToken();
+        assert.strictEqual(jwtExplicitDefault.universeDomain, 'googleapis.com');
+        assert.strictEqual(defaultToken.token, 'default-token');
+        defaultScope.done();
+
+        const jwtFromJsonExplicit = new JWT({universeDomain: 'googleapis.com'});
+        jwtFromJsonExplicit.fromJSON(keyJson);
+        assert.strictEqual(
+          jwtFromJsonExplicit.universeDomain,
+          'googleapis.com',
+        );
+      } finally {
+        fs.rmSync(dir, {recursive: true, force: true});
+      }
+    });
   });
 });

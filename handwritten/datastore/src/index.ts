@@ -504,10 +504,7 @@ class Datastore extends DatastoreRequest {
 
     options.projectId = options.projectId || process.env.DATASTORE_PROJECT_ID;
 
-    const universeDomain =
-      options.universeDomain ??
-      (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN || 'googleapis.com');
-    this.defaultBaseUrl_ = `datastore.${universeDomain}`;
+    this.defaultBaseUrl_ = 'datastore.googleapis.com';
     this.determineBaseUrl_(options.apiEndpoint);
 
     const scopes: string[] = Array.from(
@@ -526,7 +523,6 @@ class Datastore extends DatastoreRequest {
         port: typeof this.port_ === 'number' ? this.port_ : 443,
       },
       options,
-      {universeDomain},
     );
     const isUsingLocalhost =
       this.baseUrl_ &&

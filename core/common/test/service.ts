@@ -108,6 +108,7 @@ describe('Service', () => {
           projectIdRequired: CONFIG.projectIdRequired,
           projectId: OPTIONS.projectId,
           token: OPTIONS.token,
+          universeDomain: 'googleapis.com',
         });
 
         assert.deepStrictEqual(config, expectedConfig);
@@ -176,6 +177,84 @@ describe('Service', () => {
 
     it('should localize the apiEndpoint', () => {
       assert.strictEqual(service.apiEndpoint, CONFIG.apiEndpoint);
+    });
+
+    describe('universeDomain', () => {
+      let savedEnv: string | undefined;
+
+      before(() => {
+        savedEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      });
+
+      beforeEach(() => {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      });
+
+      after(() => {
+        if (savedEnv === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedEnv;
+        }
+      });
+
+      it('should default universeDomain to googleapis.com', () => {
+        assert.strictEqual(service.universeDomain, 'googleapis.com');
+      });
+
+      it('should use GOOGLE_CLOUD_UNIVERSE_DOMAIN when option is unset', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        const svc = new Service(CONFIG);
+        assert.strictEqual(svc.universeDomain, 'env.example.com');
+      });
+
+      it('should prefer options.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        const svc = new Service(CONFIG, {universeDomain: 'opt.example.com'});
+        assert.strictEqual(svc.universeDomain, 'opt.example.com');
+      });
+
+      it('should preserve an explicit empty universeDomain instead of falling back', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        const svc = new Service(CONFIG, {universeDomain: ''});
+        assert.strictEqual(svc.universeDomain, '');
+      });
+
+      it('should treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+        const svc = new Service(CONFIG);
+        assert.strictEqual(svc.universeDomain, 'googleapis.com');
+      });
+
+      it('should not rewrite config.apiEndpoint or config.baseUrl when universeDomain is set', () => {
+        const svc = new Service(
+          {
+            ...CONFIG,
+            apiEndpoint: 'dns.googleapis.com',
+            baseUrl: 'https://dns.googleapis.com/dns/v1',
+          },
+          {universeDomain: 'example.com'},
+        );
+        assert.strictEqual(svc.universeDomain, 'example.com');
+        assert.strictEqual(svc.apiEndpoint, 'dns.googleapis.com');
+        assert.strictEqual(svc.baseUrl, 'https://dns.googleapis.com/dns/v1');
+      });
+
+      it('should allow subclasses to override universeDomain with a getter', () => {
+        class SubService extends Service {
+          private _universeDomain: string;
+          constructor(config: ServiceConfig, options?: ServiceOptions) {
+            super(config, options);
+            this._universeDomain = options?.universeDomain || 'googleapis.com';
+          }
+          get universeDomain() {
+            return this._universeDomain;
+          }
+        }
+
+        const svc = new SubService(CONFIG, {universeDomain: 'sub.example.com'});
+        assert.strictEqual(svc.universeDomain, 'sub.example.com');
+      });
     });
 
     it('should default the timeout to undefined', () => {

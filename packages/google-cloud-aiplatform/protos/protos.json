@@ -15,8 +15,8 @@
                     "java_package": "com.google.cloud.aiplatform.v1",
                     "php_namespace": "Google\\Cloud\\AIPlatform\\V1",
                     "ruby_package": "Google::Cloud::AIPlatform::V1",
-                    "(google.api.resource_definition).type": "developerconnect.googleapis.com/GitRepositoryLink",
-                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/connections/{connection}/gitRepositoryLinks/{git_repository_link}"
+                    "(google.api.resource_definition).type": "agentregistry.googleapis.com/McpServer",
+                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/mcpServers/{mcp_server}"
                   },
                   "nested": {
                     "AcceleratorType": {
@@ -37511,6 +37511,392 @@
                               }
                             }
                           }
+                        }
+                      }
+                    },
+                    "SemanticGovernancePolicyService": {
+                      "options": {
+                        "(google.api.default_host)": "aiplatform.googleapis.com",
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform"
+                      },
+                      "methods": {
+                        "CreateSemanticGovernancePolicy": {
+                          "requestType": "CreateSemanticGovernancePolicyRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*}/semanticGovernancePolicies",
+                            "(google.api.http).body": "semantic_governance_policy",
+                            "(google.api.method_signature)": "parent,semantic_governance_policy,semantic_governance_policy_id",
+                            "(google.longrunning.operation_info).response_type": "SemanticGovernancePolicy",
+                            "(google.longrunning.operation_info).metadata_type": "CreateSemanticGovernancePolicyOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*}/semanticGovernancePolicies",
+                                "body": "semantic_governance_policy"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,semantic_governance_policy,semantic_governance_policy_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "SemanticGovernancePolicy",
+                                "metadata_type": "CreateSemanticGovernancePolicyOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "GetSemanticGovernancePolicy": {
+                          "requestType": "GetSemanticGovernancePolicyRequest",
+                          "responseType": "SemanticGovernancePolicy",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListSemanticGovernancePolicies": {
+                          "requestType": "ListSemanticGovernancePoliciesRequest",
+                          "responseType": "ListSemanticGovernancePoliciesResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/semanticGovernancePolicies",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/semanticGovernancePolicies"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "UpdateSemanticGovernancePolicy": {
+                          "requestType": "UpdateSemanticGovernancePolicyRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{semantic_governance_policy.name=projects/*/locations/*/semanticGovernancePolicies/*}",
+                            "(google.api.http).body": "semantic_governance_policy",
+                            "(google.api.method_signature)": "semantic_governance_policy,update_mask",
+                            "(google.longrunning.operation_info).response_type": "SemanticGovernancePolicy",
+                            "(google.longrunning.operation_info).metadata_type": "UpdateSemanticGovernancePolicyOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{semantic_governance_policy.name=projects/*/locations/*/semanticGovernancePolicies/*}",
+                                "body": "semantic_governance_policy"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "semantic_governance_policy,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "SemanticGovernancePolicy",
+                                "metadata_type": "UpdateSemanticGovernancePolicyOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DeleteSemanticGovernancePolicy": {
+                          "requestType": "DeleteSemanticGovernancePolicyRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "DeleteSemanticGovernancePolicyOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "DeleteSemanticGovernancePolicyOperationMetadata"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "SemanticGovernancePolicy": {
+                      "options": {
+                        "(google.api.resource).type": "aiplatform.googleapis.com/SemanticGovernancePolicy",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}",
+                        "(google.api.resource).plural": "semanticGovernancePolicies",
+                        "(google.api.resource).singular": "semanticGovernancePolicy"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "etag": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "naturalLanguageConstraint": {
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "agent": {
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Agent"
+                          }
+                        },
+                        "mcpTools": {
+                          "rule": "repeated",
+                          "type": "McpTool",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "agentIdentity": {
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "agentResponseCustomization": {
+                          "type": "AgentResponseCustomization",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "McpTool": {
+                          "fields": {
+                            "mcpServer": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED",
+                                "(google.api.resource_reference).type": "agentregistry.googleapis.com/McpServer"
+                              }
+                            },
+                            "tools": {
+                              "rule": "repeated",
+                              "type": "string",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "CreateSemanticGovernancePolicyRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "aiplatform.googleapis.com/SemanticGovernancePolicy"
+                          }
+                        },
+                        "semanticGovernancePolicy": {
+                          "type": "SemanticGovernancePolicy",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "semanticGovernancePolicyId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "GetSemanticGovernancePolicyRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/SemanticGovernancePolicy"
+                          }
+                        }
+                      }
+                    },
+                    "ListSemanticGovernancePoliciesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "aiplatform.googleapis.com/SemanticGovernancePolicy"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListSemanticGovernancePoliciesResponse": {
+                      "fields": {
+                        "semanticGovernancePolicies": {
+                          "rule": "repeated",
+                          "type": "SemanticGovernancePolicy",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "UpdateSemanticGovernancePolicyRequest": {
+                      "fields": {
+                        "semanticGovernancePolicy": {
+                          "type": "SemanticGovernancePolicy",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteSemanticGovernancePolicyRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "aiplatform.googleapis.com/SemanticGovernancePolicy"
+                          }
+                        },
+                        "etag": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "AgentResponseCustomization": {
+                      "fields": {
+                        "denialMessage": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "CreateSemanticGovernancePolicyOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "UpdateSemanticGovernancePolicyOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "DeleteSemanticGovernancePolicyOperationMetadata": {
+                      "fields": {
+                        "genericMetadata": {
+                          "type": "GenericOperationMetadata",
+                          "id": 1
                         }
                       }
                     },

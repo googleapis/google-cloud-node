@@ -5,6 +5,18 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/datastore?activeTab=versions
 
+## [11.4.0](https://github.com/googleapis/google-cloud-node/compare/datastore-v11.3.1...datastore-v11.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **datastore:** Respect universeDomain and remove it from GoogleAuth ([#10030](https://github.com/googleapis/google-cloud-node/issues/10030)) ([8dc1fec](https://github.com/googleapis/google-cloud-node/commit/8dc1fec2e88ec4f05ca126e966a27e58bc165d15))
+
 ## [11.3.1](https://github.com/googleapis/google-cloud-node/compare/datastore-v11.3.0...datastore-v11.3.1) (2026-10-23)
 
 

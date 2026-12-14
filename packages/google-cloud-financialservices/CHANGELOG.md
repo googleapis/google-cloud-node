@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/googleapis/google-cloud-node/compare/financialservices-v0.7.0...financialservices-v0.8.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [0.7.0](https://github.com/googleapis/google-cloud-node/compare/financialservices-v0.6.1...financialservices-v0.7.0) (2026-10-08)
 
 

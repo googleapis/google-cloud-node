@@ -29,6 +29,7 @@ import {
   PackageJson,
   encodeAbsoluteURI,
   joinURIComponents,
+  resolveUniverseDomain,
   util,
 } from './util';
 
@@ -86,6 +87,7 @@ export class Service {
   authClient: GoogleAuth<AuthClient>;
   private getCredentials: {};
   readonly apiEndpoint: string;
+  private readonly universeDomain_: string;
   timeout?: number;
 
   /**
@@ -106,6 +108,7 @@ export class Service {
   constructor(config: ServiceConfig, options: ServiceOptions = {}) {
     this.baseUrl = config.baseUrl;
     this.apiEndpoint = config.apiEndpoint;
+    this.universeDomain_ = resolveUniverseDomain(options.universeDomain);
     this.timeout = options.timeout;
     this.globalInterceptors = (arrify as unknown as (arg1: any) => [])(
       options.interceptors_!,
@@ -124,6 +127,7 @@ export class Service {
       keyFile: options.keyFilename,
       email: options.email,
       token: options.token,
+      universeDomain: this.universeDomain_,
     });
 
     this.makeAuthenticatedRequest =
@@ -141,6 +145,10 @@ export class Service {
         },
       });
     }
+  }
+
+  get universeDomain(): string {
+    return this.universeDomain_;
   }
 
   /**

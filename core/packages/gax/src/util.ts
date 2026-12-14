@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
-import {Compute, PassThroughClient} from 'google-auth-library';
+import {
+  Compute,
+  DEFAULT_UNIVERSE,
+  PassThroughClient,
+} from 'google-auth-library';
 
 const PROTO_TYPE_PREFIX = 'type.googleapis.com/';
 const NUM_OF_PARTS_IN_PROTO_TYPE_NAME = 2;
@@ -197,4 +201,35 @@ export function shouldSkipUniverseValidation(credential: unknown): boolean {
       (credential.constructor?.name === 'Compute' ||
         credential.constructor?.name === 'PassThroughClient'))
   );
+}
+
+/**
+ * Resolves the configured universe domain from explicit options, the
+ * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, or `DEFAULT_UNIVERSE`.
+ */
+export function resolveUniverseDomain(
+  universeDomain?: string,
+  universeDomainSnake?: string,
+): string {
+  if (
+    universeDomain !== undefined &&
+    universeDomainSnake !== undefined &&
+    universeDomain !== universeDomainSnake
+  ) {
+    throw new Error(
+      'Please set either universe_domain or universeDomain, but not both.',
+    );
+  }
+  const configured = universeDomain ?? universeDomainSnake;
+  if (configured !== undefined) {
+    if (!configured) {
+      throw new Error('The universe domain cannot be empty.');
+    }
+    return configured;
+  }
+  const envUniverseDomain =
+    typeof process === 'object' && typeof process.env === 'object'
+      ? process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN']
+      : undefined;
+  return envUniverseDomain || DEFAULT_UNIVERSE;
 }
