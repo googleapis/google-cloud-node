@@ -15,7 +15,7 @@
 import {promisifyAll} from '@google-cloud/promisify';
 import arrify = require('arrify');
 import {Instance} from './instance';
-import {Mutation} from './mutation';
+import {Bytes, Mutation} from './mutation';
 import {
   Bigtable,
   Entry,
@@ -105,12 +105,12 @@ export interface GetRowsOptions {
   /**
    * Prefix that the row key must match.
    */
-  prefix?: string;
+  prefix?: Bytes;
 
   /**
    * List of prefixes that a row key must match.
    */
-  prefixes?: string[];
+  prefixes?: Bytes[];
 
   /**
    * A list of key ranges.
@@ -131,13 +131,8 @@ export type GetRowsCallback = (
 export type GetRowsResponse = [Row[], google.bigtable.v2.ReadRowsResponse];
 
 export interface PrefixRange {
-  start?: BoundData | string;
-  end?: BoundData | string;
-}
-
-export interface PrefixRange {
-  start?: BoundData | string;
-  end?: BoundData | string;
+  start?: BoundData | Bytes;
+  end?: BoundData | Bytes;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires

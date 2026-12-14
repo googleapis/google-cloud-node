@@ -23,7 +23,7 @@ import {
   CreateFamilyResponse,
   IColumnFamily,
 } from './family';
-import {Mutation} from './mutation';
+import {Bytes, Mutation} from './mutation';
 import {CallOptions} from 'google-gax';
 import {Instance} from './instance';
 import {ModifiableBackupFields} from './backup';
@@ -374,7 +374,7 @@ export class Table extends TabularApiSurface {
    *
    * @private
    *
-   * @param {string} start The key prefix/starting bound.
+   * @param {string|Buffer} start The key prefix/starting bound.
    * @returns {object} range
    *
    * @example
@@ -385,15 +385,15 @@ export class Table extends TabularApiSurface {
    * const table = instance.table('prezzy');
    * table.createPrefixRange('start');
    * // => {
-   * //   start: 'start',
+   * //   start: Buffer.from('start'),
    * //   end: {
-   * //     value: 'staru',
+   * //     value: Buffer.from('staru'),
    * //     inclusive: false
    * //   }
    * // }
    * ```
    */
-  static createPrefixRange(start: string): PrefixRange {
+  static createPrefixRange(start: Bytes): PrefixRange {
     return TableUtils.createPrefixRange(start);
   }
 
