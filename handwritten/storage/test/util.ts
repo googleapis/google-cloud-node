@@ -1042,9 +1042,15 @@ describe('universe domain', () => {
               {clientOptions: {universeDomain: badValue}},
               undefined,
             ),
-          new RegExp(
-            `The configured universe domain \\(${DEFAULT_UNIVERSE.replace('.', '\\.')}\\) does not match the universe domain in clientOptions \\(${badValue}\\)\\.`,
-          ),
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain in clientOptions (${badValue}). ` +
+                "If you haven't configured the universe domain explicitly, googleapis.com is the default. " +
+                'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
+            );
+            return true;
+          },
         );
         assert.throws(
           () =>
@@ -1057,9 +1063,14 @@ describe('universe domain', () => {
               },
               OTHER_UNIVERSE,
             ),
-          new RegExp(
-            `The configured universe domain \\(${OTHER_UNIVERSE.replace('.', '\\.')}\\) does not match the universe domain in clientOptions \\(${badValue}\\)\\.`,
-          ),
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              `The configured universe domain (${OTHER_UNIVERSE}) does not match the universe domain in clientOptions (${badValue}). ` +
+                'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
+            );
+            return true;
+          },
         );
       }
     });

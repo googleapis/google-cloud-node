@@ -832,10 +832,7 @@ describe('Storage Transport', () => {
           transport.makeRequest({url: '/bucket/object'}),
           (err: Error) => {
             assert.match(err.message, MISMATCH);
-            assert.strictEqual(
-              err.message.includes(`(${explicit})`),
-              true,
-            );
+            assert.strictEqual(err.message.includes(`(${explicit})`), true);
             assert.strictEqual(err.message.includes('apiEndpoint'), false);
             return true;
           },
