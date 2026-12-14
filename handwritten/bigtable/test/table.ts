@@ -449,7 +449,10 @@ describe('Bigtable/Table', () => {
   describe('createPrefixRange', () => {
     it('should create a range from an ASCII prefix', () => {
       assert.deepStrictEqual(Table.createPrefixRange('start'), {
-        start: Buffer.from('start'),
+        start: {
+          value: Buffer.from('start'),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from('staru'),
           inclusive: false,
@@ -457,7 +460,10 @@ describe('Bigtable/Table', () => {
       });
 
       assert.deepStrictEqual(Table.createPrefixRange('com.google.'), {
-        start: Buffer.from('com.google.'),
+        start: {
+          value: Buffer.from('com.google.'),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from('com.google/'),
           inclusive: false,
@@ -468,7 +474,10 @@ describe('Bigtable/Table', () => {
     it('should compute successor bounds on UTF-8 bytes without UTF-16 corruption', () => {
       // 0x7f -> 0x80 (not 2-byte UTF-8 <c2 80>)
       assert.deepStrictEqual(Table.createPrefixRange('a\x7f'), {
-        start: Buffer.from([0x61, 0x7f]),
+        start: {
+          value: Buffer.from([0x61, 0x7f]),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from([0x61, 0x80]),
           inclusive: false,
@@ -477,7 +486,10 @@ describe('Bigtable/Table', () => {
 
       // U+00FF ('ÿ') encodes as <c3 bf> in UTF-8, not raw byte 0xff
       assert.deepStrictEqual(Table.createPrefixRange('a\xff'), {
-        start: Buffer.from([0x61, 0xc3, 0xbf]),
+        start: {
+          value: Buffer.from([0x61, 0xc3, 0xbf]),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from([0x61, 0xc3, 0xc0]),
           inclusive: false,
@@ -485,7 +497,10 @@ describe('Bigtable/Table', () => {
       });
 
       assert.deepStrictEqual(Table.createPrefixRange('\xff'), {
-        start: Buffer.from([0xc3, 0xbf]),
+        start: {
+          value: Buffer.from([0xc3, 0xbf]),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from([0xc3, 0xc0]),
           inclusive: false,
@@ -494,7 +509,10 @@ describe('Bigtable/Table', () => {
 
       // U+FFFF (<ef bf bf>) must not wrap modulo 2^16 to U+0000
       assert.deepStrictEqual(Table.createPrefixRange('a\uffff'), {
-        start: Buffer.from([0x61, 0xef, 0xbf, 0xbf]),
+        start: {
+          value: Buffer.from([0x61, 0xef, 0xbf, 0xbf]),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from([0x61, 0xef, 0xbf, 0xc0]),
           inclusive: false,
@@ -503,7 +521,10 @@ describe('Bigtable/Table', () => {
 
       // Surrogate pair U+1F3FF (<f0 9f 8f bf>) must not produce an unpaired surrogate
       assert.deepStrictEqual(Table.createPrefixRange('a\u{1F3FF}'), {
-        start: Buffer.from([0x61, 0xf0, 0x9f, 0x8f, 0xbf]),
+        start: {
+          value: Buffer.from([0x61, 0xf0, 0x9f, 0x8f, 0xbf]),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from([0x61, 0xf0, 0x9f, 0x8f, 0xc0]),
           inclusive: false,
@@ -514,7 +535,10 @@ describe('Bigtable/Table', () => {
     it('should handle raw Buffer prefixes including trailing 0xff bytes', () => {
       const input = Buffer.from([0x58, 0xff]);
       assert.deepStrictEqual(Table.createPrefixRange(input), {
-        start: Buffer.from([0x58, 0xff]),
+        start: {
+          value: Buffer.from([0x58, 0xff]),
+          inclusive: true,
+        },
         end: {
           value: Buffer.from('Y'),
           inclusive: false,
@@ -526,7 +550,10 @@ describe('Bigtable/Table', () => {
       assert.deepStrictEqual(
         Table.createPrefixRange(Buffer.from([0x78, 0x6f, 0x6f, 0xff])),
         {
-          start: Buffer.from([0x78, 0x6f, 0x6f, 0xff]),
+          start: {
+            value: Buffer.from([0x78, 0x6f, 0x6f, 0xff]),
+            inclusive: true,
+          },
           end: {
             value: Buffer.from('xop'),
             inclusive: false,
@@ -537,7 +564,10 @@ describe('Bigtable/Table', () => {
       assert.deepStrictEqual(
         Table.createPrefixRange(Buffer.from([0x61, 0xff, 0x62])),
         {
-          start: Buffer.from([0x61, 0xff, 0x62]),
+          start: {
+            value: Buffer.from([0x61, 0xff, 0x62]),
+            inclusive: true,
+          },
           end: {
             value: Buffer.from([0x61, 0xff, 0x63]),
             inclusive: false,
@@ -548,21 +578,33 @@ describe('Bigtable/Table', () => {
 
     it('should omit the end bound when the prefix is empty or all 0xff bytes', () => {
       assert.deepStrictEqual(Table.createPrefixRange(''), {
-        start: Buffer.alloc(0),
+        start: {
+          value: Buffer.alloc(0),
+          inclusive: true,
+        },
       });
 
       assert.deepStrictEqual(Table.createPrefixRange(Buffer.alloc(0)), {
-        start: Buffer.alloc(0),
+        start: {
+          value: Buffer.alloc(0),
+          inclusive: true,
+        },
       });
 
       assert.deepStrictEqual(Table.createPrefixRange(Buffer.from([0xff])), {
-        start: Buffer.from([0xff]),
+        start: {
+          value: Buffer.from([0xff]),
+          inclusive: true,
+        },
       });
 
       assert.deepStrictEqual(
         Table.createPrefixRange(Buffer.from([0xff, 0xff])),
         {
-          start: Buffer.from([0xff, 0xff]),
+          start: {
+            value: Buffer.from([0xff, 0xff]),
+            inclusive: true,
+          },
         },
       );
     });

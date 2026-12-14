@@ -385,7 +385,10 @@ export class Table extends TabularApiSurface {
    * const table = instance.table('prezzy');
    * table.createPrefixRange('start');
    * // => {
-   * //   start: Buffer.from('start'),
+   * //   start: {
+   * //     value: Buffer.from('start'),
+   * //     inclusive: true
+   * //   },
    * //   end: {
    * //     value: Buffer.from('staru'),
    * //     inclusive: false
