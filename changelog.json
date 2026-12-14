@@ -5,6 +5,77 @@
       "changes": [
         {
           "type": "fix",
+          "sha": "0de699be63d84558ac8c255a73a1006a1fa189dd",
+          "message": "Skip metadata-server lookup for default Compute credentials",
+          "issues": [
+            "10108"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "d223b52de46570facf0b770d142fc8371f435523",
+          "message": "Preserve universeDomain for API-key-only clients",
+          "issues": [
+            "10099"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "fix",
+          "sha": "73934495029f89f9d30b891b74d0e3612fecbf7c",
+          "message": "Resolve universe domain from options and env",
+          "issues": [
+            "10001"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "571d9673d06fcd873c940bd6b9213b3445dac415",
+          "message": "Check the universe domain in File.isPublic",
+          "issues": [
+            "10012"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "63f316505200a3b4a93dee7c8e70fc93fd68a011",
+          "message": "Omit internal upload helper from emitted declarations",
+          "issues": [
+            "10011"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "f0ea01dd3c53730e36e9ae779b5fed757945198e",
+          "message": "Check credentials against the configured universe domain",
+          "issues": [
+            "9961"
+          ],
+          "scope": "storage"
+        }
+      ],
+      "version": "9.1.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage",
+      "id": "f8e7b625-9edd-4bf9-996a-439af29e680a",
+      "createTime": "2026-12-14T19:47:20.227Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
           "sha": "ac844fe5fff2c2d802a76342da6581071226ba1b",
           "message": "Keep TLS for custom and https:// endpoints",
           "issues": [
@@ -113680,5 +113751,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-14T16:52:22.554Z"
+  "updateTime": "2026-12-14T19:47:20.227Z"
 }
