@@ -1,0 +1,85 @@
+{
+  "schema": "1.0",
+  "comment": "This file maps proto services/RPCs to the corresponding library clients/methods",
+  "language": "typescript",
+  "protoPackage": "google.cloud.agentregistryendpoint.v1",
+  "libraryPackage": "@google-cloud/agentregistryendpoint",
+  "services": {
+    "AgentRegistryEndpoint": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "AgentRegistryEndpointClient",
+          "rpcs": {
+            "GetAiApplicationMcpServer": {
+              "methods": [
+                "getAiApplicationMcpServer"
+              ]
+            },
+            "GetAiApplicationEndpoint": {
+              "methods": [
+                "getAiApplicationEndpoint"
+              ]
+            },
+            "ListAiApplicationAgents": {
+              "methods": [
+                "listAiApplicationAgents",
+                "listAiApplicationAgentsStream",
+                "listAiApplicationAgentsAsync"
+              ]
+            },
+            "ListAiApplicationMcpServers": {
+              "methods": [
+                "listAiApplicationMcpServers",
+                "listAiApplicationMcpServersStream",
+                "listAiApplicationMcpServersAsync"
+              ]
+            },
+            "ListAiApplicationEndpoints": {
+              "methods": [
+                "listAiApplicationEndpoints",
+                "listAiApplicationEndpointsStream",
+                "listAiApplicationEndpointsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "AgentRegistryEndpointClient",
+          "rpcs": {
+            "GetAiApplicationMcpServer": {
+              "methods": [
+                "getAiApplicationMcpServer"
+              ]
+            },
+            "GetAiApplicationEndpoint": {
+              "methods": [
+                "getAiApplicationEndpoint"
+              ]
+            },
+            "ListAiApplicationAgents": {
+              "methods": [
+                "listAiApplicationAgents",
+                "listAiApplicationAgentsStream",
+                "listAiApplicationAgentsAsync"
+              ]
+            },
+            "ListAiApplicationMcpServers": {
+              "methods": [
+                "listAiApplicationMcpServers",
+                "listAiApplicationMcpServersStream",
+                "listAiApplicationMcpServersAsync"
+              ]
+            },
+            "ListAiApplicationEndpoints": {
+              "methods": [
+                "listAiApplicationEndpoints",
+                "listAiApplicationEndpointsStream",
+                "listAiApplicationEndpointsAsync"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

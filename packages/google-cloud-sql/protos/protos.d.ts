@@ -56715,6 +56715,9 @@ export namespace google {
 
                     /** DiskEncryptionConfiguration cmekSourceLogEncryptionEnforced */
                     cmekSourceLogEncryptionEnforced?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration autoReencryptConfig */
+                    autoReencryptConfig?: (google.cloud.sql.v1beta4.IAutoReencryptConfig|null);
                 }
 
                 /** Represents a DiskEncryptionConfiguration. */
@@ -56737,6 +56740,9 @@ export namespace google {
 
                     /** DiskEncryptionConfiguration cmekSourceLogEncryptionEnforced. */
                     public cmekSourceLogEncryptionEnforced?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration autoReencryptConfig. */
+                    public autoReencryptConfig?: (google.cloud.sql.v1beta4.IAutoReencryptConfig|null);
 
                     /**
                      * Creates a new DiskEncryptionConfiguration instance using the specified properties.
@@ -56814,6 +56820,112 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AutoReencryptConfig. */
+                interface IAutoReencryptConfig {
+
+                    /** AutoReencryptConfig resources */
+                    resources?: (google.cloud.sql.v1beta4.AutoReencryptConfig.Resource[]|null);
+                }
+
+                /** Represents an AutoReencryptConfig. */
+                class AutoReencryptConfig implements IAutoReencryptConfig {
+
+                    /**
+                     * Constructs a new AutoReencryptConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IAutoReencryptConfig);
+
+                    /** AutoReencryptConfig resources. */
+                    public resources: google.cloud.sql.v1beta4.AutoReencryptConfig.Resource[];
+
+                    /**
+                     * Creates a new AutoReencryptConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AutoReencryptConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IAutoReencryptConfig): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Encodes the specified AutoReencryptConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.AutoReencryptConfig.verify|verify} messages.
+                     * @param message AutoReencryptConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IAutoReencryptConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AutoReencryptConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.AutoReencryptConfig.verify|verify} messages.
+                     * @param message AutoReencryptConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IAutoReencryptConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AutoReencryptConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AutoReencryptConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Decodes an AutoReencryptConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AutoReencryptConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Verifies an AutoReencryptConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AutoReencryptConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AutoReencryptConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Creates a plain object from an AutoReencryptConfig message. Also converts values to other types if specified.
+                     * @param message AutoReencryptConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.AutoReencryptConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AutoReencryptConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AutoReencryptConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace AutoReencryptConfig {
+
+                    /** Resource enum. */
+                    enum Resource {
+                        RESOURCE_UNSPECIFIED = 0,
+                        INSTANCE = 1
+                    }
                 }
 
                 /** Properties of a DiskEncryptionStatus. */
@@ -57689,6 +57801,127 @@ export namespace google {
                         COMPLEXITY_UNSPECIFIED = 0,
                         COMPLEXITY_DEFAULT = 1
                     }
+                }
+
+                /** Properties of a SqlServerPasswordValidationPolicy. */
+                interface ISqlServerPasswordValidationPolicy {
+
+                    /** SqlServerPasswordValidationPolicy enablePasswordPolicy */
+                    enablePasswordPolicy?: (google.protobuf.IBoolValue|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumLength */
+                    passwordMinimumLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordHistoryLength */
+                    passwordHistoryLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumAge */
+                    passwordMinimumAge?: (google.protobuf.IDuration|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMaximumAge */
+                    passwordMaximumAge?: (google.protobuf.IDuration|null);
+                }
+
+                /** Represents a SqlServerPasswordValidationPolicy. */
+                class SqlServerPasswordValidationPolicy implements ISqlServerPasswordValidationPolicy {
+
+                    /**
+                     * Constructs a new SqlServerPasswordValidationPolicy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy);
+
+                    /** SqlServerPasswordValidationPolicy enablePasswordPolicy. */
+                    public enablePasswordPolicy?: (google.protobuf.IBoolValue|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumLength. */
+                    public passwordMinimumLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordHistoryLength. */
+                    public passwordHistoryLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumAge. */
+                    public passwordMinimumAge?: (google.protobuf.IDuration|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMaximumAge. */
+                    public passwordMaximumAge?: (google.protobuf.IDuration|null);
+
+                    /**
+                     * Creates a new SqlServerPasswordValidationPolicy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlServerPasswordValidationPolicy instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Encodes the specified SqlServerPasswordValidationPolicy message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.verify|verify} messages.
+                     * @param message SqlServerPasswordValidationPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlServerPasswordValidationPolicy message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.verify|verify} messages.
+                     * @param message SqlServerPasswordValidationPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlServerPasswordValidationPolicy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlServerPasswordValidationPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Decodes a SqlServerPasswordValidationPolicy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlServerPasswordValidationPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Verifies a SqlServerPasswordValidationPolicy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlServerPasswordValidationPolicy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlServerPasswordValidationPolicy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Creates a plain object from a SqlServerPasswordValidationPolicy message. Also converts values to other types if specified.
+                     * @param message SqlServerPasswordValidationPolicy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlServerPasswordValidationPolicy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlServerPasswordValidationPolicy
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of an OperationsListResponse. */
@@ -58688,6 +58921,12 @@ export namespace google {
 
                     /** Settings initialUsersConfig */
                     initialUsersConfig?: (google.cloud.sql.v1beta4.IInitialUsersConfig|null);
+
+                    /** Settings sqlServerPasswordValidationPolicy */
+                    sqlServerPasswordValidationPolicy?: (google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy|null);
+
+                    /** Settings connectTunnelAccess */
+                    connectTunnelAccess?: (google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|keyof typeof google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|null);
                 }
 
                 /** Represents a Settings. */
@@ -58846,6 +59085,12 @@ export namespace google {
                     /** Settings initialUsersConfig. */
                     public initialUsersConfig?: (google.cloud.sql.v1beta4.IInitialUsersConfig|null);
 
+                    /** Settings sqlServerPasswordValidationPolicy. */
+                    public sqlServerPasswordValidationPolicy?: (google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy|null);
+
+                    /** Settings connectTunnelAccess. */
+                    public connectTunnelAccess?: (google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|keyof typeof google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|null);
+
                     /**
                      * Creates a new Settings instance using the specified properties.
                      * @param [properties] Properties to set
@@ -58962,6 +59207,13 @@ export namespace google {
                         DATA_API_ACCESS_UNSPECIFIED = 0,
                         DISALLOW_DATA_API = 1,
                         ALLOW_DATA_API = 2
+                    }
+
+                    /** ConnectTunnelAccess enum. */
+                    enum ConnectTunnelAccess {
+                        CONNECT_TUNNEL_ACCESS_UNSPECIFIED = 0,
+                        DISABLED = 1,
+                        ENABLED = 2
                     }
                 }
 
@@ -65087,6 +65339,9 @@ export namespace google {
 
                     /** StartSession sessionId */
                     sessionId?: (string|null);
+
+                    /** StartSession authenticationType */
+                    authenticationType?: (google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType|keyof typeof google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType|null);
                 }
 
                 /** Represents a StartSession. */
@@ -65106,6 +65361,9 @@ export namespace google {
 
                     /** StartSession sessionId. */
                     public sessionId: string;
+
+                    /** StartSession authenticationType. */
+                    public authenticationType: (google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType|keyof typeof google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType);
 
                     /**
                      * Creates a new StartSession instance using the specified properties.
@@ -65183,6 +65441,16 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace StartSession {
+
+                    /** DatabaseAuthenticationType enum. */
+                    enum DatabaseAuthenticationType {
+                        DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED = 0,
+                        PASSWORD = 1,
+                        AUTO_IAM_AUTHENTICATION = 2
+                    }
                 }
 
                 /** Properties of a ContinueSession. */
@@ -67392,6 +67660,9 @@ export namespace google {
 
                     /** SqlServerUserDetails serverRoles */
                     serverRoles?: (string[]|null);
+
+                    /** SqlServerUserDetails passwordPolicy */
+                    passwordPolicy?: (google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy|null);
                 }
 
                 /** Represents a SqlServerUserDetails. */
@@ -67408,6 +67679,9 @@ export namespace google {
 
                     /** SqlServerUserDetails serverRoles. */
                     public serverRoles: string[];
+
+                    /** SqlServerUserDetails passwordPolicy. */
+                    public passwordPolicy?: (google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy|null);
 
                     /**
                      * Creates a new SqlServerUserDetails instance using the specified properties.
@@ -67481,6 +67755,109 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SqlServerUserDetails
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlServerUserPasswordPolicy. */
+                interface ISqlServerUserPasswordPolicy {
+
+                    /** SqlServerUserPasswordPolicy checkPolicy */
+                    checkPolicy?: (boolean|null);
+
+                    /** SqlServerUserPasswordPolicy checkExpiry */
+                    checkExpiry?: (boolean|null);
+                }
+
+                /** Represents a SqlServerUserPasswordPolicy. */
+                class SqlServerUserPasswordPolicy implements ISqlServerUserPasswordPolicy {
+
+                    /**
+                     * Constructs a new SqlServerUserPasswordPolicy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy);
+
+                    /** SqlServerUserPasswordPolicy checkPolicy. */
+                    public checkPolicy?: (boolean|null);
+
+                    /** SqlServerUserPasswordPolicy checkExpiry. */
+                    public checkExpiry?: (boolean|null);
+
+                    /**
+                     * Creates a new SqlServerUserPasswordPolicy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlServerUserPasswordPolicy instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Encodes the specified SqlServerUserPasswordPolicy message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy.verify|verify} messages.
+                     * @param message SqlServerUserPasswordPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlServerUserPasswordPolicy message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy.verify|verify} messages.
+                     * @param message SqlServerUserPasswordPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlServerUserPasswordPolicy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlServerUserPasswordPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Decodes a SqlServerUserPasswordPolicy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlServerUserPasswordPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Verifies a SqlServerUserPasswordPolicy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlServerUserPasswordPolicy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlServerUserPasswordPolicy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Creates a plain object from a SqlServerUserPasswordPolicy message. Also converts values to other types if specified.
+                     * @param message SqlServerUserPasswordPolicy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlServerUserPasswordPolicy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlServerUserPasswordPolicy
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -68400,6 +68777,9 @@ export namespace google {
                     /** WorkloadCapture backupId */
                     backupId?: (string|null);
 
+                    /** WorkloadCapture maxCaptureDuration */
+                    maxCaptureDuration?: (google.protobuf.IDuration|null);
+
                     /** WorkloadCapture captureMode */
                     captureMode?: (google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode|keyof typeof google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode|null);
                 }
@@ -68436,6 +68816,9 @@ export namespace google {
 
                     /** WorkloadCapture backupId. */
                     public backupId?: (string|null);
+
+                    /** WorkloadCapture maxCaptureDuration. */
+                    public maxCaptureDuration?: (google.protobuf.IDuration|null);
 
                     /** WorkloadCapture captureMode. */
                     public captureMode: (google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode|keyof typeof google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode);

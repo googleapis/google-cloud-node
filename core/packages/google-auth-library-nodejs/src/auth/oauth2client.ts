@@ -29,6 +29,7 @@ import {createCrypto, JwkCertificate, hasBrowserCrypto} from '../crypto/crypto';
 import {
   AuthClient,
   AuthClientOptions,
+  DEFAULT_UNIVERSE,
   GetAccessTokenResponse,
   BodyResponseCallback,
 } from './authclient';
@@ -421,6 +422,12 @@ export interface RevokeCredentialsResult {
 
 export interface VerifyIdTokenOptions {
   idToken: string;
+  /**
+   * The audience(s) that this ID token is intended for. Defaults to the
+   * `clientId` configured on the `OAuth2Client` instance when omitted.
+   * Always provide either `audience` or `clientId` so the token's `aud` claim
+   * is verified.
+   */
   audience?: string | string[];
   maxExpiry?: number;
 }
@@ -510,8 +517,7 @@ interface OAuth2JSONOptions {
 }
 
 export interface OAuth2ClientOptions
-  extends AuthClientOptions,
-    OAuth2JSONOptions {
+  extends AuthClientOptions, OAuth2JSONOptions {
   /**
    * The authentication client ID.
    *
@@ -551,6 +557,18 @@ export type RefreshOptions = Pick<
   AuthClientOptions,
   'eagerRefreshThresholdMillis' | 'forceRefreshOnFailure'
 >;
+
+const DEFAULT_ENDPOINTS: Readonly<OAuth2ClientEndpoints> = {
+  tokenInfoUrl: 'https://oauth2.googleapis.com/tokeninfo',
+  oauth2AuthBaseUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+  oauth2TokenUrl: 'https://oauth2.googleapis.com/token',
+  oauth2RevokeUrl: 'https://oauth2.googleapis.com/revoke',
+  oauth2FederatedSignonPemCertsUrl:
+    'https://www.googleapis.com/oauth2/v1/certs',
+  oauth2FederatedSignonJwkCertsUrl:
+    'https://www.googleapis.com/oauth2/v3/certs',
+  oauth2IapPublicKeyUrl: 'https://www.gstatic.com/iap/verify/public_key',
+};
 
 export class OAuth2Client extends AuthClient {
   private redirectUri?: string;
@@ -603,15 +621,7 @@ export class OAuth2Client extends AuthClient {
     this.redirectUri = options.redirectUri || options.redirect_uris?.[0];
 
     this.endpoints = {
-      tokenInfoUrl: 'https://oauth2.googleapis.com/tokeninfo',
-      oauth2AuthBaseUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
-      oauth2TokenUrl: 'https://oauth2.googleapis.com/token',
-      oauth2RevokeUrl: 'https://oauth2.googleapis.com/revoke',
-      oauth2FederatedSignonPemCertsUrl:
-        'https://www.googleapis.com/oauth2/v1/certs',
-      oauth2FederatedSignonJwkCertsUrl:
-        'https://www.googleapis.com/oauth2/v3/certs',
-      oauth2IapPublicKeyUrl: 'https://www.gstatic.com/iap/verify/public_key',
+      ...DEFAULT_ENDPOINTS,
       ...options.endpoints,
     };
     this.clientAuthentication =
@@ -641,6 +651,29 @@ export class OAuth2Client extends AuthClient {
   private static readonly DEFAULT_MAX_TOKEN_LIFETIME_SECS_ = 86400;
 
   /**
+   * Returns the configured endpoint URL for the given key, failing closed if a
+   * non-default universe is configured without an explicit override.
+   */
+  protected getEndpoint(
+    key:
+      | 'oauth2AuthBaseUrl'
+      | 'oauth2TokenUrl'
+      | 'oauth2RevokeUrl'
+      | 'tokenInfoUrl',
+  ): string {
+    const url = this.endpoints[key].toString();
+    if (
+      this.universeDomain !== DEFAULT_UNIVERSE &&
+      url === DEFAULT_ENDPOINTS[key].toString()
+    ) {
+      throw new RangeError(
+        `Default ${key} endpoint is not supported in universes other than ${DEFAULT_UNIVERSE}. Provide an explicit options.endpoints.${key} override.`,
+      );
+    }
+    return url;
+  }
+
+  /**
    * Generates URL for consent page landing.
    * @param opts Options.
    * @return URL to consent page.
@@ -658,7 +691,7 @@ export class OAuth2Client extends AuthClient {
     if (Array.isArray(opts.scope)) {
       opts.scope = opts.scope.join(' ');
     }
-    const rootUrl = this.endpoints.oauth2AuthBaseUrl.toString();
+    const rootUrl = this.getEndpoint('oauth2AuthBaseUrl');
     return (
       rootUrl +
       '?' +
@@ -721,7 +754,7 @@ export class OAuth2Client extends AuthClient {
     const options =
       typeof codeOrOptions === 'string' ? {code: codeOrOptions} : codeOrOptions;
     if (callback) {
-      this.getTokenAsync(options).then(
+      void this.getTokenAsync(options).then(
         r => callback(null, r.tokens, r.res),
         e => callback(e, null, e.response),
       );
@@ -733,7 +766,7 @@ export class OAuth2Client extends AuthClient {
   private async getTokenAsync(
     options: GetTokenOptions,
   ): Promise<GetTokenResponse> {
-    const url = this.endpoints.oauth2TokenUrl.toString();
+    const url = this.getEndpoint('oauth2TokenUrl');
     const headers = new Headers();
     const values: GetTokenQuery = {
       client_id: options.client_id || this._clientId,
@@ -806,7 +839,7 @@ export class OAuth2Client extends AuthClient {
     if (!refreshToken) {
       throw new Error('No refresh token is set.');
     }
-    const url = this.endpoints.oauth2TokenUrl.toString();
+    const url = this.getEndpoint('oauth2TokenUrl');
     const data: {} = {
       refresh_token: refreshToken,
       client_id: this._clientId,
@@ -863,7 +896,7 @@ export class OAuth2Client extends AuthClient {
     callback?: RefreshAccessTokenCallback,
   ): Promise<RefreshAccessTokenResponse> | void {
     if (callback) {
-      this.refreshAccessTokenAsync().then(
+      void this.refreshAccessTokenAsync().then(
         r => callback(null, r.credentials, r.res),
         callback,
       );
@@ -891,7 +924,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetAccessTokenCallback,
   ): Promise<GetAccessTokenResponse> | void {
     if (callback) {
-      this.getAccessTokenAsync().then(
+      void this.getAccessTokenAsync().then(
         r => callback(null, r.token, r.res),
         callback,
       );
@@ -1024,7 +1057,7 @@ export class OAuth2Client extends AuthClient {
    * @param token The existing token to be revoked.
    */
   getRevokeTokenURL(token: string): URL {
-    const url = new URL(this.endpoints.oauth2RevokeUrl);
+    const url = new URL(this.getEndpoint('oauth2RevokeUrl'));
 
     url.searchParams.append('token', token);
 
@@ -1045,19 +1078,23 @@ export class OAuth2Client extends AuthClient {
     token: string,
     callback?: BodyResponseCallback<RevokeCredentialsResult>,
   ): GaxiosPromise<RevokeCredentialsResult> | void {
+    if (callback) {
+      void this.revokeTokenAsync(token).then(r => callback(null, r), callback);
+    } else {
+      return this.revokeTokenAsync(token);
+    }
+  }
+
+  private async revokeTokenAsync(
+    token: string,
+  ): Promise<GaxiosResponse<RevokeCredentialsResult>> {
     const opts: GaxiosOptions = {
       ...OAuth2Client.RETRY_CONFIG,
       url: this.getRevokeTokenURL(token).toString(),
       method: 'POST',
     };
     AuthClient.setMethodName(opts, 'revokeToken');
-    if (callback) {
-      this.transporter
-        .request<RevokeCredentialsResult>(opts)
-        .then(r => callback(null, r), callback);
-    } else {
-      return this.transporter.request<RevokeCredentialsResult>(opts);
-    }
+    return this.transporter.request<RevokeCredentialsResult>(opts);
   }
 
   /**
@@ -1072,7 +1109,10 @@ export class OAuth2Client extends AuthClient {
     callback?: BodyResponseCallback<RevokeCredentialsResult>,
   ): GaxiosPromise<RevokeCredentialsResult> | void {
     if (callback) {
-      this.revokeCredentialsAsync().then(res => callback(null, res), callback);
+      void this.revokeCredentialsAsync().then(
+        res => callback(null, res),
+        callback,
+      );
     } else {
       return this.revokeCredentialsAsync();
     }
@@ -1103,7 +1143,7 @@ export class OAuth2Client extends AuthClient {
     callback?: BodyResponseCallback<T>,
   ): GaxiosPromise<T> | void {
     if (callback) {
-      this.requestAsync<T>(opts).then(
+      void this.requestAsync<T>(opts).then(
         r => callback(null, r),
         e => {
           return callback(e, e.response);
@@ -1119,7 +1159,22 @@ export class OAuth2Client extends AuthClient {
     reAuthRetried = false,
   ): Promise<GaxiosResponse<T>> {
     try {
-      const r = await this.getRequestMetadataAsync();
+      let requestUrl: string | undefined;
+      if (
+        this.universeDomain !== DEFAULT_UNIVERSE &&
+        (opts.url || opts.baseURL)
+      ) {
+        const rawUrl = (opts.url || '').toString();
+        try {
+          const parsed = opts.baseURL
+            ? new URL(rawUrl, opts.baseURL.toString())
+            : new URL(rawUrl);
+          requestUrl = `${parsed.origin}/`;
+        } catch {
+          requestUrl = rawUrl || opts.baseURL?.toString();
+        }
+      }
+      const r = await this.getRequestMetadataAsync(requestUrl);
       opts.headers = Gaxios.mergeHeaders(opts.headers);
 
       this.addUserProjectAndAuthHeaders(opts.headers, r.headers);
@@ -1217,7 +1272,10 @@ export class OAuth2Client extends AuthClient {
     }
 
     if (callback) {
-      this.verifyIdTokenAsync(options).then(r => callback(null, r), callback);
+      void this.verifyIdTokenAsync(options).then(
+        r => callback(null, r),
+        callback,
+      );
     } else {
       return this.verifyIdTokenAsync(options);
     }
@@ -1229,11 +1287,12 @@ export class OAuth2Client extends AuthClient {
     if (!options.idToken) {
       throw new Error('The verifyIdToken method requires an ID Token');
     }
+    const audience = options.audience ?? this._clientId;
     const response = await this.getFederatedSignonCertsAsync();
     const login = await this.verifySignedJwtWithCertsAsync(
       options.idToken,
       response.certs,
-      options.audience,
+      audience,
       this.issuers,
       options.maxExpiry,
     );
@@ -1256,7 +1315,7 @@ export class OAuth2Client extends AuthClient {
         'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
         authorization: `Bearer ${accessToken}`,
       },
-      url: this.endpoints.tokenInfoUrl.toString(),
+      url: this.getEndpoint('tokenInfoUrl'),
     });
     const info = Object.assign(
       {
@@ -1282,7 +1341,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetFederatedSignonCertsCallback,
   ): Promise<FederatedSignonCertsResponse> | void {
     if (callback) {
-      this.getFederatedSignonCertsAsync().then(
+      void this.getFederatedSignonCertsAsync().then(
         r => callback(null, r.certs, r.res),
         callback,
       );
@@ -1375,7 +1434,7 @@ export class OAuth2Client extends AuthClient {
     callback?: GetIapPublicKeysCallback,
   ): Promise<IapPublicKeysResponse> | void {
     if (callback) {
-      this.getIapPublicKeysAsync().then(
+      void this.getIapPublicKeysAsync().then(
         r => callback(null, r.pubkeys, r.res),
         callback,
       );

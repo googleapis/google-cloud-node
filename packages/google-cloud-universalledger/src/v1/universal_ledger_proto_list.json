@@ -1,0 +1,9 @@
+[
+  "../../protos/google/cloud/universalledger/v1/accounts.proto",
+  "../../protos/google/cloud/universalledger/v1/common.proto",
+  "../../protos/google/cloud/universalledger/v1/query.proto",
+  "../../protos/google/cloud/universalledger/v1/status_event.proto",
+  "../../protos/google/cloud/universalledger/v1/transactions.proto",
+  "../../protos/google/cloud/universalledger/v1/types.proto",
+  "../../protos/google/cloud/universalledger/v1/universalledger.proto"
+]

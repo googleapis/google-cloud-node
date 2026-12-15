@@ -14459,6 +14459,27 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "provisionIntent": {
+                          "type": "ProvisionIntent",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "idpConfig": {
+                          "type": "IdpConfig",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "preProvisionMode": {
+                          "type": "bool",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       },
                       "nested": {
@@ -14478,6 +14499,13 @@
                                 "(google.api.field_behavior)": "OPTIONAL"
                               }
                             }
+                          }
+                        },
+                        "ProvisionIntent": {
+                          "values": {
+                            "PROVISION_INTENT_UNSPECIFIED": 0,
+                            "PROVISION_INTENT_SOBI": 1,
+                            "PROVISION_INTENT_LEGACY": 2
                           }
                         }
                       }
@@ -44650,6 +44678,8 @@
                           "options": {
                             "(google.api.http).post": "/v1beta/{name=projects/*}:provision",
                             "(google.api.http).body": "*",
+                            "(google.api.http).additional_bindings.post": "/v1beta/{name=projects/*/locations/*}:provision",
+                            "(google.api.http).additional_bindings.body": "*",
                             "(google.api.method_signature)": "name",
                             "(google.longrunning.operation_info).response_type": "google.cloud.discoveryengine.v1beta.Project",
                             "(google.longrunning.operation_info).metadata_type": "google.cloud.discoveryengine.v1beta.ProvisionProjectMetadata"
@@ -44658,7 +44688,11 @@
                             {
                               "(google.api.http)": {
                                 "post": "/v1beta/{name=projects/*}:provision",
-                                "body": "*"
+                                "body": "*",
+                                "additional_bindings": {
+                                  "post": "/v1beta/{name=projects/*/locations/*}:provision",
+                                  "body": "*"
+                                }
                               }
                             },
                             {
@@ -44704,6 +44738,27 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "provisionIntent": {
+                          "type": "ProvisionIntent",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "idpConfig": {
+                          "type": "IdpConfig",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "preProvisionMode": {
+                          "type": "bool",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       },
                       "nested": {
@@ -44723,6 +44778,13 @@
                                 "(google.api.field_behavior)": "OPTIONAL"
                               }
                             }
+                          }
+                        },
+                        "ProvisionIntent": {
+                          "values": {
+                            "PROVISION_INTENT_UNSPECIFIED": 0,
+                            "PROVISION_INTENT_SOBI": 1,
+                            "PROVISION_INTENT_LEGACY": 2
                           }
                         }
                       }

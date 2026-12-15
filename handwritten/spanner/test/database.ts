@@ -386,6 +386,26 @@ describe('Database', () => {
       calledWith.createMethod(null, options, done);
     });
 
+    it('should reject invalid database names in createMethod via createDatabaseRequest_', done => {
+      const invalidName = 'demo_db`name';
+      const instanceInstance = Object.assign({}, INSTANCE, {
+        createDatabaseRequest_: Instance.prototype.createDatabaseRequest_,
+        request() {
+          assert.fail('request should not be called for invalid database ID');
+        },
+      });
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const database: any = new Database(instanceInstance, invalidName);
+      const calledWith = database.calledWith_[0];
+
+      calledWith.createMethod(null, {}, (err: Error) => {
+        assert(err instanceof Error);
+        assert.match(err.message, /Invalid GoogleSQL identifier/);
+        done();
+      });
+    });
+
     it('should set the commonHeaders_', () => {
       assert.deepStrictEqual(database.commonHeaders_, {
         [CLOUD_RESOURCE_HEADER]: database.formattedName_,
@@ -3647,6 +3667,30 @@ describe('Database', () => {
         done();
       });
     });
+
+    it('should reject with the underlying error in promise mode when getMetadata fails', async () => {
+      const metadataError = new Error('metadata failed');
+      database.getMetadata = async () => {
+        throw metadataError;
+      };
+
+      await assert.rejects(
+        () => database.getDatabaseDialect(),
+        err => err === metadataError,
+      );
+    });
+
+    it('should pass the underlying error to callback when getMetadata fails', done => {
+      const metadataError = new Error('metadata failed');
+      database.getMetadata = async () => {
+        throw metadataError;
+      };
+
+      database.getDatabaseDialect(err => {
+        assert.strictEqual(err, metadataError);
+        done();
+      });
+    });
   });
 
   describe('getRestoreInfo', () => {
@@ -3682,7 +3726,10 @@ describe('Database', () => {
       const operations: IOperation[] = [{name: 'my-operation'}];
 
       database.instance.getDatabaseOperations = async options => {
-        assert.strictEqual(options.filter, `name:${DATABASE_FORMATTED_NAME}`);
+        assert.strictEqual(
+          options.filter,
+          `name:${DATABASE_FORMATTED_NAME}/operations/`,
+        );
         return [operations, {}];
       };
 
@@ -3696,7 +3743,7 @@ describe('Database', () => {
       database.instance.getDatabaseOperations = async options => {
         assert.strictEqual(
           options.filter,
-          `(name:${DATABASE_FORMATTED_NAME}) AND (someOtherAttribute: aValue)`,
+          `(name:${DATABASE_FORMATTED_NAME}/operations/) AND (someOtherAttribute: aValue)`,
         );
         return [operations, {}];
       };

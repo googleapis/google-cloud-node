@@ -1381,6 +1381,275 @@ describe('v1.GSuiteAddOnsClient', () => {
     });
   });
 
+  describe('getChatAppConfig', () => {
+    it('invokes getChatAppConfig without error', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.ChatAppConfig(),
+      );
+      client.innerApiCalls.getChatAppConfig = stubSimpleCall(expectedResponse);
+      const [response] = await client.getChatAppConfig(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getChatAppConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getChatAppConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getChatAppConfig without error using callback', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.ChatAppConfig(),
+      );
+      client.innerApiCalls.getChatAppConfig =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getChatAppConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.gsuiteaddons.v1.IChatAppConfig | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getChatAppConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getChatAppConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getChatAppConfig with error', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getChatAppConfig = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.getChatAppConfig(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getChatAppConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getChatAppConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getChatAppConfig with closed client', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getChatAppConfig(request), expectedError);
+    });
+  });
+
+  describe('updateChatAppConfig', () => {
+    it('invokes updateChatAppConfig without error', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest(),
+      );
+      request.chatAppConfig ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest',
+        ['chatAppConfig', 'name'],
+      );
+      request.chatAppConfig.name = defaultValue1;
+      const expectedHeaderRequestParams = `chat_app_config.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.ChatAppConfig(),
+      );
+      client.innerApiCalls.updateChatAppConfig =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.updateChatAppConfig(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateChatAppConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateChatAppConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateChatAppConfig without error using callback', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest(),
+      );
+      request.chatAppConfig ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest',
+        ['chatAppConfig', 'name'],
+      );
+      request.chatAppConfig.name = defaultValue1;
+      const expectedHeaderRequestParams = `chat_app_config.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.ChatAppConfig(),
+      );
+      client.innerApiCalls.updateChatAppConfig =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateChatAppConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.gsuiteaddons.v1.IChatAppConfig | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateChatAppConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateChatAppConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateChatAppConfig with error', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest(),
+      );
+      request.chatAppConfig ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest',
+        ['chatAppConfig', 'name'],
+      );
+      request.chatAppConfig.name = defaultValue1;
+      const expectedHeaderRequestParams = `chat_app_config.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateChatAppConfig = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateChatAppConfig(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateChatAppConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateChatAppConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateChatAppConfig with closed client', async () => {
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest(),
+      );
+      request.chatAppConfig ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest',
+        ['chatAppConfig', 'name'],
+      );
+      request.chatAppConfig.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.updateChatAppConfig(request), expectedError);
+    });
+  });
+
   describe('listDeployments', () => {
     it('invokes listDeployments without error', async () => {
       const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
@@ -1745,6 +2014,44 @@ describe('v1.GSuiteAddOnsClient', () => {
       });
     });
 
+    describe('chatAppConfig', async () => {
+      const fakePath = '/rendered/path/chatAppConfig';
+      const expectedParameters = {
+        project: 'projectValue',
+      };
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.chatAppConfigPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.chatAppConfigPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('chatAppConfigPath', () => {
+        const result = client.chatAppConfigPath('projectValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.chatAppConfigPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromChatAppConfigName', () => {
+        const result = client.matchProjectFromChatAppConfigName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.chatAppConfigPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('deployment', async () => {
       const fakePath = '/rendered/path/deployment';
       const expectedParameters = {
@@ -1878,6 +2185,55 @@ describe('v1.GSuiteAddOnsClient', () => {
         assert.strictEqual(result, 'projectValue');
         assert(
           (client.pathTemplates.projectPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('topic', async () => {
+      const fakePath = '/rendered/path/topic';
+      const expectedParameters = {
+        project: 'projectValue',
+        topic: 'topicValue',
+      };
+      const client = new gsuiteaddonsModule.v1.GSuiteAddOnsClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.topicPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.topicPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('topicPath', () => {
+        const result = client.topicPath('projectValue', 'topicValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.topicPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromTopicName', () => {
+        const result = client.matchProjectFromTopicName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.topicPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchTopicFromTopicName', () => {
+        const result = client.matchTopicFromTopicName(fakePath);
+        assert.strictEqual(result, 'topicValue');
+        assert(
+          (client.pathTemplates.topicPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

@@ -12,8 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {Firestore, FieldValue, FieldPath} from '../src';
+import {DocumentReference, Firestore, FieldValue, FieldPath} from '../src';
 import {expect} from 'chai';
+import {Status} from 'google-gax';
 import {before, after, describe, it} from 'mocha';
 import {getTestDb} from './firestore';
 
@@ -33,8 +34,8 @@ function generateUnicodeString(targetUtf8Bytes: number): string {
   return result;
 }
 
-function generateAsciiString(sizeInBytes: number): string {
-  return 'a'.repeat(sizeInBytes);
+function generateAsciiString(sizeInBytes: number, char = 'a'): string {
+  return char.repeat(sizeInBytes);
 }
 
 describe('Large Document Integration Tests', function () {
@@ -176,6 +177,346 @@ describe('Large Document Integration Tests', function () {
       );
     } catch (error: any) {
       expect(error.code).to.equal(3); // INVALID_ARGUMENT (gRPC status code 3)
+    }
+  });
+
+  it('can write multiple 15.9MiB documents via BulkWriter', async () => {
+    const colRef = db.collection(collectionName);
+    const targetBytes = Math.floor(15.9 * 1024 * 1024);
+    const payloads = ['a', 'b', 'c'].map(ch =>
+      generateAsciiString(targetBytes, ch),
+    );
+    const refs: DocumentReference[] = payloads.map((_, i) =>
+      colRef.doc(`bw_15_9mb_${i}`),
+    );
+    const writer = db.bulkWriter();
+
+    try {
+      const writePromises = refs.map((ref, i) =>
+        writer.set(ref, {index: i, chunk: payloads[i]}),
+      );
+      const [results] = await Promise.all([
+        Promise.all(writePromises),
+        writer.close(),
+      ]);
+
+      expect(results).to.have.lengthOf(3);
+      for (const result of results) {
+        expect(result.writeTime).to.exist;
+      }
+
+      const snapshots = await Promise.all(refs.map(ref => ref.get()));
+      for (let i = 0; i < snapshots.length; ++i) {
+        expect(snapshots[i].exists).to.be.true;
+        const data = snapshots[i].data();
+        expect(data).to.exist;
+        expect(data!.index).to.equal(i);
+        expect(Buffer.byteLength(data!.chunk, 'utf8')).to.equal(targetBytes);
+        expect(data!.chunk).to.equal(payloads[i]);
+      }
+    } finally {
+      await writer.close();
+      await Promise.all(
+        refs.map(ref =>
+          ref.delete().catch(() => {
+            // Suppress cleanup errors.
+          }),
+        ),
+      );
+    }
+  });
+
+  it('can write multiple 6MiB documents via BulkWriter', async () => {
+    const colRef = db.collection(collectionName);
+    const targetBytes = 6 * 1024 * 1024;
+    const payloads = ['d', 'e', 'f'].map(ch =>
+      generateAsciiString(targetBytes, ch),
+    );
+    const refs: DocumentReference[] = payloads.map((_, i) =>
+      colRef.doc(`bw_6mb_${i}`),
+    );
+    const writer = db.bulkWriter();
+
+    try {
+      const writePromises = refs.map((ref, i) =>
+        writer.set(ref, {index: i, chunk: payloads[i]}),
+      );
+      const [results] = await Promise.all([
+        Promise.all(writePromises),
+        writer.close(),
+      ]);
+
+      expect(results).to.have.lengthOf(3);
+      for (const result of results) {
+        expect(result.writeTime).to.exist;
+      }
+
+      const snapshots = await Promise.all(refs.map(ref => ref.get()));
+      for (let i = 0; i < snapshots.length; ++i) {
+        expect(snapshots[i].exists).to.be.true;
+        const data = snapshots[i].data();
+        expect(data).to.exist;
+        expect(data!.index).to.equal(i);
+        expect(Buffer.byteLength(data!.chunk, 'utf8')).to.equal(targetBytes);
+        expect(data!.chunk).to.equal(payloads[i]);
+      }
+    } finally {
+      await writer.close();
+      await Promise.all(
+        refs.map(ref =>
+          ref.delete().catch(() => {
+            // Suppress cleanup errors.
+          }),
+        ),
+      );
+    }
+  });
+
+  it('can write multiple 6MiB binary documents via BulkWriter with preferRest', async () => {
+    const restDb = getTestDb({preferRest: true});
+    const colRef = restDb.collection(collectionName);
+    const payloadBytes = 6 * 1024 * 1024;
+    const payloads = [0x11, 0x22, 0x33].map(fill =>
+      Buffer.alloc(payloadBytes, fill),
+    );
+    const refs: DocumentReference[] = payloads.map((_, i) =>
+      colRef.doc(`bw_rest_bin_6mb_${i}`),
+    );
+    const writer = restDb.bulkWriter();
+
+    try {
+      const writePromises = refs.map((ref, i) =>
+        writer.set(ref, {index: i, payload: payloads[i]}),
+      );
+      const [results] = await Promise.all([
+        Promise.all(writePromises),
+        writer.close(),
+      ]);
+
+      expect(results).to.have.lengthOf(3);
+      for (const result of results) {
+        expect(result.writeTime).to.exist;
+      }
+
+      const snapshots = await Promise.all(refs.map(ref => ref.get()));
+      for (let i = 0; i < snapshots.length; ++i) {
+        expect(snapshots[i].exists).to.be.true;
+        const data = snapshots[i].data();
+        expect(data).to.exist;
+        expect(data!.index).to.equal(i);
+        expect(data!.payload).to.be.instanceOf(Uint8Array);
+        const actualBytes = Buffer.from(
+          data!.payload.buffer,
+          data!.payload.byteOffset,
+          data!.payload.byteLength,
+        );
+        expect(actualBytes.byteLength).to.equal(payloadBytes);
+        expect(actualBytes.equals(payloads[i])).to.be.true;
+      }
+    } finally {
+      await writer.close();
+      await Promise.all(
+        refs.map(ref =>
+          ref.delete().catch(() => {
+            // Suppress cleanup errors.
+          }),
+        ),
+      );
+      await restDb.terminate();
+    }
+  });
+
+  it('can retry multiple 15.9MiB documents via BulkWriter without exceeding request size limits', async () => {
+    const colRef = db.collection(collectionName);
+    const targetBytes = Math.floor(15.9 * 1024 * 1024);
+    const payloads = ['g', 'h', 'i'].map(ch =>
+      generateAsciiString(targetBytes, ch),
+    );
+    const refs: DocumentReference[] = payloads.map((_, i) =>
+      colRef.doc(`bw_retry_15_9mb_${i}`),
+    );
+    const writer = db.bulkWriter();
+    const retriedDocIds = new Set<string>();
+    const deletePromises: Array<Promise<unknown>> = [];
+    let totalRetries = 0;
+
+    let resolveAllThreeErrored!: () => void;
+    let rejectAllThreeErrored!: (err: unknown) => void;
+    const allThreeErrored = new Promise<void>((resolve, reject) => {
+      resolveAllThreeErrored = resolve;
+      rejectAllThreeErrored = reject;
+    });
+
+    try {
+      await Promise.all(refs.map(ref => ref.set({placeholder: true})));
+
+      writer.onWriteError(error => {
+        if ((error.code as number) !== Status.ALREADY_EXISTS) {
+          rejectAllThreeErrored(error);
+          return false;
+        }
+        totalRetries++;
+        if (!retriedDocIds.has(error.documentRef.id)) {
+          retriedDocIds.add(error.documentRef.id);
+          const deletePromise = error.documentRef.delete();
+          deletePromise.catch(() => {});
+          deletePromises.push(deletePromise);
+          if (retriedDocIds.size === refs.length) {
+            resolveAllThreeErrored();
+          }
+        }
+        if (error.failedAttempts > 5) {
+          rejectAllThreeErrored(error);
+          return false;
+        }
+        return true;
+      });
+
+      const writePromises = refs.map((ref, i) =>
+        writer.create(ref, {index: i, chunk: payloads[i]}),
+      );
+      for (const promise of writePromises) {
+        promise.catch(() => {});
+      }
+
+      // Wait until all 3 attempt-#1 RPCs fail with ALREADY_EXISTS and re-enter
+      // BulkWriter's backoff retry path while the writer is still open.
+      await allThreeErrored;
+      await Promise.all(deletePromises);
+
+      const [results] = await Promise.all([
+        Promise.all(writePromises),
+        writer.close(),
+      ]);
+
+      expect(retriedDocIds.size).to.equal(refs.length);
+      expect(totalRetries).to.be.at.least(refs.length);
+      expect(results).to.have.lengthOf(refs.length);
+      for (const result of results) {
+        expect(result.writeTime).to.exist;
+      }
+
+      const snapshots = await Promise.all(refs.map(ref => ref.get()));
+      for (let i = 0; i < snapshots.length; ++i) {
+        expect(snapshots[i].exists).to.be.true;
+        const data = snapshots[i].data();
+        expect(data).to.exist;
+        expect(data!.placeholder).to.be.undefined;
+        expect(data!.index).to.equal(i);
+        expect(Buffer.byteLength(data!.chunk, 'utf8')).to.equal(targetBytes);
+        expect(data!.chunk).to.equal(payloads[i]);
+      }
+    } finally {
+      await writer.close();
+      await Promise.all(
+        refs.map(ref =>
+          ref.delete().catch(() => {
+            // Suppress cleanup errors.
+          }),
+        ),
+      );
+    }
+  });
+
+  it('can retry multiple 6MiB binary documents via BulkWriter with preferRest', async () => {
+    const restDb = getTestDb({preferRest: true});
+    const colRef = restDb.collection(collectionName);
+    const payloadBytes = 6 * 1024 * 1024;
+    const payloads = [0x44, 0x55, 0x66].map(fill =>
+      Buffer.alloc(payloadBytes, fill),
+    );
+    const refs: DocumentReference[] = payloads.map((_, i) =>
+      colRef.doc(`bw_retry_rest_bin_6mb_${i}`),
+    );
+    const writer = restDb.bulkWriter();
+    const retriedDocIds = new Set<string>();
+    const deletePromises: Array<Promise<unknown>> = [];
+    let totalRetries = 0;
+
+    let resolveAllThreeErrored!: () => void;
+    let rejectAllThreeErrored!: (err: unknown) => void;
+    const allThreeErrored = new Promise<void>((resolve, reject) => {
+      resolveAllThreeErrored = resolve;
+      rejectAllThreeErrored = reject;
+    });
+
+    try {
+      await Promise.all(refs.map(ref => ref.set({placeholder: true})));
+
+      writer.onWriteError(error => {
+        if ((error.code as number) !== Status.ALREADY_EXISTS) {
+          rejectAllThreeErrored(error);
+          return false;
+        }
+        totalRetries++;
+        if (!retriedDocIds.has(error.documentRef.id)) {
+          retriedDocIds.add(error.documentRef.id);
+          const deletePromise = error.documentRef.delete();
+          deletePromise.catch(() => {});
+          deletePromises.push(deletePromise);
+          if (retriedDocIds.size === refs.length) {
+            resolveAllThreeErrored();
+          }
+        }
+        if (error.failedAttempts > 5) {
+          rejectAllThreeErrored(error);
+          return false;
+        }
+        return true;
+      });
+
+      const writePromises = refs.map((ref, i) =>
+        writer.create(ref, {index: i, payload: payloads[i]}),
+      );
+      for (const promise of writePromises) {
+        promise.catch(() => {});
+      }
+
+      // Each 6MiB binary payload encodes to ~8MiB in REST JSON (<10MiB solo,
+      // >10MiB paired). Enqueuing 3 dispatches ops 0 & 1 while op 2 stays
+      // buffered; when ops 0/1 retry, byte-budget overflow flushes op 2 and
+      // forces every retry into its own single-op batch before close().
+      await allThreeErrored;
+      await Promise.all(deletePromises);
+
+      const [results] = await Promise.all([
+        Promise.all(writePromises),
+        writer.close(),
+      ]);
+
+      expect(retriedDocIds.size).to.equal(refs.length);
+      expect(totalRetries).to.be.at.least(refs.length);
+      expect(results).to.have.lengthOf(refs.length);
+      for (const result of results) {
+        expect(result.writeTime).to.exist;
+      }
+
+      const snapshots = await Promise.all(refs.map(ref => ref.get()));
+      for (let i = 0; i < snapshots.length; ++i) {
+        expect(snapshots[i].exists).to.be.true;
+        const data = snapshots[i].data();
+        expect(data).to.exist;
+        expect(data!.placeholder).to.be.undefined;
+        expect(data!.index).to.equal(i);
+        expect(data!.payload).to.be.instanceOf(Uint8Array);
+        const actualBytes = Buffer.from(
+          data!.payload.buffer,
+          data!.payload.byteOffset,
+          data!.payload.byteLength,
+        );
+        expect(actualBytes.byteLength).to.equal(payloadBytes);
+        expect(actualBytes.equals(payloads[i])).to.be.true;
+      }
+    } finally {
+      await writer.close();
+      await Promise.all(
+        refs.map(ref =>
+          ref.delete().catch(() => {
+            // Suppress cleanup errors.
+          }),
+        ),
+      );
+      await restDb.terminate();
     }
   });
 });

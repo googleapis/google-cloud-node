@@ -13,13 +13,18 @@
 // limitations under the License.
 
 import * as assert from 'assert';
+import * as crypto from 'crypto';
 import * as sinon from 'sinon';
 import {MeterProvider, MetricReader} from '@opentelemetry/sdk-metrics';
-import {GoogleAuth} from 'google-auth-library';
+import {GoogleAuth, JWT} from 'google-auth-library';
+import {Spanner, v1} from '../../src';
+import {MetricsTracerFactory} from '../../src/metrics/metrics-tracer-factory';
 import {
   CloudMonitoringMetricsExporter,
   MAX_BATCH_EXPORT_SIZE,
+  formatMonitoringTargetKey,
   parseMonitoringEndpoint,
+  resolveExporterConfig,
 } from '../../src/metrics/spanner-metrics-exporter';
 import * as transform from '../../src/metrics/transform';
 import {status} from '@grpc/grpc-js';
@@ -193,8 +198,30 @@ describe('CustomExporter', () => {
     const invalidEndpoints = [
       '',
       '   ',
-      'https://monitoring.custom-universe.example',
       'http://monitoring.custom-universe.example',
+      'HTTP://monitoring.custom-universe.example',
+      'ftp://monitoring.custom-universe.example',
+      'unix:///tmp/monitoring.sock',
+      'https://',
+      'https:///',
+      'https://:443',
+      'https://monitoring.custom-universe.example//',
+      'https://monitoring.custom-universe.example/v3',
+      'https://user@monitoring.custom-universe.example',
+      'user@monitoring.custom-universe.example:443',
+      'dns://monitoring.custom-universe.example',
+      'dns:///',
+      'dns:///:443',
+      'dns:///monitoring.custom-universe.example/',
+      'dns:///monitoring.custom-universe.example/v3',
+      'dns://8.8.8.8/',
+      'dns://user@8.8.8.8/monitoring.example',
+      'dns://[127.0.0.1]/monitoring.example',
+      'dns://dns.google/monitoring.custom-universe.example',
+      'dns://8.8.8.8:0/monitoring.custom-universe.example',
+      'dns://8.8.8.8:abc/monitoring.custom-universe.example',
+      'dns://[::1/monitoring.custom-universe.example',
+      'dns://::1/monitoring.custom-universe.example',
       ':443',
       'monitoring.custom-universe.example:',
       '::1',
@@ -283,6 +310,389 @@ describe('CustomExporter', () => {
       } else {
         process.env.SPANNER_MONITORING_HOST = prevHost;
       }
+    }
+  });
+
+  it('should propagate trimmed GOOGLE_CLOUD_UNIVERSE_DOMAIN and default empty env to googleapis.com in resolveExporterConfig', () => {
+    const prevUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    try {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '  env-tpc.example  ';
+      const trimmed = resolveExporterConfig({auth});
+      assert.strictEqual(trimmed.universeDomain, 'env-tpc.example');
+      assert.strictEqual(
+        trimmed.clientOptions.universeDomain,
+        'env-tpc.example',
+      );
+
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+      const empty = resolveExporterConfig({auth});
+      assert.strictEqual(empty.universeDomain, 'googleapis.com');
+      assert.strictEqual(empty.clientOptions.universeDomain, 'googleapis.com');
+
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      const unset = resolveExporterConfig({auth});
+      assert.strictEqual(unset.universeDomain, 'googleapis.com');
+      assert.strictEqual(unset.clientOptions.universeDomain, 'googleapis.com');
+    } finally {
+      if (prevUniverse === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverse;
+      }
+    }
+  });
+
+  it('should normalize whitespace-padded GOOGLE_CLOUD_UNIVERSE_DOMAIN for GAPIC clients', async () => {
+    const prevUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    try {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '  env-tpc.example  ';
+      const spanner = new Spanner({
+        projectId: PROJECT_ID,
+        disableBuiltInMetrics: true,
+      });
+      const instanceAdmin = spanner.getInstanceAdminClient();
+      try {
+        assert.strictEqual(
+          (instanceAdmin as any)._universeDomain,
+          'env-tpc.example',
+        );
+        assert.strictEqual(
+          (instanceAdmin as any)._servicePath,
+          'spanner.env-tpc.example',
+        );
+      } finally {
+        await instanceAdmin.close();
+      }
+    } finally {
+      if (prevUniverse === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverse;
+      }
+    }
+  });
+
+  it('should reject TPC credentials when universeDomain is omitted', async () => {
+    const prevUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    const prevDisable = process.env.SPANNER_DISABLE_BUILTIN_METRICS;
+    const prevEmulator = process.env.SPANNER_EMULATOR_HOST;
+    const prevMonitoring = process.env.SPANNER_MONITORING_HOST;
+    let spannerClient: v1.SpannerClient | undefined;
+    let metricsClient: any;
+    try {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      process.env.SPANNER_DISABLE_BUILTIN_METRICS = 'false';
+      delete process.env.SPANNER_EMULATOR_HOST;
+      delete process.env.SPANNER_MONITORING_HOST;
+      await MetricsTracerFactory.resetInstance();
+
+      const tpcJwt = new JWT({
+        email: 'sa@tpc.iam.gserviceaccount.com',
+        key: 'fake-key',
+        universeDomain: 'tpc.example',
+      });
+      const spanner = new Spanner({
+        projectId: PROJECT_ID,
+        authClient: tpcJwt,
+      });
+
+      spannerClient = new v1.SpannerClient(spanner.options as any);
+      await assert.rejects(
+        () => spannerClient!.initialize(),
+        /does not match the universe domain found in the credentials \(tpc\.example\)/,
+      );
+
+      const factory = MetricsTracerFactory.getInstance(
+        PROJECT_ID,
+        'googleapis.com',
+      );
+      assert.ok(factory);
+      metricsClient = (factory as any)._metricReaders[0]._exporter._client;
+      await assert.rejects(
+        () => metricsClient.initialize(),
+        /does not match the universe domain found in the credentials \(tpc\.example\)/,
+      );
+    } finally {
+      await spannerClient?.close().catch(() => {});
+      await metricsClient?.close().catch(() => {});
+      await MetricsTracerFactory.resetInstance();
+      if (prevUniverse === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverse;
+      }
+      if (prevDisable === undefined) {
+        delete process.env.SPANNER_DISABLE_BUILTIN_METRICS;
+      } else {
+        process.env.SPANNER_DISABLE_BUILTIN_METRICS = prevDisable;
+      }
+      if (prevEmulator === undefined) {
+        delete process.env.SPANNER_EMULATOR_HOST;
+      } else {
+        process.env.SPANNER_EMULATOR_HOST = prevEmulator;
+      }
+      if (prevMonitoring === undefined) {
+        delete process.env.SPANNER_MONITORING_HOST;
+      } else {
+        process.env.SPANNER_MONITORING_HOST = prevMonitoring;
+      }
+    }
+  });
+
+  it('should still reject TPC credentials when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', async () => {
+    const prevUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    const prevDisable = process.env.SPANNER_DISABLE_BUILTIN_METRICS;
+    const prevEmulator = process.env.SPANNER_EMULATOR_HOST;
+    const prevMonitoring = process.env.SPANNER_MONITORING_HOST;
+    let spannerClient: v1.SpannerClient | undefined;
+    let metricsClient: any;
+    try {
+      process.env.SPANNER_DISABLE_BUILTIN_METRICS = 'false';
+      delete process.env.SPANNER_EMULATOR_HOST;
+      delete process.env.SPANNER_MONITORING_HOST;
+
+      const {privateKey} = crypto.generateKeyPairSync('rsa', {
+        modulusLength: 2048,
+      });
+      const pem = privateKey.export({type: 'pkcs8', format: 'pem'}) as string;
+      const tpcCredentials = {
+        type: 'service_account',
+        client_email: 'sa@tpc.iam.gserviceaccount.com',
+        private_key: pem,
+        universe_domain: 'tpc.example',
+      };
+
+      for (const rawEnv of ['', '   ']) {
+        await MetricsTracerFactory.resetInstance();
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = rawEnv;
+
+        const spanner = new Spanner({
+          projectId: PROJECT_ID,
+          credentials: tpcCredentials,
+        });
+
+        spannerClient = new v1.SpannerClient(spanner.options as any);
+        await assert.rejects(
+          () => spannerClient!.initialize(),
+          /does not match the universe domain found in the credentials \(tpc\.example\)/,
+        );
+
+        const factory = MetricsTracerFactory.getInstance(
+          PROJECT_ID,
+          'googleapis.com',
+        );
+        assert.ok(factory);
+        metricsClient = (factory as any)._metricReaders[0]._exporter._client;
+        await assert.rejects(
+          () => metricsClient.initialize(),
+          /does not match the universe domain found in the credentials \(tpc\.example\)/,
+        );
+
+        await spannerClient.close().catch(() => {});
+        await metricsClient.close().catch(() => {});
+        spannerClient = undefined;
+        metricsClient = undefined;
+      }
+    } finally {
+      await spannerClient?.close().catch(() => {});
+      await metricsClient?.close().catch(() => {});
+      await MetricsTracerFactory.resetInstance();
+      if (prevUniverse === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverse;
+      }
+      if (prevDisable === undefined) {
+        delete process.env.SPANNER_DISABLE_BUILTIN_METRICS;
+      } else {
+        process.env.SPANNER_DISABLE_BUILTIN_METRICS = prevDisable;
+      }
+      if (prevEmulator === undefined) {
+        delete process.env.SPANNER_EMULATOR_HOST;
+      } else {
+        process.env.SPANNER_EMULATOR_HOST = prevEmulator;
+      }
+      if (prevMonitoring === undefined) {
+        delete process.env.SPANNER_MONITORING_HOST;
+      } else {
+        process.env.SPANNER_MONITORING_HOST = prevMonitoring;
+      }
+    }
+  });
+
+  it('should normalize https:// monitoring endpoints for MetricServiceClient', () => {
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint('https://monitoring.custom-universe.example'),
+      {apiEndpoint: 'monitoring.custom-universe.example'},
+    );
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint(
+        'https://monitoring.custom-universe.example:8443',
+      ),
+      {apiEndpoint: 'monitoring.custom-universe.example', port: 8443},
+    );
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint('HTTPS://monitoring.custom-universe.example/'),
+      {apiEndpoint: 'monitoring.custom-universe.example'},
+    );
+    assert.deepStrictEqual(parseMonitoringEndpoint('https://[::1]/'), {
+      apiEndpoint: '[::1]',
+    });
+    assert.deepStrictEqual(parseMonitoringEndpoint('https://[::1]:8443'), {
+      apiEndpoint: '[::1]',
+      port: 8443,
+    });
+    assert.deepStrictEqual(parseMonitoringEndpoint('https://[::1]:8443/'), {
+      apiEndpoint: '[::1]',
+      port: 8443,
+    });
+
+    const exporter = new CloudMonitoringMetricsExporter(
+      {auth, apiEndpoint: 'https://monitoring.custom-universe.example:8443'},
+      PROJECT_ID,
+    );
+    assert.strictEqual(
+      (exporter as any)._client._opts.servicePath,
+      'monitoring.custom-universe.example',
+    );
+    assert.strictEqual((exporter as any)._client._opts.port, 8443);
+  });
+
+  it('should normalize dns:/// monitoring endpoints to canonical host and port', () => {
+    const bare = parseMonitoringEndpoint(
+      'monitoring.custom-universe.example:8443',
+    );
+    const dnsNoPort = parseMonitoringEndpoint(
+      'dns:///monitoring.custom-universe.example',
+    );
+    const dnsWithPort = parseMonitoringEndpoint(
+      'dns:///monitoring.custom-universe.example:8443',
+    );
+    const dnsIpv6 = parseMonitoringEndpoint('DNS:///[::1]:8443');
+
+    assert.deepStrictEqual(dnsNoPort, {
+      apiEndpoint: 'monitoring.custom-universe.example',
+    });
+    assert.deepStrictEqual(dnsWithPort, {
+      apiEndpoint: 'monitoring.custom-universe.example',
+      port: 8443,
+    });
+    assert.deepStrictEqual(dnsIpv6, {
+      apiEndpoint: '[::1]',
+      port: 8443,
+    });
+    assert.strictEqual(
+      formatMonitoringTargetKey(dnsWithPort),
+      formatMonitoringTargetKey(bare),
+    );
+
+    const exporter = new CloudMonitoringMetricsExporter(
+      {auth, apiEndpoint: 'dns:///monitoring.custom-universe.example:8443'},
+      PROJECT_ID,
+    );
+    assert.strictEqual(
+      (exporter as any)._client._opts.servicePath,
+      'monitoring.custom-universe.example',
+    );
+    assert.strictEqual((exporter as any)._client._opts.port, 8443);
+  });
+
+  it('should preserve validated IP authority in dns://<authority>/ monitoring endpoints', async () => {
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint(
+        'dns://8.8.8.8/monitoring.custom-universe.example',
+      ),
+      {apiEndpoint: 'dns://8.8.8.8/monitoring.custom-universe.example'},
+    );
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint('DNS://8.8.8.8/monitoring.example'),
+      {apiEndpoint: 'dns://8.8.8.8/monitoring.example'},
+    );
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint(
+        'dns://8.8.8.8:53/monitoring.custom-universe.example:8443',
+      ),
+      {
+        apiEndpoint: 'dns://8.8.8.8:53/monitoring.custom-universe.example',
+        port: 8443,
+      },
+    );
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint(
+        'dns://[2001:4860:4860::8888]/monitoring.custom-universe.example',
+      ),
+      {
+        apiEndpoint:
+          'dns://[2001:4860:4860::8888]/monitoring.custom-universe.example',
+      },
+    );
+    assert.deepStrictEqual(
+      parseMonitoringEndpoint('dns://[2001:4860:4860::8888]:53/[::1]:8443'),
+      {
+        apiEndpoint: 'dns://[2001:4860:4860::8888]:53/[::1]',
+        port: 8443,
+      },
+    );
+
+    const hermeticAuth = new GoogleAuth();
+    sinon.stub(hermeticAuth, 'getUniverseDomain').resolves('googleapis.com');
+    sinon.stub(hermeticAuth, 'getClient').resolves({
+      getRequestHeaders: async () => new Headers(),
+    } as any);
+    const exporter = new CloudMonitoringMetricsExporter(
+      {
+        auth: hermeticAuth,
+        apiEndpoint: 'dns://8.8.8.8/monitoring.custom-universe.example:8443',
+      },
+      PROJECT_ID,
+    );
+    const client = (exporter as any)._client;
+    try {
+      const stub = await client.initialize();
+      assert.strictEqual(
+        stub.getChannel().getTarget(),
+        'dns://8.8.8.8/monitoring.custom-universe.example:8443',
+      );
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('should reject malformed bracketed IPv6 dns://<authority>/ endpoints', () => {
+    assert.throws(
+      () =>
+        parseMonitoringEndpoint(
+          'dns://[zzz]/monitoring.custom-universe.example',
+        ),
+      /invalid DNS authority: \[zzz\]/,
+    );
+    assert.throws(
+      () =>
+        parseMonitoringEndpoint(
+          'dns://[2001:4860:4860::8888]:0/monitoring.custom-universe.example',
+        ),
+      /Invalid monitoring endpoint port: 0/,
+    );
+    assert.throws(
+      () =>
+        parseMonitoringEndpoint(
+          'dns://[2001:4860:4860::8888]x53/monitoring.custom-universe.example',
+        ),
+      /unexpected characters after IPv6 bracket/,
+    );
+  });
+
+  it('should reject bare http:/https: prefixes without // case-insensitively', () => {
+    for (const bad of [
+      'http:8080',
+      'HTTPS:443',
+      'Http:monitoring.custom-universe.example',
+    ]) {
+      assert.throws(
+        () => parseMonitoringEndpoint(bad),
+        /Unsupported monitoring endpoint scheme/,
+        `Expected ${bad} to be rejected as an unsupported scheme`,
+      );
     }
   });
 });

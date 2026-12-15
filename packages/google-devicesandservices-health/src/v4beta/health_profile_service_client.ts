@@ -396,17 +396,25 @@ export class HealthProfileServiceClient {
   static get scopes() {
     return [
       'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',
+      'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly',
       'https://www.googleapis.com/auth/googlehealth.ecg.readonly',
       'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly',
+      'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly',
       'https://www.googleapis.com/auth/googlehealth.irn.readonly',
+      'https://www.googleapis.com/auth/googlehealth.location.readonly',
       'https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly',
+      'https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly',
       'https://www.googleapis.com/auth/googlehealth.mindfulness.readonly',
+      'https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly',
+      'https://www.googleapis.com/auth/googlehealth.nutrition.writeonly',
       'https://www.googleapis.com/auth/googlehealth.profile.readonly',
       'https://www.googleapis.com/auth/googlehealth.profile.writeonly',
       'https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly',
+      'https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly',
       'https://www.googleapis.com/auth/googlehealth.settings.readonly',
       'https://www.googleapis.com/auth/googlehealth.settings.writeonly',
       'https://www.googleapis.com/auth/googlehealth.sleep.readonly',
+      'https://www.googleapis.com/auth/googlehealth.sleep.writeonly',
     ];
   }
 
@@ -864,6 +872,9 @@ export class HealthProfileServiceClient {
   }
   /**
    * Updates the user's settings details.
+   *
+   * Setting enum fields to `*_UNSPECIFIED` values is not supported and returns
+   * an `INVALID_ARGUMENT` error.
    *
    * @param {Object} request
    *   The request object that will be sent.

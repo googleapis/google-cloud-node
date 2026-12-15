@@ -433,6 +433,9 @@ export namespace google {
 
                     /** AuthProvider workloadIds */
                     workloadIds?: (string[]|null);
+
+                    /** AuthProvider policyMember */
+                    policyMember?: (google.iam.v1.IResourcePolicyMember|null);
                 }
 
                 /** Represents an AuthProvider. */
@@ -479,6 +482,9 @@ export namespace google {
 
                     /** AuthProvider workloadIds. */
                     public workloadIds: string[];
+
+                    /** AuthProvider policyMember. */
+                    public policyMember?: (google.iam.v1.IResourcePolicyMember|null);
 
                     /**
                      * Creates a new AuthProvider instance using the specified properties.
@@ -709,6 +715,9 @@ export namespace google {
 
                     /** ThreeLeggedOAuth defaultContinueUri */
                     defaultContinueUri?: (string|null);
+
+                    /** ThreeLeggedOAuth clientSecretSecretVersion */
+                    clientSecretSecretVersion?: (string|null);
                 }
 
                 /** Represents a ThreeLeggedOAuth. */
@@ -740,6 +749,9 @@ export namespace google {
 
                     /** ThreeLeggedOAuth defaultContinueUri. */
                     public defaultContinueUri: string;
+
+                    /** ThreeLeggedOAuth clientSecretSecretVersion. */
+                    public clientSecretSecretVersion: string;
 
                     /**
                      * Creates a new ThreeLeggedOAuth instance using the specified properties.
@@ -830,6 +842,9 @@ export namespace google {
 
                     /** TwoLeggedOAuth tokenUrl */
                     tokenUrl?: (string|null);
+
+                    /** TwoLeggedOAuth clientSecretSecretVersion */
+                    clientSecretSecretVersion?: (string|null);
                 }
 
                 /** Represents a TwoLeggedOAuth. */
@@ -849,6 +864,9 @@ export namespace google {
 
                     /** TwoLeggedOAuth tokenUrl. */
                     public tokenUrl: string;
+
+                    /** TwoLeggedOAuth clientSecretSecretVersion. */
+                    public clientSecretSecretVersion: string;
 
                     /**
                      * Creates a new TwoLeggedOAuth instance using the specified properties.
@@ -933,6 +951,9 @@ export namespace google {
 
                     /** ApiKeyParams apiKey */
                     apiKey?: (string|null);
+
+                    /** ApiKeyParams apiKeySecretVersion */
+                    apiKeySecretVersion?: (string|null);
                 }
 
                 /** Represents an ApiKeyParams. */
@@ -946,6 +967,9 @@ export namespace google {
 
                     /** ApiKeyParams apiKey. */
                     public apiKey: string;
+
+                    /** ApiKeyParams apiKeySecretVersion. */
+                    public apiKeySecretVersion: string;
 
                     /**
                      * Creates a new ApiKeyParams instance using the specified properties.
@@ -4171,6 +4195,9 @@ export namespace google {
 
                     /** AuthProvider workloadIds */
                     workloadIds?: (string[]|null);
+
+                    /** AuthProvider policyMember */
+                    policyMember?: (google.iam.v1.IResourcePolicyMember|null);
                 }
 
                 /** Represents an AuthProvider. */
@@ -4217,6 +4244,9 @@ export namespace google {
 
                     /** AuthProvider workloadIds. */
                     public workloadIds: string[];
+
+                    /** AuthProvider policyMember. */
+                    public policyMember?: (google.iam.v1.IResourcePolicyMember|null);
 
                     /**
                      * Creates a new AuthProvider instance using the specified properties.
@@ -4447,6 +4477,9 @@ export namespace google {
 
                     /** ThreeLeggedOAuth defaultContinueUri */
                     defaultContinueUri?: (string|null);
+
+                    /** ThreeLeggedOAuth clientSecretSecretVersion */
+                    clientSecretSecretVersion?: (string|null);
                 }
 
                 /** Represents a ThreeLeggedOAuth. */
@@ -4478,6 +4511,9 @@ export namespace google {
 
                     /** ThreeLeggedOAuth defaultContinueUri. */
                     public defaultContinueUri: string;
+
+                    /** ThreeLeggedOAuth clientSecretSecretVersion. */
+                    public clientSecretSecretVersion: string;
 
                     /**
                      * Creates a new ThreeLeggedOAuth instance using the specified properties.
@@ -4568,6 +4604,9 @@ export namespace google {
 
                     /** TwoLeggedOAuth tokenUrl */
                     tokenUrl?: (string|null);
+
+                    /** TwoLeggedOAuth clientSecretSecretVersion */
+                    clientSecretSecretVersion?: (string|null);
                 }
 
                 /** Represents a TwoLeggedOAuth. */
@@ -4587,6 +4626,9 @@ export namespace google {
 
                     /** TwoLeggedOAuth tokenUrl. */
                     public tokenUrl: string;
+
+                    /** TwoLeggedOAuth clientSecretSecretVersion. */
+                    public clientSecretSecretVersion: string;
 
                     /**
                      * Creates a new TwoLeggedOAuth instance using the specified properties.
@@ -4671,6 +4713,9 @@ export namespace google {
 
                     /** ApiKeyParams apiKey */
                     apiKey?: (string|null);
+
+                    /** ApiKeyParams apiKeySecretVersion */
+                    apiKeySecretVersion?: (string|null);
                 }
 
                 /** Represents an ApiKeyParams. */
@@ -4684,6 +4729,9 @@ export namespace google {
 
                     /** ApiKeyParams apiKey. */
                     public apiKey: string;
+
+                    /** ApiKeyParams apiKeySecretVersion. */
+                    public apiKeySecretVersion: string;
 
                     /**
                      * Creates a new ApiKeyParams instance using the specified properties.
@@ -15339,6 +15387,117 @@ export namespace google {
              * @returns The default type url
              */
             public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+    }
+
+    /** Namespace iam. */
+    namespace iam {
+
+        /** Namespace v1. */
+        namespace v1 {
+
+            /** Properties of a ResourcePolicyMember. */
+            interface IResourcePolicyMember {
+
+                /** ResourcePolicyMember iamPolicyNamePrincipal */
+                iamPolicyNamePrincipal?: (string|null);
+
+                /** ResourcePolicyMember iamPolicyUidPrincipal */
+                iamPolicyUidPrincipal?: (string|null);
+            }
+
+            /** Represents a ResourcePolicyMember. */
+            class ResourcePolicyMember implements IResourcePolicyMember {
+
+                /**
+                 * Constructs a new ResourcePolicyMember.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.iam.v1.IResourcePolicyMember);
+
+                /** ResourcePolicyMember iamPolicyNamePrincipal. */
+                public iamPolicyNamePrincipal: string;
+
+                /** ResourcePolicyMember iamPolicyUidPrincipal. */
+                public iamPolicyUidPrincipal: string;
+
+                /**
+                 * Creates a new ResourcePolicyMember instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ResourcePolicyMember instance
+                 */
+                public static create(properties?: google.iam.v1.IResourcePolicyMember): google.iam.v1.ResourcePolicyMember;
+
+                /**
+                 * Encodes the specified ResourcePolicyMember message. Does not implicitly {@link google.iam.v1.ResourcePolicyMember.verify|verify} messages.
+                 * @param message ResourcePolicyMember message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.iam.v1.IResourcePolicyMember, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ResourcePolicyMember message, length delimited. Does not implicitly {@link google.iam.v1.ResourcePolicyMember.verify|verify} messages.
+                 * @param message ResourcePolicyMember message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.iam.v1.IResourcePolicyMember, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ResourcePolicyMember message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns ResourcePolicyMember
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.iam.v1.ResourcePolicyMember;
+
+                /**
+                 * Decodes a ResourcePolicyMember message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ResourcePolicyMember
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.iam.v1.ResourcePolicyMember;
+
+                /**
+                 * Verifies a ResourcePolicyMember message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ResourcePolicyMember message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns ResourcePolicyMember
+                 */
+                public static fromObject(object: { [k: string]: any }): google.iam.v1.ResourcePolicyMember;
+
+                /**
+                 * Creates a plain object from a ResourcePolicyMember message. Also converts values to other types if specified.
+                 * @param message ResourcePolicyMember
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.iam.v1.ResourcePolicyMember, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ResourcePolicyMember to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ResourcePolicyMember
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
         }
     }
 }
