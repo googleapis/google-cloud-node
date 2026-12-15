@@ -396,7 +396,10 @@ export class GrpcClient {
     );
     opts.universeDomain = universeDomain;
     if (!shouldSkipUniverseValidation(authClient)) {
-      const universeFromAuth = authClient.universeDomain;
+      const universeFromAuth =
+        this.auth && 'getUniverseDomain' in this.auth
+          ? await this.auth.getUniverseDomain()
+          : authClient.universeDomain;
       if (universeFromAuth && universeDomain !== universeFromAuth) {
         throw new Error(
           `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
