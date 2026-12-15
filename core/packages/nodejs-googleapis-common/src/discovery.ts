@@ -24,6 +24,80 @@ export type EndpointCreator = (options: GlobalOptions, google: {}) => Endpoint;
 
 const readFile = util.promisify(fs.readFile);
 
+const DISCOVERY_REQUEST_OPTION_KEYS = new Set<string>([
+  // GlobalOptions
+  'auth',
+  'universeDomain',
+  'universe_domain',
+  // MethodOptions
+  'apiVersion',
+  'rootUrl',
+  'http2',
+  'userAgentDirectives',
+  // GaxiosOptions / RequestInit
+  'adapter',
+  'agent',
+  'baseURL',
+  'body',
+  'cache',
+  'cert',
+  'credentials',
+  'data',
+  'errorRedactor',
+  'fetchImplementation',
+  'follow',
+  'headers',
+  'integrity',
+  'keepalive',
+  'maxContentLength',
+  'maxRedirects',
+  'method',
+  'mode',
+  'multipart',
+  'noProxy',
+  'onUploadProgress',
+  'params',
+  'paramsSerializer',
+  'proxy',
+  'redirect',
+  'referrer',
+  'referrerPolicy',
+  'responseType',
+  'retry',
+  'retryConfig',
+  'signal',
+  'size',
+  'timeout',
+  'url',
+  'validateStatus',
+]);
+
+function applyEnvUniverseDomain(discoveryUrl: string): string {
+  const universeDomainEnvVar =
+    typeof process === 'object' && typeof process.env === 'object'
+      ? process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN']
+      : undefined;
+  if (!universeDomainEnvVar || universeDomainEnvVar === 'googleapis.com') {
+    return discoveryUrl;
+  }
+  try {
+    const parsed = new URL(discoveryUrl);
+    if (
+      parsed.hostname === 'googleapis.com' ||
+      parsed.hostname.endsWith('.googleapis.com')
+    ) {
+      parsed.hostname = parsed.hostname.replace(
+        /googleapis\.com$/,
+        () => universeDomainEnvVar,
+      );
+      return parsed.toString();
+    }
+  } catch {
+    // Leave non-URL inputs unchanged.
+  }
+  return discoveryUrl;
+}
+
 export interface DiscoveryOptions {
   includePrivate?: boolean;
   debug?: boolean;
@@ -48,9 +122,10 @@ export class Discovery {
    * @param schema The schema from which to generate the Endpoint.
    * @return A function that creates an endpoint.
    */
-  private makeEndpoint(schema: Schema) {
-    return (options: {}) => {
+  private makeEndpoint(schema: Schema): EndpointCreator {
+    return (options: GlobalOptions, google?: {}) => {
       const ep = new Endpoint(options);
+      ep.google = google;
       ep.applySchema(ep, schema, schema, ep);
       return ep;
     };
@@ -74,7 +149,7 @@ export class Discovery {
       this.options.includePrivate ? {} : {'X-User-Ip': '0.0.0.0'},
     );
     const res = await this.transporter.request<Schemas>({
-      url: discoveryUrl,
+      url: applyEnvUniverseDomain(discoveryUrl),
       headers,
     });
     const items = res.data.items;
@@ -93,20 +168,28 @@ export class Discovery {
     for (const set of apis) {
       if (!apisIndex[set.api.name]) {
         versionIndex[set.api.name] = {};
-        apisIndex[set.api.name] = (options: ServiceOptions | string) => {
+        apisIndex[set.api.name] = function (
+          this: unknown,
+          options: ServiceOptions | string,
+        ) {
           const type = typeof options;
           let version: string;
+          let endpointOptions: GlobalOptions;
           if (type === 'string') {
             version = options as string;
-            options = {};
-          } else if (type === 'object') {
-            version = (options as ServiceOptions).version!;
-            delete (options as ServiceOptions).version;
+            endpointOptions = {};
+          } else if (type === 'object' && options !== null) {
+            const {version: optVersion, ...rest} = options as ServiceOptions;
+            version = optVersion!;
+            endpointOptions = rest;
           } else {
             throw new Error('Argument error: Accepts only string or object');
           }
           try {
-            const ep = set.endpointCreator(options as GlobalOptions, this);
+            const creator =
+              (version && versionIndex[set.api.name][version]) ||
+              set.endpointCreator;
+            const ep = creator(endpointOptions, this as {});
             return Object.freeze(ep); // create new & freeze
           } catch (e) {
             throw new Error(
@@ -132,7 +215,7 @@ export class Discovery {
    * @returns A promise that resolves with a function that creates the endpoint
    */
   async discoverAPI(
-    apiDiscoveryUrl: string | {url?: string},
+    apiDiscoveryUrl: string | ServiceOptions | {url?: string},
   ): Promise<EndpointCreator> {
     if (typeof apiDiscoveryUrl === 'string') {
       let isUrl = false;
@@ -148,22 +231,37 @@ export class Discovery {
         const file = await readFile(apiDiscoveryUrl, {encoding: 'utf8'});
         return this.makeEndpoint(JSON.parse(file));
       } else {
-        this.log('Requesting ' + apiDiscoveryUrl);
+        const requestUrl = applyEnvUniverseDomain(apiDiscoveryUrl);
+        this.log('Requesting ' + requestUrl);
         const res = await this.transporter.request<Schema>({
-          url: apiDiscoveryUrl,
+          url: requestUrl,
         });
         return this.makeEndpoint(res.data);
       }
     } else {
-      const options = apiDiscoveryUrl;
-      this.log('Requesting ' + options.url);
-      const url = options.url;
-      delete options.url;
+      const input = apiDiscoveryUrl as Record<string, unknown>;
+      this.log('Requesting ' + input.url);
+      const requestOptions: GlobalOptions = {method: 'GET'};
+      const queryParams: Record<string, unknown> = {};
+      const hasMtlsCert = input.cert !== undefined;
+      for (const [key, value] of Object.entries(input)) {
+        if (
+          DISCOVERY_REQUEST_OPTION_KEYS.has(key) ||
+          (key === 'key' && hasMtlsCert)
+        ) {
+          if (key === 'method' && value === undefined) {
+            continue;
+          }
+          (requestOptions as Record<string, unknown>)[key] = value;
+        } else {
+          queryParams[key] = value;
+        }
+      }
       const parameters: APIRequestParams = {
-        options: {url, method: 'GET'},
+        options: requestOptions,
         requiredParams: [],
         pathParams: [],
-        params: options,
+        params: queryParams,
         context: {google: {_options: {}}, _options: {}},
       };
       const res = await createAPIRequest(parameters);
