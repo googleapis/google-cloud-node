@@ -100,7 +100,7 @@ export class UserRefreshClient extends OAuth2Client {
   async fetchIdToken(targetAudience: string): Promise<string> {
     const opts: GaxiosOptions = {
       ...UserRefreshClient.RETRY_CONFIG,
-      url: this.endpoints.oauth2TokenUrl,
+      url: this.getEndpoint('oauth2TokenUrl'),
       method: 'POST',
       data: new URLSearchParams({
         client_id: this._clientId,
@@ -172,7 +172,7 @@ export class UserRefreshClient extends OAuth2Client {
     callback?: (err?: Error) => void,
   ): void | Promise<void> {
     if (callback) {
-      this.fromStreamAsync(inputStream).then(() => callback(), callback);
+      void this.fromStreamAsync(inputStream).then(() => callback(), callback);
     } else {
       return this.fromStreamAsync(inputStream);
     }
