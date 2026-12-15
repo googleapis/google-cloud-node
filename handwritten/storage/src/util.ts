@@ -737,7 +737,7 @@ export async function assertUniverseDomain(
 export async function assertUniverseDomainIfKnown(
   auth: object | undefined,
   universeDomain: string,
-) {
+): Promise<void> {
   try {
     await assertUniverseDomain(auth, universeDomain);
   } catch (e) {
@@ -755,6 +755,7 @@ export async function assertUniverseDomainIfKnown(
  * @param universeDomain The universe domain the client is configured for.
  * @param data The data to sign.
  * @param endpoint A custom signing endpoint.
+ * @returns The signature returned by `auth.sign`.
  * @private
  * @internal
  */
@@ -763,7 +764,7 @@ export async function signBlob(
   universeDomain: string,
   data: string,
   endpoint?: string,
-) {
+): Promise<string> {
   const normalizedUniverse = await assertUniverseDomain(auth, universeDomain);
   return auth.sign(
     data,
