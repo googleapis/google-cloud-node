@@ -224,6 +224,7 @@ describe('Transfer Manager', () => {
       let actualDestination: string | undefined;
 
       const file = new File(bucket, filename);
+      sandbox.stub(fsp, 'mkdir').resolves();
       sandbox.stub(file, 'download').callsFake(async options => {
         actualDestination = (options as DownloadOptions).destination;
         return [Buffer.alloc(0)] as DownloadResponse;
@@ -246,6 +247,7 @@ describe('Transfer Manager', () => {
       let actualDestination: string | undefined;
 
       const file = new File(bucket, filename);
+      sandbox.stub(fsp, 'mkdir').resolves();
       sandbox.stub(file, 'download').callsFake(async options => {
         actualDestination = (options as DownloadOptions).destination;
         return [Buffer.alloc(0)] as DownloadResponse;
@@ -268,6 +270,7 @@ describe('Transfer Manager', () => {
       let actualDestination: string | undefined;
 
       const file = new File(bucket, filename);
+      sandbox.stub(fsp, 'mkdir').resolves();
       sandbox.stub(file, 'download').callsFake(async options => {
         actualDestination = (options as DownloadOptions).destination;
         return [Buffer.alloc(0)] as DownloadResponse;
