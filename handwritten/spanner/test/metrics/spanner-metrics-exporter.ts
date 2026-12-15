@@ -854,7 +854,7 @@ describe('CustomExporter', () => {
     });
   });
 
-  it('should isolate SpannerClient and MetricServiceClient sharing caller options.auth, preserve keyFile and scoped JWT metadata, and enforce TPC universe validation', async () => {
+  it('should isolate SpannerClient and MetricServiceClient sharing caller options.auth, preserve keyFile and scoped JWT metadata, and enforce universe validation', async () => {
     await withMetricsEnv(async () => {
       const {privateKey} = crypto.generateKeyPairSync('rsa', {
         modulusLength: 2048,
@@ -1075,15 +1075,15 @@ describe('CustomExporter', () => {
         metricsClient = undefined;
       }
 
-      // 4. Caller GoogleAuth with TPC credentials still rejects universe mismatch when Spanner omits universeDomain,
-      // and matches when both configure the same TPC universeDomain.
-      const tpcCredentials = {
+      // 4. Caller GoogleAuth with non-default universe credentials still rejects universe mismatch when Spanner omits universeDomain,
+      // and matches when both configure the same universeDomain.
+      const universeCredentials = {
         ...saCredentials,
-        universe_domain: 'tpc.example',
+        universe_domain: 'my-universe.example',
       };
       await MetricsTracerFactory.resetInstance();
       try {
-        const callerAuth = new GoogleAuth({credentials: tpcCredentials});
+        const callerAuth = new GoogleAuth({credentials: universeCredentials});
         new Spanner({projectId: PROJECT_ID, auth: callerAuth});
         const factory = MetricsTracerFactory.getInstance(
           PROJECT_ID,
@@ -1093,7 +1093,7 @@ describe('CustomExporter', () => {
         metricsClient = (factory as any)._metricReaders[0]._exporter._client;
         await assert.rejects(
           () => metricsClient.initialize(),
-          /does not match the universe domain found in the credentials \(tpc\.example\)/,
+          /does not match the universe domain found in the credentials \(my-universe\.example\)/,
         );
       } finally {
         await metricsClient?.close().catch(() => {});
@@ -1103,23 +1103,23 @@ describe('CustomExporter', () => {
       await MetricsTracerFactory.resetInstance();
       try {
         const callerAuth = new GoogleAuth({
-          credentials: tpcCredentials,
-          universeDomain: 'tpc.example',
+          credentials: universeCredentials,
+          universeDomain: 'my-universe.example',
         });
         new Spanner({
           projectId: PROJECT_ID,
           auth: callerAuth,
-          universeDomain: 'tpc.example',
+          universeDomain: 'my-universe.example',
         });
         const factory = MetricsTracerFactory.getInstance(
           PROJECT_ID,
-          'tpc.example',
+          'my-universe.example',
         );
         assert.ok(factory);
         metricsClient = (factory as any)._metricReaders[0]._exporter._client;
         assert.strictEqual(
           await metricsClient.auth.getUniverseDomain(),
-          'tpc.example',
+          'my-universe.example',
         );
         await assert.doesNotReject(() => metricsClient.initialize());
       } finally {
@@ -1128,12 +1128,12 @@ describe('CustomExporter', () => {
     });
   });
 
-  it('should reject TPC credentials when universeDomain is omitted and forward explicit universeDomain', async () => {
+  it('should reject non-default universe credentials when universeDomain is omitted and forward explicit universeDomain', async () => {
     await withMetricsEnv(async () => {
-      const tpcJwt = new JWT({
-        email: 'sa@tpc.iam.gserviceaccount.com',
+      const universeJwt = new JWT({
+        email: 'sa@proj.iam.gserviceaccount.com',
         key: 'fake-key',
-        universeDomain: 'tpc.example',
+        universeDomain: 'my-universe.example',
       });
 
       let spannerClient: v1.SpannerClient | undefined;
@@ -1141,13 +1141,13 @@ describe('CustomExporter', () => {
       try {
         const spanner = new Spanner({
           projectId: PROJECT_ID,
-          authClient: tpcJwt,
+          authClient: universeJwt,
           scopes: ['https://www.googleapis.com/auth/spanner.data'],
         });
         spannerClient = new v1.SpannerClient(spanner.options as any);
         await assert.rejects(
           () => spannerClient!.initialize(),
-          /does not match the universe domain found in the credentials \(tpc\.example\)/,
+          /does not match the universe domain found in the credentials \(my-universe\.example\)/,
         );
         const factory = MetricsTracerFactory.getInstance(
           PROJECT_ID,
@@ -1157,7 +1157,7 @@ describe('CustomExporter', () => {
         metricsClient = (factory as any)._metricReaders[0]._exporter._client;
         await assert.rejects(
           () => metricsClient.initialize(),
-          /does not match the universe domain found in the credentials \(tpc\.example\)/,
+          /does not match the universe domain found in the credentials \(my-universe\.example\)/,
         );
       } finally {
         await spannerClient?.close().catch(() => {});
@@ -1165,30 +1165,30 @@ describe('CustomExporter', () => {
       }
 
       await MetricsTracerFactory.resetInstance();
-      let tpcMetricsClient: any;
+      let altMetricsClient: any;
       try {
         new Spanner({
           projectId: PROJECT_ID,
-          authClient: tpcJwt,
-          universeDomain: 'tpc.example',
+          authClient: universeJwt,
+          universeDomain: 'my-universe.example',
         });
-        const tpcFactory = MetricsTracerFactory.getInstance(
+        const altFactory = MetricsTracerFactory.getInstance(
           PROJECT_ID,
-          'tpc.example',
+          'my-universe.example',
         );
-        assert.ok(tpcFactory);
-        tpcMetricsClient = (tpcFactory as any)._metricReaders[0]._exporter
+        assert.ok(altFactory);
+        altMetricsClient = (altFactory as any)._metricReaders[0]._exporter
           ._client;
-        const resolvedJwt = (await tpcMetricsClient.auth.getClient()) as JWT;
-        assert.notStrictEqual(resolvedJwt, tpcJwt);
-        assert.strictEqual(resolvedJwt.universeDomain, 'tpc.example');
+        const resolvedJwt = (await altMetricsClient.auth.getClient()) as JWT;
+        assert.notStrictEqual(resolvedJwt, universeJwt);
+        assert.strictEqual(resolvedJwt.universeDomain, 'my-universe.example');
         assert.strictEqual(
-          await tpcMetricsClient.auth.getUniverseDomain(),
-          'tpc.example',
+          await altMetricsClient.auth.getUniverseDomain(),
+          'my-universe.example',
         );
-        await assert.doesNotReject(() => tpcMetricsClient.initialize());
+        await assert.doesNotReject(() => altMetricsClient.initialize());
       } finally {
-        await tpcMetricsClient?.close().catch(() => {});
+        await altMetricsClient?.close().catch(() => {});
       }
     });
   });
@@ -1213,7 +1213,7 @@ describe('CustomExporter', () => {
         const spanner = new Spanner({
           projectId: PROJECT_ID,
           credentials: defaultUniverseCreds,
-          universeDomain: 'wrong-tpc.example',
+          universeDomain: 'wrong-universe.example',
         });
         assert.strictEqual(
           await spanner.auth.getUniverseDomain(),
@@ -1226,7 +1226,7 @@ describe('CustomExporter', () => {
         );
         const factory = MetricsTracerFactory.getInstance(
           PROJECT_ID,
-          'wrong-tpc.example',
+          'wrong-universe.example',
         );
         assert.ok(factory);
         mismatchMetricsClient = (factory as any)._metricReaders[0]._exporter
@@ -1255,11 +1255,11 @@ describe('CustomExporter', () => {
         new Spanner({
           projectId: PROJECT_ID,
           authClient: defaultJwt,
-          universe_domain: 'wrong-tpc.example',
+          universe_domain: 'wrong-universe.example',
         });
         const factory = MetricsTracerFactory.getInstance(
           PROJECT_ID,
-          'wrong-tpc.example',
+          'wrong-universe.example',
         );
         assert.ok(factory);
         jwtMismatchMetricsClient = (factory as any)._metricReaders[0]._exporter

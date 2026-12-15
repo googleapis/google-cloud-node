@@ -25,7 +25,7 @@ import {
 } from './helper';
 import {promisifyAll} from '@google-cloud/promisify';
 import * as extend from 'extend';
-import {GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
+import {Compute, GoogleAuth, GoogleAuthOptions, JWT} from 'google-auth-library';
 import * as path from 'path';
 import {common as p} from 'protobufjs';
 import * as streamEvents from 'stream-events';
@@ -258,26 +258,6 @@ export type TranslateEnumKeys<
 
 const METRICS_SCOPES = ['https://www.googleapis.com/auth/monitoring.write'];
 
-interface JwtLikeClient {
-  scopes?: string | string[];
-  createScoped(scopes?: string | string[]): GoogleAuthOptions['authClient'];
-}
-
-/**
- * Checks whether `client` is a `JWT`-compatible auth client supporting
- * `createScoped()`.
- *
- * @param client Candidate auth client.
- * @returns `true` if `client` supports `createScoped()`.
- */
-function isJwtLike(client: unknown): client is JwtLikeClient {
-  return (
-    typeof client === 'object' &&
-    client !== null &&
-    typeof (client as JwtLikeClient).createScoped === 'function'
-  );
-}
-
 /**
  * Returns a fresh copy of a `JWT` auth client so the caller's instance is not
  * mutated. Already-scoped `JWT`s are re-scoped to `scopes` (for metrics),
@@ -292,47 +272,12 @@ function cloneAuthClient(
   client: GoogleAuthOptions['authClient'],
   scopes: string[],
 ): GoogleAuthOptions['authClient'] {
-  if (!isJwtLike(client)) {
+  if (!(client instanceof JWT)) {
     return client;
   }
   // Matches private JWT.hasUserScopes(); unscoped JWTs must stay self-signed
   // (jwtclient.js:73) rather than switching to OAuth2 token exchange.
   return client.createScoped(client.scopes?.length ? scopes : client.scopes);
-}
-
-/**
- * Checks whether `value` is a `GoogleAuth` instance (or a structurally
- * compatible `GoogleAuth` from another install or realm).
- *
- * @param value Candidate auth object.
- * @returns `true` if `value` is `GoogleAuth`-compatible.
- */
-function isGoogleAuthLike(value: unknown): value is GoogleAuth {
-  if (value instanceof GoogleAuth) {
-    return true;
-  }
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as {getClient?: unknown}).getClient === 'function' &&
-    typeof (value as {getProjectId?: unknown}).getProjectId === 'function'
-  );
-}
-
-/**
- * Checks whether `client` is a default GCE/Cloud Run `Compute` metadata client
- * (`serviceAccountEmail === 'default'`).
- *
- * @param client Candidate auth client.
- * @returns `true` if `client` is a default `Compute` client.
- */
-function isDefaultCompute(client: unknown): boolean {
-  return (
-    typeof client === 'object' &&
-    client !== null &&
-    (client as {serviceAccountEmail?: unknown}).serviceAccountEmail ===
-      'default'
-  );
 }
 
 /**
@@ -363,7 +308,10 @@ function cloneGoogleAuth(auth: GoogleAuth, scopes: string[]): GoogleAuth {
     authOpts.keyFilename = keyFilename;
   } else if (
     auth.cachedCredential &&
-    !isDefaultCompute(auth.cachedCredential)
+    !(
+      auth.cachedCredential instanceof Compute &&
+      auth.cachedCredential.serviceAccountEmail === 'default'
+    )
   ) {
     authOpts.authClient = cloneAuthClient(auth.cachedCredential, scopes);
   }
@@ -714,9 +662,7 @@ class Spanner extends GrpcService {
 
     this._isInSecureCredentials = options.sslCreds?._isSecure() === false;
     this.options = options;
-    this.auth = isGoogleAuthLike(options.auth)
-      ? options.auth
-      : new GoogleAuth(toGoogleAuthOptions(options));
+    this.auth = options.auth ?? new GoogleAuth(toGoogleAuthOptions(options));
     this.clients_ = new Map();
     this.instances_ = new Map();
     this.instanceConfigs_ = new Map();
@@ -2003,11 +1949,11 @@ class Spanner extends GrpcService {
   private _createMetricsAuth(): GoogleAuth {
     const opts = this.options as SpannerOptions;
 
-    if (isGoogleAuthLike(opts.auth)) {
+    if (opts.auth) {
       return cloneGoogleAuth(opts.auth, METRICS_SCOPES);
     }
     const authOpts = toGoogleAuthOptions(opts);
-    if (isJwtLike(opts.authClient)) {
+    if (opts.authClient instanceof JWT) {
       return new GoogleAuth({
         ...authOpts,
         authClient: cloneAuthClient(opts.authClient, METRICS_SCOPES),

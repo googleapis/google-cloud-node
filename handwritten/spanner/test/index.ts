@@ -27,7 +27,7 @@ import {PreciseDate} from '@google-cloud/precise-date';
 import {hasProjectIdToken, replaceProjectIdToken} from '../src/helper';
 import * as pfy from '@google-cloud/promisify';
 import {grpc} from 'google-gax';
-import {JWT, OAuth2Client} from 'google-auth-library';
+import {Compute, JWT, OAuth2Client} from 'google-auth-library';
 import * as sinon from 'sinon';
 import * as spnr from '../src';
 import {
@@ -1431,17 +1431,8 @@ describe('Spanner', () => {
       );
     });
 
-    it('should accept structural GoogleAuth on options.auth and derive isolated metrics auth from its credential source', async () => {
-      // Non-auth object falls back to a Spanner-built GoogleAuth.
-      await MetricsTracerFactory.resetInstance();
-      recordedExporterCalls = [];
-      const badAuth = {notAnAuth: true};
-      const fallbackSpanner = new Spanner(
-        asAny({projectId: 'bad-auth', auth: badAuth}),
-      );
-      assert.notStrictEqual(fallbackSpanner.auth, badAuth);
-
-      // Structural GoogleAuth-like with jsonContent and clientOptions.
+    it('should derive isolated metrics auth from caller options.auth credential source', async () => {
+      // Caller GoogleAuth with jsonContent and clientOptions.
       await MetricsTracerFactory.resetInstance();
       recordedExporterCalls = [];
       const jsonCreds = {client_email: 'sa@p.iam', private_key: 'k'};
@@ -1553,36 +1544,23 @@ describe('Spanner', () => {
       ]);
     });
 
-    it('should reject partial structural auth objects and primitives on options.auth and isolate caller clientOptions from mutation', async () => {
-      for (const invalidAuth of [
-        null,
-        'not-auth',
-        42,
-        {getClient: async () => ({})},
-        {getProjectId: () => Promise.resolve('p')},
-      ]) {
-        await MetricsTracerFactory.resetInstance();
-        recordedExporterCalls = [];
-        const spanner = new Spanner(
-          asAny({projectId: 'invalid-auth-edge', auth: invalidAuth}),
-        );
-        assert.notStrictEqual(spanner.auth, invalidAuth);
-        assert.strictEqual(recordedExporterCalls.length, 1);
-      }
-
+    it('should isolate caller clientOptions from mutation and refresh default Compute credentials', async () => {
       // Shallow-copied clientOptions prevents downstream mutation of callerAuth.clientOptions.
       await MetricsTracerFactory.resetInstance();
       recordedExporterCalls = [];
       const callerClientOptions: Record<string, unknown> = {
         quotaProjectId: 'qp-orig',
       };
-      const structuralAuth = {
+      const callerAuthWithClientOpts = {
         getClient: async () => ({}),
         getProjectId: () => Promise.resolve('client-opts-isolation'),
         clientOptions: callerClientOptions,
       };
       new Spanner(
-        asAny({projectId: 'client-opts-isolation', auth: structuralAuth}),
+        asAny({
+          projectId: 'client-opts-isolation',
+          auth: callerAuthWithClientOpts,
+        }),
       );
       const metricsClientOpts = getFake(recordedExporterCalls[0].options.auth)
         .calledWith_[0].clientOptions as Record<string, unknown>;
@@ -1621,13 +1599,13 @@ describe('Spanner', () => {
       // are not carried into metrics auth so metrics resolve a fresh Compute with monitoring.write.
       await MetricsTracerFactory.resetInstance();
       recordedExporterCalls = [];
+      const defaultCompute = new Compute({
+        scopes: ['https://www.googleapis.com/auth/spanner.data'],
+      });
       const computeCallerAuth = {
-        getClient: async () => ({serviceAccountEmail: 'default'}),
+        getClient: async () => defaultCompute,
         getProjectId: () => Promise.resolve('compute-caller-proj'),
-        cachedCredential: {
-          serviceAccountEmail: 'default',
-          scopes: ['https://www.googleapis.com/auth/spanner.data'],
-        },
+        cachedCredential: defaultCompute,
         clientOptions: {
           scopes: ['https://www.googleapis.com/auth/spanner.data'],
           quotaProjectId: 'qp-compute',
@@ -1670,23 +1648,20 @@ describe('Spanner', () => {
     });
 
     it('should keep an explicitly chosen non-default Compute service account when deriving metrics auth from caller GoogleAuth', () => {
+      const customCompute = new Compute({
+        serviceAccountEmail: 'metrics-sa@proj.iam.gserviceaccount.com',
+        scopes: ['https://www.googleapis.com/auth/spanner.data'],
+      });
       const callerAuth = {
-        getClient: async () => ({}),
+        getClient: async () => customCompute,
         getProjectId: () => Promise.resolve('compute-sa-proj'),
-        cachedCredential: {
-          serviceAccountEmail: 'metrics-sa@proj.iam.gserviceaccount.com',
-          scopes: ['https://www.googleapis.com/auth/spanner.data'],
-        },
+        cachedCredential: customCompute,
       };
       new Spanner(asAny({projectId: 'compute-sa-proj', auth: callerAuth}));
       assert.strictEqual(recordedExporterCalls.length, 1);
       const metricsOpts = getFake(recordedExporterCalls[0].options.auth)
         .calledWith_[0];
-      assert.ok(metricsOpts.authClient);
-      assert.strictEqual(
-        metricsOpts.authClient.serviceAccountEmail,
-        'metrics-sa@proj.iam.gserviceaccount.com',
-      );
+      assert.strictEqual(metricsOpts.authClient, customCompute);
     });
 
     function assertUniverseDomainStripped(auth: {}) {
@@ -1698,12 +1673,12 @@ describe('Spanner', () => {
     it('should strip universeDomain and universe_domain before constructing GoogleAuth while keeping them on spanner.options', async () => {
       const camelSpanner = new Spanner({
         projectId: 'ud-strip-camel',
-        universeDomain: 'my-tpc.example',
+        universeDomain: 'my-universe.example',
       });
-      assert.strictEqual(camelSpanner.universeDomain, 'my-tpc.example');
+      assert.strictEqual(camelSpanner.universeDomain, 'my-universe.example');
       assert.strictEqual(
         asAny(camelSpanner.options).universeDomain,
-        'my-tpc.example',
+        'my-universe.example',
       );
       assertUniverseDomainStripped(camelSpanner.auth);
       assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
@@ -1712,16 +1687,16 @@ describe('Spanner', () => {
       recordedExporterCalls = [];
       const snakeSpanner = new Spanner({
         projectId: 'ud-strip-snake',
-        universe_domain: 'my-tpc.example',
+        universe_domain: 'my-universe.example',
       });
-      assert.strictEqual(snakeSpanner.universeDomain, 'my-tpc.example');
+      assert.strictEqual(snakeSpanner.universeDomain, 'my-universe.example');
       assert.strictEqual(
         asAny(snakeSpanner.options).universeDomain,
-        'my-tpc.example',
+        'my-universe.example',
       );
       assert.strictEqual(
         asAny(snakeSpanner.options).universe_domain,
-        'my-tpc.example',
+        'my-universe.example',
       );
       assertUniverseDomainStripped(snakeSpanner.auth);
       assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
@@ -1734,7 +1709,7 @@ describe('Spanner', () => {
       });
       new Spanner({
         projectId: 'ud-strip-jwt',
-        universeDomain: 'my-tpc.example',
+        universeDomain: 'my-universe.example',
         authClient: jwt,
       });
       assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
@@ -1743,7 +1718,7 @@ describe('Spanner', () => {
       recordedExporterCalls = [];
       const clientOptsSpanner = new Spanner({
         projectId: 'ud-strip-client-opts',
-        universeDomain: 'my-tpc.example',
+        universeDomain: 'my-universe.example',
         clientOptions: {universeDomain: 'override.example'},
       });
       assertUniverseDomainStripped(clientOptsSpanner.auth);
@@ -1762,13 +1737,13 @@ describe('Spanner', () => {
 
     it('should strip GOOGLE_CLOUD_UNIVERSE_DOMAIN-derived universeDomain before constructing GoogleAuth', () => {
       const prevUniverse = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example';
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.example';
       try {
         const spanner = new Spanner({projectId: 'ud-strip-env'});
-        assert.strictEqual(spanner.universeDomain, 'env-tpc.example');
+        assert.strictEqual(spanner.universeDomain, 'env-universe.example');
         assert.strictEqual(
           asAny(spanner.options).universeDomain,
-          'env-tpc.example',
+          'env-universe.example',
         );
         assertUniverseDomainStripped(spanner.auth);
         assertUniverseDomainStripped(recordedExporterCalls[0].options.auth);
