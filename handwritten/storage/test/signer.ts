@@ -183,6 +183,100 @@ describe('signer', () => {
             assert.strictEqual(metadataUniverse.called, false);
           });
         }
+
+        it('should fail closed on v2 signing when clientOptions.universeDomain conflicts with Storage.universeDomain', async () => {
+          const {sign, urlSigner} = createSignerFor(
+            new GoogleAuth({
+              credentials: {
+                type: 'service_account',
+                client_email: CLIENT_EMAIL,
+                private_key: 'not-a-real-key',
+                universe_domain: OTHER_UNIVERSE,
+              },
+              clientOptions: {universeDomain: 'another-universe.test'},
+            }),
+          );
+
+          await assert.rejects(
+            urlSigner.getSignedUrl({...CONFIG, version: 'v2'}),
+            /does not match the universe domain found in the credentials/,
+          );
+          assert.strictEqual(sign.called, false);
+          assert.strictEqual(lookup.called, false);
+          assert.strictEqual(metadataUniverse.called, false);
+        });
+
+        it('should fail closed on v4 signing when clientOptions.universeDomain conflicts with Storage.universeDomain', async () => {
+          const {sign, urlSigner} = createSignerFor(
+            new GoogleAuth({
+              credentials: {
+                type: 'service_account',
+                client_email: CLIENT_EMAIL,
+                private_key: 'not-a-real-key',
+                universe_domain: OTHER_UNIVERSE,
+              },
+              clientOptions: {universeDomain: 'another-universe.test'},
+            }),
+          );
+
+          await assert.rejects(
+            urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
+            /does not match the universe domain found in the credentials/,
+          );
+          assert.strictEqual(sign.called, false);
+          assert.strictEqual(lookup.called, false);
+          assert.strictEqual(metadataUniverse.called, false);
+        });
+
+        it('should fail closed on v2 signing when clientOptions.universeDomain and clientOptions.universe_domain conflict', async () => {
+          const {sign, urlSigner} = createSignerFor(
+            new GoogleAuth({
+              credentials: {
+                type: 'service_account',
+                client_email: CLIENT_EMAIL,
+                private_key: 'not-a-real-key',
+                universe_domain: OTHER_UNIVERSE,
+              },
+              clientOptions: {
+                universeDomain: 'another-universe.test',
+                universe_domain: OTHER_UNIVERSE,
+              },
+            }),
+          );
+
+          await assert.rejects(
+            urlSigner.getSignedUrl({...CONFIG, version: 'v2'}),
+            /does not match the universe domain found in the credentials/,
+          );
+          assert.strictEqual(sign.called, false);
+          assert.strictEqual(lookup.called, false);
+          assert.strictEqual(metadataUniverse.called, false);
+        });
+
+        it('should fail closed on v4 signing when clientOptions.universeDomain and clientOptions.universe_domain conflict', async () => {
+          const {sign, urlSigner} = createSignerFor(
+            new GoogleAuth({
+              credentials: {
+                type: 'service_account',
+                client_email: CLIENT_EMAIL,
+                private_key: 'not-a-real-key',
+                universe_domain: OTHER_UNIVERSE,
+              },
+              clientOptions: {
+                universeDomain: 'another-universe.test',
+                universe_domain: OTHER_UNIVERSE,
+              },
+            }),
+          );
+
+          await assert.rejects(
+            urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
+            /does not match the universe domain found in the credentials/,
+          );
+          assert.strictEqual(sign.called, false);
+          assert.strictEqual(lookup.called, false);
+          assert.strictEqual(metadataUniverse.called, false);
+        });
       });
 
       describe('version', () => {

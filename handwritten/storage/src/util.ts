@@ -507,12 +507,13 @@ export function resolveConfiguredUniverseDomain(
  * resolved `universeDomain` is preserved because API keys have no embedded
  * universe domain.
  *
- * When `options.authClient` is not provided, throws if
- * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
- * with the resolved universe domain. When `options.authClient` is provided,
- * universe keys are stripped from the cloned `clientOptions` so they cannot
- * override the provided client. Empty or whitespace-only universe keys are
- * also removed from the cloned `clientOptions`.
+ * When `options.authClient` is provided, universe keys are stripped from the
+ * cloned `clientOptions` so they cannot override the provided client.
+ * Otherwise, non-empty `clientOptions.universeDomain` and
+ * `clientOptions.universe_domain` values are trimmed and forwarded to
+ * `GoogleAuth` so any mismatch fails closed at request time in
+ * `assertUniverseDomain`. Empty or whitespace-only universe keys are removed
+ * from the cloned `clientOptions`.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -548,19 +549,6 @@ export function buildGoogleAuthOptions(
       const clientUniverseDomainSnake = normalizeUniverseDomain(
         clientOptionsRecord.universe_domain,
       );
-      const conflictingClientUniverse = [
-        clientUniverseDomain,
-        clientUniverseDomainSnake,
-      ].find(domain => domain && domain !== resolvedUniverse);
-      if (conflictingClientUniverse) {
-        const defaultUniverseNote = normalizedConfigured
-          ? ''
-          : " If you haven't configured the universe domain explicitly, googleapis.com is the default.";
-        throw new Error(
-          `The configured universe domain (${resolvedUniverse}) does not match the universe domain in clientOptions (${conflictingClientUniverse}).` +
-            `${defaultUniverseNote} Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.`,
-        );
-      }
       if (clientUniverseDomain) {
         clientOptionsRecord.universeDomain = clientUniverseDomain;
         hasClientOptionsUniverse = true;
@@ -633,6 +621,20 @@ interface GoogleAuthWithClientOptions extends Omit<
   };
 }
 
+function clientOptionUniverseDomains(
+  googleAuth: GoogleAuthWithClientOptions | undefined,
+): [string | undefined, string | undefined] {
+  const clientOptions = googleAuth?.clientOptions;
+  return [
+    typeof clientOptions?.universeDomain === 'string'
+      ? clientOptions.universeDomain
+      : undefined,
+    typeof clientOptions?.universe_domain === 'string'
+      ? clientOptions.universe_domain
+      : undefined,
+  ];
+}
+
 /**
  * Returns any explicit universe domain overrides configured for a `Compute`
  * client via `googleAuth.clientOptions` or a non-default `client.universeDomain`.
@@ -646,19 +648,36 @@ function universeDomainsOfCompute(
   googleAuth: GoogleAuthWithClientOptions | undefined,
   client: {universeDomain?: unknown} | undefined,
 ): Array<string | undefined> {
-  const clientOptions = googleAuth?.clientOptions;
+  const [universeDomain, universeDomainSnake] =
+    clientOptionUniverseDomains(googleAuth);
   return [
-    typeof clientOptions?.universeDomain === 'string'
-      ? clientOptions.universeDomain
-      : undefined,
-    typeof clientOptions?.universe_domain === 'string'
-      ? clientOptions.universe_domain
-      : undefined,
+    universeDomain,
+    universeDomainSnake,
     typeof client?.universeDomain === 'string' &&
     client.universeDomain !== DEFAULT_UNIVERSE
       ? client.universeDomain
       : undefined,
   ];
+}
+
+/**
+ * Returns both configured `clientOptions` universe domain keys when both are
+ * set as strings and disagree. `google-auth-library` resolves
+ * `universe_domain` ahead of `universeDomain`, which would otherwise hide a
+ * conflicting `clientOptions.universeDomain` on the resolved auth client.
+ *
+ * @param googleAuth The auth object holding optional `clientOptions`.
+ */
+function conflictingClientOptionUniverseDomains(
+  googleAuth: GoogleAuthWithClientOptions | undefined,
+): Array<string | undefined> {
+  const [universeDomain, universeDomainSnake] =
+    clientOptionUniverseDomains(googleAuth);
+  return universeDomain !== undefined &&
+    universeDomainSnake !== undefined &&
+    universeDomain !== universeDomainSnake
+    ? [universeDomain, universeDomainSnake]
+    : [];
 }
 
 /**
@@ -722,7 +741,10 @@ export async function assertUniverseDomain(
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     ...(isVm
       ? universeDomainsOfCompute(googleAuth, client)
-      : [client?.universeDomain]),
+      : [
+          ...conflictingClientOptionUniverseDomains(googleAuth),
+          client?.universeDomain,
+        ]),
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
   if (found !== undefined) {
     const customEndpointHint = options?.showCustomEndpointHint

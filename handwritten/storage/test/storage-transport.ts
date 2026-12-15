@@ -781,26 +781,67 @@ describe('Storage Transport', () => {
       assert.strictEqual(requestStub.called, false);
     });
 
-    it('should reject conflicting clientOptions.universeDomain', () => {
-      assert.throws(
-        () =>
-          createTransport(undefined, 'googleapis.com', {
-            clientOptions: {universeDomain: OTHER_UNIVERSE},
-            credentials: defaultCredentials,
-          }),
-        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+    it('should not throw in constructor and fail closed on request when clientOptions.universeDomain conflicts with universeDomain', async () => {
+      const transport = createTransport(undefined, 'googleapis.com', {
+        clientOptions: {universeDomain: OTHER_UNIVERSE},
+        credentials: defaultCredentials,
+      });
+      const requestStub = sandbox.stub(transport.authClient, 'request');
+
+      await assert.rejects(
+        transport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(googleapis\.com\) does not match the universe domain found in the credentials \(example-universe\.test\)\./,
+          );
+          return true;
+        },
       );
+      assert.strictEqual(requestStub.called, false);
     });
 
-    it('should reject conflicting clientOptions.universe_domain', () => {
-      assert.throws(
-        () =>
-          createTransport(undefined, 'googleapis.com', {
-            clientOptions: {universe_domain: OTHER_UNIVERSE},
-            credentials: defaultCredentials,
-          }),
-        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+    it('should not throw in constructor and fail closed on request when clientOptions.universe_domain conflicts with universeDomain', async () => {
+      const transport = createTransport(undefined, 'googleapis.com', {
+        clientOptions: {universe_domain: OTHER_UNIVERSE},
+        credentials: defaultCredentials,
+      });
+      const requestStub = sandbox.stub(transport.authClient, 'request');
+
+      await assert.rejects(
+        transport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(googleapis\.com\) does not match the universe domain found in the credentials \(example-universe\.test\)\./,
+          );
+          return true;
+        },
       );
+      assert.strictEqual(requestStub.called, false);
+    });
+
+    it('should not throw in constructor and fail closed on request when clientOptions.universeDomain and clientOptions.universe_domain conflict', async () => {
+      const transport = createTransport(undefined, OTHER_UNIVERSE, {
+        clientOptions: {
+          universeDomain: 'a.test',
+          universe_domain: OTHER_UNIVERSE,
+        },
+        credentials,
+      });
+      const requestStub = sandbox.stub(transport.authClient, 'request');
+
+      await assert.rejects(
+        transport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(err.message, /\(a\.test\)/);
+          return true;
+        },
+      );
+      assert.strictEqual(requestStub.called, false);
     });
 
     it('should ignore conflicting clientOptions universe domain when authClient is provided', () => {
