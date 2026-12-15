@@ -2869,6 +2869,15 @@ describe('resumable-upload', () => {
         /does not match the universe domain found in the credentials/;
       const CUSTOM_ENDPOINT_HINT =
         /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
+      let universeSandbox: sinon.SinonSandbox;
+
+      beforeEach(() => {
+        universeSandbox = sinon.createSandbox();
+      });
+
+      afterEach(() => {
+        universeSandbox.restore();
+      });
 
       it('should not make a request with credentials of another universe domain', async () => {
         up = upload({
@@ -2981,7 +2990,10 @@ describe('resumable-upload', () => {
           },
           retryOptions: RETRY_OPTIONS,
         });
-        const requestStub = sinon.stub(conflictingUp.authClient, 'request');
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
+        );
 
         await assert.rejects(
           conflictingUp.makeRequest(REQ_OPTS),
@@ -3008,7 +3020,10 @@ describe('resumable-upload', () => {
           },
           retryOptions: RETRY_OPTIONS,
         });
-        const requestStub = sinon.stub(conflictingUp.authClient, 'request');
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
+        );
 
         await assert.rejects(
           conflictingUp.makeRequest(REQ_OPTS),
@@ -3031,13 +3046,31 @@ describe('resumable-upload', () => {
           file: FILE,
           authConfig: {
             clientOptions: {universeDomain: 'other-universe.test'},
-            keyFile,
+            credentials: {
+              type: 'service_account',
+              client_email: 'test@example.iam.gserviceaccount.com',
+              private_key: 'not-a-real-key',
+              universe_domain: 'env-universe.test',
+            },
           },
           retryOptions: RETRY_OPTIONS,
         });
-        const requestStub = sinon.stub(conflictingUp.authClient, 'request');
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
+        );
 
-        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), MISMATCH);
+        await assert.rejects(
+          conflictingUp.makeRequest(REQ_OPTS),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.match(
+              err.message,
+              /The configured universe domain \(env-universe\.test\) does not match the universe domain found in the credentials \(other-universe\.test\)\./,
+            );
+            return true;
+          },
+        );
         assert.strictEqual(requestStub.called, false);
       });
 
@@ -3055,13 +3088,19 @@ describe('resumable-upload', () => {
           },
           retryOptions: RETRY_OPTIONS,
         });
-        const requestStub = sinon.stub(conflictingUp.authClient, 'request');
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
+        );
 
         await assert.rejects(
           conflictingUp.makeRequest(REQ_OPTS),
           (err: Error) => {
             assert.match(err.message, MISMATCH);
-            assert.match(err.message, /\(other-universe\.test\)/);
+            assert.match(
+              err.message,
+              /The configured universe domain \(googleapis\.com\) does not match the universe domain found in the credentials \(other-universe\.test\)\./,
+            );
             return true;
           },
         );

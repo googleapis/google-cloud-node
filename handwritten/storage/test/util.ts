@@ -623,7 +623,7 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
-      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials', async () => {
+      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials when universe_domain matches target', async () => {
         const conflictingAuth = new GoogleAuth({
           authClient: new Compute(),
           clientOptions: {
@@ -639,6 +639,18 @@ describe('universe domain', () => {
             return true;
           },
         );
+        assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
+      });
+
+      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials when universeDomain matches target', async () => {
+        const conflictingAuth = new GoogleAuth({
+          authClient: new Compute(),
+          clientOptions: {
+            universeDomain: 'a.test',
+            universe_domain: 'b.test',
+          },
+        });
         await assert.rejects(
           assertUniverseDomain(conflictingAuth, 'a.test'),
           (err: Error) => {
@@ -892,6 +904,41 @@ describe('universe domain', () => {
         },
       );
     });
+
+    it('should reject conflicting clientOptions.universeDomain when getClient fails', async () => {
+      const auth = new GoogleAuth({
+        clientOptions: {universeDomain: 'b.test'},
+      });
+      sandbox
+        .stub(auth, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+
+      await assert.rejects(
+        assertUniverseDomain(auth, 'a.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+          );
+          return true;
+        },
+      );
+    });
+
+    it('should rethrow getClient error when clientOptions matches target universe', async () => {
+      const auth = new GoogleAuth({
+        clientOptions: {universeDomain: 'a.test'},
+      });
+      sandbox
+        .stub(auth, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+
+      await assert.rejects(
+        assertUniverseDomain(auth, 'a.test'),
+        /Could not load the default credentials\./,
+      );
+    });
   });
 
   describe('assertUniverseDomainIfKnown', () => {
@@ -935,6 +982,59 @@ describe('universe domain', () => {
 
       await assertUniverseDomainIfKnown(auth, DEFAULT_UNIVERSE);
       await assertUniverseDomainIfKnown(auth, OTHER_UNIVERSE);
+    });
+
+    it('should reject conflicting clientOptions.universeDomain even when getClient finds no credentials', async () => {
+      const auth = new GoogleAuth({
+        clientOptions: {universeDomain: 'b.test'},
+      });
+      sandbox
+        .stub(auth, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+
+      await assert.rejects(
+        assertUniverseDomainIfKnown(auth, 'a.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+          );
+          return true;
+        },
+      );
+    });
+
+    it('should reject conflicting clientOptions.universe_domain even when getClient finds no credentials', async () => {
+      const auth = new GoogleAuth({
+        clientOptions: {universe_domain: 'b.test'},
+      });
+      sandbox
+        .stub(auth, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+
+      await assert.rejects(
+        assertUniverseDomainIfKnown(auth, 'a.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+          );
+          return true;
+        },
+      );
+    });
+
+    it('should accept matching clientOptions.universeDomain when getClient finds no credentials', async () => {
+      const auth = new GoogleAuth({
+        clientOptions: {universeDomain: 'a.test'},
+      });
+      sandbox
+        .stub(auth, 'getClient')
+        .rejects(new Error('Could not load the default credentials.'));
+
+      await assertUniverseDomainIfKnown(auth, 'a.test');
     });
 
     it('should accept default Compute credentials without querying the metadata server', async () => {
@@ -1555,7 +1655,14 @@ describe('universe domain', () => {
       );
       await assert.rejects(
         assertUniverseDomain(new GoogleAuth(result), 'a.test'),
-        MISMATCH,
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+          );
+          return true;
+        },
       );
     });
   });

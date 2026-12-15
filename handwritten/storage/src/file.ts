@@ -3263,6 +3263,17 @@ class File extends ServiceObject<File, FileMetadata> {
     const todayISO = formatAsUTCISO(now);
 
     const sign = async () => {
+      try {
+        await assertUniverseDomainIfKnown(
+          this.storage.storageTransport.authClient,
+          this.storage.universeDomain,
+          {
+            showCustomEndpointHint: this.storage.showCustomEndpointHint,
+          },
+        );
+      } catch (err) {
+        throw new SigningError((err as Error).message);
+      }
       const {client_email} =
         await this.storage.storageTransport.authClient.getCredentials();
       const credential = `${client_email}/${todayISO}/auto/storage/goog4_request`;

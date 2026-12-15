@@ -2072,7 +2072,15 @@ describe('Storage', () => {
               action: 'read',
               expires: Date.now() + 60_000,
             }),
-          MISMATCH,
+          (err: Error) => {
+            assert.ok(err instanceof SigningError);
+            assert.match(err.message, MISMATCH);
+            assert.match(
+              err.message,
+              /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+            );
+            return true;
+          },
         );
         assert.strictEqual(signStub.called, false);
       });
@@ -2101,9 +2109,73 @@ describe('Storage', () => {
               action: 'read',
               expires: Date.now() + 60_000,
             }),
-          MISMATCH,
+          (err: Error) => {
+            assert.ok(err instanceof SigningError);
+            assert.match(err.message, MISMATCH);
+            assert.match(
+              err.message,
+              /The configured universe domain \(b\.test\) does not match the universe domain found in the credentials \(a\.test\)\./,
+            );
+            return true;
+          },
         );
         assert.strictEqual(signStub.called, false);
+      });
+
+      it('should not throw in constructor and fail closed on V4 POST policy signing before getCredentials when clientOptions.universeDomain conflicts', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          apiKey: 'test-api-key',
+          universeDomain: 'a.test',
+          clientOptions: {universeDomain: 'b.test'},
+        });
+        const getCredentialsStub = sandbox
+          .stub(s.storageTransport.authClient, 'getCredentials')
+          .rejects(new Error('unexpected getCredentials call'));
+        const signStub = sandbox.stub(s.storageTransport.authClient, 'sign');
+
+        await assert.rejects(
+          s
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .generateSignedPostPolicyV4({
+              expires: Date.now() + 60_000,
+            }),
+          (err: Error) => {
+            assert.ok(err instanceof SigningError);
+            assert.match(err.message, MISMATCH);
+            assert.match(
+              err.message,
+              /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+            );
+            return true;
+          },
+        );
+        assert.strictEqual(getCredentialsStub.called, false);
+        assert.strictEqual(signStub.called, false);
+      });
+
+      it('should not throw in constructor and fail closed on File.isPublic when clientOptions.universeDomain conflicts without ADC', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          universeDomain: 'a.test',
+          clientOptions: {universeDomain: 'b.test'},
+        });
+        sandbox
+          .stub(s.storageTransport.authClient, 'getClient')
+          .rejects(new Error('Could not load the default credentials.'));
+
+        await assert.rejects(
+          s.bucket(BUCKET_NAME).file('test-file.txt').isPublic(),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.match(
+              err.message,
+              /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+            );
+            return true;
+          },
+        );
       });
 
       it('should not throw in constructor and fail closed on resumable upload when clientOptions.universeDomain conflicts with universeDomain', async () => {
@@ -2123,7 +2195,14 @@ describe('Storage', () => {
 
         await assert.rejects(
           s.bucket(BUCKET_NAME).file('test-file.txt').createResumableUpload(),
-          MISMATCH,
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.match(
+              err.message,
+              /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+            );
+            return true;
+          },
         );
         assert.strictEqual(requestStub.called, false);
       });
@@ -2733,6 +2812,51 @@ describe('Storage', () => {
               return true;
             });
             assert.strictEqual(requestStub.called, false);
+          });
+
+          it('should not throw in constructor and fail closed on V4 signing before metadata email lookup when clientOptions.universeDomain conflicts on GCE Compute ADC', async () => {
+            const s = new Storage({
+              projectId: PROJECT_ID,
+              universeDomain: 'a.test',
+              clientOptions: {universeDomain: 'b.test'},
+            });
+            const auth = s.storageTransport.authClient;
+            sandbox
+              .stub(
+                auth,
+                '_tryGetApplicationCredentialsFromEnvironmentVariable',
+              )
+              .resolves(null);
+            sandbox
+              .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')
+              .resolves(null);
+            sandbox.stub(auth, '_checkIsGCE').resolves(true);
+            const metadataInstance = sandbox
+              .stub(gcpMetadata, 'instance')
+              .rejects(new Error('unexpected metadata instance call'));
+            const signStub = sandbox.stub(auth, 'sign');
+
+            await assert.rejects(
+              s
+                .bucket(BUCKET_NAME)
+                .file('test-file.txt')
+                .getSignedUrl({
+                  version: 'v4',
+                  action: 'read',
+                  expires: Date.now() + 60_000,
+                }),
+              (err: Error) => {
+                assert.ok(err instanceof SigningError);
+                assert.match(err.message, MISMATCH);
+                assert.match(
+                  err.message,
+                  /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+                );
+                return true;
+              },
+            );
+            assert.strictEqual(metadataInstance.called, false);
+            assert.strictEqual(signStub.called, false);
           });
         });
 

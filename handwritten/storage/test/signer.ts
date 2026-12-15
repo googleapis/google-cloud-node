@@ -199,7 +199,14 @@ describe('signer', () => {
 
           await assert.rejects(
             urlSigner.getSignedUrl({...CONFIG, version: 'v2'}),
-            /does not match the universe domain found in the credentials/,
+            (err: Error) => {
+              assert.ok(err instanceof SigningError);
+              assert.match(
+                err.message,
+                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
+              );
+              return true;
+            },
           );
           assert.strictEqual(sign.called, false);
           assert.strictEqual(lookup.called, false);
@@ -207,22 +214,33 @@ describe('signer', () => {
         });
 
         it('should fail closed on v4 signing when clientOptions.universeDomain conflicts with Storage.universeDomain', async () => {
-          const {sign, urlSigner} = createSignerFor(
-            new GoogleAuth({
-              credentials: {
-                type: 'service_account',
-                client_email: CLIENT_EMAIL,
-                private_key: 'not-a-real-key',
-                universe_domain: OTHER_UNIVERSE,
-              },
-              clientOptions: {universeDomain: 'another-universe.test'},
-            }),
-          );
+          const auth = new GoogleAuth({
+            credentials: {
+              type: 'service_account',
+              client_email: CLIENT_EMAIL,
+              private_key: 'not-a-real-key',
+              universe_domain: OTHER_UNIVERSE,
+            },
+            clientOptions: {universeDomain: 'another-universe.test'},
+          });
+          const sign = sandbox.stub(auth, 'sign').resolves('signature');
+          const getCredentials = sandbox
+            .stub(auth, 'getCredentials')
+            .rejects(new Error('unexpected getCredentials call'));
+          const urlSigner = new URLSigner(auth, bucket, file, storage);
 
           await assert.rejects(
             urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
-            /does not match the universe domain found in the credentials/,
+            (err: Error) => {
+              assert.ok(err instanceof SigningError);
+              assert.match(
+                err.message,
+                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
+              );
+              return true;
+            },
           );
+          assert.strictEqual(getCredentials.called, false);
           assert.strictEqual(sign.called, false);
           assert.strictEqual(lookup.called, false);
           assert.strictEqual(metadataUniverse.called, false);
@@ -246,7 +264,14 @@ describe('signer', () => {
 
           await assert.rejects(
             urlSigner.getSignedUrl({...CONFIG, version: 'v2'}),
-            /does not match the universe domain found in the credentials/,
+            (err: Error) => {
+              assert.ok(err instanceof SigningError);
+              assert.match(
+                err.message,
+                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
+              );
+              return true;
+            },
           );
           assert.strictEqual(sign.called, false);
           assert.strictEqual(lookup.called, false);
@@ -271,7 +296,14 @@ describe('signer', () => {
 
           await assert.rejects(
             urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
-            /does not match the universe domain found in the credentials/,
+            (err: Error) => {
+              assert.ok(err instanceof SigningError);
+              assert.match(
+                err.message,
+                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
+              );
+              return true;
+            },
           );
           assert.strictEqual(sign.called, false);
           assert.strictEqual(lookup.called, false);

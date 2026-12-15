@@ -17,6 +17,7 @@ import * as http from 'http';
 import * as url from 'url';
 import {ExceptionMessages, Storage} from './storage.js';
 import {
+  assertUniverseDomainIfKnown,
   encodeURI,
   qsStringify,
   objectEntries,
@@ -354,6 +355,18 @@ export class URLSigner {
     const credentialScope = `${datestamp}/auto/storage/goog4_request`;
 
     const sign = async () => {
+      try {
+        await assertUniverseDomainIfKnown(
+          this.auth,
+          this.storage.universeDomain,
+          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
+        );
+      } catch (err) {
+        const error = err as Error;
+        const signingErr = new SigningError(error.message);
+        signingErr.stack = error.stack;
+        throw signingErr;
+      }
       const credentials = await this.auth.getCredentials();
       const credential = `${credentials.client_email}/${credentialScope}`;
       const dateISO = formatAsUTCISO(
