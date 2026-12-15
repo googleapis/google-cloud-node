@@ -47,7 +47,7 @@ export interface BoundData {
  * Whether a range bound was given. A numeric 0 is a real bound; null,
  * undefined and '' mean unbounded.
  */
-function hasBound(bound: unknown): boolean {
+function hasBound<T>(bound: T): bound is Exclude<T, null | undefined | ''> {
   return bound !== null && bound !== undefined && bound !== '';
 }
 
@@ -227,11 +227,11 @@ export class Filter {
   ) {
     const range = {};
 
-    if (start !== null && start !== undefined && start !== '') {
+    if (hasBound(start)) {
       Object.assign(range, createBound('start', start, key));
     }
 
-    if (end !== null && end !== undefined && end !== '') {
+    if (hasBound(end)) {
       Object.assign(range, createBound('end', end, key));
     }
 
