@@ -25,7 +25,7 @@ import {
 } from './helper';
 import {promisifyAll} from '@google-cloud/promisify';
 import * as extend from 'extend';
-import {GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
+import {Compute, GoogleAuth, GoogleAuthOptions, JWT} from 'google-auth-library';
 import * as path from 'path';
 import {common as p} from 'protobufjs';
 import * as streamEvents from 'stream-events';
@@ -256,6 +256,83 @@ export type TranslateEnumKeys<
   [P in keyof T]: P extends U ? EnumKey<E> | null | undefined : T[P];
 };
 
+const METRICS_SCOPES = ['https://www.googleapis.com/auth/monitoring.write'];
+
+/**
+ * Returns a fresh copy of a `JWT` auth client so the caller's instance is not
+ * mutated. Already-scoped `JWT`s are re-scoped to `scopes` (for metrics),
+ * while unscoped `JWT`s keep their existing scopes so they stay in self-signed
+ * JWT mode (`jwtclient.js`). Non-JWT clients are returned as-is.
+ *
+ * @param client Auth client to clone if it is a `JWT`.
+ * @param scopes OAuth scopes to apply when `client` already has user scopes.
+ * @returns Cloned `JWT` client, or the original client if not a `JWT`.
+ */
+function cloneAuthClient(
+  client: GoogleAuthOptions['authClient'],
+  scopes: string[],
+): GoogleAuthOptions['authClient'] {
+  if (!(client instanceof JWT)) {
+    return client;
+  }
+  // Matches private JWT.hasUserScopes(); unscoped JWTs must stay self-signed
+  // (jwtclient.js:73) rather than switching to OAuth2 token exchange.
+  return client.createScoped(client.scopes?.length ? scopes : client.scopes);
+}
+
+/**
+ * Creates a fresh `GoogleAuth` instance with the given `scopes` using the
+ * credential source and `clientOptions` from `auth`, without sharing or
+ * mutating `auth`.
+ *
+ * @param auth Caller-provided `GoogleAuth` instance.
+ * @param scopes OAuth scopes for the cloned `GoogleAuth`.
+ * @returns A new `GoogleAuth` instance.
+ */
+function cloneGoogleAuth(auth: GoogleAuth, scopes: string[]): GoogleAuth {
+  const {keyFilename, clientOptions} = auth as unknown as Pick<
+    GoogleAuthOptions,
+    'keyFilename' | 'clientOptions'
+  >;
+  const authOpts: GoogleAuthOptions = {scopes};
+  if (clientOptions && Object.keys(clientOptions).length > 0) {
+    const copiedClientOptions = {...clientOptions} as Record<string, unknown>;
+    delete copiedClientOptions.scopes;
+    if (Object.keys(copiedClientOptions).length > 0) {
+      authOpts.clientOptions = copiedClientOptions;
+    }
+  }
+  if (auth.jsonContent) {
+    authOpts.credentials = auth.jsonContent;
+  } else if (keyFilename) {
+    authOpts.keyFilename = keyFilename;
+  } else if (
+    auth.cachedCredential &&
+    !(
+      auth.cachedCredential instanceof Compute &&
+      auth.cachedCredential.serviceAccountEmail === 'default'
+    )
+  ) {
+    authOpts.authClient = cloneAuthClient(auth.cachedCredential, scopes);
+  }
+  return new GoogleAuth(authOpts);
+}
+
+/**
+ * Returns a shallow copy of `options` without `universeDomain` or
+ * `universe_domain` so constructing `GoogleAuth` preserves the credential's
+ * own universe domain for client-vs-credential mismatch validation.
+ *
+ * @param options Spanner client options.
+ * @returns Shallow copy safe to pass to `new GoogleAuth(...)`.
+ */
+function toGoogleAuthOptions(options: SpannerOptions): GoogleAuthOptions {
+  const authOptions = {...options};
+  delete authOptions.universeDomain;
+  delete authOptions.universe_domain;
+  return authOptions;
+}
+
 /**
  * Returns `true` when `value` is neither `undefined` nor `null`.
  *
@@ -274,10 +351,11 @@ function isSet<T>(value: T | null | undefined): value is T {
  * 3. The `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable.
  * 4. If none of the above properties will be set, it will fallback to `googleapis.com`.
  *
- * For consistency with the Auth client, if the `universe_domain` option or the
- * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` env variable is used, this function will also set the
- * `universeDomain` property within the provided `SpannerOptions` object. This ensures the
- * Spanner client's universe domain aligns with the universe configured for authentication.
+ * If the `universe_domain` option or the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` env
+ * variable is used, this function also sets `universeDomain` on the provided
+ * `SpannerOptions` so the generated clients target the same service universe.
+ * The value is not forwarded to `GoogleAuth` (see `toGoogleAuthOptions`), so
+ * the credential's own universe domain is still validated against it.
  *
  * @param {SpannerOptions} options - The Spanner client options.
  * @returns {string} The universe domain.
@@ -584,10 +662,7 @@ class Spanner extends GrpcService {
 
     this._isInSecureCredentials = options.sslCreds?._isSecure() === false;
     this.options = options;
-    this.auth =
-      options.auth instanceof GoogleAuth
-        ? options.auth
-        : new GoogleAuth(this.options);
+    this.auth = options.auth ?? new GoogleAuth(toGoogleAuthOptions(options));
     this.clients_ = new Map();
     this.instances_ = new Map();
     this.instanceConfigs_ = new Map();
@@ -1866,6 +1941,29 @@ class Spanner extends GrpcService {
   }
 
   /**
+   * Creates an isolated `GoogleAuth` scoped to `METRICS_SCOPES` for exporting
+   * built-in metrics without mutating caller-provided auth instances.
+   *
+   * @returns A `GoogleAuth` instance for built-in metrics export.
+   */
+  private _createMetricsAuth(): GoogleAuth {
+    const opts = this.options as SpannerOptions;
+
+    if (opts.auth) {
+      return cloneGoogleAuth(opts.auth, METRICS_SCOPES);
+    }
+    const authOpts = toGoogleAuthOptions(opts);
+    if (opts.authClient instanceof JWT) {
+      return new GoogleAuth({
+        ...authOpts,
+        authClient: cloneAuthClient(opts.authClient, METRICS_SCOPES),
+        scopes: METRICS_SCOPES,
+      });
+    }
+    return new GoogleAuth({...authOpts, scopes: METRICS_SCOPES});
+  }
+
+  /**
    * Attaches the Cloud Monitoring exporter to the `MetricsTracerFactory`
    * scoped to the resolved `(universeDomain, monitoringTargetKey)`.
    *
@@ -1892,12 +1990,21 @@ class Spanner extends GrpcService {
       }
 
       if (!factory.hasMetricReaders()) {
+        const metricsAuth = this._createMetricsAuth();
+        const exporterOptions = {...config.exporterOptions, auth: metricsAuth};
+        const resolvedConfig = {
+          ...config.resolvedConfig,
+          clientOptions: {
+            ...config.resolvedConfig.clientOptions,
+            auth: metricsAuth,
+          },
+        };
         context.with(ROOT_CONTEXT, () => {
           const periodicReader = new PeriodicExportingMetricReader({
             exporter: new CloudMonitoringMetricsExporter(
-              config.exporterOptions,
+              exporterOptions,
               projectId,
-              config.resolvedConfig,
+              resolvedConfig,
             ),
             exportIntervalMillis: 60000,
           });

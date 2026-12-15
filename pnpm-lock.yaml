@@ -3033,7 +3033,7 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
+        specifier: ^6.18.0
         version: 6.18.0
       grpc-gcp:
         specifier: ^1.0.1
