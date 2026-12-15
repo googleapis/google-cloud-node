@@ -85,6 +85,16 @@ export interface ClientConfig extends Omit<gax.GrpcClientOptions, 'port'> {
   apiEndpoint?: string;
 
   /**
+   * @deprecated Pass an auth client through the `auth` option instead.
+   */
+  keyFilename?: gax.GrpcClientOptions['keyFilename'];
+
+  /**
+   * @deprecated Pass an auth client through the `auth` option instead.
+   */
+  credentials?: gax.GrpcClientOptions['credentials'];
+
+  /**
    * Configures the emulator mode behaviour:
    * - If false, disable emulator mode always
    * - If true, enable emulator mode always
@@ -226,7 +236,7 @@ interface GetClientCallback {
  * https://cloud.google.com/docs/authentication/production#providing_credentials_to_your_application
  * Application Default Credentials}, your project ID will be detected
  * automatically.
- * @property {string} [keyFilename] @deprecated The `keyFilename` option is
+ * @property {string} [keyFilename] The `keyFilename` option is
  *     deprecated. Please use the `auth` object constructor instead. For more
  *     details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.
  *     Full path to the a .json, .pem, or .p12 key downloaded from the Google
@@ -243,7 +253,7 @@ interface GetClientCallback {
  *     `false`, an `https://` scheme is used, or `sslCreds` is provided.
  * @property {string} [email] Account email address. Required when using a .pem
  *     or .p12 keyFilename.
- * @property {object} [credentials] @deprecated The `credentials` option is
+ * @property {object} [credentials] The `credentials` option is
  *     deprecated. Please use the `auth` object constructor instead. For more
  *     details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.
  *     Credentials object.
