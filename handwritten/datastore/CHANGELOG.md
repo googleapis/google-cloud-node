@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/datastore?activeTab=versions
 
+## [11.4.1](https://github.com/googleapis/google-cloud-node/compare/datastore-v11.4.0...datastore-v11.4.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **datastore:** Drop redundant universeDomain resolution and require google-gax ^6.18.0 ([932c261](https://github.com/googleapis/google-cloud-node/commit/932c2615795f3afd2ab9d9d589f239262717b70b))
+
 ## [11.4.0](https://github.com/googleapis/google-cloud-node/compare/datastore-v11.3.1...datastore-v11.4.0) (2026-12-07)
 
 
