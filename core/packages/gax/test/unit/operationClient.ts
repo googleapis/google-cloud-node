@@ -1342,6 +1342,7 @@ describe('operation client', () => {
 
       const apiKeyGrpc = new GrpcClient({
         apiKey: 'test-key',
+        projectId: 'test-project',
         universeDomain: 'example.com',
       });
       await assert.rejects(
@@ -1361,6 +1362,7 @@ describe('operation client', () => {
 
       const apiKeyLro = lro({
         apiKey: 'test-key',
+        projectId: 'test-project',
         universeDomain: 'example.com',
       });
       await assert.rejects(
@@ -1383,6 +1385,7 @@ describe('operation client', () => {
 
       const apiKeyFallback = new fallback.GrpcClient({
         apiKey: 'test-key',
+        projectId: 'test-project',
         fallback: true,
         universeDomain: 'example.com',
       });
@@ -1406,6 +1409,7 @@ describe('operation client', () => {
 
       const apiKeyFallbackLro = fallback.lro({
         apiKey: 'test-key',
+        projectId: 'test-project',
         protoJson,
         universeDomain: 'example.com',
       });
@@ -1450,6 +1454,7 @@ describe('operation client', () => {
 
       const apiKeyGrpcOps = lro({
         apiKey: 'test-key',
+        projectId: 'test-project',
         universeDomain: 'example.com',
       }).operationsClient({
         servicePath: 'kms.example.com',
@@ -1462,6 +1467,7 @@ describe('operation client', () => {
       const apiKeyFallbackOps = fallback
         .lro({
           apiKey: 'test-key',
+          projectId: 'test-project',
           protoJson,
           universeDomain: 'rest.example.com',
         })
