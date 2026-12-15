@@ -113,6 +113,8 @@ describe('signer', () => {
         const OTHER_UNIVERSE = 'example-universe.test';
         let lookup: sinon.SinonStub;
         let metadataUniverse: sinon.SinonStub;
+        let savedUniverseEnv: string | undefined;
+        let savedEmulatorEnv: string | undefined;
 
         function createSignerFor(auth: GoogleAuth) {
           const sign = sandbox.stub(auth, 'sign').resolves('signature');
@@ -126,6 +128,10 @@ describe('signer', () => {
         }
 
         beforeEach(() => {
+          savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+          savedEmulatorEnv = process.env.STORAGE_EMULATOR_HOST;
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+          delete process.env.STORAGE_EMULATOR_HOST;
           lookup = sandbox
             .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
             .rejects(new Error('unexpected metadata server call'));
@@ -133,6 +139,19 @@ describe('signer', () => {
             .stub(gcpMetadata, 'universe')
             .rejects(new Error('unexpected metadata server call'));
           storage.universeDomain = OTHER_UNIVERSE;
+        });
+
+        afterEach(() => {
+          if (savedUniverseEnv === undefined) {
+            delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+          } else {
+            process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
+          }
+          if (savedEmulatorEnv === undefined) {
+            delete process.env.STORAGE_EMULATOR_HOST;
+          } else {
+            process.env.STORAGE_EMULATOR_HOST = savedEmulatorEnv;
+          }
         });
 
         for (const version of ['v2', 'v4'] as const) {
@@ -343,6 +362,9 @@ describe('signer', () => {
             clientOptions: {universeDomain: OTHER_UNIVERSE},
           });
           const auth = customStorage.storageTransport.authClient;
+          const getClient = sandbox
+            .stub(auth, 'getClient')
+            .rejects(new Error('unexpected getClient call'));
           const getCredentials = sandbox
             .stub(auth, 'getCredentials')
             .rejects(new Error('unexpected getCredentials call'));
@@ -363,6 +385,7 @@ describe('signer', () => {
               return true;
             },
           );
+          assert.strictEqual(getClient.called, false);
           assert.strictEqual(getCredentials.called, false);
         });
       });

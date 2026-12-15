@@ -512,8 +512,8 @@ export function resolveConfiguredUniverseDomain(
  * Otherwise, non-empty `clientOptions.universeDomain` and
  * `clientOptions.universe_domain` values are trimmed and forwarded to
  * `GoogleAuth` so any mismatch fails closed at request time in
- * `assertUniverseDomain`. Empty or whitespace-only universe keys are removed
- * from the cloned `clientOptions`.
+ * `assertUniverseDomain`. Empty, whitespace-only, or non-string universe keys
+ * are removed from the cloned `clientOptions`.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -857,7 +857,7 @@ export async function assertUniverseDomainIfKnown(
   } catch (e) {
     if (e instanceof UniverseDomainMismatchError) throw e;
     // Intentionally ignored: any other error means the universe domain of the
-    // credentials is not known, and the request is sent without them.
+    // credentials is not known, so the caller may proceed or handle it.
   }
 }
 

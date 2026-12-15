@@ -2126,6 +2126,65 @@ describe('Storage', () => {
         assert.strictEqual(signStub.called, false);
       });
 
+      it('should preserve non-mismatch getCredentials errors on V4 POST policy signing when getClient fails without a universe conflict', async () => {
+        const s = new Storage({projectId: PROJECT_ID});
+        const auth = s.storageTransport.authClient;
+        const credentialsErr = new Error(
+          'Could not load the default credentials.',
+        );
+        sandbox.stub(auth, 'getClient').rejects(credentialsErr);
+        const getCredentialsStub = sandbox
+          .stub(auth, 'getCredentials')
+          .rejects(credentialsErr);
+
+        await assert.rejects(
+          s
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .generateSignedPostPolicyV4({
+              expires: Date.now() + 60_000,
+            }),
+          (err: Error) => {
+            assert.strictEqual(err, credentialsErr);
+            assert.strictEqual(err instanceof SigningError, false);
+            return true;
+          },
+        );
+        assert.strictEqual(getCredentialsStub.calledOnce, true);
+      });
+
+      it('should include custom-endpoint hint on V4 POST policy pre-check mismatch before getCredentials when only apiEndpoint and conflicting clientOptions are set', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          clientOptions: {universeDomain: OTHER_UNIVERSE},
+        });
+        const auth = s.storageTransport.authClient;
+        const getClientStub = sandbox
+          .stub(auth, 'getClient')
+          .rejects(new Error('unexpected getClient call'));
+        const getCredentialsStub = sandbox
+          .stub(auth, 'getCredentials')
+          .rejects(new Error('unexpected getCredentials call'));
+
+        await assert.rejects(
+          s
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .generateSignedPostPolicyV4({
+              expires: Date.now() + 60_000,
+            }),
+          (err: Error) => {
+            assert.ok(err instanceof SigningError);
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            return true;
+          },
+        );
+        assert.strictEqual(getClientStub.called, false);
+        assert.strictEqual(getCredentialsStub.called, false);
+      });
+
       it('should not throw in constructor and fail closed on V4 POST policy signing before getCredentials when clientOptions.universeDomain conflicts', async () => {
         const s = new Storage({
           projectId: PROJECT_ID,
@@ -2157,6 +2216,65 @@ describe('Storage', () => {
         );
         assert.strictEqual(getCredentialsStub.called, false);
         assert.strictEqual(signStub.called, false);
+      });
+
+      it('should preserve non-mismatch getCredentials errors on V4 POST policy signing when getClient fails without a universe conflict', async () => {
+        const s = new Storage({projectId: PROJECT_ID});
+        const auth = s.storageTransport.authClient;
+        const credentialsErr = new Error(
+          'Could not load the default credentials.',
+        );
+        sandbox.stub(auth, 'getClient').rejects(credentialsErr);
+        const getCredentialsStub = sandbox
+          .stub(auth, 'getCredentials')
+          .rejects(credentialsErr);
+
+        await assert.rejects(
+          s
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .generateSignedPostPolicyV4({
+              expires: Date.now() + 60_000,
+            }),
+          (err: Error) => {
+            assert.strictEqual(err, credentialsErr);
+            assert.strictEqual(err instanceof SigningError, false);
+            return true;
+          },
+        );
+        assert.strictEqual(getCredentialsStub.calledOnce, true);
+      });
+
+      it('should include custom-endpoint hint on V4 POST policy pre-check mismatch before getCredentials when only apiEndpoint and conflicting clientOptions are set', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          clientOptions: {universeDomain: OTHER_UNIVERSE},
+        });
+        const auth = s.storageTransport.authClient;
+        const getClientStub = sandbox
+          .stub(auth, 'getClient')
+          .rejects(new Error('unexpected getClient call'));
+        const getCredentialsStub = sandbox
+          .stub(auth, 'getCredentials')
+          .rejects(new Error('unexpected getCredentials call'));
+
+        await assert.rejects(
+          s
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .generateSignedPostPolicyV4({
+              expires: Date.now() + 60_000,
+            }),
+          (err: Error) => {
+            assert.ok(err instanceof SigningError);
+            assert.match(err.message, MISMATCH);
+            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            return true;
+          },
+        );
+        assert.strictEqual(getClientStub.called, false);
+        assert.strictEqual(getCredentialsStub.called, false);
       });
 
       it('should not throw in constructor and fail closed on File.isPublic without network I/O when clientOptions.universeDomain conflicts without ADC', async () => {
@@ -2812,6 +2930,8 @@ describe('Storage', () => {
               .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')
               .resolves(null);
             sandbox.stub(auth, '_checkIsGCE').resolves(true);
+            await auth.getClient();
+            assert.ok(auth.cachedCredential instanceof Compute);
             const requestStub = sandbox.stub(auth, 'request');
 
             await assert.rejects(s.getBuckets(), (err: Error) => {
@@ -2842,6 +2962,8 @@ describe('Storage', () => {
               .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')
               .resolves(null);
             sandbox.stub(auth, '_checkIsGCE').resolves(true);
+            await auth.getClient();
+            assert.ok(auth.cachedCredential instanceof Compute);
             const requestStub = sandbox.stub(auth, 'request');
 
             await assert.rejects(s.getBuckets(), (err: Error) => {
@@ -2872,6 +2994,8 @@ describe('Storage', () => {
               .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')
               .resolves(null);
             sandbox.stub(auth, '_checkIsGCE').resolves(true);
+            await auth.getClient();
+            assert.ok(auth.cachedCredential instanceof Compute);
             const metadataInstance = sandbox
               .stub(gcpMetadata, 'instance')
               .rejects(new Error('unexpected metadata instance call'));
@@ -2917,6 +3041,8 @@ describe('Storage', () => {
               .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')
               .resolves(null);
             sandbox.stub(auth, '_checkIsGCE').resolves(true);
+            await auth.getClient();
+            assert.ok(auth.cachedCredential instanceof Compute);
             const metadataInstance = sandbox
               .stub(gcpMetadata, 'instance')
               .rejects(new Error('unexpected metadata instance call'));
