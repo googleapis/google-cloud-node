@@ -428,10 +428,12 @@ export class ChunkTransformer extends Transform {
       );
       this.qualifiers = this.family[qualifierName as {} as string] = [];
       this.qualifier = {
-        value: Mutation.convertFromBytes(chunk.value! as Bytes, {
-          userOptions: this.options,
-          isPossibleNumber: true,
-        }) as string,
+        value: Mutation.convertFromBytes(
+          chunk.value! as Bytes,
+          chunk.valueSize! > 0
+            ? {userOptions: {decode: false}}
+            : {userOptions: this.options, isPossibleNumber: true},
+        ) as string,
         labels: chunk.labels,
         timestamp: chunk.timestampMicros,
       };
@@ -466,10 +468,12 @@ export class ChunkTransformer extends Transform {
         this.family![qualifierName] || [];
     }
     this.qualifier = {
-      value: Mutation.convertFromBytes(chunk.value! as Bytes, {
-        userOptions: this.options,
-        isPossibleNumber: true,
-      }) as string,
+      value: Mutation.convertFromBytes(
+        chunk.value! as Bytes,
+        chunk.valueSize! > 0
+          ? {userOptions: {decode: false}}
+          : {userOptions: this.options, isPossibleNumber: true},
+      ) as string,
       labels: chunk.labels,
       timestamp: chunk.timestampMicros,
     };
@@ -490,7 +494,7 @@ export class ChunkTransformer extends Transform {
     const chunkQualifierValue = Mutation.convertFromBytes(
       chunk.value! as Bytes,
       {
-        userOptions: this.options,
+        userOptions: {decode: false},
       },
     );
 
@@ -504,6 +508,15 @@ export class ChunkTransformer extends Transform {
       ]);
     } else {
       (this.qualifier!.value as string) += chunkQualifierValue;
+    }
+    if (!(chunk.valueSize! > 0)) {
+      this.qualifier!.value = Mutation.convertFromBytes(
+        this.qualifier!.value as Bytes,
+        {
+          userOptions: this.options,
+          isPossibleNumber: true,
+        },
+      ) as string;
     }
     this.moveToNextState(chunk);
   }
