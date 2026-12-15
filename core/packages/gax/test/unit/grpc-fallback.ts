@@ -170,20 +170,42 @@ describe('createStub', () => {
   });
 
   it('skips universe validation for Compute and PassThroughClient', async () => {
-    const computeClient = new GrpcClient({
-      auth: new GoogleAuth({authClient: new Compute()}),
-    });
+    const computeAuth = new GoogleAuth({authClient: new Compute()});
+    const getUniverseDomainSpy = sinon.spy(computeAuth, 'getUniverseDomain');
+    const computeClient = new GrpcClient({auth: computeAuth});
     const computeStub = await computeClient.createStub(echoService, {
       ...stubOptions,
       universeDomain: 'example.com',
     });
     assert.strictEqual(typeof computeStub.echo, 'function');
+    assert.strictEqual(getUniverseDomainSpy.callCount, 0);
 
     const passThroughStub = await gaxGrpc.createStub(echoService, {
       ...stubOptions,
       universeDomain: 'example.com',
     });
     assert.strictEqual(typeof passThroughStub.echo, 'function');
+  });
+
+  it('uses GoogleAuth.getUniverseDomain() during fallback universe validation', async () => {
+    const auth = new GoogleAuth({
+      authClient: new OAuth2Client(),
+      universeDomain: 'example.com',
+    });
+    const client = new GrpcClient({auth});
+
+    // Rejects default googleapis.com even though underlying OAuth2Client defaults to googleapis.com.
+    await assert.rejects(
+      client.createStub(echoService, {...stubOptions}),
+      /configured universe domain \(googleapis\.com\) does not match.*\(example\.com\)/,
+    );
+
+    // Succeeds when client universeDomain matches auth.getUniverseDomain().
+    const stub = await client.createStub(echoService, {
+      ...stubOptions,
+      universeDomain: 'example.com',
+    });
+    assert.strictEqual(typeof stub.echo, 'function');
   });
 
   it('strips universeDomain before constructing GoogleAuth', async () => {

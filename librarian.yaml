@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: nodejs
-version: v0.55.0
+version: v0.58.0
 repo: googleapis/google-cloud-node
 sources:
   googleapis:
@@ -69,7 +69,7 @@ default:
       google/shopping/merchant: '@google-shopping'
 libraries:
   - name: google-ads-admanager
-    version: 0.17.0
+    version: 1.0.0
     apis:
       - path: google/ads/admanager/v1
     copyright_year: "2026"
@@ -1661,7 +1661,7 @@ libraries:
     nodejs:
       default_version: v3
       dependencies:
-        '@google-cloud/common': ^8.2.2
+        '@google-cloud/common': ^8.3.0
         '@google-cloud/promisify': ^6.2.0
         arrify: ^2.0.0
         extend: ^3.0.2

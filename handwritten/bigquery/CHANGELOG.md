@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigquery?activeTab=versions
 
+## [9.7.2](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.7.1...bigquery-v9.7.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **bigquery:** Skip authentication for BIGQUERY_EMULATOR_HOST ([#10116](https://github.com/googleapis/google-cloud-node/issues/10116)) ([a92014d](https://github.com/googleapis/google-cloud-node/commit/a92014df1bb400e821347448bfe0015cda6a7d2f))
+
 ## [9.7.1](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.7.0...bigquery-v9.7.1) (2026-12-09)
 
 
