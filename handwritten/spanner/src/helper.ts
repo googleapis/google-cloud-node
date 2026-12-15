@@ -13,8 +13,11 @@
  * limitations under the License.
  */
 
-import {grpc} from 'google-gax';
+import {GoogleError, grpc} from 'google-gax';
+import {protos} from '@google-cloud/spanner-api';
 import {Stream} from 'stream';
+
+import DatabaseDialect = protos.google.spanner.admin.database.v1.DatabaseDialect;
 
 /**
  * Checks whether the given error is a 'Database not found' error.
@@ -449,4 +452,180 @@ class MissingProjectIdError extends Error {
     "GOOGLE_CLOUD_PROJECT".`.replace(/ +/g, ' '),
     );
   }
+}
+
+function hasControlCharacter(value: string): boolean {
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const POSTGRESQL_DIALECT_NAME = 'POSTGRESQL';
+
+export type DatabaseDialectInput =
+  DatabaseDialect | keyof typeof DatabaseDialect | null | undefined;
+
+function createInvalidArgumentError(message: string): GoogleError {
+  const err = new GoogleError(message);
+  err.code = grpc.status.INVALID_ARGUMENT;
+  return err;
+}
+
+/**
+ * Checks whether the given database dialect represents PostgreSQL.
+ */
+export function isPostgresDialect(dialect?: DatabaseDialectInput): boolean {
+  return (
+    dialect === DatabaseDialect.POSTGRESQL ||
+    dialect === POSTGRESQL_DIALECT_NAME
+  );
+}
+
+function quoteDdlIdentifier(identifier: string, isPostgres: boolean): string {
+  if (
+    typeof identifier !== 'string' ||
+    !identifier ||
+    hasControlCharacter(identifier)
+  ) {
+    throw createInvalidArgumentError(
+      `Invalid identifier: ${JSON.stringify(identifier)}`,
+    );
+  }
+  if (isPostgres) {
+    return `"${identifier.replace(/"/g, '""')}"`;
+  }
+  // Cloud Spanner's DDL parser does not treat backslashes as escapes inside
+  // backtick-quoted identifiers, while GoogleSQL does. Rejecting both
+  // backticks and backslashes ensures backtick-quoted identifiers are
+  // well-formed across parsers without enforcing server-side naming rules.
+  if (identifier.includes('`') || identifier.includes('\\')) {
+    throw createInvalidArgumentError(
+      `Invalid GoogleSQL identifier: ${JSON.stringify(identifier)}`,
+    );
+  }
+  return '`' + identifier + '`';
+}
+
+/**
+ * Parses and validates a table name (`table` or `schema.table`).
+ */
+export function parseTableName(name: string): {
+  schema: string | null;
+  table: string;
+} {
+  if (typeof name !== 'string' || !name || hasControlCharacter(name)) {
+    throw createInvalidArgumentError(
+      `Invalid table name: ${JSON.stringify(name)}`,
+    );
+  }
+  const parts = name.split('.');
+  if (parts.length > 2 || parts.some(part => !part)) {
+    throw createInvalidArgumentError(
+      `Invalid table name: ${JSON.stringify(name)}`,
+    );
+  }
+  return parts.length === 2
+    ? {schema: parts[0], table: parts[1]}
+    : {schema: null, table: parts[0]};
+}
+
+/**
+ * Builds a safely quoted `DROP TABLE` DDL statement for the given dialect.
+ */
+export function buildDropTableStatement(
+  schema: string | null,
+  table: string,
+  dialect?: DatabaseDialectInput,
+): string {
+  const isPostgres = isPostgresDialect(dialect);
+  const quotedTable = quoteDdlIdentifier(table, isPostgres);
+  if (schema !== null && (isPostgres || schema !== '')) {
+    const quotedSchema = quoteDdlIdentifier(schema, isPostgres);
+    return `DROP TABLE ${quotedSchema}.${quotedTable}`;
+  }
+  return `DROP TABLE ${quotedTable}`;
+}
+
+function extractDatabaseId(name: string, parent?: string): string {
+  if (typeof name !== 'string' || !name || hasControlCharacter(name)) {
+    throw createInvalidArgumentError(
+      `Invalid database name: ${JSON.stringify(name)}`,
+    );
+  }
+  if (!name.includes('/')) {
+    return name;
+  }
+
+  const segments = name.split('/');
+  if (segments.some(segment => !segment)) {
+    throw createInvalidArgumentError(
+      `Invalid database name: ${JSON.stringify(name)}`,
+    );
+  }
+
+  const prefix = segments.slice(0, -1).join('/');
+  const databaseId = segments[segments.length - 1];
+
+  const isFullPath =
+    segments.length === 6 &&
+    segments[0] === 'projects' &&
+    segments[2] === 'instances' &&
+    segments[4] === 'databases';
+  const isLegacyShortPath =
+    segments.length === 4 &&
+    segments[0] === 'projects' &&
+    segments[2] === 'databases';
+
+  if (parent) {
+    if (prefix === `${parent}/databases`) {
+      return databaseId;
+    }
+    const parentSegments = parent.split('/');
+    const parentIsFullInstance =
+      parentSegments.length === 4 &&
+      parentSegments[0] === 'projects' &&
+      parentSegments[2] === 'instances';
+    if (parentIsFullInstance) {
+      const parentProject = parentSegments[1];
+      const parentInstance = parentSegments[3];
+      const projectMatches =
+        segments[1] === parentProject || parentProject === PROJECT_ID_TOKEN;
+      if (isFullPath && projectMatches && segments[3] === parentInstance) {
+        return databaseId;
+      }
+      if (isLegacyShortPath && projectMatches) {
+        return databaseId;
+      }
+    }
+    throw createInvalidArgumentError(
+      `Invalid database name: ${JSON.stringify(name)}`,
+    );
+  }
+
+  if (isFullPath || isLegacyShortPath) {
+    return databaseId;
+  }
+  throw createInvalidArgumentError(
+    `Invalid database name: ${JSON.stringify(name)}`,
+  );
+}
+
+/**
+ * Validates the database resource path (if present) and builds a safely
+ * quoted `CREATE DATABASE` DDL statement for the given dialect.
+ */
+export function buildCreateDatabaseStatement(
+  name: string,
+  dialect?: DatabaseDialectInput,
+  parent?: string,
+): string {
+  const databaseId = extractDatabaseId(name, parent);
+  return `CREATE DATABASE ${quoteDdlIdentifier(
+    databaseId,
+    isPostgresDialect(dialect),
+  )}`;
 }
