@@ -2200,6 +2200,14 @@ class Database extends common.GrpcServiceObject {
    * {@link Transaction#rollback}, then you should call
    * {@link Transaction#end} to end the transaction.
    *
+   * By default, read/write transactions start with the first statement instead
+   * of sending a separate `BeginTransaction` call. If that first statement
+   * fails without starting a transaction, later statements and
+   * {@link Transaction#commit} fail with `FAILED_PRECONDITION` (or `ABORTED`
+   * if the first statement aborted). Call {@link Transaction#begin} before the
+   * first statement if you need to keep using the transaction after an initial
+   * error.
+   *
    * Wrapper around {@link v1.SpannerClient#beginTransaction}.
    *
    * @see {@link v1.SpannerClient#beginTransaction}
@@ -3346,6 +3354,13 @@ class Database extends common.GrpcServiceObject {
    * {@link Transaction#rollback}, then you should call
    * {@link Transaction#end} to end the transaction.
    *
+   * By default, read/write transactions start with the first statement instead
+   * of sending a separate `BeginTransaction` call. If that first statement
+   * fails without starting a transaction and your callback catches the error
+   * and keeps going (running another statement or calling commit), the runner
+   * restarts the callback from the beginning with an explicit
+   * `BeginTransaction` call (so code inside the callback will run again).
+   *
    * For a more complete listing of functionality available to a Transaction, see
    * the {@link Transaction} API documentation. For a general overview of
    * transactions within Cloud Spanner, see
@@ -3522,6 +3537,13 @@ class Database extends common.GrpcServiceObject {
    * if you decide to forgo calling {@link Transaction#commit} or
    * {@link Transaction#rollback}, then you should call
    * {@link Transaction#end} to end the transaction.
+   *
+   * By default, read/write transactions start with the first statement instead
+   * of sending a separate `BeginTransaction` call. If that first statement
+   * fails without starting a transaction and your callback catches the error
+   * and keeps going (running another statement or calling commit), the runner
+   * restarts the callback from the beginning with an explicit
+   * `BeginTransaction` call (so code inside the callback will run again).
    *
    * For a more complete listing of functionality available to a Transaction, see
    * the {@link Transaction} API documentation. For a general overview of
