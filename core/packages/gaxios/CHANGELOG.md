@@ -1,6 +1,20 @@
 # Changelog
 
 
+## [8.4.0](https://github.com/googleapis/google-cloud-node/compare/gaxios-v8.3.3...gaxios-v8.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [8.3.3](https://github.com/googleapis/google-cloud-node/compare/gaxios-v8.3.2...gaxios-v8.3.3) (2026-11-02)
+
+
+### Bug Fixes
+
+* **gaxios:** Enforce maxContentLength on headerless responses in Bun ([#9773](https://github.com/googleapis/google-cloud-node/issues/9773)) ([1426695](https://github.com/googleapis/google-cloud-node/commit/1426695d559d0d69aeadef8788a1d0f88bd465a6))
+
 ## [8.3.2](https://github.com/googleapis/google-cloud-node/compare/gaxios-v8.3.1...gaxios-v8.3.2) (2026-10-23)
 
 

@@ -4,6 +4,25 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/compute?activeTab=versions
 
+## [7.11.0](https://github.com/googleapis/google-cloud-node/compare/compute-v7.10.0...compute-v7.11.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [7.10.0](https://github.com/googleapis/google-cloud-node/compare/compute-v7.9.0...compute-v7.10.0) (2026-11-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#9817](https://github.com/googleapis/google-cloud-node/issues/9817)) ([46517fb](https://github.com/googleapis/google-cloud-node/commit/46517fb49d3e3ae1b35af21adf352a277a5e45ea))
+
+
+### Bug Fixes
+
+* **compute:** Use NODE_OPTIONS with jsdoc binary in docs script ([#9688](https://github.com/googleapis/google-cloud-node/issues/9688)) ([4165dad](https://github.com/googleapis/google-cloud-node/commit/4165dad3bf3169852898931705b0f771058928d6))
+
 ## [7.9.0](https://github.com/googleapis/google-cloud-node/compare/compute-v7.8.0...compute-v7.9.0) (2026-10-19)
 
 

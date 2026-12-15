@@ -222,6 +222,9 @@ export class PolicyBasedRoutingServiceClient {
       destinationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/multicloudDataTransferConfigs/{multicloud_data_transfer_config}/destinations/{destination}',
       ),
+      gatewayAdvertisedRoutePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}',
+      ),
       groupPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/global/hubs/{hub}/groups/{group}',
       ),
@@ -722,7 +725,7 @@ export class PolicyBasedRoutingServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPolicyBasedRoute request %j', request);
+    this._log.debug('getPolicyBasedRoute request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.networkconnectivity.v1.IPolicyBasedRoute,
@@ -733,7 +736,7 @@ export class PolicyBasedRoutingServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPolicyBasedRoute response %j', response);
+          this._log.debug('getPolicyBasedRoute response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -748,7 +751,7 @@ export class PolicyBasedRoutingServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getPolicyBasedRoute response %j', response);
+          this._log.debug('getPolicyBasedRoute response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -908,11 +911,11 @@ export class PolicyBasedRoutingServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createPolicyBasedRoute response %j', rawResponse);
+          this._log.debug('createPolicyBasedRoute response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createPolicyBasedRoute request %j', request);
+    this._log.debug('createPolicyBasedRoute request %j', request);
     return this.innerApiCalls
       .createPolicyBasedRoute(request, options, wrappedCallback)
       ?.then(
@@ -924,7 +927,7 @@ export class PolicyBasedRoutingServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createPolicyBasedRoute response %j', rawResponse);
+          this._log.debug('createPolicyBasedRoute response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1091,11 +1094,11 @@ export class PolicyBasedRoutingServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deletePolicyBasedRoute response %j', rawResponse);
+          this._log.debug('deletePolicyBasedRoute response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deletePolicyBasedRoute request %j', request);
+    this._log.debug('deletePolicyBasedRoute request %j', request);
     return this.innerApiCalls
       .deletePolicyBasedRoute(request, options, wrappedCallback)
       ?.then(
@@ -1107,7 +1110,7 @@ export class PolicyBasedRoutingServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deletePolicyBasedRoute response %j', rawResponse);
+          this._log.debug('deletePolicyBasedRoute response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1258,11 +1261,11 @@ export class PolicyBasedRoutingServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPolicyBasedRoutes values %j', values);
+          this._log.debug('listPolicyBasedRoutes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPolicyBasedRoutes request %j', request);
+    this._log.debug('listPolicyBasedRoutes request %j', request);
     return this.innerApiCalls
       .listPolicyBasedRoutes(request, options, wrappedCallback)
       ?.then(
@@ -1271,7 +1274,7 @@ export class PolicyBasedRoutingServiceClient {
           protos.google.cloud.networkconnectivity.v1.IListPolicyBasedRoutesRequest | null,
           protos.google.cloud.networkconnectivity.v1.IListPolicyBasedRoutesResponse,
         ]) => {
-          this._log.info('listPolicyBasedRoutes values %j', response);
+          this._log.debug('listPolicyBasedRoutes values %j', response);
           return [response, input, output];
         },
       );
@@ -1319,7 +1322,7 @@ export class PolicyBasedRoutingServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPolicyBasedRoutes stream %j', request);
+    this._log.debug('listPolicyBasedRoutes stream %j', request);
     return this.descriptors.page.listPolicyBasedRoutes.createStream(
       this.innerApiCalls.listPolicyBasedRoutes as GaxCall,
       request,
@@ -1372,7 +1375,7 @@ export class PolicyBasedRoutingServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPolicyBasedRoutes iterate %j', request);
+    this._log.debug('listPolicyBasedRoutes iterate %j', request);
     return this.descriptors.page.listPolicyBasedRoutes.asyncIterate(
       this.innerApiCalls['listPolicyBasedRoutes'] as GaxCall,
       request as {},
@@ -1892,6 +1895,87 @@ export class PolicyBasedRoutingServiceClient {
   matchDestinationFromDestinationName(destinationName: string) {
     return this.pathTemplates.destinationPathTemplate.match(destinationName)
       .destination;
+  }
+
+  /**
+   * Return a fully-qualified gatewayAdvertisedRoute resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} spoke
+   * @param {string} gateway_advertised_route
+   * @returns {string} Resource name string.
+   */
+  gatewayAdvertisedRoutePath(
+    project: string,
+    location: string,
+    spoke: string,
+    gatewayAdvertisedRoute: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.render({
+      project: project,
+      location: location,
+      spoke: spoke,
+      gateway_advertised_route: gatewayAdvertisedRoute,
+    });
+  }
+
+  /**
+   * Parse the project from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).location;
+  }
+
+  /**
+   * Parse the spoke from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the spoke.
+   */
+  matchSpokeFromGatewayAdvertisedRouteName(gatewayAdvertisedRouteName: string) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).spoke;
+  }
+
+  /**
+   * Parse the gateway_advertised_route from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the gateway_advertised_route.
+   */
+  matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).gateway_advertised_route;
   }
 
   /**

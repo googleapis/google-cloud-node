@@ -572,16 +572,18 @@ export class AuditManagerClient {
   // -- Service calls --
   // -------------------
   /**
-   * Creates a new audit schedule in a given project and location.
+   * Creates a new audit schedule in a given location for an organization,
+   * folder, or project.
    *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Project or folder that this audit schedule is for, in one of the
-   *   following formats:
+   *   Required. Project, folder, or organization that this audit schedule is for,
+   *   in one of the following formats:
    *
    *   * `projects/{project}/locations/{location}`
    *   * `folders/{folder}/locations/{location}`
+   *   * `organizations/{organization}/locations/{location}`
    * @param {google.cloud.auditmanager.v1.AuditSchedule} request.auditSchedule
    *   Required. Audit schedule to create.
    * @param {string} request.auditScheduleId
@@ -689,7 +691,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createAuditSchedule request %j', request);
+    this._log.debug('createAuditSchedule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.auditmanager.v1.IAuditSchedule,
@@ -700,7 +702,7 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createAuditSchedule response %j', response);
+          this._log.debug('createAuditSchedule response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -715,7 +717,7 @@ export class AuditManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createAuditSchedule response %j', response);
+          this._log.debug('createAuditSchedule response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -848,7 +850,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateAuditSchedule request %j', request);
+    this._log.debug('updateAuditSchedule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.auditmanager.v1.IAuditSchedule,
@@ -859,7 +861,7 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateAuditSchedule response %j', response);
+          this._log.debug('updateAuditSchedule response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -874,7 +876,7 @@ export class AuditManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateAuditSchedule response %j', response);
+          this._log.debug('updateAuditSchedule response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -990,7 +992,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAuditSchedule request %j', request);
+    this._log.debug('getAuditSchedule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.auditmanager.v1.IAuditSchedule,
@@ -1001,7 +1003,7 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAuditSchedule response %j', response);
+          this._log.debug('getAuditSchedule response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1016,7 +1018,7 @@ export class AuditManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAuditSchedule response %j', response);
+          this._log.debug('getAuditSchedule response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1158,7 +1160,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('enrollResource request %j', request);
+    this._log.debug('enrollResource request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.auditmanager.v1.IEnrollment,
@@ -1169,7 +1171,7 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('enrollResource response %j', response);
+          this._log.debug('enrollResource response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1184,7 +1186,7 @@ export class AuditManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('enrollResource response %j', response);
+          this._log.debug('enrollResource response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1248,6 +1250,11 @@ export class AuditManagerClient {
    *     validation in custom UIs before submitting requests.
    *   * **CI/CD & Automation**: Test your scripts, permissions, and parameters
    *     safely without consuming resource quotas.
+   * @param {number[]} [request.parameterOverrides]
+   *   Optional. Maps dynamic parameter overrides by Cloud Control resource name
+   *   at execution time. For example,
+   *   `{"organizations/123/locations/global/cloudControls/control-1":
+   *   {parameters: [...]}}`
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1337,7 +1344,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('generateAuditScopeReport request %j', request);
+    this._log.debug('generateAuditScopeReport request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.auditmanager.v1.IAuditScopeReport,
@@ -1348,7 +1355,7 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('generateAuditScopeReport response %j', response);
+          this._log.debug('generateAuditScopeReport response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1363,7 +1370,7 @@ export class AuditManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('generateAuditScopeReport response %j', response);
+          this._log.debug('generateAuditScopeReport response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1478,7 +1485,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAuditReport request %j', request);
+    this._log.debug('getAuditReport request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.auditmanager.v1.IAuditReport,
@@ -1489,7 +1496,7 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAuditReport response %j', response);
+          this._log.debug('getAuditReport response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1504,7 +1511,7 @@ export class AuditManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAuditReport response %j', response);
+          this._log.debug('getAuditReport response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1626,7 +1633,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getResourceEnrollmentStatus request %j', request);
+    this._log.debug('getResourceEnrollmentStatus request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.auditmanager.v1.IResourceEnrollmentStatus,
@@ -1637,7 +1644,7 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getResourceEnrollmentStatus response %j', response);
+          this._log.debug('getResourceEnrollmentStatus response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1652,7 +1659,7 @@ export class AuditManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getResourceEnrollmentStatus response %j', response);
+          this._log.debug('getResourceEnrollmentStatus response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1701,6 +1708,11 @@ export class AuditManagerClient {
    * @param {string} request.complianceFramework
    *   Required. The framework that's used for the audit report. For example,
    *   `NIST_800_53`.
+   * @param {number[]} [request.parameterOverrides]
+   *   Optional. Maps dynamic parameter overrides by Cloud Control resource name
+   *   at execution time. For example,
+   *   `{"organizations/123/locations/global/cloudControls/control-1":
+   *   {parameters: [...]}}`
    * @param {boolean} [request.validateOnly]
    *   Optional. If `true`, only validates the request and does not generate the
    *   audit report. This executes standard request validation (such as schema,
@@ -1715,6 +1727,9 @@ export class AuditManagerClient {
    *   * **CI/CD & Automation**: Test your scripts, permissions, and parameters
    *     safely without triggering expensive Long-Running Operations (LROs) or
    *     consuming resource quotas.
+   * @param {number[]} [request.reportExportFormats]
+   *   Optional. Formats in which to export the audit report, in addition to the
+   *   ODF report. Each format can be listed only once.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1821,11 +1836,11 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('generateAuditReport response %j', rawResponse);
+          this._log.debug('generateAuditReport response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('generateAuditReport request %j', request);
+    this._log.debug('generateAuditReport request %j', request);
     return this.innerApiCalls
       .generateAuditReport(request, options, wrappedCallback)
       ?.then(
@@ -1837,7 +1852,7 @@ export class AuditManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('generateAuditReport response %j', rawResponse);
+          this._log.debug('generateAuditReport response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1878,7 +1893,8 @@ export class AuditManagerClient {
     >;
   }
   /**
-   * Lists audit schedules in a given project and location.
+   * Lists audit schedules in a given location for an organization, folder, or
+   * project.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1992,11 +2008,11 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAuditSchedules values %j', values);
+          this._log.debug('listAuditSchedules values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAuditSchedules request %j', request);
+    this._log.debug('listAuditSchedules request %j', request);
     return this.innerApiCalls
       .listAuditSchedules(request, options, wrappedCallback)
       ?.then(
@@ -2005,7 +2021,7 @@ export class AuditManagerClient {
           protos.google.cloud.auditmanager.v1.IListAuditSchedulesRequest | null,
           protos.google.cloud.auditmanager.v1.IListAuditSchedulesResponse,
         ]) => {
-          this._log.info('listAuditSchedules values %j', response);
+          this._log.debug('listAuditSchedules values %j', response);
           return [response, input, output];
         },
       );
@@ -2057,7 +2073,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuditSchedules stream %j', request);
+    this._log.debug('listAuditSchedules stream %j', request);
     return this.descriptors.page.listAuditSchedules.createStream(
       this.innerApiCalls.listAuditSchedules as GaxCall,
       request,
@@ -2114,7 +2130,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuditSchedules iterate %j', request);
+    this._log.debug('listAuditSchedules iterate %j', request);
     return this.descriptors.page.listAuditSchedules.asyncIterate(
       this.innerApiCalls['listAuditSchedules'] as GaxCall,
       request as {},
@@ -2238,11 +2254,11 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAuditReports values %j', values);
+          this._log.debug('listAuditReports values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAuditReports request %j', request);
+    this._log.debug('listAuditReports request %j', request);
     return this.innerApiCalls
       .listAuditReports(request, options, wrappedCallback)
       ?.then(
@@ -2251,7 +2267,7 @@ export class AuditManagerClient {
           protos.google.cloud.auditmanager.v1.IListAuditReportsRequest | null,
           protos.google.cloud.auditmanager.v1.IListAuditReportsResponse,
         ]) => {
-          this._log.info('listAuditReports values %j', response);
+          this._log.debug('listAuditReports values %j', response);
           return [response, input, output];
         },
       );
@@ -2304,7 +2320,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuditReports stream %j', request);
+    this._log.debug('listAuditReports stream %j', request);
     return this.descriptors.page.listAuditReports.createStream(
       this.innerApiCalls.listAuditReports as GaxCall,
       request,
@@ -2362,7 +2378,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuditReports iterate %j', request);
+    this._log.debug('listAuditReports iterate %j', request);
     return this.descriptors.page.listAuditReports.asyncIterate(
       this.innerApiCalls['listAuditReports'] as GaxCall,
       request as {},
@@ -2485,11 +2501,11 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listResourceEnrollmentStatuses values %j', values);
+          this._log.debug('listResourceEnrollmentStatuses values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listResourceEnrollmentStatuses request %j', request);
+    this._log.debug('listResourceEnrollmentStatuses request %j', request);
     return this.innerApiCalls
       .listResourceEnrollmentStatuses(request, options, wrappedCallback)
       ?.then(
@@ -2498,7 +2514,7 @@ export class AuditManagerClient {
           protos.google.cloud.auditmanager.v1.IListResourceEnrollmentStatusesRequest | null,
           protos.google.cloud.auditmanager.v1.IListResourceEnrollmentStatusesResponse,
         ]) => {
-          this._log.info('listResourceEnrollmentStatuses values %j', response);
+          this._log.debug('listResourceEnrollmentStatuses values %j', response);
           return [response, input, output];
         },
       );
@@ -2551,7 +2567,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listResourceEnrollmentStatuses stream %j', request);
+    this._log.debug('listResourceEnrollmentStatuses stream %j', request);
     return this.descriptors.page.listResourceEnrollmentStatuses.createStream(
       this.innerApiCalls.listResourceEnrollmentStatuses as GaxCall,
       request,
@@ -2609,7 +2625,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listResourceEnrollmentStatuses iterate %j', request);
+    this._log.debug('listResourceEnrollmentStatuses iterate %j', request);
     return this.descriptors.page.listResourceEnrollmentStatuses.asyncIterate(
       this.innerApiCalls['listResourceEnrollmentStatuses'] as GaxCall,
       request as {},
@@ -2732,11 +2748,11 @@ export class AuditManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listControls values %j', values);
+          this._log.debug('listControls values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listControls request %j', request);
+    this._log.debug('listControls request %j', request);
     return this.innerApiCalls
       .listControls(request, options, wrappedCallback)
       ?.then(
@@ -2745,7 +2761,7 @@ export class AuditManagerClient {
           protos.google.cloud.auditmanager.v1.IListControlsRequest | null,
           protos.google.cloud.auditmanager.v1.IListControlsResponse,
         ]) => {
-          this._log.info('listControls values %j', response);
+          this._log.debug('listControls values %j', response);
           return [response, input, output];
         },
       );
@@ -2797,7 +2813,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listControls stream %j', request);
+    this._log.debug('listControls stream %j', request);
     return this.descriptors.page.listControls.createStream(
       this.innerApiCalls.listControls as GaxCall,
       request,
@@ -2854,7 +2870,7 @@ export class AuditManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listControls iterate %j', request);
+    this._log.debug('listControls iterate %j', request);
     return this.descriptors.page.listControls.asyncIterate(
       this.innerApiCalls['listControls'] as GaxCall,
       request as {},

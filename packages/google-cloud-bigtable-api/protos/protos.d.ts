@@ -6807,9 +6807,6 @@ export namespace google {
 
                     /** Properties of a MemoryConfig. */
                     interface IMemoryConfig {
-
-                        /** MemoryConfig storageSizeGib */
-                        storageSizeGib?: (number|null);
                     }
 
                     /** Represents a MemoryConfig. */
@@ -6820,9 +6817,6 @@ export namespace google {
                          * @param [properties] Properties to set
                          */
                         constructor(properties?: google.bigtable.admin.v2.MemoryLayer.IMemoryConfig);
-
-                        /** MemoryConfig storageSizeGib. */
-                        public storageSizeGib: number;
 
                         /**
                          * Creates a new MemoryConfig instance using the specified properties.
@@ -8923,6 +8917,12 @@ export namespace google {
 
                     /** RestoreTableRequest backup */
                     backup?: (string|null);
+
+                    /** RestoreTableRequest table */
+                    table?: (google.bigtable.admin.v2.ITable|null);
+
+                    /** RestoreTableRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
                 }
 
                 /** Represents a RestoreTableRequest. */
@@ -8942,6 +8942,12 @@ export namespace google {
 
                     /** RestoreTableRequest backup. */
                     public backup?: (string|null);
+
+                    /** RestoreTableRequest table. */
+                    public table?: (google.bigtable.admin.v2.ITable|null);
+
+                    /** RestoreTableRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
 
                     /** RestoreTableRequest source. */
                     public source?: "backup";

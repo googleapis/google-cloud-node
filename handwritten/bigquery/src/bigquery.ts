@@ -273,13 +273,13 @@ export interface BigQueryOptions extends GoogleAuthOptions {
   userAgent?: string;
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `bigquery.googleapis.com`.
+   * Defaults to `bigquery.<universeDomain>`.
    */
   apiEndpoint?: string;
 
   /**
    * The Trusted Cloud Domain (TPC) DNS of the service used to make requests.
-   * Defaults to `googleapis.com`.
+   * Defaults to `GOOGLE_CLOUD_UNIVERSE_DOMAIN` or `googleapis.com`.
    */
   universeDomain?: string;
 
@@ -367,9 +367,6 @@ export const PROTOCOL_REGEX = /^(\w*):\/\//;
  * });
  *
  * ```
- * @example <caption>include:samples/quickstart.js</caption>
- * region_tag:bigquery_quickstart
- * Full quickstart example:
  */
 export class BigQuery extends Service {
   location?: string;
@@ -465,27 +462,36 @@ export class BigQuery extends Service {
   }
 
   constructor(options: BigQueryOptions = {}) {
-    let universeDomain = 'googleapis.com';
+    const universeDomain = BigQuery.sanitizeDomain(
+      options.universeDomain ??
+        (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN?.trim() || 'googleapis.com'),
+    );
     const servicePath = 'bigquery';
 
-    if (options.universeDomain) {
-      universeDomain = BigQuery.sanitizeDomain(options.universeDomain);
+    if (!universeDomain) {
+      throw new Error('The universe domain cannot be an empty string.');
     }
 
     const EMULATOR_HOST = process.env.BIGQUERY_EMULATOR_HOST;
 
     let apiEndpoint = `https://${servicePath}.${universeDomain}`;
+    let customEndpoint = false;
 
     if (typeof EMULATOR_HOST === 'string') {
       apiEndpoint = BigQuery.sanitizeEndpoint(EMULATOR_HOST);
+      customEndpoint = true;
     }
 
     if (options.apiEndpoint) {
       apiEndpoint = BigQuery.sanitizeEndpoint(options.apiEndpoint);
+      if (!EMULATOR_HOST) {
+        customEndpoint = false;
+      }
     }
 
     options = Object.assign({}, options, {
       apiEndpoint,
+      universeDomain,
     });
 
     const baseUrl = EMULATOR_HOST || `${options.apiEndpoint}/bigquery/v2`;
@@ -493,6 +499,7 @@ export class BigQuery extends Service {
     const config = {
       apiEndpoint: options.apiEndpoint!,
       baseUrl,
+      customEndpoint,
       scopes: ['https://www.googleapis.com/auth/bigquery'],
       packageJson: require('../../package.json'),
       autoRetry: options.autoRetry,
@@ -640,7 +647,7 @@ export class BigQuery extends Service {
   }
 
   private static sanitizeDomain(url: string) {
-    return url.replace(/\/+$/, ''); // Remove trailing slashes
+    return url.trim().replace(/\/+$/, ''); // Remove surrounding whitespace and trailing slashes
   }
 
   /**
@@ -1176,7 +1183,7 @@ export class BigQuery extends Service {
         }),
       };
     } else if ((providedType as string).toUpperCase() === 'TIMESTAMP(12)') {
-      if (process.env.BIGQUERY_PICOSECOND_SUPPORT === 'true') {
+      if (process.env.BIGQUERY_PICOSECOND_SUPPORT?.toLowerCase() !== 'false') {
         return {
           type: 'TIMESTAMP',
           timestampPrecision: '12',
@@ -2448,7 +2455,7 @@ export class BigQuery extends Service {
       : {
           useInt64Timestamp: true,
         };
-    if (process.env.BIGQUERY_PICOSECOND_SUPPORT === 'true') {
+    if (process.env.BIGQUERY_PICOSECOND_SUPPORT?.toLowerCase() !== 'false') {
       defaultOpts = hasAnyFormatOpts
         ? {}
         : {
@@ -2917,16 +2924,6 @@ export class BigQueryTimestamp {
     } else if (typeof value === 'string') {
       if (/^\d{4}-\d{1,2}-\d{1,2}/.test(value)) {
         pd = new PreciseDate(value);
-        if (value.match(/\.\d{10,}/) && !Number.isNaN(pd.getTime())) {
-          /*
-          TODO:
-          When https://github.com/googleapis/nodejs-precise-date/pull/302
-          is released and we have full support for picoseconds in PreciseData
-          then we can remove this if block.
-           */
-          this.value = value;
-          return;
-        }
       } else {
         const floatValue = Number.parseFloat(value);
         if (!Number.isNaN(floatValue)) {
@@ -2938,9 +2935,13 @@ export class BigQueryTimestamp {
     } else {
       pd = this.fromFloatValue_(value);
     }
-    // to keep backward compatibility, only converts with microsecond
-    // or nanosecond precision if needed.
-    if (pd.getMicroseconds() > 0 || pd.getNanoseconds() > 0) {
+    // to keep backward compatibility, only converts with microsecond,
+    // nanosecond, or picosecond precision if needed.
+    if (
+      pd.getMicroseconds() > 0 ||
+      pd.getNanoseconds() > 0 ||
+      (typeof pd.getPicoseconds === 'function' && pd.getPicoseconds() > 0)
+    ) {
       this.value = pd.toISOString();
     } else {
       this.value = new Date(pd.getTime()).toJSON();

@@ -43,6 +43,36 @@ describe('TokenHandler', () => {
     await assert.rejects(handler.getToken(false), /No key or keyFile set/);
   });
 
+  it('should throw RangeError when keyFile contains a non-default universeDomain', async () => {
+    const tokenOptions: TokenOptions = {keyFile: 'key.json', transporter};
+    getCredentialsStub.resolves({
+      privateKey: 'private-key',
+      clientEmail: 'email',
+      universeDomain: 'example.com',
+    });
+    const handler = new TokenHandler(tokenOptions);
+    await assert.rejects(handler.getToken(false), {
+      name: 'RangeError',
+      message: /universes other than googleapis\.com/,
+    });
+    assert.strictEqual(tokenOptions.universeDomain, 'example.com');
+    assert.ok(getTokenStub.notCalled);
+  });
+
+  it('should throw RangeError when options contain a non-default universeDomain', async () => {
+    const tokenOptions: TokenOptions = {
+      key: 'private-key',
+      universeDomain: 'example.com',
+      transporter,
+    };
+    const handler = new TokenHandler(tokenOptions);
+    await assert.rejects(handler.getToken(false), {
+      name: 'RangeError',
+      message: /universes other than googleapis\.com/,
+    });
+    assert.ok(getTokenStub.notCalled);
+  });
+
   it('should process keyFile and fetch a token', async () => {
     const tokenOptions: TokenOptions = {keyFile: 'key.json', transporter};
     const credentials = {privateKey: 'private-key', clientEmail: 'email'};
@@ -60,6 +90,27 @@ describe('TokenHandler', () => {
     // Check that options were updated
     assert.strictEqual(tokenOptions.key, credentials.privateKey);
     assert.strictEqual(tokenOptions.email, credentials.clientEmail);
+    assert.strictEqual(tokenOptions.iss, credentials.clientEmail);
+  });
+
+  it('should preserve existing iss when processing keyFile', async () => {
+    const tokenOptions: TokenOptions = {
+      keyFile: 'key.json',
+      iss: 'custom-iss@example.com',
+      transporter,
+    };
+    const credentials = {privateKey: 'private-key', clientEmail: 'email'};
+    const tokenData: TokenData = {access_token: 'token'};
+
+    getCredentialsStub.resolves(credentials);
+    getTokenStub.resolves(tokenData);
+
+    const handler = new TokenHandler(tokenOptions);
+    await handler.getToken(false);
+
+    assert.strictEqual(tokenOptions.key, credentials.privateKey);
+    assert.strictEqual(tokenOptions.email, credentials.clientEmail);
+    assert.strictEqual(tokenOptions.iss, 'custom-iss@example.com');
   });
 
   it('should use provided key to fetch a token', async () => {

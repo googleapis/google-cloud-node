@@ -17,6 +17,7 @@
 // ** All changes to this file may be overwritten. **
 
 export {ApiHubClient} from './api_hub_client';
+export {ApiHubAddonClient} from './api_hub_addon_client';
 export {ApiHubCollectClient} from './api_hub_collect_client';
 export {ApiHubCurateClient} from './api_hub_curate_client';
 export {ApiHubDependenciesClient} from './api_hub_dependencies_client';

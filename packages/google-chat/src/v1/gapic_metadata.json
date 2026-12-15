@@ -140,6 +140,11 @@
                 "updateSpaceReadState"
               ]
             },
+            "UpdateThreadReadState": {
+              "methods": [
+                "updateThreadReadState"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "getThreadReadState"
@@ -208,6 +213,11 @@
             "MoveSectionItem": {
               "methods": [
                 "moveSectionItem"
+              ]
+            },
+            "ReplaceMessageCards": {
+              "methods": [
+                "replaceMessageCards"
               ]
             },
             "ListMessages": {
@@ -429,6 +439,11 @@
                 "updateSpaceReadState"
               ]
             },
+            "UpdateThreadReadState": {
+              "methods": [
+                "updateThreadReadState"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "getThreadReadState"
@@ -497,6 +512,11 @@
             "MoveSectionItem": {
               "methods": [
                 "moveSectionItem"
+              ]
+            },
+            "ReplaceMessageCards": {
+              "methods": [
+                "replaceMessageCards"
               ]
             },
             "ListMessages": {

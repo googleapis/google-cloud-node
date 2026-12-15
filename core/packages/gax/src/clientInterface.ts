@@ -37,8 +37,14 @@ export interface ClientOptions
   fallback?: boolean | 'rest' | 'proto';
   apiEndpoint?: string;
   gaxServerStreamingRetries?: boolean;
-  // We support both camelCase and snake_case for the universe domain.
-  // No preference; exception will be thrown if both are set to different values.
+  /**
+   * The default service domain for a given Cloud universe (defaults to
+   * `googleapis.com`). Used to construct the default endpoint and validate
+   * against the credentials' universe domain (forwarded to `GoogleAuth` only
+   * when `apiKey` is the sole auth option and `clientOptions.universeDomain`
+   * is unset). Both camelCase and snake_case are supported; an error is thrown
+   * if both are set to different values.
+   */
   universeDomain?: string;
   universe_domain?: string;
   /**
@@ -53,11 +59,11 @@ export interface ClientOptions
   /**
    * Whether to enable telemetry logging for the client.
    *
-   * Logging is only enabled when `GOOGLE_SDK_NODE_EXPERIMENTAL_LOGGING` is enabled
-   * AND either the `GOOGLE_SDK_NODE_LOGGING` environment variable is enabled
-   * or a user passes `enableTelemetryLogging: true` in their client options. The
-   * `GOOGLE_SDK_NODE_LOGGING` environment variable overrides this option
-   * whenever it is set.
+   * Logging is only enabled when `enableTelemetryLogging: true` is passed here
+   * or, when unset, the `GOOGLE_SDK_NODE_LOGGING` environment variable matches
+   * the client service namespace. Explicitly setting
+   * `enableTelemetryLogging: false` disables logging for this client even when
+   * `GOOGLE_SDK_NODE_LOGGING` matches.
    */
   enableTelemetryLogging?: boolean;
 }

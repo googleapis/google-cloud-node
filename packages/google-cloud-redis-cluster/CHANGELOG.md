@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.20.0](https://github.com/googleapis/google-cloud-node/compare/redis-cluster-v0.19.0...redis-cluster-v0.20.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [0.19.0](https://github.com/googleapis/google-cloud-node/compare/redis-cluster-v0.18.0...redis-cluster-v0.19.0) (2026-11-02)
+
+
+### Features
+
+* Update API sources and regenerate ([#9769](https://github.com/googleapis/google-cloud-node/issues/9769)) ([5437a0b](https://github.com/googleapis/google-cloud-node/commit/5437a0be98cb47e56f549f3e7212014572f2cf2e))
+
 ## [0.18.0](https://github.com/googleapis/google-cloud-node/compare/redis-cluster-v0.17.0...redis-cluster-v0.18.0) (2026-10-21)
 
 

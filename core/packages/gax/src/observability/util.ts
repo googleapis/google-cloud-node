@@ -15,6 +15,7 @@
  */
 
 import {CallSettings} from '../gax';
+import {extractServiceFromApiName} from './contextUtil';
 
 /**
  * Checks if telemetry tracing is enabled.
@@ -49,37 +50,73 @@ export function checkTracingEnabled(settings?: CallSettings): boolean {
 }
 
 /**
+ * Matches a `GOOGLE_SDK_NODE_LOGGING` filter string against the logger namespace
+ * using the exact `DebugLogBackendBase.compileFilters()` normalization in
+ * `google-logging-utils` (comma-separated tokens are trimmed, empty tokens are
+ * ignored, `'all'` or `'true'` tokens map to `'*'`, and patterns match
+ * case-insensitively with `*` wildcards).
+ */
+function matchesLoggingEnvFilter(envOptIn: string, namespace: string): boolean {
+  if (!envOptIn || !namespace) {
+    return false;
+  }
+  const normalized = envOptIn
+    .split(',')
+    .map(filter => filter.trim())
+    .filter(filter => filter.length > 0)
+    .map(filter => (filter === 'all' || filter === 'true' ? '*' : filter));
+  if (normalized.length === 0) {
+    return false;
+  }
+  const regexp = normalized
+    .map(filter =>
+      filter.replace(/[|\\{}()[\]^$+?.]/g, '\\$&').replace(/\*/g, '.*'),
+    )
+    .join('$|^');
+  return new RegExp(`^${regexp}$`, 'i').test(namespace);
+}
+
+/**
  * Checks if telemetry logging is enabled.
  *
- * Logging is only enabled when `GOOGLE_SDK_NODE_EXPERIMENTAL_LOGGING` is enabled
- * AND either the `GOOGLE_SDK_NODE_LOGGING` environment variable is enabled
- * or a user passes `enableTelemetryLogging: true` in their client options.
- * If `GOOGLE_SDK_NODE_LOGGING` is explicitly set, it takes precedence over
- * the client option.
+ * Logging is only enabled when a user explicitly passes
+ * `enableTelemetryLogging: true` in their client/call options or, when
+ * `enableTelemetryLogging` is unset, the `GOOGLE_SDK_NODE_LOGGING` environment
+ * variable matches the client service namespace using `google-logging-utils`
+ * filter semantics (trimmed, comma-separated, case-insensitive wildcard
+ * patterns, ignoring empty tokens and mapping `'all'` or `'true'` tokens to
+ * `'*'`). Passing `enableTelemetryLogging: false` suppresses logging for that
+ * client/call even when `GOOGLE_SDK_NODE_LOGGING` matches.
  *
  * @param settings
  * @returns true if telemetry logging is enabled, false otherwise
  */
 export function checkLoggingEnabled(settings?: CallSettings): boolean {
+  if (typeof settings?.enableTelemetryLogging === 'boolean') {
+    return settings.enableTelemetryLogging;
+  }
+  if (settings?.otherArgs?.enableTelemetryLogging === true) {
+    return true;
+  }
+
   const env: Record<string, string | undefined> =
     typeof process === 'object' && typeof process.env === 'object'
       ? process.env
       : {};
-  const experimentalOptIn =
-    env.GOOGLE_SDK_NODE_EXPERIMENTAL_LOGGING?.trim().toLowerCase();
-  if (experimentalOptIn !== 'true' && experimentalOptIn !== '1') {
+
+  const envOptIn = env.GOOGLE_SDK_NODE_LOGGING;
+  if (!envOptIn) {
     return false;
   }
 
-  const envOptIn = env.GOOGLE_SDK_NODE_LOGGING?.trim();
+  const envService = (
+    env.GOOGLE_SDK_NODE_CLIENT_SERVICE || env.GCP_CLIENT_SERVICE
+  )?.trim();
+  const apiService =
+    typeof settings?.apiName === 'string' && settings.apiName
+      ? extractServiceFromApiName(settings.apiName)
+      : undefined;
+  const namespace = envService || apiService || 'google-gax';
 
-  if (envOptIn !== undefined && envOptIn !== '') {
-    const lower = envOptIn.toLowerCase();
-    return lower === 'true' || lower === '1';
-  }
-
-  return Boolean(
-    settings?.enableTelemetryLogging ||
-    settings?.otherArgs?.enableTelemetryLogging,
-  );
+  return matchesLoggingEnvFilter(envOptIn, namespace);
 }

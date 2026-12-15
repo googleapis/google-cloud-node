@@ -19,7 +19,6 @@ import {before, beforeEach, afterEach, describe, it} from 'mocha';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const concat = require('concat-stream');
-import * as proxyquire from 'proxyquire';
 import * as sinon from 'sinon';
 import {Transform, finished} from 'stream';
 import * as through from 'through2';
@@ -28,7 +27,7 @@ import {codec} from '../src/codec';
 import {PreciseDate} from '@google-cloud/precise-date';
 import * as prs from '../src/partial-result-stream';
 import {grpc} from 'google-gax';
-import {assertArraySubclassStrictEqual} from 'google-test-utils';
+import {assertArraySubclassStrictEqual, proxyquire} from 'google-test-utils';
 import {Row} from '../src/partial-result-stream';
 
 function toRawValue(value: any): any {
@@ -4652,11 +4651,32 @@ describe('PartialResultStream', () => {
             fields: [{name: 'id', type: {code: 'INT64'}}],
           },
         },
-        values: [convertToIValue('101')],
+        values: [convertToIValue('9223372036854775807')],
       };
 
       const rows = prs.decodeRowsDirect(chunk, {json: true});
       assert.deepStrictEqual(rows[0], {mocked: true});
+      assert.strictEqual(stub.callCount, 1);
+      const passedFields = stub.firstCall.args[0];
+      assert(passedFields[0].value instanceof codec.Int);
+    });
+
+    it('should fall back to RowImpl toJSON when codec.decode is stubbed in JSON mode', () => {
+      const stub = sandbox
+        .stub(codec, 'decode')
+        .returns(new codec.Int('42') as any);
+
+      const chunk: any = {
+        metadata: {
+          rowType: {
+            fields: [{name: 'id', type: {code: 'INT64'}}],
+          },
+        },
+        values: [convertToIValue('101')],
+      };
+
+      const rows = prs.decodeRowsDirect(chunk, {json: true});
+      assert.deepStrictEqual(rows[0], {id: 42});
       assert.strictEqual(stub.callCount, 1);
     });
   });

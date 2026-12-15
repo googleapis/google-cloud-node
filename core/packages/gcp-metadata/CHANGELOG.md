@@ -5,6 +5,20 @@
 
 [1]: https://www.npmjs.com/package/gcp-metadata?activeTab=versions
 
+## [9.3.0](https://github.com/googleapis/google-cloud-node/compare/gcp-metadata-v9.2.3...gcp-metadata-v9.3.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [9.2.3](https://github.com/googleapis/google-cloud-node/compare/gcp-metadata-v9.2.2...gcp-metadata-v9.2.3) (2026-10-28)
+
+
+### Bug Fixes
+
+* **core:** Log request/response payloads at DEBUG severity ([#9754](https://github.com/googleapis/google-cloud-node/issues/9754)) ([bf46818](https://github.com/googleapis/google-cloud-node/commit/bf468181b2c85ffd17cc820d2459d6b42213f016))
+
 ## [9.2.2](https://github.com/googleapis/google-cloud-node/compare/gcp-metadata-v9.2.1...gcp-metadata-v9.2.2) (2026-10-19)
 
 

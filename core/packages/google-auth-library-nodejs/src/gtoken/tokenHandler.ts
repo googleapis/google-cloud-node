@@ -1,6 +1,21 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 import {getToken, TokenData} from './getToken';
-import {TokenOptions, Transporter} from './tokenOptions';
+import {TokenOptions} from './tokenOptions';
 import {getCredentials, Credentials} from './getCredentials';
+import {DEFAULT_UNIVERSE} from '../auth/authclient';
 /**
  * Manages the fetching and caching of access tokens.
  */
@@ -36,6 +51,18 @@ class TokenHandler {
       );
       this.tokenOptions.key = credentials.privateKey;
       this.tokenOptions.email = credentials.clientEmail;
+      this.tokenOptions.iss = this.tokenOptions.iss || credentials.clientEmail;
+      if (!this.tokenOptions.universeDomain && credentials.universeDomain) {
+        this.tokenOptions.universeDomain = credentials.universeDomain;
+      }
+    }
+    if (
+      this.tokenOptions.universeDomain &&
+      this.tokenOptions.universeDomain !== DEFAULT_UNIVERSE
+    ) {
+      throw new RangeError(
+        `GoogleToken is not supported in universes other than ${DEFAULT_UNIVERSE}.`,
+      );
     }
   }
 
@@ -59,7 +86,6 @@ class TokenHandler {
    * @returns true if the token has expired, false otherwise.
    */
   hasExpired() {
-    const now = new Date().getTime();
     if (this.token && this.tokenExpiresAt) {
       const now = new Date().getTime();
       return now >= this.tokenExpiresAt;

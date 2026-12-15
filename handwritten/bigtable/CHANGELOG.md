@@ -5,6 +5,35 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigtable?activeTab=versions
 
+## [7.6.2](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.1...bigtable-v7.6.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **bigtable:** Implement PushMetricExporter without mutating options ([#9955](https://github.com/googleapis/google-cloud-node/issues/9955)) ([f8795bd](https://github.com/googleapis/google-cloud-node/commit/f8795bd1d30130e7cdc79166563d9bc8cc60219f))
+
+## [7.6.1](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.0...bigtable-v7.6.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **bigtable:** Disable default metrics for custom and insecure endpoints ([#9954](https://github.com/googleapis/google-cloud-node/issues/9954)) ([1956434](https://github.com/googleapis/google-cloud-node/commit/1956434a2bedb4be8ca5063d130a6eb95f728a2c))
+* **bigtable:** Resolve and propagate universeDomain across clients ([#9953](https://github.com/googleapis/google-cloud-node/issues/9953)) ([4de5e97](https://github.com/googleapis/google-cloud-node/commit/4de5e9714b5761894067b5c3cbc744b0ee17d263))
+
+## [7.6.0](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.5.1...bigtable-v7.6.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [7.5.1](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.5.0...bigtable-v7.5.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* **bigtable:** Use ReadonlyMap for EncodedKeyMap implements clause ([#9709](https://github.com/googleapis/google-cloud-node/issues/9709)) ([f803bff](https://github.com/googleapis/google-cloud-node/commit/f803bff4714360aa7c05387251bcb319536ae3f3))
+
 ## [7.5.0](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.4.0...bigtable-v7.5.0) (2026-10-08)
 
 

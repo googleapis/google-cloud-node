@@ -17,13 +17,15 @@
 import {paginator} from '@google-cloud/paginator';
 import {replaceProjectIdToken} from '@google-cloud/projectify';
 import * as extend from 'extend';
-import {
-  AuthClient,
-  GoogleAuth,
-  GoogleAuthOptions,
-  JWT,
-} from 'google-auth-library';
+import {GoogleAuth, JWT} from 'google-auth-library';
 import * as gax from 'google-gax';
+
+// Module augmentation for google-gax CallOptions until the updated google-gax package is published.
+declare module 'google-gax' {
+  export interface CallOptions {
+    signal?: AbortSignal;
+  }
+}
 import {v1} from './';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -228,10 +230,12 @@ interface GetClientCallback {
  *     the `email` option as well.
  * @property {string} [apiEndpoint] The `apiEndpoint` from options will set the
  *     host. If not set, the `PUBSUB_EMULATOR_HOST` environment variable from the
- *     gcloud SDK is honored. We also check the `CLOUD_API_ENDPOINT_OVERRIDES_PUBSUB`
+ *     gcloud SDK is honored. We also check the `CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB`
  *     environment variable used by `gcloud alpha pubsub`. Otherwise the actual API
- *     endpoint will be used. Note that if the URL doesn't end in '.googleapis.com',
- *     we will assume that it's an emulator and disable strict SSL checks.
+ *     endpoint will be used. `PUBSUB_EMULATOR_HOST`, explicit `http://`
+ *     endpoints, and localhost endpoints (`localhost`, `127.0.0.1`) default to
+ *     emulator mode with insecure gRPC credentials unless `emulatorMode` is
+ *     `false`, an `https://` scheme is used, or `sslCreds` is provided.
  * @property {string} [email] Account email address. Required when using a .pem
  *     or .p12 keyFilename.
  * @property {object} [credentials] @deprecated The `credentials` option is
@@ -275,9 +279,6 @@ interface GetClientCallback {
  * });
  *
  * ```
- * @example <caption>include:samples/quickstart.js</caption>
- * region_tag:pubsub_quickstart_create_topic
- * Full quickstart example:
  */
 export class PubSub {
   options: ClientConfig;
@@ -343,9 +344,12 @@ export class PubSub {
     this.isEmulator = false;
     this.determineBaseUrl_();
     this.api = {};
+    // Delegate GoogleAuth creation to gax.GrpcClient so auth universeDomain
+    // handling matches the google-gax instance passed to v1 clients (avoiding
+    // validation mismatches against older google-gax releases).
     this.auth =
       this.options.auth ||
-      new GoogleAuth(this.options as GoogleAuthOptions<AuthClient>);
+      new gax.GrpcClient(this.options as gax.GrpcClientOptions).auth;
     this.projectId = this.options.projectId || PROJECT_ID_PLACEHOLDER;
     if (this.projectId !== PROJECT_ID_PLACEHOLDER) {
       this.name = PubSub.formatName_(this.projectId);
@@ -804,6 +808,8 @@ export class PubSub {
     // compatibility with the `gcloud alpha` utility.
     const gcloudVarName = 'CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB';
     const emulatorVarName = 'PUBSUB_EMULATOR_HOST';
+    const usingEmulatorEnv =
+      !this.options.apiEndpoint && Boolean(process.env[emulatorVarName]);
     const apiEndpoint =
       this.options.apiEndpoint ||
       process.env[emulatorVarName] ||
@@ -833,18 +839,20 @@ export class PubSub {
       this.options.port = parseInt(baseUrlParts[1], 10);
     }
 
-    // If this looks like a GCP URL of some kind, don't go into emulator
-    // mode. Otherwise, supply a fake SSL provider so a real cert isn't
-    // required for running the emulator.
-    //
-    // Note that users can provide their own URL here, especially with
-    // TPC, so the emulatorMode flag lets them override this behaviour.
-    const officialUrlMatch =
-      this.options.servicePath!.endsWith('.googleapis.com') ||
-      this.options.universeDomain;
+    // Detect use of localhost and set isEmulator to true for backwards compatibility
+    const isLocalhost =
+      this.options.servicePath === 'localhost' ||
+      this.options.servicePath === '127.0.0.1';
+    const isEmulator =
+      this.options.emulatorMode ??
+      (usingEmulatorEnv ||
+        apiEndpoint.toLowerCase().startsWith('http://') ||
+        isLocalhost);
+
     if (
-      (!officialUrlMatch && this.options.emulatorMode !== false) ||
-      this.options.emulatorMode === true
+      isEmulator &&
+      !apiEndpoint.toLowerCase().startsWith('https://') &&
+      !this.options.sslCreds
     ) {
       const grpcInstance = this.options.grpc || gax.grpc;
       this.options.sslCreds = grpcInstance.credentials.createInsecure();
@@ -1293,7 +1301,7 @@ export class PubSub {
   async getSchemaClient(): Promise<SchemaServiceClient> {
     if (!this.schemaClient) {
       const options = (await this.getClientConfig()) as gax.ClientOptions;
-      this.schemaClient = new v1.SchemaServiceClient(options);
+      this.schemaClient = new v1.SchemaServiceClient(options, gax);
       this.syncGapicJwt_();
     }
 
@@ -1343,12 +1351,157 @@ export class PubSub {
 
     if (!gaxClient) {
       // Lazily instantiate client.
-      gaxClient = new v1[config.client](options) as unknown as gax.ClientStub;
+      gaxClient = new v1[config.client](
+        options,
+        gax,
+      ) as unknown as gax.ClientStub;
+      this.wrapClientForSignal_(gaxClient);
       this.syncGapicJwt_();
       this.api[config.client] = gaxClient;
     }
 
     return gaxClient;
+  }
+  /**
+   * Bridge `CallOptions.signal` onto unary GAPIC client calls when running
+   * against an older `google-gax` release that does not yet natively preserve
+   * `signal` on `CallSettings`.
+   *
+   * @private
+   */
+  private wrapClientForSignal_(gaxClient: gax.ClientStub): void {
+    type GaxTupleCallback = (
+      err: Error | null,
+      response?: unknown,
+      next?: unknown,
+      rawResponse?: unknown,
+    ) => void;
+    const clientWithGax = gaxClient as unknown as {
+      _gaxModule?: {
+        CallSettings?: new (settings?: gax.CallOptions) => {
+          signal?: AbortSignal;
+        };
+        createApiCall?: (
+          func: unknown,
+          settings?: {
+            retry?: gax.RetryOptions | null;
+          },
+          descriptor?: unknown,
+          fallback?: unknown,
+        ) => (
+          request: unknown,
+          callOptions?: gax.CallOptions,
+          callback?: GaxTupleCallback,
+        ) => gax.CancellablePromise<[unknown, unknown, unknown]> | undefined;
+      };
+    };
+    const gaxModule = clientWithGax._gaxModule;
+    if (!gaxModule || typeof gaxModule.createApiCall !== 'function') {
+      return;
+    }
+
+    const probeSignal = new AbortController().signal;
+    const gaxSupportsSignal =
+      typeof gaxModule.CallSettings === 'function' &&
+      new gaxModule.CallSettings({signal: probeSignal}).signal === probeSignal;
+    if (gaxSupportsSignal) {
+      return;
+    }
+
+    const originalCreateApiCall = gaxModule.createApiCall.bind(gaxModule);
+    clientWithGax._gaxModule = {
+      ...gaxModule,
+      createApiCall: (func, settings, descriptor, fallback) => {
+        const innerApiCall = originalCreateApiCall(
+          func,
+          settings,
+          descriptor,
+          fallback,
+        );
+        if (descriptor) {
+          return innerApiCall;
+        }
+        return (request, callOptions, callback) => {
+          const signal = callOptions?.signal;
+          if (!signal) {
+            return innerApiCall(request, callOptions, callback);
+          }
+          if (signal.aborted) {
+            if (callback) {
+              process.nextTick(() => {
+                callback(this.createCancelledError_());
+              });
+              return undefined;
+            }
+            const cancelledPromise = innerApiCall(request, callOptions);
+            process.nextTick(() => {
+              cancelledPromise?.cancel();
+            });
+            return cancelledPromise;
+          }
+
+          const defaultRetryCodes =
+            callOptions.retry === null
+              ? undefined
+              : (callOptions.retry?.retryCodes ?? settings?.retry?.retryCodes);
+          const retryCodes = defaultRetryCodes
+            ? [...defaultRetryCodes]
+            : undefined;
+          const effectiveCallOptions: gax.CallOptions = retryCodes
+            ? {
+                ...callOptions,
+                retry: {
+                  ...callOptions.retry,
+                  retryCodes,
+                },
+              }
+            : callOptions;
+
+          const cancellablePromise = innerApiCall(
+            request,
+            effectiveCallOptions,
+          );
+          if (!cancellablePromise) {
+            return innerApiCall(request, callOptions, callback);
+          }
+
+          const abortListener = () => {
+            if (retryCodes) {
+              retryCodes.splice(0, retryCodes.length, -1);
+            }
+            cancellablePromise.cancel();
+          };
+          signal.addEventListener('abort', abortListener, {once: true});
+
+          if (callback) {
+            cancellablePromise
+              .then(result => {
+                signal.removeEventListener('abort', abortListener);
+                const [response, next, rawResponse] = result;
+                return process.nextTick(
+                  callback,
+                  null,
+                  response,
+                  next,
+                  rawResponse,
+                );
+              })
+              .catch(err => {
+                signal.removeEventListener('abort', abortListener);
+                process.nextTick(callback, err);
+              });
+            return undefined;
+          }
+
+          cancellablePromise
+            .finally(() => {
+              signal.removeEventListener('abort', abortListener);
+            })
+            .catch(() => {});
+          return cancellablePromise;
+        };
+      },
+    };
   }
   /**
    * Close all open client objects.
@@ -1367,6 +1520,16 @@ export class PubSub {
 
     await Promise.all(promises);
   }
+  private createCancelledError_(): gax.grpc.ServiceError {
+    const statusObject = {
+      code: gax.Status.CANCELLED,
+      details: 'Call cancelled.',
+      metadata: new gax.grpc.Metadata(),
+    };
+    const err = new Error(statusObject.details);
+    return Object.assign(err, statusObject) as gax.grpc.ServiceError;
+  }
+
   /**
    * Funnel all API requests through this method, to be sure we have a project
    * ID.
@@ -1393,14 +1556,23 @@ export class PubSub {
       return;
     }
 
+    if (config.gaxOpts?.signal?.aborted) {
+      callback(this.createCancelledError_());
+      return;
+    }
+
     this.getClient_(config, (err, client) => {
       if (err) {
         callback(err as gax.grpc.ServiceError);
         return;
       }
+      if (config.gaxOpts?.signal?.aborted) {
+        callback(this.createCancelledError_());
+        return;
+      }
       let reqOpts = extend(true, {}, config.reqOpts);
       reqOpts = replaceProjectIdToken(reqOpts, this.projectId);
-      client![config.method](reqOpts, config.gaxOpts, callback);
+      client?.[config.method](reqOpts, config.gaxOpts, callback);
     });
   }
 
