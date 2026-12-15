@@ -1953,8 +1953,8 @@ importers:
         specifier: ^8.2.2
         version: 8.2.2
       '@google-cloud/logging-min':
-        specifier: ^11.0.0
-        version: 11.2.2(encoding@0.1.13)
+        specifier: ^12.1.0
+        version: 12.1.0
       '@google-cloud/promisify':
         specifier: ^6.2.0
         version: 6.2.1
@@ -1985,9 +1985,6 @@ importers:
       pretty-ms:
         specifier: ^7.0.0
         version: 7.0.1
-      protobufjs:
-        specifier: ~7.5.5
-        version: 7.5.9
       semver:
         specifier: ^7.0.0
         version: 7.8.5
@@ -16287,9 +16284,9 @@ packages:
     resolution: {integrity: sha512-eS1Cbm5M5Cqx6AoEns8OvTzeWGKh/wZkdJvouWkRlCuN4wDVFly/fG1iOp9b4R0wCIe9/Rdk62QVPqqhjJ5c0A==}
     engines: {node: '>=22'}
 
-  '@google-cloud/logging-min@11.2.2':
-    resolution: {integrity: sha512-Ls/QEnjKqGK7da6K1pNhqN0Mfx6gMxvcO1J8P17AVW2EPZERMn1yiwx26rsPreRpRtRY2NuW/HsUrfcPDPEE3g==}
-    engines: {node: '>=14.0.0'}
+  '@google-cloud/logging-min@12.1.0':
+    resolution: {integrity: sha512-mnsrByDKHQbXPMbmtXc+dBsHkWm3JoA0e3Q2mUPTJsj5HwBBMRM75jBeZgBZgY3rCF88vUufcSsFpqrG07JD5Q==}
+    engines: {node: '>=22'}
 
   '@google-cloud/logging@12.0.1':
     resolution: {integrity: sha512-bvft23NAkdvtOwybi8ilImFXHseMgXRS+4P1YAVx6Leu5uZpZwV0hsGpj59m6P9lsziQgt/E65TVjrjET02MZg==}
@@ -17591,9 +17588,6 @@ packages:
 
   '@types/lodash@4.17.24':
     resolution: {integrity: sha512-gIW7lQLZbue7lRSWEFql49QJJWThrTFFeIMJdp3eH4tKoxm1OvEPg02rm4wCCSHS0cL3/Fizimb35b7k8atwsQ==}
-
-  '@types/long@4.0.2':
-    resolution: {integrity: sha512-MqTGEo5bj5t157U6fA/BiDynNkn0YknVdh48CMPkTSpFTVmvao5UQmm7uEF6xBEo7qIMAlY/JSleYaE6VOdpaA==}
 
   '@types/long@5.0.0':
     resolution: {integrity: sha512-eQs9RsucA/LNjnMoJvWG/nXa7Pot/RbBzilF/QRIU/xRl+0ApxrSUFsV5lmf01SvSlqMzJ7Zwxe440wmz2SJGA==}
@@ -19794,10 +19788,6 @@ packages:
   eventemitter3@5.0.4:
     resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
 
-  eventid@2.0.1:
-    resolution: {integrity: sha512-sPNTqiMokAvV048P2c9+foqVJzk49o6d4e0D/sq5jog3pw+4kBgyR0gaM1FM7Mx6Kzd9dztesh9oYz1LWWOpzw==}
-    engines: {node: '>=10'}
-
   events-universal@1.0.1:
     resolution: {integrity: sha512-LUd5euvbMLpwOF8m6ivPCbhQeSiYVNb8Vs0fQ8QjXo0JTkEHpz8pxdQf0gStltaPpw0Cca8b39KxvK9cfKRiAw==}
 
@@ -20295,10 +20285,6 @@ packages:
 
   google-auth-library@9.15.1:
     resolution: {integrity: sha512-Jb6Z0+nvECVz+2lzSMt9u98UsoakXxA2HGHMCxh+so3n90XgYWkq5dur19JAJV7ONiJY22yBTyJB1TSkvPq9Ng==}
-    engines: {node: '>=14'}
-
-  google-gax@4.6.1:
-    resolution: {integrity: sha512-V6eky/xz2mcKfAd1Ioxyd6nmA61gao3n01C+YeuIwu3vzM9EDR6wcVzMSIbLMDXWeoi9SHYctXuKYC5uJUT3eQ==}
     engines: {node: '>=14'}
 
   google-gax@6.1.0:
@@ -22590,10 +22576,6 @@ packages:
   propagate@2.0.1:
     resolution: {integrity: sha512-vGrhOavPSTz4QVNuBNdcNXePNdNMaO1xj9yBeH1ScQPjk/rhg9sSlCXPhMkFuaNNW/syTvYqsnbIJxMBfRbbag==}
     engines: {node: '>= 8'}
-
-  proto3-json-serializer@2.0.2:
-    resolution: {integrity: sha512-SAzp/O4Yh02jGdRc+uIrGoe87dkN/XtwxfZ4ZyafJHymd79ozp5VG5nyZ7ygqPM5+cpLDjjGnYFUkngonyDPOQ==}
-    engines: {node: '>=14.0.0'}
 
   proto3-json-serializer@4.1.0:
     resolution: {integrity: sha512-Z0Blk2BTZTPp9ZXOWnRG/P3bkEs53FtMv59sl4xU44xcDdYhKlVO/AqAHTYXAlW9HdislqQxjSornP3457wkag==}
@@ -25353,27 +25335,26 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@google-cloud/logging-min@11.2.2(encoding@0.1.13)':
+  '@google-cloud/logging-min@12.1.0':
     dependencies:
-      '@google-cloud/common': 5.0.2(encoding@0.1.13)
-      '@google-cloud/paginator': 5.0.2
-      '@google-cloud/projectify': 4.0.0
+      '@google-cloud/common': 8.3.0
+      '@google-cloud/logging-api': 0.3.0
+      '@google-cloud/paginator': 7.2.0
+      '@google-cloud/projectify': 6.2.1
       '@google-cloud/promisify': 4.0.0
       '@grpc/grpc-js': 1.14.5
       '@opentelemetry/api': 1.9.1
       arrify: 2.0.1
       dot-prop: 6.0.0
-      eventid: 2.0.1
       extend: 3.0.2
-      gcp-metadata: 6.1.1(encoding@0.1.13)
-      google-auth-library: 9.15.1(encoding@0.1.13)
-      google-gax: 4.6.1(encoding@0.1.13)
+      gcp-metadata: 9.2.2
+      google-auth-library: 11.3.1
+      google-gax: 6.18.0
       long: 5.3.2
       on-finished: 2.4.1
       pumpify: 2.0.1
       stream-events: 1.0.5
     transitivePeerDependencies:
-      - encoding
       - supports-color
 
   '@google-cloud/logging@12.0.1':
@@ -27242,8 +27223,6 @@ snapshots:
 
   '@types/lodash@4.17.24': {}
 
-  '@types/long@4.0.2': {}
-
   '@types/long@5.0.0':
     dependencies:
       long: 5.3.2
@@ -27913,7 +27892,7 @@ snapshots:
 
   '@webpack-cli/configtest@3.0.1(webpack-cli@6.0.1)(webpack@5.109.0)':
     dependencies:
-      webpack: 5.109.0(webpack-cli@6.0.1)
+      webpack: 5.109.0(uglify-js@3.19.3)(webpack-cli@6.0.1)
       webpack-cli: 6.0.1(webpack@5.109.0)
 
   '@webpack-cli/info@2.0.2(webpack-cli@5.1.4)(webpack@5.109.0)':
@@ -27923,7 +27902,7 @@ snapshots:
 
   '@webpack-cli/info@3.0.1(webpack-cli@6.0.1)(webpack@5.109.0)':
     dependencies:
-      webpack: 5.109.0(webpack-cli@6.0.1)
+      webpack: 5.109.0(uglify-js@3.19.3)(webpack-cli@6.0.1)
       webpack-cli: 6.0.1(webpack@5.109.0)
 
   '@webpack-cli/serve@2.0.5(webpack-cli@5.1.4)(webpack@5.109.0)':
@@ -27933,7 +27912,7 @@ snapshots:
 
   '@webpack-cli/serve@3.0.1(webpack-cli@6.0.1)(webpack@5.109.0)':
     dependencies:
-      webpack: 5.109.0(webpack-cli@6.0.1)
+      webpack: 5.109.0(uglify-js@3.19.3)(webpack-cli@6.0.1)
       webpack-cli: 6.0.1(webpack@5.109.0)
 
   '@xtuc/ieee754@1.2.0': {}
@@ -30121,10 +30100,6 @@ snapshots:
 
   eventemitter3@5.0.4: {}
 
-  eventid@2.0.1:
-    dependencies:
-      uuid: 8.0.0
-
   events-universal@1.0.1:
     dependencies:
       bare-events: 2.9.1
@@ -30919,24 +30894,6 @@ snapshots:
       gcp-metadata: 6.1.1(encoding@0.1.13)
       gtoken: 7.1.0(encoding@0.1.13)
       jws: 4.0.1
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-
-  google-gax@4.6.1(encoding@0.1.13):
-    dependencies:
-      '@grpc/grpc-js': 1.14.5
-      '@grpc/proto-loader': 0.7.15
-      '@types/long': 4.0.2
-      abort-controller: 3.0.0
-      duplexify: 4.1.3
-      google-auth-library: 9.15.1(encoding@0.1.13)
-      node-fetch: 2.7.0(encoding@0.1.13)
-      object-hash: 3.0.0
-      proto3-json-serializer: 2.0.2
-      protobufjs: 7.5.9
-      retry-request: 7.0.2(encoding@0.1.13)
-      uuid: 9.0.1
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -33255,7 +33212,7 @@ snapshots:
     dependencies:
       loader-utils: 2.0.4
       schema-utils: 3.3.0
-      webpack: 5.109.0(webpack-cli@6.0.1)
+      webpack: 5.109.0(uglify-js@3.19.3)(webpack-cli@6.0.1)
 
   nunjucks@3.2.4(chokidar@3.6.0):
     dependencies:
@@ -33764,10 +33721,6 @@ snapshots:
       sisteransi: 1.0.5
 
   propagate@2.0.1: {}
-
-  proto3-json-serializer@2.0.2:
-    dependencies:
-      protobufjs: 7.5.9
 
   proto3-json-serializer@4.1.0:
     dependencies:
@@ -35623,7 +35576,7 @@ snapshots:
       import-local: 3.2.0
       interpret: 3.1.1
       rechoir: 0.8.0
-      webpack: 5.109.0(webpack-cli@6.0.1)
+      webpack: 5.109.0(uglify-js@3.19.3)(webpack-cli@6.0.1)
       webpack-merge: 6.0.1
 
   webpack-merge@4.2.2:
