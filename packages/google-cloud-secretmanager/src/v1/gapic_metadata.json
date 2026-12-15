@@ -196,6 +196,84 @@
           }
         }
       }
+    },
+    "SecretOperationsService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "SecretOperationsServiceClient",
+          "rpcs": {
+            "GetBackup": {
+              "methods": [
+                "getBackup"
+              ]
+            },
+            "CreateBackup": {
+              "methods": [
+                "createBackup"
+              ]
+            },
+            "UpdateBackup": {
+              "methods": [
+                "updateBackup"
+              ]
+            },
+            "DeleteBackup": {
+              "methods": [
+                "deleteBackup"
+              ]
+            },
+            "RestoreBackup": {
+              "methods": [
+                "restoreBackup"
+              ]
+            },
+            "ListBackups": {
+              "methods": [
+                "listBackups",
+                "listBackupsStream",
+                "listBackupsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "SecretOperationsServiceClient",
+          "rpcs": {
+            "GetBackup": {
+              "methods": [
+                "getBackup"
+              ]
+            },
+            "CreateBackup": {
+              "methods": [
+                "createBackup"
+              ]
+            },
+            "UpdateBackup": {
+              "methods": [
+                "updateBackup"
+              ]
+            },
+            "DeleteBackup": {
+              "methods": [
+                "deleteBackup"
+              ]
+            },
+            "RestoreBackup": {
+              "methods": [
+                "restoreBackup"
+              ]
+            },
+            "ListBackups": {
+              "methods": [
+                "listBackups",
+                "listBackupsStream",
+                "listBackupsAsync"
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }

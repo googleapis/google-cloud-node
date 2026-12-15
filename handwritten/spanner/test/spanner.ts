@@ -3271,6 +3271,225 @@ describe('Spanner with mock server', () => {
           const [resp] = await transaction.execute(readPartitions[0]);
           assert.strictEqual(resp.length, 3);
         });
+
+        it('should encode raw params when execute is called directly with an ExecuteSqlRequest', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const [rows] = await transaction.execute({
+              sql,
+              params: {num: 1},
+            });
+            assert.strictEqual(rows.length, 3);
+
+            const request = spannerMock
+              .getRequests()
+              .find(
+                val => (val as v1.ExecuteSqlRequest).sql === sql,
+              ) as v1.ExecuteSqlRequest;
+            assert.ok(request, 'Expected ExecuteSqlRequest on mock server');
+            assert.strictEqual(
+              request.params?.fields?.['num']?.stringValue,
+              '1',
+            );
+            assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should encode raw params when executeStream is called directly with an ExecuteSqlRequest', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const rows: unknown[] = [];
+            await new Promise<void>((resolve, reject) => {
+              transaction
+                .executeStream({
+                  sql,
+                  params: {num: 1},
+                })
+                .on('error', reject)
+                .on('data', row => rows.push(row))
+                .on('end', resolve);
+            });
+            assert.strictEqual(rows.length, 3);
+
+            const request = spannerMock
+              .getRequests()
+              .find(
+                val => (val as v1.ExecuteSqlRequest).sql === sql,
+              ) as v1.ExecuteSqlRequest;
+            assert.ok(request, 'Expected ExecuteSqlRequest on mock server');
+            assert.strictEqual(
+              request.params?.fields?.['num']?.stringValue,
+              '1',
+            );
+            assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should preserve pre-encoded params when run is called with a QueryPartition from createQueryPartitions', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const [queryPartitions] = await transaction.createQueryPartitions({
+              sql,
+              params: {num: 1},
+            });
+            assert.strictEqual(queryPartitions.length, 1);
+
+            const [rows] = await transaction.run(queryPartitions[0]);
+            assert.strictEqual(rows.length, 3);
+
+            const executeSqlRequests = spannerMock
+              .getRequests()
+              .filter(
+                val =>
+                  (val as v1.ExecuteSqlRequest).sql === sql &&
+                  'seqno' in (val as object),
+              ) as v1.ExecuteSqlRequest[];
+            const request = executeSqlRequests[executeSqlRequests.length - 1];
+            assert.ok(request, 'Expected ExecuteSqlRequest on mock server');
+            assert.strictEqual(
+              request.params?.fields?.['num']?.stringValue,
+              '1',
+            );
+            assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should execute and stream JSON round-tripped query partitions including a @fields parameter', async () => {
+          const sql =
+            'SELECT NUM, NAME FROM NUMBERS WHERE NAME = @fields AND NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          const [transaction] = await database.createBatchTransaction();
+          try {
+            const [queryPartitions] = await transaction.createQueryPartitions({
+              sql,
+              params: {fields: 'one', num: 1},
+            });
+            assert.strictEqual(queryPartitions.length, 1);
+            const roundTripped = JSON.parse(JSON.stringify(queryPartitions[0]));
+
+            const [rows] = await transaction.execute(roundTripped);
+            assert.strictEqual(rows.length, 3);
+
+            const streamRows: unknown[] = [];
+            await new Promise<void>((resolve, reject) => {
+              transaction
+                .executeStream(roundTripped)
+                .on('error', reject)
+                .on('data', row => streamRows.push(row))
+                .on('end', resolve);
+            });
+            assert.strictEqual(streamRows.length, 3);
+
+            const executeSqlRequests = spannerMock
+              .getRequests()
+              .filter(
+                val =>
+                  (val as v1.ExecuteSqlRequest).sql === sql &&
+                  'seqno' in (val as object),
+              ) as v1.ExecuteSqlRequest[];
+            assert.strictEqual(executeSqlRequests.length, 2);
+            for (const request of executeSqlRequests) {
+              assert.strictEqual(
+                request.params?.fields?.['fields']?.stringValue,
+                'one',
+              );
+              assert.strictEqual(
+                request.params?.fields?.['num']?.stringValue,
+                '1',
+              );
+              assert.strictEqual(
+                request.paramTypes?.['fields']?.code,
+                'STRING',
+              );
+              assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+            }
+          } finally {
+            transaction.close();
+            await database.close();
+          }
+        });
+
+        it('should encode params.fields normally alongside sibling parameters in database.run and database.runStream', async () => {
+          const sql = 'SELECT NUM, NAME FROM NUMBERS WHERE NUM = @num';
+          spannerMock.putStatementResult(
+            sql,
+            mock.StatementResult.resultSet(mock.createSimpleResultSet()),
+          );
+          const database = newTestDatabase({min: 0, incStep: 1});
+          try {
+            const query = {
+              sql,
+              params: {
+                fields: {num: {stringValue: '999'}},
+                num: 1,
+              },
+            };
+
+            const [rows] = await database.run(query);
+            assert.strictEqual(rows.length, 3);
+
+            const streamRows: unknown[] = [];
+            await new Promise<void>((resolve, reject) => {
+              database
+                .runStream(query)
+                .on('error', reject)
+                .on('data', row => streamRows.push(row))
+                .on('end', resolve);
+            });
+            assert.strictEqual(streamRows.length, 3);
+
+            const executeSqlRequests = spannerMock
+              .getRequests()
+              .filter(
+                val =>
+                  (val as v1.ExecuteSqlRequest).sql === sql &&
+                  'seqno' in (val as object),
+              ) as v1.ExecuteSqlRequest[];
+            assert.strictEqual(executeSqlRequests.length, 2);
+            for (const request of executeSqlRequests) {
+              assert.strictEqual(
+                request.params?.fields?.['num']?.stringValue,
+                '1',
+              );
+              assert.ok(request.params?.fields?.['fields']);
+              assert.strictEqual(request.paramTypes?.['num']?.code, 'INT64');
+              assert.strictEqual(request.paramTypes?.['fields']?.code, 'JSON');
+            }
+          } finally {
+            await database.close();
+          }
+        });
       });
     });
 

@@ -128,7 +128,6 @@ export function executeScenario(testCase: RetryTestCase) {
               projectId: CONF_TEST_PROJECT_ID,
               userAgent: 'retry-test',
               useAuthWithCustomEndpoint: true,
-              customEndpoint: true,
               timeout: DURATION_SECONDS,
             });
 

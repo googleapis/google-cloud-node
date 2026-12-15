@@ -336,6 +336,12 @@ export namespace google {
                     SCHEDULE_STATE_DELETED = 6
                 }
 
+                /** ReportExportFormat enum. */
+                enum ReportExportFormat {
+                    REPORT_EXPORT_FORMAT_UNSPECIFIED = 0,
+                    REPORT_EXPORT_FORMAT_PDF = 1
+                }
+
                 /** Properties of an EnrollResourceRequest. */
                 interface IEnrollResourceRequest {
 
@@ -707,6 +713,9 @@ export namespace google {
 
                     /** GenerateAuditReportRequest validateOnly */
                     validateOnly?: (boolean|null);
+
+                    /** GenerateAuditReportRequest reportExportFormats */
+                    reportExportFormats?: (google.cloud.auditmanager.v1.ReportExportFormat[]|null);
                 }
 
                 /** Represents a GenerateAuditReportRequest. */
@@ -738,6 +747,9 @@ export namespace google {
 
                     /** GenerateAuditReportRequest validateOnly. */
                     public validateOnly: boolean;
+
+                    /** GenerateAuditReportRequest reportExportFormats. */
+                    public reportExportFormats: google.cloud.auditmanager.v1.ReportExportFormat[];
 
                     /** GenerateAuditReportRequest destination. */
                     public destination?: "gcsUri";
@@ -2304,6 +2316,9 @@ export namespace google {
 
                     /** AuditReport cloudControlParameterStates */
                     cloudControlParameterStates?: ({ [k: string]: google.cloud.auditmanager.v1.ICloudControlParameterStates }|null);
+
+                    /** AuditReport reportExportFormats */
+                    reportExportFormats?: (google.cloud.auditmanager.v1.ReportExportFormat[]|null);
                 }
 
                 /** Represents an AuditReport. */
@@ -2350,6 +2365,9 @@ export namespace google {
 
                     /** AuditReport cloudControlParameterStates. */
                     public cloudControlParameterStates: { [k: string]: google.cloud.auditmanager.v1.ICloudControlParameterStates };
+
+                    /** AuditReport reportExportFormats. */
+                    public reportExportFormats: google.cloud.auditmanager.v1.ReportExportFormat[];
 
                     /**
                      * Creates a new AuditReport instance using the specified properties.
@@ -2437,7 +2455,8 @@ export namespace google {
                         IN_PROGRESS = 1,
                         COMPLETED = 2,
                         FAILED = 3,
-                        SUMMARY_UNKNOWN = 4
+                        SUMMARY_UNKNOWN = 4,
+                        DONE_WITH_ERRORS = 5
                     }
                 }
 
@@ -3631,6 +3650,9 @@ export namespace google {
 
                     /** AuditSchedule parameterOverrides */
                     parameterOverrides?: ({ [k: string]: google.cloud.auditmanager.v1.IParameterOverrides }|null);
+
+                    /** AuditSchedule reportExportFormats */
+                    reportExportFormats?: (google.cloud.auditmanager.v1.ReportExportFormat[]|null);
                 }
 
                 /** Represents an AuditSchedule. */
@@ -3680,6 +3702,9 @@ export namespace google {
 
                     /** AuditSchedule parameterOverrides. */
                     public parameterOverrides: { [k: string]: google.cloud.auditmanager.v1.IParameterOverrides };
+
+                    /** AuditSchedule reportExportFormats. */
+                    public reportExportFormats: google.cloud.auditmanager.v1.ReportExportFormat[];
 
                     /**
                      * Creates a new AuditSchedule instance using the specified properties.

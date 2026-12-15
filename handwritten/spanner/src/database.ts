@@ -471,6 +471,7 @@ class Database extends common.GrpcServiceObject {
     };
 
     const formattedName_ = Database.formatName_(instance.formattedName_, name);
+    const databaseRef: {current?: Database} = {};
 
     super({
       parent: instance,
@@ -478,13 +479,30 @@ class Database extends common.GrpcServiceObject {
       methods,
       createMethod: (
         _: {},
-        options: CreateDatabaseOptions,
-        callback: CreateDatabaseCallback,
+        options: CreateDatabaseOptions | CreateDatabaseCallback,
+        callback?: CreateDatabaseCallback,
       ) => {
-        return instance.createDatabase(formattedName_, options, callback);
+        const cb = typeof options === 'function' ? options : callback!;
+        const opts = typeof options === 'object' ? options : {};
+        if (typeof instance.createDatabaseRequest_ === 'function') {
+          const database = databaseRef.current!;
+          return instance.createDatabaseRequest_(
+            database.formattedName_,
+            opts,
+            (err, operation, resp) => {
+              if (err) {
+                cb(err, null, null, resp);
+                return;
+              }
+              cb(null, database, operation!, resp!);
+            },
+          );
+        }
+        return instance.createDatabase(formattedName_, opts, cb);
       },
     } as {} as ServiceObjectConfig);
 
+    databaseRef.current = this;
     this.formattedName_ = formattedName_;
     this.instance = instance;
 
@@ -1655,8 +1673,11 @@ class Database extends common.GrpcServiceObject {
       }
       return this.databaseDialect || undefined;
     } catch (err) {
-      cb!(err as grpc.ServiceError);
-      return;
+      if (cb) {
+        cb(err as grpc.ServiceError);
+        return;
+      }
+      throw err;
     }
   }
 
@@ -2333,10 +2354,10 @@ class Database extends common.GrpcServiceObject {
   ): Promise<GetDatabaseOperationsResponse> {
     const options =
       typeof optionsOrCallback === 'object' ? optionsOrCallback : {};
-    // Create a query that lists database operations only on this database from
-    // the instance. Operation name will be prefixed with the database path for
-    // all operations on this database
-    let dbSpecificFilter = `name:${this.formattedName_}`;
+    // List only operations for this database. Include `/operations/` so the
+    // filter doesn't match other databases starting with the same name
+    // (e.g. `db1` vs `db10`).
+    let dbSpecificFilter = `name:${this.formattedName_}/operations/`;
     if (options && options.filter) {
       dbSpecificFilter = `(${dbSpecificFilter}) AND (${options.filter})`;
     }

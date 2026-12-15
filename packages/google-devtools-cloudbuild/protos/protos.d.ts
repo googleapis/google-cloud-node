@@ -215,6 +215,48 @@ export namespace google {
                     public runBuildTrigger(request: google.devtools.cloudbuild.v1.IRunBuildTriggerRequest): Promise<google.longrunning.Operation>;
 
                     /**
+                     * Calls ReceiveGitHubDotComWebhook.
+                     * @param request WebhookRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Empty
+                     */
+                    public receiveGitHubDotComWebhook(request: google.devtools.cloudbuild.v1.IWebhookRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.ReceiveGitHubDotComWebhookCallback): void;
+
+                    /**
+                     * Calls ReceiveGitHubDotComWebhook.
+                     * @param request WebhookRequest message or plain object
+                     * @returns Promise
+                     */
+                    public receiveGitHubDotComWebhook(request: google.devtools.cloudbuild.v1.IWebhookRequest): Promise<google.protobuf.Empty>;
+
+                    /**
+                     * Calls ReceiveRegionalWebhook.
+                     * @param request RegionalWebhookRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Empty
+                     */
+                    public receiveRegionalWebhook(request: google.devtools.cloudbuild.v1.IRegionalWebhookRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.ReceiveRegionalWebhookCallback): void;
+
+                    /**
+                     * Calls ReceiveRegionalWebhook.
+                     * @param request RegionalWebhookRequest message or plain object
+                     * @returns Promise
+                     */
+                    public receiveRegionalWebhook(request: google.devtools.cloudbuild.v1.IRegionalWebhookRequest): Promise<google.protobuf.Empty>;
+
+                    /**
+                     * Calls ReceiveWebhook.
+                     * @param request WebhookRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Empty
+                     */
+                    public receiveWebhook(request: google.devtools.cloudbuild.v1.IWebhookRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.ReceiveWebhookCallback): void;
+
+                    /**
+                     * Calls ReceiveWebhook.
+                     * @param request WebhookRequest message or plain object
+                     * @returns Promise
+                     */
+                    public receiveWebhook(request: google.devtools.cloudbuild.v1.IWebhookRequest): Promise<google.protobuf.Empty>;
+
+                    /**
                      * Calls ReceiveTriggerWebhook.
                      * @param request ReceiveTriggerWebhookRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and ReceiveTriggerWebhookResponse
@@ -227,6 +269,188 @@ export namespace google {
                      * @returns Promise
                      */
                     public receiveTriggerWebhook(request: google.devtools.cloudbuild.v1.IReceiveTriggerWebhookRequest): Promise<google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse>;
+
+                    /**
+                     * Calls CreateBitbucketServerConfig.
+                     * @param request CreateBitbucketServerConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createBitbucketServerConfig(request: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.CreateBitbucketServerConfigCallback): void;
+
+                    /**
+                     * Calls CreateBitbucketServerConfig.
+                     * @param request CreateBitbucketServerConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createBitbucketServerConfig(request: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls UpdateBitbucketServerConfig.
+                     * @param request UpdateBitbucketServerConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateBitbucketServerConfig(request: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.UpdateBitbucketServerConfigCallback): void;
+
+                    /**
+                     * Calls UpdateBitbucketServerConfig.
+                     * @param request UpdateBitbucketServerConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateBitbucketServerConfig(request: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls GetBitbucketServerConfig.
+                     * @param request GetBitbucketServerConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and BitbucketServerConfig
+                     */
+                    public getBitbucketServerConfig(request: google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.GetBitbucketServerConfigCallback): void;
+
+                    /**
+                     * Calls GetBitbucketServerConfig.
+                     * @param request GetBitbucketServerConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getBitbucketServerConfig(request: google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest): Promise<google.devtools.cloudbuild.v1.BitbucketServerConfig>;
+
+                    /**
+                     * Calls ListBitbucketServerConfigs.
+                     * @param request ListBitbucketServerConfigsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListBitbucketServerConfigsResponse
+                     */
+                    public listBitbucketServerConfigs(request: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerConfigsCallback): void;
+
+                    /**
+                     * Calls ListBitbucketServerConfigs.
+                     * @param request ListBitbucketServerConfigsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listBitbucketServerConfigs(request: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest): Promise<google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse>;
+
+                    /**
+                     * Calls DeleteBitbucketServerConfig.
+                     * @param request DeleteBitbucketServerConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteBitbucketServerConfig(request: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.DeleteBitbucketServerConfigCallback): void;
+
+                    /**
+                     * Calls DeleteBitbucketServerConfig.
+                     * @param request DeleteBitbucketServerConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteBitbucketServerConfig(request: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls ListBitbucketServerRepositories.
+                     * @param request ListBitbucketServerRepositoriesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListBitbucketServerRepositoriesResponse
+                     */
+                    public listBitbucketServerRepositories(request: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerRepositoriesCallback): void;
+
+                    /**
+                     * Calls ListBitbucketServerRepositories.
+                     * @param request ListBitbucketServerRepositoriesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listBitbucketServerRepositories(request: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest): Promise<google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse>;
+
+                    /**
+                     * Calls RemoveBitbucketServerConnectedRepository.
+                     * @param request RemoveBitbucketServerConnectedRepositoryRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Empty
+                     */
+                    public removeBitbucketServerConnectedRepository(request: google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.RemoveBitbucketServerConnectedRepositoryCallback): void;
+
+                    /**
+                     * Calls RemoveBitbucketServerConnectedRepository.
+                     * @param request RemoveBitbucketServerConnectedRepositoryRequest message or plain object
+                     * @returns Promise
+                     */
+                    public removeBitbucketServerConnectedRepository(request: google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest): Promise<google.protobuf.Empty>;
+
+                    /**
+                     * Calls BatchCreateBitbucketServerConnectedRepositories.
+                     * @param request BatchCreateBitbucketServerConnectedRepositoriesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public batchCreateBitbucketServerConnectedRepositories(request: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.BatchCreateBitbucketServerConnectedRepositoriesCallback): void;
+
+                    /**
+                     * Calls BatchCreateBitbucketServerConnectedRepositories.
+                     * @param request BatchCreateBitbucketServerConnectedRepositoriesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public batchCreateBitbucketServerConnectedRepositories(request: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls CreateGitHubEnterpriseConfig.
+                     * @param request CreateGitHubEnterpriseConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.CreateGitHubEnterpriseConfigCallback): void;
+
+                    /**
+                     * Calls CreateGitHubEnterpriseConfig.
+                     * @param request CreateGitHubEnterpriseConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls UpdateGitHubEnterpriseConfig.
+                     * @param request UpdateGitHubEnterpriseConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.UpdateGitHubEnterpriseConfigCallback): void;
+
+                    /**
+                     * Calls UpdateGitHubEnterpriseConfig.
+                     * @param request UpdateGitHubEnterpriseConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls GetGitHubEnterpriseConfig.
+                     * @param request GetGitHubEnterpriseConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and GitHubEnterpriseConfig
+                     */
+                    public getGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.GetGitHubEnterpriseConfigCallback): void;
+
+                    /**
+                     * Calls GetGitHubEnterpriseConfig.
+                     * @param request GetGitHubEnterpriseConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest): Promise<google.devtools.cloudbuild.v1.GitHubEnterpriseConfig>;
+
+                    /**
+                     * Calls ListGitHubEnterpriseConfigs.
+                     * @param request ListGithubEnterpriseConfigsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListGithubEnterpriseConfigsResponse
+                     */
+                    public listGitHubEnterpriseConfigs(request: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.ListGitHubEnterpriseConfigsCallback): void;
+
+                    /**
+                     * Calls ListGitHubEnterpriseConfigs.
+                     * @param request ListGithubEnterpriseConfigsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listGitHubEnterpriseConfigs(request: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest): Promise<google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse>;
+
+                    /**
+                     * Calls DeleteGitHubEnterpriseConfig.
+                     * @param request DeleteGitHubEnterpriseConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest, callback: google.devtools.cloudbuild.v1.CloudBuild.DeleteGitHubEnterpriseConfigCallback): void;
+
+                    /**
+                     * Calls DeleteGitHubEnterpriseConfig.
+                     * @param request DeleteGitHubEnterpriseConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteGitHubEnterpriseConfig(request: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest): Promise<google.longrunning.Operation>;
 
                     /**
                      * Calls CreateWorkerPool.
@@ -400,11 +624,123 @@ export namespace google {
                     type RunBuildTriggerCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|receiveGitHubDotComWebhook}.
+                     * @param error Error, if any
+                     * @param [response] Empty
+                     */
+                    type ReceiveGitHubDotComWebhookCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|receiveRegionalWebhook}.
+                     * @param error Error, if any
+                     * @param [response] Empty
+                     */
+                    type ReceiveRegionalWebhookCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|receiveWebhook}.
+                     * @param error Error, if any
+                     * @param [response] Empty
+                     */
+                    type ReceiveWebhookCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
+
+                    /**
                      * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|receiveTriggerWebhook}.
                      * @param error Error, if any
                      * @param [response] ReceiveTriggerWebhookResponse
                      */
                     type ReceiveTriggerWebhookCallback = (error: (Error|null), response?: google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|createBitbucketServerConfig}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateBitbucketServerConfigCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|updateBitbucketServerConfig}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateBitbucketServerConfigCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|getBitbucketServerConfig}.
+                     * @param error Error, if any
+                     * @param [response] BitbucketServerConfig
+                     */
+                    type GetBitbucketServerConfigCallback = (error: (Error|null), response?: google.devtools.cloudbuild.v1.BitbucketServerConfig) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|listBitbucketServerConfigs}.
+                     * @param error Error, if any
+                     * @param [response] ListBitbucketServerConfigsResponse
+                     */
+                    type ListBitbucketServerConfigsCallback = (error: (Error|null), response?: google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|deleteBitbucketServerConfig}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteBitbucketServerConfigCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|listBitbucketServerRepositories}.
+                     * @param error Error, if any
+                     * @param [response] ListBitbucketServerRepositoriesResponse
+                     */
+                    type ListBitbucketServerRepositoriesCallback = (error: (Error|null), response?: google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|removeBitbucketServerConnectedRepository}.
+                     * @param error Error, if any
+                     * @param [response] Empty
+                     */
+                    type RemoveBitbucketServerConnectedRepositoryCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|batchCreateBitbucketServerConnectedRepositories}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type BatchCreateBitbucketServerConnectedRepositoriesCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|createGitHubEnterpriseConfig}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateGitHubEnterpriseConfigCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|updateGitHubEnterpriseConfig}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateGitHubEnterpriseConfigCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|getGitHubEnterpriseConfig}.
+                     * @param error Error, if any
+                     * @param [response] GitHubEnterpriseConfig
+                     */
+                    type GetGitHubEnterpriseConfigCallback = (error: (Error|null), response?: google.devtools.cloudbuild.v1.GitHubEnterpriseConfig) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|listGitHubEnterpriseConfigs}.
+                     * @param error Error, if any
+                     * @param [response] ListGithubEnterpriseConfigsResponse
+                     */
+                    type ListGitHubEnterpriseConfigsCallback = (error: (Error|null), response?: google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|deleteGitHubEnterpriseConfig}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteGitHubEnterpriseConfigCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.devtools.cloudbuild.v1.CloudBuild|createWorkerPool}.
@@ -1484,6 +1820,9 @@ export namespace google {
 
                     /** Source connectedRepository */
                     connectedRepository?: (google.devtools.cloudbuild.v1.IConnectedRepository|null);
+
+                    /** Source developerConnectConfig */
+                    developerConnectConfig?: (google.devtools.cloudbuild.v1.IDeveloperConnectConfig|null);
                 }
 
                 /** Represents a Source. */
@@ -1510,8 +1849,11 @@ export namespace google {
                     /** Source connectedRepository. */
                     public connectedRepository?: (google.devtools.cloudbuild.v1.IConnectedRepository|null);
 
+                    /** Source developerConnectConfig. */
+                    public developerConnectConfig?: (google.devtools.cloudbuild.v1.IDeveloperConnectConfig|null);
+
                     /** Source source. */
-                    public source?: ("storageSource"|"repoSource"|"gitSource"|"storageSourceManifest"|"connectedRepository");
+                    public source?: ("storageSource"|"repoSource"|"gitSource"|"storageSourceManifest"|"connectedRepository"|"developerConnectConfig");
 
                     /**
                      * Creates a new Source instance using the specified properties.
@@ -1591,6 +1933,115 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a DeveloperConnectConfig. */
+                interface IDeveloperConnectConfig {
+
+                    /** DeveloperConnectConfig gitRepositoryLink */
+                    gitRepositoryLink?: (string|null);
+
+                    /** DeveloperConnectConfig dir */
+                    dir?: (string|null);
+
+                    /** DeveloperConnectConfig revision */
+                    revision?: (string|null);
+                }
+
+                /** Represents a DeveloperConnectConfig. */
+                class DeveloperConnectConfig implements IDeveloperConnectConfig {
+
+                    /**
+                     * Constructs a new DeveloperConnectConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IDeveloperConnectConfig);
+
+                    /** DeveloperConnectConfig gitRepositoryLink. */
+                    public gitRepositoryLink: string;
+
+                    /** DeveloperConnectConfig dir. */
+                    public dir: string;
+
+                    /** DeveloperConnectConfig revision. */
+                    public revision: string;
+
+                    /**
+                     * Creates a new DeveloperConnectConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeveloperConnectConfig instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IDeveloperConnectConfig): google.devtools.cloudbuild.v1.DeveloperConnectConfig;
+
+                    /**
+                     * Encodes the specified DeveloperConnectConfig message. Does not implicitly {@link google.devtools.cloudbuild.v1.DeveloperConnectConfig.verify|verify} messages.
+                     * @param message DeveloperConnectConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IDeveloperConnectConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeveloperConnectConfig message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.DeveloperConnectConfig.verify|verify} messages.
+                     * @param message DeveloperConnectConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IDeveloperConnectConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeveloperConnectConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeveloperConnectConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.DeveloperConnectConfig;
+
+                    /**
+                     * Decodes a DeveloperConnectConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeveloperConnectConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.DeveloperConnectConfig;
+
+                    /**
+                     * Verifies a DeveloperConnectConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeveloperConnectConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeveloperConnectConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.DeveloperConnectConfig;
+
+                    /**
+                     * Creates a plain object from a DeveloperConnectConfig message. Also converts values to other types if specified.
+                     * @param message DeveloperConnectConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.DeveloperConnectConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeveloperConnectConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeveloperConnectConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a BuiltImage. */
                 interface IBuiltImage {
 
@@ -1605,6 +2056,9 @@ export namespace google {
 
                     /** BuiltImage artifactRegistryPackage */
                     artifactRegistryPackage?: (string|null);
+
+                    /** BuiltImage ociMediaType */
+                    ociMediaType?: (google.devtools.cloudbuild.v1.BuiltImage.OCIMediaType|keyof typeof google.devtools.cloudbuild.v1.BuiltImage.OCIMediaType|null);
                 }
 
                 /** Represents a BuiltImage. */
@@ -1627,6 +2081,9 @@ export namespace google {
 
                     /** BuiltImage artifactRegistryPackage. */
                     public artifactRegistryPackage: string;
+
+                    /** BuiltImage ociMediaType. */
+                    public ociMediaType: (google.devtools.cloudbuild.v1.BuiltImage.OCIMediaType|keyof typeof google.devtools.cloudbuild.v1.BuiltImage.OCIMediaType);
 
                     /**
                      * Creates a new BuiltImage instance using the specified properties.
@@ -1704,6 +2161,16 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace BuiltImage {
+
+                    /** OCIMediaType enum. */
+                    enum OCIMediaType {
+                        OCI_MEDIA_TYPE_UNSPECIFIED = 0,
+                        IMAGE_MANIFEST = 1,
+                        IMAGE_INDEX = 2
+                    }
                 }
 
                 /** Properties of an UploadedPythonPackage. */
@@ -2166,6 +2633,127 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an UploadedGenericArtifact. */
+                interface IUploadedGenericArtifact {
+
+                    /** UploadedGenericArtifact uri */
+                    uri?: (string|null);
+
+                    /** UploadedGenericArtifact artifactFingerprint */
+                    artifactFingerprint?: (google.devtools.cloudbuild.v1.IFileHashes|null);
+
+                    /** UploadedGenericArtifact fileHashes */
+                    fileHashes?: ({ [k: string]: google.devtools.cloudbuild.v1.IFileHashes }|null);
+
+                    /** UploadedGenericArtifact pushTiming */
+                    pushTiming?: (google.devtools.cloudbuild.v1.ITimeSpan|null);
+
+                    /** UploadedGenericArtifact artifactRegistryPackage */
+                    artifactRegistryPackage?: (string|null);
+                }
+
+                /** Represents an UploadedGenericArtifact. */
+                class UploadedGenericArtifact implements IUploadedGenericArtifact {
+
+                    /**
+                     * Constructs a new UploadedGenericArtifact.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IUploadedGenericArtifact);
+
+                    /** UploadedGenericArtifact uri. */
+                    public uri: string;
+
+                    /** UploadedGenericArtifact artifactFingerprint. */
+                    public artifactFingerprint?: (google.devtools.cloudbuild.v1.IFileHashes|null);
+
+                    /** UploadedGenericArtifact fileHashes. */
+                    public fileHashes: { [k: string]: google.devtools.cloudbuild.v1.IFileHashes };
+
+                    /** UploadedGenericArtifact pushTiming. */
+                    public pushTiming?: (google.devtools.cloudbuild.v1.ITimeSpan|null);
+
+                    /** UploadedGenericArtifact artifactRegistryPackage. */
+                    public artifactRegistryPackage: string;
+
+                    /**
+                     * Creates a new UploadedGenericArtifact instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UploadedGenericArtifact instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IUploadedGenericArtifact): google.devtools.cloudbuild.v1.UploadedGenericArtifact;
+
+                    /**
+                     * Encodes the specified UploadedGenericArtifact message. Does not implicitly {@link google.devtools.cloudbuild.v1.UploadedGenericArtifact.verify|verify} messages.
+                     * @param message UploadedGenericArtifact message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IUploadedGenericArtifact, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UploadedGenericArtifact message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.UploadedGenericArtifact.verify|verify} messages.
+                     * @param message UploadedGenericArtifact message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IUploadedGenericArtifact, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UploadedGenericArtifact message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UploadedGenericArtifact
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.UploadedGenericArtifact;
+
+                    /**
+                     * Decodes an UploadedGenericArtifact message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UploadedGenericArtifact
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.UploadedGenericArtifact;
+
+                    /**
+                     * Verifies an UploadedGenericArtifact message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UploadedGenericArtifact message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UploadedGenericArtifact
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.UploadedGenericArtifact;
+
+                    /**
+                     * Creates a plain object from an UploadedGenericArtifact message. Also converts values to other types if specified.
+                     * @param message UploadedGenericArtifact
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.UploadedGenericArtifact, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UploadedGenericArtifact to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UploadedGenericArtifact
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a BuildStep. */
                 interface IBuildStep {
 
@@ -2222,6 +2810,9 @@ export namespace google {
 
                     /** BuildStep automapSubstitutions */
                     automapSubstitutions?: (boolean|null);
+
+                    /** BuildStep results */
+                    results?: (google.devtools.cloudbuild.v1.IStepResult[]|null);
                 }
 
                 /** Represents a BuildStep. */
@@ -2286,6 +2877,9 @@ export namespace google {
 
                     /** BuildStep automapSubstitutions. */
                     public automapSubstitutions?: (boolean|null);
+
+                    /** BuildStep results. */
+                    public results: google.devtools.cloudbuild.v1.IStepResult[];
 
                     /**
                      * Creates a new BuildStep instance using the specified properties.
@@ -2359,6 +2953,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for BuildStep
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StepResult. */
+                interface IStepResult {
+
+                    /** StepResult name */
+                    name?: (string|null);
+
+                    /** StepResult attestationContent */
+                    attestationContent?: (string|null);
+
+                    /** StepResult attestationType */
+                    attestationType?: (string|null);
+                }
+
+                /** Represents a StepResult. */
+                class StepResult implements IStepResult {
+
+                    /**
+                     * Constructs a new StepResult.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IStepResult);
+
+                    /** StepResult name. */
+                    public name: string;
+
+                    /** StepResult attestationContent. */
+                    public attestationContent: string;
+
+                    /** StepResult attestationType. */
+                    public attestationType: string;
+
+                    /**
+                     * Creates a new StepResult instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StepResult instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IStepResult): google.devtools.cloudbuild.v1.StepResult;
+
+                    /**
+                     * Encodes the specified StepResult message. Does not implicitly {@link google.devtools.cloudbuild.v1.StepResult.verify|verify} messages.
+                     * @param message StepResult message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IStepResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StepResult message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.StepResult.verify|verify} messages.
+                     * @param message StepResult message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IStepResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StepResult message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StepResult
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.StepResult;
+
+                    /**
+                     * Decodes a StepResult message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StepResult
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.StepResult;
+
+                    /**
+                     * Verifies a StepResult message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StepResult message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StepResult
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.StepResult;
+
+                    /**
+                     * Creates a plain object from a StepResult message. Also converts values to other types if specified.
+                     * @param message StepResult
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.StepResult, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StepResult to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StepResult
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -2486,6 +3189,9 @@ export namespace google {
                     /** Results buildStepOutputs */
                     buildStepOutputs?: (Uint8Array[]|null);
 
+                    /** Results buildStepResults */
+                    buildStepResults?: ({ [k: string]: google.devtools.cloudbuild.v1.IBuildStepResults }|null);
+
                     /** Results artifactTiming */
                     artifactTiming?: (google.devtools.cloudbuild.v1.ITimeSpan|null);
 
@@ -2500,6 +3206,12 @@ export namespace google {
 
                     /** Results npmPackages */
                     npmPackages?: (google.devtools.cloudbuild.v1.IUploadedNpmPackage[]|null);
+
+                    /** Results genericArtifacts */
+                    genericArtifacts?: (google.devtools.cloudbuild.v1.IUploadedGenericArtifact[]|null);
+
+                    /** Results resourceUsage */
+                    resourceUsage?: (google.devtools.cloudbuild.v1.IBuildResourceUsage|null);
                 }
 
                 /** Represents a Results. */
@@ -2526,6 +3238,9 @@ export namespace google {
                     /** Results buildStepOutputs. */
                     public buildStepOutputs: Uint8Array[];
 
+                    /** Results buildStepResults. */
+                    public buildStepResults: { [k: string]: google.devtools.cloudbuild.v1.IBuildStepResults };
+
                     /** Results artifactTiming. */
                     public artifactTiming?: (google.devtools.cloudbuild.v1.ITimeSpan|null);
 
@@ -2540,6 +3255,12 @@ export namespace google {
 
                     /** Results npmPackages. */
                     public npmPackages: google.devtools.cloudbuild.v1.IUploadedNpmPackage[];
+
+                    /** Results genericArtifacts. */
+                    public genericArtifacts: google.devtools.cloudbuild.v1.IUploadedGenericArtifact[];
+
+                    /** Results resourceUsage. */
+                    public resourceUsage?: (google.devtools.cloudbuild.v1.IBuildResourceUsage|null);
 
                     /**
                      * Creates a new Results instance using the specified properties.
@@ -2613,6 +3334,224 @@ export namespace google {
 
                     /**
                      * Gets the default type url for Results
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BuildResourceUsage. */
+                interface IBuildResourceUsage {
+
+                    /** BuildResourceUsage totalCpuDuration */
+                    totalCpuDuration?: (google.protobuf.IDuration|null);
+
+                    /** BuildResourceUsage averageCpuUtilization */
+                    averageCpuUtilization?: (number|null);
+
+                    /** BuildResourceUsage peakCpuUtilization */
+                    peakCpuUtilization?: (number|null);
+
+                    /** BuildResourceUsage averageMemoryUtilization */
+                    averageMemoryUtilization?: (number|null);
+
+                    /** BuildResourceUsage peakMemoryUtilization */
+                    peakMemoryUtilization?: (number|null);
+                }
+
+                /** Represents a BuildResourceUsage. */
+                class BuildResourceUsage implements IBuildResourceUsage {
+
+                    /**
+                     * Constructs a new BuildResourceUsage.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBuildResourceUsage);
+
+                    /** BuildResourceUsage totalCpuDuration. */
+                    public totalCpuDuration?: (google.protobuf.IDuration|null);
+
+                    /** BuildResourceUsage averageCpuUtilization. */
+                    public averageCpuUtilization: number;
+
+                    /** BuildResourceUsage peakCpuUtilization. */
+                    public peakCpuUtilization: number;
+
+                    /** BuildResourceUsage averageMemoryUtilization. */
+                    public averageMemoryUtilization: number;
+
+                    /** BuildResourceUsage peakMemoryUtilization. */
+                    public peakMemoryUtilization: number;
+
+                    /**
+                     * Creates a new BuildResourceUsage instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BuildResourceUsage instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBuildResourceUsage): google.devtools.cloudbuild.v1.BuildResourceUsage;
+
+                    /**
+                     * Encodes the specified BuildResourceUsage message. Does not implicitly {@link google.devtools.cloudbuild.v1.BuildResourceUsage.verify|verify} messages.
+                     * @param message BuildResourceUsage message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBuildResourceUsage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BuildResourceUsage message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BuildResourceUsage.verify|verify} messages.
+                     * @param message BuildResourceUsage message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBuildResourceUsage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BuildResourceUsage message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BuildResourceUsage
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BuildResourceUsage;
+
+                    /**
+                     * Decodes a BuildResourceUsage message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BuildResourceUsage
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BuildResourceUsage;
+
+                    /**
+                     * Verifies a BuildResourceUsage message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BuildResourceUsage message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BuildResourceUsage
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BuildResourceUsage;
+
+                    /**
+                     * Creates a plain object from a BuildResourceUsage message. Also converts values to other types if specified.
+                     * @param message BuildResourceUsage
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BuildResourceUsage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BuildResourceUsage to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BuildResourceUsage
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BuildStepResults. */
+                interface IBuildStepResults {
+
+                    /** BuildStepResults results */
+                    results?: ({ [k: string]: string }|null);
+                }
+
+                /** Represents a BuildStepResults. */
+                class BuildStepResults implements IBuildStepResults {
+
+                    /**
+                     * Constructs a new BuildStepResults.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBuildStepResults);
+
+                    /** BuildStepResults results. */
+                    public results: { [k: string]: string };
+
+                    /**
+                     * Creates a new BuildStepResults instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BuildStepResults instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBuildStepResults): google.devtools.cloudbuild.v1.BuildStepResults;
+
+                    /**
+                     * Encodes the specified BuildStepResults message. Does not implicitly {@link google.devtools.cloudbuild.v1.BuildStepResults.verify|verify} messages.
+                     * @param message BuildStepResults message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBuildStepResults, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BuildStepResults message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BuildStepResults.verify|verify} messages.
+                     * @param message BuildStepResults message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBuildStepResults, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BuildStepResults message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BuildStepResults
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BuildStepResults;
+
+                    /**
+                     * Decodes a BuildStepResults message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BuildStepResults
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BuildStepResults;
+
+                    /**
+                     * Verifies a BuildStepResults message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BuildStepResults message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BuildStepResults
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BuildStepResults;
+
+                    /**
+                     * Creates a plain object from a BuildStepResults message. Also converts values to other types if specified.
+                     * @param message BuildStepResults
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BuildStepResults, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BuildStepResults to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BuildStepResults
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -3255,6 +4194,9 @@ export namespace google {
 
                     /** Dependency gitSource */
                     gitSource?: (google.devtools.cloudbuild.v1.Dependency.IGitSourceDependency|null);
+
+                    /** Dependency genericArtifact */
+                    genericArtifact?: (google.devtools.cloudbuild.v1.Dependency.IGenericArtifactDependency|null);
                 }
 
                 /** Represents a Dependency. */
@@ -3272,8 +4214,11 @@ export namespace google {
                     /** Dependency gitSource. */
                     public gitSource?: (google.devtools.cloudbuild.v1.Dependency.IGitSourceDependency|null);
 
+                    /** Dependency genericArtifact. */
+                    public genericArtifact?: (google.devtools.cloudbuild.v1.Dependency.IGenericArtifactDependency|null);
+
                     /** Dependency dep. */
-                    public dep?: ("empty"|"gitSource");
+                    public dep?: ("empty"|"gitSource"|"genericArtifact");
 
                     /**
                      * Creates a new Dependency instance using the specified properties.
@@ -3354,6 +4299,109 @@ export namespace google {
                 }
 
                 namespace Dependency {
+
+                    /** Properties of a GenericArtifactDependency. */
+                    interface IGenericArtifactDependency {
+
+                        /** GenericArtifactDependency resource */
+                        resource?: (string|null);
+
+                        /** GenericArtifactDependency destPath */
+                        destPath?: (string|null);
+                    }
+
+                    /** Represents a GenericArtifactDependency. */
+                    class GenericArtifactDependency implements IGenericArtifactDependency {
+
+                        /**
+                         * Constructs a new GenericArtifactDependency.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.devtools.cloudbuild.v1.Dependency.IGenericArtifactDependency);
+
+                        /** GenericArtifactDependency resource. */
+                        public resource: string;
+
+                        /** GenericArtifactDependency destPath. */
+                        public destPath: string;
+
+                        /**
+                         * Creates a new GenericArtifactDependency instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns GenericArtifactDependency instance
+                         */
+                        public static create(properties?: google.devtools.cloudbuild.v1.Dependency.IGenericArtifactDependency): google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency;
+
+                        /**
+                         * Encodes the specified GenericArtifactDependency message. Does not implicitly {@link google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency.verify|verify} messages.
+                         * @param message GenericArtifactDependency message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.devtools.cloudbuild.v1.Dependency.IGenericArtifactDependency, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified GenericArtifactDependency message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency.verify|verify} messages.
+                         * @param message GenericArtifactDependency message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.devtools.cloudbuild.v1.Dependency.IGenericArtifactDependency, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a GenericArtifactDependency message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns GenericArtifactDependency
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency;
+
+                        /**
+                         * Decodes a GenericArtifactDependency message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns GenericArtifactDependency
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency;
+
+                        /**
+                         * Verifies a GenericArtifactDependency message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a GenericArtifactDependency message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns GenericArtifactDependency
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency;
+
+                        /**
+                         * Creates a plain object from a GenericArtifactDependency message. Also converts values to other types if specified.
+                         * @param message GenericArtifactDependency
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this GenericArtifactDependency to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for GenericArtifactDependency
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
 
                     /** Properties of a GitSourceDependency. */
                     interface IGitSourceDependency {
@@ -3806,6 +4854,12 @@ export namespace google {
 
                     /** Artifacts npmPackages */
                     npmPackages?: (google.devtools.cloudbuild.v1.Artifacts.INpmPackage[]|null);
+
+                    /** Artifacts oci */
+                    oci?: (google.devtools.cloudbuild.v1.Artifacts.IOci[]|null);
+
+                    /** Artifacts genericArtifacts */
+                    genericArtifacts?: (google.devtools.cloudbuild.v1.Artifacts.IGenericArtifact[]|null);
                 }
 
                 /** Represents an Artifacts. */
@@ -3834,6 +4888,12 @@ export namespace google {
 
                     /** Artifacts npmPackages. */
                     public npmPackages: google.devtools.cloudbuild.v1.Artifacts.INpmPackage[];
+
+                    /** Artifacts oci. */
+                    public oci: google.devtools.cloudbuild.v1.Artifacts.IOci[];
+
+                    /** Artifacts genericArtifacts. */
+                    public genericArtifacts: google.devtools.cloudbuild.v1.Artifacts.IGenericArtifact[];
 
                     /**
                      * Creates a new Artifacts instance using the specified properties.
@@ -4041,6 +5101,9 @@ export namespace google {
 
                         /** MavenArtifact version */
                         version?: (string|null);
+
+                        /** MavenArtifact deployFolder */
+                        deployFolder?: (string|null);
                     }
 
                     /** Represents a MavenArtifact. */
@@ -4066,6 +5129,9 @@ export namespace google {
 
                         /** MavenArtifact version. */
                         public version: string;
+
+                        /** MavenArtifact deployFolder. */
+                        public deployFolder: string;
 
                         /**
                          * Creates a new MavenArtifact instance using the specified properties.
@@ -4472,6 +5538,218 @@ export namespace google {
 
                         /**
                          * Gets the default type url for NpmPackage
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of an Oci. */
+                    interface IOci {
+
+                        /** Oci file */
+                        file?: (string|null);
+
+                        /** Oci registryPath */
+                        registryPath?: (string|null);
+
+                        /** Oci tags */
+                        tags?: (string[]|null);
+                    }
+
+                    /** Represents an Oci. */
+                    class Oci implements IOci {
+
+                        /**
+                         * Constructs a new Oci.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.devtools.cloudbuild.v1.Artifacts.IOci);
+
+                        /** Oci file. */
+                        public file: string;
+
+                        /** Oci registryPath. */
+                        public registryPath: string;
+
+                        /** Oci tags. */
+                        public tags: string[];
+
+                        /**
+                         * Creates a new Oci instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Oci instance
+                         */
+                        public static create(properties?: google.devtools.cloudbuild.v1.Artifacts.IOci): google.devtools.cloudbuild.v1.Artifacts.Oci;
+
+                        /**
+                         * Encodes the specified Oci message. Does not implicitly {@link google.devtools.cloudbuild.v1.Artifacts.Oci.verify|verify} messages.
+                         * @param message Oci message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.devtools.cloudbuild.v1.Artifacts.IOci, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Oci message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.Artifacts.Oci.verify|verify} messages.
+                         * @param message Oci message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.devtools.cloudbuild.v1.Artifacts.IOci, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an Oci message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Oci
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.Artifacts.Oci;
+
+                        /**
+                         * Decodes an Oci message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Oci
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.Artifacts.Oci;
+
+                        /**
+                         * Verifies an Oci message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an Oci message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Oci
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.Artifacts.Oci;
+
+                        /**
+                         * Creates a plain object from an Oci message. Also converts values to other types if specified.
+                         * @param message Oci
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.devtools.cloudbuild.v1.Artifacts.Oci, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Oci to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Oci
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a GenericArtifact. */
+                    interface IGenericArtifact {
+
+                        /** GenericArtifact registryPath */
+                        registryPath?: (string|null);
+
+                        /** GenericArtifact folder */
+                        folder?: (string|null);
+                    }
+
+                    /** Represents a GenericArtifact. */
+                    class GenericArtifact implements IGenericArtifact {
+
+                        /**
+                         * Constructs a new GenericArtifact.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.devtools.cloudbuild.v1.Artifacts.IGenericArtifact);
+
+                        /** GenericArtifact registryPath. */
+                        public registryPath: string;
+
+                        /** GenericArtifact folder. */
+                        public folder: string;
+
+                        /**
+                         * Creates a new GenericArtifact instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns GenericArtifact instance
+                         */
+                        public static create(properties?: google.devtools.cloudbuild.v1.Artifacts.IGenericArtifact): google.devtools.cloudbuild.v1.Artifacts.GenericArtifact;
+
+                        /**
+                         * Encodes the specified GenericArtifact message. Does not implicitly {@link google.devtools.cloudbuild.v1.Artifacts.GenericArtifact.verify|verify} messages.
+                         * @param message GenericArtifact message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.devtools.cloudbuild.v1.Artifacts.IGenericArtifact, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified GenericArtifact message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.Artifacts.GenericArtifact.verify|verify} messages.
+                         * @param message GenericArtifact message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.devtools.cloudbuild.v1.Artifacts.IGenericArtifact, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a GenericArtifact message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns GenericArtifact
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.Artifacts.GenericArtifact;
+
+                        /**
+                         * Decodes a GenericArtifact message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns GenericArtifact
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.Artifacts.GenericArtifact;
+
+                        /**
+                         * Verifies a GenericArtifact message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a GenericArtifact message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns GenericArtifact
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.Artifacts.GenericArtifact;
+
+                        /**
+                         * Creates a plain object from a GenericArtifact message. Also converts values to other types if specified.
+                         * @param message GenericArtifact
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.devtools.cloudbuild.v1.Artifacts.GenericArtifact, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this GenericArtifact to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for GenericArtifact
                          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                          * @returns The default type url
                          */
@@ -5014,7 +6292,8 @@ export namespace google {
                         SHA256 = 1,
                         MD5 = 2,
                         GO_MODULE_H1 = 3,
-                        SHA512 = 4
+                        SHA512 = 4,
+                        DIRSUM_SHA256 = 5
                     }
                 }
 
@@ -6450,6 +7729,9 @@ export namespace google {
 
                     /** GitRepoSource githubEnterpriseConfig */
                     githubEnterpriseConfig?: (string|null);
+
+                    /** GitRepoSource bitbucketServerConfig */
+                    bitbucketServerConfig?: (string|null);
                 }
 
                 /** Represents a GitRepoSource. */
@@ -6476,11 +7758,14 @@ export namespace google {
                     /** GitRepoSource githubEnterpriseConfig. */
                     public githubEnterpriseConfig?: (string|null);
 
+                    /** GitRepoSource bitbucketServerConfig. */
+                    public bitbucketServerConfig?: (string|null);
+
                     /** GitRepoSource source. */
                     public source?: "repository";
 
                     /** GitRepoSource enterpriseConfig. */
-                    public enterpriseConfig?: "githubEnterpriseConfig";
+                    public enterpriseConfig?: ("githubEnterpriseConfig"|"bitbucketServerConfig");
 
                     /**
                      * Creates a new GitRepoSource instance using the specified properties.
@@ -6580,6 +7865,9 @@ export namespace google {
 
                     /** GitFileSource githubEnterpriseConfig */
                     githubEnterpriseConfig?: (string|null);
+
+                    /** GitFileSource bitbucketServerConfig */
+                    bitbucketServerConfig?: (string|null);
                 }
 
                 /** Represents a GitFileSource. */
@@ -6609,11 +7897,14 @@ export namespace google {
                     /** GitFileSource githubEnterpriseConfig. */
                     public githubEnterpriseConfig?: (string|null);
 
+                    /** GitFileSource bitbucketServerConfig. */
+                    public bitbucketServerConfig?: (string|null);
+
                     /** GitFileSource source. */
                     public source?: "repository";
 
                     /** GitFileSource enterpriseConfig. */
-                    public enterpriseConfig?: "githubEnterpriseConfig";
+                    public enterpriseConfig?: ("githubEnterpriseConfig"|"bitbucketServerConfig");
 
                     /**
                      * Creates a new GitFileSource instance using the specified properties.
@@ -6701,7 +7992,8 @@ export namespace google {
                         CLOUD_SOURCE_REPOSITORIES = 1,
                         GITHUB = 2,
                         BITBUCKET_SERVER = 3,
-                        GITLAB = 4
+                        GITLAB = 4,
+                        BITBUCKET_CLOUD = 5
                     }
                 }
 
@@ -6735,6 +8027,9 @@ export namespace google {
                     /** BuildTrigger webhookConfig */
                     webhookConfig?: (google.devtools.cloudbuild.v1.IWebhookConfig|null);
 
+                    /** BuildTrigger bitbucketServerTriggerConfig */
+                    bitbucketServerTriggerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerTriggerConfig|null);
+
                     /** BuildTrigger autodetect */
                     autodetect?: (boolean|null);
 
@@ -6762,20 +8057,29 @@ export namespace google {
                     /** BuildTrigger includedFiles */
                     includedFiles?: (string[]|null);
 
-                    /** BuildTrigger filter */
-                    filter?: (string|null);
-
                     /** BuildTrigger sourceToBuild */
                     sourceToBuild?: (google.devtools.cloudbuild.v1.IGitRepoSource|null);
 
                     /** BuildTrigger approvalConfig */
                     approvalConfig?: (google.devtools.cloudbuild.v1.IApprovalConfig|null);
 
+                    /** BuildTrigger filter */
+                    filter?: (string|null);
+
                     /** BuildTrigger serviceAccount */
                     serviceAccount?: (string|null);
 
+                    /** BuildTrigger eventType */
+                    eventType?: (google.devtools.cloudbuild.v1.EventType|keyof typeof google.devtools.cloudbuild.v1.EventType|null);
+
+                    /** BuildTrigger includeBuildLogs */
+                    includeBuildLogs?: (google.devtools.cloudbuild.v1.BuildTrigger.IncludeBuildLogs|keyof typeof google.devtools.cloudbuild.v1.BuildTrigger.IncludeBuildLogs|null);
+
                     /** BuildTrigger repositoryEventConfig */
                     repositoryEventConfig?: (google.devtools.cloudbuild.v1.IRepositoryEventConfig|null);
+
+                    /** BuildTrigger developerConnectEventConfig */
+                    developerConnectEventConfig?: (google.devtools.cloudbuild.v1.IDeveloperConnectEventConfig|null);
                 }
 
                 /** Represents a BuildTrigger. */
@@ -6814,6 +8118,9 @@ export namespace google {
                     /** BuildTrigger webhookConfig. */
                     public webhookConfig?: (google.devtools.cloudbuild.v1.IWebhookConfig|null);
 
+                    /** BuildTrigger bitbucketServerTriggerConfig. */
+                    public bitbucketServerTriggerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerTriggerConfig|null);
+
                     /** BuildTrigger autodetect. */
                     public autodetect?: (boolean|null);
 
@@ -6841,20 +8148,29 @@ export namespace google {
                     /** BuildTrigger includedFiles. */
                     public includedFiles: string[];
 
-                    /** BuildTrigger filter. */
-                    public filter: string;
-
                     /** BuildTrigger sourceToBuild. */
                     public sourceToBuild?: (google.devtools.cloudbuild.v1.IGitRepoSource|null);
 
                     /** BuildTrigger approvalConfig. */
                     public approvalConfig?: (google.devtools.cloudbuild.v1.IApprovalConfig|null);
 
+                    /** BuildTrigger filter. */
+                    public filter: string;
+
                     /** BuildTrigger serviceAccount. */
                     public serviceAccount: string;
 
+                    /** BuildTrigger eventType. */
+                    public eventType: (google.devtools.cloudbuild.v1.EventType|keyof typeof google.devtools.cloudbuild.v1.EventType);
+
+                    /** BuildTrigger includeBuildLogs. */
+                    public includeBuildLogs: (google.devtools.cloudbuild.v1.BuildTrigger.IncludeBuildLogs|keyof typeof google.devtools.cloudbuild.v1.BuildTrigger.IncludeBuildLogs);
+
                     /** BuildTrigger repositoryEventConfig. */
                     public repositoryEventConfig?: (google.devtools.cloudbuild.v1.IRepositoryEventConfig|null);
+
+                    /** BuildTrigger developerConnectEventConfig. */
+                    public developerConnectEventConfig?: (google.devtools.cloudbuild.v1.IDeveloperConnectEventConfig|null);
 
                     /** BuildTrigger buildTemplate. */
                     public buildTemplate?: ("autodetect"|"build"|"filename"|"gitFileSource");
@@ -6935,6 +8251,15 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace BuildTrigger {
+
+                    /** IncludeBuildLogs enum. */
+                    enum IncludeBuildLogs {
+                        INCLUDE_BUILD_LOGS_UNSPECIFIED = 0,
+                        INCLUDE_BUILD_LOGS_WITH_STATUS = 1
+                    }
                 }
 
                 /** Properties of a RepositoryEventConfig. */
@@ -7062,7 +8387,141 @@ export namespace google {
                         REPOSITORY_TYPE_UNSPECIFIED = 0,
                         GITHUB = 1,
                         GITHUB_ENTERPRISE = 2,
-                        GITLAB_ENTERPRISE = 3
+                        GITLAB_ENTERPRISE = 3,
+                        BITBUCKET_DATA_CENTER = 4,
+                        BITBUCKET_CLOUD = 5
+                    }
+                }
+
+                /** Properties of a DeveloperConnectEventConfig. */
+                interface IDeveloperConnectEventConfig {
+
+                    /** DeveloperConnectEventConfig gitRepositoryLink */
+                    gitRepositoryLink?: (string|null);
+
+                    /** DeveloperConnectEventConfig gitRepositoryLinkType */
+                    gitRepositoryLinkType?: (google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.GitRepositoryLinkType|keyof typeof google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.GitRepositoryLinkType|null);
+
+                    /** DeveloperConnectEventConfig pullRequest */
+                    pullRequest?: (google.devtools.cloudbuild.v1.IPullRequestFilter|null);
+
+                    /** DeveloperConnectEventConfig push */
+                    push?: (google.devtools.cloudbuild.v1.IPushFilter|null);
+                }
+
+                /** Represents a DeveloperConnectEventConfig. */
+                class DeveloperConnectEventConfig implements IDeveloperConnectEventConfig {
+
+                    /**
+                     * Constructs a new DeveloperConnectEventConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IDeveloperConnectEventConfig);
+
+                    /** DeveloperConnectEventConfig gitRepositoryLink. */
+                    public gitRepositoryLink: string;
+
+                    /** DeveloperConnectEventConfig gitRepositoryLinkType. */
+                    public gitRepositoryLinkType: (google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.GitRepositoryLinkType|keyof typeof google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.GitRepositoryLinkType);
+
+                    /** DeveloperConnectEventConfig pullRequest. */
+                    public pullRequest?: (google.devtools.cloudbuild.v1.IPullRequestFilter|null);
+
+                    /** DeveloperConnectEventConfig push. */
+                    public push?: (google.devtools.cloudbuild.v1.IPushFilter|null);
+
+                    /** DeveloperConnectEventConfig filter. */
+                    public filter?: ("pullRequest"|"push");
+
+                    /**
+                     * Creates a new DeveloperConnectEventConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeveloperConnectEventConfig instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IDeveloperConnectEventConfig): google.devtools.cloudbuild.v1.DeveloperConnectEventConfig;
+
+                    /**
+                     * Encodes the specified DeveloperConnectEventConfig message. Does not implicitly {@link google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.verify|verify} messages.
+                     * @param message DeveloperConnectEventConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IDeveloperConnectEventConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeveloperConnectEventConfig message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.verify|verify} messages.
+                     * @param message DeveloperConnectEventConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IDeveloperConnectEventConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeveloperConnectEventConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeveloperConnectEventConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.DeveloperConnectEventConfig;
+
+                    /**
+                     * Decodes a DeveloperConnectEventConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeveloperConnectEventConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.DeveloperConnectEventConfig;
+
+                    /**
+                     * Verifies a DeveloperConnectEventConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeveloperConnectEventConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeveloperConnectEventConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.DeveloperConnectEventConfig;
+
+                    /**
+                     * Creates a plain object from a DeveloperConnectEventConfig message. Also converts values to other types if specified.
+                     * @param message DeveloperConnectEventConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.DeveloperConnectEventConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeveloperConnectEventConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeveloperConnectEventConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace DeveloperConnectEventConfig {
+
+                    /** GitRepositoryLinkType enum. */
+                    enum GitRepositoryLinkType {
+                        GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED = 0,
+                        GITHUB = 1,
+                        GITHUB_ENTERPRISE = 2,
+                        GITLAB = 3,
+                        GITLAB_ENTERPRISE = 4,
+                        BITBUCKET_DATA_CENTER = 5,
+                        BITBUCKET_CLOUD = 6
                     }
                 }
 
@@ -7083,6 +8542,9 @@ export namespace google {
 
                     /** GitHubEventsConfig push */
                     push?: (google.devtools.cloudbuild.v1.IPushFilter|null);
+
+                    /** GitHubEventsConfig enterpriseConfigResourceName */
+                    enterpriseConfigResourceName?: (string|null);
                 }
 
                 /** Represents a GitHubEventsConfig. */
@@ -7108,6 +8570,9 @@ export namespace google {
 
                     /** GitHubEventsConfig push. */
                     public push?: (google.devtools.cloudbuild.v1.IPushFilter|null);
+
+                    /** GitHubEventsConfig enterpriseConfigResourceName. */
+                    public enterpriseConfigResourceName: string;
 
                     /** GitHubEventsConfig event. */
                     public event?: ("pullRequest"|"push");
@@ -7431,6 +8896,136 @@ export namespace google {
                         OK = 1,
                         SECRET_DELETED = 2
                     }
+                }
+
+                /** Properties of a BitbucketServerTriggerConfig. */
+                interface IBitbucketServerTriggerConfig {
+
+                    /** BitbucketServerTriggerConfig repoSlug */
+                    repoSlug?: (string|null);
+
+                    /** BitbucketServerTriggerConfig projectKey */
+                    projectKey?: (string|null);
+
+                    /** BitbucketServerTriggerConfig pullRequest */
+                    pullRequest?: (google.devtools.cloudbuild.v1.IPullRequestFilter|null);
+
+                    /** BitbucketServerTriggerConfig push */
+                    push?: (google.devtools.cloudbuild.v1.IPushFilter|null);
+
+                    /** BitbucketServerTriggerConfig bitbucketServerConfigResource */
+                    bitbucketServerConfigResource?: (string|null);
+
+                    /** BitbucketServerTriggerConfig bitbucketServerConfig */
+                    bitbucketServerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerConfig|null);
+                }
+
+                /** Represents a BitbucketServerTriggerConfig. */
+                class BitbucketServerTriggerConfig implements IBitbucketServerTriggerConfig {
+
+                    /**
+                     * Constructs a new BitbucketServerTriggerConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBitbucketServerTriggerConfig);
+
+                    /** BitbucketServerTriggerConfig repoSlug. */
+                    public repoSlug: string;
+
+                    /** BitbucketServerTriggerConfig projectKey. */
+                    public projectKey: string;
+
+                    /** BitbucketServerTriggerConfig pullRequest. */
+                    public pullRequest?: (google.devtools.cloudbuild.v1.IPullRequestFilter|null);
+
+                    /** BitbucketServerTriggerConfig push. */
+                    public push?: (google.devtools.cloudbuild.v1.IPushFilter|null);
+
+                    /** BitbucketServerTriggerConfig bitbucketServerConfigResource. */
+                    public bitbucketServerConfigResource: string;
+
+                    /** BitbucketServerTriggerConfig bitbucketServerConfig. */
+                    public bitbucketServerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerConfig|null);
+
+                    /** BitbucketServerTriggerConfig event. */
+                    public event?: ("pullRequest"|"push");
+
+                    /**
+                     * Creates a new BitbucketServerTriggerConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BitbucketServerTriggerConfig instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBitbucketServerTriggerConfig): google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig;
+
+                    /**
+                     * Encodes the specified BitbucketServerTriggerConfig message. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig.verify|verify} messages.
+                     * @param message BitbucketServerTriggerConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBitbucketServerTriggerConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BitbucketServerTriggerConfig message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig.verify|verify} messages.
+                     * @param message BitbucketServerTriggerConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBitbucketServerTriggerConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BitbucketServerTriggerConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BitbucketServerTriggerConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig;
+
+                    /**
+                     * Decodes a BitbucketServerTriggerConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BitbucketServerTriggerConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig;
+
+                    /**
+                     * Verifies a BitbucketServerTriggerConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BitbucketServerTriggerConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BitbucketServerTriggerConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig;
+
+                    /**
+                     * Creates a plain object from a BitbucketServerTriggerConfig message. Also converts values to other types if specified.
+                     * @param message BitbucketServerTriggerConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BitbucketServerTriggerConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BitbucketServerTriggerConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of a PullRequestFilter. */
@@ -8378,11 +9973,17 @@ export namespace google {
                     /** BuildOptions enableStructuredLogging */
                     enableStructuredLogging?: (boolean|null);
 
+                    /** BuildOptions pubsubTopic */
+                    pubsubTopic?: (string|null);
+
                     /** BuildOptions workerRelease */
                     workerRelease?: (string|null);
 
                     /** BuildOptions resolvedWorkerRelease */
                     resolvedWorkerRelease?: (string|null);
+
+                    /** BuildOptions rankedMachineSeries */
+                    rankedMachineSeries?: (google.devtools.cloudbuild.v1.MachineSeries[]|null);
                 }
 
                 /** Represents a BuildOptions. */
@@ -8442,11 +10043,17 @@ export namespace google {
                     /** BuildOptions enableStructuredLogging. */
                     public enableStructuredLogging: boolean;
 
+                    /** BuildOptions pubsubTopic. */
+                    public pubsubTopic: string;
+
                     /** BuildOptions workerRelease. */
                     public workerRelease: string;
 
                     /** BuildOptions resolvedWorkerRelease. */
                     public resolvedWorkerRelease: string;
+
+                    /** BuildOptions rankedMachineSeries. */
+                    public rankedMachineSeries: google.devtools.cloudbuild.v1.MachineSeries[];
 
                     /**
                      * Creates a new BuildOptions instance using the specified properties.
@@ -8686,6 +10293,218 @@ export namespace google {
                     }
                 }
 
+                /** Properties of a WebhookRequest. */
+                interface IWebhookRequest {
+
+                    /** WebhookRequest body */
+                    body?: (google.api.IHttpBody|null);
+
+                    /** WebhookRequest webhookKey */
+                    webhookKey?: (string|null);
+                }
+
+                /** Represents a WebhookRequest. */
+                class WebhookRequest implements IWebhookRequest {
+
+                    /**
+                     * Constructs a new WebhookRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IWebhookRequest);
+
+                    /** WebhookRequest body. */
+                    public body?: (google.api.IHttpBody|null);
+
+                    /** WebhookRequest webhookKey. */
+                    public webhookKey: string;
+
+                    /**
+                     * Creates a new WebhookRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WebhookRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IWebhookRequest): google.devtools.cloudbuild.v1.WebhookRequest;
+
+                    /**
+                     * Encodes the specified WebhookRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.WebhookRequest.verify|verify} messages.
+                     * @param message WebhookRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IWebhookRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WebhookRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.WebhookRequest.verify|verify} messages.
+                     * @param message WebhookRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IWebhookRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WebhookRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WebhookRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.WebhookRequest;
+
+                    /**
+                     * Decodes a WebhookRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WebhookRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.WebhookRequest;
+
+                    /**
+                     * Verifies a WebhookRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WebhookRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WebhookRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.WebhookRequest;
+
+                    /**
+                     * Creates a plain object from a WebhookRequest message. Also converts values to other types if specified.
+                     * @param message WebhookRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.WebhookRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WebhookRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WebhookRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a RegionalWebhookRequest. */
+                interface IRegionalWebhookRequest {
+
+                    /** RegionalWebhookRequest location */
+                    location?: (string|null);
+
+                    /** RegionalWebhookRequest body */
+                    body?: (google.api.IHttpBody|null);
+
+                    /** RegionalWebhookRequest webhookKey */
+                    webhookKey?: (string|null);
+                }
+
+                /** Represents a RegionalWebhookRequest. */
+                class RegionalWebhookRequest implements IRegionalWebhookRequest {
+
+                    /**
+                     * Constructs a new RegionalWebhookRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IRegionalWebhookRequest);
+
+                    /** RegionalWebhookRequest location. */
+                    public location: string;
+
+                    /** RegionalWebhookRequest body. */
+                    public body?: (google.api.IHttpBody|null);
+
+                    /** RegionalWebhookRequest webhookKey. */
+                    public webhookKey: string;
+
+                    /**
+                     * Creates a new RegionalWebhookRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RegionalWebhookRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IRegionalWebhookRequest): google.devtools.cloudbuild.v1.RegionalWebhookRequest;
+
+                    /**
+                     * Encodes the specified RegionalWebhookRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.RegionalWebhookRequest.verify|verify} messages.
+                     * @param message RegionalWebhookRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IRegionalWebhookRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RegionalWebhookRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.RegionalWebhookRequest.verify|verify} messages.
+                     * @param message RegionalWebhookRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IRegionalWebhookRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RegionalWebhookRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RegionalWebhookRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.RegionalWebhookRequest;
+
+                    /**
+                     * Decodes a RegionalWebhookRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RegionalWebhookRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.RegionalWebhookRequest;
+
+                    /**
+                     * Verifies a RegionalWebhookRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RegionalWebhookRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RegionalWebhookRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.RegionalWebhookRequest;
+
+                    /**
+                     * Creates a plain object from a RegionalWebhookRequest message. Also converts values to other types if specified.
+                     * @param message RegionalWebhookRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.RegionalWebhookRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RegionalWebhookRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RegionalWebhookRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a ReceiveTriggerWebhookRequest. */
                 interface IReceiveTriggerWebhookRequest {
 
@@ -8898,6 +10717,1956 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a BitbucketServerConfig. */
+                interface IBitbucketServerConfig {
+
+                    /** BitbucketServerConfig name */
+                    name?: (string|null);
+
+                    /** BitbucketServerConfig hostUri */
+                    hostUri?: (string|null);
+
+                    /** BitbucketServerConfig secrets */
+                    secrets?: (google.devtools.cloudbuild.v1.IBitbucketServerSecrets|null);
+
+                    /** BitbucketServerConfig createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BitbucketServerConfig username */
+                    username?: (string|null);
+
+                    /** BitbucketServerConfig webhookKey */
+                    webhookKey?: (string|null);
+
+                    /** BitbucketServerConfig apiKey */
+                    apiKey?: (string|null);
+
+                    /** BitbucketServerConfig connectedRepositories */
+                    connectedRepositories?: (google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId[]|null);
+
+                    /** BitbucketServerConfig peeredNetwork */
+                    peeredNetwork?: (string|null);
+
+                    /** BitbucketServerConfig sslCa */
+                    sslCa?: (string|null);
+
+                    /** BitbucketServerConfig peeredNetworkIpRange */
+                    peeredNetworkIpRange?: (string|null);
+                }
+
+                /** Represents a BitbucketServerConfig. */
+                class BitbucketServerConfig implements IBitbucketServerConfig {
+
+                    /**
+                     * Constructs a new BitbucketServerConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBitbucketServerConfig);
+
+                    /** BitbucketServerConfig name. */
+                    public name: string;
+
+                    /** BitbucketServerConfig hostUri. */
+                    public hostUri: string;
+
+                    /** BitbucketServerConfig secrets. */
+                    public secrets?: (google.devtools.cloudbuild.v1.IBitbucketServerSecrets|null);
+
+                    /** BitbucketServerConfig createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BitbucketServerConfig username. */
+                    public username: string;
+
+                    /** BitbucketServerConfig webhookKey. */
+                    public webhookKey: string;
+
+                    /** BitbucketServerConfig apiKey. */
+                    public apiKey: string;
+
+                    /** BitbucketServerConfig connectedRepositories. */
+                    public connectedRepositories: google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId[];
+
+                    /** BitbucketServerConfig peeredNetwork. */
+                    public peeredNetwork: string;
+
+                    /** BitbucketServerConfig sslCa. */
+                    public sslCa: string;
+
+                    /** BitbucketServerConfig peeredNetworkIpRange. */
+                    public peeredNetworkIpRange: string;
+
+                    /**
+                     * Creates a new BitbucketServerConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BitbucketServerConfig instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBitbucketServerConfig): google.devtools.cloudbuild.v1.BitbucketServerConfig;
+
+                    /**
+                     * Encodes the specified BitbucketServerConfig message. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerConfig.verify|verify} messages.
+                     * @param message BitbucketServerConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBitbucketServerConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BitbucketServerConfig message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerConfig.verify|verify} messages.
+                     * @param message BitbucketServerConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBitbucketServerConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BitbucketServerConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BitbucketServerConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BitbucketServerConfig;
+
+                    /**
+                     * Decodes a BitbucketServerConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BitbucketServerConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BitbucketServerConfig;
+
+                    /**
+                     * Verifies a BitbucketServerConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BitbucketServerConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BitbucketServerConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BitbucketServerConfig;
+
+                    /**
+                     * Creates a plain object from a BitbucketServerConfig message. Also converts values to other types if specified.
+                     * @param message BitbucketServerConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BitbucketServerConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BitbucketServerConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BitbucketServerConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BitbucketServerSecrets. */
+                interface IBitbucketServerSecrets {
+
+                    /** BitbucketServerSecrets adminAccessTokenVersionName */
+                    adminAccessTokenVersionName?: (string|null);
+
+                    /** BitbucketServerSecrets readAccessTokenVersionName */
+                    readAccessTokenVersionName?: (string|null);
+
+                    /** BitbucketServerSecrets webhookSecretVersionName */
+                    webhookSecretVersionName?: (string|null);
+                }
+
+                /** Represents a BitbucketServerSecrets. */
+                class BitbucketServerSecrets implements IBitbucketServerSecrets {
+
+                    /**
+                     * Constructs a new BitbucketServerSecrets.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBitbucketServerSecrets);
+
+                    /** BitbucketServerSecrets adminAccessTokenVersionName. */
+                    public adminAccessTokenVersionName: string;
+
+                    /** BitbucketServerSecrets readAccessTokenVersionName. */
+                    public readAccessTokenVersionName: string;
+
+                    /** BitbucketServerSecrets webhookSecretVersionName. */
+                    public webhookSecretVersionName: string;
+
+                    /**
+                     * Creates a new BitbucketServerSecrets instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BitbucketServerSecrets instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBitbucketServerSecrets): google.devtools.cloudbuild.v1.BitbucketServerSecrets;
+
+                    /**
+                     * Encodes the specified BitbucketServerSecrets message. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerSecrets.verify|verify} messages.
+                     * @param message BitbucketServerSecrets message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBitbucketServerSecrets, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BitbucketServerSecrets message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerSecrets.verify|verify} messages.
+                     * @param message BitbucketServerSecrets message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBitbucketServerSecrets, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BitbucketServerSecrets message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BitbucketServerSecrets
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BitbucketServerSecrets;
+
+                    /**
+                     * Decodes a BitbucketServerSecrets message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BitbucketServerSecrets
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BitbucketServerSecrets;
+
+                    /**
+                     * Verifies a BitbucketServerSecrets message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BitbucketServerSecrets message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BitbucketServerSecrets
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BitbucketServerSecrets;
+
+                    /**
+                     * Creates a plain object from a BitbucketServerSecrets message. Also converts values to other types if specified.
+                     * @param message BitbucketServerSecrets
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BitbucketServerSecrets, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BitbucketServerSecrets to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BitbucketServerSecrets
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateBitbucketServerConfigRequest. */
+                interface ICreateBitbucketServerConfigRequest {
+
+                    /** CreateBitbucketServerConfigRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateBitbucketServerConfigRequest bitbucketServerConfig */
+                    bitbucketServerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerConfig|null);
+
+                    /** CreateBitbucketServerConfigRequest bitbucketServerConfigId */
+                    bitbucketServerConfigId?: (string|null);
+                }
+
+                /** Represents a CreateBitbucketServerConfigRequest. */
+                class CreateBitbucketServerConfigRequest implements ICreateBitbucketServerConfigRequest {
+
+                    /**
+                     * Constructs a new CreateBitbucketServerConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest);
+
+                    /** CreateBitbucketServerConfigRequest parent. */
+                    public parent: string;
+
+                    /** CreateBitbucketServerConfigRequest bitbucketServerConfig. */
+                    public bitbucketServerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerConfig|null);
+
+                    /** CreateBitbucketServerConfigRequest bitbucketServerConfigId. */
+                    public bitbucketServerConfigId: string;
+
+                    /**
+                     * Creates a new CreateBitbucketServerConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateBitbucketServerConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest;
+
+                    /**
+                     * Encodes the specified CreateBitbucketServerConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message CreateBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateBitbucketServerConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message CreateBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateBitbucketServerConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest;
+
+                    /**
+                     * Decodes a CreateBitbucketServerConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest;
+
+                    /**
+                     * Verifies a CreateBitbucketServerConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateBitbucketServerConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateBitbucketServerConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest;
+
+                    /**
+                     * Creates a plain object from a CreateBitbucketServerConfigRequest message. Also converts values to other types if specified.
+                     * @param message CreateBitbucketServerConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateBitbucketServerConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateBitbucketServerConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateBitbucketServerConfigRequest. */
+                interface IUpdateBitbucketServerConfigRequest {
+
+                    /** UpdateBitbucketServerConfigRequest bitbucketServerConfig */
+                    bitbucketServerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerConfig|null);
+
+                    /** UpdateBitbucketServerConfigRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateBitbucketServerConfigRequest. */
+                class UpdateBitbucketServerConfigRequest implements IUpdateBitbucketServerConfigRequest {
+
+                    /**
+                     * Constructs a new UpdateBitbucketServerConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest);
+
+                    /** UpdateBitbucketServerConfigRequest bitbucketServerConfig. */
+                    public bitbucketServerConfig?: (google.devtools.cloudbuild.v1.IBitbucketServerConfig|null);
+
+                    /** UpdateBitbucketServerConfigRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateBitbucketServerConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateBitbucketServerConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest;
+
+                    /**
+                     * Encodes the specified UpdateBitbucketServerConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message UpdateBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateBitbucketServerConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message UpdateBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateBitbucketServerConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest;
+
+                    /**
+                     * Decodes an UpdateBitbucketServerConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest;
+
+                    /**
+                     * Verifies an UpdateBitbucketServerConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateBitbucketServerConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateBitbucketServerConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateBitbucketServerConfigRequest message. Also converts values to other types if specified.
+                     * @param message UpdateBitbucketServerConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateBitbucketServerConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateBitbucketServerConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetBitbucketServerConfigRequest. */
+                interface IGetBitbucketServerConfigRequest {
+
+                    /** GetBitbucketServerConfigRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetBitbucketServerConfigRequest. */
+                class GetBitbucketServerConfigRequest implements IGetBitbucketServerConfigRequest {
+
+                    /**
+                     * Constructs a new GetBitbucketServerConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest);
+
+                    /** GetBitbucketServerConfigRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetBitbucketServerConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetBitbucketServerConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest): google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest;
+
+                    /**
+                     * Encodes the specified GetBitbucketServerConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message GetBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetBitbucketServerConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message GetBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IGetBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetBitbucketServerConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest;
+
+                    /**
+                     * Decodes a GetBitbucketServerConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest;
+
+                    /**
+                     * Verifies a GetBitbucketServerConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetBitbucketServerConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetBitbucketServerConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest;
+
+                    /**
+                     * Creates a plain object from a GetBitbucketServerConfigRequest message. Also converts values to other types if specified.
+                     * @param message GetBitbucketServerConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetBitbucketServerConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetBitbucketServerConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListBitbucketServerConfigsRequest. */
+                interface IListBitbucketServerConfigsRequest {
+
+                    /** ListBitbucketServerConfigsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListBitbucketServerConfigsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListBitbucketServerConfigsRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListBitbucketServerConfigsRequest. */
+                class ListBitbucketServerConfigsRequest implements IListBitbucketServerConfigsRequest {
+
+                    /**
+                     * Constructs a new ListBitbucketServerConfigsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest);
+
+                    /** ListBitbucketServerConfigsRequest parent. */
+                    public parent: string;
+
+                    /** ListBitbucketServerConfigsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListBitbucketServerConfigsRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListBitbucketServerConfigsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBitbucketServerConfigsRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerConfigsRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest.verify|verify} messages.
+                     * @param message ListBitbucketServerConfigsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerConfigsRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest.verify|verify} messages.
+                     * @param message ListBitbucketServerConfigsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBitbucketServerConfigsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBitbucketServerConfigsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest;
+
+                    /**
+                     * Decodes a ListBitbucketServerConfigsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBitbucketServerConfigsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest;
+
+                    /**
+                     * Verifies a ListBitbucketServerConfigsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBitbucketServerConfigsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBitbucketServerConfigsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest;
+
+                    /**
+                     * Creates a plain object from a ListBitbucketServerConfigsRequest message. Also converts values to other types if specified.
+                     * @param message ListBitbucketServerConfigsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBitbucketServerConfigsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBitbucketServerConfigsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListBitbucketServerConfigsResponse. */
+                interface IListBitbucketServerConfigsResponse {
+
+                    /** ListBitbucketServerConfigsResponse bitbucketServerConfigs */
+                    bitbucketServerConfigs?: (google.devtools.cloudbuild.v1.IBitbucketServerConfig[]|null);
+
+                    /** ListBitbucketServerConfigsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListBitbucketServerConfigsResponse. */
+                class ListBitbucketServerConfigsResponse implements IListBitbucketServerConfigsResponse {
+
+                    /**
+                     * Constructs a new ListBitbucketServerConfigsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse);
+
+                    /** ListBitbucketServerConfigsResponse bitbucketServerConfigs. */
+                    public bitbucketServerConfigs: google.devtools.cloudbuild.v1.IBitbucketServerConfig[];
+
+                    /** ListBitbucketServerConfigsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListBitbucketServerConfigsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBitbucketServerConfigsResponse instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerConfigsResponse message. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse.verify|verify} messages.
+                     * @param message ListBitbucketServerConfigsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerConfigsResponse message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse.verify|verify} messages.
+                     * @param message ListBitbucketServerConfigsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IListBitbucketServerConfigsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBitbucketServerConfigsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBitbucketServerConfigsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse;
+
+                    /**
+                     * Decodes a ListBitbucketServerConfigsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBitbucketServerConfigsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse;
+
+                    /**
+                     * Verifies a ListBitbucketServerConfigsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBitbucketServerConfigsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBitbucketServerConfigsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse;
+
+                    /**
+                     * Creates a plain object from a ListBitbucketServerConfigsResponse message. Also converts values to other types if specified.
+                     * @param message ListBitbucketServerConfigsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBitbucketServerConfigsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBitbucketServerConfigsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a RemoveBitbucketServerConnectedRepositoryRequest. */
+                interface IRemoveBitbucketServerConnectedRepositoryRequest {
+
+                    /** RemoveBitbucketServerConnectedRepositoryRequest config */
+                    config?: (string|null);
+
+                    /** RemoveBitbucketServerConnectedRepositoryRequest connectedRepository */
+                    connectedRepository?: (google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId|null);
+                }
+
+                /** Represents a RemoveBitbucketServerConnectedRepositoryRequest. */
+                class RemoveBitbucketServerConnectedRepositoryRequest implements IRemoveBitbucketServerConnectedRepositoryRequest {
+
+                    /**
+                     * Constructs a new RemoveBitbucketServerConnectedRepositoryRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest);
+
+                    /** RemoveBitbucketServerConnectedRepositoryRequest config. */
+                    public config: string;
+
+                    /** RemoveBitbucketServerConnectedRepositoryRequest connectedRepository. */
+                    public connectedRepository?: (google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId|null);
+
+                    /**
+                     * Creates a new RemoveBitbucketServerConnectedRepositoryRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RemoveBitbucketServerConnectedRepositoryRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest): google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Encodes the specified RemoveBitbucketServerConnectedRepositoryRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest.verify|verify} messages.
+                     * @param message RemoveBitbucketServerConnectedRepositoryRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RemoveBitbucketServerConnectedRepositoryRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest.verify|verify} messages.
+                     * @param message RemoveBitbucketServerConnectedRepositoryRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IRemoveBitbucketServerConnectedRepositoryRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RemoveBitbucketServerConnectedRepositoryRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RemoveBitbucketServerConnectedRepositoryRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Decodes a RemoveBitbucketServerConnectedRepositoryRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RemoveBitbucketServerConnectedRepositoryRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Verifies a RemoveBitbucketServerConnectedRepositoryRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RemoveBitbucketServerConnectedRepositoryRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RemoveBitbucketServerConnectedRepositoryRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Creates a plain object from a RemoveBitbucketServerConnectedRepositoryRequest message. Also converts values to other types if specified.
+                     * @param message RemoveBitbucketServerConnectedRepositoryRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RemoveBitbucketServerConnectedRepositoryRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RemoveBitbucketServerConnectedRepositoryRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteBitbucketServerConfigRequest. */
+                interface IDeleteBitbucketServerConfigRequest {
+
+                    /** DeleteBitbucketServerConfigRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a DeleteBitbucketServerConfigRequest. */
+                class DeleteBitbucketServerConfigRequest implements IDeleteBitbucketServerConfigRequest {
+
+                    /**
+                     * Constructs a new DeleteBitbucketServerConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest);
+
+                    /** DeleteBitbucketServerConfigRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new DeleteBitbucketServerConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteBitbucketServerConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest;
+
+                    /**
+                     * Encodes the specified DeleteBitbucketServerConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message DeleteBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteBitbucketServerConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest.verify|verify} messages.
+                     * @param message DeleteBitbucketServerConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteBitbucketServerConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest;
+
+                    /**
+                     * Decodes a DeleteBitbucketServerConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteBitbucketServerConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest;
+
+                    /**
+                     * Verifies a DeleteBitbucketServerConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteBitbucketServerConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteBitbucketServerConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteBitbucketServerConfigRequest message. Also converts values to other types if specified.
+                     * @param message DeleteBitbucketServerConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteBitbucketServerConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteBitbucketServerConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BatchCreateBitbucketServerConnectedRepositoriesRequest. */
+                interface IBatchCreateBitbucketServerConnectedRepositoriesRequest {
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesRequest parent */
+                    parent?: (string|null);
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesRequest requests */
+                    requests?: (google.devtools.cloudbuild.v1.ICreateBitbucketServerConnectedRepositoryRequest[]|null);
+                }
+
+                /** Represents a BatchCreateBitbucketServerConnectedRepositoriesRequest. */
+                class BatchCreateBitbucketServerConnectedRepositoriesRequest implements IBatchCreateBitbucketServerConnectedRepositoriesRequest {
+
+                    /**
+                     * Constructs a new BatchCreateBitbucketServerConnectedRepositoriesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest);
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesRequest parent. */
+                    public parent: string;
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesRequest requests. */
+                    public requests: google.devtools.cloudbuild.v1.ICreateBitbucketServerConnectedRepositoryRequest[];
+
+                    /**
+                     * Creates a new BatchCreateBitbucketServerConnectedRepositoriesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest;
+
+                    /**
+                     * Encodes the specified BatchCreateBitbucketServerConnectedRepositoriesRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest.verify|verify} messages.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BatchCreateBitbucketServerConnectedRepositoriesRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest.verify|verify} messages.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BatchCreateBitbucketServerConnectedRepositoriesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest;
+
+                    /**
+                     * Decodes a BatchCreateBitbucketServerConnectedRepositoriesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest;
+
+                    /**
+                     * Verifies a BatchCreateBitbucketServerConnectedRepositoriesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BatchCreateBitbucketServerConnectedRepositoriesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest;
+
+                    /**
+                     * Creates a plain object from a BatchCreateBitbucketServerConnectedRepositoriesRequest message. Also converts values to other types if specified.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BatchCreateBitbucketServerConnectedRepositoriesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BatchCreateBitbucketServerConnectedRepositoriesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateBitbucketServerConnectedRepositoryRequest. */
+                interface ICreateBitbucketServerConnectedRepositoryRequest {
+
+                    /** CreateBitbucketServerConnectedRepositoryRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateBitbucketServerConnectedRepositoryRequest bitbucketServerConnectedRepository */
+                    bitbucketServerConnectedRepository?: (google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository|null);
+                }
+
+                /** Represents a CreateBitbucketServerConnectedRepositoryRequest. */
+                class CreateBitbucketServerConnectedRepositoryRequest implements ICreateBitbucketServerConnectedRepositoryRequest {
+
+                    /**
+                     * Constructs a new CreateBitbucketServerConnectedRepositoryRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.ICreateBitbucketServerConnectedRepositoryRequest);
+
+                    /** CreateBitbucketServerConnectedRepositoryRequest parent. */
+                    public parent: string;
+
+                    /** CreateBitbucketServerConnectedRepositoryRequest bitbucketServerConnectedRepository. */
+                    public bitbucketServerConnectedRepository?: (google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository|null);
+
+                    /**
+                     * Creates a new CreateBitbucketServerConnectedRepositoryRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateBitbucketServerConnectedRepositoryRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.ICreateBitbucketServerConnectedRepositoryRequest): google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Encodes the specified CreateBitbucketServerConnectedRepositoryRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest.verify|verify} messages.
+                     * @param message CreateBitbucketServerConnectedRepositoryRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.ICreateBitbucketServerConnectedRepositoryRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateBitbucketServerConnectedRepositoryRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest.verify|verify} messages.
+                     * @param message CreateBitbucketServerConnectedRepositoryRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.ICreateBitbucketServerConnectedRepositoryRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateBitbucketServerConnectedRepositoryRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateBitbucketServerConnectedRepositoryRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Decodes a CreateBitbucketServerConnectedRepositoryRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateBitbucketServerConnectedRepositoryRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Verifies a CreateBitbucketServerConnectedRepositoryRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateBitbucketServerConnectedRepositoryRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateBitbucketServerConnectedRepositoryRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest;
+
+                    /**
+                     * Creates a plain object from a CreateBitbucketServerConnectedRepositoryRequest message. Also converts values to other types if specified.
+                     * @param message CreateBitbucketServerConnectedRepositoryRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateBitbucketServerConnectedRepositoryRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateBitbucketServerConnectedRepositoryRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BatchCreateBitbucketServerConnectedRepositoriesResponse. */
+                interface IBatchCreateBitbucketServerConnectedRepositoriesResponse {
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponse bitbucketServerConnectedRepositories */
+                    bitbucketServerConnectedRepositories?: (google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository[]|null);
+                }
+
+                /** Represents a BatchCreateBitbucketServerConnectedRepositoriesResponse. */
+                class BatchCreateBitbucketServerConnectedRepositoriesResponse implements IBatchCreateBitbucketServerConnectedRepositoriesResponse {
+
+                    /**
+                     * Constructs a new BatchCreateBitbucketServerConnectedRepositoriesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse);
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponse bitbucketServerConnectedRepositories. */
+                    public bitbucketServerConnectedRepositories: google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository[];
+
+                    /**
+                     * Creates a new BatchCreateBitbucketServerConnectedRepositoriesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponse instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse;
+
+                    /**
+                     * Encodes the specified BatchCreateBitbucketServerConnectedRepositoriesResponse message. Does not implicitly {@link google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse.verify|verify} messages.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BatchCreateBitbucketServerConnectedRepositoriesResponse message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse.verify|verify} messages.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BatchCreateBitbucketServerConnectedRepositoriesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse;
+
+                    /**
+                     * Decodes a BatchCreateBitbucketServerConnectedRepositoriesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse;
+
+                    /**
+                     * Verifies a BatchCreateBitbucketServerConnectedRepositoriesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BatchCreateBitbucketServerConnectedRepositoriesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse;
+
+                    /**
+                     * Creates a plain object from a BatchCreateBitbucketServerConnectedRepositoriesResponse message. Also converts values to other types if specified.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BatchCreateBitbucketServerConnectedRepositoriesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BatchCreateBitbucketServerConnectedRepositoriesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BitbucketServerConnectedRepository. */
+                interface IBitbucketServerConnectedRepository {
+
+                    /** BitbucketServerConnectedRepository parent */
+                    parent?: (string|null);
+
+                    /** BitbucketServerConnectedRepository repo */
+                    repo?: (google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId|null);
+
+                    /** BitbucketServerConnectedRepository status */
+                    status?: (google.rpc.IStatus|null);
+                }
+
+                /** Represents a BitbucketServerConnectedRepository. */
+                class BitbucketServerConnectedRepository implements IBitbucketServerConnectedRepository {
+
+                    /**
+                     * Constructs a new BitbucketServerConnectedRepository.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository);
+
+                    /** BitbucketServerConnectedRepository parent. */
+                    public parent: string;
+
+                    /** BitbucketServerConnectedRepository repo. */
+                    public repo?: (google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId|null);
+
+                    /** BitbucketServerConnectedRepository status. */
+                    public status?: (google.rpc.IStatus|null);
+
+                    /**
+                     * Creates a new BitbucketServerConnectedRepository instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BitbucketServerConnectedRepository instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository): google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository;
+
+                    /**
+                     * Encodes the specified BitbucketServerConnectedRepository message. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository.verify|verify} messages.
+                     * @param message BitbucketServerConnectedRepository message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BitbucketServerConnectedRepository message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository.verify|verify} messages.
+                     * @param message BitbucketServerConnectedRepository message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBitbucketServerConnectedRepository, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BitbucketServerConnectedRepository message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BitbucketServerConnectedRepository
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository;
+
+                    /**
+                     * Decodes a BitbucketServerConnectedRepository message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BitbucketServerConnectedRepository
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository;
+
+                    /**
+                     * Verifies a BitbucketServerConnectedRepository message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BitbucketServerConnectedRepository message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BitbucketServerConnectedRepository
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository;
+
+                    /**
+                     * Creates a plain object from a BitbucketServerConnectedRepository message. Also converts values to other types if specified.
+                     * @param message BitbucketServerConnectedRepository
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BitbucketServerConnectedRepository to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BitbucketServerConnectedRepository
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata. */
+                interface IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata {
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata config */
+                    config?: (string|null);
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata. */
+                class BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata implements IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata {
+
+                    /**
+                     * Constructs a new BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata);
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata config. */
+                    public config: string;
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata;
+
+                    /**
+                     * Encodes the specified BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata.verify|verify} messages.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata.verify|verify} messages.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata;
+
+                    /**
+                     * Decodes a BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata;
+
+                    /**
+                     * Verifies a BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata;
+
+                    /**
+                     * Creates a plain object from a BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata message. Also converts values to other types if specified.
+                     * @param message BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BitbucketServerRepositoryId. */
+                interface IBitbucketServerRepositoryId {
+
+                    /** BitbucketServerRepositoryId projectKey */
+                    projectKey?: (string|null);
+
+                    /** BitbucketServerRepositoryId repoSlug */
+                    repoSlug?: (string|null);
+
+                    /** BitbucketServerRepositoryId webhookId */
+                    webhookId?: (number|null);
+                }
+
+                /** Represents a BitbucketServerRepositoryId. */
+                class BitbucketServerRepositoryId implements IBitbucketServerRepositoryId {
+
+                    /**
+                     * Constructs a new BitbucketServerRepositoryId.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId);
+
+                    /** BitbucketServerRepositoryId projectKey. */
+                    public projectKey: string;
+
+                    /** BitbucketServerRepositoryId repoSlug. */
+                    public repoSlug: string;
+
+                    /** BitbucketServerRepositoryId webhookId. */
+                    public webhookId: number;
+
+                    /**
+                     * Creates a new BitbucketServerRepositoryId instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BitbucketServerRepositoryId instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId): google.devtools.cloudbuild.v1.BitbucketServerRepositoryId;
+
+                    /**
+                     * Encodes the specified BitbucketServerRepositoryId message. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerRepositoryId.verify|verify} messages.
+                     * @param message BitbucketServerRepositoryId message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BitbucketServerRepositoryId message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerRepositoryId.verify|verify} messages.
+                     * @param message BitbucketServerRepositoryId message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BitbucketServerRepositoryId message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BitbucketServerRepositoryId
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BitbucketServerRepositoryId;
+
+                    /**
+                     * Decodes a BitbucketServerRepositoryId message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BitbucketServerRepositoryId
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BitbucketServerRepositoryId;
+
+                    /**
+                     * Verifies a BitbucketServerRepositoryId message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BitbucketServerRepositoryId message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BitbucketServerRepositoryId
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BitbucketServerRepositoryId;
+
+                    /**
+                     * Creates a plain object from a BitbucketServerRepositoryId message. Also converts values to other types if specified.
+                     * @param message BitbucketServerRepositoryId
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BitbucketServerRepositoryId, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BitbucketServerRepositoryId to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BitbucketServerRepositoryId
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BitbucketServerRepository. */
+                interface IBitbucketServerRepository {
+
+                    /** BitbucketServerRepository name */
+                    name?: (string|null);
+
+                    /** BitbucketServerRepository displayName */
+                    displayName?: (string|null);
+
+                    /** BitbucketServerRepository description */
+                    description?: (string|null);
+
+                    /** BitbucketServerRepository browseUri */
+                    browseUri?: (string|null);
+
+                    /** BitbucketServerRepository repoId */
+                    repoId?: (google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId|null);
+                }
+
+                /** Represents a BitbucketServerRepository. */
+                class BitbucketServerRepository implements IBitbucketServerRepository {
+
+                    /**
+                     * Constructs a new BitbucketServerRepository.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IBitbucketServerRepository);
+
+                    /** BitbucketServerRepository name. */
+                    public name: string;
+
+                    /** BitbucketServerRepository displayName. */
+                    public displayName: string;
+
+                    /** BitbucketServerRepository description. */
+                    public description: string;
+
+                    /** BitbucketServerRepository browseUri. */
+                    public browseUri: string;
+
+                    /** BitbucketServerRepository repoId. */
+                    public repoId?: (google.devtools.cloudbuild.v1.IBitbucketServerRepositoryId|null);
+
+                    /**
+                     * Creates a new BitbucketServerRepository instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BitbucketServerRepository instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IBitbucketServerRepository): google.devtools.cloudbuild.v1.BitbucketServerRepository;
+
+                    /**
+                     * Encodes the specified BitbucketServerRepository message. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerRepository.verify|verify} messages.
+                     * @param message BitbucketServerRepository message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IBitbucketServerRepository, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BitbucketServerRepository message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.BitbucketServerRepository.verify|verify} messages.
+                     * @param message BitbucketServerRepository message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IBitbucketServerRepository, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BitbucketServerRepository message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BitbucketServerRepository
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.BitbucketServerRepository;
+
+                    /**
+                     * Decodes a BitbucketServerRepository message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BitbucketServerRepository
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.BitbucketServerRepository;
+
+                    /**
+                     * Verifies a BitbucketServerRepository message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BitbucketServerRepository message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BitbucketServerRepository
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.BitbucketServerRepository;
+
+                    /**
+                     * Creates a plain object from a BitbucketServerRepository message. Also converts values to other types if specified.
+                     * @param message BitbucketServerRepository
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.BitbucketServerRepository, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BitbucketServerRepository to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BitbucketServerRepository
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListBitbucketServerRepositoriesRequest. */
+                interface IListBitbucketServerRepositoriesRequest {
+
+                    /** ListBitbucketServerRepositoriesRequest parent */
+                    parent?: (string|null);
+
+                    /** ListBitbucketServerRepositoriesRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListBitbucketServerRepositoriesRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListBitbucketServerRepositoriesRequest. */
+                class ListBitbucketServerRepositoriesRequest implements IListBitbucketServerRepositoriesRequest {
+
+                    /**
+                     * Constructs a new ListBitbucketServerRepositoriesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest);
+
+                    /** ListBitbucketServerRepositoriesRequest parent. */
+                    public parent: string;
+
+                    /** ListBitbucketServerRepositoriesRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListBitbucketServerRepositoriesRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListBitbucketServerRepositoriesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBitbucketServerRepositoriesRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerRepositoriesRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest.verify|verify} messages.
+                     * @param message ListBitbucketServerRepositoriesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerRepositoriesRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest.verify|verify} messages.
+                     * @param message ListBitbucketServerRepositoriesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBitbucketServerRepositoriesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBitbucketServerRepositoriesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest;
+
+                    /**
+                     * Decodes a ListBitbucketServerRepositoriesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBitbucketServerRepositoriesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest;
+
+                    /**
+                     * Verifies a ListBitbucketServerRepositoriesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBitbucketServerRepositoriesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBitbucketServerRepositoriesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest;
+
+                    /**
+                     * Creates a plain object from a ListBitbucketServerRepositoriesRequest message. Also converts values to other types if specified.
+                     * @param message ListBitbucketServerRepositoriesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBitbucketServerRepositoriesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBitbucketServerRepositoriesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListBitbucketServerRepositoriesResponse. */
+                interface IListBitbucketServerRepositoriesResponse {
+
+                    /** ListBitbucketServerRepositoriesResponse bitbucketServerRepositories */
+                    bitbucketServerRepositories?: (google.devtools.cloudbuild.v1.IBitbucketServerRepository[]|null);
+
+                    /** ListBitbucketServerRepositoriesResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListBitbucketServerRepositoriesResponse. */
+                class ListBitbucketServerRepositoriesResponse implements IListBitbucketServerRepositoriesResponse {
+
+                    /**
+                     * Constructs a new ListBitbucketServerRepositoriesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse);
+
+                    /** ListBitbucketServerRepositoriesResponse bitbucketServerRepositories. */
+                    public bitbucketServerRepositories: google.devtools.cloudbuild.v1.IBitbucketServerRepository[];
+
+                    /** ListBitbucketServerRepositoriesResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListBitbucketServerRepositoriesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBitbucketServerRepositoriesResponse instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerRepositoriesResponse message. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse.verify|verify} messages.
+                     * @param message ListBitbucketServerRepositoriesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBitbucketServerRepositoriesResponse message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse.verify|verify} messages.
+                     * @param message ListBitbucketServerRepositoriesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IListBitbucketServerRepositoriesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBitbucketServerRepositoriesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBitbucketServerRepositoriesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse;
+
+                    /**
+                     * Decodes a ListBitbucketServerRepositoriesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBitbucketServerRepositoriesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse;
+
+                    /**
+                     * Verifies a ListBitbucketServerRepositoriesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBitbucketServerRepositoriesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBitbucketServerRepositoriesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse;
+
+                    /**
+                     * Creates a plain object from a ListBitbucketServerRepositoriesResponse message. Also converts values to other types if specified.
+                     * @param message ListBitbucketServerRepositoriesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBitbucketServerRepositoriesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBitbucketServerRepositoriesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a GitHubEnterpriseConfig. */
                 interface IGitHubEnterpriseConfig {
 
@@ -9046,6 +12815,18 @@ export namespace google {
                 /** Properties of a GitHubEnterpriseSecrets. */
                 interface IGitHubEnterpriseSecrets {
 
+                    /** GitHubEnterpriseSecrets privateKeyName */
+                    privateKeyName?: (string|null);
+
+                    /** GitHubEnterpriseSecrets webhookSecretName */
+                    webhookSecretName?: (string|null);
+
+                    /** GitHubEnterpriseSecrets oauthSecretName */
+                    oauthSecretName?: (string|null);
+
+                    /** GitHubEnterpriseSecrets oauthClientIdName */
+                    oauthClientIdName?: (string|null);
+
                     /** GitHubEnterpriseSecrets privateKeyVersionName */
                     privateKeyVersionName?: (string|null);
 
@@ -9067,6 +12848,18 @@ export namespace google {
                      * @param [properties] Properties to set
                      */
                     constructor(properties?: google.devtools.cloudbuild.v1.IGitHubEnterpriseSecrets);
+
+                    /** GitHubEnterpriseSecrets privateKeyName. */
+                    public privateKeyName: string;
+
+                    /** GitHubEnterpriseSecrets webhookSecretName. */
+                    public webhookSecretName: string;
+
+                    /** GitHubEnterpriseSecrets oauthSecretName. */
+                    public oauthSecretName: string;
+
+                    /** GitHubEnterpriseSecrets oauthClientIdName. */
+                    public oauthClientIdName: string;
 
                     /** GitHubEnterpriseSecrets privateKeyVersionName. */
                     public privateKeyVersionName: string;
@@ -9152,6 +12945,642 @@ export namespace google {
 
                     /**
                      * Gets the default type url for GitHubEnterpriseSecrets
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateGitHubEnterpriseConfigRequest. */
+                interface ICreateGitHubEnterpriseConfigRequest {
+
+                    /** CreateGitHubEnterpriseConfigRequest projectId */
+                    projectId?: (string|null);
+
+                    /** CreateGitHubEnterpriseConfigRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateGitHubEnterpriseConfigRequest config */
+                    config?: (google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig|null);
+
+                    /** CreateGitHubEnterpriseConfigRequest gheConfigId */
+                    gheConfigId?: (string|null);
+                }
+
+                /** Represents a CreateGitHubEnterpriseConfigRequest. */
+                class CreateGitHubEnterpriseConfigRequest implements ICreateGitHubEnterpriseConfigRequest {
+
+                    /**
+                     * Constructs a new CreateGitHubEnterpriseConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest);
+
+                    /** CreateGitHubEnterpriseConfigRequest projectId. */
+                    public projectId: string;
+
+                    /** CreateGitHubEnterpriseConfigRequest parent. */
+                    public parent: string;
+
+                    /** CreateGitHubEnterpriseConfigRequest config. */
+                    public config?: (google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig|null);
+
+                    /** CreateGitHubEnterpriseConfigRequest gheConfigId. */
+                    public gheConfigId: string;
+
+                    /**
+                     * Creates a new CreateGitHubEnterpriseConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateGitHubEnterpriseConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Encodes the specified CreateGitHubEnterpriseConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message CreateGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateGitHubEnterpriseConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message CreateGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateGitHubEnterpriseConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Decodes a CreateGitHubEnterpriseConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Verifies a CreateGitHubEnterpriseConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateGitHubEnterpriseConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateGitHubEnterpriseConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Creates a plain object from a CreateGitHubEnterpriseConfigRequest message. Also converts values to other types if specified.
+                     * @param message CreateGitHubEnterpriseConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateGitHubEnterpriseConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateGitHubEnterpriseConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateGitHubEnterpriseConfigRequest. */
+                interface IUpdateGitHubEnterpriseConfigRequest {
+
+                    /** UpdateGitHubEnterpriseConfigRequest githubEnterpriseConfig */
+                    githubEnterpriseConfig?: (google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig|null);
+
+                    /** UpdateGitHubEnterpriseConfigRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateGitHubEnterpriseConfigRequest. */
+                class UpdateGitHubEnterpriseConfigRequest implements IUpdateGitHubEnterpriseConfigRequest {
+
+                    /**
+                     * Constructs a new UpdateGitHubEnterpriseConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest);
+
+                    /** UpdateGitHubEnterpriseConfigRequest githubEnterpriseConfig. */
+                    public githubEnterpriseConfig?: (google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig|null);
+
+                    /** UpdateGitHubEnterpriseConfigRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateGitHubEnterpriseConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateGitHubEnterpriseConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Encodes the specified UpdateGitHubEnterpriseConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message UpdateGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateGitHubEnterpriseConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message UpdateGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateGitHubEnterpriseConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Decodes an UpdateGitHubEnterpriseConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Verifies an UpdateGitHubEnterpriseConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateGitHubEnterpriseConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateGitHubEnterpriseConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateGitHubEnterpriseConfigRequest message. Also converts values to other types if specified.
+                     * @param message UpdateGitHubEnterpriseConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateGitHubEnterpriseConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateGitHubEnterpriseConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetGitHubEnterpriseConfigRequest. */
+                interface IGetGitHubEnterpriseConfigRequest {
+
+                    /** GetGitHubEnterpriseConfigRequest projectId */
+                    projectId?: (string|null);
+
+                    /** GetGitHubEnterpriseConfigRequest configId */
+                    configId?: (string|null);
+
+                    /** GetGitHubEnterpriseConfigRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetGitHubEnterpriseConfigRequest. */
+                class GetGitHubEnterpriseConfigRequest implements IGetGitHubEnterpriseConfigRequest {
+
+                    /**
+                     * Constructs a new GetGitHubEnterpriseConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest);
+
+                    /** GetGitHubEnterpriseConfigRequest projectId. */
+                    public projectId: string;
+
+                    /** GetGitHubEnterpriseConfigRequest configId. */
+                    public configId: string;
+
+                    /** GetGitHubEnterpriseConfigRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetGitHubEnterpriseConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetGitHubEnterpriseConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest): google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Encodes the specified GetGitHubEnterpriseConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message GetGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetGitHubEnterpriseConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message GetGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IGetGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetGitHubEnterpriseConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Decodes a GetGitHubEnterpriseConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Verifies a GetGitHubEnterpriseConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetGitHubEnterpriseConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetGitHubEnterpriseConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Creates a plain object from a GetGitHubEnterpriseConfigRequest message. Also converts values to other types if specified.
+                     * @param message GetGitHubEnterpriseConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetGitHubEnterpriseConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetGitHubEnterpriseConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListGithubEnterpriseConfigsRequest. */
+                interface IListGithubEnterpriseConfigsRequest {
+
+                    /** ListGithubEnterpriseConfigsRequest projectId */
+                    projectId?: (string|null);
+
+                    /** ListGithubEnterpriseConfigsRequest parent */
+                    parent?: (string|null);
+                }
+
+                /** Represents a ListGithubEnterpriseConfigsRequest. */
+                class ListGithubEnterpriseConfigsRequest implements IListGithubEnterpriseConfigsRequest {
+
+                    /**
+                     * Constructs a new ListGithubEnterpriseConfigsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest);
+
+                    /** ListGithubEnterpriseConfigsRequest projectId. */
+                    public projectId: string;
+
+                    /** ListGithubEnterpriseConfigsRequest parent. */
+                    public parent: string;
+
+                    /**
+                     * Creates a new ListGithubEnterpriseConfigsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListGithubEnterpriseConfigsRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest;
+
+                    /**
+                     * Encodes the specified ListGithubEnterpriseConfigsRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest.verify|verify} messages.
+                     * @param message ListGithubEnterpriseConfigsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListGithubEnterpriseConfigsRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest.verify|verify} messages.
+                     * @param message ListGithubEnterpriseConfigsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListGithubEnterpriseConfigsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListGithubEnterpriseConfigsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest;
+
+                    /**
+                     * Decodes a ListGithubEnterpriseConfigsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListGithubEnterpriseConfigsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest;
+
+                    /**
+                     * Verifies a ListGithubEnterpriseConfigsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListGithubEnterpriseConfigsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListGithubEnterpriseConfigsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest;
+
+                    /**
+                     * Creates a plain object from a ListGithubEnterpriseConfigsRequest message. Also converts values to other types if specified.
+                     * @param message ListGithubEnterpriseConfigsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListGithubEnterpriseConfigsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListGithubEnterpriseConfigsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListGithubEnterpriseConfigsResponse. */
+                interface IListGithubEnterpriseConfigsResponse {
+
+                    /** ListGithubEnterpriseConfigsResponse configs */
+                    configs?: (google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig[]|null);
+                }
+
+                /** Represents a ListGithubEnterpriseConfigsResponse. */
+                class ListGithubEnterpriseConfigsResponse implements IListGithubEnterpriseConfigsResponse {
+
+                    /**
+                     * Constructs a new ListGithubEnterpriseConfigsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse);
+
+                    /** ListGithubEnterpriseConfigsResponse configs. */
+                    public configs: google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig[];
+
+                    /**
+                     * Creates a new ListGithubEnterpriseConfigsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListGithubEnterpriseConfigsResponse instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse;
+
+                    /**
+                     * Encodes the specified ListGithubEnterpriseConfigsResponse message. Does not implicitly {@link google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse.verify|verify} messages.
+                     * @param message ListGithubEnterpriseConfigsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListGithubEnterpriseConfigsResponse message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse.verify|verify} messages.
+                     * @param message ListGithubEnterpriseConfigsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListGithubEnterpriseConfigsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListGithubEnterpriseConfigsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse;
+
+                    /**
+                     * Decodes a ListGithubEnterpriseConfigsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListGithubEnterpriseConfigsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse;
+
+                    /**
+                     * Verifies a ListGithubEnterpriseConfigsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListGithubEnterpriseConfigsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListGithubEnterpriseConfigsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse;
+
+                    /**
+                     * Creates a plain object from a ListGithubEnterpriseConfigsResponse message. Also converts values to other types if specified.
+                     * @param message ListGithubEnterpriseConfigsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListGithubEnterpriseConfigsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListGithubEnterpriseConfigsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteGitHubEnterpriseConfigRequest. */
+                interface IDeleteGitHubEnterpriseConfigRequest {
+
+                    /** DeleteGitHubEnterpriseConfigRequest projectId */
+                    projectId?: (string|null);
+
+                    /** DeleteGitHubEnterpriseConfigRequest configId */
+                    configId?: (string|null);
+
+                    /** DeleteGitHubEnterpriseConfigRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a DeleteGitHubEnterpriseConfigRequest. */
+                class DeleteGitHubEnterpriseConfigRequest implements IDeleteGitHubEnterpriseConfigRequest {
+
+                    /**
+                     * Constructs a new DeleteGitHubEnterpriseConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest);
+
+                    /** DeleteGitHubEnterpriseConfigRequest projectId. */
+                    public projectId: string;
+
+                    /** DeleteGitHubEnterpriseConfigRequest configId. */
+                    public configId: string;
+
+                    /** DeleteGitHubEnterpriseConfigRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new DeleteGitHubEnterpriseConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteGitHubEnterpriseConfigRequest instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Encodes the specified DeleteGitHubEnterpriseConfigRequest message. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message DeleteGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteGitHubEnterpriseConfigRequest message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest.verify|verify} messages.
+                     * @param message DeleteGitHubEnterpriseConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteGitHubEnterpriseConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Decodes a DeleteGitHubEnterpriseConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteGitHubEnterpriseConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Verifies a DeleteGitHubEnterpriseConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteGitHubEnterpriseConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteGitHubEnterpriseConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteGitHubEnterpriseConfigRequest message. Also converts values to other types if specified.
+                     * @param message DeleteGitHubEnterpriseConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteGitHubEnterpriseConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteGitHubEnterpriseConfigRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -9442,6 +13871,9 @@ export namespace google {
                         /** WorkerConfig machineType */
                         machineType?: (string|null);
 
+                        /** WorkerConfig rankedMachineSeries */
+                        rankedMachineSeries?: (google.devtools.cloudbuild.v1.MachineSeries[]|null);
+
                         /** WorkerConfig diskSizeGb */
                         diskSizeGb?: (number|Long|string|null);
 
@@ -9463,6 +13895,9 @@ export namespace google {
 
                         /** WorkerConfig machineType. */
                         public machineType: string;
+
+                        /** WorkerConfig rankedMachineSeries. */
+                        public rankedMachineSeries: google.devtools.cloudbuild.v1.MachineSeries[];
 
                         /** WorkerConfig diskSizeGb. */
                         public diskSizeGb: (number|Long|string);
@@ -10753,6 +15188,786 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateGitHubEnterpriseConfigOperationMetadata. */
+                interface ICreateGitHubEnterpriseConfigOperationMetadata {
+
+                    /** CreateGitHubEnterpriseConfigOperationMetadata githubEnterpriseConfig */
+                    githubEnterpriseConfig?: (string|null);
+
+                    /** CreateGitHubEnterpriseConfigOperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** CreateGitHubEnterpriseConfigOperationMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a CreateGitHubEnterpriseConfigOperationMetadata. */
+                class CreateGitHubEnterpriseConfigOperationMetadata implements ICreateGitHubEnterpriseConfigOperationMetadata {
+
+                    /**
+                     * Constructs a new CreateGitHubEnterpriseConfigOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata);
+
+                    /** CreateGitHubEnterpriseConfigOperationMetadata githubEnterpriseConfig. */
+                    public githubEnterpriseConfig: string;
+
+                    /** CreateGitHubEnterpriseConfigOperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** CreateGitHubEnterpriseConfigOperationMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new CreateGitHubEnterpriseConfigOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateGitHubEnterpriseConfigOperationMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Encodes the specified CreateGitHubEnterpriseConfigOperationMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata.verify|verify} messages.
+                     * @param message CreateGitHubEnterpriseConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateGitHubEnterpriseConfigOperationMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata.verify|verify} messages.
+                     * @param message CreateGitHubEnterpriseConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateGitHubEnterpriseConfigOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateGitHubEnterpriseConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Decodes a CreateGitHubEnterpriseConfigOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateGitHubEnterpriseConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Verifies a CreateGitHubEnterpriseConfigOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateGitHubEnterpriseConfigOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateGitHubEnterpriseConfigOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Creates a plain object from a CreateGitHubEnterpriseConfigOperationMetadata message. Also converts values to other types if specified.
+                     * @param message CreateGitHubEnterpriseConfigOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateGitHubEnterpriseConfigOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateGitHubEnterpriseConfigOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateGitHubEnterpriseConfigOperationMetadata. */
+                interface IUpdateGitHubEnterpriseConfigOperationMetadata {
+
+                    /** UpdateGitHubEnterpriseConfigOperationMetadata githubEnterpriseConfig */
+                    githubEnterpriseConfig?: (string|null);
+
+                    /** UpdateGitHubEnterpriseConfigOperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** UpdateGitHubEnterpriseConfigOperationMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents an UpdateGitHubEnterpriseConfigOperationMetadata. */
+                class UpdateGitHubEnterpriseConfigOperationMetadata implements IUpdateGitHubEnterpriseConfigOperationMetadata {
+
+                    /**
+                     * Constructs a new UpdateGitHubEnterpriseConfigOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata);
+
+                    /** UpdateGitHubEnterpriseConfigOperationMetadata githubEnterpriseConfig. */
+                    public githubEnterpriseConfig: string;
+
+                    /** UpdateGitHubEnterpriseConfigOperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** UpdateGitHubEnterpriseConfigOperationMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new UpdateGitHubEnterpriseConfigOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateGitHubEnterpriseConfigOperationMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Encodes the specified UpdateGitHubEnterpriseConfigOperationMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata.verify|verify} messages.
+                     * @param message UpdateGitHubEnterpriseConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateGitHubEnterpriseConfigOperationMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata.verify|verify} messages.
+                     * @param message UpdateGitHubEnterpriseConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateGitHubEnterpriseConfigOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateGitHubEnterpriseConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Decodes an UpdateGitHubEnterpriseConfigOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateGitHubEnterpriseConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Verifies an UpdateGitHubEnterpriseConfigOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateGitHubEnterpriseConfigOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateGitHubEnterpriseConfigOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Creates a plain object from an UpdateGitHubEnterpriseConfigOperationMetadata message. Also converts values to other types if specified.
+                     * @param message UpdateGitHubEnterpriseConfigOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateGitHubEnterpriseConfigOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateGitHubEnterpriseConfigOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteGitHubEnterpriseConfigOperationMetadata. */
+                interface IDeleteGitHubEnterpriseConfigOperationMetadata {
+
+                    /** DeleteGitHubEnterpriseConfigOperationMetadata githubEnterpriseConfig */
+                    githubEnterpriseConfig?: (string|null);
+
+                    /** DeleteGitHubEnterpriseConfigOperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DeleteGitHubEnterpriseConfigOperationMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a DeleteGitHubEnterpriseConfigOperationMetadata. */
+                class DeleteGitHubEnterpriseConfigOperationMetadata implements IDeleteGitHubEnterpriseConfigOperationMetadata {
+
+                    /**
+                     * Constructs a new DeleteGitHubEnterpriseConfigOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata);
+
+                    /** DeleteGitHubEnterpriseConfigOperationMetadata githubEnterpriseConfig. */
+                    public githubEnterpriseConfig: string;
+
+                    /** DeleteGitHubEnterpriseConfigOperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DeleteGitHubEnterpriseConfigOperationMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new DeleteGitHubEnterpriseConfigOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteGitHubEnterpriseConfigOperationMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Encodes the specified DeleteGitHubEnterpriseConfigOperationMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata.verify|verify} messages.
+                     * @param message DeleteGitHubEnterpriseConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteGitHubEnterpriseConfigOperationMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata.verify|verify} messages.
+                     * @param message DeleteGitHubEnterpriseConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteGitHubEnterpriseConfigOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteGitHubEnterpriseConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Decodes a DeleteGitHubEnterpriseConfigOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteGitHubEnterpriseConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Verifies a DeleteGitHubEnterpriseConfigOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteGitHubEnterpriseConfigOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteGitHubEnterpriseConfigOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata;
+
+                    /**
+                     * Creates a plain object from a DeleteGitHubEnterpriseConfigOperationMetadata message. Also converts values to other types if specified.
+                     * @param message DeleteGitHubEnterpriseConfigOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteGitHubEnterpriseConfigOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteGitHubEnterpriseConfigOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ProcessAppManifestCallbackOperationMetadata. */
+                interface IProcessAppManifestCallbackOperationMetadata {
+
+                    /** ProcessAppManifestCallbackOperationMetadata githubEnterpriseConfig */
+                    githubEnterpriseConfig?: (string|null);
+
+                    /** ProcessAppManifestCallbackOperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ProcessAppManifestCallbackOperationMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a ProcessAppManifestCallbackOperationMetadata. */
+                class ProcessAppManifestCallbackOperationMetadata implements IProcessAppManifestCallbackOperationMetadata {
+
+                    /**
+                     * Constructs a new ProcessAppManifestCallbackOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IProcessAppManifestCallbackOperationMetadata);
+
+                    /** ProcessAppManifestCallbackOperationMetadata githubEnterpriseConfig. */
+                    public githubEnterpriseConfig: string;
+
+                    /** ProcessAppManifestCallbackOperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ProcessAppManifestCallbackOperationMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new ProcessAppManifestCallbackOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ProcessAppManifestCallbackOperationMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IProcessAppManifestCallbackOperationMetadata): google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata;
+
+                    /**
+                     * Encodes the specified ProcessAppManifestCallbackOperationMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata.verify|verify} messages.
+                     * @param message ProcessAppManifestCallbackOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IProcessAppManifestCallbackOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ProcessAppManifestCallbackOperationMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata.verify|verify} messages.
+                     * @param message ProcessAppManifestCallbackOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IProcessAppManifestCallbackOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ProcessAppManifestCallbackOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ProcessAppManifestCallbackOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata;
+
+                    /**
+                     * Decodes a ProcessAppManifestCallbackOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ProcessAppManifestCallbackOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata;
+
+                    /**
+                     * Verifies a ProcessAppManifestCallbackOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ProcessAppManifestCallbackOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ProcessAppManifestCallbackOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata;
+
+                    /**
+                     * Creates a plain object from a ProcessAppManifestCallbackOperationMetadata message. Also converts values to other types if specified.
+                     * @param message ProcessAppManifestCallbackOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ProcessAppManifestCallbackOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ProcessAppManifestCallbackOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** EventType enum. */
+                enum EventType {
+                    EVENT_TYPE_UNSPECIFIED = 0,
+                    REPO = 1,
+                    WEBHOOK = 2,
+                    PUBSUB = 3,
+                    MANUAL = 4
+                }
+
+                /** Properties of a CreateBitbucketServerConfigOperationMetadata. */
+                interface ICreateBitbucketServerConfigOperationMetadata {
+
+                    /** CreateBitbucketServerConfigOperationMetadata bitbucketServerConfig */
+                    bitbucketServerConfig?: (string|null);
+
+                    /** CreateBitbucketServerConfigOperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** CreateBitbucketServerConfigOperationMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a CreateBitbucketServerConfigOperationMetadata. */
+                class CreateBitbucketServerConfigOperationMetadata implements ICreateBitbucketServerConfigOperationMetadata {
+
+                    /**
+                     * Constructs a new CreateBitbucketServerConfigOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata);
+
+                    /** CreateBitbucketServerConfigOperationMetadata bitbucketServerConfig. */
+                    public bitbucketServerConfig: string;
+
+                    /** CreateBitbucketServerConfigOperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** CreateBitbucketServerConfigOperationMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new CreateBitbucketServerConfigOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateBitbucketServerConfigOperationMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Encodes the specified CreateBitbucketServerConfigOperationMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata.verify|verify} messages.
+                     * @param message CreateBitbucketServerConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateBitbucketServerConfigOperationMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata.verify|verify} messages.
+                     * @param message CreateBitbucketServerConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateBitbucketServerConfigOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateBitbucketServerConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Decodes a CreateBitbucketServerConfigOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateBitbucketServerConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Verifies a CreateBitbucketServerConfigOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateBitbucketServerConfigOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateBitbucketServerConfigOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Creates a plain object from a CreateBitbucketServerConfigOperationMetadata message. Also converts values to other types if specified.
+                     * @param message CreateBitbucketServerConfigOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateBitbucketServerConfigOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateBitbucketServerConfigOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateBitbucketServerConfigOperationMetadata. */
+                interface IUpdateBitbucketServerConfigOperationMetadata {
+
+                    /** UpdateBitbucketServerConfigOperationMetadata bitbucketServerConfig */
+                    bitbucketServerConfig?: (string|null);
+
+                    /** UpdateBitbucketServerConfigOperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** UpdateBitbucketServerConfigOperationMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents an UpdateBitbucketServerConfigOperationMetadata. */
+                class UpdateBitbucketServerConfigOperationMetadata implements IUpdateBitbucketServerConfigOperationMetadata {
+
+                    /**
+                     * Constructs a new UpdateBitbucketServerConfigOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata);
+
+                    /** UpdateBitbucketServerConfigOperationMetadata bitbucketServerConfig. */
+                    public bitbucketServerConfig: string;
+
+                    /** UpdateBitbucketServerConfigOperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** UpdateBitbucketServerConfigOperationMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new UpdateBitbucketServerConfigOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateBitbucketServerConfigOperationMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Encodes the specified UpdateBitbucketServerConfigOperationMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata.verify|verify} messages.
+                     * @param message UpdateBitbucketServerConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateBitbucketServerConfigOperationMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata.verify|verify} messages.
+                     * @param message UpdateBitbucketServerConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateBitbucketServerConfigOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateBitbucketServerConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Decodes an UpdateBitbucketServerConfigOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateBitbucketServerConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Verifies an UpdateBitbucketServerConfigOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateBitbucketServerConfigOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateBitbucketServerConfigOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Creates a plain object from an UpdateBitbucketServerConfigOperationMetadata message. Also converts values to other types if specified.
+                     * @param message UpdateBitbucketServerConfigOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateBitbucketServerConfigOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateBitbucketServerConfigOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteBitbucketServerConfigOperationMetadata. */
+                interface IDeleteBitbucketServerConfigOperationMetadata {
+
+                    /** DeleteBitbucketServerConfigOperationMetadata bitbucketServerConfig */
+                    bitbucketServerConfig?: (string|null);
+
+                    /** DeleteBitbucketServerConfigOperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DeleteBitbucketServerConfigOperationMetadata completeTime */
+                    completeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a DeleteBitbucketServerConfigOperationMetadata. */
+                class DeleteBitbucketServerConfigOperationMetadata implements IDeleteBitbucketServerConfigOperationMetadata {
+
+                    /**
+                     * Constructs a new DeleteBitbucketServerConfigOperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata);
+
+                    /** DeleteBitbucketServerConfigOperationMetadata bitbucketServerConfig. */
+                    public bitbucketServerConfig: string;
+
+                    /** DeleteBitbucketServerConfigOperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DeleteBitbucketServerConfigOperationMetadata completeTime. */
+                    public completeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new DeleteBitbucketServerConfigOperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteBitbucketServerConfigOperationMetadata instance
+                     */
+                    public static create(properties?: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Encodes the specified DeleteBitbucketServerConfigOperationMetadata message. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata.verify|verify} messages.
+                     * @param message DeleteBitbucketServerConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteBitbucketServerConfigOperationMetadata message, length delimited. Does not implicitly {@link google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata.verify|verify} messages.
+                     * @param message DeleteBitbucketServerConfigOperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteBitbucketServerConfigOperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteBitbucketServerConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Decodes a DeleteBitbucketServerConfigOperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteBitbucketServerConfigOperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Verifies a DeleteBitbucketServerConfigOperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteBitbucketServerConfigOperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteBitbucketServerConfigOperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata;
+
+                    /**
+                     * Creates a plain object from a DeleteBitbucketServerConfigOperationMetadata message. Also converts values to other types if specified.
+                     * @param message DeleteBitbucketServerConfigOperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteBitbucketServerConfigOperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteBitbucketServerConfigOperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** MachineSeries enum. */
+                enum MachineSeries {
+                    MACHINE_SERIES_UNSPECIFIED = 0,
+                    MACHINE_SERIES_E = 1,
+                    MACHINE_SERIES_N = 2,
+                    MACHINE_SERIES_C = 3
                 }
             }
 
@@ -17489,6 +22704,218 @@ export namespace google {
             IDENTIFIER = 8
         }
 
+        /** Properties of a FieldInfo. */
+        interface IFieldInfo {
+
+            /** FieldInfo format */
+            format?: (google.api.FieldInfo.Format|keyof typeof google.api.FieldInfo.Format|null);
+
+            /** FieldInfo referencedTypes */
+            referencedTypes?: (google.api.ITypeReference[]|null);
+        }
+
+        /** Represents a FieldInfo. */
+        class FieldInfo implements IFieldInfo {
+
+            /**
+             * Constructs a new FieldInfo.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.api.IFieldInfo);
+
+            /** FieldInfo format. */
+            public format: (google.api.FieldInfo.Format|keyof typeof google.api.FieldInfo.Format);
+
+            /** FieldInfo referencedTypes. */
+            public referencedTypes: google.api.ITypeReference[];
+
+            /**
+             * Creates a new FieldInfo instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns FieldInfo instance
+             */
+            public static create(properties?: google.api.IFieldInfo): google.api.FieldInfo;
+
+            /**
+             * Encodes the specified FieldInfo message. Does not implicitly {@link google.api.FieldInfo.verify|verify} messages.
+             * @param message FieldInfo message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.api.IFieldInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified FieldInfo message, length delimited. Does not implicitly {@link google.api.FieldInfo.verify|verify} messages.
+             * @param message FieldInfo message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.api.IFieldInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a FieldInfo message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns FieldInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.api.FieldInfo;
+
+            /**
+             * Decodes a FieldInfo message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns FieldInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.api.FieldInfo;
+
+            /**
+             * Verifies a FieldInfo message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a FieldInfo message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns FieldInfo
+             */
+            public static fromObject(object: { [k: string]: any }): google.api.FieldInfo;
+
+            /**
+             * Creates a plain object from a FieldInfo message. Also converts values to other types if specified.
+             * @param message FieldInfo
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.api.FieldInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this FieldInfo to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for FieldInfo
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        namespace FieldInfo {
+
+            /** Format enum. */
+            enum Format {
+                FORMAT_UNSPECIFIED = 0,
+                UUID4 = 1,
+                IPV4 = 2,
+                IPV6 = 3,
+                IPV4_OR_IPV6 = 4
+            }
+        }
+
+        /** Properties of a TypeReference. */
+        interface ITypeReference {
+
+            /** TypeReference typeName */
+            typeName?: (string|null);
+        }
+
+        /** Represents a TypeReference. */
+        class TypeReference implements ITypeReference {
+
+            /**
+             * Constructs a new TypeReference.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.api.ITypeReference);
+
+            /** TypeReference typeName. */
+            public typeName: string;
+
+            /**
+             * Creates a new TypeReference instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns TypeReference instance
+             */
+            public static create(properties?: google.api.ITypeReference): google.api.TypeReference;
+
+            /**
+             * Encodes the specified TypeReference message. Does not implicitly {@link google.api.TypeReference.verify|verify} messages.
+             * @param message TypeReference message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.api.ITypeReference, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified TypeReference message, length delimited. Does not implicitly {@link google.api.TypeReference.verify|verify} messages.
+             * @param message TypeReference message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.api.ITypeReference, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a TypeReference message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns TypeReference
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.api.TypeReference;
+
+            /**
+             * Decodes a TypeReference message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns TypeReference
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.api.TypeReference;
+
+            /**
+             * Verifies a TypeReference message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a TypeReference message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns TypeReference
+             */
+            public static fromObject(object: { [k: string]: any }): google.api.TypeReference;
+
+            /**
+             * Creates a plain object from a TypeReference message. Also converts values to other types if specified.
+             * @param message TypeReference
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.api.TypeReference, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this TypeReference to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for TypeReference
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
         /** Properties of a HttpBody. */
         interface IHttpBody {
 
@@ -20244,6 +25671,9 @@ export namespace google {
 
             /** FieldOptions .google.api.fieldBehavior */
             ".google.api.fieldBehavior"?: (google.api.FieldBehavior[]|null);
+
+            /** FieldOptions .google.api.fieldInfo */
+            ".google.api.fieldInfo"?: (google.api.IFieldInfo|null);
 
             /** FieldOptions .google.api.resourceReference */
             ".google.api.resourceReference"?: (google.api.IResourceReference|null);

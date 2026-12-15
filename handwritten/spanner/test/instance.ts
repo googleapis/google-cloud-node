@@ -50,6 +50,9 @@ class FakeDatabase {
   constructor() {
     this.calledWith_ = arguments;
   }
+  static formatName_(instanceName: string, name: string) {
+    return name;
+  }
 }
 
 class FakeGrpcServiceObject {
@@ -424,6 +427,153 @@ describe('Instance', () => {
         });
       });
     });
+
+    it('should quote PostgreSQL database names for both enum and string dialects', done => {
+      const expectedCalls: Array<
+        inst.CreateDatabaseOptions['databaseDialect']
+      > = [Spanner.POSTGRESQL, 'POSTGRESQL'];
+      let seen = 0;
+
+      instance.request = config => {
+        assert.strictEqual(
+          config.reqOpts.createStatement,
+          `CREATE DATABASE "${NAME}"`,
+        );
+        seen++;
+        if (seen === expectedCalls.length) {
+          done();
+        }
+      };
+
+      for (const databaseDialect of expectedCalls) {
+        instance.createDatabase(NAME, {databaseDialect}, assert.ifError);
+      }
+    });
+
+    it('should not allow options to override parent or createStatement', done => {
+      instance.request = config => {
+        assert.strictEqual(config.reqOpts.parent, instance.formattedName_);
+        assert.strictEqual(
+          config.reqOpts.createStatement,
+          'CREATE DATABASE `' + NAME + '`',
+        );
+        done();
+      };
+
+      instance.createDatabase(
+        NAME,
+        {
+          parent: 'projects/other-proj/instances/other-inst',
+          createStatement: 'CREATE DATABASE `other`',
+        },
+        assert.ifError,
+      );
+    });
+
+    it('should reject GoogleSQL database names containing backticks asynchronously without sending an RPC', done => {
+      let returned = false;
+      instance.request = () => {
+        assert.fail('request should not be called for invalid database name');
+      };
+
+      instance.createDatabase('demo_db`name', err => {
+        assert.strictEqual(returned, true);
+        assert(err instanceof Error);
+        assert.match(err.message, /Invalid GoogleSQL identifier/);
+        done();
+      });
+      returned = true;
+    });
+
+    it('should escape double quotes in PostgreSQL database names', done => {
+      instance.request = config => {
+        assert.strictEqual(
+          config.reqOpts.createStatement,
+          'CREATE DATABASE "demo_pg""name"',
+        );
+        done();
+      };
+
+      instance.createDatabase(
+        'demo_pg"name',
+        {databaseDialect: Spanner.POSTGRESQL},
+        assert.ifError,
+      );
+    });
+
+    it('should reject invalid database paths without sending an RPC', done => {
+      instance.request = () => {
+        assert.fail('request should not be called for invalid database path');
+      };
+
+      const invalidPaths = [
+        '/clean-db',
+        'projects/other-project/instances/other-instance/databases/clean-db',
+      ];
+      let remaining = invalidPaths.length;
+
+      for (const invalidPath of invalidPaths) {
+        instance.createDatabase(invalidPath, err => {
+          assert(err instanceof Error);
+          assert.match(err.message, /Invalid database name/);
+          remaining--;
+          if (remaining === 0) {
+            done();
+          }
+        });
+      }
+    });
+
+    it('should handle escaping and rejection in promise mode across dialects', async () => {
+      const realInstance = new inst.Instance(SPANNER, 'instance-name');
+      const capturedStatements: string[] = [];
+
+      realInstance.database = () => ({}) as Database;
+      realInstance.request = (config, callback: Function) => {
+        capturedStatements.push(config.reqOpts.createStatement);
+        process.nextTick(() => callback(null, {}, {}));
+      };
+
+      await realInstance.createDatabase('clean-db');
+      await realInstance.createDatabase('gsql-db', {
+        databaseDialect: Spanner.GOOGLE_STANDARD_SQL,
+      });
+      await realInstance.createDatabase('demo_pg"name', {
+        databaseDialect: Spanner.POSTGRESQL,
+      });
+
+      assert.deepStrictEqual(capturedStatements, [
+        'CREATE DATABASE `clean-db`',
+        'CREATE DATABASE `gsql-db`',
+        'CREATE DATABASE "demo_pg""name"',
+      ]);
+
+      await assert.rejects(
+        () => realInstance.createDatabase('invalid\nname'),
+        /Invalid database name/,
+      );
+      await assert.rejects(
+        () =>
+          realInstance.createDatabase('invalid\nname', {
+            databaseDialect: Spanner.POSTGRESQL,
+          }),
+        /Invalid database name/,
+      );
+      await assert.rejects(
+        () =>
+          realInstance.createDatabase('demo_db`name', {
+            databaseDialect: Spanner.GOOGLE_STANDARD_SQL,
+          }),
+        /Invalid GoogleSQL identifier/,
+      );
+      await assert.rejects(
+        () =>
+          realInstance.createDatabase(
+            'projects/other-project/instances/other-instance/databases/clean-db',
+          ),
+        /Invalid database name/,
+      );
+    });
   });
 
   describe('database', () => {
@@ -537,6 +687,56 @@ describe('Instance', () => {
       assert.strictEqual(dbRole1.calledWith_[4], 'role1');
       assert.strictEqual(dbRole2.calledWith_[4], 'role2');
     });
+
+    it('should not collide when full paths in different projects or instances share the same database ID', () => {
+      const origFormatName = FakeDatabase.formatName_;
+      FakeDatabase.formatName_ = (instanceName: string, name: string) =>
+        name.includes('/') ? name : `${instanceName}/databases/${name}`;
+      try {
+        const dbOther = instance.database(
+          'projects/proj-b/instances/i2/databases/shared',
+        );
+        const dbLocal = instance.database('shared');
+
+        assert.notStrictEqual(dbOther, dbLocal);
+        assert.strictEqual(instance.databases_.size, 2);
+        assert.strictEqual(
+          instance.databases_.get(
+            'projects/proj-b/instances/i2/databases/shared',
+          ),
+          dbOther,
+        );
+        assert.strictEqual(
+          instance.databases_.get(
+            `${instance.formattedName_}/databases/shared`,
+          ),
+          dbLocal,
+        );
+      } finally {
+        FakeDatabase.formatName_ = origFormatName;
+      }
+    });
+
+    it('should re-use the same cached Database for short name and matching full path', () => {
+      const origFormatName = FakeDatabase.formatName_;
+      FakeDatabase.formatName_ = (instanceName: string, name: string) =>
+        name.includes('/') ? name : `${instanceName}/databases/${name}`;
+      try {
+        const dbShort = instance.database('shared');
+        const dbFull = instance.database(
+          `${instance.formattedName_}/databases/shared`,
+        );
+        const dbOther = instance.database(
+          'projects/proj-b/instances/i2/databases/shared',
+        );
+
+        assert.strictEqual(dbShort, dbFull);
+        assert.notStrictEqual(dbShort, dbOther);
+        assert.strictEqual(instance.databases_.size, 2);
+      } finally {
+        FakeDatabase.formatName_ = origFormatName;
+      }
+    });
   });
 
   describe('delete', () => {
@@ -599,12 +799,32 @@ describe('Instance', () => {
         callback(null);
       };
 
-      cache.set(instance.id, instance);
-      assert.strictEqual(cache.get(instance.id), instance);
+      cache.set(instance.formattedName_, instance);
+      assert.strictEqual(cache.get(instance.formattedName_), instance);
 
       instance.delete(err => {
         assert.ifError(err);
-        assert.strictEqual(cache.has(instance.id), false);
+        assert.strictEqual(cache.has(instance.formattedName_), false);
+        done();
+      });
+    });
+
+    it('should remove only this Instance from the cache when keyed by formattedName_', done => {
+      const cache = instance.parent.instances_;
+      const otherInstance = {} as typeof instance;
+      const otherKey = `projects/other-project/instances/${instance.id}`;
+
+      instance.request = (config, callback) => {
+        callback(null);
+      };
+
+      cache.set(instance.formattedName_, instance);
+      cache.set(otherKey, otherInstance);
+
+      instance.delete(err => {
+        assert.ifError(err);
+        assert.strictEqual(cache.has(instance.formattedName_), false);
+        assert.strictEqual(cache.get(otherKey), otherInstance);
         done();
       });
     });

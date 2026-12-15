@@ -38,17 +38,25 @@ service HealthProfileService {
   option (google.api.default_host) = "health.googleapis.com";
   option (google.api.oauth_scopes) =
       "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,"
+      "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,"
       "https://www.googleapis.com/auth/googlehealth.ecg.readonly,"
       "https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,"
+      "https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,"
       "https://www.googleapis.com/auth/googlehealth.irn.readonly,"
+      "https://www.googleapis.com/auth/googlehealth.location.readonly,"
       "https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,"
+      "https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,"
       "https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,"
+      "https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,"
+      "https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,"
       "https://www.googleapis.com/auth/googlehealth.profile.readonly,"
       "https://www.googleapis.com/auth/googlehealth.profile.writeonly,"
       "https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,"
+      "https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,"
       "https://www.googleapis.com/auth/googlehealth.settings.readonly,"
       "https://www.googleapis.com/auth/googlehealth.settings.writeonly,"
-      "https://www.googleapis.com/auth/googlehealth.sleep.readonly";
+      "https://www.googleapis.com/auth/googlehealth.sleep.readonly,"
+      "https://www.googleapis.com/auth/googlehealth.sleep.writeonly";
 
   // Returns user Profile details.
   rpc GetProfile(GetProfileRequest) returns (Profile) {
@@ -76,6 +84,9 @@ service HealthProfileService {
   }
 
   // Updates the user's settings details.
+  //
+  // Setting enum fields to `*_UNSPECIFIED` values is not supported and returns
+  // an `INVALID_ARGUMENT` error.
   rpc UpdateSettings(UpdateSettingsRequest) returns (Settings) {
     option (google.api.http) = {
       patch: "/v4beta/{settings.name=users/*/settings}"
@@ -434,7 +445,7 @@ message Settings {
 
   // The measurement unit defined in the user's account settings.
   enum DistanceUnit {
-    // Distance unit is not specified.
+    // Distance unit is not specified. Not supported when updating settings.
     DISTANCE_UNIT_UNSPECIFIED = 0;
 
     // Distance unit is miles.
@@ -446,7 +457,7 @@ message Settings {
 
   // The measurement unit defined in the user's account settings.
   enum GlucoseUnit {
-    // Glucose unit is not specified.
+    // Glucose unit is not specified. Not supported when updating settings.
     GLUCOSE_UNIT_UNSPECIFIED = 0;
 
     // Glucose unit is mg/dL.
@@ -458,7 +469,7 @@ message Settings {
 
   // The measurement unit defined in the user's account settings.
   enum HeightUnit {
-    // Height unit is not specified.
+    // Height unit is not specified. Not supported when updating settings.
     HEIGHT_UNIT_UNSPECIFIED = 0;
 
     // Height unit is inches.
@@ -487,7 +498,7 @@ message Settings {
 
   // The swim unit defined in the user's account settings.
   enum SwimUnit {
-    // Swim unit is not specified.
+    // Swim unit is not specified. Not supported when updating settings.
     SWIM_UNIT_UNSPECIFIED = 0;
 
     // Swim unit is meters.
@@ -499,7 +510,7 @@ message Settings {
 
   // The measurement unit defined in the user's account settings.
   enum TemperatureUnit {
-    // Temperature unit is not specified.
+    // Temperature unit is not specified. Not supported when updating settings.
     TEMPERATURE_UNIT_UNSPECIFIED = 0;
 
     // Temperature unit is Celsius.
@@ -511,7 +522,7 @@ message Settings {
 
   // The measurement unit defined in the user's account settings.
   enum WeightUnit {
-    // Weight unit is not specified.
+    // Weight unit is not specified. Not supported when updating settings.
     WEIGHT_UNIT_UNSPECIFIED = 0;
 
     // Weight unit is pounds.
@@ -526,7 +537,7 @@ message Settings {
 
   // The water measurement unit defined in the user's account settings.
   enum WaterUnit {
-    // Water unit is not specified.
+    // Water unit is not specified. Not supported when updating settings.
     WATER_UNIT_UNSPECIFIED = 0;
 
     // Water unit is milliliters.

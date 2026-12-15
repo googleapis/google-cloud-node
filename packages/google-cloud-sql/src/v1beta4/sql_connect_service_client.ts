@@ -695,7 +695,8 @@ export class SqlConnectServiceClient {
    *   Optional. Optional snapshot read timestamp to trade freshness for
    *   performance.
    * @param {google.protobuf.Duration} [request.validDuration]
-   *   Optional. If set, it will contain the cert valid duration.
+   *   Optional. The valid duration of the certificate. The maximum duration is 25
+   *   hours.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.

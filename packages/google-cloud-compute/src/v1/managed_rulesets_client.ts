@@ -42,7 +42,7 @@ const version = require('../../../package.json').version;
 /**
  *  The ManagedRulesets API.
  *
- *  This client uses ManagedRulesets version 2026-09-01.
+ *  This client uses ManagedRulesets version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -217,7 +217,7 @@ export class ManagedRulesetsClient {
       opts.clientConfig || {},
       {
         'x-goog-api-client': clientHeader.join(' '),
-        'x-goog-api-version': '2026-09-01',
+        'x-goog-api-version': '2026-11-01',
       },
     );
 
