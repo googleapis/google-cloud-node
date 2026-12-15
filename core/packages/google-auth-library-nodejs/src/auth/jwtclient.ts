@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import {GaxiosOptions, GaxiosResponse} from 'gaxios';
 import {GoogleToken} from '../gtoken/googleToken';
 import {getCredentials} from '../gtoken/getCredentials';
 import * as stream from 'stream';
@@ -26,6 +27,7 @@ import {
   RequestMetadataResponse,
 } from './oauth2client';
 import {DEFAULT_UNIVERSE} from './authclient';
+import {originalOrCamelOptions} from '../util';
 
 export interface JWTOptions extends OAuth2ClientOptions {
   /**
@@ -74,9 +76,14 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
   subject?: string;
   gtoken?: GoogleToken;
   additionalClaims?: {};
+  /**
+   * Whether to use self-signed JWTs when scopes are set. Ignored in
+   * non-default universes, where self-signed JWTs are always used.
+   */
   useJWTAccessWithScope?: boolean;
   defaultServicePath?: string;
   private access?: JWTAccess;
+  private hasExplicitUniverseDomain: boolean;
 
   /**
    * JWT service account credentials.
@@ -94,6 +101,8 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
     this.scopes = options.scopes;
     this.subject = options.subject;
     this.additionalClaims = options.additionalClaims;
+    this.hasExplicitUniverseDomain =
+      !!originalOrCamelOptions(options).get('universe_domain');
     // Start with an expired refresh token, which will automatically be
     // refreshed before the first API call is made.
     this.credentials = {refresh_token: 'jwt-placeholder', expiry_date: 1};
@@ -107,8 +116,81 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
   createScoped(scopes?: string | string[]) {
     const jwt = new JWT(this as {} as JWTOptions);
     jwt.scopes = scopes;
+    jwt.hasExplicitUniverseDomain = this.hasExplicitUniverseDomain;
 
     return jwt;
+  }
+
+  private assertNoDomainWideDelegationInNonDefaultUniverse(): void {
+    if (this.subject && this.universeDomain !== DEFAULT_UNIVERSE) {
+      throw new RangeError(
+        `Service Account user is configured for the credential. Domain-wide delegation is not supported in universes other than ${DEFAULT_UNIVERSE}.`,
+      );
+    }
+  }
+
+  private assertNoIdTokenInNonDefaultUniverse(): void {
+    if (this.universeDomain !== DEFAULT_UNIVERSE) {
+      throw new RangeError(
+        `ServiceAccountCredentials does not support getting an ID token in universes other than ${DEFAULT_UNIVERSE}.`,
+      );
+    }
+  }
+
+  private get hasTargetAudience(): boolean {
+    return Boolean(
+      this.additionalClaims &&
+      'target_audience' in this.additionalClaims &&
+      this.additionalClaims.target_audience,
+    );
+  }
+
+  private getEffectiveUrl(url?: string | null): string | undefined {
+    return this.defaultServicePath
+      ? `https://${this.defaultServicePath}/`
+      : (url ?? undefined);
+  }
+
+  private applyCredentialUniverseDomain(universeDomain?: string): void {
+    if (!this.hasExplicitUniverseDomain && universeDomain) {
+      this.universeDomain = universeDomain;
+    }
+  }
+
+  private async ensureKeyLoaded(jsonOnly = false): Promise<void> {
+    if (this.key || !this.keyFile) {
+      return;
+    }
+    if (jsonOnly && !this.keyFile.endsWith('.json')) {
+      return;
+    }
+    const creds = await getCredentials(this.keyFile);
+    this.key = creds.privateKey;
+    this.keyId = this.keyId || creds.privateKeyId;
+    this.email = this.email || creds.clientEmail;
+    this.applyCredentialUniverseDomain(creds.universeDomain);
+  }
+
+  private getJwtAccess(): JWTAccess {
+    if (!this.access) {
+      this.access = new JWTAccess(
+        this.email,
+        this.key,
+        this.keyId,
+        this.eagerRefreshThresholdMillis,
+      );
+    }
+    return this.access;
+  }
+
+  protected override async requestAsync<T>(
+    opts: GaxiosOptions,
+    reAuthRetried = false,
+  ): Promise<GaxiosResponse<T>> {
+    if (!this.apiKey) {
+      await this.ensureKeyLoaded(true);
+    }
+    return super.requestAsync<T>(opts, reAuthRetried);
   }
 
   /**
@@ -119,27 +201,22 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
   protected async getRequestMetadataAsync(
     url?: string | null,
   ): Promise<RequestMetadataResponse> {
-    url = this.defaultServicePath ? `https://${this.defaultServicePath}/` : url;
+    url = this.getEffectiveUrl(url);
+    if (
+      !this.apiKey &&
+      (url || this.hasAnyScopes() || this.universeDomain !== DEFAULT_UNIVERSE)
+    ) {
+      await this.ensureKeyLoaded(true);
+    }
     const useSelfSignedJWT =
       (!this.hasUserScopes() && url) ||
       (this.useJWTAccessWithScope && this.hasAnyScopes()) ||
       this.universeDomain !== DEFAULT_UNIVERSE;
 
-    if (this.subject && this.universeDomain !== DEFAULT_UNIVERSE) {
-      throw new RangeError(
-        `Service Account user is configured for the credential. Domain-wide delegation is not supported in universes other than ${DEFAULT_UNIVERSE}`,
-      );
-    }
+    this.assertNoDomainWideDelegationInNonDefaultUniverse();
 
     if (!this.apiKey && useSelfSignedJWT) {
-      if (
-        this.additionalClaims &&
-        (
-          this.additionalClaims as {
-            target_audience: string;
-          }
-        ).target_audience
-      ) {
+      if (this.hasTargetAudience) {
         const {tokens} = await this.refreshToken();
         return {
           headers: this.addSharedMetadataHeaders(
@@ -151,14 +228,8 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
       } else {
         // no scopes have been set, but a uri has been provided. Use JWTAccess
         // credentials.
-        if (!this.access) {
-          this.access = new JWTAccess(
-            this.email,
-            this.key,
-            this.keyId,
-            this.eagerRefreshThresholdMillis,
-          );
-        }
+        await this.ensureKeyLoaded();
+        const access = this.getJwtAccess();
 
         let scopes: string | string[] | undefined;
         if (this.hasUserScopes()) {
@@ -171,7 +242,7 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
           this.useJWTAccessWithScope ||
           this.universeDomain !== DEFAULT_UNIVERSE;
 
-        const headers = await this.access.getRequestHeaders(
+        const headers = await access.getRequestHeaders(
           url ?? undefined,
           this.additionalClaims,
           // Scopes take precedent over audience for signing,
@@ -196,6 +267,9 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
    * @param targetAudience the audience for the fetched ID token.
    */
   async fetchIdToken(targetAudience: string): Promise<string> {
+    await this.ensureKeyLoaded(true);
+    this.assertNoDomainWideDelegationInNonDefaultUniverse();
+    this.assertNoIdTokenInNonDefaultUniverse();
     // Create a new gToken for fetching an ID token
     const gtoken = new GoogleToken({
       iss: this.email,
@@ -205,6 +279,7 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
       key: this.key,
       additionalClaims: {target_audience: targetAudience},
       transporter: this.transporter,
+      universeDomain: this.universeDomain,
     });
     await gtoken.getToken({
       forceRefresh: true,
@@ -245,7 +320,7 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
     callback?: (err: Error | null, result?: Credentials) => void,
   ): Promise<Credentials> | void {
     if (callback) {
-      this.authorizeAsync().then(r => callback(null, r), callback);
+      void this.authorizeAsync().then(r => callback(null, r), callback);
     } else {
       return this.authorizeAsync();
     }
@@ -258,8 +333,10 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
     }
     this.credentials = result.tokens;
     this.credentials.refresh_token = 'jwt-placeholder';
-    this.key = this.gtoken!.googleTokenOptions?.key;
-    this.email = this.gtoken!.googleTokenOptions?.iss;
+    if (this.gtoken) {
+      this.key = this.gtoken.googleTokenOptions?.key;
+      this.email = this.gtoken.googleTokenOptions?.iss;
+    }
     return result.tokens;
   }
 
@@ -269,6 +346,26 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
    * @private
    */
   protected async refreshTokenNoCache(): Promise<GetTokenResponse> {
+    await this.ensureKeyLoaded(this.universeDomain === DEFAULT_UNIVERSE);
+    if (this.universeDomain !== DEFAULT_UNIVERSE) {
+      this.assertNoDomainWideDelegationInNonDefaultUniverse();
+      if (this.hasTargetAudience) {
+        this.assertNoIdTokenInNonDefaultUniverse();
+      }
+      const {token, expiryDate} = this.getJwtAccess().mintToken(
+        this.getEffectiveUrl(),
+        this.additionalClaims,
+        this.hasUserScopes() ? this.scopes : this.defaultScopes,
+      );
+      const tokens: Credentials = {
+        access_token: token,
+        token_type: 'Bearer',
+        expiry_date: expiryDate,
+      };
+      this.emit('tokens', tokens);
+      return {res: null, tokens};
+    }
+
     const gtoken = this.createGToken();
     const token = await gtoken.getToken({
       forceRefresh: this.isTokenExpiring(),
@@ -296,6 +393,7 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
         key: this.key,
         additionalClaims: this.additionalClaims,
         transporter: this.transporter,
+        universeDomain: this.universeDomain,
       });
     }
     return this.gtoken;
@@ -331,7 +429,7 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
     this.keyId = json.private_key_id;
     this.projectId = json.project_id;
     this.quotaProjectId = json.quota_project_id;
-    this.universeDomain = json.universe_domain || this.universeDomain;
+    this.applyCredentialUniverseDomain(json.universe_domain);
   }
 
   /**
@@ -353,7 +451,7 @@ export class JWT extends OAuth2Client implements IdTokenProvider {
     callback?: (err?: Error | null) => void,
   ): void | Promise<void> {
     if (callback) {
-      this.fromStreamAsync(inputStream).then(() => callback(), callback);
+      void this.fromStreamAsync(inputStream).then(() => callback(), callback);
     } else {
       return this.fromStreamAsync(inputStream);
     }

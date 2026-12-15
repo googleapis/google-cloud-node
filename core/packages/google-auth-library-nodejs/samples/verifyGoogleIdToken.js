@@ -30,7 +30,7 @@ function main(idToken, expectedAudience) {
    *  1. Uncomment and replace these variables before running the sample.
    */
   // const idToken = 'id-token';
-  // const targetAudience = 'pubsub.googleapis.com';
+  // const expectedAudience = 'pubsub.googleapis.com';
 
   const {OAuth2Client} = require('google-auth-library');
 
@@ -39,7 +39,7 @@ function main(idToken, expectedAudience) {
 
     const result = await oAuth2Client.verifyIdToken({
       idToken,
-      expectedAudience,
+      audience: expectedAudience,
     });
 
     // Verify that the token contains subject and email claims.
