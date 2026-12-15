@@ -61,7 +61,7 @@
     "arrify": "^2.0.0",
     "extend": "^3.0.2",
     "google-auth-library": "^11.3.1",
-    "google-gax": "^6.12.1",
+    "google-gax": "^6.18.1",
     "google-logging-utils": "^2.1.0",
     "heap-js": "^2.6.0",
     "is-stream-ended": "^0.1.4",

@@ -54,7 +54,7 @@
     "extend": "^3.0.2",
     "gcp-metadata": "^9.2.1",
     "google-auth-library": "^11.3.1",
-    "google-gax": "^6.12.1",
+    "google-gax": "^6.18.1",
     "long": "^5.3.2",
     "on-finished": "^2.3.0",
     "pumpify": "^2.0.1",
