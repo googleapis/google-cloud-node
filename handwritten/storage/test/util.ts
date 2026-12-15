@@ -813,11 +813,14 @@ describe('universe domain', () => {
         credentials: serviceAccount('a.test'),
         clientOptions: {universeDomain: 'b.test'},
       });
-      await assert.rejects(assertUniverseDomain(auth, 'a.test'), (err: Error) => {
-        assert.match(err.message, MISMATCH);
-        assert.match(err.message, /\(b\.test\)/);
-        return true;
-      });
+      await assert.rejects(
+        assertUniverseDomain(auth, 'a.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(err.message, /\(b\.test\)/);
+          return true;
+        },
+      );
     });
 
     it('should reject credentials when clientOptions.universe_domain mismatches target', async () => {
@@ -825,11 +828,14 @@ describe('universe domain', () => {
         credentials: serviceAccount('a.test'),
         clientOptions: {universe_domain: 'b.test'},
       });
-      await assert.rejects(assertUniverseDomain(auth, 'a.test'), (err: Error) => {
-        assert.match(err.message, MISMATCH);
-        assert.match(err.message, /\(b\.test\)/);
-        return true;
-      });
+      await assert.rejects(
+        assertUniverseDomain(auth, 'a.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(err.message, /\(b\.test\)/);
+          return true;
+        },
+      );
     });
 
     it('should reject internal clientOptions universeDomain vs universe_domain conflict when universe_domain matches target', async () => {
@@ -840,11 +846,14 @@ describe('universe domain', () => {
           universe_domain: 'b.test',
         },
       });
-      await assert.rejects(assertUniverseDomain(auth, 'b.test'), (err: Error) => {
-        assert.match(err.message, MISMATCH);
-        assert.match(err.message, /\(a\.test\)/);
-        return true;
-      });
+      await assert.rejects(
+        assertUniverseDomain(auth, 'b.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(err.message, /\(a\.test\)/);
+          return true;
+        },
+      );
     });
 
     it('should reject internal clientOptions universeDomain vs universe_domain conflict when universeDomain matches target', async () => {
@@ -855,11 +864,14 @@ describe('universe domain', () => {
           universe_domain: 'b.test',
         },
       });
-      await assert.rejects(assertUniverseDomain(auth, 'a.test'), (err: Error) => {
-        assert.match(err.message, MISMATCH);
-        assert.match(err.message, /\(b\.test\)/);
-        return true;
-      });
+      await assert.rejects(
+        assertUniverseDomain(auth, 'a.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(err.message, /\(b\.test\)/);
+          return true;
+        },
+      );
     });
 
     it('should reject internal clientOptions universeDomain vs universe_domain conflict for API-key clients', async () => {
@@ -871,11 +883,14 @@ describe('universe domain', () => {
           universe_domain: 'b.test',
         },
       });
-      await assert.rejects(assertUniverseDomain(auth, 'b.test'), (err: Error) => {
-        assert.match(err.message, MISMATCH);
-        assert.match(err.message, /\(a\.test\)/);
-        return true;
-      });
+      await assert.rejects(
+        assertUniverseDomain(auth, 'b.test'),
+        (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(err.message, /\(a\.test\)/);
+          return true;
+        },
+      );
     });
   });
 
@@ -1389,7 +1404,7 @@ describe('universe domain', () => {
       );
     });
 
-    it('should skip clientOptions universe conflict check and strip universe keys when authClient is provided while still cloning clientOptions', () => {
+    it('should strip clientOptions universe keys when authClient is provided while still cloning clientOptions', () => {
       const frozen = Object.freeze({
         quotaProjectId: 'my-proj',
         universeDomain: OTHER_UNIVERSE,

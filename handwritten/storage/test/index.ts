@@ -2064,11 +2064,14 @@ describe('Storage', () => {
         const signStub = sandbox.stub(s.storageTransport.authClient, 'sign');
 
         await assert.rejects(
-          s.bucket(BUCKET_NAME).file('test-file.txt').getSignedUrl({
-            version: 'v2',
-            action: 'read',
-            expires: Date.now() + 60_000,
-          }),
+          s
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .getSignedUrl({
+              version: 'v2',
+              action: 'read',
+              expires: Date.now() + 60_000,
+            }),
           MISMATCH,
         );
         assert.strictEqual(signStub.called, false);
@@ -2090,11 +2093,14 @@ describe('Storage', () => {
         const signStub = sandbox.stub(s.storageTransport.authClient, 'sign');
 
         await assert.rejects(
-          s.bucket(BUCKET_NAME).file('test-file.txt').getSignedUrl({
-            version: 'v4',
-            action: 'read',
-            expires: Date.now() + 60_000,
-          }),
+          s
+            .bucket(BUCKET_NAME)
+            .file('test-file.txt')
+            .getSignedUrl({
+              version: 'v4',
+              action: 'read',
+              expires: Date.now() + 60_000,
+            }),
           MISMATCH,
         );
         assert.strictEqual(signStub.called, false);
@@ -2677,7 +2683,10 @@ describe('Storage', () => {
             });
             const auth = s.storageTransport.authClient;
             sandbox
-              .stub(auth, '_tryGetApplicationCredentialsFromEnvironmentVariable')
+              .stub(
+                auth,
+                '_tryGetApplicationCredentialsFromEnvironmentVariable',
+              )
               .resolves(null);
             sandbox
               .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')
@@ -2704,7 +2713,10 @@ describe('Storage', () => {
             });
             const auth = s.storageTransport.authClient;
             sandbox
-              .stub(auth, '_tryGetApplicationCredentialsFromEnvironmentVariable')
+              .stub(
+                auth,
+                '_tryGetApplicationCredentialsFromEnvironmentVariable',
+              )
               .resolves(null);
             sandbox
               .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')

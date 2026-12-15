@@ -621,6 +621,12 @@ interface GoogleAuthWithClientOptions extends Omit<
   };
 }
 
+/**
+ * Extracts string `universeDomain` and `universe_domain` values configured on
+ * `googleAuth.clientOptions`.
+ *
+ * @param googleAuth The auth object holding optional `clientOptions`.
+ */
 function clientOptionUniverseDomains(
   googleAuth: GoogleAuthWithClientOptions | undefined,
 ): [string | undefined, string | undefined] {
