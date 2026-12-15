@@ -581,8 +581,12 @@ describe('Storage Transport', () => {
     const OTHER_UNIVERSE = 'example-universe.test';
     const MISMATCH =
       /does not match the universe domain found in the credentials/;
-    const CUSTOM_ENDPOINT_HINT =
-      /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
+    function mismatchMessage(configured: string, found: string): string {
+      return (
+        `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default."
+      );
+    }
     const credentials = {
       type: 'service_account',
       client_email: 'test@example.iam.gserviceaccount.com',
@@ -615,7 +619,6 @@ describe('Storage Transport', () => {
       extraOptions: {
         apiEndpoint?: string;
         baseUrl?: string;
-        showCustomEndpointHint?: boolean;
         clientOptions?: Record<string, unknown>;
         credentials?: Record<string, unknown>;
       } = {},
@@ -656,10 +659,8 @@ describe('Storage Transport', () => {
         (err: Error) => {
           assert.strictEqual(
             err.message,
-            'The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (example-universe.test). ' +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
           );
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
           return true;
         },
       );
@@ -667,7 +668,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(requestStub.called, false);
     });
 
-    it('should include custom-endpoint guidance hint when a custom apiEndpoint is configured and no universeDomain is set', async () => {
+    it('should emit the standard mismatch error when a custom apiEndpoint is configured and no universeDomain is set', async () => {
       const {auth, requestStub} = createAuth();
       const customTransport = createTransport(auth, undefined, {
         apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -677,15 +678,17 @@ describe('Storage Transport', () => {
       await assert.rejects(
         customTransport.makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
           return true;
         },
       );
       assert.strictEqual(requestStub.called, false);
     });
 
-    it('should omit custom-endpoint guidance hint when universeDomain is configured alongside custom apiEndpoint', async () => {
+    it('should emit the standard mismatch error when universeDomain is configured alongside custom apiEndpoint', async () => {
       const {auth} = createAuth();
       const customTransport = createTransport(auth, 'another-universe.test', {
         apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -695,26 +698,10 @@ describe('Storage Transport', () => {
       await assert.rejects(
         customTransport.makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
-          return true;
-        },
-      );
-    });
-
-    it('should omit custom-endpoint guidance hint when showCustomEndpointHint is false', async () => {
-      const {auth} = createAuth();
-      const transportNoHint = createTransport(auth, undefined, {
-        apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
-        baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
-        showCustomEndpointHint: false,
-      });
-
-      await assert.rejects(
-        transportNoHint.makeRequest({url: '/bucket/object'}),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('another-universe.test', OTHER_UNIVERSE),
+          );
           return true;
         },
       );
@@ -731,8 +718,10 @@ describe('Storage Transport', () => {
       await assert.rejects(
         customTransport.makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
           return true;
         },
       );
