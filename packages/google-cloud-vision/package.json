@@ -48,7 +48,7 @@
   },
   "dependencies": {
     "@google-cloud/promisify": "^6.2.0",
-    "google-gax": "^6.0.0"
+    "google-gax": "^6.18.1"
   },
   "devDependencies": {
     "@google-cloud/storage": "^8.4.0",
