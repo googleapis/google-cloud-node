@@ -786,6 +786,9 @@ describe('Storage Transport', () => {
         clientOptions: {universeDomain: OTHER_UNIVERSE},
         credentials: defaultCredentials,
       });
+      const projectIdStub = sandbox
+        .stub(transport.authClient, 'getProjectId')
+        .rejects(new Error('unexpected getProjectId call'));
       const requestStub = sandbox.stub(transport.authClient, 'request');
 
       await assert.rejects(
@@ -799,6 +802,7 @@ describe('Storage Transport', () => {
           return true;
         },
       );
+      assert.strictEqual(projectIdStub.called, false);
       assert.strictEqual(requestStub.called, false);
     });
 
@@ -807,6 +811,9 @@ describe('Storage Transport', () => {
         clientOptions: {universe_domain: OTHER_UNIVERSE},
         credentials: defaultCredentials,
       });
+      const projectIdStub = sandbox
+        .stub(transport.authClient, 'getProjectId')
+        .rejects(new Error('unexpected getProjectId call'));
       const requestStub = sandbox.stub(transport.authClient, 'request');
 
       await assert.rejects(
@@ -820,6 +827,7 @@ describe('Storage Transport', () => {
           return true;
         },
       );
+      assert.strictEqual(projectIdStub.called, false);
       assert.strictEqual(requestStub.called, false);
     });
 
@@ -831,16 +839,23 @@ describe('Storage Transport', () => {
         },
         credentials,
       });
+      const projectIdStub = sandbox
+        .stub(transport.authClient, 'getProjectId')
+        .rejects(new Error('unexpected getProjectId call'));
       const requestStub = sandbox.stub(transport.authClient, 'request');
 
       await assert.rejects(
         transport.makeRequest({url: '/bucket/object'}),
         (err: Error) => {
           assert.match(err.message, MISMATCH);
-          assert.match(err.message, /\(a\.test\)/);
+          assert.match(
+            err.message,
+            /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(a\.test\)\./,
+          );
           return true;
         },
       );
+      assert.strictEqual(projectIdStub.called, false);
       assert.strictEqual(requestStub.called, false);
     });
 

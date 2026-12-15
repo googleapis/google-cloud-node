@@ -27,7 +27,7 @@ import {
   GaxiosOptionsPrepared,
   TransferManager,
 } from '../src/index.js';
-import {GaxiosResponse} from 'gaxios';
+import {Gaxios, GaxiosResponse} from 'gaxios';
 import {
   Compute,
   DEFAULT_UNIVERSE,
@@ -2098,6 +2098,9 @@ describe('Storage', () => {
             universe_domain: 'b.test',
           },
         });
+        const getCredentialsStub = sandbox
+          .stub(s.storageTransport.authClient, 'getCredentials')
+          .rejects(new Error('unexpected getCredentials call'));
         const signStub = sandbox.stub(s.storageTransport.authClient, 'sign');
 
         await assert.rejects(
@@ -2119,6 +2122,7 @@ describe('Storage', () => {
             return true;
           },
         );
+        assert.strictEqual(getCredentialsStub.called, false);
         assert.strictEqual(signStub.called, false);
       });
 
@@ -2155,15 +2159,17 @@ describe('Storage', () => {
         assert.strictEqual(signStub.called, false);
       });
 
-      it('should not throw in constructor and fail closed on File.isPublic when clientOptions.universeDomain conflicts without ADC', async () => {
+      it('should not throw in constructor and fail closed on File.isPublic without network I/O when clientOptions.universeDomain conflicts without ADC', async () => {
         const s = new Storage({
-          projectId: PROJECT_ID,
           universeDomain: 'a.test',
           clientOptions: {universeDomain: 'b.test'},
         });
-        sandbox
+        const getClientStub = sandbox
           .stub(s.storageTransport.authClient, 'getClient')
-          .rejects(new Error('Could not load the default credentials.'));
+          .rejects(new Error('unexpected getClient call'));
+        const gaxiosRequest = sandbox
+          .stub(Gaxios.prototype, 'request')
+          .rejects(new Error('unexpected gaxios.request call'));
 
         await assert.rejects(
           s.bucket(BUCKET_NAME).file('test-file.txt').isPublic(),
@@ -2176,6 +2182,41 @@ describe('Storage', () => {
             return true;
           },
         );
+        assert.strictEqual(getClientStub.called, false);
+        assert.strictEqual(gaxiosRequest.called, false);
+      });
+
+      it('should fail closed before getClient or metadata probes when conflicting clientOptions are passed without projectId', async () => {
+        const s = new Storage({
+          universeDomain: 'a.test',
+          clientOptions: {universeDomain: 'b.test'},
+        });
+        const getClientStub = sandbox
+          .stub(s.storageTransport.authClient, 'getClient')
+          .rejects(new Error('unexpected getClient call'));
+        const metadataAvailable = sandbox
+          .stub(gcpMetadata, 'isAvailable')
+          .rejects(new Error('unexpected metadata availability probe'));
+        const metadataProject = sandbox
+          .stub(gcpMetadata, 'project')
+          .rejects(new Error('unexpected metadata project lookup'));
+        const requestStub = sandbox.stub(
+          s.storageTransport.authClient,
+          'request',
+        );
+
+        await assert.rejects(s.getBuckets(), (err: Error) => {
+          assert.match(err.message, MISMATCH);
+          assert.match(
+            err.message,
+            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+          );
+          return true;
+        });
+        assert.strictEqual(getClientStub.called, false);
+        assert.strictEqual(metadataAvailable.called, false);
+        assert.strictEqual(metadataProject.called, false);
+        assert.strictEqual(requestStub.called, false);
       });
 
       it('should not throw in constructor and fail closed on resumable upload when clientOptions.universeDomain conflicts with universeDomain', async () => {
@@ -2843,6 +2884,49 @@ describe('Storage', () => {
                 .getSignedUrl({
                   version: 'v4',
                   action: 'read',
+                  expires: Date.now() + 60_000,
+                }),
+              (err: Error) => {
+                assert.ok(err instanceof SigningError);
+                assert.match(err.message, MISMATCH);
+                assert.match(
+                  err.message,
+                  /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
+                );
+                return true;
+              },
+            );
+            assert.strictEqual(metadataInstance.called, false);
+            assert.strictEqual(signStub.called, false);
+          });
+
+          it('should not throw in constructor and fail closed on V4 POST policy signing before metadata email lookup when clientOptions.universeDomain conflicts on GCE Compute ADC', async () => {
+            const s = new Storage({
+              projectId: PROJECT_ID,
+              universeDomain: 'a.test',
+              clientOptions: {universeDomain: 'b.test'},
+            });
+            const auth = s.storageTransport.authClient;
+            sandbox
+              .stub(
+                auth,
+                '_tryGetApplicationCredentialsFromEnvironmentVariable',
+              )
+              .resolves(null);
+            sandbox
+              .stub(auth, '_tryGetApplicationCredentialsFromWellKnownFile')
+              .resolves(null);
+            sandbox.stub(auth, '_checkIsGCE').resolves(true);
+            const metadataInstance = sandbox
+              .stub(gcpMetadata, 'instance')
+              .rejects(new Error('unexpected metadata instance call'));
+            const signStub = sandbox.stub(auth, 'sign');
+
+            await assert.rejects(
+              s
+                .bucket(BUCKET_NAME)
+                .file('test-file.txt')
+                .generateSignedPostPolicyV4({
                   expires: Date.now() + 60_000,
                 }),
               (err: Error) => {
