@@ -19,11 +19,17 @@ import * as vm from 'vm';
 import {describe, it} from 'mocha';
 import {isReadOnlyPropertyError} from 'google-test-utils';
 import {
+  buildCreateDatabaseStatement,
+  buildDropTableStatement,
   hasProjectIdToken,
   isError,
+  isPostgresDialect,
   isUuid,
+  parseTableName,
   replaceProjectIdToken,
 } from '../src/helper';
+import {protos} from '@google-cloud/spanner-api';
+import {grpc} from 'google-gax';
 import {Stream} from 'stream';
 
 describe('helper', () => {
@@ -401,6 +407,270 @@ describe('helper', () => {
       assert.strictEqual(isError(undefined), false);
       assert.strictEqual(isError('error'), false);
       assert.strictEqual(isError({message: 'plain'}), false);
+    });
+  });
+
+  describe('DDL identifier helpers', () => {
+    const {DatabaseDialect} = protos.google.spanner.admin.database.v1;
+
+    describe('isPostgresDialect', () => {
+      it('should match numeric and string POSTGRESQL dialects only', () => {
+        assert.strictEqual(isPostgresDialect(DatabaseDialect.POSTGRESQL), true);
+        assert.strictEqual(isPostgresDialect('POSTGRESQL'), true);
+        assert.strictEqual(
+          isPostgresDialect(DatabaseDialect.GOOGLE_STANDARD_SQL),
+          false,
+        );
+        assert.strictEqual(isPostgresDialect('GOOGLE_STANDARD_SQL'), false);
+        assert.strictEqual(isPostgresDialect(undefined), false);
+        assert.strictEqual(isPostgresDialect(null), false);
+      });
+    });
+
+    describe('parseTableName', () => {
+      it('should parse simple and schema-qualified table names', () => {
+        assert.deepStrictEqual(parseTableName('table-name'), {
+          schema: null,
+          table: 'table-name',
+        });
+        assert.deepStrictEqual(parseTableName('my_schema.table-name'), {
+          schema: 'my_schema',
+          table: 'table-name',
+        });
+      });
+
+      it('should reject empty, multi-dot, empty-segment, control-char, and non-string names', () => {
+        const controlChars = [
+          ...Array.from({length: 0x20}, (_, code) => String.fromCharCode(code)),
+          String.fromCharCode(0x7f),
+        ];
+        for (const ch of controlChars) {
+          assert.throws(
+            () => parseTableName(`table${ch}name`),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+        for (const invalidName of [
+          '',
+          '.table',
+          'schema.',
+          'a.b.c',
+          null,
+          undefined,
+          123,
+          {},
+        ]) {
+          assert.throws(
+            () => parseTableName(invalidName as string),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
+
+      it('should allow boundary and non-ASCII characters', () => {
+        for (const validName of [
+          'table name',
+          'table~name',
+          'table\x80name',
+          'tabelle_ü',
+          'テーブル',
+        ]) {
+          assert.deepStrictEqual(parseTableName(validName), {
+            schema: null,
+            table: validName,
+          });
+        }
+      });
+    });
+
+    describe('buildDropTableStatement', () => {
+      it('should build quoted statements for GoogleSQL, PostgreSQL, and unspecified dialects', () => {
+        assert.strictEqual(
+          buildDropTableStatement(null, 'table-name', 'GOOGLE_STANDARD_SQL'),
+          'DROP TABLE `table-name`',
+        );
+        assert.strictEqual(
+          buildDropTableStatement(
+            'my_schema',
+            'table-name',
+            'GOOGLE_STANDARD_SQL',
+          ),
+          'DROP TABLE `my_schema`.`table-name`',
+        );
+        // GoogleSQL default schema is empty string.
+        assert.strictEqual(
+          buildDropTableStatement('', 'my_table', 'GOOGLE_STANDARD_SQL'),
+          'DROP TABLE `my_table`',
+        );
+        // Preserves schema when dialect is unspecified.
+        assert.strictEqual(
+          buildDropTableStatement('my_schema', 'table-name', undefined),
+          'DROP TABLE `my_schema`.`table-name`',
+        );
+        assert.strictEqual(
+          buildDropTableStatement(
+            'my_schema',
+            'table-name',
+            DatabaseDialect.POSTGRESQL,
+          ),
+          'DROP TABLE "my_schema"."table-name"',
+        );
+        // Boundary and Unicode characters work in both dialects.
+        assert.strictEqual(
+          buildDropTableStatement('sch~1', 'tbl\x80ü テーブル', 'POSTGRESQL'),
+          'DROP TABLE "sch~1"."tbl\x80ü テーブル"',
+        );
+        assert.strictEqual(
+          buildDropTableStatement(
+            'sch~1',
+            'tbl\x80ü テーブル',
+            'GOOGLE_STANDARD_SQL',
+          ),
+          'DROP TABLE `sch~1`.`tbl\x80ü テーブル`',
+        );
+      });
+
+      it('should reject backticks and backslashes in GoogleSQL schema and table identifiers', () => {
+        for (const [schema, table] of [
+          ['schema`1', 'my_table'],
+          ['sch\\1', 'tbl'],
+          [null, 'tbl`name'],
+          [null, 'tbl\\'],
+          [null, 'tbl\\`name'],
+          ['sch`1', 'tbl\\2'],
+        ] as Array<[string | null, string]>) {
+          assert.throws(
+            () => buildDropTableStatement(schema, table, 'GOOGLE_STANDARD_SQL'),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
+
+      it('should escape double quotes and keep literal backslashes/backticks in PostgreSQL', () => {
+        assert.strictEqual(
+          buildDropTableStatement('schema_a', 'table"1', 'POSTGRESQL'),
+          'DROP TABLE "schema_a"."table""1"',
+        );
+        assert.strictEqual(
+          buildDropTableStatement('sch"1', 'tbl"2', 'POSTGRESQL'),
+          'DROP TABLE "sch""1"."tbl""2"',
+        );
+        assert.strictEqual(
+          buildDropTableStatement(null, 'tbl\\name', 'POSTGRESQL'),
+          'DROP TABLE "tbl\\name"',
+        );
+        assert.strictEqual(
+          buildDropTableStatement(null, 'tbl`name', 'POSTGRESQL'),
+          'DROP TABLE "tbl`name"',
+        );
+      });
+
+      it('should reject empty PostgreSQL schema, control characters, and non-string identifiers', () => {
+        for (const [schema, table, dialect] of [
+          ['', 'my_table', 'POSTGRESQL'],
+          [null, '', 'GOOGLE_STANDARD_SQL'],
+          [null, 'tbl\nname', 'GOOGLE_STANDARD_SQL'],
+          [null, 'tbl\0name', 'POSTGRESQL'],
+          ['invalid\rschema', 'tbl', 'POSTGRESQL'],
+          [null, null as unknown as string, 'GOOGLE_STANDARD_SQL'],
+          [null, 123 as unknown as string, 'POSTGRESQL'],
+          [{} as unknown as string, 'tbl', 'POSTGRESQL'],
+        ] as Array<
+          [string | null, string, 'GOOGLE_STANDARD_SQL' | 'POSTGRESQL']
+        >) {
+          assert.throws(
+            () => buildDropTableStatement(schema, table, dialect),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
+    });
+
+    describe('buildCreateDatabaseStatement', () => {
+      it('should build quoted statements without enforcing server-side ID length or case rules', () => {
+        assert.strictEqual(
+          buildCreateDatabaseStatement('clean-db'),
+          'CREATE DATABASE `clean-db`',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement('a'.repeat(40)),
+          'CREATE DATABASE `' + 'a'.repeat(40) + '`',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement('UpperCaseDb'),
+          'CREATE DATABASE `UpperCaseDb`',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement(
+            'projects/p/instances/i/databases/clean_db1',
+            'POSTGRESQL',
+            'projects/p/instances/i',
+          ),
+          'CREATE DATABASE "clean_db1"',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement(
+            'projects/p/instances/i/databases/clean_db1',
+            'POSTGRESQL',
+            'projects/{{projectId}}/instances/i',
+          ),
+          'CREATE DATABASE "clean_db1"',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement(
+            'projects/p/databases/clean-db',
+            undefined,
+            'projects/p/instances/i',
+          ),
+          'CREATE DATABASE `clean-db`',
+        );
+        assert.strictEqual(
+          buildCreateDatabaseStatement(
+            'demo_pg"name',
+            DatabaseDialect.POSTGRESQL,
+          ),
+          'CREATE DATABASE "demo_pg""name"',
+        );
+      });
+
+      it('should reject GoogleSQL backticks/backslashes, control chars, non-strings, and invalid paths', () => {
+        const parent = 'projects/p/instances/i';
+        for (const invalidName of [
+          '',
+          'demo_db`name',
+          'demo_db\\name',
+          '/clean-db',
+          'clean-db/',
+          'foo/bar/clean-db',
+          'projects//instances/i/databases/clean-db',
+          'projects/p/instances/i/databases/',
+          'projects/p/instances/i/databases/clean/db',
+          'projects/other/instances/i/databases/clean-db',
+          'projects/p/instances/other/databases/clean-db',
+          'projects/other/databases/clean-db',
+          'projects/p\n/instances/i/databases/clean-db',
+          'invalid\x7fname',
+          null,
+          undefined,
+          123,
+          {},
+        ]) {
+          assert.throws(
+            () =>
+              buildCreateDatabaseStatement(
+                invalidName as string,
+                undefined,
+                parent,
+              ),
+            (err: grpc.ServiceError) =>
+              err.code === grpc.status.INVALID_ARGUMENT,
+          );
+        }
+      });
     });
   });
 });
