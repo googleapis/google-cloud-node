@@ -108,6 +108,11 @@ export interface TranslateConfig extends GoogleAuthOptions {
  *     attempted before returning the error.
  * @property {Constructor} [promise] Custom promise module to use instead of
  *     native Promises.
+ * @property {string} [apiEndpoint] The API endpoint of the service used to
+ *     make requests. Defaults to `translation.<universeDomain>`.
+ * @property {string} [universeDomain] The default service domain for a given
+ *     Cloud universe. Defaults to `GOOGLE_CLOUD_UNIVERSE_DOMAIN` or
+ *     `googleapis.com`.
  */
 /**
  * With {@link https://cloud.google.com/translate| Google Translate}, you can
