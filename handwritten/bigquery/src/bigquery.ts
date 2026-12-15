@@ -475,13 +475,18 @@ export class BigQuery extends Service {
     const EMULATOR_HOST = process.env.BIGQUERY_EMULATOR_HOST;
 
     let apiEndpoint = `https://${servicePath}.${universeDomain}`;
+    let customEndpoint = false;
 
     if (typeof EMULATOR_HOST === 'string') {
       apiEndpoint = BigQuery.sanitizeEndpoint(EMULATOR_HOST);
+      customEndpoint = true;
     }
 
     if (options.apiEndpoint) {
       apiEndpoint = BigQuery.sanitizeEndpoint(options.apiEndpoint);
+      if (!EMULATOR_HOST) {
+        customEndpoint = false;
+      }
     }
 
     options = Object.assign({}, options, {
@@ -494,6 +499,7 @@ export class BigQuery extends Service {
     const config = {
       apiEndpoint: options.apiEndpoint!,
       baseUrl,
+      customEndpoint,
       scopes: ['https://www.googleapis.com/auth/bigquery'],
       packageJson: require('../../package.json'),
       autoRetry: options.autoRetry,
