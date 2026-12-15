@@ -34,7 +34,7 @@
     "core-js": "^3.41.0",
     "extend": "^3.0.2",
     "google-auth-library": "^11.3.1",
-    "google-gax": "^6.12.1",
+    "google-gax": "^6.18.1",
     "long": "^5.2.0",
     "protobufjs": "^7.5.5"
   },
