@@ -112,6 +112,20 @@ export class JWTAccess {
       return new Headers(cachedToken.headers);
     }
 
+    return this.mintToken(url, additionalClaims, scopes).headers;
+  }
+
+  /**
+   * Signs a fresh self-signed JWT and updates the cache.
+   *
+   * @internal
+   */
+  mintToken(
+    url?: string,
+    additionalClaims?: Claims,
+    scopes?: string | string[],
+  ): {token: string; expiryDate: number; headers: Headers} {
+    const key = this.getCachedKey(url, scopes);
     const iat = Math.floor(Date.now() / 1000);
     const exp = JWTAccess.getExpirationTime(iat);
 
@@ -160,11 +174,12 @@ export class JWTAccess {
     // Sign the jwt and add it to the cache
     const signedJWT = jws.sign({header, payload, secret: this.key});
     const headers = new Headers({authorization: `Bearer ${signedJWT}`});
+    const expiryDate = exp * 1000;
     this.cache.set(key, {
-      expiration: exp * 1000,
+      expiration: expiryDate,
       headers,
     });
-    return headers;
+    return {token: signedJWT, expiryDate, headers};
   }
 
   /**
@@ -220,7 +235,7 @@ export class JWTAccess {
     callback?: (err?: Error) => void,
   ): void | Promise<void> {
     if (callback) {
-      this.fromStreamAsync(inputStream).then(() => callback(), callback);
+      void this.fromStreamAsync(inputStream).then(() => callback(), callback);
     } else {
       return this.fromStreamAsync(inputStream);
     }

@@ -16,14 +16,22 @@ import {BulkWriterOptions, DocumentData} from '@google-cloud/firestore';
 
 import {afterEach, beforeEach, describe, it} from 'mocha';
 import {expect} from 'chai';
+import * as path from 'path';
+import * as protobuf from 'protobufjs';
+import * as sinon from 'sinon';
 import {GoogleError, Status} from 'google-gax';
 
 import * as proto from '../protos/firestore_v1_proto_api';
 import {
   BulkWriter,
+  Bytes,
+  FieldPath,
+  FieldValue,
   Firestore,
+  GeoPoint,
   setLogFunction,
   Timestamp,
+  VectorValue,
   WriteResult,
 } from '../src';
 import {
@@ -38,9 +46,33 @@ import {
   DEFAULT_INITIAL_OPS_PER_SECOND_LIMIT,
   DEFAULT_JITTER_FACTOR,
   DEFAULT_MAXIMUM_OPS_PER_SECOND_LIMIT,
+  MAX_BATCH_PAYLOAD_BYTES,
   RETRY_MAX_BATCH_SIZE,
 } from '../src/bulk-writer';
+import {
+  BsonObjectId,
+  BsonTimestamp,
+  Decimal128Value,
+  Int32Value,
+  MaxKey,
+  MinKey,
+  RegexValue,
+} from '../src/field-value';
+import {ClientPool} from '../src/pool';
+import {GapicClient} from '../src/types';
 import {Deferred} from '../src/util';
+import {
+  prepareCreateWrite,
+  prepareDeleteWrite,
+  prepareSetWrite,
+  prepareUpdateWrite,
+  toPendingWriteOp,
+} from '../src/write-batch';
+import {
+  estimateBatchRequestBaseByteSize,
+  estimatePreparedWriteByteSize,
+  estimateWriteByteSize,
+} from '../src/write-size';
 import {
   ApiOverride,
   create,
@@ -1405,5 +1437,1415 @@ describe.skip('BulkWriter', () => {
       await bulkWriter.close();
       verifyOpCount(2);
     });
+  });
+});
+
+describe('BulkWriter payload byte budget', () => {
+  let firestore: Firestore | undefined;
+
+  const protoRoot = protobuf.Root.fromJSON(require('../protos/v1.json'));
+  const batchWriteRequestType = protoRoot.lookupType(
+    'google.firestore.v1.BatchWriteRequest',
+  );
+  const batchWriteRpc = protoRoot.lookupService('google.firestore.v1.Firestore')
+    .methods.BatchWrite;
+  batchWriteRpc.resolve();
+  const fallbackRest = require(
+    path.join(
+      path.dirname(require.resolve('google-gax/fallback')),
+      'fallbackRest',
+    ),
+  );
+
+  function actualGrpcByteLength(request: api.IBatchWriteRequest): number {
+    const msg = batchWriteRequestType.fromObject(request);
+    return batchWriteRequestType.encode(msg).finish().length;
+  }
+
+  function actualRestByteLength(request: api.IBatchWriteRequest): number {
+    const encoded = fallbackRest.encodeRequest(
+      batchWriteRpc,
+      'https',
+      'firestore.googleapis.com',
+      443,
+      request,
+      false,
+    );
+    return Buffer.byteLength(encoded.body, 'utf8');
+  }
+
+  function allSuccessResponse(count: number): api.IBatchWriteResponse {
+    return mergeResponses(
+      Array.from({length: count}, (_, i) => successResponse(i + 1)),
+    );
+  }
+
+  function allFailedResponse(
+    count: number,
+    code = Status.ABORTED,
+  ): api.IBatchWriteResponse {
+    return mergeResponses(
+      Array.from({length: count}, () => failedResponse(code)),
+    );
+  }
+
+  beforeEach(() => {
+    firestore = undefined;
+    setTimeoutHandler(fn => fn());
+  });
+
+  afterEach(async () => {
+    setTimeoutHandler(setTimeout);
+    if (firestore) {
+      await verifyInstance(firestore);
+    }
+  });
+
+  describe('initial batch splitting (gRPC 10 MiB budget)', () => {
+    it('splits 2 x 6 MiB writes into 2 batches', async () => {
+      const receivedBatches: api.IBatchWriteRequest[] = [];
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatches.push(request);
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const payload1 = Buffer.alloc(6 * 1024 * 1024, 0x61);
+      const payload2 = Buffer.alloc(6 * 1024 * 1024, 0x62);
+
+      const p1 = bulkWriter.set(firestore.doc('col/doc1'), {bin: payload1});
+      const p2 = bulkWriter.set(firestore.doc('col/doc2'), {bin: payload2});
+      await bulkWriter.close();
+      await Promise.all([p1, p2]);
+
+      expect(receivedBatches.map(b => b.writes!.length)).to.deep.equal([1, 1]);
+      for (const batch of receivedBatches) {
+        expect(actualGrpcByteLength(batch)).to.be.at.most(
+          MAX_BATCH_PAYLOAD_BYTES,
+        );
+      }
+    });
+
+    it('splits 11 x 1 MiB writes into 2 batches each within 10 MiB', async () => {
+      const receivedBatches: api.IBatchWriteRequest[] = [];
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatches.push(request);
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const promises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 11; i++) {
+        const payload = Buffer.alloc(1024 * 1024, i);
+        promises.push(
+          bulkWriter.set(firestore.doc(`col/doc${i}`), {bin: payload}),
+        );
+      }
+      await bulkWriter.close();
+      await Promise.all(promises);
+
+      expect(receivedBatches.length).to.equal(2);
+      expect(receivedBatches.map(b => b.writes!.length)).to.deep.equal([9, 2]);
+      for (const batch of receivedBatches) {
+        expect(actualGrpcByteLength(batch)).to.be.at.most(
+          MAX_BATCH_PAYLOAD_BYTES,
+        );
+      }
+    });
+
+    it('keeps 20 small writes in a single batch', async () => {
+      const receivedBatchSizes: number[] = [];
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const promises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 20; i++) {
+        promises.push(
+          bulkWriter.set(firestore.doc(`col/small${i}`), {idx: i, tag: 'ok'}),
+        );
+      }
+      await bulkWriter.close();
+      await Promise.all(promises);
+
+      expect(receivedBatchSizes).to.deep.equal([20]);
+    });
+
+    it('splits at exact _setMaxBatchByteSize boundary and validates empty batch', async () => {
+      const receivedBatchSizes: number[] = [];
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const docA = firestore.doc('col/docA');
+      const docB = firestore.doc('col/docB');
+      const docC = firestore.doc('col/docC');
+      const dataA = {text: 'a'.repeat(100)};
+      const dataB = {text: 'b'.repeat(100)};
+      const dataC = {text: 'c'.repeat(100)};
+
+      const base = estimateBatchRequestBaseByteSize(firestore);
+      const sizeA = estimatePreparedWriteByteSize(
+        prepareSetWrite(docA, dataA, undefined, false),
+        firestore,
+      );
+      const sizeB = estimatePreparedWriteByteSize(
+        prepareSetWrite(docB, dataB, undefined, false),
+        firestore,
+      );
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      // Budget fits docA + docB exactly, forcing docC into a second batch.
+      bulkWriter._setMaxBatchByteSize(base + sizeA + sizeB);
+
+      const pA = bulkWriter.set(docA, dataA);
+      expect(() => bulkWriter._setMaxBatchByteSize(1024)).to.throw(
+        'BulkCommitBatch should be empty',
+      );
+      const pB = bulkWriter.set(docB, dataB);
+      // Exact byte capacity (byteSize === _maxBatchByteSize) must auto-flush
+      // immediately before any subsequent op or flush()/close().
+      await new Promise(resolve => setImmediate(resolve));
+      expect(receivedBatchSizes).to.deep.equal([2]);
+      await Promise.all([pA, pB]);
+
+      const pC = bulkWriter.set(docC, dataC);
+      await bulkWriter.close();
+      await pC;
+
+      expect(receivedBatchSizes).to.deep.equal([2, 1]);
+    });
+  });
+
+  describe('retry batch splitting and batch size clamping', () => {
+    it('splits retried writes at 10 MiB even when count < RETRY_MAX_BATCH_SIZE', async () => {
+      const receivedBatches: api.IBatchWriteRequest[] = [];
+      let attempt = 0;
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatches.push(request);
+          attempt++;
+          // Fail the first two initial batches (3 x 3 MiB each) with ABORTED.
+          if (attempt <= 2) {
+            return response(allFailedResponse(request.writes!.length));
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const promises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 6; i++) {
+        promises.push(
+          bulkWriter.set(firestore.doc(`col/retry3m_${i}`), {
+            bin: Buffer.alloc(3 * 1024 * 1024, i),
+          }),
+        );
+      }
+      await bulkWriter.close();
+      await Promise.all(promises);
+
+      // 2 initial batches of 3 (9 MiB each), then 2 retry batches of 3 (9 MiB each).
+      expect(receivedBatches.map(b => b.writes!.length)).to.deep.equal([
+        3, 3, 3, 3,
+      ]);
+      for (const batch of receivedBatches) {
+        expect(actualGrpcByteLength(batch)).to.be.at.most(
+          MAX_BATCH_PAYLOAD_BYTES,
+        );
+      }
+    });
+
+    it('clamps retry batch size to Math.min(_maxBatchSize, RETRY_MAX_BATCH_SIZE)', async () => {
+      const receivedBatchSizes: number[] = [];
+      const failedOnce = new Set<string>();
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          const results = request.writes!.map(w => {
+            const name = w.update!.name!;
+            if (!failedOnce.has(name)) {
+              failedOnce.add(name);
+              return failedResponse(Status.ABORTED);
+            }
+            return successResponse(1);
+          });
+          return response(mergeResponses(results));
+        },
+      });
+
+      const fs = firestore;
+      const bulkWriter = fs.bulkWriter({throttling: false});
+      bulkWriter._setMaxBatchSize(1);
+
+      const promises = [0, 1, 2].map(i =>
+        bulkWriter.set(fs.doc(`col/clamp${i}`), {v: i}),
+      );
+      // Verify retries auto-flush immediately while _pendingFlushCount === 0
+      // (before close()). Inflating retry maxBatchSize to RETRY_MAX_BATCH_SIZE
+      // (10) would leave all 3 retried ops unflushed in _bulkCommitBatch.
+      await new Promise(resolve => setImmediate(resolve));
+      expect(receivedBatchSizes).to.deep.equal([1, 1, 1, 1, 1, 1]);
+      await Promise.all(promises);
+      await bulkWriter.close();
+
+      // Must never inflate batch size from 1 to RETRY_MAX_BATCH_SIZE (10).
+      expect(receivedBatchSizes).to.deep.equal([1, 1, 1, 1, 1, 1]);
+    });
+
+    it('preserves RETRY_MAX_BATCH_SIZE after same-doc conflict flush during retry', async () => {
+      const receivedBatchSizes: number[] = [];
+      const batch1Gate = new Deferred<void>();
+      const batch2Gate = new Deferred<void>();
+      let callIndex = 0;
+
+      firestore = await createInstance({
+        batchWrite: async request => {
+          const idx = callIndex++;
+          receivedBatchSizes.push(request.writes!.length);
+          if (idx === 0) {
+            await batch1Gate.promise;
+            return response(allFailedResponse(request.writes!.length));
+          }
+          if (idx === 1) {
+            await batch2Gate.promise;
+            // Fail only doc0 (index 0) so no subsequent retry op re-clamps
+            // maxBatchSize after the same-doc conflict pre-add flush.
+            const results = request.writes!.map((_, i) =>
+              i === 0 ? failedResponse(Status.ABORTED) : successResponse(i + 1),
+            );
+            return response(mergeResponses(results));
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+
+      // Keep _pendingFlushCount === 0 (do not call close() yet):
+      // batch 1 ([doc0_first]) flushes on same-doc conflict with doc0_second,
+      // and batch 2 ([doc0_second, pad1..pad19], size 20) auto-flushes at
+      // MAX_BATCH_SIZE.
+      const p0First = bulkWriter.set(firestore.doc('col/doc0'), {v: 'first'});
+      const p0Second = bulkWriter.set(firestore.doc('col/doc0'), {v: 'second'});
+      const padPromises: Array<Promise<WriteResult>> = [];
+      for (let i = 1; i <= 19; i++) {
+        padPromises.push(bulkWriter.set(firestore.doc(`col/pad${i}`), {v: i}));
+      }
+
+      // Fail batch 1 first so doc0_first sits in the retry batch, then settle
+      // batch 2 so doc0_second triggers a same-doc conflict pre-add flush of
+      // [doc0_first] and lands alone in a fresh _bulkCommitBatch.
+      batch1Gate.resolve();
+      await new Promise(resolve => setImmediate(resolve));
+      batch2Gate.resolve();
+      await Promise.all([p0First, ...padPromises]);
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 1]);
+
+      // Enqueue 10 fresh non-retry ops without calling close(): the batch
+      // holding retried doc0_second must auto-flush at RETRY_MAX_BATCH_SIZE
+      // (10), leaving fresh9 pending.
+      const freshPromises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 10; i++) {
+        freshPromises.push(
+          bulkWriter.set(firestore.doc(`col/fresh${i}`), {v: i}),
+        );
+      }
+      await new Promise(resolve => setImmediate(resolve));
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 1, 10]);
+
+      await bulkWriter.close();
+      await Promise.all([p0Second, ...freshPromises]);
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 1, 10, 1]);
+    });
+
+    it('preserves RETRY_MAX_BATCH_SIZE after byte-overflow flush during retry', async () => {
+      const receivedBatchSizes: number[] = [];
+      const batch1Gate = new Deferred<void>();
+      const batch2Gate = new Deferred<void>();
+      let callIndex = 0;
+
+      firestore = await createInstance({
+        batchWrite: async request => {
+          const idx = callIndex++;
+          receivedBatchSizes.push(request.writes!.length);
+          if (idx === 0) {
+            await batch1Gate.promise;
+            return response(allFailedResponse(request.writes!.length));
+          }
+          if (idx === 1) {
+            await batch2Gate.promise;
+            // Fail only big2 (index 0) so no subsequent retry op re-clamps
+            // maxBatchSize after the byte-overflow pre-add flush.
+            const results = request.writes!.map((_, i) =>
+              i === 0 ? failedResponse(Status.ABORTED) : successResponse(i + 1),
+            );
+            return response(mergeResponses(results));
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      // 5000 B budget: big1 (2600 B) + big2 (2600 B) overflows, while
+      // big2 (2600 B) + 19 small docs (~70 B each) fits under 5000 B so
+      // batch 2 auto-flushes at MAX_BATCH_SIZE (20) with _pendingFlushCount === 0.
+      bulkWriter._setMaxBatchByteSize(5000);
+
+      const pBig1 = bulkWriter.set(firestore.doc('col/big1'), {
+        data: Buffer.alloc(2600, 0x31),
+      });
+      const pBig2 = bulkWriter.set(firestore.doc('col/big2'), {
+        data: Buffer.alloc(2600, 0x32),
+      });
+      const padPromises: Array<Promise<WriteResult>> = [];
+      for (let i = 1; i <= 19; i++) {
+        padPromises.push(bulkWriter.set(firestore.doc(`col/s${i}`), {n: i}));
+      }
+
+      // Fail batch 1 ([big1]) first, then settle batch 2 ([big2, s1..s19]) so
+      // big2 triggers a byte-overflow pre-add flush of [big1] and lands alone
+      // in a fresh _bulkCommitBatch.
+      batch1Gate.resolve();
+      await new Promise(resolve => setImmediate(resolve));
+      batch2Gate.resolve();
+      await Promise.all([pBig1, ...padPromises]);
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 1]);
+
+      // Enqueue 10 fresh non-retry small ops without calling close(): big2 +
+      // 10 small ops fits well under 5000 B, so the batch must auto-flush at
+      // RETRY_MAX_BATCH_SIZE (10), leaving fresh9 pending.
+      const freshPromises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 10; i++) {
+        freshPromises.push(
+          bulkWriter.set(firestore.doc(`col/fresh${i}`), {n: i}),
+        );
+      }
+      await new Promise(resolve => setImmediate(resolve));
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 1, 10]);
+
+      await bulkWriter.close();
+      await Promise.all([pBig2, ...freshPromises]);
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 1, 10, 1]);
+    });
+
+    it('flushes retries of a pre-flushed byte-overflow batch during close()', async () => {
+      setTimeoutHandler(setImmediate);
+      const batch1Gate = new Deferred<void>();
+      const receivedBatchSizes: number[] = [];
+      let callIndex = 0;
+
+      firestore = await createInstance({
+        batchWrite: async request => {
+          const idx = callIndex++;
+          receivedBatchSizes.push(request.writes!.length);
+          if (idx === 0) {
+            // Delay batch 1 so batch 2 finishes first, then fail batch 1.
+            await batch1Gate.promise;
+            return response(allFailedResponse(request.writes!.length));
+          }
+          if (idx === 1) {
+            batch1Gate.resolve();
+            return response(allSuccessResponse(request.writes!.length));
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      // doc1 is pre-flushed when doc2 overflows 10 MiB before close() is called.
+      const p1 = bulkWriter.set(firestore.doc('col/pre1'), {
+        bin: Buffer.alloc(6 * 1024 * 1024, 0x41),
+      });
+      const p2 = bulkWriter.set(firestore.doc('col/pre2'), {
+        bin: Buffer.alloc(6 * 1024 * 1024, 0x42),
+      });
+
+      await bulkWriter.close();
+      await Promise.all([p1, p2]);
+      expect(receivedBatchSizes).to.deep.equal([1, 1, 1]);
+    });
+
+    it('keeps active retry batch clamped at RETRY_MAX_BATCH_SIZE when non-retry ops join', async () => {
+      setTimeoutHandler(setImmediate);
+      const receivedBatchSizes: number[] = [];
+      let initialBatchSeen = false;
+
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          if (!initialBatchSeen) {
+            initialBatchSeen = true;
+            // Fail only doc 0 so it sits alone in an active retry batch
+            // (maxBatchSize = 10), while docs 1..19 resolve.
+            return response(
+              mergeResponses([
+                failedResponse(Status.ABORTED),
+                ...Array.from({length: 19}, (_, i) => successResponse(i + 1)),
+              ]),
+            );
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      // Enqueue 20 writes to auto-flush batch 1 before close() is called.
+      const initPromises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 20; i++) {
+        initPromises.push(
+          bulkWriter.set(firestore.doc(`col/init${i}`), {seq: i}),
+        );
+      }
+      // Wait for docs 1..19 to settle so doc 0 has been re-enqueued into the
+      // open retry batch before new non-retry writes arrive.
+      await Promise.all(initPromises.slice(1));
+
+      // Enqueue 15 fresh non-retry writes; 9 join the active retry batch to
+      // flush at RETRY_MAX_BATCH_SIZE (10), and the remaining 6 flush on close.
+      const freshPromises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 15; i++) {
+        freshPromises.push(
+          bulkWriter.set(firestore.doc(`col/fresh${i}`), {seq: i}),
+        );
+      }
+
+      await bulkWriter.close();
+      await Promise.all([initPromises[0], ...freshPromises]);
+
+      // Batch of 6 (no backoff) dispatches immediately; retry batch of 10
+      // (contains retried init0) dispatches after backoff delay (setImmediate).
+      expect(receivedBatchSizes).to.deep.equal([20, 6, 10]);
+    });
+
+    it('resets flush tracking after flush() and handles concurrent flush() + close()', async () => {
+      setTimeoutHandler(setImmediate);
+      const receivedBatchSizes: number[] = [];
+      const batch1Gate = new Deferred<void>();
+      let phase: 'reset' | 'concurrent' = 'reset';
+      let concurrentCallIndex = 0;
+
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          if (phase === 'concurrent') {
+            const idx = concurrentCallIndex++;
+            if (idx === 0) {
+              await batch1Gate.promise;
+              return response(allFailedResponse(request.writes!.length));
+            }
+            if (idx === 1) {
+              batch1Gate.resolve();
+              return response(allSuccessResponse(request.writes!.length));
+            }
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+
+      // Phase 1: flush() a single write, then verify subsequent 20 writes batch
+      // normally into a single 20-op batch (not flushed 1-by-1).
+      const firstPromise = bulkWriter.set(firestore.doc('col/flushFirst'), {
+        n: 0,
+      });
+      await bulkWriter.flush();
+      await firstPromise;
+      expect(receivedBatchSizes).to.deep.equal([1]);
+
+      const batchOf20Promises: Array<Promise<WriteResult>> = [];
+      for (let i = 0; i < 20; i++) {
+        batchOf20Promises.push(
+          bulkWriter.set(firestore.doc(`col/postFlush${i}`), {n: i}),
+        );
+      }
+      // Enqueue 1 partial write in the next batch before batch 2 completes;
+      // if _pendingFlushCount were not decremented back to 0, batch 2's
+      // _sendBatch would spuriously flush postA alone before postB arrives.
+      const postA = bulkWriter.set(firestore.doc('col/postA'), {n: 'a'});
+      await Promise.all(batchOf20Promises);
+      await new Promise(resolve => setImmediate(resolve));
+      expect(receivedBatchSizes).to.deep.equal([1, 20]);
+
+      const postB = bulkWriter.set(firestore.doc('col/postB'), {n: 'b'});
+      await bulkWriter.flush();
+      await Promise.all([postA, postB]);
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 2]);
+
+      // Phase 2: issue concurrent flush() and close() while a pre-flushed
+      // byte-overflow batch fails and retries.
+      phase = 'concurrent';
+      const p1 = bulkWriter.set(firestore.doc('col/conc1'), {
+        bin: Buffer.alloc(6 * 1024 * 1024, 0x31),
+      });
+      const p2 = bulkWriter.set(firestore.doc('col/conc2'), {
+        bin: Buffer.alloc(6 * 1024 * 1024, 0x32),
+      });
+
+      const flushPromise = bulkWriter.flush();
+      const closePromise = bulkWriter.close();
+      await Promise.all([flushPromise, closePromise, p1, p2]);
+
+      expect(receivedBatchSizes).to.deep.equal([1, 20, 2, 1, 1, 1]);
+    });
+  });
+
+  describe('solo-operation rule (>10 MiB single write)', () => {
+    it('sends a 16 MiB write solo on initial send, on retry, and resolves flush()/close()', async () => {
+      const receivedBatchSizes: number[] = [];
+      let attempt = 0;
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          attempt++;
+          if (attempt === 1) {
+            return response(allFailedResponse(1));
+          }
+          return response(allSuccessResponse(1));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const hugePayload = Buffer.alloc(16 * 1024 * 1024, 0x7a);
+      const writePromise = bulkWriter.set(firestore.doc('col/enterprise16m'), {
+        blob: hugePayload,
+      });
+
+      await bulkWriter.flush();
+      const result = await writePromise;
+      expect(result.writeTime.isEqual(new Timestamp(1, 0))).to.be.true;
+      await bulkWriter.close();
+
+      expect(receivedBatchSizes).to.deep.equal([1, 1]);
+    });
+
+    it('does not hang when a buffered >10 MiB write is marked flushed and retries', async () => {
+      setTimeoutHandler(setImmediate);
+      const receivedBatchSizes: number[] = [];
+      let hugeAttempts = 0;
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          const docName = request.writes![0].update!.name!;
+          if (docName.endsWith('/buffered16m')) {
+            hugeAttempts++;
+            if (hugeAttempts === 1) {
+              return response(allFailedResponse(1));
+            }
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      bulkWriter._setMaxPendingOpCount(1);
+
+      const p1 = bulkWriter.set(firestore.doc('col/first'), {k: 'v'});
+      // Second op is buffered because maxPendingOpCount is 1, then marked
+      // flushed by close().
+      const p2 = bulkWriter.set(firestore.doc('col/buffered16m'), {
+        blob: Buffer.alloc(16 * 1024 * 1024, 0x55),
+      });
+      expect(bulkWriter._getBufferedOperationsCount()).to.equal(1);
+
+      await bulkWriter.close();
+      await Promise.all([p1, p2]);
+
+      expect(hugeAttempts).to.equal(2);
+      expect(receivedBatchSizes).to.deep.equal([1, 1, 1]);
+    });
+
+    it('isolates a >10 MiB write sandwiched between small writes into 3 batches', async () => {
+      const receivedBatches: api.IBatchWriteRequest[] = [];
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatches.push(request);
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const p1 = bulkWriter.set(firestore.doc('col/small1'), {tag: 'before'});
+      const p2 = bulkWriter.set(firestore.doc('col/mid16m'), {
+        blob: Buffer.alloc(16 * 1024 * 1024, 0x6d),
+      });
+      const p3 = bulkWriter.set(firestore.doc('col/small2'), {tag: 'after'});
+
+      await bulkWriter.close();
+      await Promise.all([p1, p2, p3]);
+
+      expect(receivedBatches.map(b => b.writes!.length)).to.deep.equal([
+        1, 1, 1,
+      ]);
+      expect(
+        receivedBatches.map(b => b.writes![0].update!.name!.split('/').pop()),
+      ).to.deep.equal(['small1', 'mid16m', 'small2']);
+      expect(actualGrpcByteLength(receivedBatches[0])).to.be.at.most(
+        MAX_BATCH_PAYLOAD_BYTES,
+      );
+      expect(actualGrpcByteLength(receivedBatches[2])).to.be.at.most(
+        MAX_BATCH_PAYLOAD_BYTES,
+      );
+    });
+  });
+
+  describe('lazy projectId safety', () => {
+    it('enqueues writes with DocumentReference fields before projectId is initialized', async () => {
+      const receivedRequests: api.IBatchWriteRequest[] = [];
+      let getProjectIdCalls = 0;
+
+      const lazyFirestore = new Firestore({ssl: false});
+      lazyFirestore['_clientPool'] = new ClientPool<GapicClient>(
+        /* concurrentRequestLimit= */ 1,
+        /* maxIdleClients= */ 0,
+        () =>
+          ({
+            getProjectId: async () => {
+              getProjectIdCalls++;
+              return 'lazy-detected-project';
+            },
+            batchWrite: async (request: api.IBatchWriteRequest) => {
+              receivedRequests.push(request);
+              return response(allSuccessResponse(request.writes!.length));
+            },
+            close: () => Promise.resolve(),
+          }) as unknown as GapicClient,
+      );
+      firestore = lazyFirestore;
+
+      // Confirm projectId has NOT been initialized yet.
+      expect(lazyFirestore._initializedProjectId).to.be.undefined;
+
+      const bulkWriter = lazyFirestore.bulkWriter({throttling: false});
+      const targetRef = lazyFirestore.doc('targets/t1');
+
+      const p1 = bulkWriter.set(lazyFirestore.doc('col/lazy1'), {
+        refField: targetRef,
+        refs: FieldValue.arrayUnion(targetRef),
+      });
+      const p2 = bulkWriter.update(lazyFirestore.doc('col/lazy2'), {
+        'nested.ref': targetRef,
+      });
+      const p3 = bulkWriter.create(lazyFirestore.doc('col/lazy3'), {
+        nested: {ref: targetRef},
+      });
+      const p4 = bulkWriter.delete(lazyFirestore.doc('col/lazy4'));
+
+      // Enqueuing must not synchronously trigger getProjectId().
+      expect(getProjectIdCalls).to.equal(0);
+
+      await bulkWriter.close();
+      await Promise.all([p1, p2, p3, p4]);
+
+      expect(getProjectIdCalls).to.equal(1);
+      expect(receivedRequests.length).to.equal(1);
+      expect(receivedRequests[0].database).to.equal(
+        'projects/lazy-detected-project/databases/(default)',
+      );
+      expect(
+        receivedRequests[0].writes![0].update!.fields!.refField.referenceValue,
+      ).to.equal(
+        'projects/lazy-detected-project/databases/(default)/documents/targets/t1',
+      );
+      expect(
+        receivedRequests[0].writes![0].updateTransforms![0]
+          .appendMissingElements!.values![0].referenceValue,
+      ).to.equal(
+        'projects/lazy-detected-project/databases/(default)/documents/targets/t1',
+      );
+    });
+
+    it('reuses cached materialized write on retry when enqueued before projectId is initialized', async () => {
+      const receivedRequests: api.IBatchWriteRequest[] = [];
+      let getProjectIdCalls = 0;
+      let attempt = 0;
+
+      const lazyFirestore = new Firestore({ssl: false});
+      lazyFirestore['_clientPool'] = new ClientPool<GapicClient>(
+        /* concurrentRequestLimit= */ 1,
+        /* maxIdleClients= */ 0,
+        () =>
+          ({
+            getProjectId: async () => {
+              getProjectIdCalls++;
+              return 'lazy-retry-project';
+            },
+            batchWrite: async (request: api.IBatchWriteRequest) => {
+              receivedRequests.push(request);
+              attempt++;
+              if (attempt === 1) {
+                return response(allFailedResponse(request.writes!.length));
+              }
+              return response(allSuccessResponse(request.writes!.length));
+            },
+            close: () => Promise.resolve(),
+          }) as unknown as GapicClient,
+      );
+      firestore = lazyFirestore;
+
+      expect(lazyFirestore._initializedProjectId).to.be.undefined;
+
+      const bulkWriter = lazyFirestore.bulkWriter({throttling: false});
+      const targetRef = lazyFirestore.doc('targets/retryTarget');
+      const p = bulkWriter.set(lazyFirestore.doc('col/lazyRetry'), {
+        refField: targetRef,
+        refs: FieldValue.arrayUnion(targetRef),
+      });
+
+      expect(getProjectIdCalls).to.equal(0);
+
+      await bulkWriter.close();
+      await p;
+
+      expect(getProjectIdCalls).to.equal(1);
+      expect(receivedRequests.length).to.equal(2);
+      // Second invocation of toPendingWriteOp must hit the cached api.IWrite.
+      expect(receivedRequests[1].writes![0]).to.equal(
+        receivedRequests[0].writes![0],
+      );
+      expect(
+        receivedRequests[1].writes![0].update!.fields!.refField.referenceValue,
+      ).to.equal(
+        'projects/lazy-retry-project/databases/(default)/documents/targets/retryTarget',
+      );
+    });
+
+    it('enforces preferRest: true JSON byte budget with uninitialized projectId and DocumentReference fields', async () => {
+      const receivedRequests: api.IBatchWriteRequest[] = [];
+      let getProjectIdCalls = 0;
+
+      const lazyRestFirestore = new Firestore({ssl: false, preferRest: true});
+      lazyRestFirestore['_clientPool'] = new ClientPool<GapicClient>(
+        /* concurrentRequestLimit= */ 1,
+        /* maxIdleClients= */ 0,
+        () =>
+          ({
+            getProjectId: async () => {
+              getProjectIdCalls++;
+              return 'lazy-rest-project';
+            },
+            batchWrite: async (request: api.IBatchWriteRequest) => {
+              receivedRequests.push(request);
+              return response(allSuccessResponse(request.writes!.length));
+            },
+            close: () => Promise.resolve(),
+          }) as unknown as GapicClient,
+      );
+      firestore = lazyRestFirestore;
+
+      expect(lazyRestFirestore._initializedProjectId).to.be.undefined;
+
+      const bulkWriter = lazyRestFirestore.bulkWriter({throttling: false});
+      const targetRef = lazyRestFirestore.doc('targets/restTarget');
+      // 4.5 MiB binary -> ~6.0 MiB Base64 each under REST JSON -> must split into 2 batches.
+      const binSize = Math.floor(4.5 * 1024 * 1024);
+
+      const p1 = bulkWriter.set(lazyRestFirestore.doc('col/lazyRest1'), {
+        nested: {ref: targetRef},
+        refs: FieldValue.arrayUnion(targetRef),
+        bin: Buffer.alloc(binSize, 0x21),
+      });
+      const p2 = bulkWriter.set(lazyRestFirestore.doc('col/lazyRest2'), {
+        ref: targetRef,
+        bin: Buffer.alloc(binSize, 0x22),
+      });
+
+      // Enqueuing must leave projectId uninitialized and not call getProjectId().
+      expect(lazyRestFirestore._initializedProjectId).to.be.undefined;
+      expect(getProjectIdCalls).to.equal(0);
+
+      await bulkWriter.close();
+      await Promise.all([p1, p2]);
+
+      expect(getProjectIdCalls).to.be.at.least(1);
+      expect(receivedRequests.map(r => r.writes!.length)).to.deep.equal([1, 1]);
+      expect(receivedRequests[0].database).to.equal(
+        'projects/lazy-rest-project/databases/(default)',
+      );
+      expect(
+        receivedRequests[0].writes![0].update!.fields!.nested.mapValue!.fields!
+          .ref.referenceValue,
+      ).to.equal(
+        'projects/lazy-rest-project/databases/(default)/documents/targets/restTarget',
+      );
+      expect(
+        receivedRequests[1].writes![0].update!.fields!.ref.referenceValue,
+      ).to.equal(
+        'projects/lazy-rest-project/databases/(default)/documents/targets/restTarget',
+      );
+      for (const req of receivedRequests) {
+        expect(actualRestByteLength(req)).to.be.at.most(
+          MAX_BATCH_PAYLOAD_BYTES,
+        );
+      }
+    });
+  });
+
+  describe('FirestoreDataConverter and single-pass preparation', () => {
+    it('calls stateful toFirestore() exactly once across initial send and retry', async () => {
+      const receivedRequests: api.IBatchWriteRequest[] = [];
+      let attempt = 0;
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedRequests.push(request);
+          attempt++;
+          if (attempt === 1) {
+            return response(allFailedResponse(request.writes!.length));
+          }
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      let toFirestoreCount = 0;
+      const statefulConverter = {
+        toFirestore(model: {name: string}): DocumentData {
+          toFirestoreCount++;
+          return {name: model.name, invocation: toFirestoreCount};
+        },
+        fromFirestore(): {name: string} {
+          return {name: ''};
+        },
+      };
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const ref1 = firestore.doc('col/conv1').withConverter(statefulConverter);
+      const ref2 = firestore.doc('col/conv2').withConverter(statefulConverter);
+
+      const p1 = bulkWriter.set(ref1, {name: 'alpha'});
+      const p2 = bulkWriter.create(ref2, {name: 'beta'});
+      expect(toFirestoreCount).to.equal(2);
+
+      await bulkWriter.close();
+      await Promise.all([p1, p2]);
+
+      // Must NOT re-invoke toFirestore() on initial commit or retry.
+      expect(toFirestoreCount).to.equal(2);
+      expect(receivedRequests.length).to.equal(2);
+      expect(receivedRequests[0]).to.deep.equal(receivedRequests[1]);
+      expect(
+        receivedRequests[1].writes![0].update!.fields!.invocation.integerValue,
+      ).to.equal(1);
+      expect(
+        receivedRequests[1].writes![1].update!.fields!.invocation.integerValue,
+      ).to.equal(2);
+    });
+
+    it('throws synchronously on invalid input without flushing prior batch', async () => {
+      const receivedBatches: api.IBatchWriteRequest[] = [];
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatches.push(request);
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const fs = firestore;
+      const bulkWriter = fs.bulkWriter({throttling: false});
+      const p1 = bulkWriter.set(fs.doc('col/valid1'), {ok: 'first'});
+      expect(receivedBatches.length).to.equal(0);
+
+      // Invalid inputs across set, create, update, and delete (even on the same
+      // doc path as valid1) must throw synchronously without flushing valid1.
+      expect(() =>
+        bulkWriter.set(fs.doc('col/valid1'), {bad: undefined}),
+      ).to.throw(/Cannot use "undefined"/);
+      expect(() =>
+        bulkWriter.create(fs.doc('col/valid1'), {
+          del: FieldValue.delete(),
+        }),
+      ).to.throw(/FieldValue\.delete\(\)/);
+      expect(() => bulkWriter.update(fs.doc('col/valid1'), {})).to.throw(
+        /At least one field must be updated/,
+      );
+      expect(() =>
+        bulkWriter.delete(fs.doc('col/valid1'), {
+          exists: 'nope',
+        } as InvalidApiUsage),
+      ).to.throw(/"exists" is not a boolean/);
+
+      // Prior batch must still NOT have been flushed.
+      expect(receivedBatches.length).to.equal(0);
+
+      const p2 = bulkWriter.set(firestore.doc('col/valid2'), {ok: 'second'});
+      await bulkWriter.close();
+      await Promise.all([p1, p2]);
+
+      // Both valid writes land together in a single batch.
+      expect(receivedBatches.length).to.equal(1);
+      expect(receivedBatches[0].writes!.length).to.equal(2);
+    });
+
+    it('excludes unmerged large fields from byte budget when mergeFields is used', async () => {
+      const receivedBatchSizes: number[] = [];
+      firestore = await createInstance({
+        batchWrite: async request => {
+          receivedBatchSizes.push(request.writes!.length);
+          return response(allSuccessResponse(request.writes!.length));
+        },
+      });
+
+      const bulkWriter = firestore.bulkWriter({throttling: false});
+      const p1 = bulkWriter.set(
+        firestore.doc('col/merge1'),
+        {keep: 'small-a', dropped: Buffer.alloc(6 * 1024 * 1024, 0x11)},
+        {mergeFields: ['keep']},
+      );
+      const p2 = bulkWriter.set(
+        firestore.doc('col/merge2'),
+        {keep: 'small-b', dropped: Buffer.alloc(6 * 1024 * 1024, 0x22)},
+        {mergeFields: ['keep']},
+      );
+
+      await bulkWriter.close();
+      await Promise.all([p1, p2]);
+
+      // Without pre-sizing mergeFields filtering, 2 x 6 MiB would split into 2 batches.
+      expect(receivedBatchSizes).to.deep.equal([2]);
+    });
+  });
+
+  describe('preferRest: true REST JSON wire budget', () => {
+    it('splits dense primitive arrays under REST JSON budget (while gRPC batches together)', async () => {
+      // 10,000 ints: ~39 KiB each (~78 KiB for 2 writes) in protobuf (fits in
+      // 250 KiB), but ~205 KiB each (~410 KiB for 2 writes) in Proto3 JSON
+      // (`{"integerValue":"1"},` = 21 B/elem -> 5.25x expansion).
+      const maxBatchBytes = 250 * 1024;
+      const denseArray = new Array<number>(10000).fill(1);
+
+      const restBatches: api.IBatchWriteRequest[] = [];
+      const restFirestore = await createInstance(
+        {
+          batchWrite: async request => {
+            restBatches.push(request);
+            return response(allSuccessResponse(request.writes!.length));
+          },
+        },
+        {preferRest: true},
+      );
+      firestore = restFirestore;
+
+      const restWriter = restFirestore.bulkWriter({throttling: false});
+      restWriter._setMaxBatchByteSize(maxBatchBytes);
+      const rp1 = restWriter.set(restFirestore.doc('col/arr1'), {
+        nums: denseArray,
+      });
+      const rp2 = restWriter.set(restFirestore.doc('col/arr2'), {
+        nums: denseArray,
+      });
+      await restWriter.close();
+      await Promise.all([rp1, rp2]);
+      await verifyInstance(restFirestore);
+
+      expect(restBatches.map(b => b.writes!.length)).to.deep.equal([1, 1]);
+      for (const batch of restBatches) {
+        expect(actualRestByteLength(batch)).to.be.at.most(maxBatchBytes);
+      }
+
+      // Verify same payload stays in a single batch under gRPC protobuf with
+      // the same byte budget (while its REST JSON wire size exceeds it).
+      const grpcBatches: api.IBatchWriteRequest[] = [];
+      firestore = await createInstance(
+        {
+          batchWrite: async request => {
+            grpcBatches.push(request);
+            return response(allSuccessResponse(request.writes!.length));
+          },
+        },
+        {preferRest: false},
+      );
+      const grpcWriter = firestore.bulkWriter({throttling: false});
+      grpcWriter._setMaxBatchByteSize(maxBatchBytes);
+      const gp1 = grpcWriter.set(firestore.doc('col/arr1'), {
+        nums: denseArray,
+      });
+      const gp2 = grpcWriter.set(firestore.doc('col/arr2'), {
+        nums: denseArray,
+      });
+      await grpcWriter.close();
+      await Promise.all([gp1, gp2]);
+
+      expect(grpcBatches.map(b => b.writes!.length)).to.deep.equal([2]);
+      expect(actualGrpcByteLength(grpcBatches[0])).to.be.at.most(maxBatchBytes);
+      expect(actualRestByteLength(grpcBatches[0])).to.be.greaterThan(
+        maxBatchBytes,
+      );
+    });
+
+    it('splits large binary Buffers under 10 MiB REST JSON Base64 budget (while gRPC batches together)', async () => {
+      // 4.5 MiB binary: 2 x 4.5 MiB = 9.0 MiB in gRPC (fits in 1 batch),
+      // but 4.5 MiB * 4/3 = 6.0 MiB Base64 each in REST JSON (splits into 2 batches).
+      const buf1 = Buffer.alloc(Math.floor(4.5 * 1024 * 1024), 0xaa);
+      const buf2 = Buffer.alloc(Math.floor(4.5 * 1024 * 1024), 0xbb);
+
+      const restBatches: api.IBatchWriteRequest[] = [];
+      const restFirestore = await createInstance(
+        {
+          batchWrite: async request => {
+            restBatches.push(request);
+            return response(allSuccessResponse(request.writes!.length));
+          },
+        },
+        {preferRest: true},
+      );
+      firestore = restFirestore;
+
+      const restWriter = restFirestore.bulkWriter({throttling: false});
+      const rp1 = restWriter.set(restFirestore.doc('col/bin1'), {data: buf1});
+      const rp2 = restWriter.set(restFirestore.doc('col/bin2'), {data: buf2});
+      await restWriter.close();
+      await Promise.all([rp1, rp2]);
+      await verifyInstance(restFirestore);
+
+      expect(restBatches.map(b => b.writes!.length)).to.deep.equal([1, 1]);
+      for (const batch of restBatches) {
+        expect(actualRestByteLength(batch)).to.be.at.most(
+          MAX_BATCH_PAYLOAD_BYTES,
+        );
+      }
+
+      const grpcBatches: api.IBatchWriteRequest[] = [];
+      firestore = await createInstance(
+        {
+          batchWrite: async request => {
+            grpcBatches.push(request);
+            return response(allSuccessResponse(request.writes!.length));
+          },
+        },
+        {preferRest: false},
+      );
+      const grpcWriter = firestore.bulkWriter({throttling: false});
+      const gp1 = grpcWriter.set(firestore.doc('col/bin1'), {data: buf1});
+      const gp2 = grpcWriter.set(firestore.doc('col/bin2'), {data: buf2});
+      await grpcWriter.close();
+      await Promise.all([gp1, gp2]);
+
+      expect(grpcBatches.map(b => b.writes!.length)).to.deep.equal([2]);
+      expect(actualGrpcByteLength(grpcBatches[0])).to.be.at.most(
+        MAX_BATCH_PAYLOAD_BYTES,
+      );
+    });
+  });
+
+  describe('constructor throttling batch size clamping', () => {
+    it('clamps initial batch size when initialOpsPerSecond < 20', async () => {
+      const clock = sinon.useFakeTimers({toFake: ['Date']});
+      try {
+        setTimeoutHandler((fn, timeout) => {
+          clock.tick(timeout);
+          setImmediate(fn);
+        });
+        const receivedBatchSizes: number[] = [];
+        firestore = await createInstance({
+          batchWrite: async request => {
+            receivedBatchSizes.push(request.writes!.length);
+            return response(allSuccessResponse(request.writes!.length));
+          },
+        });
+
+        const bulkWriter = firestore.bulkWriter({
+          throttling: {initialOpsPerSecond: 5},
+        });
+        // First 5 writes must auto-flush immediately as a batch of 5 before
+        // close() is called (proving initial batch size was clamped from 20).
+        const firstBatchPromises: Array<Promise<WriteResult>> = [];
+        for (let i = 0; i < 5; i++) {
+          firstBatchPromises.push(
+            bulkWriter.set(firestore.doc(`col/rate${i}`), {seq: i}),
+          );
+        }
+        await Promise.all(firstBatchPromises);
+        expect(receivedBatchSizes).to.deep.equal([5]);
+
+        const restPromises: Array<Promise<WriteResult>> = [];
+        for (let i = 5; i < 12; i++) {
+          restPromises.push(
+            bulkWriter.set(firestore.doc(`col/rate${i}`), {seq: i}),
+          );
+        }
+        await bulkWriter.close();
+        await Promise.all(restPromises);
+
+        expect([...receivedBatchSizes].sort((a, b) => b - a)).to.deep.equal([
+          5, 5, 2,
+        ]);
+      } finally {
+        clock.restore();
+      }
+    });
+
+    it('clamps initial batch size when maxOpsPerSecond < 20', async () => {
+      const clock = sinon.useFakeTimers({toFake: ['Date']});
+      try {
+        setTimeoutHandler((fn, timeout) => {
+          clock.tick(timeout);
+          setImmediate(fn);
+        });
+        const receivedBatchSizes: number[] = [];
+        firestore = await createInstance({
+          batchWrite: async request => {
+            receivedBatchSizes.push(request.writes!.length);
+            return response(allSuccessResponse(request.writes!.length));
+          },
+        });
+
+        const bulkWriter = firestore.bulkWriter({
+          throttling: {maxOpsPerSecond: 4},
+        });
+        const firstBatchPromises: Array<Promise<WriteResult>> = [];
+        for (let i = 0; i < 4; i++) {
+          firstBatchPromises.push(
+            bulkWriter.set(firestore.doc(`col/maxrate${i}`), {seq: i}),
+          );
+        }
+        await Promise.all(firstBatchPromises);
+        expect(receivedBatchSizes).to.deep.equal([4]);
+
+        const restPromises: Array<Promise<WriteResult>> = [];
+        for (let i = 4; i < 9; i++) {
+          restPromises.push(
+            bulkWriter.set(firestore.doc(`col/maxrate${i}`), {seq: i}),
+          );
+        }
+        await bulkWriter.close();
+        await Promise.all(restPromises);
+
+        expect([...receivedBatchSizes].sort((a, b) => b - a)).to.deep.equal([
+          4, 4, 1,
+        ]);
+      } finally {
+        clock.restore();
+      }
+    });
+  });
+
+  describe('wire-size estimation accuracy', () => {
+    for (const preferRest of [false, true]) {
+      it(`matches actual ${preferRest ? 'REST JSON' : 'gRPC Protobuf'} wire size across all Firestore value types`, async () => {
+        firestore = await createInstance(undefined, {
+          preferRest,
+          ignoreUndefinedProperties: true,
+        });
+        const refTarget = firestore.doc('refs/targetDoc');
+
+        const customProtoSerializable = {
+          _protoValueType: 'ProtoValue' as const,
+          _toProto(): api.IValue {
+            return {
+              functionValue: {
+                name: 'add',
+                args: [
+                  {integerValue: '9007199254740993'},
+                  {doubleValue: Number.NaN},
+                  {bytesValue: Buffer.from([1, 2, 3, 4])},
+                  {bytesValue: Buffer.alloc(0)},
+                ],
+              },
+            };
+          },
+        };
+        const customFieldRefSerializable = {
+          _protoValueType: 'ProtoValue' as const,
+          _toProto(): api.IValue {
+            return {fieldReferenceValue: 'nested.field'};
+          },
+        };
+        const customVarRefSerializable = {
+          _protoValueType: 'ProtoValue' as const,
+          _toProto(): api.IValue {
+            return {variableReferenceValue: 'varName'};
+          },
+        };
+        const customPipelineSerializable = {
+          _protoValueType: 'ProtoValue' as const,
+          _toProto(): api.IValue {
+            return {
+              pipelineValue: {
+                stages: [
+                  {
+                    name: 'limit',
+                    args: [{integerValue: 5}],
+                    options: {kind: {stringValue: 'first'}},
+                  },
+                ],
+              },
+            };
+          },
+        };
+
+        const richDocument = {
+          ascii: 'hello world',
+          // Keep lone high (\ud800) and lone low (\udfff) surrogates separated.
+          escaped:
+            'quote" slash\\ nl\n tab\t bs\b ff\f cr\r ctrl\u0001 latin\u00e9 loneHi\ud800x loneLo\udfff emoji😀 cjk中文',
+          'key"\\\n中文😀': 'non-ascii-key-val',
+          boolTrue: true,
+          boolFalse: false,
+          intZero: 0,
+          intPos: 987654321,
+          intNeg: -77,
+          bigPos: BigInt('9007199254740993'),
+          bigNeg: BigInt('-9007199254740993'),
+          dbl: 3.14159,
+          dblNegZero: -0,
+          dblNaN: Number.NaN,
+          dblInf: Number.POSITIVE_INFINITY,
+          dblNegInf: Number.NEGATIVE_INFINITY,
+          nullVal: null,
+          ignoredUndef: undefined,
+          nestedOnlyUndef: {a: undefined},
+          buf: Buffer.from([0, 1, 2, 3, 4, 5, 6]),
+          emptyBuf: Buffer.alloc(0),
+          u8: new Uint8Array([9, 8, 7]),
+          bytesSub0: Bytes.fromUint8Array(new Uint8Array([1, 2, 3]), 0),
+          bytesSub5: Bytes.fromUint8Array(new Uint8Array([4, 5, 6, 7]), 5),
+          dateVal: new Date(1700000000123),
+          dateEpoch: new Date(0),
+          tsZero: new Timestamp(0, 0),
+          tsMicro: new Timestamp(1700000000, 123456000),
+          tsNano: new Timestamp(1700000000, 123456789),
+          geo: new GeoPoint(37.422, -122.084),
+          geoZero: new GeoPoint(0, 0),
+          docRef: refTarget,
+          vec: new VectorValue([1.5, 2.5, -3.25]),
+          emptyVec: new VectorValue([]),
+          minKey: MinKey.instance(),
+          maxKey: MaxKey.instance(),
+          regex: new RegexValue('^abc.*$', 'im'),
+          oid: new BsonObjectId('507f1f77bcf86cd799439011'),
+          i32: new Int32Value(-12345),
+          dec: new Decimal128Value('123.456'),
+          bsonTs: new BsonTimestamp(1700000000, 42),
+          arr: [1, 'two', null, true, undefined, {nested: [10, 20]}],
+          emptyArr: [],
+          map: {alpha: 1, beta: {gamma: 'deep'}},
+          emptyMap: {},
+          tsTransform: FieldValue.serverTimestamp(),
+          incTransform: FieldValue.increment(5),
+          minTransform: FieldValue.minimum(1.5),
+          maxTransform: FieldValue.maximum(-10),
+          arrUnion: FieldValue.arrayUnion('x', refTarget, 42),
+          arrRemove: FieldValue.arrayRemove(Buffer.from([1, 2])),
+          protoFn: customProtoSerializable,
+          protoFieldRef: customFieldRefSerializable,
+          protoVarRef: customVarRefSerializable,
+          protoPipe: customPipelineSerializable,
+        };
+
+        const doc1 = firestore.doc('col/rich"中文😀1');
+        const doc2 = firestore.doc('col/rich2');
+        const doc3 = firestore.doc('col/rich3');
+        const doc4 = firestore.doc('col/rich4');
+        const doc5 = firestore.doc('col/rich5');
+        const doc6 = firestore.doc('col/rich6');
+        const doc7 = firestore.doc('col/rich7');
+        const doc8 = firestore.doc('col/rich8');
+
+        const updateArgs = [
+          doc3,
+          {
+            'a.b.c': 1,
+            'a.b.d': 'hi',
+            'nested.undef': {c: undefined},
+            'x.y': FieldValue.serverTimestamp(),
+            delField: FieldValue.delete(),
+          },
+        ] as unknown as IArguments;
+
+        const varargsUpdate = [
+          doc6,
+          'k1',
+          'v1',
+          new FieldPath('nested', 'k2'),
+          42,
+          {lastUpdateTime: new Timestamp(1700000000, 0)},
+        ] as unknown as IArguments;
+
+        const preparedWrites = [
+          prepareCreateWrite(doc1, richDocument, true),
+          prepareSetWrite(
+            doc2,
+            {
+              keep: 'ok',
+              del: FieldValue.delete(),
+              nested: {dropMe: FieldValue.delete(), keepMe: 'kept'},
+              ts: FieldValue.serverTimestamp(),
+            },
+            {merge: true},
+            true,
+          ),
+          prepareUpdateWrite(
+            'update',
+            updateArgs,
+            doc3,
+            updateArgs[1],
+            [],
+            true,
+          ),
+          prepareUpdateWrite(
+            'update',
+            varargsUpdate,
+            doc6,
+            varargsUpdate[1],
+            Array.prototype.slice.call(varargsUpdate, 2),
+            true,
+          ),
+          prepareSetWrite(doc7, {}, undefined, true),
+          prepareSetWrite(doc8, {ignored: 'val'}, {mergeFields: []}, true),
+          prepareDeleteWrite(doc4, {
+            lastUpdateTime: new Timestamp(1700000000, 500000),
+          }),
+          prepareDeleteWrite(doc5, undefined),
+        ];
+
+        let estimatedTotal = estimateBatchRequestBaseByteSize(firestore);
+        const writes: api.IWrite[] = [];
+        for (const prepared of preparedWrites) {
+          estimatedTotal += estimatePreparedWriteByteSize(prepared, firestore);
+          writes.push(
+            toPendingWriteOp(prepared, firestore._serializer!, true)(),
+          );
+        }
+
+        // Also verify direct estimateWriteByteSize on an IWrite with both empty
+        // and non-empty base64 string bytesValue inputs.
+        const stringBytesWrite: api.IWrite = {
+          update: {
+            name: firestore.doc('col/stringBytes').formattedName,
+            fields: {
+              empty: {bytesValue: '' as unknown as Uint8Array},
+              nonEmpty: {bytesValue: 'AQIDBA==' as unknown as Uint8Array},
+            },
+          },
+        };
+        estimatedTotal += estimateWriteByteSize(stringBytesWrite, firestore);
+        writes.push(stringBytesWrite);
+
+        const request: api.IBatchWriteRequest = {
+          database: firestore.formattedName,
+          writes,
+        };
+
+        if (!preferRest) {
+          expect(estimatedTotal).to.equal(actualGrpcByteLength(request));
+        } else {
+          // REST estimate includes +1 byte comma allowance per write (so +1 byte
+          // conservative for the first write in the array).
+          const actualRest = actualRestByteLength(request);
+          expect(estimatedTotal).to.be.within(actualRest, actualRest + 1);
+        }
+      });
+    }
   });
 });

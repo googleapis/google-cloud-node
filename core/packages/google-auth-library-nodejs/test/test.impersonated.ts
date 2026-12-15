@@ -124,9 +124,6 @@ describe('impersonated', () => {
 
     const scopes = [
       nock(url).get('/').reply(200),
-      createGTokenMock({
-        access_token: 'abc123',
-      }),
       nock(`https://iamcredentials.${universeDomain}`)
         .post(
           '/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken',
@@ -163,6 +160,77 @@ describe('impersonated', () => {
 
     await impersonated.request({url});
     assert.strictEqual(impersonated.credentials.access_token, 'universe-token');
+
+    scopes.forEach(s => s.done());
+  });
+
+  it('should authenticate non-default universe JWT source clients with self-signed JWTs without calling oauth2.googleapis.com', async () => {
+    const universeDomain = 'my.universe.com';
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const email = 'target@project.iam.gserviceaccount.com';
+
+    const assertBearerJwt = (headerValue: string) => {
+      assert.ok(headerValue.startsWith('Bearer '));
+      const token = headerValue.slice('Bearer '.length);
+      const parts = token.split('.');
+      assert.strictEqual(parts.length, 3);
+      const payload = JSON.parse(
+        Buffer.from(parts[1], 'base64url').toString('utf8'),
+      );
+      assert.strictEqual(
+        payload.aud,
+        `https://iamcredentials.${universeDomain}/`,
+      );
+      return true;
+    };
+
+    const scopes = [
+      nock(`https://iamcredentials.${universeDomain}`)
+        .matchHeader('authorization', assertBearerJwt)
+        .post(`/v1/projects/-/serviceAccounts/${email}:generateAccessToken`)
+        .reply(200, {
+          accessToken: 'universe-impersonated-token',
+          expireTime: tomorrow.toISOString(),
+        }),
+      nock(`https://iamcredentials.${universeDomain}`)
+        .matchHeader('authorization', assertBearerJwt)
+        .post(`/v1/projects/-/serviceAccounts/${email}:signBlob`)
+        .reply(200, {
+          keyId: '12345',
+          signedBlob: 'signed-data',
+        }),
+      nock(`https://iamcredentials.${universeDomain}`)
+        .matchHeader('authorization', assertBearerJwt)
+        .post(`/v1/projects/-/serviceAccounts/${email}:generateIdToken`)
+        .reply(200, {
+          token: 'universe-id-token',
+        }),
+    ];
+
+    // Scopeless non-default JWT source client using keyFile (no oauth2.googleapis.com calls allowed)
+    const sourceClient = new JWT({
+      email: 'foo@serviceaccount.com',
+      keyFile: PEM_PATH,
+      universeDomain,
+    });
+
+    const impersonated = new Impersonated({
+      sourceClient,
+      targetPrincipal: email,
+      lifetime: 30,
+      delegates: [],
+      targetScopes: ['https://www.googleapis.com/auth/cloud-platform'],
+    });
+
+    const tokenRes = await impersonated.getAccessToken();
+    assert.strictEqual(tokenRes.token, 'universe-impersonated-token');
+
+    const signRes = await impersonated.sign('signme');
+    assert.strictEqual(signRes.signedBlob, 'signed-data');
+
+    const idToken = await impersonated.fetchIdToken('https://service.example');
+    assert.strictEqual(idToken, 'universe-id-token');
 
     scopes.forEach(s => s.done());
   });
