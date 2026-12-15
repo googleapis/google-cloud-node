@@ -177,7 +177,6 @@
   "packages/google-cloud-orgpolicy": "5.3.0",
   "packages/google-cloud-osconfig": "5.3.0",
   "packages/google-cloud-oslogin": "7.3.0",
-  "packages/google-cloud-parallelstore": "0.16.0",
   "packages/google-cloud-parametermanager": "0.10.0",
   "packages/google-cloud-phishingprotection": "6.3.0",
   "packages/google-cloud-policysimulator": "0.12.0",
