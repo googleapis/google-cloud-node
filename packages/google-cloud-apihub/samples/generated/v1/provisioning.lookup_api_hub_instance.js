@@ -29,10 +29,9 @@ function main(parent) {
    * TODO(developer): Uncomment these variables before running the sample.
    */
   /**
-   *  Required. There will always be only one Api Hub instance for a GCP project
-   *  across all locations.
-   *  The parent resource for the Api Hub instance resource.
-   *  Format: `projects/{project}/locations/{location}`
+   *  Required. There will always be only one Api Hub instance for a Google Cloud
+   *  project across all locations. The parent resource for the Api Hub instance
+   *  resource. Format: `projects/{project}/locations/{location}`
    */
   // const parent = 'abc123'
 

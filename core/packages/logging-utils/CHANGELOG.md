@@ -1,6 +1,20 @@
 # Changelog
 
 
+## [2.4.0](https://github.com/googleapis/google-cloud-node/compare/google-logging-utils-v2.3.0...google-logging-utils-v2.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [2.3.0](https://github.com/googleapis/google-cloud-node/compare/google-logging-utils-v2.2.0...google-logging-utils-v2.3.0) (2026-12-03)
+
+
+### Features
+
+* **logging-utils:** Emit log attributes and filter StructuredBackend ([#9852](https://github.com/googleapis/google-cloud-node/issues/9852)) ([f3a9177](https://github.com/googleapis/google-cloud-node/commit/f3a917721d725e1aaec51019fd2e5dccb2824934))
+
 ## [2.2.0](https://github.com/googleapis/google-cloud-node/compare/google-logging-utils-v2.1.1...google-logging-utils-v2.2.0) (2026-11-09)
 
 

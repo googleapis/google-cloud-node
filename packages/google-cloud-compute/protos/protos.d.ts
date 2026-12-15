@@ -1428,6 +1428,9 @@ export namespace google {
                     /** AccessConfig externalIpv6PrefixLength */
                     externalIpv6PrefixLength?: (number|null);
 
+                    /** AccessConfig ipCollection */
+                    ipCollection?: (string|null);
+
                     /** AccessConfig kind */
                     kind?: (string|null);
 
@@ -1467,6 +1470,9 @@ export namespace google {
 
                     /** AccessConfig externalIpv6PrefixLength. */
                     public externalIpv6PrefixLength?: (number|null);
+
+                    /** AccessConfig ipCollection. */
+                    public ipCollection?: (string|null);
 
                     /** AccessConfig kind. */
                     public kind?: (string|null);
@@ -4396,6 +4402,9 @@ export namespace google {
                     /** Address network */
                     network?: (string|null);
 
+                    /** Address networkAttachment */
+                    networkAttachment?: (string|null);
+
                     /** Address networkTier */
                     networkTier?: (string|null);
 
@@ -4410,6 +4419,9 @@ export namespace google {
 
                     /** Address selfLink */
                     selfLink?: (string|null);
+
+                    /** Address serviceClassId */
+                    serviceClassId?: (string|null);
 
                     /** Address status */
                     status?: (string|null);
@@ -4469,6 +4481,9 @@ export namespace google {
                     /** Address network. */
                     public network?: (string|null);
 
+                    /** Address networkAttachment. */
+                    public networkAttachment?: (string|null);
+
                     /** Address networkTier. */
                     public networkTier?: (string|null);
 
@@ -4483,6 +4498,9 @@ export namespace google {
 
                     /** Address selfLink. */
                     public selfLink?: (string|null);
+
+                    /** Address serviceClassId. */
+                    public serviceClassId?: (string|null);
 
                     /** Address status. */
                     public status?: (string|null);
@@ -4612,6 +4630,8 @@ export namespace google {
                         GCE_ENDPOINT = 230515243,
                         IPSEC_INTERCONNECT = 340437251,
                         NAT_AUTO = 163666477,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 = 119932186,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1 = 119932187,
                         PRIVATE_SERVICE_CONNECT = 48134724,
                         SERVERLESS = 270492508,
                         SHARED_LOADBALANCER_VIP = 294447572,
@@ -18531,6 +18551,9 @@ export namespace google {
                     /** BackendService description */
                     description?: (string|null);
 
+                    /** BackendService dynamicForwarding */
+                    dynamicForwarding?: (google.cloud.compute.v1.IBackendServiceDynamicForwarding|null);
+
                     /** BackendService edgeSecurityPolicy */
                     edgeSecurityPolicy?: (string|null);
 
@@ -18696,6 +18719,9 @@ export namespace google {
 
                     /** BackendService description. */
                     public description?: (string|null);
+
+                    /** BackendService dynamicForwarding. */
+                    public dynamicForwarding?: (google.cloud.compute.v1.IBackendServiceDynamicForwarding|null);
 
                     /** BackendService edgeSecurityPolicy. */
                     public edgeSecurityPolicy?: (string|null);
@@ -18923,6 +18949,7 @@ export namespace google {
                         UNDEFINED_LOAD_BALANCING_SCHEME = 0,
                         EXTERNAL = 35607499,
                         EXTERNAL_MANAGED = 512006923,
+                        EXTERNAL_PASSTHROUGH = 216895232,
                         INTERNAL = 279295677,
                         INTERNAL_MANAGED = 37350397,
                         INTERNAL_SELF_MANAGED = 236211150,
@@ -19712,6 +19739,319 @@ export namespace google {
 
                     /**
                      * Gets the default type url for BackendServiceCustomMetric
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BackendServiceDynamicForwarding. */
+                interface IBackendServiceDynamicForwarding {
+
+                    /** BackendServiceDynamicForwarding forwardProxy */
+                    forwardProxy?: (google.cloud.compute.v1.IBackendServiceDynamicForwardingForwardProxy|null);
+
+                    /** BackendServiceDynamicForwarding ipPortSelection */
+                    ipPortSelection?: (google.cloud.compute.v1.IBackendServiceDynamicForwardingIpPortSelection|null);
+                }
+
+                /** Represents a BackendServiceDynamicForwarding. */
+                class BackendServiceDynamicForwarding implements IBackendServiceDynamicForwarding {
+
+                    /**
+                     * Constructs a new BackendServiceDynamicForwarding.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IBackendServiceDynamicForwarding);
+
+                    /** BackendServiceDynamicForwarding forwardProxy. */
+                    public forwardProxy?: (google.cloud.compute.v1.IBackendServiceDynamicForwardingForwardProxy|null);
+
+                    /** BackendServiceDynamicForwarding ipPortSelection. */
+                    public ipPortSelection?: (google.cloud.compute.v1.IBackendServiceDynamicForwardingIpPortSelection|null);
+
+                    /**
+                     * Creates a new BackendServiceDynamicForwarding instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BackendServiceDynamicForwarding instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IBackendServiceDynamicForwarding): google.cloud.compute.v1.BackendServiceDynamicForwarding;
+
+                    /**
+                     * Encodes the specified BackendServiceDynamicForwarding message. Does not implicitly {@link google.cloud.compute.v1.BackendServiceDynamicForwarding.verify|verify} messages.
+                     * @param message BackendServiceDynamicForwarding message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IBackendServiceDynamicForwarding, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BackendServiceDynamicForwarding message, length delimited. Does not implicitly {@link google.cloud.compute.v1.BackendServiceDynamicForwarding.verify|verify} messages.
+                     * @param message BackendServiceDynamicForwarding message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IBackendServiceDynamicForwarding, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BackendServiceDynamicForwarding message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BackendServiceDynamicForwarding
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.BackendServiceDynamicForwarding;
+
+                    /**
+                     * Decodes a BackendServiceDynamicForwarding message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BackendServiceDynamicForwarding
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.BackendServiceDynamicForwarding;
+
+                    /**
+                     * Verifies a BackendServiceDynamicForwarding message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BackendServiceDynamicForwarding message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BackendServiceDynamicForwarding
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.BackendServiceDynamicForwarding;
+
+                    /**
+                     * Creates a plain object from a BackendServiceDynamicForwarding message. Also converts values to other types if specified.
+                     * @param message BackendServiceDynamicForwarding
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.BackendServiceDynamicForwarding, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BackendServiceDynamicForwarding to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BackendServiceDynamicForwarding
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a BackendServiceDynamicForwardingForwardProxy. */
+                interface IBackendServiceDynamicForwardingForwardProxy {
+
+                    /** BackendServiceDynamicForwardingForwardProxy enabled */
+                    enabled?: (boolean|null);
+
+                    /** BackendServiceDynamicForwardingForwardProxy proxyMode */
+                    proxyMode?: (string|null);
+                }
+
+                /** Represents a BackendServiceDynamicForwardingForwardProxy. */
+                class BackendServiceDynamicForwardingForwardProxy implements IBackendServiceDynamicForwardingForwardProxy {
+
+                    /**
+                     * Constructs a new BackendServiceDynamicForwardingForwardProxy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IBackendServiceDynamicForwardingForwardProxy);
+
+                    /** BackendServiceDynamicForwardingForwardProxy enabled. */
+                    public enabled?: (boolean|null);
+
+                    /** BackendServiceDynamicForwardingForwardProxy proxyMode. */
+                    public proxyMode?: (string|null);
+
+                    /**
+                     * Creates a new BackendServiceDynamicForwardingForwardProxy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BackendServiceDynamicForwardingForwardProxy instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IBackendServiceDynamicForwardingForwardProxy): google.cloud.compute.v1.BackendServiceDynamicForwardingForwardProxy;
+
+                    /**
+                     * Encodes the specified BackendServiceDynamicForwardingForwardProxy message. Does not implicitly {@link google.cloud.compute.v1.BackendServiceDynamicForwardingForwardProxy.verify|verify} messages.
+                     * @param message BackendServiceDynamicForwardingForwardProxy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IBackendServiceDynamicForwardingForwardProxy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BackendServiceDynamicForwardingForwardProxy message, length delimited. Does not implicitly {@link google.cloud.compute.v1.BackendServiceDynamicForwardingForwardProxy.verify|verify} messages.
+                     * @param message BackendServiceDynamicForwardingForwardProxy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IBackendServiceDynamicForwardingForwardProxy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BackendServiceDynamicForwardingForwardProxy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BackendServiceDynamicForwardingForwardProxy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.BackendServiceDynamicForwardingForwardProxy;
+
+                    /**
+                     * Decodes a BackendServiceDynamicForwardingForwardProxy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BackendServiceDynamicForwardingForwardProxy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.BackendServiceDynamicForwardingForwardProxy;
+
+                    /**
+                     * Verifies a BackendServiceDynamicForwardingForwardProxy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BackendServiceDynamicForwardingForwardProxy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BackendServiceDynamicForwardingForwardProxy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.BackendServiceDynamicForwardingForwardProxy;
+
+                    /**
+                     * Creates a plain object from a BackendServiceDynamicForwardingForwardProxy message. Also converts values to other types if specified.
+                     * @param message BackendServiceDynamicForwardingForwardProxy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.BackendServiceDynamicForwardingForwardProxy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BackendServiceDynamicForwardingForwardProxy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BackendServiceDynamicForwardingForwardProxy
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace BackendServiceDynamicForwardingForwardProxy {
+
+                    /** ProxyMode enum. */
+                    enum ProxyMode {
+                        UNDEFINED_PROXY_MODE = 0,
+                        CLOUD_RUN = 214253889,
+                        DIRECT_FORWARDING = 492448019
+                    }
+                }
+
+                /** Properties of a BackendServiceDynamicForwardingIpPortSelection. */
+                interface IBackendServiceDynamicForwardingIpPortSelection {
+
+                    /** BackendServiceDynamicForwardingIpPortSelection enabled */
+                    enabled?: (boolean|null);
+                }
+
+                /** Represents a BackendServiceDynamicForwardingIpPortSelection. */
+                class BackendServiceDynamicForwardingIpPortSelection implements IBackendServiceDynamicForwardingIpPortSelection {
+
+                    /**
+                     * Constructs a new BackendServiceDynamicForwardingIpPortSelection.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IBackendServiceDynamicForwardingIpPortSelection);
+
+                    /** BackendServiceDynamicForwardingIpPortSelection enabled. */
+                    public enabled?: (boolean|null);
+
+                    /**
+                     * Creates a new BackendServiceDynamicForwardingIpPortSelection instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BackendServiceDynamicForwardingIpPortSelection instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IBackendServiceDynamicForwardingIpPortSelection): google.cloud.compute.v1.BackendServiceDynamicForwardingIpPortSelection;
+
+                    /**
+                     * Encodes the specified BackendServiceDynamicForwardingIpPortSelection message. Does not implicitly {@link google.cloud.compute.v1.BackendServiceDynamicForwardingIpPortSelection.verify|verify} messages.
+                     * @param message BackendServiceDynamicForwardingIpPortSelection message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IBackendServiceDynamicForwardingIpPortSelection, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BackendServiceDynamicForwardingIpPortSelection message, length delimited. Does not implicitly {@link google.cloud.compute.v1.BackendServiceDynamicForwardingIpPortSelection.verify|verify} messages.
+                     * @param message BackendServiceDynamicForwardingIpPortSelection message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IBackendServiceDynamicForwardingIpPortSelection, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BackendServiceDynamicForwardingIpPortSelection message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BackendServiceDynamicForwardingIpPortSelection
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.BackendServiceDynamicForwardingIpPortSelection;
+
+                    /**
+                     * Decodes a BackendServiceDynamicForwardingIpPortSelection message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BackendServiceDynamicForwardingIpPortSelection
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.BackendServiceDynamicForwardingIpPortSelection;
+
+                    /**
+                     * Verifies a BackendServiceDynamicForwardingIpPortSelection message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BackendServiceDynamicForwardingIpPortSelection message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BackendServiceDynamicForwardingIpPortSelection
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.BackendServiceDynamicForwardingIpPortSelection;
+
+                    /**
+                     * Creates a plain object from a BackendServiceDynamicForwardingIpPortSelection message. Also converts values to other types if specified.
+                     * @param message BackendServiceDynamicForwardingIpPortSelection
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.BackendServiceDynamicForwardingIpPortSelection, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BackendServiceDynamicForwardingIpPortSelection to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BackendServiceDynamicForwardingIpPortSelection
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -24554,11 +24894,20 @@ export namespace google {
                 /** Properties of a CacheInvalidationRule. */
                 interface ICacheInvalidationRule {
 
+                    /** CacheInvalidationRule backendService */
+                    backendService?: (string|null);
+
                     /** CacheInvalidationRule cacheTags */
                     cacheTags?: (string[]|null);
 
+                    /** CacheInvalidationRule contentType */
+                    contentType?: (string|null);
+
                     /** CacheInvalidationRule host */
                     host?: (string|null);
+
+                    /** CacheInvalidationRule httpStatus */
+                    httpStatus?: (number|null);
 
                     /** CacheInvalidationRule path */
                     path?: (string|null);
@@ -24573,11 +24922,20 @@ export namespace google {
                      */
                     constructor(properties?: google.cloud.compute.v1.ICacheInvalidationRule);
 
+                    /** CacheInvalidationRule backendService. */
+                    public backendService?: (string|null);
+
                     /** CacheInvalidationRule cacheTags. */
                     public cacheTags: string[];
 
+                    /** CacheInvalidationRule contentType. */
+                    public contentType?: (string|null);
+
                     /** CacheInvalidationRule host. */
                     public host?: (string|null);
+
+                    /** CacheInvalidationRule httpStatus. */
+                    public httpStatus?: (number|null);
 
                     /** CacheInvalidationRule path. */
                     public path?: (string|null);
@@ -24949,6 +25307,7 @@ export namespace google {
                     /** CacheMode enum. */
                     enum CacheMode {
                         UNDEFINED_CACHE_MODE = 0,
+                        BYPASS_CACHE = 372518219,
                         CACHE_ALL_STATIC = 355027945,
                         FORCE_CACHE_ALL = 486026928,
                         USE_ORIGIN_HEADERS = 55380261
@@ -29320,6 +29679,11 @@ export namespace google {
                         MEMORY_OPTIMIZED_X4_480_8T = 478547804,
                         MEMORY_OPTIMIZED_X4_960_12T = 424752410,
                         MEMORY_OPTIMIZED_X4_960_16T = 424752534,
+                        MEMORY_OPTIMIZED_X5_1376_24T = 287823040,
+                        MEMORY_OPTIMIZED_X5_1376_32T = 287823939,
+                        MEMORY_OPTIMIZED_X5_2064_48T = 411390009,
+                        MEMORY_OPTIMIZED_X5_688_12T = 314400670,
+                        MEMORY_OPTIMIZED_X5_688_16T = 314400794,
                         NETWORK_OPTIMIZED_C4N = 147027572,
                         NETWORK_OPTIMIZED_U4C = 147044859,
                         NETWORK_OPTIMIZED_U4P = 147044872,
@@ -30650,6 +31014,9 @@ export namespace google {
                     /** ConfidentialInstanceConfig confidentialInstanceType */
                     confidentialInstanceType?: (string|null);
 
+                    /** ConfidentialInstanceConfig confidentialParavisorConfig */
+                    confidentialParavisorConfig?: (google.cloud.compute.v1.IConfidentialParavisorConfig|null);
+
                     /** ConfidentialInstanceConfig enableConfidentialCompute */
                     enableConfidentialCompute?: (boolean|null);
                 }
@@ -30665,6 +31032,9 @@ export namespace google {
 
                     /** ConfidentialInstanceConfig confidentialInstanceType. */
                     public confidentialInstanceType?: (string|null);
+
+                    /** ConfidentialInstanceConfig confidentialParavisorConfig. */
+                    public confidentialParavisorConfig?: (google.cloud.compute.v1.IConfidentialParavisorConfig|null);
 
                     /** ConfidentialInstanceConfig enableConfidentialCompute. */
                     public enableConfidentialCompute?: (boolean|null);
@@ -30758,6 +31128,128 @@ export namespace google {
                         SEV = 81988,
                         SEV_SNP = 21753562,
                         TDX = 82920
+                    }
+                }
+
+                /** Properties of a ConfidentialParavisorConfig. */
+                interface IConfidentialParavisorConfig {
+
+                    /** ConfidentialParavisorConfig confidentialTpmType */
+                    confidentialTpmType?: (string|null);
+
+                    /** ConfidentialParavisorConfig sevSnpIrqMode */
+                    sevSnpIrqMode?: (string|null);
+                }
+
+                /** Represents a ConfidentialParavisorConfig. */
+                class ConfidentialParavisorConfig implements IConfidentialParavisorConfig {
+
+                    /**
+                     * Constructs a new ConfidentialParavisorConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IConfidentialParavisorConfig);
+
+                    /** ConfidentialParavisorConfig confidentialTpmType. */
+                    public confidentialTpmType?: (string|null);
+
+                    /** ConfidentialParavisorConfig sevSnpIrqMode. */
+                    public sevSnpIrqMode?: (string|null);
+
+                    /**
+                     * Creates a new ConfidentialParavisorConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ConfidentialParavisorConfig instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IConfidentialParavisorConfig): google.cloud.compute.v1.ConfidentialParavisorConfig;
+
+                    /**
+                     * Encodes the specified ConfidentialParavisorConfig message. Does not implicitly {@link google.cloud.compute.v1.ConfidentialParavisorConfig.verify|verify} messages.
+                     * @param message ConfidentialParavisorConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IConfidentialParavisorConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ConfidentialParavisorConfig message, length delimited. Does not implicitly {@link google.cloud.compute.v1.ConfidentialParavisorConfig.verify|verify} messages.
+                     * @param message ConfidentialParavisorConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IConfidentialParavisorConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ConfidentialParavisorConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ConfidentialParavisorConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.ConfidentialParavisorConfig;
+
+                    /**
+                     * Decodes a ConfidentialParavisorConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ConfidentialParavisorConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.ConfidentialParavisorConfig;
+
+                    /**
+                     * Verifies a ConfidentialParavisorConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ConfidentialParavisorConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ConfidentialParavisorConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.ConfidentialParavisorConfig;
+
+                    /**
+                     * Creates a plain object from a ConfidentialParavisorConfig message. Also converts values to other types if specified.
+                     * @param message ConfidentialParavisorConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.ConfidentialParavisorConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ConfidentialParavisorConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ConfidentialParavisorConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ConfidentialParavisorConfig {
+
+                    /** ConfidentialTpmType enum. */
+                    enum ConfidentialTpmType {
+                        UNDEFINED_CONFIDENTIAL_TPM_TYPE = 0,
+                        CONFIDENTIAL_TPM_TYPE_UNSPECIFIED = 93357335,
+                        EPHEMERAL = 128756093,
+                        NO_CC_TPM = 318240048
+                    }
+
+                    /** SevSnpIrqMode enum. */
+                    enum SevSnpIrqMode {
+                        UNDEFINED_SEV_SNP_IRQ_MODE = 0,
+                        RESTRICTED = 261551195,
+                        SEV_SNP_IRQ_MODE_UNSPECIFIED = 516327895,
+                        UNRESTRICTED = 457266100
                     }
                 }
 
@@ -46765,6 +47257,18 @@ export namespace google {
                     /** Disk sourceInstantSnapshotId */
                     sourceInstantSnapshotId?: (string|null);
 
+                    /** Disk sourceMachineImage */
+                    sourceMachineImage?: (string|null);
+
+                    /** Disk sourceMachineImageDiskDeviceName */
+                    sourceMachineImageDiskDeviceName?: (string|null);
+
+                    /** Disk sourceMachineImageEncryptionKey */
+                    sourceMachineImageEncryptionKey?: (google.cloud.compute.v1.ICustomerEncryptionKey|null);
+
+                    /** Disk sourceMachineImageId */
+                    sourceMachineImageId?: (string|null);
+
                     /** Disk sourceSnapshot */
                     sourceSnapshot?: (string|null);
 
@@ -46924,6 +47428,18 @@ export namespace google {
 
                     /** Disk sourceInstantSnapshotId. */
                     public sourceInstantSnapshotId?: (string|null);
+
+                    /** Disk sourceMachineImage. */
+                    public sourceMachineImage?: (string|null);
+
+                    /** Disk sourceMachineImageDiskDeviceName. */
+                    public sourceMachineImageDiskDeviceName?: (string|null);
+
+                    /** Disk sourceMachineImageEncryptionKey. */
+                    public sourceMachineImageEncryptionKey?: (google.cloud.compute.v1.ICustomerEncryptionKey|null);
+
+                    /** Disk sourceMachineImageId. */
+                    public sourceMachineImageId?: (string|null);
 
                     /** Disk sourceSnapshot. */
                     public sourceSnapshot?: (string|null);
@@ -49693,6 +50209,113 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a DynamicCompressionPolicy. */
+                interface IDynamicCompressionPolicy {
+
+                    /** DynamicCompressionPolicy compressionMode */
+                    compressionMode?: (string|null);
+                }
+
+                /** Represents a DynamicCompressionPolicy. */
+                class DynamicCompressionPolicy implements IDynamicCompressionPolicy {
+
+                    /**
+                     * Constructs a new DynamicCompressionPolicy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IDynamicCompressionPolicy);
+
+                    /** DynamicCompressionPolicy compressionMode. */
+                    public compressionMode?: (string|null);
+
+                    /**
+                     * Creates a new DynamicCompressionPolicy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DynamicCompressionPolicy instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IDynamicCompressionPolicy): google.cloud.compute.v1.DynamicCompressionPolicy;
+
+                    /**
+                     * Encodes the specified DynamicCompressionPolicy message. Does not implicitly {@link google.cloud.compute.v1.DynamicCompressionPolicy.verify|verify} messages.
+                     * @param message DynamicCompressionPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IDynamicCompressionPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DynamicCompressionPolicy message, length delimited. Does not implicitly {@link google.cloud.compute.v1.DynamicCompressionPolicy.verify|verify} messages.
+                     * @param message DynamicCompressionPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IDynamicCompressionPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DynamicCompressionPolicy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DynamicCompressionPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.DynamicCompressionPolicy;
+
+                    /**
+                     * Decodes a DynamicCompressionPolicy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DynamicCompressionPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.DynamicCompressionPolicy;
+
+                    /**
+                     * Verifies a DynamicCompressionPolicy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DynamicCompressionPolicy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DynamicCompressionPolicy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.DynamicCompressionPolicy;
+
+                    /**
+                     * Creates a plain object from a DynamicCompressionPolicy message. Also converts values to other types if specified.
+                     * @param message DynamicCompressionPolicy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.DynamicCompressionPolicy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DynamicCompressionPolicy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DynamicCompressionPolicy
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace DynamicCompressionPolicy {
+
+                    /** CompressionMode enum. */
+                    enum CompressionMode {
+                        UNDEFINED_COMPRESSION_MODE = 0,
+                        AUTOMATIC = 165298699,
+                        DISABLED = 516696700
+                    }
+                }
+
                 /** Properties of an EnableXpnHostProjectRequest. */
                 interface IEnableXpnHostProjectRequest {
 
@@ -52254,6 +52877,9 @@ export namespace google {
                     /** FirewallPolicy parent */
                     parent?: (string|null);
 
+                    /** FirewallPolicy policySource */
+                    policySource?: (string|null);
+
                     /** FirewallPolicy policyType */
                     policyType?: (string|null);
 
@@ -52314,6 +52940,9 @@ export namespace google {
 
                     /** FirewallPolicy parent. */
                     public parent?: (string|null);
+
+                    /** FirewallPolicy policySource. */
+                    public policySource?: (string|null);
 
                     /** FirewallPolicy policyType. */
                     public policyType?: (string|null);
@@ -52415,6 +53044,13 @@ export namespace google {
                 }
 
                 namespace FirewallPolicy {
+
+                    /** PolicySource enum. */
+                    enum PolicySource {
+                        UNDEFINED_POLICY_SOURCE = 0,
+                        SYSTEM = 313484847,
+                        USER_DEFINED = 491485557
+                    }
 
                     /** PolicyType enum. */
                     enum PolicyType {
@@ -53545,6 +54181,9 @@ export namespace google {
                     /** ForwardingRule IPAddress */
                     IPAddress?: (string|null);
 
+                    /** ForwardingRule IPAddresses */
+                    IPAddresses?: (string[]|null);
+
                     /** ForwardingRule IPProtocol */
                     IPProtocol?: (string|null);
 
@@ -53560,11 +54199,17 @@ export namespace google {
                     /** ForwardingRule attachedExtensions */
                     attachedExtensions?: (google.cloud.compute.v1.IForwardingRuleAttachedExtension[]|null);
 
+                    /** ForwardingRule availabilityGroup */
+                    availabilityGroup?: (string|null);
+
                     /** ForwardingRule backendService */
                     backendService?: (string|null);
 
                     /** ForwardingRule baseForwardingRule */
                     baseForwardingRule?: (string|null);
+
+                    /** ForwardingRule childForwardingRules */
+                    childForwardingRules?: (string[]|null);
 
                     /** ForwardingRule creationTimestamp */
                     creationTimestamp?: (string|null);
@@ -53620,6 +54265,9 @@ export namespace google {
                     /** ForwardingRule noAutomateDnsZone */
                     noAutomateDnsZone?: (boolean|null);
 
+                    /** ForwardingRule parentForwardingRule */
+                    parentForwardingRule?: (string|null);
+
                     /** ForwardingRule portRange */
                     portRange?: (string|null);
 
@@ -53672,6 +54320,9 @@ export namespace google {
                     /** ForwardingRule IPAddress. */
                     public IPAddress?: (string|null);
 
+                    /** ForwardingRule IPAddresses. */
+                    public IPAddresses: string[];
+
                     /** ForwardingRule IPProtocol. */
                     public IPProtocol?: (string|null);
 
@@ -53687,11 +54338,17 @@ export namespace google {
                     /** ForwardingRule attachedExtensions. */
                     public attachedExtensions: google.cloud.compute.v1.IForwardingRuleAttachedExtension[];
 
+                    /** ForwardingRule availabilityGroup. */
+                    public availabilityGroup?: (string|null);
+
                     /** ForwardingRule backendService. */
                     public backendService?: (string|null);
 
                     /** ForwardingRule baseForwardingRule. */
                     public baseForwardingRule?: (string|null);
+
+                    /** ForwardingRule childForwardingRules. */
+                    public childForwardingRules: string[];
 
                     /** ForwardingRule creationTimestamp. */
                     public creationTimestamp?: (string|null);
@@ -53746,6 +54403,9 @@ export namespace google {
 
                     /** ForwardingRule noAutomateDnsZone. */
                     public noAutomateDnsZone?: (boolean|null);
+
+                    /** ForwardingRule parentForwardingRule. */
+                    public parentForwardingRule?: (string|null);
 
                     /** ForwardingRule portRange. */
                     public portRange?: (string|null);
@@ -53866,6 +54526,14 @@ export namespace google {
 
                 namespace ForwardingRule {
 
+                    /** AvailabilityGroup enum. */
+                    enum AvailabilityGroup {
+                        UNDEFINED_AVAILABILITY_GROUP = 0,
+                        AVAILABILITY_GROUP0 = 79044885,
+                        AVAILABILITY_GROUP1 = 79044886,
+                        AVAILABILITY_GROUP_UNSPECIFIED = 510741331
+                    }
+
                     /** ExternalManagedBackendBucketMigrationState enum. */
                     enum ExternalManagedBackendBucketMigrationState {
                         UNDEFINED_EXTERNAL_MANAGED_BACKEND_BUCKET_MIGRATION_STATE = 0,
@@ -53899,6 +54567,7 @@ export namespace google {
                         UNDEFINED_LOAD_BALANCING_SCHEME = 0,
                         EXTERNAL = 35607499,
                         EXTERNAL_MANAGED = 512006923,
+                        EXTERNAL_PASSTHROUGH = 216895232,
                         INTERNAL = 279295677,
                         INTERNAL_MANAGED = 37350397,
                         INTERNAL_SELF_MANAGED = 236211150,
@@ -65336,6 +66005,121 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a GetIamPolicyRegionSslPolicyRequest. */
+                interface IGetIamPolicyRegionSslPolicyRequest {
+
+                    /** GetIamPolicyRegionSslPolicyRequest optionsRequestedPolicyVersion */
+                    optionsRequestedPolicyVersion?: (number|null);
+
+                    /** GetIamPolicyRegionSslPolicyRequest project */
+                    project?: (string|null);
+
+                    /** GetIamPolicyRegionSslPolicyRequest region */
+                    region?: (string|null);
+
+                    /** GetIamPolicyRegionSslPolicyRequest resource */
+                    resource?: (string|null);
+                }
+
+                /** Represents a GetIamPolicyRegionSslPolicyRequest. */
+                class GetIamPolicyRegionSslPolicyRequest implements IGetIamPolicyRegionSslPolicyRequest {
+
+                    /**
+                     * Constructs a new GetIamPolicyRegionSslPolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IGetIamPolicyRegionSslPolicyRequest);
+
+                    /** GetIamPolicyRegionSslPolicyRequest optionsRequestedPolicyVersion. */
+                    public optionsRequestedPolicyVersion?: (number|null);
+
+                    /** GetIamPolicyRegionSslPolicyRequest project. */
+                    public project: string;
+
+                    /** GetIamPolicyRegionSslPolicyRequest region. */
+                    public region: string;
+
+                    /** GetIamPolicyRegionSslPolicyRequest resource. */
+                    public resource: string;
+
+                    /**
+                     * Creates a new GetIamPolicyRegionSslPolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetIamPolicyRegionSslPolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IGetIamPolicyRegionSslPolicyRequest): google.cloud.compute.v1.GetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Encodes the specified GetIamPolicyRegionSslPolicyRequest message. Does not implicitly {@link google.cloud.compute.v1.GetIamPolicyRegionSslPolicyRequest.verify|verify} messages.
+                     * @param message GetIamPolicyRegionSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IGetIamPolicyRegionSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetIamPolicyRegionSslPolicyRequest message, length delimited. Does not implicitly {@link google.cloud.compute.v1.GetIamPolicyRegionSslPolicyRequest.verify|verify} messages.
+                     * @param message GetIamPolicyRegionSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IGetIamPolicyRegionSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetIamPolicyRegionSslPolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetIamPolicyRegionSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.GetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Decodes a GetIamPolicyRegionSslPolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetIamPolicyRegionSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.GetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Verifies a GetIamPolicyRegionSslPolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetIamPolicyRegionSslPolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetIamPolicyRegionSslPolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.GetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Creates a plain object from a GetIamPolicyRegionSslPolicyRequest message. Also converts values to other types if specified.
+                     * @param message GetIamPolicyRegionSslPolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.GetIamPolicyRegionSslPolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetIamPolicyRegionSslPolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetIamPolicyRegionSslPolicyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a GetIamPolicyReservationBlockRequest. */
                 interface IGetIamPolicyReservationBlockRequest {
 
@@ -66026,6 +66810,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for GetIamPolicySnapshotRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetIamPolicySslPolicyRequest. */
+                interface IGetIamPolicySslPolicyRequest {
+
+                    /** GetIamPolicySslPolicyRequest optionsRequestedPolicyVersion */
+                    optionsRequestedPolicyVersion?: (number|null);
+
+                    /** GetIamPolicySslPolicyRequest project */
+                    project?: (string|null);
+
+                    /** GetIamPolicySslPolicyRequest resource */
+                    resource?: (string|null);
+                }
+
+                /** Represents a GetIamPolicySslPolicyRequest. */
+                class GetIamPolicySslPolicyRequest implements IGetIamPolicySslPolicyRequest {
+
+                    /**
+                     * Constructs a new GetIamPolicySslPolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IGetIamPolicySslPolicyRequest);
+
+                    /** GetIamPolicySslPolicyRequest optionsRequestedPolicyVersion. */
+                    public optionsRequestedPolicyVersion?: (number|null);
+
+                    /** GetIamPolicySslPolicyRequest project. */
+                    public project: string;
+
+                    /** GetIamPolicySslPolicyRequest resource. */
+                    public resource: string;
+
+                    /**
+                     * Creates a new GetIamPolicySslPolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetIamPolicySslPolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IGetIamPolicySslPolicyRequest): google.cloud.compute.v1.GetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Encodes the specified GetIamPolicySslPolicyRequest message. Does not implicitly {@link google.cloud.compute.v1.GetIamPolicySslPolicyRequest.verify|verify} messages.
+                     * @param message GetIamPolicySslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IGetIamPolicySslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetIamPolicySslPolicyRequest message, length delimited. Does not implicitly {@link google.cloud.compute.v1.GetIamPolicySslPolicyRequest.verify|verify} messages.
+                     * @param message GetIamPolicySslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IGetIamPolicySslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetIamPolicySslPolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetIamPolicySslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.GetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Decodes a GetIamPolicySslPolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetIamPolicySslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.GetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Verifies a GetIamPolicySslPolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetIamPolicySslPolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetIamPolicySslPolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.GetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Creates a plain object from a GetIamPolicySslPolicyRequest message. Also converts values to other types if specified.
+                     * @param message GetIamPolicySslPolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.GetIamPolicySslPolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetIamPolicySslPolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetIamPolicySslPolicyRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -88492,8 +89385,14 @@ export namespace google {
                     /** HttpRouteAction corsPolicy */
                     corsPolicy?: (google.cloud.compute.v1.ICorsPolicy|null);
 
+                    /** HttpRouteAction dynamicCompressionPolicy */
+                    dynamicCompressionPolicy?: (google.cloud.compute.v1.IDynamicCompressionPolicy|null);
+
                     /** HttpRouteAction faultInjectionPolicy */
                     faultInjectionPolicy?: (google.cloud.compute.v1.IHttpFaultInjection|null);
+
+                    /** HttpRouteAction imageOptimizationPolicy */
+                    imageOptimizationPolicy?: (google.cloud.compute.v1.IImageOptimizationPolicy|null);
 
                     /** HttpRouteAction maxStreamDuration */
                     maxStreamDuration?: (google.cloud.compute.v1.IDuration|null);
@@ -88529,8 +89428,14 @@ export namespace google {
                     /** HttpRouteAction corsPolicy. */
                     public corsPolicy?: (google.cloud.compute.v1.ICorsPolicy|null);
 
+                    /** HttpRouteAction dynamicCompressionPolicy. */
+                    public dynamicCompressionPolicy?: (google.cloud.compute.v1.IDynamicCompressionPolicy|null);
+
                     /** HttpRouteAction faultInjectionPolicy. */
                     public faultInjectionPolicy?: (google.cloud.compute.v1.IHttpFaultInjection|null);
+
+                    /** HttpRouteAction imageOptimizationPolicy. */
+                    public imageOptimizationPolicy?: (google.cloud.compute.v1.IImageOptimizationPolicy|null);
 
                     /** HttpRouteAction maxStreamDuration. */
                     public maxStreamDuration?: (google.cloud.compute.v1.IDuration|null);
@@ -89455,6 +90360,114 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ImageOptimizationPolicy. */
+                interface IImageOptimizationPolicy {
+
+                    /** ImageOptimizationPolicy queryParameterInterpretation */
+                    queryParameterInterpretation?: (string|null);
+                }
+
+                /** Represents an ImageOptimizationPolicy. */
+                class ImageOptimizationPolicy implements IImageOptimizationPolicy {
+
+                    /**
+                     * Constructs a new ImageOptimizationPolicy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IImageOptimizationPolicy);
+
+                    /** ImageOptimizationPolicy queryParameterInterpretation. */
+                    public queryParameterInterpretation?: (string|null);
+
+                    /**
+                     * Creates a new ImageOptimizationPolicy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ImageOptimizationPolicy instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IImageOptimizationPolicy): google.cloud.compute.v1.ImageOptimizationPolicy;
+
+                    /**
+                     * Encodes the specified ImageOptimizationPolicy message. Does not implicitly {@link google.cloud.compute.v1.ImageOptimizationPolicy.verify|verify} messages.
+                     * @param message ImageOptimizationPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IImageOptimizationPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ImageOptimizationPolicy message, length delimited. Does not implicitly {@link google.cloud.compute.v1.ImageOptimizationPolicy.verify|verify} messages.
+                     * @param message ImageOptimizationPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IImageOptimizationPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ImageOptimizationPolicy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ImageOptimizationPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.ImageOptimizationPolicy;
+
+                    /**
+                     * Decodes an ImageOptimizationPolicy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ImageOptimizationPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.ImageOptimizationPolicy;
+
+                    /**
+                     * Verifies an ImageOptimizationPolicy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ImageOptimizationPolicy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ImageOptimizationPolicy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.ImageOptimizationPolicy;
+
+                    /**
+                     * Creates a plain object from an ImageOptimizationPolicy message. Also converts values to other types if specified.
+                     * @param message ImageOptimizationPolicy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.ImageOptimizationPolicy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ImageOptimizationPolicy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ImageOptimizationPolicy
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ImageOptimizationPolicy {
+
+                    /** QueryParameterInterpretation enum. */
+                    enum QueryParameterInterpretation {
+                        UNDEFINED_QUERY_PARAMETER_INTERPRETATION = 0,
+                        DISABLED = 516696700,
+                        ENABLED = 182130465,
+                        QUERY_PARAMETER_INTERPRETATION_UNSPECIFIED = 417522445
+                    }
                 }
 
                 /** Properties of an ImageParams. */
@@ -104273,6 +105286,7 @@ export namespace google {
                         UNDEFINED_STATE = 0,
                         ACTIVATING = 378825968,
                         ACTIVE = 314733318,
+                        ACTIVE_DEGRADED = 471128135,
                         DEACTIVATING = 57182257,
                         FAILED = 455706685,
                         INCOMPLETE = 11941214,
@@ -143892,6 +144906,12 @@ export namespace google {
                 /** Properties of a MachineImageParams. */
                 interface IMachineImageParams {
 
+                    /** MachineImageParams excludedDisks */
+                    excludedDisks?: (string[]|null);
+
+                    /** MachineImageParams includedDisks */
+                    includedDisks?: (string[]|null);
+
                     /** MachineImageParams resourceManagerTags */
                     resourceManagerTags?: ({ [k: string]: string }|null);
                 }
@@ -143904,6 +144924,12 @@ export namespace google {
                      * @param [properties] Properties to set
                      */
                     constructor(properties?: google.cloud.compute.v1.IMachineImageParams);
+
+                    /** MachineImageParams excludedDisks. */
+                    public excludedDisks: string[];
+
+                    /** MachineImageParams includedDisks. */
+                    public includedDisks: string[];
 
                     /** MachineImageParams resourceManagerTags. */
                     public resourceManagerTags: { [k: string]: string };
@@ -147427,6 +148453,9 @@ export namespace google {
                     /** Network IPv4Range */
                     IPv4Range?: (string|null);
 
+                    /** Network additionalTags */
+                    additionalTags?: (string[]|null);
+
                     /** Network autoCreateSubnetworks */
                     autoCreateSubnetworks?: (boolean|null);
 
@@ -147496,6 +148525,9 @@ export namespace google {
 
                     /** Network IPv4Range. */
                     public IPv4Range?: (string|null);
+
+                    /** Network additionalTags. */
+                    public additionalTags: string[];
 
                     /** Network autoCreateSubnetworks. */
                     public autoCreateSubnetworks?: (boolean|null);
@@ -148110,6 +149142,7 @@ export namespace google {
                         NEEDS_ATTENTION = 344491452,
                         PENDING = 35394935,
                         REJECTED = 174130302,
+                        RESERVED = 432241448,
                         STATUS_UNSPECIFIED = 42133066
                     }
                 }
@@ -152322,6 +153355,8 @@ export namespace google {
                         GCE_ENDPOINT = 230515243,
                         IPSEC_INTERCONNECT = 340437251,
                         NAT_AUTO = 163666477,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 = 119932186,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1 = 119932187,
                         PRIVATE_SERVICE_CONNECT = 48134724,
                         SERVERLESS = 270492508,
                         SHARED_LOADBALANCER_VIP = 294447572,
@@ -171687,6 +172722,9 @@ export namespace google {
                     /** PublicDelegatedPrefix publicDelegatedSubPrefixs */
                     publicDelegatedSubPrefixs?: (google.cloud.compute.v1.IPublicDelegatedPrefixPublicDelegatedSubPrefix[]|null);
 
+                    /** PublicDelegatedPrefix purpose */
+                    purpose?: (string|null);
+
                     /** PublicDelegatedPrefix region */
                     region?: (string|null);
 
@@ -171750,6 +172788,9 @@ export namespace google {
 
                     /** PublicDelegatedPrefix publicDelegatedSubPrefixs. */
                     public publicDelegatedSubPrefixs: google.cloud.compute.v1.IPublicDelegatedPrefixPublicDelegatedSubPrefix[];
+
+                    /** PublicDelegatedPrefix purpose. */
+                    public purpose?: (string|null);
 
                     /** PublicDelegatedPrefix region. */
                     public region?: (string|null);
@@ -171861,6 +172902,14 @@ export namespace google {
                         EXTERNAL_IPV6_FORWARDING_RULE_CREATION = 398684356,
                         EXTERNAL_IPV6_SUBNETWORK_CREATION = 61198284,
                         INTERNAL_IPV6_SUBNETWORK_CREATION = 153239834
+                    }
+
+                    /** Purpose enum. */
+                    enum Purpose {
+                        UNDEFINED_PURPOSE = 0,
+                        APPLICATION_AND_PROXY_LOAD_BALANCERS = 480371116,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 = 119932186,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1 = 119932187
                     }
 
                     /** Status enum. */
@@ -172166,6 +173215,9 @@ export namespace google {
                     /** PublicDelegatedPrefixPublicDelegatedSubPrefix name */
                     name?: (string|null);
 
+                    /** PublicDelegatedPrefixPublicDelegatedSubPrefix purpose */
+                    purpose?: (string|null);
+
                     /** PublicDelegatedPrefixPublicDelegatedSubPrefix region */
                     region?: (string|null);
 
@@ -172208,6 +173260,9 @@ export namespace google {
 
                     /** PublicDelegatedPrefixPublicDelegatedSubPrefix name. */
                     public name?: (string|null);
+
+                    /** PublicDelegatedPrefixPublicDelegatedSubPrefix purpose. */
+                    public purpose?: (string|null);
 
                     /** PublicDelegatedPrefixPublicDelegatedSubPrefix region. */
                     public region?: (string|null);
@@ -172309,6 +173364,14 @@ export namespace google {
                         EXTERNAL_IPV6_FORWARDING_RULE_CREATION = 398684356,
                         EXTERNAL_IPV6_SUBNETWORK_CREATION = 61198284,
                         INTERNAL_IPV6_SUBNETWORK_CREATION = 153239834
+                    }
+
+                    /** Purpose enum. */
+                    enum Purpose {
+                        UNDEFINED_PURPOSE = 0,
+                        APPLICATION_AND_PROXY_LOAD_BALANCERS = 480371116,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 = 119932186,
+                        PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1 = 119932187
                     }
 
                     /** Status enum. */
@@ -188777,6 +189840,9 @@ export namespace google {
                     /** ResourceStatusScheduling gracefulShutdownTimestamp */
                     gracefulShutdownTimestamp?: (string|null);
 
+                    /** ResourceStatusScheduling protectionTier */
+                    protectionTier?: (string|null);
+
                     /** ResourceStatusScheduling terminationTimestamp */
                     terminationTimestamp?: (string|null);
                 }
@@ -188795,6 +189861,9 @@ export namespace google {
 
                     /** ResourceStatusScheduling gracefulShutdownTimestamp. */
                     public gracefulShutdownTimestamp?: (string|null);
+
+                    /** ResourceStatusScheduling protectionTier. */
+                    public protectionTier?: (string|null);
 
                     /** ResourceStatusScheduling terminationTimestamp. */
                     public terminationTimestamp?: (string|null);
@@ -188875,6 +189944,17 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ResourceStatusScheduling {
+
+                    /** ProtectionTier enum. */
+                    enum ProtectionTier {
+                        UNDEFINED_PROTECTION_TIER = 0,
+                        PROTECTION_TIER_CAPACITY_OPTIMIZED = 59631065,
+                        PROTECTION_TIER_STANDARD = 312368532,
+                        PROTECTION_TIER_UNSPECIFIED = 262261984
+                    }
                 }
 
                 /** Properties of a ResourceStatusShutdownDetails. */
@@ -195280,6 +196360,9 @@ export namespace google {
                     /** RouterStatusBgpPeerStatus bfdStatus */
                     bfdStatus?: (google.cloud.compute.v1.IBfdStatus|null);
 
+                    /** RouterStatusBgpPeerStatus depreferenced */
+                    depreferenced?: (boolean|null);
+
                     /** RouterStatusBgpPeerStatus enableIpv4 */
                     enableIpv4?: (boolean|null);
 
@@ -195349,6 +196432,9 @@ export namespace google {
 
                     /** RouterStatusBgpPeerStatus bfdStatus. */
                     public bfdStatus?: (google.cloud.compute.v1.IBfdStatus|null);
+
+                    /** RouterStatusBgpPeerStatus depreferenced. */
+                    public depreferenced?: (boolean|null);
 
                     /** RouterStatusBgpPeerStatus enableIpv4. */
                     public enableIpv4?: (boolean|null);
@@ -197359,6 +198445,9 @@ export namespace google {
                     /** Scheduling preemptionNoticeDuration */
                     preemptionNoticeDuration?: (google.cloud.compute.v1.IDuration|null);
 
+                    /** Scheduling protectionTier */
+                    protectionTier?: (string|null);
+
                     /** Scheduling provisioningModel */
                     provisioningModel?: (string|null);
 
@@ -197422,6 +198511,9 @@ export namespace google {
 
                     /** Scheduling preemptionNoticeDuration. */
                     public preemptionNoticeDuration?: (google.cloud.compute.v1.IDuration|null);
+
+                    /** Scheduling protectionTier. */
+                    public protectionTier?: (string|null);
 
                     /** Scheduling provisioningModel. */
                     public provisioningModel?: (string|null);
@@ -197525,6 +198617,14 @@ export namespace google {
                         UNDEFINED_ON_HOST_MAINTENANCE = 0,
                         MIGRATE = 165699979,
                         TERMINATE = 527617601
+                    }
+
+                    /** ProtectionTier enum. */
+                    enum ProtectionTier {
+                        UNDEFINED_PROTECTION_TIER = 0,
+                        PROTECTION_TIER_CAPACITY_OPTIMIZED = 59631065,
+                        PROTECTION_TIER_STANDARD = 312368532,
+                        PROTECTION_TIER_UNSPECIFIED = 262261984
                     }
 
                     /** ProvisioningModel enum. */
@@ -207831,6 +208931,121 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a SetIamPolicyRegionSslPolicyRequest. */
+                interface ISetIamPolicyRegionSslPolicyRequest {
+
+                    /** SetIamPolicyRegionSslPolicyRequest project */
+                    project?: (string|null);
+
+                    /** SetIamPolicyRegionSslPolicyRequest region */
+                    region?: (string|null);
+
+                    /** SetIamPolicyRegionSslPolicyRequest regionSetPolicyRequestResource */
+                    regionSetPolicyRequestResource?: (google.cloud.compute.v1.IRegionSetPolicyRequest|null);
+
+                    /** SetIamPolicyRegionSslPolicyRequest resource */
+                    resource?: (string|null);
+                }
+
+                /** Represents a SetIamPolicyRegionSslPolicyRequest. */
+                class SetIamPolicyRegionSslPolicyRequest implements ISetIamPolicyRegionSslPolicyRequest {
+
+                    /**
+                     * Constructs a new SetIamPolicyRegionSslPolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.ISetIamPolicyRegionSslPolicyRequest);
+
+                    /** SetIamPolicyRegionSslPolicyRequest project. */
+                    public project: string;
+
+                    /** SetIamPolicyRegionSslPolicyRequest region. */
+                    public region: string;
+
+                    /** SetIamPolicyRegionSslPolicyRequest regionSetPolicyRequestResource. */
+                    public regionSetPolicyRequestResource?: (google.cloud.compute.v1.IRegionSetPolicyRequest|null);
+
+                    /** SetIamPolicyRegionSslPolicyRequest resource. */
+                    public resource: string;
+
+                    /**
+                     * Creates a new SetIamPolicyRegionSslPolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SetIamPolicyRegionSslPolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.ISetIamPolicyRegionSslPolicyRequest): google.cloud.compute.v1.SetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Encodes the specified SetIamPolicyRegionSslPolicyRequest message. Does not implicitly {@link google.cloud.compute.v1.SetIamPolicyRegionSslPolicyRequest.verify|verify} messages.
+                     * @param message SetIamPolicyRegionSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.ISetIamPolicyRegionSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SetIamPolicyRegionSslPolicyRequest message, length delimited. Does not implicitly {@link google.cloud.compute.v1.SetIamPolicyRegionSslPolicyRequest.verify|verify} messages.
+                     * @param message SetIamPolicyRegionSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.ISetIamPolicyRegionSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SetIamPolicyRegionSslPolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SetIamPolicyRegionSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.SetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Decodes a SetIamPolicyRegionSslPolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SetIamPolicyRegionSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.SetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Verifies a SetIamPolicyRegionSslPolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SetIamPolicyRegionSslPolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SetIamPolicyRegionSslPolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.SetIamPolicyRegionSslPolicyRequest;
+
+                    /**
+                     * Creates a plain object from a SetIamPolicyRegionSslPolicyRequest message. Also converts values to other types if specified.
+                     * @param message SetIamPolicyRegionSslPolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.SetIamPolicyRegionSslPolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SetIamPolicyRegionSslPolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SetIamPolicyRegionSslPolicyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a SetIamPolicyReservationBlockRequest. */
                 interface ISetIamPolicyReservationBlockRequest {
 
@@ -208521,6 +209736,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SetIamPolicySnapshotRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SetIamPolicySslPolicyRequest. */
+                interface ISetIamPolicySslPolicyRequest {
+
+                    /** SetIamPolicySslPolicyRequest globalSetPolicyRequestResource */
+                    globalSetPolicyRequestResource?: (google.cloud.compute.v1.IGlobalSetPolicyRequest|null);
+
+                    /** SetIamPolicySslPolicyRequest project */
+                    project?: (string|null);
+
+                    /** SetIamPolicySslPolicyRequest resource */
+                    resource?: (string|null);
+                }
+
+                /** Represents a SetIamPolicySslPolicyRequest. */
+                class SetIamPolicySslPolicyRequest implements ISetIamPolicySslPolicyRequest {
+
+                    /**
+                     * Constructs a new SetIamPolicySslPolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.ISetIamPolicySslPolicyRequest);
+
+                    /** SetIamPolicySslPolicyRequest globalSetPolicyRequestResource. */
+                    public globalSetPolicyRequestResource?: (google.cloud.compute.v1.IGlobalSetPolicyRequest|null);
+
+                    /** SetIamPolicySslPolicyRequest project. */
+                    public project: string;
+
+                    /** SetIamPolicySslPolicyRequest resource. */
+                    public resource: string;
+
+                    /**
+                     * Creates a new SetIamPolicySslPolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SetIamPolicySslPolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.ISetIamPolicySslPolicyRequest): google.cloud.compute.v1.SetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Encodes the specified SetIamPolicySslPolicyRequest message. Does not implicitly {@link google.cloud.compute.v1.SetIamPolicySslPolicyRequest.verify|verify} messages.
+                     * @param message SetIamPolicySslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.ISetIamPolicySslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SetIamPolicySslPolicyRequest message, length delimited. Does not implicitly {@link google.cloud.compute.v1.SetIamPolicySslPolicyRequest.verify|verify} messages.
+                     * @param message SetIamPolicySslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.ISetIamPolicySslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SetIamPolicySslPolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SetIamPolicySslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.SetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Decodes a SetIamPolicySslPolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SetIamPolicySslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.SetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Verifies a SetIamPolicySslPolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SetIamPolicySslPolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SetIamPolicySslPolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.SetIamPolicySslPolicyRequest;
+
+                    /**
+                     * Creates a plain object from a SetIamPolicySslPolicyRequest message. Also converts values to other types if specified.
+                     * @param message SetIamPolicySslPolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.SetIamPolicySslPolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SetIamPolicySslPolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SetIamPolicySslPolicyRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -236978,6 +238302,121 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a TestIamPermissionsRegionSslPolicyRequest. */
+                interface ITestIamPermissionsRegionSslPolicyRequest {
+
+                    /** TestIamPermissionsRegionSslPolicyRequest project */
+                    project?: (string|null);
+
+                    /** TestIamPermissionsRegionSslPolicyRequest region */
+                    region?: (string|null);
+
+                    /** TestIamPermissionsRegionSslPolicyRequest resource */
+                    resource?: (string|null);
+
+                    /** TestIamPermissionsRegionSslPolicyRequest testPermissionsRequestResource */
+                    testPermissionsRequestResource?: (google.cloud.compute.v1.ITestPermissionsRequest|null);
+                }
+
+                /** Represents a TestIamPermissionsRegionSslPolicyRequest. */
+                class TestIamPermissionsRegionSslPolicyRequest implements ITestIamPermissionsRegionSslPolicyRequest {
+
+                    /**
+                     * Constructs a new TestIamPermissionsRegionSslPolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.ITestIamPermissionsRegionSslPolicyRequest);
+
+                    /** TestIamPermissionsRegionSslPolicyRequest project. */
+                    public project: string;
+
+                    /** TestIamPermissionsRegionSslPolicyRequest region. */
+                    public region: string;
+
+                    /** TestIamPermissionsRegionSslPolicyRequest resource. */
+                    public resource: string;
+
+                    /** TestIamPermissionsRegionSslPolicyRequest testPermissionsRequestResource. */
+                    public testPermissionsRequestResource?: (google.cloud.compute.v1.ITestPermissionsRequest|null);
+
+                    /**
+                     * Creates a new TestIamPermissionsRegionSslPolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns TestIamPermissionsRegionSslPolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.ITestIamPermissionsRegionSslPolicyRequest): google.cloud.compute.v1.TestIamPermissionsRegionSslPolicyRequest;
+
+                    /**
+                     * Encodes the specified TestIamPermissionsRegionSslPolicyRequest message. Does not implicitly {@link google.cloud.compute.v1.TestIamPermissionsRegionSslPolicyRequest.verify|verify} messages.
+                     * @param message TestIamPermissionsRegionSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.ITestIamPermissionsRegionSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified TestIamPermissionsRegionSslPolicyRequest message, length delimited. Does not implicitly {@link google.cloud.compute.v1.TestIamPermissionsRegionSslPolicyRequest.verify|verify} messages.
+                     * @param message TestIamPermissionsRegionSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.ITestIamPermissionsRegionSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a TestIamPermissionsRegionSslPolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns TestIamPermissionsRegionSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.TestIamPermissionsRegionSslPolicyRequest;
+
+                    /**
+                     * Decodes a TestIamPermissionsRegionSslPolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns TestIamPermissionsRegionSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.TestIamPermissionsRegionSslPolicyRequest;
+
+                    /**
+                     * Verifies a TestIamPermissionsRegionSslPolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a TestIamPermissionsRegionSslPolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns TestIamPermissionsRegionSslPolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.TestIamPermissionsRegionSslPolicyRequest;
+
+                    /**
+                     * Creates a plain object from a TestIamPermissionsRegionSslPolicyRequest message. Also converts values to other types if specified.
+                     * @param message TestIamPermissionsRegionSslPolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.TestIamPermissionsRegionSslPolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this TestIamPermissionsRegionSslPolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for TestIamPermissionsRegionSslPolicyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a TestIamPermissionsReservationBlockRequest. */
                 interface ITestIamPermissionsReservationBlockRequest {
 
@@ -237777,6 +239216,115 @@ export namespace google {
 
                     /**
                      * Gets the default type url for TestIamPermissionsSnapshotRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a TestIamPermissionsSslPolicyRequest. */
+                interface ITestIamPermissionsSslPolicyRequest {
+
+                    /** TestIamPermissionsSslPolicyRequest project */
+                    project?: (string|null);
+
+                    /** TestIamPermissionsSslPolicyRequest resource */
+                    resource?: (string|null);
+
+                    /** TestIamPermissionsSslPolicyRequest testPermissionsRequestResource */
+                    testPermissionsRequestResource?: (google.cloud.compute.v1.ITestPermissionsRequest|null);
+                }
+
+                /** Represents a TestIamPermissionsSslPolicyRequest. */
+                class TestIamPermissionsSslPolicyRequest implements ITestIamPermissionsSslPolicyRequest {
+
+                    /**
+                     * Constructs a new TestIamPermissionsSslPolicyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.ITestIamPermissionsSslPolicyRequest);
+
+                    /** TestIamPermissionsSslPolicyRequest project. */
+                    public project: string;
+
+                    /** TestIamPermissionsSslPolicyRequest resource. */
+                    public resource: string;
+
+                    /** TestIamPermissionsSslPolicyRequest testPermissionsRequestResource. */
+                    public testPermissionsRequestResource?: (google.cloud.compute.v1.ITestPermissionsRequest|null);
+
+                    /**
+                     * Creates a new TestIamPermissionsSslPolicyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns TestIamPermissionsSslPolicyRequest instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.ITestIamPermissionsSslPolicyRequest): google.cloud.compute.v1.TestIamPermissionsSslPolicyRequest;
+
+                    /**
+                     * Encodes the specified TestIamPermissionsSslPolicyRequest message. Does not implicitly {@link google.cloud.compute.v1.TestIamPermissionsSslPolicyRequest.verify|verify} messages.
+                     * @param message TestIamPermissionsSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.ITestIamPermissionsSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified TestIamPermissionsSslPolicyRequest message, length delimited. Does not implicitly {@link google.cloud.compute.v1.TestIamPermissionsSslPolicyRequest.verify|verify} messages.
+                     * @param message TestIamPermissionsSslPolicyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.ITestIamPermissionsSslPolicyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a TestIamPermissionsSslPolicyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns TestIamPermissionsSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.TestIamPermissionsSslPolicyRequest;
+
+                    /**
+                     * Decodes a TestIamPermissionsSslPolicyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns TestIamPermissionsSslPolicyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.TestIamPermissionsSslPolicyRequest;
+
+                    /**
+                     * Verifies a TestIamPermissionsSslPolicyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a TestIamPermissionsSslPolicyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns TestIamPermissionsSslPolicyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.TestIamPermissionsSslPolicyRequest;
+
+                    /**
+                     * Creates a plain object from a TestIamPermissionsSslPolicyRequest message. Also converts values to other types if specified.
+                     * @param message TestIamPermissionsSslPolicyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.TestIamPermissionsSslPolicyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this TestIamPermissionsSslPolicyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for TestIamPermissionsSslPolicyRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -239229,6 +240777,7 @@ export namespace google {
                     /** MaintenanceReasons enum. */
                     enum MaintenanceReasons {
                         UNDEFINED_MAINTENANCE_REASONS = 0,
+                        FAILURE_CUSTOMER_REPORTED = 42889343,
                         FAILURE_DISK = 8573778,
                         FAILURE_GPU = 467876919,
                         FAILURE_GPU_MULTIPLE_FAULTY_HOSTS_CUSTOMER_REPORTED = 223284959,
@@ -243725,6 +245274,9 @@ export namespace google {
                     /** UrlMap selfLink */
                     selfLink?: (string|null);
 
+                    /** UrlMap status */
+                    status?: (google.cloud.compute.v1.IUrlMapStatus|null);
+
                     /** UrlMap tests */
                     tests?: (google.cloud.compute.v1.IUrlMapTest[]|null);
                 }
@@ -243782,6 +245334,9 @@ export namespace google {
 
                     /** UrlMap selfLink. */
                     public selfLink?: (string|null);
+
+                    /** UrlMap status. */
+                    public status?: (google.cloud.compute.v1.IUrlMapStatus|null);
 
                     /** UrlMap tests. */
                     public tests: google.cloud.compute.v1.IUrlMapTest[];
@@ -243991,6 +245546,109 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an UrlMapQuotaUsage. */
+                interface IUrlMapQuotaUsage {
+
+                    /** UrlMapQuotaUsage forwardingRules */
+                    forwardingRules?: (number|null);
+
+                    /** UrlMapQuotaUsage units */
+                    units?: (number|Long|string|null);
+                }
+
+                /** Represents an UrlMapQuotaUsage. */
+                class UrlMapQuotaUsage implements IUrlMapQuotaUsage {
+
+                    /**
+                     * Constructs a new UrlMapQuotaUsage.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IUrlMapQuotaUsage);
+
+                    /** UrlMapQuotaUsage forwardingRules. */
+                    public forwardingRules?: (number|null);
+
+                    /** UrlMapQuotaUsage units. */
+                    public units?: (number|Long|string|null);
+
+                    /**
+                     * Creates a new UrlMapQuotaUsage instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UrlMapQuotaUsage instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IUrlMapQuotaUsage): google.cloud.compute.v1.UrlMapQuotaUsage;
+
+                    /**
+                     * Encodes the specified UrlMapQuotaUsage message. Does not implicitly {@link google.cloud.compute.v1.UrlMapQuotaUsage.verify|verify} messages.
+                     * @param message UrlMapQuotaUsage message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IUrlMapQuotaUsage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UrlMapQuotaUsage message, length delimited. Does not implicitly {@link google.cloud.compute.v1.UrlMapQuotaUsage.verify|verify} messages.
+                     * @param message UrlMapQuotaUsage message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IUrlMapQuotaUsage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UrlMapQuotaUsage message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UrlMapQuotaUsage
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.UrlMapQuotaUsage;
+
+                    /**
+                     * Decodes an UrlMapQuotaUsage message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UrlMapQuotaUsage
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.UrlMapQuotaUsage;
+
+                    /**
+                     * Verifies an UrlMapQuotaUsage message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UrlMapQuotaUsage message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UrlMapQuotaUsage
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.UrlMapQuotaUsage;
+
+                    /**
+                     * Creates a plain object from an UrlMapQuotaUsage message. Also converts values to other types if specified.
+                     * @param message UrlMapQuotaUsage
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.UrlMapQuotaUsage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UrlMapQuotaUsage to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UrlMapQuotaUsage
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of an UrlMapReference. */
                 interface IUrlMapReference {
 
@@ -244082,6 +245740,103 @@ export namespace google {
 
                     /**
                      * Gets the default type url for UrlMapReference
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UrlMapStatus. */
+                interface IUrlMapStatus {
+
+                    /** UrlMapStatus quotaUsage */
+                    quotaUsage?: (google.cloud.compute.v1.IUrlMapQuotaUsage|null);
+                }
+
+                /** Represents an UrlMapStatus. */
+                class UrlMapStatus implements IUrlMapStatus {
+
+                    /**
+                     * Constructs a new UrlMapStatus.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.compute.v1.IUrlMapStatus);
+
+                    /** UrlMapStatus quotaUsage. */
+                    public quotaUsage?: (google.cloud.compute.v1.IUrlMapQuotaUsage|null);
+
+                    /**
+                     * Creates a new UrlMapStatus instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UrlMapStatus instance
+                     */
+                    public static create(properties?: google.cloud.compute.v1.IUrlMapStatus): google.cloud.compute.v1.UrlMapStatus;
+
+                    /**
+                     * Encodes the specified UrlMapStatus message. Does not implicitly {@link google.cloud.compute.v1.UrlMapStatus.verify|verify} messages.
+                     * @param message UrlMapStatus message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.compute.v1.IUrlMapStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UrlMapStatus message, length delimited. Does not implicitly {@link google.cloud.compute.v1.UrlMapStatus.verify|verify} messages.
+                     * @param message UrlMapStatus message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.compute.v1.IUrlMapStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UrlMapStatus message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UrlMapStatus
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.compute.v1.UrlMapStatus;
+
+                    /**
+                     * Decodes an UrlMapStatus message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UrlMapStatus
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.compute.v1.UrlMapStatus;
+
+                    /**
+                     * Verifies an UrlMapStatus message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UrlMapStatus message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UrlMapStatus
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.compute.v1.UrlMapStatus;
+
+                    /**
+                     * Creates a plain object from an UrlMapStatus message. Also converts values to other types if specified.
+                     * @param message UrlMapStatus
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.compute.v1.UrlMapStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UrlMapStatus to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UrlMapStatus
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -244333,6 +246088,9 @@ export namespace google {
                     /** UrlMapValidationResult loadSucceeded */
                     loadSucceeded?: (boolean|null);
 
+                    /** UrlMapValidationResult quotaUsage */
+                    quotaUsage?: (google.cloud.compute.v1.IUrlMapQuotaUsage|null);
+
                     /** UrlMapValidationResult testFailures */
                     testFailures?: (google.cloud.compute.v1.ITestFailure[]|null);
 
@@ -244354,6 +246112,9 @@ export namespace google {
 
                     /** UrlMapValidationResult loadSucceeded. */
                     public loadSucceeded?: (boolean|null);
+
+                    /** UrlMapValidationResult quotaUsage. */
+                    public quotaUsage?: (google.cloud.compute.v1.IUrlMapQuotaUsage|null);
 
                     /** UrlMapValidationResult testFailures. */
                     public testFailures: google.cloud.compute.v1.ITestFailure[];
@@ -251332,6 +253093,9 @@ export namespace google {
 
                     /** WireProperties faultResponse */
                     faultResponse?: (string|null);
+
+                    /** WireProperties flowManagement */
+                    flowManagement?: (string|null);
                 }
 
                 /** Represents a WireProperties. */
@@ -251351,6 +253115,9 @@ export namespace google {
 
                     /** WireProperties faultResponse. */
                     public faultResponse?: (string|null);
+
+                    /** WireProperties flowManagement. */
+                    public flowManagement?: (string|null);
 
                     /**
                      * Creates a new WireProperties instance using the specified properties.
@@ -251444,6 +253211,13 @@ export namespace google {
                         UNDEFINED_FAULT_RESPONSE = 0,
                         DISABLE_PORT = 287086488,
                         NONE = 2402104
+                    }
+
+                    /** FlowManagement enum. */
+                    enum FlowManagement {
+                        UNDEFINED_FLOW_MANAGEMENT = 0,
+                        DYNAMIC_PATH = 243852357,
+                        FIXED_PATH = 74947120
                     }
                 }
 
@@ -251679,6 +253453,9 @@ export namespace google {
 
                     /** WorkloadIdentityConfig identityCertificateEnabled */
                     identityCertificateEnabled?: (boolean|null);
+
+                    /** WorkloadIdentityConfig identityType */
+                    identityType?: (string|null);
                 }
 
                 /** Represents a WorkloadIdentityConfig. */
@@ -251695,6 +253472,9 @@ export namespace google {
 
                     /** WorkloadIdentityConfig identityCertificateEnabled. */
                     public identityCertificateEnabled?: (boolean|null);
+
+                    /** WorkloadIdentityConfig identityType. */
+                    public identityType?: (string|null);
 
                     /**
                      * Creates a new WorkloadIdentityConfig instance using the specified properties.
@@ -251772,6 +253552,17 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace WorkloadIdentityConfig {
+
+                    /** IdentityType enum. */
+                    enum IdentityType {
+                        UNDEFINED_IDENTITY_TYPE = 0,
+                        AGENT_IDENTITY = 71547096,
+                        IDENTITY_TYPE_UNSPECIFIED = 157537011,
+                        SERVICE_ACCOUNT = 178301539
+                    }
                 }
 
                 /** Properties of a XpnHostList. */
@@ -269971,6 +271762,20 @@ export namespace google {
                     public get(request: google.cloud.compute.v1.IGetRegionSslPolicyRequest): Promise<google.cloud.compute.v1.SslPolicy>;
 
                     /**
+                     * Calls GetIamPolicy.
+                     * @param request GetIamPolicyRegionSslPolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Policy
+                     */
+                    public getIamPolicy(request: google.cloud.compute.v1.IGetIamPolicyRegionSslPolicyRequest, callback: google.cloud.compute.v1.RegionSslPolicies.GetIamPolicyCallback): void;
+
+                    /**
+                     * Calls GetIamPolicy.
+                     * @param request GetIamPolicyRegionSslPolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getIamPolicy(request: google.cloud.compute.v1.IGetIamPolicyRegionSslPolicyRequest): Promise<google.cloud.compute.v1.Policy>;
+
+                    /**
                      * Calls Insert.
                      * @param request InsertRegionSslPolicyRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -270025,6 +271830,34 @@ export namespace google {
                      * @returns Promise
                      */
                     public patch(request: google.cloud.compute.v1.IPatchRegionSslPolicyRequest): Promise<google.cloud.compute.v1.Operation>;
+
+                    /**
+                     * Calls SetIamPolicy.
+                     * @param request SetIamPolicyRegionSslPolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Policy
+                     */
+                    public setIamPolicy(request: google.cloud.compute.v1.ISetIamPolicyRegionSslPolicyRequest, callback: google.cloud.compute.v1.RegionSslPolicies.SetIamPolicyCallback): void;
+
+                    /**
+                     * Calls SetIamPolicy.
+                     * @param request SetIamPolicyRegionSslPolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public setIamPolicy(request: google.cloud.compute.v1.ISetIamPolicyRegionSslPolicyRequest): Promise<google.cloud.compute.v1.Policy>;
+
+                    /**
+                     * Calls TestIamPermissions.
+                     * @param request TestIamPermissionsRegionSslPolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and TestPermissionsResponse
+                     */
+                    public testIamPermissions(request: google.cloud.compute.v1.ITestIamPermissionsRegionSslPolicyRequest, callback: google.cloud.compute.v1.RegionSslPolicies.TestIamPermissionsCallback): void;
+
+                    /**
+                     * Calls TestIamPermissions.
+                     * @param request TestIamPermissionsRegionSslPolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public testIamPermissions(request: google.cloud.compute.v1.ITestIamPermissionsRegionSslPolicyRequest): Promise<google.cloud.compute.v1.TestPermissionsResponse>;
                 }
 
                 namespace RegionSslPolicies {
@@ -270042,6 +271875,13 @@ export namespace google {
                      * @param [response] SslPolicy
                      */
                     type GetCallback = (error: (Error|null), response?: google.cloud.compute.v1.SslPolicy) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.compute.v1.RegionSslPolicies|getIamPolicy}.
+                     * @param error Error, if any
+                     * @param [response] Policy
+                     */
+                    type GetIamPolicyCallback = (error: (Error|null), response?: google.cloud.compute.v1.Policy) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.compute.v1.RegionSslPolicies|insert}.
@@ -270070,6 +271910,20 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type PatchCallback = (error: (Error|null), response?: google.cloud.compute.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.compute.v1.RegionSslPolicies|setIamPolicy}.
+                     * @param error Error, if any
+                     * @param [response] Policy
+                     */
+                    type SetIamPolicyCallback = (error: (Error|null), response?: google.cloud.compute.v1.Policy) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.compute.v1.RegionSslPolicies|testIamPermissions}.
+                     * @param error Error, if any
+                     * @param [response] TestPermissionsResponse
+                     */
+                    type TestIamPermissionsCallback = (error: (Error|null), response?: google.cloud.compute.v1.TestPermissionsResponse) => void;
                 }
 
                 /** Represents a RegionTargetHttpProxies */
@@ -273621,6 +275475,20 @@ export namespace google {
                     public get(request: google.cloud.compute.v1.IGetSslPolicyRequest): Promise<google.cloud.compute.v1.SslPolicy>;
 
                     /**
+                     * Calls GetIamPolicy.
+                     * @param request GetIamPolicySslPolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Policy
+                     */
+                    public getIamPolicy(request: google.cloud.compute.v1.IGetIamPolicySslPolicyRequest, callback: google.cloud.compute.v1.SslPolicies.GetIamPolicyCallback): void;
+
+                    /**
+                     * Calls GetIamPolicy.
+                     * @param request GetIamPolicySslPolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getIamPolicy(request: google.cloud.compute.v1.IGetIamPolicySslPolicyRequest): Promise<google.cloud.compute.v1.Policy>;
+
+                    /**
                      * Calls Insert.
                      * @param request InsertSslPolicyRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -273675,6 +275543,34 @@ export namespace google {
                      * @returns Promise
                      */
                     public patch(request: google.cloud.compute.v1.IPatchSslPolicyRequest): Promise<google.cloud.compute.v1.Operation>;
+
+                    /**
+                     * Calls SetIamPolicy.
+                     * @param request SetIamPolicySslPolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Policy
+                     */
+                    public setIamPolicy(request: google.cloud.compute.v1.ISetIamPolicySslPolicyRequest, callback: google.cloud.compute.v1.SslPolicies.SetIamPolicyCallback): void;
+
+                    /**
+                     * Calls SetIamPolicy.
+                     * @param request SetIamPolicySslPolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public setIamPolicy(request: google.cloud.compute.v1.ISetIamPolicySslPolicyRequest): Promise<google.cloud.compute.v1.Policy>;
+
+                    /**
+                     * Calls TestIamPermissions.
+                     * @param request TestIamPermissionsSslPolicyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and TestPermissionsResponse
+                     */
+                    public testIamPermissions(request: google.cloud.compute.v1.ITestIamPermissionsSslPolicyRequest, callback: google.cloud.compute.v1.SslPolicies.TestIamPermissionsCallback): void;
+
+                    /**
+                     * Calls TestIamPermissions.
+                     * @param request TestIamPermissionsSslPolicyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public testIamPermissions(request: google.cloud.compute.v1.ITestIamPermissionsSslPolicyRequest): Promise<google.cloud.compute.v1.TestPermissionsResponse>;
                 }
 
                 namespace SslPolicies {
@@ -273699,6 +275595,13 @@ export namespace google {
                      * @param [response] SslPolicy
                      */
                     type GetCallback = (error: (Error|null), response?: google.cloud.compute.v1.SslPolicy) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.compute.v1.SslPolicies|getIamPolicy}.
+                     * @param error Error, if any
+                     * @param [response] Policy
+                     */
+                    type GetIamPolicyCallback = (error: (Error|null), response?: google.cloud.compute.v1.Policy) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.compute.v1.SslPolicies|insert}.
@@ -273727,6 +275630,20 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type PatchCallback = (error: (Error|null), response?: google.cloud.compute.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.compute.v1.SslPolicies|setIamPolicy}.
+                     * @param error Error, if any
+                     * @param [response] Policy
+                     */
+                    type SetIamPolicyCallback = (error: (Error|null), response?: google.cloud.compute.v1.Policy) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.compute.v1.SslPolicies|testIamPermissions}.
+                     * @param error Error, if any
+                     * @param [response] TestPermissionsResponse
+                     */
+                    type TestIamPermissionsCallback = (error: (Error|null), response?: google.cloud.compute.v1.TestPermissionsResponse) => void;
                 }
 
                 /** Represents a StoragePoolTypes */

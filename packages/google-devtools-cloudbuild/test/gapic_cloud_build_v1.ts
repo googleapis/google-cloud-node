@@ -25,7 +25,13 @@ import * as cloudbuildModule from '../src';
 
 import {PassThrough} from 'stream';
 
-import {protobuf, LROperation, operationsProtos} from 'google-gax';
+import {
+  protobuf,
+  LROperation,
+  operationsProtos,
+  IamProtos,
+  LocationProtos,
+} from 'google-gax';
 
 // Dynamically loaded proto JSON is needed to get the type information
 // to fill in default values for request objects
@@ -1075,6 +1081,322 @@ describe('v1.CloudBuildClient', () => {
     });
   });
 
+  describe('receiveGitHubDotComWebhook', () => {
+    it('invokes receiveGitHubDotComWebhook without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.receiveGitHubDotComWebhook =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.receiveGitHubDotComWebhook(request);
+      assert.deepStrictEqual(response, expectedResponse);
+    });
+
+    it('invokes receiveGitHubDotComWebhook without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.receiveGitHubDotComWebhook =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.receiveGitHubDotComWebhook(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.protobuf.IEmpty | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+    });
+
+    it('invokes receiveGitHubDotComWebhook with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedError = new Error('expected');
+      client.innerApiCalls.receiveGitHubDotComWebhook = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.receiveGitHubDotComWebhook(request),
+        expectedError,
+      );
+    });
+
+    it('invokes receiveGitHubDotComWebhook with closed client', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.receiveGitHubDotComWebhook(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('receiveRegionalWebhook', () => {
+    it('invokes receiveRegionalWebhook without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RegionalWebhookRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.devtools.cloudbuild.v1.RegionalWebhookRequest',
+        ['location'],
+      );
+      request.location = defaultValue1;
+      const expectedHeaderRequestParams = `location=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.receiveRegionalWebhook =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.receiveRegionalWebhook(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.receiveRegionalWebhook as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.receiveRegionalWebhook as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes receiveRegionalWebhook without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RegionalWebhookRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.devtools.cloudbuild.v1.RegionalWebhookRequest',
+        ['location'],
+      );
+      request.location = defaultValue1;
+      const expectedHeaderRequestParams = `location=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.receiveRegionalWebhook =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.receiveRegionalWebhook(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.protobuf.IEmpty | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.receiveRegionalWebhook as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.receiveRegionalWebhook as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes receiveRegionalWebhook with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RegionalWebhookRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.devtools.cloudbuild.v1.RegionalWebhookRequest',
+        ['location'],
+      );
+      request.location = defaultValue1;
+      const expectedHeaderRequestParams = `location=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.receiveRegionalWebhook = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.receiveRegionalWebhook(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.receiveRegionalWebhook as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.receiveRegionalWebhook as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes receiveRegionalWebhook with closed client', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RegionalWebhookRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.devtools.cloudbuild.v1.RegionalWebhookRequest',
+        ['location'],
+      );
+      request.location = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.receiveRegionalWebhook(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('receiveWebhook', () => {
+    it('invokes receiveWebhook without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.receiveWebhook = stubSimpleCall(expectedResponse);
+      const [response] = await client.receiveWebhook(request);
+      assert.deepStrictEqual(response, expectedResponse);
+    });
+
+    it('invokes receiveWebhook without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.receiveWebhook =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.receiveWebhook(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.protobuf.IEmpty | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+    });
+
+    it('invokes receiveWebhook with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedError = new Error('expected');
+      client.innerApiCalls.receiveWebhook = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.receiveWebhook(request), expectedError);
+    });
+
+    it('invokes receiveWebhook with closed client', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.WebhookRequest(),
+      );
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.receiveWebhook(request), expectedError);
+    });
+  });
+
   describe('receiveTriggerWebhook', () => {
     it('invokes receiveTriggerWebhook without error', async () => {
       const client = new cloudbuildModule.v1.CloudBuildClient({
@@ -1249,6 +1571,531 @@ describe('v1.CloudBuildClient', () => {
       });
       await assert.rejects(
         client.receiveTriggerWebhook(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('getBitbucketServerConfig', () => {
+    it('invokes getBitbucketServerConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+      );
+      client.innerApiCalls.getBitbucketServerConfig =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getBitbucketServerConfig(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getBitbucketServerConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+      );
+      client.innerApiCalls.getBitbucketServerConfig =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getBitbucketServerConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getBitbucketServerConfig with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getBitbucketServerConfig = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getBitbucketServerConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getBitbucketServerConfig with closed client', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getBitbucketServerConfig(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('removeBitbucketServerConnectedRepository', () => {
+    it('invokes removeBitbucketServerConnectedRepository without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.config =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.removeBitbucketServerConnectedRepository =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.removeBitbucketServerConnectedRepository(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .removeBitbucketServerConnectedRepository as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .removeBitbucketServerConnectedRepository as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes removeBitbucketServerConnectedRepository without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.config =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.removeBitbucketServerConnectedRepository =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.removeBitbucketServerConnectedRepository(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.protobuf.IEmpty | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .removeBitbucketServerConnectedRepository as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .removeBitbucketServerConnectedRepository as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes removeBitbucketServerConnectedRepository with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.config =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.removeBitbucketServerConnectedRepository =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.removeBitbucketServerConnectedRepository(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .removeBitbucketServerConnectedRepository as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .removeBitbucketServerConnectedRepository as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes removeBitbucketServerConnectedRepository with closed client', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.config =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.removeBitbucketServerConnectedRepository(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('getGitHubEnterpriseConfig', () => {
+    it('invokes getGitHubEnterpriseConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig(),
+      );
+      client.innerApiCalls.getGitHubEnterpriseConfig =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getGitHubEnterpriseConfig(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getGitHubEnterpriseConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig(),
+      );
+      client.innerApiCalls.getGitHubEnterpriseConfig =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getGitHubEnterpriseConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getGitHubEnterpriseConfig with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getGitHubEnterpriseConfig = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getGitHubEnterpriseConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getGitHubEnterpriseConfig with closed client', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getGitHubEnterpriseConfig(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('listGitHubEnterpriseConfigs', () => {
+    it('invokes listGitHubEnterpriseConfigs without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse(),
+      );
+      client.innerApiCalls.listGitHubEnterpriseConfigs =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listGitHubEnterpriseConfigs(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listGitHubEnterpriseConfigs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listGitHubEnterpriseConfigs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listGitHubEnterpriseConfigs without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse(),
+      );
+      client.innerApiCalls.listGitHubEnterpriseConfigs =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listGitHubEnterpriseConfigs(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.devtools.cloudbuild.v1.IListGithubEnterpriseConfigsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listGitHubEnterpriseConfigs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listGitHubEnterpriseConfigs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listGitHubEnterpriseConfigs with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listGitHubEnterpriseConfigs = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listGitHubEnterpriseConfigs(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listGitHubEnterpriseConfigs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listGitHubEnterpriseConfigs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listGitHubEnterpriseConfigs with closed client', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.listGitHubEnterpriseConfigs(request),
         expectedError,
       );
     });
@@ -2211,6 +3058,1341 @@ describe('v1.CloudBuildClient', () => {
       );
       await assert.rejects(
         client.checkRunBuildTriggerProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('createBitbucketServerConfig', () => {
+    it('invokes createBitbucketServerConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createBitbucketServerConfig =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.createBitbucketServerConfig(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createBitbucketServerConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createBitbucketServerConfig =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createBitbucketServerConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+              protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateBitbucketServerConfigOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createBitbucketServerConfig with call error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createBitbucketServerConfig = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.createBitbucketServerConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createBitbucketServerConfig with LRO error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createBitbucketServerConfig = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.createBitbucketServerConfig(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkCreateBitbucketServerConfigProgress without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkCreateBitbucketServerConfigProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkCreateBitbucketServerConfigProgress with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkCreateBitbucketServerConfigProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateBitbucketServerConfig', () => {
+    it('invokes updateBitbucketServerConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest(),
+      );
+      request.bitbucketServerConfig = {};
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.bitbucketServerConfig.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateBitbucketServerConfig =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateBitbucketServerConfig(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateBitbucketServerConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest(),
+      );
+      request.bitbucketServerConfig = {};
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.bitbucketServerConfig.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateBitbucketServerConfig =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateBitbucketServerConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+              protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateBitbucketServerConfigOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateBitbucketServerConfig with call error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest(),
+      );
+      request.bitbucketServerConfig = {};
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.bitbucketServerConfig.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateBitbucketServerConfig = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateBitbucketServerConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateBitbucketServerConfig with LRO error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest(),
+      );
+      request.bitbucketServerConfig = {};
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.bitbucketServerConfig.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateBitbucketServerConfig = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateBitbucketServerConfig(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateBitbucketServerConfigProgress without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateBitbucketServerConfigProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateBitbucketServerConfigProgress with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateBitbucketServerConfigProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('deleteBitbucketServerConfig', () => {
+    it('invokes deleteBitbucketServerConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteBitbucketServerConfig =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.deleteBitbucketServerConfig(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteBitbucketServerConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteBitbucketServerConfig =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteBitbucketServerConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.protobuf.IEmpty,
+              protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteBitbucketServerConfigOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteBitbucketServerConfig with call error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteBitbucketServerConfig = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.deleteBitbucketServerConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteBitbucketServerConfig with LRO error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.name =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteBitbucketServerConfig = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.deleteBitbucketServerConfig(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteBitbucketServerConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDeleteBitbucketServerConfigProgress without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkDeleteBitbucketServerConfigProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDeleteBitbucketServerConfigProgress with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDeleteBitbucketServerConfigProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('batchCreateBitbucketServerConnectedRepositories', () => {
+    it('invokes batchCreateBitbucketServerConnectedRepositories without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.batchCreateBitbucketServerConnectedRepositories =
+        stubLongRunningCall(expectedResponse);
+      const [operation] =
+        await client.batchCreateBitbucketServerConnectedRepositories(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateBitbucketServerConnectedRepositories without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.batchCreateBitbucketServerConnectedRepositories =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchCreateBitbucketServerConnectedRepositories(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+              protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponse,
+        protos.google.devtools.cloudbuild.v1.IBatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateBitbucketServerConnectedRepositories with call error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchCreateBitbucketServerConnectedRepositories =
+        stubLongRunningCall(undefined, expectedError);
+      await assert.rejects(
+        client.batchCreateBitbucketServerConnectedRepositories(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateBitbucketServerConnectedRepositories with LRO error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchCreateBitbucketServerConnectedRepositories =
+        stubLongRunningCall(undefined, undefined, expectedError);
+      const [operation] =
+        await client.batchCreateBitbucketServerConnectedRepositories(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .batchCreateBitbucketServerConnectedRepositories as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkBatchCreateBitbucketServerConnectedRepositoriesProgress without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkBatchCreateBitbucketServerConnectedRepositoriesProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkBatchCreateBitbucketServerConnectedRepositoriesProgress with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkBatchCreateBitbucketServerConnectedRepositoriesProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('createGitHubEnterpriseConfig', () => {
+    it('invokes createGitHubEnterpriseConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createGitHubEnterpriseConfig =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.createGitHubEnterpriseConfig(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createGitHubEnterpriseConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createGitHubEnterpriseConfig =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createGitHubEnterpriseConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+              protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.ICreateGitHubEnterpriseConfigOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createGitHubEnterpriseConfig with call error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createGitHubEnterpriseConfig = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.createGitHubEnterpriseConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createGitHubEnterpriseConfig with LRO error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createGitHubEnterpriseConfig = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.createGitHubEnterpriseConfig(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkCreateGitHubEnterpriseConfigProgress without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkCreateGitHubEnterpriseConfigProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkCreateGitHubEnterpriseConfigProgress with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkCreateGitHubEnterpriseConfigProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateGitHubEnterpriseConfig', () => {
+    it('invokes updateGitHubEnterpriseConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest(),
+      );
+      request.githubEnterpriseConfig = {};
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.githubEnterpriseConfig.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGitHubEnterpriseConfig =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateGitHubEnterpriseConfig(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGitHubEnterpriseConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest(),
+      );
+      request.githubEnterpriseConfig = {};
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.githubEnterpriseConfig.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGitHubEnterpriseConfig =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateGitHubEnterpriseConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+              protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.devtools.cloudbuild.v1.IGitHubEnterpriseConfig,
+        protos.google.devtools.cloudbuild.v1.IUpdateGitHubEnterpriseConfigOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGitHubEnterpriseConfig with call error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest(),
+      );
+      request.githubEnterpriseConfig = {};
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.githubEnterpriseConfig.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGitHubEnterpriseConfig = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateGitHubEnterpriseConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGitHubEnterpriseConfig with LRO error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest(),
+      );
+      request.githubEnterpriseConfig = {};
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.githubEnterpriseConfig.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGitHubEnterpriseConfig = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateGitHubEnterpriseConfig(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateGitHubEnterpriseConfigProgress without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateGitHubEnterpriseConfigProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateGitHubEnterpriseConfigProgress with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateGitHubEnterpriseConfigProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('deleteGitHubEnterpriseConfig', () => {
+    it('invokes deleteGitHubEnterpriseConfig without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteGitHubEnterpriseConfig =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.deleteGitHubEnterpriseConfig(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteGitHubEnterpriseConfig without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteGitHubEnterpriseConfig =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteGitHubEnterpriseConfig(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.protobuf.IEmpty,
+              protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.devtools.cloudbuild.v1.IDeleteGitHubEnterpriseConfigOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteGitHubEnterpriseConfig with call error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteGitHubEnterpriseConfig = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.deleteGitHubEnterpriseConfig(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteGitHubEnterpriseConfig with LRO error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/githubEnterpriseConfigs/*
+      request.name =
+        'projects/value/locations/value/githubEnterpriseConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteGitHubEnterpriseConfig = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.deleteGitHubEnterpriseConfig(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGitHubEnterpriseConfig as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDeleteGitHubEnterpriseConfigProgress without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkDeleteGitHubEnterpriseConfigProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDeleteGitHubEnterpriseConfigProgress with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDeleteGitHubEnterpriseConfigProgress(''),
         expectedError,
       );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
@@ -3364,6 +5546,695 @@ describe('v1.CloudBuildClient', () => {
     });
   });
 
+  describe('listBitbucketServerConfigs', () => {
+    it('invokes listBitbucketServerConfigs without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+      ];
+      client.innerApiCalls.listBitbucketServerConfigs =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listBitbucketServerConfigs(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listBitbucketServerConfigs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listBitbucketServerConfigs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listBitbucketServerConfigs without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+      ];
+      client.innerApiCalls.listBitbucketServerConfigs =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listBitbucketServerConfigs(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              | protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig[]
+              | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listBitbucketServerConfigs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listBitbucketServerConfigs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listBitbucketServerConfigs with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listBitbucketServerConfigs = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listBitbucketServerConfigs(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listBitbucketServerConfigs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listBitbucketServerConfigs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listBitbucketServerConfigsStream without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+      ];
+      client.descriptors.page.listBitbucketServerConfigs.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listBitbucketServerConfigsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.devtools.cloudbuild.v1.BitbucketServerConfig[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.devtools.cloudbuild.v1.BitbucketServerConfig,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listBitbucketServerConfigs, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listBitbucketServerConfigsStream with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.descriptors.page.listBitbucketServerConfigs.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listBitbucketServerConfigsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.devtools.cloudbuild.v1.BitbucketServerConfig[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.devtools.cloudbuild.v1.BitbucketServerConfig,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listBitbucketServerConfigs, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listBitbucketServerConfigs without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerConfig(),
+        ),
+      ];
+      client.descriptors.page.listBitbucketServerConfigs.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig[] =
+        [];
+      const iterable = client.listBitbucketServerConfigsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listBitbucketServerConfigs with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest(),
+      );
+      // path template: projects/*/locations/{location=*}
+      request.parent = 'projects/value/locations/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.descriptors.page.listBitbucketServerConfigs.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listBitbucketServerConfigsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.devtools.cloudbuild.v1.IBitbucketServerConfig[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerConfigs
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listBitbucketServerRepositories', () => {
+    it('invokes listBitbucketServerRepositories without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+      ];
+      client.innerApiCalls.listBitbucketServerRepositories =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listBitbucketServerRepositories(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listBitbucketServerRepositories as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listBitbucketServerRepositories as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listBitbucketServerRepositories without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+      ];
+      client.innerApiCalls.listBitbucketServerRepositories =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listBitbucketServerRepositories(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              | protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository[]
+              | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listBitbucketServerRepositories as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listBitbucketServerRepositories as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listBitbucketServerRepositories with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listBitbucketServerRepositories = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listBitbucketServerRepositories(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listBitbucketServerRepositories as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listBitbucketServerRepositories as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listBitbucketServerRepositoriesStream without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+      ];
+      client.descriptors.page.listBitbucketServerRepositories.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listBitbucketServerRepositoriesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.devtools.cloudbuild.v1.BitbucketServerRepository[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.devtools.cloudbuild.v1.BitbucketServerRepository,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listBitbucketServerRepositories,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listBitbucketServerRepositoriesStream with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.descriptors.page.listBitbucketServerRepositories.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listBitbucketServerRepositoriesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.devtools.cloudbuild.v1.BitbucketServerRepository[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.devtools.cloudbuild.v1.BitbucketServerRepository,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listBitbucketServerRepositories,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listBitbucketServerRepositories without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+        generateSampleMessage(
+          new protos.google.devtools.cloudbuild.v1.BitbucketServerRepository(),
+        ),
+      ];
+      client.descriptors.page.listBitbucketServerRepositories.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository[] =
+        [];
+      const iterable = client.listBitbucketServerRepositoriesAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listBitbucketServerRepositories with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest(),
+      );
+      // path template: projects/*/locations/{location=*}/bitbucketServerConfigs/*
+      request.parent =
+        'projects/value/locations/value/bitbucketServerConfigs/value';
+      const expectedHeaderRequestParams = 'location=value';
+      const expectedError = new Error('expected');
+      client.descriptors.page.listBitbucketServerRepositories.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listBitbucketServerRepositoriesAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.devtools.cloudbuild.v1.IBitbucketServerRepository[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listBitbucketServerRepositories
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
   describe('listWorkerPools', () => {
     it('invokes listWorkerPools without error', async () => {
       const client = new cloudbuildModule.v1.CloudBuildClient({
@@ -3668,8 +6539,1031 @@ describe('v1.CloudBuildClient', () => {
       );
     });
   });
+  describe('getIamPolicy', () => {
+    it('invokes getIamPolicy without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.GetIamPolicyRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new IamProtos.google.iam.v1.Policy(),
+      );
+      client.iamClient.getIamPolicy = stubSimpleCall(expectedResponse);
+      const response = await client.getIamPolicy(request, expectedOptions);
+      assert.deepStrictEqual(response, [expectedResponse]);
+      assert(
+        (client.iamClient.getIamPolicy as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+    it('invokes getIamPolicy without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.GetIamPolicyRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new IamProtos.google.iam.v1.Policy(),
+      );
+      client.iamClient.getIamPolicy = sinon
+        .stub()
+        .callsArgWith(2, null, expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client
+          .getIamPolicy(
+            request,
+            expectedOptions,
+            (
+              err?: Error | null,
+              result?: IamProtos.google.iam.v1.Policy | null,
+            ) => {
+              if (err) {
+                reject(err);
+              } else {
+                resolve(result);
+              }
+            },
+          )
+          .catch(err => {
+            throw err;
+          });
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      assert((client.iamClient.getIamPolicy as SinonStub).getCall(0));
+    });
+    it('invokes getIamPolicy with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.GetIamPolicyRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedError = new Error('expected');
+      client.iamClient.getIamPolicy = stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.getIamPolicy(request, expectedOptions),
+        expectedError,
+      );
+      assert(
+        (client.iamClient.getIamPolicy as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+  });
+  describe('setIamPolicy', () => {
+    it('invokes setIamPolicy without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.SetIamPolicyRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new IamProtos.google.iam.v1.Policy(),
+      );
+      client.iamClient.setIamPolicy = stubSimpleCall(expectedResponse);
+      const response = await client.setIamPolicy(request, expectedOptions);
+      assert.deepStrictEqual(response, [expectedResponse]);
+      assert(
+        (client.iamClient.setIamPolicy as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+    it('invokes setIamPolicy without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.SetIamPolicyRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new IamProtos.google.iam.v1.Policy(),
+      );
+      client.iamClient.setIamPolicy = sinon
+        .stub()
+        .callsArgWith(2, null, expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client
+          .setIamPolicy(
+            request,
+            expectedOptions,
+            (
+              err?: Error | null,
+              result?: IamProtos.google.iam.v1.Policy | null,
+            ) => {
+              if (err) {
+                reject(err);
+              } else {
+                resolve(result);
+              }
+            },
+          )
+          .catch(err => {
+            throw err;
+          });
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      assert((client.iamClient.setIamPolicy as SinonStub).getCall(0));
+    });
+    it('invokes setIamPolicy with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.SetIamPolicyRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedError = new Error('expected');
+      client.iamClient.setIamPolicy = stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.setIamPolicy(request, expectedOptions),
+        expectedError,
+      );
+      assert(
+        (client.iamClient.setIamPolicy as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+  });
+  describe('testIamPermissions', () => {
+    it('invokes testIamPermissions without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.TestIamPermissionsRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new IamProtos.google.iam.v1.TestIamPermissionsResponse(),
+      );
+      client.iamClient.testIamPermissions = stubSimpleCall(expectedResponse);
+      const response = await client.testIamPermissions(
+        request,
+        expectedOptions,
+      );
+      assert.deepStrictEqual(response, [expectedResponse]);
+      assert(
+        (client.iamClient.testIamPermissions as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+    it('invokes testIamPermissions without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.TestIamPermissionsRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new IamProtos.google.iam.v1.TestIamPermissionsResponse(),
+      );
+      client.iamClient.testIamPermissions = sinon
+        .stub()
+        .callsArgWith(2, null, expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client
+          .testIamPermissions(
+            request,
+            expectedOptions,
+            (
+              err?: Error | null,
+              result?: IamProtos.google.iam.v1.TestIamPermissionsResponse | null,
+            ) => {
+              if (err) {
+                reject(err);
+              } else {
+                resolve(result);
+              }
+            },
+          )
+          .catch(err => {
+            throw err;
+          });
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      assert((client.iamClient.testIamPermissions as SinonStub).getCall(0));
+    });
+    it('invokes testIamPermissions with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new IamProtos.google.iam.v1.TestIamPermissionsRequest(),
+      );
+      request.resource = '';
+      const expectedHeaderRequestParams = 'resource=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedError = new Error('expected');
+      client.iamClient.testIamPermissions = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.testIamPermissions(request, expectedOptions),
+        expectedError,
+      );
+      assert(
+        (client.iamClient.testIamPermissions as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+  });
+  describe('getLocation', () => {
+    it('invokes getLocation without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new LocationProtos.google.cloud.location.GetLocationRequest(),
+      );
+      request.name = '';
+      const expectedHeaderRequestParams = 'name=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new LocationProtos.google.cloud.location.Location(),
+      );
+      client.locationsClient.getLocation = stubSimpleCall(expectedResponse);
+      const response = await client.getLocation(request, expectedOptions);
+      assert.deepStrictEqual(response, [expectedResponse]);
+      assert(
+        (client.locationsClient.getLocation as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+    it('invokes getLocation without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new LocationProtos.google.cloud.location.GetLocationRequest(),
+      );
+      request.name = '';
+      const expectedHeaderRequestParams = 'name=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedResponse = generateSampleMessage(
+        new LocationProtos.google.cloud.location.Location(),
+      );
+      client.locationsClient.getLocation = sinon
+        .stub()
+        .callsArgWith(2, null, expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getLocation(
+          request,
+          expectedOptions,
+          (
+            err?: Error | null,
+            result?: LocationProtos.google.cloud.location.ILocation | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      assert((client.locationsClient.getLocation as SinonStub).getCall(0));
+    });
+    it('invokes getLocation with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new LocationProtos.google.cloud.location.GetLocationRequest(),
+      );
+      request.name = '';
+      const expectedHeaderRequestParams = 'name=';
+      const expectedOptions = {
+        otherArgs: {
+          headers: {
+            'x-goog-request-params': expectedHeaderRequestParams,
+          },
+        },
+      };
+      const expectedError = new Error('expected');
+      client.locationsClient.getLocation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getLocation(request, expectedOptions),
+        expectedError,
+      );
+      assert(
+        (client.locationsClient.getLocation as SinonStub)
+          .getCall(0)
+          .calledWith(request, expectedOptions, undefined),
+      );
+    });
+  });
+  describe('listLocationsAsync', () => {
+    it('uses async iteration with listLocations without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new LocationProtos.google.cloud.location.ListLocationsRequest(),
+      );
+      request.name = '';
+      const expectedHeaderRequestParams = 'name=';
+      const expectedResponse = [
+        generateSampleMessage(
+          new LocationProtos.google.cloud.location.Location(),
+        ),
+        generateSampleMessage(
+          new LocationProtos.google.cloud.location.Location(),
+        ),
+        generateSampleMessage(
+          new LocationProtos.google.cloud.location.Location(),
+        ),
+      ];
+      client.locationsClient.descriptors.page.listLocations.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: LocationProtos.google.cloud.location.ILocation[] = [];
+      const iterable = client.listLocationsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.locationsClient.descriptors.page.listLocations
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.locationsClient.descriptors.page.listLocations
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+    it('uses async iteration with listLocations with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new LocationProtos.google.cloud.location.ListLocationsRequest(),
+      );
+      request.name = '';
+      const expectedHeaderRequestParams = 'name=';
+      const expectedError = new Error('expected');
+      client.locationsClient.descriptors.page.listLocations.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listLocationsAsync(request);
+      await assert.rejects(async () => {
+        const responses: LocationProtos.google.cloud.location.ILocation[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.locationsClient.descriptors.page.listLocations
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.locationsClient.descriptors.page.listLocations
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+  describe('getOperation', () => {
+    it('invokes getOperation without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.GetOperationRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const response = await client.getOperation(request);
+      assert.deepStrictEqual(response, [expectedResponse]);
+      assert(
+        (client.operationsClient.getOperation as SinonStub)
+          .getCall(0)
+          .calledWith(request),
+      );
+    });
+    it('invokes getOperation without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.GetOperationRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      client.operationsClient.getOperation = sinon
+        .stub()
+        .callsArgWith(2, null, expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.operationsClient
+          .getOperation(
+            request,
+            undefined,
+            (
+              err?: Error | null,
+              result?: operationsProtos.google.longrunning.Operation | null,
+            ) => {
+              if (err) {
+                reject(err);
+              } else {
+                resolve(result);
+              }
+            },
+          )
+          .catch(err => {
+            throw err;
+          });
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+    it('invokes getOperation with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.GetOperationRequest(),
+      );
+      const expectedError = new Error('expected');
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(async () => {
+        await client.getOperation(request);
+      }, expectedError);
+      assert(
+        (client.operationsClient.getOperation as SinonStub)
+          .getCall(0)
+          .calledWith(request),
+      );
+    });
+  });
+  describe('cancelOperation', () => {
+    it('invokes cancelOperation without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.CancelOperationRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.operationsClient.cancelOperation =
+        stubSimpleCall(expectedResponse);
+      const response = await client.cancelOperation(request);
+      assert.deepStrictEqual(response, [expectedResponse]);
+      assert(
+        (client.operationsClient.cancelOperation as SinonStub)
+          .getCall(0)
+          .calledWith(request),
+      );
+    });
+    it('invokes cancelOperation without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.CancelOperationRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.operationsClient.cancelOperation = sinon
+        .stub()
+        .callsArgWith(2, null, expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.operationsClient
+          .cancelOperation(
+            request,
+            undefined,
+            (
+              err?: Error | null,
+              result?: protos.google.protobuf.Empty | null,
+            ) => {
+              if (err) {
+                reject(err);
+              } else {
+                resolve(result);
+              }
+            },
+          )
+          .catch(err => {
+            throw err;
+          });
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      assert((client.operationsClient.cancelOperation as SinonStub).getCall(0));
+    });
+    it('invokes cancelOperation with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.CancelOperationRequest(),
+      );
+      const expectedError = new Error('expected');
+      client.operationsClient.cancelOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(async () => {
+        await client.cancelOperation(request);
+      }, expectedError);
+      assert(
+        (client.operationsClient.cancelOperation as SinonStub)
+          .getCall(0)
+          .calledWith(request),
+      );
+    });
+  });
+  describe('deleteOperation', () => {
+    it('invokes deleteOperation without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.DeleteOperationRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.operationsClient.deleteOperation =
+        stubSimpleCall(expectedResponse);
+      const response = await client.deleteOperation(request);
+      assert.deepStrictEqual(response, [expectedResponse]);
+      assert(
+        (client.operationsClient.deleteOperation as SinonStub)
+          .getCall(0)
+          .calledWith(request),
+      );
+    });
+    it('invokes deleteOperation without error using callback', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.DeleteOperationRequest(),
+      );
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.operationsClient.deleteOperation = sinon
+        .stub()
+        .callsArgWith(2, null, expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.operationsClient
+          .deleteOperation(
+            request,
+            undefined,
+            (
+              err?: Error | null,
+              result?: protos.google.protobuf.Empty | null,
+            ) => {
+              if (err) {
+                reject(err);
+              } else {
+                resolve(result);
+              }
+            },
+          )
+          .catch(err => {
+            throw err;
+          });
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      assert((client.operationsClient.deleteOperation as SinonStub).getCall(0));
+    });
+    it('invokes deleteOperation with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.DeleteOperationRequest(),
+      );
+      const expectedError = new Error('expected');
+      client.operationsClient.deleteOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(async () => {
+        await client.deleteOperation(request);
+      }, expectedError);
+      assert(
+        (client.operationsClient.deleteOperation as SinonStub)
+          .getCall(0)
+          .calledWith(request),
+      );
+    });
+  });
+  describe('listOperationsAsync', () => {
+    it('uses async iteration with listOperations without error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.ListOperationsRequest(),
+      );
+      const expectedResponse = [
+        generateSampleMessage(
+          new operationsProtos.google.longrunning.ListOperationsResponse(),
+        ),
+        generateSampleMessage(
+          new operationsProtos.google.longrunning.ListOperationsResponse(),
+        ),
+        generateSampleMessage(
+          new operationsProtos.google.longrunning.ListOperationsResponse(),
+        ),
+      ];
+      client.operationsClient.descriptor.listOperations.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: operationsProtos.google.longrunning.IOperation[] = [];
+      const iterable = client.operationsClient.listOperationsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.operationsClient.descriptor.listOperations
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+    });
+    it('uses async iteration with listOperations with error', async () => {
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new operationsProtos.google.longrunning.ListOperationsRequest(),
+      );
+      const expectedError = new Error('expected');
+      client.operationsClient.descriptor.listOperations.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.operationsClient.listOperationsAsync(request);
+      await assert.rejects(async () => {
+        const responses: operationsProtos.google.longrunning.IOperation[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.operationsClient.descriptor.listOperations
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+    });
+  });
 
   describe('Path templates', () => {
+    describe('bitbucketServerConfig', async () => {
+      const fakePath = '/rendered/path/bitbucketServerConfig';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        config: 'configValue',
+      };
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.bitbucketServerConfigPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.bitbucketServerConfigPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('bitbucketServerConfigPath', () => {
+        const result = client.bitbucketServerConfigPath(
+          'projectValue',
+          'locationValue',
+          'configValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.bitbucketServerConfigPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromBitbucketServerConfigName', () => {
+        const result =
+          client.matchProjectFromBitbucketServerConfigName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.bitbucketServerConfigPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromBitbucketServerConfigName', () => {
+        const result =
+          client.matchLocationFromBitbucketServerConfigName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.bitbucketServerConfigPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchConfigFromBitbucketServerConfigName', () => {
+        const result =
+          client.matchConfigFromBitbucketServerConfigName(fakePath);
+        assert.strictEqual(result, 'configValue');
+        assert(
+          (
+            client.pathTemplates.bitbucketServerConfigPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('bitbucketServerRepository', async () => {
+      const fakePath = '/rendered/path/bitbucketServerRepository';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        config: 'configValue',
+        repo: 'repoValue',
+      };
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.bitbucketServerRepositoryPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.bitbucketServerRepositoryPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('bitbucketServerRepositoryPath', () => {
+        const result = client.bitbucketServerRepositoryPath(
+          'projectValue',
+          'locationValue',
+          'configValue',
+          'repoValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.bitbucketServerRepositoryPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromBitbucketServerRepositoryName', () => {
+        const result =
+          client.matchProjectFromBitbucketServerRepositoryName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.bitbucketServerRepositoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromBitbucketServerRepositoryName', () => {
+        const result =
+          client.matchLocationFromBitbucketServerRepositoryName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.bitbucketServerRepositoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchConfigFromBitbucketServerRepositoryName', () => {
+        const result =
+          client.matchConfigFromBitbucketServerRepositoryName(fakePath);
+        assert.strictEqual(result, 'configValue');
+        assert(
+          (
+            client.pathTemplates.bitbucketServerRepositoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchRepoFromBitbucketServerRepositoryName', () => {
+        const result =
+          client.matchRepoFromBitbucketServerRepositoryName(fakePath);
+        assert.strictEqual(result, 'repoValue');
+        assert(
+          (
+            client.pathTemplates.bitbucketServerRepositoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('cryptoKey', async () => {
       const fakePath = '/rendered/path/cryptoKey';
       const expectedParameters = {
@@ -3801,6 +7695,99 @@ describe('v1.CloudBuildClient', () => {
         assert(
           (
             client.pathTemplates.defaultServiceAccountPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('gitRepositoryLink', async () => {
+      const fakePath = '/rendered/path/gitRepositoryLink';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        connection: 'connectionValue',
+        git_repository_link: 'gitRepositoryLinkValue',
+      };
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.gitRepositoryLinkPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.gitRepositoryLinkPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('gitRepositoryLinkPath', () => {
+        const result = client.gitRepositoryLinkPath(
+          'projectValue',
+          'locationValue',
+          'connectionValue',
+          'gitRepositoryLinkValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.gitRepositoryLinkPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromGitRepositoryLinkName', () => {
+        const result = client.matchProjectFromGitRepositoryLinkName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.gitRepositoryLinkPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromGitRepositoryLinkName', () => {
+        const result = client.matchLocationFromGitRepositoryLinkName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.gitRepositoryLinkPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchConnectionFromGitRepositoryLinkName', () => {
+        const result =
+          client.matchConnectionFromGitRepositoryLinkName(fakePath);
+        assert.strictEqual(result, 'connectionValue');
+        assert(
+          (
+            client.pathTemplates.gitRepositoryLinkPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchGitRepositoryLinkFromGitRepositoryLinkName', () => {
+        const result =
+          client.matchGitRepositoryLinkFromGitRepositoryLinkName(fakePath);
+        assert.strictEqual(result, 'gitRepositoryLinkValue');
+        assert(
+          (
+            client.pathTemplates.gitRepositoryLinkPathTemplate
               .match as SinonStub
           )
             .getCall(-1)
@@ -4401,6 +8388,55 @@ describe('v1.CloudBuildClient', () => {
         assert.strictEqual(result, 'repositoryValue');
         assert(
           (client.pathTemplates.repositoryPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('secret', async () => {
+      const fakePath = '/rendered/path/secret';
+      const expectedParameters = {
+        project: 'projectValue',
+        secret: 'secretValue',
+      };
+      const client = new cloudbuildModule.v1.CloudBuildClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.secretPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.secretPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('secretPath', () => {
+        const result = client.secretPath('projectValue', 'secretValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.secretPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSecretName', () => {
+        const result = client.matchProjectFromSecretName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.secretPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSecretFromSecretName', () => {
+        const result = client.matchSecretFromSecretName(fakePath);
+        assert.strictEqual(result, 'secretValue');
+        assert(
+          (client.pathTemplates.secretPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

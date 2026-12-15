@@ -23,6 +23,8 @@ import type {
   CallOptions,
   Descriptors,
   ClientOptions,
+  GrpcClientOptions,
+  LROperation,
   PaginationCallback,
   GaxCall,
   LocationsClient,
@@ -69,6 +71,7 @@ export class ApiHubClient {
   innerApiCalls: {[name: string]: Function};
   locationsClient: LocationsClient;
   pathTemplates: {[name: string]: gax.PathTemplate};
+  operationsClient: gax.OperationsClient;
   apiHubStub?: Promise<{[name: string]: Function}>;
 
   /**
@@ -215,6 +218,9 @@ export class ApiHubClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -321,6 +327,71 @@ export class ApiHubClient {
         'nextPageToken',
         'externalApis',
       ),
+      retrieveApiViews: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'apiViews',
+      ),
+    };
+
+    const protoFilesRoot = this._gaxModule.protobufFromJSON(jsonProtos);
+    // This API contains "long-running operations", which return a
+    // an Operation object that allows for tracking of the operation,
+    // rather than holding a request open.
+    const lroOptions: GrpcClientOptions = {
+      auth: this.auth,
+      grpc: 'grpc' in this._gaxGrpc ? this._gaxGrpc.grpc : undefined,
+    };
+    if (opts.fallback) {
+      lroOptions.protoJson = protoFilesRoot;
+      lroOptions.httpRules = [
+        {
+          selector: 'google.cloud.location.Locations.GetLocation',
+          get: '/v1/{name=projects/*/locations/*}',
+        },
+        {
+          selector: 'google.cloud.location.Locations.ListLocations',
+          get: '/v1/{name=projects/*}/locations',
+        },
+        {
+          selector: 'google.longrunning.Operations.CancelOperation',
+          post: '/v1/{name=projects/*/locations/*/operations/*}:cancel',
+          body: '*',
+        },
+        {
+          selector: 'google.longrunning.Operations.DeleteOperation',
+          delete: '/v1/{name=projects/*/locations/*/operations/*}',
+        },
+        {
+          selector: 'google.longrunning.Operations.GetOperation',
+          get: '/v1/{name=projects/*/locations/*/operations/*}',
+        },
+        {
+          selector: 'google.longrunning.Operations.ListOperations',
+          get: '/v1/{name=projects/*/locations/*}/operations',
+        },
+      ];
+    }
+    this.operationsClient = this._gaxModule
+      .lro(lroOptions)
+      .operationsClient(opts);
+    const configureAndDeployServerResponse = protoFilesRoot.lookup(
+      '.google.cloud.apihub.v1.ConfigureAndDeployServerResponse',
+    ) as gax.protobuf.Type;
+    const configureAndDeployServerMetadata = protoFilesRoot.lookup(
+      '.google.cloud.apihub.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+
+    this.descriptors.longrunning = {
+      configureAndDeployServer: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        configureAndDeployServerResponse.decode.bind(
+          configureAndDeployServerResponse,
+        ),
+        configureAndDeployServerMetadata.decode.bind(
+          configureAndDeployServerMetadata,
+        ),
+      ),
     };
 
     // Put together the default options sent with requests.
@@ -386,6 +457,7 @@ export class ApiHubClient {
       'createSpec',
       'getSpec',
       'getSpecContents',
+      'fetchAdditionalSpecContent',
       'listSpecs',
       'updateSpec',
       'deleteSpec',
@@ -411,6 +483,8 @@ export class ApiHubClient {
       'updateExternalApi',
       'deleteExternalApi',
       'listExternalApis',
+      'retrieveApiViews',
+      'configureAndDeployServer',
     ];
     for (const methodName of apiHubStubMethods) {
       const callPromise = this.apiHubStub.then(
@@ -427,7 +501,10 @@ export class ApiHubClient {
         },
       );
 
-      const descriptor = this.descriptors.page[methodName] || undefined;
+      const descriptor =
+        this.descriptors.page[methodName] ||
+        this.descriptors.longrunning[methodName] ||
+        undefined;
       const apiCall = this._gaxModule.createApiCall(
         callPromise,
         this._defaults[methodName],
@@ -503,7 +580,11 @@ export class ApiHubClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -802,6 +883,7 @@ export class ApiHubClient {
    * * {@link protos.google.cloud.apihub.v1.Api.maturity_level|maturity_level}
    * * {@link protos.google.cloud.apihub.v1.Api.api_style|api_style}
    * * {@link protos.google.cloud.apihub.v1.Api.attributes|attributes}
+   * * {@link protos.google.cloud.apihub.v1.Api.fingerprint|fingerprint}
    *
    * The
    * {@link protos.google.cloud.apihub.v1.UpdateApiRequest.update_mask|update_mask}
@@ -2042,6 +2124,153 @@ export class ApiHubClient {
       });
   }
   /**
+   * Fetch additional spec content.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the spec whose contents need to be retrieved.
+   *   Format:
+   *   `projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}`
+   * @param {google.cloud.apihub.v1.SpecContentType} [request.specContentType]
+   *   Optional. The type of the spec contents to be retrieved.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.apihub.v1.FetchAdditionalSpecContentResponse|FetchAdditionalSpecContentResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/api_hub.fetch_additional_spec_content.js</caption>
+   * region_tag:apihub_v1_generated_ApiHub_FetchAdditionalSpecContent_async
+   */
+  fetchAdditionalSpecContent(
+    request?: protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+      (
+        | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  fetchAdditionalSpecContent(
+    request: protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+      | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  fetchAdditionalSpecContent(
+    request: protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest,
+    callback: Callback<
+      protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+      | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  fetchAdditionalSpecContent(
+    request?: protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+          | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+      | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+      (
+        | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('fetchAdditionalSpecContent request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+          | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('fetchAdditionalSpecContent response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .fetchAdditionalSpecContent(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse,
+          (
+            | protos.google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('fetchAdditionalSpecContent response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
    * Update spec. The following fields in the
    * {@link protos.google.cloud.apihub.v1.Spec|spec} can be updated:
    *
@@ -2195,7 +2424,7 @@ export class ApiHubClient {
   /**
    * Delete a spec.
    * Deleting a spec will also delete the associated operations from the
-   * version.
+   * version and remove any links between the spec and deployments.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -2343,7 +2572,7 @@ export class ApiHubClient {
    *   This value should be 4-500 characters, overall resource name which
    *   will be of format
    *   `projects/{project}/locations/{location}/apis/{api}/versions/{version}/operations/{operation}`,
-   *   its length is limited to 700 characters, and valid characters are
+   *   its length is limited to 1000 characters, and valid characters are
    *   /{@link protos.A-Z|a-z}[0-9]-_/.
    * @param {google.cloud.apihub.v1.ApiOperation} request.apiOperation
    *   Required. The operation resource to create.
@@ -2615,6 +2844,18 @@ export class ApiHubClient {
    * * {@link protos.ApiOperation.details.http_operation.method|details.http_operation.method}
    * * {@link protos.ApiOperation.details.deprecated|details.deprecated}
    * * {@link protos.google.cloud.apihub.v1.ApiOperation.attributes|attributes}
+   * * {@link protos.ApiOperation.details.mcp_tool.title|details.mcp_tool.title}
+   * * {@link protos.ApiOperation.details.mcp_tool.description|details.mcp_tool.description}
+   * * {@link protos.ApiOperation.details.mcp_tool.input_schema|details.mcp_tool.input_schema}
+   * * {@link protos.ApiOperation.details.mcp_tool.output_schema|details.mcp_tool.output_schema}
+   * * {@link protos.ApiOperation.details.input_schema|details.input_schema}
+   * * {@link protos.ApiOperation.details.output_schema|details.output_schema}
+   * * {@link protos.ApiOperation.details.mcp_tool.annotations.title|details.mcp_tool.annotations.title}
+   * * {@link protos.ApiOperation.details.mcp_tool.annotations.read_only_hint|details.mcp_tool.annotations.read_only_hint}
+   * * {@link protos.ApiOperation.details.mcp_tool.annotations.destructive_hint|details.mcp_tool.annotations.destructive_hint}
+   * * {@link protos.ApiOperation.details.mcp_tool.annotations.idempotent_hint|details.mcp_tool.annotations.idempotent_hint}
+   * * {@link protos.ApiOperation.details.mcp_tool.annotations.open_world_hint|details.mcp_tool.annotations.open_world_hint}
+   * * {@link protos.ApiOperation.details.mcp_tool.annotations.additional_hints|details.mcp_tool.annotations.additional_hints}
    *
    * The
    * {@link protos.google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask|update_mask}
@@ -2767,6 +3008,8 @@ export class ApiHubClient {
    * Delete an operation in an API version and we can delete only the
    * operations created via create API. If the operation was created by parsing
    * the spec, then it can be deleted by editing or deleting the spec.
+   * Deleting an operation will also remove any links between the operation and
+   * deployments.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -3459,7 +3702,9 @@ export class ApiHubClient {
       });
   }
   /**
-   * Delete a deployment resource in the API hub.
+   * Deletes a deployment resource in the API hub. A deployment can only be
+   * deleted after its links to any versions, specs, and API operations have
+   * been removed.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -4719,6 +4964,181 @@ export class ApiHubClient {
   }
 
   /**
+   * Configures and deploys a given server config for given target. Currently
+   * this API supports only deploying MCP server in Apigee X. For mcp server
+   * deployment in apigee X, if there is already a mcp proxy deployed, then this
+   * method will try to overwrite it by creating new revision i.e. all existing
+   * tools will be removed and new set of tools will be deployed.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.apihub.v1.McpServerConfig} request.mcpServerConfig
+   *   MCP (Model Context Protocol) server configuration.
+   * @param {string} request.parent
+   *   Required. Format: `projects/{project}/locations/{location}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/api_hub.configure_and_deploy_server.js</caption>
+   * region_tag:apihub_v1_generated_ApiHub_ConfigureAndDeployServer_async
+   */
+  configureAndDeployServer(
+    request?: protos.google.cloud.apihub.v1.IConfigureAndDeployServerRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  configureAndDeployServer(
+    request: protos.google.cloud.apihub.v1.IConfigureAndDeployServerRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  configureAndDeployServer(
+    request: protos.google.cloud.apihub.v1.IConfigureAndDeployServerRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  configureAndDeployServer(
+    request?: protos.google.cloud.apihub.v1.IConfigureAndDeployServerRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+            protos.google.cloud.apihub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+            protos.google.cloud.apihub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('configureAndDeployServer response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('configureAndDeployServer request %j', request);
+    return this.innerApiCalls
+      .configureAndDeployServer(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.apihub.v1.IConfigureAndDeployServerResponse,
+            protos.google.cloud.apihub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('configureAndDeployServer response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `configureAndDeployServer()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/api_hub.configure_and_deploy_server.js</caption>
+   * region_tag:apihub_v1_generated_ApiHub_ConfigureAndDeployServer_async
+   */
+  async checkConfigureAndDeployServerProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.apihub.v1.ConfigureAndDeployServerResponse,
+      protos.google.cloud.apihub.v1.OperationMetadata
+    >
+  > {
+    this._log.info('configureAndDeployServer long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.configureAndDeployServer,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.apihub.v1.ConfigureAndDeployServerResponse,
+      protos.google.cloud.apihub.v1.OperationMetadata
+    >;
+  }
+  /**
    * List API resources in the API hub.
    *
    * @param {Object} request
@@ -4804,6 +5224,12 @@ export class ApiHubClient {
    *   `name = \"projects/test-project-id/locations/test-location-id/apis/api-1\"`
    *   provided the parent is
    *   `projects/test-project-id/locations/test-location-id`.
+   *
+   *   Another supported filter function is `plugins(source_metadata)`. This
+   *   function filters for resources that are associated with a specific plugin.
+   *   For example, `plugins(source_metadata) :
+   *   "projects/test-project-id/locations/test-location-id/plugins/test-plugin-id"`
+   *   will return resources sourced from the given plugin.
    *
    *   Expressions are combined with either `AND` logic operator or `OR` logical
    *   operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -5041,6 +5467,12 @@ export class ApiHubClient {
    *   provided the parent is
    *   `projects/test-project-id/locations/test-location-id`.
    *
+   *   Another supported filter function is `plugins(source_metadata)`. This
+   *   function filters for resources that are associated with a specific plugin.
+   *   For example, `plugins(source_metadata) :
+   *   "projects/test-project-id/locations/test-location-id/plugins/test-plugin-id"`
+   *   will return resources sourced from the given plugin.
+   *
    *   Expressions are combined with either `AND` logic operator or `OR` logical
    *   operator but not both of them together i.e. only one of the `AND` or `OR`
    *   operator can be used throughout the filter string and both the operators
@@ -5209,6 +5641,12 @@ export class ApiHubClient {
    *   `name = \"projects/test-project-id/locations/test-location-id/apis/api-1\"`
    *   provided the parent is
    *   `projects/test-project-id/locations/test-location-id`.
+   *
+   *   Another supported filter function is `plugins(source_metadata)`. This
+   *   function filters for resources that are associated with a specific plugin.
+   *   For example, `plugins(source_metadata) :
+   *   "projects/test-project-id/locations/test-location-id/plugins/test-plugin-id"`
+   *   will return resources sourced from the given plugin.
    *
    *   Expressions are combined with either `AND` logic operator or `OR` logical
    *   operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -8222,6 +8660,244 @@ export class ApiHubClient {
       callSettings,
     ) as AsyncIterable<protos.google.cloud.apihub.v1.IExternalApi>;
   }
+  /**
+   * Retrieve API views.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource name.
+   *   Format: `projects/{project}/locations/{location}`.
+   * @param {string} [request.filter]
+   *   Optional. The filter expression.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of results to return. Default to 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `RetrieveApiViews`
+   *   call. Provide this to retrieve the subsequent page.
+   * @param {google.cloud.apihub.v1.ApiViewType} request.view
+   *   Required. The view type to return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.apihub.v1.ApiView|ApiView}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `retrieveApiViewsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  retrieveApiViews(
+    request?: protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.apihub.v1.IApiView[],
+      protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest | null,
+      protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse,
+    ]
+  >;
+  retrieveApiViews(
+    request: protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+      | protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse
+      | null
+      | undefined,
+      protos.google.cloud.apihub.v1.IApiView
+    >,
+  ): void;
+  retrieveApiViews(
+    request: protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+      | protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse
+      | null
+      | undefined,
+      protos.google.cloud.apihub.v1.IApiView
+    >,
+  ): void;
+  retrieveApiViews(
+    request?: protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+          | protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse
+          | null
+          | undefined,
+          protos.google.cloud.apihub.v1.IApiView
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+      | protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse
+      | null
+      | undefined,
+      protos.google.cloud.apihub.v1.IApiView
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.apihub.v1.IApiView[],
+      protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest | null,
+      protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+          | protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse
+          | null
+          | undefined,
+          protos.google.cloud.apihub.v1.IApiView
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('retrieveApiViews values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('retrieveApiViews request %j', request);
+    return this.innerApiCalls
+      .retrieveApiViews(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.apihub.v1.IApiView[],
+          protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest | null,
+          protos.google.cloud.apihub.v1.IRetrieveApiViewsResponse,
+        ]) => {
+          this._log.debug('retrieveApiViews values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `retrieveApiViews`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource name.
+   *   Format: `projects/{project}/locations/{location}`.
+   * @param {string} [request.filter]
+   *   Optional. The filter expression.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of results to return. Default to 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `RetrieveApiViews`
+   *   call. Provide this to retrieve the subsequent page.
+   * @param {google.cloud.apihub.v1.ApiViewType} request.view
+   *   Required. The view type to return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.apihub.v1.ApiView|ApiView} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `retrieveApiViewsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  retrieveApiViewsStream(
+    request?: protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['retrieveApiViews'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('retrieveApiViews stream %j', request);
+    return this.descriptors.page.retrieveApiViews.createStream(
+      this.innerApiCalls.retrieveApiViews as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `retrieveApiViews`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource name.
+   *   Format: `projects/{project}/locations/{location}`.
+   * @param {string} [request.filter]
+   *   Optional. The filter expression.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of results to return. Default to 100.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `RetrieveApiViews`
+   *   call. Provide this to retrieve the subsequent page.
+   * @param {google.cloud.apihub.v1.ApiViewType} request.view
+   *   Required. The view type to return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.apihub.v1.ApiView|ApiView}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/api_hub.retrieve_api_views.js</caption>
+   * region_tag:apihub_v1_generated_ApiHub_RetrieveApiViews_async
+   */
+  retrieveApiViewsAsync(
+    request?: protos.google.cloud.apihub.v1.IRetrieveApiViewsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.apihub.v1.IApiView> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['retrieveApiViews'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('retrieveApiViews iterate %j', request);
+    return this.descriptors.page.retrieveApiViews.asyncIterate(
+      this.innerApiCalls['retrieveApiViews'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.apihub.v1.IApiView>;
+  }
 
   /**
    * Gets information about a location.
@@ -8300,9 +8976,281 @@ export class ApiHubClient {
     return this.locationsClient.listLocationsAsync(request, options);
   }
 
+  /**
+   * Gets the latest state of a long-running operation.  Clients can use this
+   * method to poll the operation result at intervals as recommended by the API
+   * service.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation resource.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   *   e.g, timeout, retries, paginations, etc. See {@link
+   *   https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions}
+   *   for the details.
+   * @param {function(?Error, ?Object)=} callback
+   *   The function which will be called with the result of the API call.
+   *
+   *   The second parameter to the callback is an object representing
+   *   {@link google.longrunning.Operation | google.longrunning.Operation}.
+   * @return {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   * {@link google.longrunning.Operation | google.longrunning.Operation}.
+   * The promise has a method named "cancel" which cancels the ongoing API call.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * const name = '';
+   * const [response] = await client.getOperation({name});
+   * // doThingsWith(response)
+   * ```
+   */
+  getOperation(
+    request: protos.google.longrunning.GetOperationRequest,
+    optionsOrCallback?:
+      | gax.CallOptions
+      | Callback<
+          protos.google.longrunning.Operation,
+          protos.google.longrunning.GetOperationRequest,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.longrunning.Operation,
+      protos.google.longrunning.GetOperationRequest,
+      {} | null | undefined
+    >,
+  ): Promise<[protos.google.longrunning.Operation]> {
+    let options: gax.CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as gax.CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.getOperation(request, options, callback);
+  }
+  /**
+   * Lists operations that match the specified filter in the request. If the
+   * server doesn't support this method, it returns `UNIMPLEMENTED`. Returns an iterable object.
+   *
+   * For-await-of syntax is used with the iterable to recursively get response element on-demand.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation collection.
+   * @param {string} request.filter - The standard list filter.
+   * @param {number=} request.pageSize -
+   *   The maximum number of resources contained in the underlying API
+   *   response. If page streaming is performed per-resource, this
+   *   parameter does not affect the return value. If page streaming is
+   *   performed per-page, this determines the maximum number of
+   *   resources in a page.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   *   e.g, timeout, retries, paginations, etc. See {@link
+   *   https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions} for the
+   *   details.
+   * @returns {Object}
+   *   An iterable Object that conforms to {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | iteration protocols}.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * for await (const response of client.listOperationsAsync(request));
+   * // doThingsWith(response)
+   * ```
+   */
+  listOperationsAsync(
+    request: protos.google.longrunning.ListOperationsRequest,
+    options?: gax.CallOptions,
+  ): AsyncIterable<protos.google.longrunning.IOperation> {
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.listOperationsAsync(request, options);
+  }
+  /**
+   * Starts asynchronous cancellation on a long-running operation.  The server
+   * makes a best effort to cancel the operation, but success is not
+   * guaranteed.  If the server doesn't support this method, it returns
+   * `google.rpc.Code.UNIMPLEMENTED`.  Clients can use
+   * {@link Operations.GetOperation} or
+   * other methods to check whether the cancellation succeeded or whether the
+   * operation completed despite cancellation. On successful cancellation,
+   * the operation is not deleted; instead, it becomes an operation with
+   * an {@link Operation.error} value with a {@link google.rpc.Status.code} of
+   * 1, corresponding to `Code.CANCELLED`.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation resource to be cancelled.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   * e.g, timeout, retries, paginations, etc. See {@link
+   * https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions} for the
+   * details.
+   * @param {function(?Error)=} callback
+   *   The function which will be called with the result of the API call.
+   * @return {Promise} - The promise which resolves when API call finishes.
+   *   The promise has a method named "cancel" which cancels the ongoing API
+   * call.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * await client.cancelOperation({name: ''});
+   * ```
+   */
+  cancelOperation(
+    request: protos.google.longrunning.CancelOperationRequest,
+    optionsOrCallback?:
+      | gax.CallOptions
+      | Callback<
+          protos.google.longrunning.CancelOperationRequest,
+          protos.google.protobuf.Empty,
+          {} | undefined | null
+        >,
+    callback?: Callback<
+      protos.google.longrunning.CancelOperationRequest,
+      protos.google.protobuf.Empty,
+      {} | undefined | null
+    >,
+  ): Promise<protos.google.protobuf.Empty> {
+    let options: gax.CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as gax.CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.cancelOperation(request, options, callback);
+  }
+  /**
+   * Deletes a long-running operation. This method indicates that the client is
+   * no longer interested in the operation result. It does not cancel the
+   * operation. If the server doesn't support this method, it returns
+   * `google.rpc.Code.UNIMPLEMENTED`.
+   *
+   * @param {Object} request - The request object that will be sent.
+   * @param {string} request.name - The name of the operation resource to be deleted.
+   * @param {Object=} options
+   *   Optional parameters. You can override the default settings for this call,
+   * e.g, timeout, retries, paginations, etc. See {@link
+   * https://googleapis.github.io/gax-nodejs/global.html#CallOptions | gax.CallOptions}
+   * for the details.
+   * @param {function(?Error)=} callback
+   *   The function which will be called with the result of the API call.
+   * @return {Promise} - The promise which resolves when API call finishes.
+   *   The promise has a method named "cancel" which cancels the ongoing API
+   * call.
+   *
+   * @example
+   * ```
+   * const client = longrunning.operationsClient();
+   * await client.deleteOperation({name: ''});
+   * ```
+   */
+  deleteOperation(
+    request: protos.google.longrunning.DeleteOperationRequest,
+    optionsOrCallback?:
+      | gax.CallOptions
+      | Callback<
+          protos.google.protobuf.Empty,
+          protos.google.longrunning.DeleteOperationRequest,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.Empty,
+      protos.google.longrunning.DeleteOperationRequest,
+      {} | null | undefined
+    >,
+  ): Promise<protos.google.protobuf.Empty> {
+    let options: gax.CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as gax.CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    return this.operationsClient.deleteOperation(request, options, callback);
+  }
+
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.
@@ -9511,6 +10459,7 @@ export class ApiHubClient {
         this.locationsClient.close().catch(err => {
           throw err;
         });
+        void this.operationsClient.close();
       });
     }
     return Promise.resolve();

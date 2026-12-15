@@ -92,7 +92,14 @@ class FakeTransaction {
     return SPANNER as Spanner;
   }
 
-  run() {}
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  run(..._args: unknown[]) {}
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  runStream(..._args: unknown[]): PartialResultStream {
+    return {} as PartialResultStream;
+  }
+  _run() {}
+  _runStream() {}
   read() {}
 }
 
@@ -586,6 +593,97 @@ describe('BatchTransaction', () => {
       const stream = batchTransaction.executeStream(partition);
 
       assert.strictEqual(stream, STREAM);
+    });
+  });
+
+  describe('run', () => {
+    it('should pass preEncodedParams: true to _run when partitionToken is present', () => {
+      const partition = {sql: 'SELECT * FROM Singers', partitionToken: 'tok'};
+      const stub = sandbox.stub(batchTransaction, '_run');
+
+      batchTransaction.run(partition, assert.ifError);
+
+      const [query, cb, options] = stub.lastCall.args;
+      assert.strictEqual(query, partition);
+      assert.strictEqual(cb, assert.ifError);
+      assert.deepStrictEqual(options, {preEncodedParams: true});
+    });
+
+    it('should delegate to Snapshot.run when partitionToken is absent', () => {
+      const query = {sql: 'SELECT * FROM Singers', params: {id: '1'}};
+      const superRunStub = sandbox.stub(FakeTransaction.prototype, 'run');
+      const internalRunStub = sandbox.stub(batchTransaction, '_run');
+
+      batchTransaction.run(query, assert.ifError);
+
+      assert.strictEqual(internalRunStub.callCount, 0);
+      assert.strictEqual(superRunStub.callCount, 1);
+      assert.strictEqual(superRunStub.lastCall.args[0], query);
+      assert.strictEqual(superRunStub.lastCall.args[1], assert.ifError);
+    });
+
+    it('should delegate to Snapshot.run when partitionToken is paired with raw params', () => {
+      const query = {
+        sql: 'SELECT * FROM Singers WHERE id = @id',
+        partitionToken: 'tok',
+        params: {id: '1'},
+      };
+      const superRunStub = sandbox.stub(FakeTransaction.prototype, 'run');
+      const internalRunStub = sandbox.stub(batchTransaction, '_run');
+
+      batchTransaction.run(query, assert.ifError);
+
+      assert.strictEqual(internalRunStub.callCount, 0);
+      assert.strictEqual(superRunStub.callCount, 1);
+      assert.strictEqual(superRunStub.lastCall.args[0], query);
+    });
+
+    it('should delegate to Snapshot.run when partitionToken is paired with params.fields and sibling params', () => {
+      const query = {
+        sql: 'SELECT * FROM Singers WHERE id = @id',
+        partitionToken: 'tok',
+        params: {fields: {id: {stringValue: 'other'}}, id: 'expected'},
+      };
+      const superRunStub = sandbox.stub(FakeTransaction.prototype, 'run');
+      const internalRunStub = sandbox.stub(batchTransaction, '_run');
+
+      batchTransaction.run(query, assert.ifError);
+
+      assert.strictEqual(internalRunStub.callCount, 0);
+      assert.strictEqual(superRunStub.callCount, 1);
+    });
+  });
+
+  describe('runStream', () => {
+    const STREAM = {} as PartialResultStream;
+
+    it('should pass preEncodedParams: true to _runStream when partitionToken is present', () => {
+      const partition = {sql: 'SELECT * FROM Singers', partitionToken: 'tok'};
+      const stub = sandbox.stub(batchTransaction, '_runStream').returns(STREAM);
+
+      const stream = batchTransaction.runStream(partition);
+
+      assert.strictEqual(stream, STREAM);
+      assert.strictEqual(stub.lastCall.args[0], partition);
+      assert.deepStrictEqual(stub.lastCall.args[1], {preEncodedParams: true});
+    });
+
+    it('should delegate to Snapshot.runStream when partitionToken is absent', () => {
+      const query = {sql: 'SELECT * FROM Singers', params: {id: '1'}};
+      const superRunStreamStub = sandbox
+        .stub(FakeTransaction.prototype, 'runStream')
+        .returns(STREAM);
+      const internalRunStreamStub = sandbox.stub(
+        batchTransaction,
+        '_runStream',
+      );
+
+      const stream = batchTransaction.runStream(query);
+
+      assert.strictEqual(stream, STREAM);
+      assert.strictEqual(internalRunStreamStub.callCount, 0);
+      assert.strictEqual(superRunStreamStub.callCount, 1);
+      assert.strictEqual(superRunStreamStub.lastCall.args[0], query);
     });
   });
 
