@@ -56,6 +56,11 @@ interface TokenOptions {
    */
   eagerRefreshThresholdMillis?: number;
 
+  /**
+   * The default service domain for a given Cloud universe.
+   */
+  universeDomain?: string;
+
   transporter?: Transporter;
 }
 
