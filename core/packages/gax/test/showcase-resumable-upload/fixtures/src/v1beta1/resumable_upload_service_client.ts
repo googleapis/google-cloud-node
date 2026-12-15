@@ -165,7 +165,11 @@ export class ResumableUploadServiceClient {
     // configured for gRPC.
     this._fallbackRest = opts.fallback
       ? this._gaxGrpc
-      : new gaxInstance.fallback.GrpcClient({ ...opts, fallback: true });
+      : new gaxInstance.fallback.GrpcClient({
+          ...opts,
+          auth: this._gaxGrpc.auth as gax.GoogleAuth,
+          fallback: true,
+        });
 
     // Save options to use in initialize() method.
     this._opts = opts;
@@ -259,8 +263,12 @@ export class ResumableUploadServiceClient {
 
     // Resumable upload methods do not use the gRPC/REST service stub; the
     // The ResumableUploadSession performs its own HTTP requests.
+    const resumableUploadStub = this.resumableUploadServiceStub.then(
+      () => this._gaxModule.resumableUploadStub,
+    );
+    resumableUploadStub.catch(() => {});
     this.innerApiCalls['uploadMedia'] = this._gaxModule.createApiCall(
-      this._gaxModule.resumableUploadStub,
+      resumableUploadStub,
       this._defaults['uploadMedia'],
       this.descriptors.resumableUpload!['uploadMedia'],
       this._opts.fallback,
@@ -383,7 +391,7 @@ export class ResumableUploadServiceClient {
    *   Call `.start(uploadParams)` with the source to upload, then await
    *   `.finished()` for the final RPC response.
    */
-  uploadMedia(
+  async uploadMedia(
     request?: protos.google.showcase.v1beta1.IUploadMediaRequest,
     options?: CallOptions,
   ): Promise<gax.ResumableUploadSession> {
@@ -398,9 +406,7 @@ export class ResumableUploadServiceClient {
         ),
       );
     }
-    this.initialize().catch((err) => {
-      throw err;
-    });
+    await this.initialize();
     this._log.info('uploadMedia request %j', request);
     return (
       this.innerApiCalls['uploadMedia'](request, {
@@ -417,6 +423,7 @@ export class ResumableUploadServiceClient {
           uploadPrefix: '/resumable/upload',
           numericEnums: this._opts.numericEnums,
           minifyJson: this._opts.minifyJson,
+          universeDomain: this._universeDomain,
         },
       }) as Promise<[gax.ResumableUploadSession]>
     ).then(([session]) => session);

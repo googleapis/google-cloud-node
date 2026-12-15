@@ -222,7 +222,11 @@ export class {{ service.name }}Client {
     // configured for gRPC.
     this._fallbackRest = opts.fallback
       ? this._gaxGrpc
-      : new gaxInstance.fallback.GrpcClient({...opts, fallback: true});
+      : new gaxInstance.fallback.GrpcClient({
+          ...opts,
+          auth: this._gaxGrpc.auth as gax.GoogleAuth,
+          fallback: true,
+        });
 {%- endif %}
 
     // Save options to use in {{ id.get("initialize") }}() method.
@@ -553,10 +557,14 @@ export class {{ service.name }}Client {
 
     // Resumable upload methods do not use the gRPC/REST service stub; the
     // The ResumableUploadSession performs its own HTTP requests.
+    const resumableUploadStub = this.{{ service.name.toCamelCase() }}Stub.then(
+      () => this._gaxModule.resumableUploadStub,
+    );
+    resumableUploadStub.catch(() => {});
 {%- for method in service.resumableUploads %}
     this.innerApiCalls['{{ method.name.toCamelCase() }}'] =
       this._gaxModule.createApiCall(
-        this._gaxModule.resumableUploadStub,
+        resumableUploadStub,
         this._defaults['{{ method.name.toCamelCase() }}'],
         this.descriptors.resumableUpload!['{{ method.name.toCamelCase() }}'],
         this._opts.fallback
@@ -832,7 +840,7 @@ export class {{ service.name }}Client {
  *   Call `.start(uploadParams)` with the source to upload, then await
  *   `.finished()` for the final RPC response.
  */
-  {{ method.name.toCamelCase() }}(
+  async {{ method.name.toCamelCase() }}(
       request?: {{ util.toInterface(method.inputInterface) }},
       options?: CallOptions): Promise<gax.ResumableUploadSession> {
     request = request || {};
@@ -846,7 +854,7 @@ export class {{ service.name }}Client {
         ),
       );
     }
-    this.{{ id.get("initialize") }}().catch(err => {throw err});
+    await this.{{ id.get("initialize") }}();
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
@@ -866,6 +874,7 @@ export class {{ service.name }}Client {
           uploadPrefix: '{{ method.resumableUpload.uploadPrefix }}',
           numericEnums: this._opts.numericEnums,
           minifyJson: this._opts.minifyJson,
+          universeDomain: this._universeDomain,
         },
       }) as Promise<[gax.ResumableUploadSession]>
     ).then(([session]) => session);

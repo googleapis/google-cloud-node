@@ -43,6 +43,7 @@ import {CallSettings, createDefaultBackoffSettings, RetryOptions} from './gax';
 import {GoogleError} from './googleError';
 import {Status, rpcCodeFromHttpStatusCode} from './status';
 import {transcode} from './transcoding';
+import {resolveUniverseDomain, shouldSkipUniverseValidation} from './util';
 
 export const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024;
 export const DEFAULT_GLOBAL_DEADLINE_MS = 10 * 60 * 1000;
@@ -217,6 +218,8 @@ export interface ResumableUploadContext {
   defaultRetry?: Partial<RetryOptions> | null;
   /** Default headers from CallSettings.otherArgs.headers for the start request. */
   defaultStartHeaders?: {[name: string]: string};
+  /** Configured universe domain (defaults to `googleapis.com`). */
+  universeDomain?: string;
 }
 
 interface ResumableUploadResponse {
@@ -557,7 +560,9 @@ export class ResumableUploadSession {
     let finalResponse: {} | undefined;
 
     try {
-      if (params.resumeUrl) {
+      await this.validateUniverseDomain();
+      if (params.resumeUrl !== undefined) {
+        this.validateUrl(params.resumeUrl, true);
         this.state_ = ResumableUploadState.RECOVERY;
         const queried = await this.queryOffset(params.resumeUrl);
         this.uploadUrl_ = params.resumeUrl;
@@ -590,6 +595,7 @@ export class ResumableUploadSession {
       this.done_ = true;
       this.clearDeadlineTimer();
       this.rejectFinished_(err as Error);
+      this.finishedPromise_.catch(() => {});
       throw err;
     }
 
@@ -729,6 +735,7 @@ export class ResumableUploadSession {
           `${UPLOAD_URL_HEADER} header.`,
       );
     }
+    this.validateUrl(uploadUrl, false);
     const granularity = parsePositiveHeaderInt(
       response.headers.get(UPLOAD_CHUNK_GRANULARITY_HEADER),
     );
@@ -754,6 +761,7 @@ export class ResumableUploadSession {
    * transport behavior).
    */
   private getEndpointBase(): string {
+    const protocol = (this.context.protocol || 'https').replace(/:$/, '');
     let servicePath = this.context.servicePath;
     let servicePort = this.context.servicePort;
     const match = servicePath.match(/^(\[[^\]]+\]|[^:]+):(\d+)$/);
@@ -761,7 +769,64 @@ export class ResumableUploadSession {
       servicePath = match[1];
       servicePort = parseInt(match[2], 10);
     }
-    return `${this.context.protocol}://${servicePath}:${servicePort}`;
+    const url = this.parseUrl(`${protocol}://${servicePath}:${servicePort}`);
+    if (
+      (url.protocol !== 'https:' && url.protocol !== 'http:') ||
+      url.href !== `${url.origin}/`
+    ) {
+      throw createGoogleError(
+        'Invalid resumable upload endpoint.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    return `${url.protocol}//${url.hostname}:${url.port || (url.protocol === 'http:' ? 80 : 443)}`;
+  }
+
+  private parseUrl(raw: string): URL {
+    try {
+      return new URL(raw);
+    } catch {
+      throw createGoogleError(
+        'Invalid resumable upload URL.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+  }
+
+  private validateUrl(rawUrl: string, requireSameOrigin: boolean): void {
+    const endpoint = new URL(this.getEndpointBase());
+    const parsed = this.parseUrl(rawUrl);
+    if (
+      /[\s\\]/.test(rawUrl) ||
+      parsed.username ||
+      parsed.password ||
+      parsed.protocol !== endpoint.protocol ||
+      parsed.hostname !== endpoint.hostname ||
+      (requireSameOrigin && parsed.origin !== endpoint.origin)
+    ) {
+      throw createGoogleError(
+        `Resumable upload URL does not match configured endpoint "${endpoint.origin}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+  }
+
+  private async validateUniverseDomain(): Promise<void> {
+    const {auth, universeDomain} = this.context;
+    const configured = resolveUniverseDomain(universeDomain);
+    const client = 'getClient' in auth ? await auth.getClient() : auth;
+    if (shouldSkipUniverseValidation(client)) return;
+    const fromAuth =
+      'getUniverseDomain' in auth
+        ? await auth.getUniverseDomain()
+        : client.universeDomain;
+    if (fromAuth && configured !== fromAuth) {
+      throw createGoogleError(
+        `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${fromAuth}). ` +
+          "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+        Status.INVALID_ARGUMENT,
+      );
+    }
   }
 
   private async queryOffset(sessionUrl: string): Promise<QueryOffsetResult> {

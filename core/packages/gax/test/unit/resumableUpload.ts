@@ -17,6 +17,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import assert from 'assert';
+import {
+  Compute,
+  GoogleAuth,
+  OAuth2Client,
+  PassThroughClient,
+} from 'google-auth-library';
 import {afterEach, describe, it} from 'mocha';
 import * as protobuf from 'protobufjs';
 import {Readable} from 'stream';
@@ -2169,5 +2175,260 @@ describe('resumable upload', () => {
     await helper2.finished();
     // Stream was only opened once (at offset 0), never reopened at offset 256.
     assert.strictEqual(src2.streams.length, 1);
+  });
+
+  it('validates universeDomain parity in start()', async () => {
+    const startParams = () => ({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+    });
+    const cases: Array<{
+      auth: GoogleAuth | OAuth2Client;
+      universeDomain?: string;
+      expected: RegExp;
+    }> = [
+      {
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        }),
+        universeDomain: 'tpc.example.com',
+        expected:
+          /configured universe domain \(tpc\.example\.com\) does not match.*\(googleapis\.com\)/,
+      },
+      {
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'tpc.example.com'}),
+        }),
+        expected:
+          /configured universe domain \(googleapis\.com\) does not match.*\(tpc\.example\.com\)/,
+      },
+      {
+        auth: new OAuth2Client({universeDomain: 'tpc.example.com'}),
+        universeDomain: 'googleapis.com',
+        expected:
+          /configured universe domain \(googleapis\.com\) does not match.*\(tpc\.example\.com\)/,
+      },
+    ];
+    for (const {auth, universeDomain, expected} of cases) {
+      const reqStub = sinon.stub(auth, 'request');
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, {universeDomain}),
+      );
+      const finished = helper.finished();
+      await assert.rejects(helper.start(startParams()), expected);
+      await assert.rejects(finished, expected);
+      assert.strictEqual(reqStub.callCount, 0);
+    }
+
+    const okClients = [
+      new OAuth2Client({universeDomain: 'tpc.example.com'}),
+      new Compute(),
+      new PassThroughClient(),
+    ];
+    for (const authClient of okClients) {
+      const auth = new GoogleAuth({authClient});
+      sinon.stub(auth, 'request').callsFake(async (opts: any) => {
+        if (commandOf(opts) === 'start') {
+          return resumableUploadResponse(200, {
+            'x-goog-upload-url': SESSION_URL,
+            'x-goog-upload-status': 'active',
+          }) as any;
+        }
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'ok'}),
+        ) as any;
+      });
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, {universeDomain: 'tpc.example.com'}),
+      );
+      await helper.start(startParams());
+      assert.deepStrictEqual(await helper.finished(), {name: 'ok'});
+    }
+  });
+
+  it('validates server-returned uploadUrl scheme, host, and credentials', async () => {
+    const badUrls = [
+      'http://example.com/upload/session-123',
+      'file:///etc/passwd',
+      'https://evil.com/upload/session-123',
+      'https://example.com.evil.com/upload/session-123',
+      'https://user:pass@example.com/upload/session-123',
+      'not-a-valid-url',
+    ];
+    for (const badUrl of badUrls) {
+      const requests: MockRequestOptions[] = [];
+      const auth = mockAuth(async opts => {
+        requests.push(opts);
+        return resumableUploadResponse(200, {'x-goog-upload-url': badUrl});
+      });
+      const helper = new gax.ResumableUploadSession(buildContext(auth));
+      await assert.rejects(
+        helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+        }),
+        (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+      );
+      helper.cancel();
+      assert.strictEqual(helper.uploadUrl, null);
+      assert.deepStrictEqual(
+        requests.map(r => commandOf(r)),
+        ['start'],
+      );
+    }
+
+    const httpAuth = mockAuth(async opts => {
+      if (commandOf(opts) === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': 'http://example.com/upload/session-123',
+          'x-goog-upload-status': 'active',
+        });
+      }
+      return resumableUploadResponse(
+        200,
+        {'x-goog-upload-status': 'final'},
+        JSON.stringify({name: 'http-ok'}),
+      );
+    });
+    const httpHelper = new gax.ResumableUploadSession(
+      buildContext(httpAuth, {protocol: 'http', servicePort: 80}),
+    );
+    await httpHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+    });
+    assert.deepStrictEqual(await httpHelper.finished(), {name: 'http-ok'});
+
+    const upgradeAuth = mockAuth(async () =>
+      resumableUploadResponse(200, {'x-goog-upload-url': SESSION_URL}),
+    );
+    const upgradeHelper = new gax.ResumableUploadSession(
+      buildContext(upgradeAuth, {protocol: 'http', servicePort: 80}),
+    );
+    await assert.rejects(
+      upgradeHelper.start({
+        uploadSource: bufferSource(Buffer.alloc(16)).source,
+        chunkSize: GRANULARITY,
+      }),
+      (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+    );
+  });
+
+  it('validates resumeUrl and configured endpoint before sending requests', async () => {
+    const noRequestAuth = () =>
+      mockAuth(async () => {
+        throw new Error('Unexpected outbound request');
+      });
+    const badResumeUrls = [
+      '',
+      'not-a-url',
+      '/upload/session-123',
+      'http://127.0.0.1:63981/upload/session-123',
+      'file:///etc/passwd',
+      'https://localhost:65101/upload/session-123',
+      'https://127.0.0.1:65101/upload/session-123',
+      'https://evil.com/upload/session-123',
+      'https://127.0.0.1.evil.com/upload/session-123',
+      'https://user:pass@127.0.0.1:63981/upload/session-123',
+      'https://127.0.0.1:63981\\@evil.com/upload/session-123',
+    ];
+    for (const resumeUrl of badResumeUrls) {
+      const auth = noRequestAuth();
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, {
+          servicePath: '127.0.0.1:63981',
+          servicePort: 63981,
+          protocol: 'https',
+        }),
+      );
+      await assert.rejects(
+        helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+          resumeUrl,
+        }),
+        (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+      );
+      assert.strictEqual(auth.request.callCount, 0);
+      assert.strictEqual(helper.uploadUrl, null);
+    }
+
+    const badEndpoints: Array<Partial<ResumableUploadContext>> = [
+      {servicePath: 'user:pass@example.com'},
+      {servicePath: 'example.com/evil'},
+      {servicePath: 'example.com?foo=bar'},
+      {servicePath: 'example.com#frag'},
+      {protocol: 'ftp'},
+    ];
+    for (const overrides of badEndpoints) {
+      const auth = noRequestAuth();
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, overrides),
+      );
+      await assert.rejects(
+        helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+        }),
+        (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+      );
+      assert.strictEqual(auth.request.callCount, 0);
+    }
+
+    const okAuth = mockAuth(async opts => {
+      if (commandOf(opts) === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '0',
+        });
+      }
+      return resumableUploadResponse(
+        200,
+        {'x-goog-upload-status': 'final'},
+        JSON.stringify({name: 'resumed-ok'}),
+      );
+    });
+    const okHelper = new gax.ResumableUploadSession(buildContext(okAuth));
+    await okHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+      resumeUrl: 'https://example.com:443/upload/session-123',
+    });
+    assert.deepStrictEqual(await okHelper.finished(), {name: 'resumed-ok'});
+  });
+
+  it('rejects stub-gated resumable upload calls without unhandled rejections', async () => {
+    let unhandledCount = 0;
+    const onUnhandled = () => {
+      unhandledCount += 1;
+    };
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      const rejectedStub = Promise.reject(
+        new Error('configured universe domain mismatch'),
+      );
+      const stubPromise = rejectedStub.then(() => gax.resumableUploadStub);
+      stubPromise.catch(() => {});
+      const gatedApiCall = createApiCall(
+        stubPromise,
+        new gax.CallSettings(),
+        new gax.ResumableUploadDescriptor('/resumable/upload'),
+        true,
+      );
+      await assert.rejects(rejectedStub, /configured universe domain mismatch/);
+      await sleep(10);
+      assert.strictEqual(unhandledCount, 0);
+      await assert.rejects(
+        gatedApiCall(
+          {name: 'test'},
+          {resumableUpload: buildContext(mockAuth(async () => ({}) as any))},
+        ) as Promise<any>,
+        /configured universe domain mismatch/,
+      );
+    } finally {
+      process.removeListener('unhandledRejection', onUnhandled);
+    }
   });
 });
