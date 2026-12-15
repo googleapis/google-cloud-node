@@ -37,7 +37,24 @@ import {
   silencePromise,
   wrapError,
 } from './util';
-import {WriteBatch, WriteResult} from './write-batch';
+import {
+  materializeWrite,
+  PendingWriteOp,
+  prepareCreateWrite,
+  prepareDeleteWrite,
+  PreparedWriteData,
+  prepareSetWrite,
+  prepareUpdateWrite,
+  toPendingWriteOp,
+  WriteBatch,
+  WriteResult,
+} from './write-batch';
+import {
+  estimateBatchRequestBaseByteSize,
+  estimatePreparedWriteByteSize,
+  estimateWriteByteSize,
+} from './write-size';
+import {Serializer} from './serializer';
 import {
   invalidArgumentMessage,
   validateInteger,
@@ -63,6 +80,11 @@ const MAX_BATCH_SIZE = 20;
  * The maximum number of writes can be can in a single batch that is being retried.
  */
 export const RETRY_MAX_BATCH_SIZE = 10;
+
+/*!
+ * The maximum estimated wire payload byte size for a single batch (10 MiB).
+ */
+export const MAX_BATCH_PAYLOAD_BYTES = 10 * 1024 * 1024;
 
 /*!
  * The starting maximum number of operations per second as allowed by the
@@ -123,6 +145,8 @@ class BulkWriterOperation {
   /**
    * @param ref The document reference being written to.
    * @param type The type of operation that created this write.
+   * @param pendingWriteOp The prepared lazily-materialized write operation.
+   * @param byteSize The estimated wire payload byte size of this write.
    * @param sendFn A callback to invoke when the operation should be sent.
    * @param errorFn The user provided global error callback.
    * @param successFn The user provided global success callback.
@@ -130,6 +154,8 @@ class BulkWriterOperation {
   constructor(
     readonly ref: firestore.DocumentReference<unknown>,
     private readonly type: 'create' | 'set' | 'update' | 'delete',
+    readonly pendingWriteOp: PendingWriteOp,
+    readonly byteSize: number,
     private readonly sendFn: (op: BulkWriterOperation) => void,
     private readonly errorFn: (error: BulkWriterError) => boolean,
     private readonly successFn: (
@@ -224,14 +250,20 @@ class BulkCommitBatch extends WriteBatch {
   readonly pendingOps: Array<BulkWriterOperation> = [];
 
   private _maxBatchSize: number;
+  private _byteSize: number;
 
   constructor(firestore: Firestore, maxBatchSize: number) {
     super(firestore);
     this._maxBatchSize = maxBatchSize;
+    this._byteSize = estimateBatchRequestBaseByteSize(firestore);
   }
 
   get maxBatchSize(): number {
     return this._maxBatchSize;
+  }
+
+  get byteSize(): number {
+    return this._byteSize;
   }
 
   setMaxBatchSize(size: number): void {
@@ -306,16 +338,18 @@ class BulkCommitBatch extends WriteBatch {
   }
 
   /**
-   * Helper to update data structures associated with the operation and returns
-   * the result.
+   * Enqueues a prepared BulkWriter operation onto this batch and updates
+   * tracking metadata and accumulated wire byte size.
    */
-  processLastOperation(op: BulkWriterOperation): void {
+  addPreparedOperation(op: BulkWriterOperation): void {
     assert(
       !this.docPaths.has(op.ref.path),
       'Batch should not contain writes to the same document',
     );
+    this._addOp(op.ref.path, op.pendingWriteOp);
     this.docPaths.add(op.ref.path);
     this.pendingOps.push(op);
+    this._byteSize += op.byteSize;
   }
 }
 
@@ -379,6 +413,14 @@ export class BulkWriter {
   private _maxBatchSize = MAX_BATCH_SIZE;
 
   /**
+   * The maximum estimated wire payload byte size for a single batch.
+   * Visible for testing.
+   * @private
+   * @internal
+   */
+  private _maxBatchByteSize = MAX_BATCH_PAYLOAD_BYTES;
+
+  /**
    * The batch that is currently used to schedule operations. Once this batch
    * reaches maximum capacity, a new batch is created.
    * @private
@@ -429,6 +471,15 @@ export class BulkWriter {
   private _bufferedOperations: Array<BufferedOperation> = [];
 
   /**
+   * Number of active `flush()` / `close()` calls awaiting completion. Used to
+   * ensure retries of already-dispatched batches are flushed before `flush()`
+   * or `close()` resolves.
+   * @private
+   * @internal
+   */
+  private _pendingFlushCount = 0;
+
+  /**
    * Whether a custom error handler has been set. BulkWriter only swallows
    * errors if an error handler is set. Otherwise, an UnhandledPromiseRejection
    * is thrown by Node if an operation promise is rejected without being
@@ -459,6 +510,19 @@ export class BulkWriter {
     );
     this._maxBatchSize = size;
     this._bulkCommitBatch = new BulkCommitBatch(this.firestore, size);
+  }
+
+  // Visible for testing.
+  /**
+   * @private
+   * @internal
+   */
+  _setMaxBatchByteSize(size: number): void {
+    assert(
+      this._bulkCommitBatch.pendingOps.length === 0,
+      'BulkCommitBatch should be empty',
+    );
+    this._maxBatchByteSize = size;
   }
 
   /**
@@ -512,13 +576,8 @@ export class BulkWriter {
     private readonly firestore: Firestore,
     options?: firestore.BulkWriterOptions,
   ) {
-    this._bulkCommitBatch = new BulkCommitBatch(
-      this.firestore,
-      this._maxBatchSize,
-    );
-
-    this.firestore._incrementBulkWritersCount();
     validateBulkWriterOptions(options);
+    this.firestore._incrementBulkWritersCount();
 
     if (options?.throttling === false) {
       this._rateLimiter = new RateLimiter(
@@ -562,6 +621,11 @@ export class BulkWriter {
         maxRate,
       );
     }
+
+    this._bulkCommitBatch = new BulkCommitBatch(
+      this.firestore,
+      this._maxBatchSize,
+    );
   }
 
   /**
@@ -597,9 +661,12 @@ export class BulkWriter {
     data: firestore.WithFieldValue<AppModelType>,
   ): Promise<WriteResult> {
     this._verifyNotClosed();
-    return this._enqueue(documentRef, 'create', bulkCommitBatch =>
-      bulkCommitBatch.create(documentRef, data),
+    const prepared = prepareCreateWrite(
+      documentRef,
+      data,
+      !!this.firestore._settings.ignoreUndefinedProperties,
     );
+    return this._enqueuePrepared('create', prepared);
   }
 
   /**
@@ -637,9 +704,8 @@ export class BulkWriter {
     precondition?: firestore.Precondition,
   ): Promise<WriteResult> {
     this._verifyNotClosed();
-    return this._enqueue(documentRef, 'delete', bulkCommitBatch =>
-      bulkCommitBatch.delete(documentRef, precondition),
-    );
+    const prepared = prepareDeleteWrite(documentRef, precondition);
+    return this._enqueuePrepared('delete', prepared);
   }
 
   set<AppModelType, DbModelType extends firestore.DocumentData>(
@@ -697,16 +763,13 @@ export class BulkWriter {
     options?: firestore.SetOptions,
   ): Promise<WriteResult> {
     this._verifyNotClosed();
-    return this._enqueue(documentRef, 'set', bulkCommitBatch => {
-      if (options) {
-        return bulkCommitBatch.set(documentRef, data, options);
-      } else {
-        return bulkCommitBatch.set(
-          documentRef,
-          data as firestore.WithFieldValue<AppModelType>,
-        );
-      }
-    });
+    const prepared = prepareSetWrite(
+      documentRef,
+      data,
+      options,
+      !!this.firestore._settings.ignoreUndefinedProperties,
+    );
+    return this._enqueuePrepared('set', prepared);
   }
 
   /**
@@ -761,9 +824,16 @@ export class BulkWriter {
     >
   ): Promise<WriteResult> {
     this._verifyNotClosed();
-    return this._enqueue(documentRef, 'update', bulkCommitBatch =>
-      bulkCommitBatch.update(documentRef, dataOrField, ...preconditionOrValues),
+    const prepared = prepareUpdateWrite(
+      'BulkWriter.update',
+      // eslint-disable-next-line prefer-rest-params
+      arguments,
+      documentRef,
+      dataOrField,
+      preconditionOrValues,
+      !!this.firestore._settings.ignoreUndefinedProperties,
     );
+    return this._enqueuePrepared('update', prepared);
   }
 
   /**
@@ -892,7 +962,15 @@ export class BulkWriter {
       ].operation.markFlushed();
     }
 
-    return this._lastOp;
+    const flushPromise = this._lastOp;
+    if (this._pendingOpsCount > 0 || this._bufferedOperations.length > 0) {
+      this._pendingFlushCount++;
+      void flushPromise.finally(() => {
+        this._pendingFlushCount--;
+      });
+    }
+
+    return flushPromise;
   }
 
   /**
@@ -992,7 +1070,8 @@ export class BulkWriter {
     const underRateLimit = this._rateLimiter.tryMakeRequest(batch._opCount);
     if (underRateLimit) {
       await batch.bulkCommit({requestTag: tag});
-      if (flush) this._scheduleCurrentBatch(flush);
+      const shouldFlush = flush || this._pendingFlushCount > 0;
+      if (shouldFlush) this._scheduleCurrentBatch(shouldFlush);
     } else {
       const delayMs = this._rateLimiter.getNextRequestDelayMs(batch._opCount);
       logger(
@@ -1021,6 +1100,32 @@ export class BulkWriter {
   }
 
   /**
+   * Estimates wire payload size and wraps a prepared write in a cached
+   * `PendingWriteOp` before enqueuing.
+   * @private
+   * @internal
+   */
+  private _enqueuePrepared(
+    type: 'create' | 'set' | 'update' | 'delete',
+    prepared: PreparedWriteData,
+  ): Promise<WriteResult> {
+    const serializer =
+      this.firestore._serializer ?? new Serializer(this.firestore);
+    if (this.firestore._initializedProjectId !== undefined) {
+      const write = materializeWrite(prepared, serializer);
+      const byteSize = estimateWriteByteSize(write, this.firestore);
+      return this._enqueue(prepared.ref, type, () => write, byteSize);
+    }
+    const byteSize = estimatePreparedWriteByteSize(
+      prepared,
+      this.firestore,
+      serializer,
+    );
+    const pendingWriteOp = toPendingWriteOp(prepared, serializer, true);
+    return this._enqueue(prepared.ref, type, pendingWriteOp, byteSize);
+  }
+
+  /**
    * Schedules and runs the provided operation on the next available batch.
    * @private
    * @internal
@@ -1028,12 +1133,15 @@ export class BulkWriter {
   private _enqueue(
     ref: firestore.DocumentReference<unknown>,
     type: 'create' | 'set' | 'update' | 'delete',
-    enqueueOnBatchCallback: (bulkCommitBatch: BulkCommitBatch) => void,
+    pendingWriteOp: PendingWriteOp,
+    byteSize: number,
   ): Promise<WriteResult> {
     const bulkWriterOp = new BulkWriterOperation(
       ref,
       type,
-      this._sendFn.bind(this, enqueueOnBatchCallback),
+      pendingWriteOp,
+      byteSize,
+      this._sendFn.bind(this),
       this._errorFn.bind(this),
       this._successFn.bind(this),
     );
@@ -1061,12 +1169,12 @@ export class BulkWriter {
     // buffer.
     if (this._pendingOpsCount < this._maxPendingOpCount) {
       this._pendingOpsCount++;
-      this._sendFn(enqueueOnBatchCallback, bulkWriterOp);
+      this._sendFn(bulkWriterOp);
     } else {
       this._bufferedOperations.push(
         new BufferedOperation(bulkWriterOp, () => {
           this._pendingOpsCount++;
-          this._sendFn(enqueueOnBatchCallback, bulkWriterOp);
+          this._sendFn(bulkWriterOp);
         }),
       );
     }
@@ -1110,35 +1218,40 @@ export class BulkWriter {
    * @private
    * @internal
    */
-  _sendFn(
-    enqueueOnBatchCallback: (bulkCommitBatch: BulkCommitBatch) => void,
-    op: BulkWriterOperation,
-  ): void {
-    // A backoff duration greater than 0 implies that this batch is a retry.
-    // Retried writes are sent with a batch size of 10 in order to guarantee
-    // that the batch is under the 10MiB limit.
-    if (op.backoffDuration > 0) {
-      if (this._bulkCommitBatch.pendingOps.length >= RETRY_MAX_BATCH_SIZE) {
-        this._scheduleCurrentBatch(/* flush= */ false);
-      }
-      this._bulkCommitBatch.setMaxBatchSize(RETRY_MAX_BATCH_SIZE);
+  _sendFn(op: BulkWriterOperation): void {
+    // A backoff duration greater than 0 implies that this operation is a retry.
+    // Retried batches are capped at RETRY_MAX_BATCH_SIZE without exceeding the
+    // configured `_maxBatchSize`.
+    const effectiveMaxBatchSize =
+      op.backoffDuration > 0
+        ? Math.min(this._maxBatchSize, RETRY_MAX_BATCH_SIZE)
+        : this._maxBatchSize;
+    const preAddMaxBatchSize = Math.min(
+      this._bulkCommitBatch.maxBatchSize,
+      effectiveMaxBatchSize,
+    );
+
+    if (
+      this._bulkCommitBatch.has(op.ref) ||
+      this._bulkCommitBatch.pendingOps.length >= preAddMaxBatchSize ||
+      (this._bulkCommitBatch.pendingOps.length > 0 &&
+        this._bulkCommitBatch.byteSize + op.byteSize > this._maxBatchByteSize)
+    ) {
+      this._scheduleCurrentBatch(op.flushed);
     }
 
-    if (this._bulkCommitBatch.has(op.ref)) {
-      // Create a new batch since the backend doesn't support batches with two
-      // writes to the same document.
-      this._scheduleCurrentBatch();
-    }
+    this._bulkCommitBatch.setMaxBatchSize(
+      Math.min(this._bulkCommitBatch.maxBatchSize, effectiveMaxBatchSize),
+    );
 
-    enqueueOnBatchCallback(this._bulkCommitBatch);
-    this._bulkCommitBatch.processLastOperation(op);
+    this._bulkCommitBatch.addPreparedOperation(op);
 
-    if (this._bulkCommitBatch._opCount === this._bulkCommitBatch.maxBatchSize) {
-      this._scheduleCurrentBatch();
-    } else if (op.flushed) {
-      // If flush() was called before this operation was enqueued into a batch,
-      // we still need to schedule it.
-      this._scheduleCurrentBatch(/* flush= */ true);
+    if (
+      this._bulkCommitBatch._opCount >= this._bulkCommitBatch.maxBatchSize ||
+      this._bulkCommitBatch.byteSize >= this._maxBatchByteSize ||
+      op.flushed
+    ) {
+      this._scheduleCurrentBatch(op.flushed);
     }
   }
 }

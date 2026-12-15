@@ -1162,6 +1162,145 @@ describe('v1.ApiHubPluginClient', () => {
     });
   });
 
+  describe('managePluginInstanceSourceData', () => {
+    it('invokes managePluginInstanceSourceData without error', async () => {
+      const client = new apihubpluginModule.v1.ApiHubPluginClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse(),
+      );
+      client.innerApiCalls.managePluginInstanceSourceData =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.managePluginInstanceSourceData(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.managePluginInstanceSourceData as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.managePluginInstanceSourceData as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes managePluginInstanceSourceData without error using callback', async () => {
+      const client = new apihubpluginModule.v1.ApiHubPluginClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse(),
+      );
+      client.innerApiCalls.managePluginInstanceSourceData =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.managePluginInstanceSourceData(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.managePluginInstanceSourceData as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.managePluginInstanceSourceData as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes managePluginInstanceSourceData with error', async () => {
+      const client = new apihubpluginModule.v1.ApiHubPluginClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.managePluginInstanceSourceData = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.managePluginInstanceSourceData(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.managePluginInstanceSourceData as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.managePluginInstanceSourceData as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes managePluginInstanceSourceData with closed client', async () => {
+      const client = new apihubpluginModule.v1.ApiHubPluginClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.managePluginInstanceSourceData(request),
+        expectedError,
+      );
+    });
+  });
+
   describe('deletePlugin', () => {
     it('invokes deletePlugin without error', async () => {
       const client = new apihubpluginModule.v1.ApiHubPluginClient({
@@ -3473,6 +3612,70 @@ describe('v1.ApiHubPluginClient', () => {
   });
 
   describe('Path templates', () => {
+    describe('addon', async () => {
+      const fakePath = '/rendered/path/addon';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        addon: 'addonValue',
+      };
+      const client = new apihubpluginModule.v1.ApiHubPluginClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.addonPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.addonPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('addonPath', () => {
+        const result = client.addonPath(
+          'projectValue',
+          'locationValue',
+          'addonValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.addonPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromAddonName', () => {
+        const result = client.matchProjectFromAddonName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromAddonName', () => {
+        const result = client.matchLocationFromAddonName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAddonFromAddonName', () => {
+        const result = client.matchAddonFromAddonName(fakePath);
+        assert.strictEqual(result, 'addonValue');
+        assert(
+          (client.pathTemplates.addonPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('api', async () => {
       const fakePath = '/rendered/path/api';
       const expectedParameters = {

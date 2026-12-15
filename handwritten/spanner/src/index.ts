@@ -18,7 +18,11 @@
 
 import {GrpcService, GrpcServiceConfig} from './common-grpc/service';
 import {PreciseDate} from '@google-cloud/precise-date';
-import {hasProjectIdToken, replaceProjectIdToken} from './helper';
+import {
+  hasProjectIdToken,
+  replaceProjectIdToken,
+  resolveProjectIdIfKnown,
+} from './helper';
 import {promisifyAll} from '@google-cloud/promisify';
 import * as extend from 'extend';
 import {GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
@@ -107,6 +111,7 @@ import {MetricInterceptor} from './metrics/interceptor';
 import {
   CloudMonitoringMetricsExporter,
   ResolvedExporterConfig,
+  normalizeUniverseDomain,
   resolveExporterConfig,
 } from './metrics/spanner-metrics-exporter';
 import {ExporterOptions} from './metrics/external-types';
@@ -252,6 +257,15 @@ export type TranslateEnumKeys<
 };
 
 /**
+ * Returns `true` when `value` is neither `undefined` nor `null`.
+ *
+ * @param value Candidate value to check.
+ */
+function isSet<T>(value: T | null | undefined): value is T {
+  return value !== undefined && value !== null;
+}
+
+/**
  * Retrieves the universe domain.
  *
  * This function checks for a universe domain in the following order:
@@ -269,33 +283,97 @@ export type TranslateEnumKeys<
  * @returns {string} The universe domain.
  */
 function getUniverseDomain(options: SpannerOptions): string {
-  const universeDomainEnvVar =
+  const snakeCaseUniverseDomain = isSet(options?.universe_domain)
+    ? normalizeUniverseDomain(options.universe_domain)
+    : undefined;
+  const camelCaseUniverseDomain = isSet(options?.universeDomain)
+    ? normalizeUniverseDomain(options.universeDomain)
+    : undefined;
+  if (
+    snakeCaseUniverseDomain !== undefined &&
+    camelCaseUniverseDomain !== undefined &&
+    snakeCaseUniverseDomain !== camelCaseUniverseDomain
+  ) {
+    throw new Error(
+      'Please set either universe_domain or universeDomain, but not both.',
+    );
+  }
+  const rawEnvUniverse =
     typeof process === 'object' && typeof process.env === 'object'
       ? process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN']
       : undefined;
-  const rawUniverseDomain =
-    options?.universeDomain ??
-    options?.universe_domain ??
-    universeDomainEnvVar ??
-    'googleapis.com';
+  const trimmedEnvUniverse =
+    typeof rawEnvUniverse === 'string'
+      ? rawEnvUniverse.trim() || undefined
+      : undefined;
+  const explicitOptionUniverse =
+    camelCaseUniverseDomain ?? snakeCaseUniverseDomain;
   const universeDomain =
-    typeof rawUniverseDomain === 'string'
-      ? rawUniverseDomain.trim()
-      : rawUniverseDomain;
-  // Sync the trimmed universe domain onto options whenever configured explicitly
-  // (via universeDomain, universe_domain, or GOOGLE_CLOUD_UNIVERSE_DOMAIN) so
-  // Spanner, GAX clients, and GoogleAuth observe the same normalized value.
+    explicitOptionUniverse ?? trimmedEnvUniverse ?? 'googleapis.com';
+  // Sync the trimmed universe domain onto options only when a non-empty value
+  // was configured explicitly (via universeDomain, universe_domain, or a
+  // non-empty GOOGLE_CLOUD_UNIVERSE_DOMAIN). Leaving options.universeDomain
+  // unset for empty/whitespace env values preserves GoogleAuth's credential
+  // universe-domain mismatch check (e.g., rejecting TPC credentials against
+  // the default googleapis.com endpoint).
   if (
-    options?.universeDomain !== undefined ||
-    options?.universe_domain !== undefined ||
-    universeDomainEnvVar
+    options &&
+    (explicitOptionUniverse !== undefined || trimmedEnvUniverse !== undefined)
   ) {
     options.universeDomain = universeDomain;
   }
-  if (options?.universe_domain !== undefined) {
+  if (options && snakeCaseUniverseDomain !== undefined) {
     options.universe_domain = universeDomain;
   }
   return universeDomain;
+}
+
+/**
+ * Checks whether an endpoint string matches the default Spanner endpoint for
+ * the resolved universe domain (`spanner.<universeDomain>` with optional `:443`).
+ *
+ * @param endpoint Raw `apiEndpoint` or `servicePath` option value.
+ * @param universeDomain Resolved, trimmed universe domain.
+ * @returns `true` if `endpoint` points to the default Spanner endpoint.
+ */
+function isDefaultSpannerEndpoint(
+  endpoint: string,
+  universeDomain: string,
+): boolean {
+  const normalized = endpoint.trim().toLowerCase();
+  const defaultHost = `spanner.${universeDomain.toLowerCase()}`;
+  return normalized === defaultHost || normalized === `${defaultHost}:443`;
+}
+
+/**
+ * Returns `true` when `options` directs Spanner RPCs to a non-default endpoint
+ * or port for the resolved `universeDomain`.
+ *
+ * @param options Spanner client options.
+ * @param universeDomain Resolved, trimmed universe domain.
+ * @returns `true` if `apiEndpoint`, `servicePath`, or `port` overrides the default target.
+ */
+function isCustomSpannerEndpoint(
+  options: SpannerOptions,
+  universeDomain: string,
+): boolean {
+  if (
+    options.apiEndpoint &&
+    !isDefaultSpannerEndpoint(options.apiEndpoint, universeDomain)
+  ) {
+    return true;
+  }
+  if (
+    options.servicePath &&
+    !isDefaultSpannerEndpoint(options.servicePath, universeDomain)
+  ) {
+    return true;
+  }
+  return (
+    isSet(options.port) &&
+    String(options.port).trim() !== '' &&
+    Number(options.port) !== 443
+  );
 }
 
 /**
@@ -471,24 +549,6 @@ class Spanner extends GrpcService {
           readLockMode: ReadLockMode.READ_LOCK_MODE_UNSPECIFIED,
         };
     delete options.defaultTransactionOptions;
-
-    const trimmedSnakeUniverse =
-      typeof options?.universe_domain === 'string'
-        ? options.universe_domain.trim()
-        : options?.universe_domain;
-    const trimmedCamelUniverse =
-      typeof options?.universeDomain === 'string'
-        ? options.universeDomain.trim()
-        : options?.universeDomain;
-    if (
-      trimmedSnakeUniverse &&
-      trimmedCamelUniverse &&
-      trimmedSnakeUniverse !== trimmedCamelUniverse
-    ) {
-      throw new Error(
-        'Please set either universe_domain or universeDomain, but not both.',
-      );
-    }
 
     const emulatorHost = Spanner.getSpannerEmulatorHost();
     if (
@@ -817,7 +877,9 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const instance = this.instance(formattedName);
+        const instance = this.instance(
+          resolveProjectIdIfKnown(formattedName, this.projectId),
+        );
         instance._observabilityOptions = this._observabilityOptions;
         callback!(null, instance, operation, resp);
       },
@@ -1210,7 +1272,9 @@ class Spanner extends GrpcService {
           callback!(err, null, null, resp);
           return;
         }
-        const instanceConfig = this.instanceConfig(formattedName);
+        const instanceConfig = this.instanceConfig(
+          resolveProjectIdIfKnown(formattedName, this.projectId),
+        );
         callback!(null, instanceConfig, operation, resp);
       },
     );
@@ -1664,7 +1728,7 @@ class Spanner extends GrpcService {
     if (!name) {
       throw new GoogleError('A name is required to access an Instance object.');
     }
-    const key = name.split('/').pop()!;
+    const key = Instance.formatName_(this.projectId, name);
     if (!this.instances_.has(key)) {
       this.instances_.set(key, new Instance(this, name));
     }
@@ -1692,7 +1756,7 @@ class Spanner extends GrpcService {
         'A name is required to access an InstanceConfig object.',
       );
     }
-    const key = name.split('/').pop()!;
+    const key = InstanceConfig.formatName_(this.projectId, name);
     if (!this.instanceConfigs_.has(key)) {
       this.instanceConfigs_.set(key, new InstanceConfig(this, name));
     }
@@ -1709,10 +1773,9 @@ class Spanner extends GrpcService {
       process.env.SPANNER_DISABLE_BUILTIN_METRICS === 'true' ||
       !!disableBuiltInMetrics;
     const spannerOptions = this.options as SpannerOptions;
-    const hasCustomEndpoint = Boolean(
-      spannerOptions.apiEndpoint ||
-      spannerOptions.servicePath ||
-      spannerOptions.port,
+    const hasCustomEndpoint = isCustomSpannerEndpoint(
+      spannerOptions,
+      this._universeDomain,
     );
     const monitoringHost =
       process.env.SPANNER_MONITORING_HOST?.trim() || undefined;
@@ -1949,7 +2012,25 @@ class Spanner extends GrpcService {
             projectId,
           );
         }
-        this.instances_.forEach(instance => {
+        const rekeyPlaceholder = <T>(
+          map: Map<string, T>,
+          key: string,
+          value: T,
+        ) => {
+          if (key.includes('{{projectId}}')) {
+            const resolvedKey = replaceProjectIdToken(key, projectId);
+            map.delete(key);
+            // If the caller created both a short-name resource and an explicit
+            // full-path resource for the same project before projectId resolved,
+            // keep the existing resolved entry and leave the placeholder object
+            // open (do not close/merge it, as callers may still hold references
+            // to it for in-flight RPCs).
+            if (!map.has(resolvedKey)) {
+              map.set(resolvedKey, value);
+            }
+          }
+        };
+        for (const [key, instance] of Array.from(this.instances_.entries())) {
           instance.formattedName_ = replaceProjectIdToken(
             instance.formattedName_,
             projectId,
@@ -1965,7 +2046,9 @@ class Spanner extends GrpcService {
                 projectId,
               );
           }
-          instance.databases_.forEach(database => {
+          for (const [dbKey, database] of Array.from(
+            instance.databases_.entries(),
+          )) {
             database.formattedName_ = replaceProjectIdToken(
               database.formattedName_,
               projectId,
@@ -1981,8 +2064,30 @@ class Spanner extends GrpcService {
                   projectId,
                 );
             }
-          });
-        });
+            rekeyPlaceholder(instance.databases_, dbKey, database);
+          }
+          rekeyPlaceholder(this.instances_, key, instance);
+        }
+        for (const [key, instanceConfig] of Array.from(
+          this.instanceConfigs_.entries(),
+        )) {
+          instanceConfig.formattedName_ = replaceProjectIdToken(
+            instanceConfig.formattedName_,
+            projectId,
+          );
+          if (
+            instanceConfig.resourceHeader_?.[CLOUD_RESOURCE_HEADER]?.includes(
+              '{{projectId}}',
+            )
+          ) {
+            instanceConfig.resourceHeader_[CLOUD_RESOURCE_HEADER] =
+              replaceProjectIdToken(
+                instanceConfig.resourceHeader_[CLOUD_RESOURCE_HEADER],
+                projectId,
+              );
+          }
+          rekeyPlaceholder(this.instanceConfigs_, key, instanceConfig);
+        }
         this.projectIdReplaced_ = true;
       }
       config.headers = extend(true, {}, config.headers);

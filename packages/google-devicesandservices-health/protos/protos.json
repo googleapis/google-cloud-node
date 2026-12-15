@@ -287,7 +287,8 @@
                         "LUTEINIZING_HORMONE_SURGE": 2,
                         "ESTROGEN_SURGE": 3,
                         "POSITIVE": 4,
-                        "INDETERMINATE": 5
+                        "INDETERMINATE": 5,
+                        "OWN_METHOD": 6
                       }
                     },
                     "ActiveZoneMinutes": {
@@ -3954,6 +3955,23 @@
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED"
                           }
+                        },
+                        "testType": {
+                          "type": "TestType",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "TestType": {
+                          "values": {
+                            "TEST_TYPE_UNSPECIFIED": 0,
+                            "STRIP": 1,
+                            "DIGITAL": 2,
+                            "OWN_METHOD": 3
+                          }
                         }
                       }
                     },
@@ -4043,7 +4061,10 @@
                             "SWELLING": 62,
                             "VAGINAL_DRYNESS": 63,
                             "VAGINAL_ITCHING": 64,
-                            "VOMITING": 65
+                            "VOMITING": 65,
+                            "LIMBS_SWELLING": 76,
+                            "FACE_SWELLING": 77,
+                            "NASAL_CONGESTION": 78
                           }
                         }
                       }
@@ -4200,7 +4221,7 @@
                     "DataPointsService": {
                       "options": {
                         "(google.api.default_host)": "health.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
                       },
                       "methods": {
                         "GetDataPoint": {
@@ -5236,6 +5257,13 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "dataSourceFamily": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
                         }
                       }
                     },
@@ -5492,6 +5520,10 @@
                           "rule": "repeated",
                           "type": "DailyRollupDataPoint",
                           "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
                         }
                       }
                     },
@@ -6264,7 +6296,7 @@
                     "HealthProfileService": {
                       "options": {
                         "(google.api.default_host)": "health.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
                       },
                       "methods": {
                         "GetProfile": {
@@ -7269,7 +7301,8 @@
                         "LUTEINIZING_HORMONE_SURGE": 2,
                         "ESTROGEN_SURGE": 3,
                         "POSITIVE": 4,
-                        "INDETERMINATE": 5
+                        "INDETERMINATE": 5,
+                        "OWN_METHOD": 6
                       }
                     },
                     "ActiveZoneMinutes": {
@@ -11034,6 +11067,23 @@
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED"
                           }
+                        },
+                        "testType": {
+                          "type": "TestType",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "TestType": {
+                          "values": {
+                            "TEST_TYPE_UNSPECIFIED": 0,
+                            "STRIP": 1,
+                            "DIGITAL": 2,
+                            "OWN_METHOD": 3
+                          }
                         }
                       }
                     },
@@ -11123,7 +11173,10 @@
                             "SWELLING": 62,
                             "VAGINAL_DRYNESS": 63,
                             "VAGINAL_ITCHING": 64,
-                            "VOMITING": 65
+                            "VOMITING": 65,
+                            "LIMBS_SWELLING": 76,
+                            "FACE_SWELLING": 77,
+                            "NASAL_CONGESTION": 78
                           }
                         }
                       }
@@ -11234,6 +11287,308 @@
                             "UNPLEASANT": 1,
                             "BASELINE": 2,
                             "PLEASANT": 3
+                          }
+                        }
+                      }
+                    },
+                    "MindfulnessSession": {
+                      "fields": {
+                        "interval": {
+                          "type": "SessionTimeInterval",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "heartRateSummary": {
+                          "type": "HeartRateSummary",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pauseIntervals": {
+                          "rule": "repeated",
+                          "type": "google.type.Interval",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "HeartRateSummary": {
+                          "fields": {
+                            "averageBeatsPerMinute": {
+                              "type": "int64",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "startBeatsPerMinute": {
+                              "type": "int64",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "endBeatsPerMinute": {
+                              "type": "int64",
+                              "id": 3,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "MindfulnessSessionRollupValue": {
+                      "oneofs": {
+                        "_sessionCount": {
+                          "oneof": [
+                            "sessionCount"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "sessionCount": {
+                          "type": "int64",
+                          "id": 2,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "Speed": {
+                      "oneofs": {
+                        "_millimetersPerSecond": {
+                          "oneof": [
+                            "millimetersPerSecond"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "sampleTime": {
+                          "type": "ObservationSampleTime",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "millimetersPerSecond": {
+                          "type": "int64",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "SpeedRollupValue": {
+                      "oneofs": {
+                        "_millimetersPerSecondAvg": {
+                          "oneof": [
+                            "millimetersPerSecondAvg"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "millimetersPerSecondAvg": {
+                          "type": "double",
+                          "id": 1,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "StepCadence": {
+                      "oneofs": {
+                        "_stepsPerMinute": {
+                          "oneof": [
+                            "stepsPerMinute"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "sampleTime": {
+                          "type": "ObservationSampleTime",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "stepsPerMinute": {
+                          "type": "int64",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "StepCadenceRollupValue": {
+                      "oneofs": {
+                        "_stepsPerMinuteAvg": {
+                          "oneof": [
+                            "stepsPerMinuteAvg"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "stepsPerMinuteAvg": {
+                          "type": "double",
+                          "id": 1,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "StrideLength": {
+                      "oneofs": {
+                        "_millimeters": {
+                          "oneof": [
+                            "millimeters"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "sampleTime": {
+                          "type": "ObservationSampleTime",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "millimeters": {
+                          "type": "int64",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "StrideLengthRollupValue": {
+                      "oneofs": {
+                        "_millimetersAvg": {
+                          "oneof": [
+                            "millimetersAvg"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "millimetersAvg": {
+                          "type": "double",
+                          "id": 1,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "RunningVerticalOscillation": {
+                      "oneofs": {
+                        "_millimeters": {
+                          "oneof": [
+                            "millimeters"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "sampleTime": {
+                          "type": "ObservationSampleTime",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "millimeters": {
+                          "type": "double",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "RunningVerticalOscillationRollupValue": {
+                      "oneofs": {
+                        "_millimetersAvg": {
+                          "oneof": [
+                            "millimetersAvg"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "millimetersAvg": {
+                          "type": "double",
+                          "id": 1,
+                          "options": {
+                            "proto3_optional": true
+                          }
+                        }
+                      }
+                    },
+                    "HeartRateNotification": {
+                      "oneofs": {
+                        "_thresholdBeatsPerMinute": {
+                          "oneof": [
+                            "thresholdBeatsPerMinute"
+                          ]
+                        },
+                        "_triggerValueBeatsPerMinute": {
+                          "oneof": [
+                            "triggerValueBeatsPerMinute"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "interval": {
+                          "type": "ObservationTimeInterval",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "notificationType": {
+                          "type": "HeartRateNotificationType",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "thresholdBeatsPerMinute": {
+                          "type": "int64",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "proto3_optional": true
+                          }
+                        },
+                        "triggerValueBeatsPerMinute": {
+                          "type": "int64",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "proto3_optional": true
+                          }
+                        }
+                      },
+                      "nested": {
+                        "HeartRateNotificationType": {
+                          "values": {
+                            "HEART_RATE_NOTIFICATION_TYPE_UNSPECIFIED": 0,
+                            "HIGH": 1,
+                            "LOW": 2
                           }
                         }
                       }
@@ -11517,7 +11872,13 @@
                             "ovulationTest",
                             "symptoms",
                             "moods",
-                            "skinTemperatureSensors"
+                            "skinTemperatureSensors",
+                            "mindfulnessSession",
+                            "speed",
+                            "stepCadence",
+                            "strideLength",
+                            "runningVerticalOscillation",
+                            "heartRateNotification"
                           ]
                         }
                       },
@@ -11823,6 +12184,48 @@
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
                         },
+                        "mindfulnessSession": {
+                          "type": "MindfulnessSession",
+                          "id": 61,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "speed": {
+                          "type": "Speed",
+                          "id": 62,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "stepCadence": {
+                          "type": "StepCadence",
+                          "id": 63,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "strideLength": {
+                          "type": "StrideLength",
+                          "id": 64,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "runningVerticalOscillation": {
+                          "type": "RunningVerticalOscillation",
+                          "id": 65,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "heartRateNotification": {
+                          "type": "HeartRateNotification",
+                          "id": 68,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
                         "name": {
                           "type": "string",
                           "id": 1,
@@ -11877,7 +12280,12 @@
                             "coreBodyTemperature",
                             "activeEnergyBurned",
                             "bloodGlucose",
-                            "skinTemperatureSensors"
+                            "skinTemperatureSensors",
+                            "mindfulnessSession",
+                            "speed",
+                            "stepCadence",
+                            "strideLength",
+                            "runningVerticalOscillation"
                           ]
                         }
                       },
@@ -12022,6 +12430,26 @@
                           "type": "SkinTemperatureSensors",
                           "id": 30
                         },
+                        "mindfulnessSession": {
+                          "type": "MindfulnessSession",
+                          "id": 61
+                        },
+                        "speed": {
+                          "type": "Speed",
+                          "id": 62
+                        },
+                        "stepCadence": {
+                          "type": "StepCadence",
+                          "id": 63
+                        },
+                        "strideLength": {
+                          "type": "StrideLength",
+                          "id": 64
+                        },
+                        "runningVerticalOscillation": {
+                          "type": "RunningVerticalOscillation",
+                          "id": 65
+                        },
                         "dataPointName": {
                           "type": "string",
                           "id": 1,
@@ -12055,7 +12483,12 @@
                             "swimLengthsData",
                             "coreBodyTemperature",
                             "activeEnergyBurned",
-                            "bloodGlucose"
+                            "bloodGlucose",
+                            "mindfulnessSession",
+                            "speed",
+                            "stepCadence",
+                            "strideLength",
+                            "runningVerticalOscillation"
                           ]
                         }
                       },
@@ -12144,6 +12577,26 @@
                           "type": "BloodGlucoseRollupValue",
                           "id": 26
                         },
+                        "mindfulnessSession": {
+                          "type": "MindfulnessSessionRollupValue",
+                          "id": 28
+                        },
+                        "speed": {
+                          "type": "SpeedRollupValue",
+                          "id": 29
+                        },
+                        "stepCadence": {
+                          "type": "StepCadenceRollupValue",
+                          "id": 30
+                        },
+                        "strideLength": {
+                          "type": "StrideLengthRollupValue",
+                          "id": 31
+                        },
+                        "runningVerticalOscillation": {
+                          "type": "RunningVerticalOscillationRollupValue",
+                          "id": 32
+                        },
                         "startTime": {
                           "type": "google.protobuf.Timestamp",
                           "id": 1
@@ -12180,7 +12633,12 @@
                             "swimLengthsData",
                             "coreBodyTemperature",
                             "activeEnergyBurned",
-                            "bloodGlucose"
+                            "bloodGlucose",
+                            "mindfulnessSession",
+                            "speed",
+                            "stepCadence",
+                            "strideLength",
+                            "runningVerticalOscillation"
                           ]
                         }
                       },
@@ -12276,6 +12734,26 @@
                         "bloodGlucose": {
                           "type": "BloodGlucoseRollupValue",
                           "id": 28
+                        },
+                        "mindfulnessSession": {
+                          "type": "MindfulnessSessionRollupValue",
+                          "id": 30
+                        },
+                        "speed": {
+                          "type": "SpeedRollupValue",
+                          "id": 31
+                        },
+                        "stepCadence": {
+                          "type": "StepCadenceRollupValue",
+                          "id": 32
+                        },
+                        "strideLength": {
+                          "type": "StrideLengthRollupValue",
+                          "id": 33
+                        },
+                        "runningVerticalOscillation": {
+                          "type": "RunningVerticalOscillationRollupValue",
+                          "id": 34
                         },
                         "civilStartTime": {
                           "type": "CivilDateTime",
@@ -13368,7 +13846,7 @@
                     "HealthProfileService": {
                       "options": {
                         "(google.api.default_host)": "health.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly,https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly,https://www.googleapis.com/auth/googlehealth.ecg.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly,https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly,https://www.googleapis.com/auth/googlehealth.irn.readonly,https://www.googleapis.com/auth/googlehealth.location.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.readonly,https://www.googleapis.com/auth/googlehealth.logged_symptoms.writeonly,https://www.googleapis.com/auth/googlehealth.mindfulness.readonly,https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly,https://www.googleapis.com/auth/googlehealth.nutrition.writeonly,https://www.googleapis.com/auth/googlehealth.profile.readonly,https://www.googleapis.com/auth/googlehealth.profile.writeonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly,https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly,https://www.googleapis.com/auth/googlehealth.settings.readonly,https://www.googleapis.com/auth/googlehealth.settings.writeonly,https://www.googleapis.com/auth/googlehealth.sleep.readonly,https://www.googleapis.com/auth/googlehealth.sleep.writeonly"
                       },
                       "methods": {
                         "GetProfile": {
