@@ -102,13 +102,20 @@ export class IamClient {
       _servicePath?: string;
       _port?: number;
     };
-    const servicePath =
+    let servicePath =
       opts.servicePath || opts.apiEndpoint || gaxGrpcEndpoint._servicePath;
-    if (servicePath && !opts.servicePath) {
+    let embeddedPort: number | undefined;
+    if (servicePath) {
+      const match = servicePath.match(/^(\[[^\]]+\]|[^:]+):(\d+)$/);
+      if (match) {
+        servicePath = match[1];
+        embeddedPort = parseInt(match[2], 10);
+      }
       opts.servicePath = servicePath;
     }
     const rawPort =
       opts.port ??
+      embeddedPort ??
       gaxGrpcEndpoint._port ??
       (servicePath ? (this.constructor as typeof IamClient).port : undefined);
     const parsedPort =

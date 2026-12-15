@@ -665,4 +665,83 @@ describe('IAM service', () => {
     assert.strictEqual(requestUrl.hostname, 'custom.example.com');
     assert.strictEqual(requestUrl.port, '9000');
   });
+
+  it('extracts embedded port from apiEndpoint and servicePath in gRPC mode', async () => {
+    const grpcClient = new GrpcClient();
+    const createStubSpy = sinon
+      .stub(grpcClient, 'createStub')
+      .resolves({} as never);
+
+    const apiEndpointClient = new IamClient(grpcClient, {
+      apiEndpoint: 'custom.example.com:8443',
+    });
+    await apiEndpointClient.initialize();
+    assert.strictEqual(
+      createStubSpy.firstCall.args[1].servicePath,
+      'custom.example.com',
+    );
+    assert.strictEqual(createStubSpy.firstCall.args[1].port, 8443);
+
+    const servicePathClient = new IamClient(grpcClient, {
+      servicePath: 'custom.example.com:9443',
+    });
+    await servicePathClient.initialize();
+    assert.strictEqual(
+      createStubSpy.secondCall.args[1].servicePath,
+      'custom.example.com',
+    );
+    assert.strictEqual(createStubSpy.secondCall.args[1].port, 9443);
+
+    const overridePortClient = new IamClient(grpcClient, {
+      apiEndpoint: 'custom.example.com:8443',
+      port: 7443,
+    });
+    await overridePortClient.initialize();
+    assert.strictEqual(
+      createStubSpy.thirdCall.args[1].servicePath,
+      'custom.example.com',
+    );
+    assert.strictEqual(createStubSpy.thirdCall.args[1].port, 7443);
+    createStubSpy.restore();
+  });
+
+  it('preserves embedded port from apiEndpoint in fallback mode', async () => {
+    const fallbackGrpc = new fallback.GrpcClient({
+      auth: new GoogleAuth({authClient: new PassThroughClient()}),
+      fallback: 'rest',
+    });
+    const requests: string[] = [];
+    class RecordingAuthClient extends PassThroughClient {
+      async request<T>(
+        reqOpts: gaxios.GaxiosOptions,
+      ): Promise<gaxios.GaxiosResponse<T>> {
+        requests.push(String(reqOpts.url));
+        const res = new Response(Buffer.from(JSON.stringify({version: 1})));
+        return Object.assign(res, {
+          config: {
+            headers: res.headers,
+            url: new URL(reqOpts.url || 'https://example.com'),
+          },
+          data: res.body as T,
+        });
+      }
+    }
+    fallbackGrpc.auth = new GoogleAuth({
+      authClient: new RecordingAuthClient(),
+    });
+
+    const client = new IamClient(fallbackGrpc, {
+      apiEndpoint: 'custom.example.com:8443',
+      fallback: 'rest',
+    });
+    const request = generateSampleMessage(
+      new protos.google.iam.v1.GetIamPolicyRequest(),
+    );
+    request.resource = 'projects/p/topics/t';
+    await client.getIamPolicy(request, {});
+    assert.strictEqual(requests.length, 1);
+    const requestUrl = new URL(requests[0]);
+    assert.strictEqual(requestUrl.hostname, 'custom.example.com');
+    assert.strictEqual(requestUrl.port, '8443');
+  });
 });
