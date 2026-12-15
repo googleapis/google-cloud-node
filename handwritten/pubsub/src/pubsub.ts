@@ -17,12 +17,7 @@
 import {paginator} from '@google-cloud/paginator';
 import {replaceProjectIdToken} from '@google-cloud/projectify';
 import * as extend from 'extend';
-import {
-  AuthClient,
-  GoogleAuth,
-  GoogleAuthOptions,
-  JWT,
-} from 'google-auth-library';
+import {GoogleAuth, JWT} from 'google-auth-library';
 import * as gax from 'google-gax';
 
 // Module augmentation for google-gax CallOptions until the updated google-gax package is published.
@@ -235,10 +230,12 @@ interface GetClientCallback {
  *     the `email` option as well.
  * @property {string} [apiEndpoint] The `apiEndpoint` from options will set the
  *     host. If not set, the `PUBSUB_EMULATOR_HOST` environment variable from the
- *     gcloud SDK is honored. We also check the `CLOUD_API_ENDPOINT_OVERRIDES_PUBSUB`
+ *     gcloud SDK is honored. We also check the `CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB`
  *     environment variable used by `gcloud alpha pubsub`. Otherwise the actual API
- *     endpoint will be used. Note that if the URL doesn't end in '.googleapis.com',
- *     we will assume that it's an emulator and disable strict SSL checks.
+ *     endpoint will be used. `PUBSUB_EMULATOR_HOST`, explicit `http://`
+ *     endpoints, and localhost endpoints (`localhost`, `127.0.0.1`) default to
+ *     emulator mode with insecure gRPC credentials unless `emulatorMode` is
+ *     `false`, an `https://` scheme is used, or `sslCreds` is provided.
  * @property {string} [email] Account email address. Required when using a .pem
  *     or .p12 keyFilename.
  * @property {object} [credentials] @deprecated The `credentials` option is
@@ -347,9 +344,12 @@ export class PubSub {
     this.isEmulator = false;
     this.determineBaseUrl_();
     this.api = {};
+    // Delegate GoogleAuth creation to gax.GrpcClient so auth universeDomain
+    // handling matches the google-gax instance passed to v1 clients (avoiding
+    // validation mismatches against older google-gax releases).
     this.auth =
       this.options.auth ||
-      new GoogleAuth(this.options as GoogleAuthOptions<AuthClient>);
+      new gax.GrpcClient(this.options as gax.GrpcClientOptions).auth;
     this.projectId = this.options.projectId || PROJECT_ID_PLACEHOLDER;
     if (this.projectId !== PROJECT_ID_PLACEHOLDER) {
       this.name = PubSub.formatName_(this.projectId);
@@ -808,6 +808,8 @@ export class PubSub {
     // compatibility with the `gcloud alpha` utility.
     const gcloudVarName = 'CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB';
     const emulatorVarName = 'PUBSUB_EMULATOR_HOST';
+    const usingEmulatorEnv =
+      !this.options.apiEndpoint && Boolean(process.env[emulatorVarName]);
     const apiEndpoint =
       this.options.apiEndpoint ||
       process.env[emulatorVarName] ||
@@ -837,18 +839,20 @@ export class PubSub {
       this.options.port = parseInt(baseUrlParts[1], 10);
     }
 
-    // If this looks like a GCP URL of some kind, don't go into emulator
-    // mode. Otherwise, supply a fake SSL provider so a real cert isn't
-    // required for running the emulator.
-    //
-    // Note that users can provide their own URL here, especially with
-    // TPC, so the emulatorMode flag lets them override this behaviour.
-    const officialUrlMatch =
-      this.options.servicePath!.endsWith('.googleapis.com') ||
-      this.options.universeDomain;
+    // Detect use of localhost and set isEmulator to true for backwards compatibility
+    const isLocalhost =
+      this.options.servicePath === 'localhost' ||
+      this.options.servicePath === '127.0.0.1';
+    const isEmulator =
+      this.options.emulatorMode ??
+      (usingEmulatorEnv ||
+        apiEndpoint.toLowerCase().startsWith('http://') ||
+        isLocalhost);
+
     if (
-      (!officialUrlMatch && this.options.emulatorMode !== false) ||
-      this.options.emulatorMode === true
+      isEmulator &&
+      !apiEndpoint.toLowerCase().startsWith('https://') &&
+      !this.options.sslCreds
     ) {
       const grpcInstance = this.options.grpc || gax.grpc;
       this.options.sslCreds = grpcInstance.credentials.createInsecure();
@@ -1297,7 +1301,7 @@ export class PubSub {
   async getSchemaClient(): Promise<SchemaServiceClient> {
     if (!this.schemaClient) {
       const options = (await this.getClientConfig()) as gax.ClientOptions;
-      this.schemaClient = new v1.SchemaServiceClient(options);
+      this.schemaClient = new v1.SchemaServiceClient(options, gax);
       this.syncGapicJwt_();
     }
 
@@ -1347,7 +1351,10 @@ export class PubSub {
 
     if (!gaxClient) {
       // Lazily instantiate client.
-      gaxClient = new v1[config.client](options) as unknown as gax.ClientStub;
+      gaxClient = new v1[config.client](
+        options,
+        gax,
+      ) as unknown as gax.ClientStub;
       this.wrapClientForSignal_(gaxClient);
       this.syncGapicJwt_();
       this.api[config.client] = gaxClient;

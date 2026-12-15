@@ -32736,6 +32736,1249 @@ export namespace google {
                     }
                 }
 
+                /** Properties of a MindfulnessSession. */
+                interface IMindfulnessSession {
+
+                    /** MindfulnessSession interval */
+                    interval?: (google.devicesandservices.health.v4beta.ISessionTimeInterval|null);
+
+                    /** MindfulnessSession heartRateSummary */
+                    heartRateSummary?: (google.devicesandservices.health.v4beta.MindfulnessSession.IHeartRateSummary|null);
+
+                    /** MindfulnessSession pauseIntervals */
+                    pauseIntervals?: (google.type.IInterval[]|null);
+                }
+
+                /** Represents a MindfulnessSession. */
+                class MindfulnessSession implements IMindfulnessSession {
+
+                    /**
+                     * Constructs a new MindfulnessSession.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IMindfulnessSession);
+
+                    /** MindfulnessSession interval. */
+                    public interval?: (google.devicesandservices.health.v4beta.ISessionTimeInterval|null);
+
+                    /** MindfulnessSession heartRateSummary. */
+                    public heartRateSummary?: (google.devicesandservices.health.v4beta.MindfulnessSession.IHeartRateSummary|null);
+
+                    /** MindfulnessSession pauseIntervals. */
+                    public pauseIntervals: google.type.IInterval[];
+
+                    /**
+                     * Creates a new MindfulnessSession instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns MindfulnessSession instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IMindfulnessSession): google.devicesandservices.health.v4beta.MindfulnessSession;
+
+                    /**
+                     * Encodes the specified MindfulnessSession message. Does not implicitly {@link google.devicesandservices.health.v4beta.MindfulnessSession.verify|verify} messages.
+                     * @param message MindfulnessSession message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IMindfulnessSession, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified MindfulnessSession message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.MindfulnessSession.verify|verify} messages.
+                     * @param message MindfulnessSession message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IMindfulnessSession, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a MindfulnessSession message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns MindfulnessSession
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.MindfulnessSession;
+
+                    /**
+                     * Decodes a MindfulnessSession message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns MindfulnessSession
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.MindfulnessSession;
+
+                    /**
+                     * Verifies a MindfulnessSession message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a MindfulnessSession message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns MindfulnessSession
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.MindfulnessSession;
+
+                    /**
+                     * Creates a plain object from a MindfulnessSession message. Also converts values to other types if specified.
+                     * @param message MindfulnessSession
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.MindfulnessSession, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this MindfulnessSession to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for MindfulnessSession
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace MindfulnessSession {
+
+                    /** Properties of a HeartRateSummary. */
+                    interface IHeartRateSummary {
+
+                        /** HeartRateSummary averageBeatsPerMinute */
+                        averageBeatsPerMinute?: (number|Long|string|null);
+
+                        /** HeartRateSummary startBeatsPerMinute */
+                        startBeatsPerMinute?: (number|Long|string|null);
+
+                        /** HeartRateSummary endBeatsPerMinute */
+                        endBeatsPerMinute?: (number|Long|string|null);
+                    }
+
+                    /** Represents a HeartRateSummary. */
+                    class HeartRateSummary implements IHeartRateSummary {
+
+                        /**
+                         * Constructs a new HeartRateSummary.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.devicesandservices.health.v4beta.MindfulnessSession.IHeartRateSummary);
+
+                        /** HeartRateSummary averageBeatsPerMinute. */
+                        public averageBeatsPerMinute: (number|Long|string);
+
+                        /** HeartRateSummary startBeatsPerMinute. */
+                        public startBeatsPerMinute: (number|Long|string);
+
+                        /** HeartRateSummary endBeatsPerMinute. */
+                        public endBeatsPerMinute: (number|Long|string);
+
+                        /**
+                         * Creates a new HeartRateSummary instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns HeartRateSummary instance
+                         */
+                        public static create(properties?: google.devicesandservices.health.v4beta.MindfulnessSession.IHeartRateSummary): google.devicesandservices.health.v4beta.MindfulnessSession.HeartRateSummary;
+
+                        /**
+                         * Encodes the specified HeartRateSummary message. Does not implicitly {@link google.devicesandservices.health.v4beta.MindfulnessSession.HeartRateSummary.verify|verify} messages.
+                         * @param message HeartRateSummary message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.devicesandservices.health.v4beta.MindfulnessSession.IHeartRateSummary, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified HeartRateSummary message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.MindfulnessSession.HeartRateSummary.verify|verify} messages.
+                         * @param message HeartRateSummary message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.devicesandservices.health.v4beta.MindfulnessSession.IHeartRateSummary, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a HeartRateSummary message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns HeartRateSummary
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.MindfulnessSession.HeartRateSummary;
+
+                        /**
+                         * Decodes a HeartRateSummary message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns HeartRateSummary
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.MindfulnessSession.HeartRateSummary;
+
+                        /**
+                         * Verifies a HeartRateSummary message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a HeartRateSummary message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns HeartRateSummary
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.MindfulnessSession.HeartRateSummary;
+
+                        /**
+                         * Creates a plain object from a HeartRateSummary message. Also converts values to other types if specified.
+                         * @param message HeartRateSummary
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.devicesandservices.health.v4beta.MindfulnessSession.HeartRateSummary, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this HeartRateSummary to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for HeartRateSummary
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
+                /** Properties of a MindfulnessSessionRollupValue. */
+                interface IMindfulnessSessionRollupValue {
+
+                    /** MindfulnessSessionRollupValue sessionCount */
+                    sessionCount?: (number|Long|string|null);
+                }
+
+                /** Represents a MindfulnessSessionRollupValue. */
+                class MindfulnessSessionRollupValue implements IMindfulnessSessionRollupValue {
+
+                    /**
+                     * Constructs a new MindfulnessSessionRollupValue.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue);
+
+                    /** MindfulnessSessionRollupValue sessionCount. */
+                    public sessionCount?: (number|Long|string|null);
+
+                    /**
+                     * Creates a new MindfulnessSessionRollupValue instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns MindfulnessSessionRollupValue instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue): google.devicesandservices.health.v4beta.MindfulnessSessionRollupValue;
+
+                    /**
+                     * Encodes the specified MindfulnessSessionRollupValue message. Does not implicitly {@link google.devicesandservices.health.v4beta.MindfulnessSessionRollupValue.verify|verify} messages.
+                     * @param message MindfulnessSessionRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified MindfulnessSessionRollupValue message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.MindfulnessSessionRollupValue.verify|verify} messages.
+                     * @param message MindfulnessSessionRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a MindfulnessSessionRollupValue message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns MindfulnessSessionRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.MindfulnessSessionRollupValue;
+
+                    /**
+                     * Decodes a MindfulnessSessionRollupValue message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns MindfulnessSessionRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.MindfulnessSessionRollupValue;
+
+                    /**
+                     * Verifies a MindfulnessSessionRollupValue message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a MindfulnessSessionRollupValue message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns MindfulnessSessionRollupValue
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.MindfulnessSessionRollupValue;
+
+                    /**
+                     * Creates a plain object from a MindfulnessSessionRollupValue message. Also converts values to other types if specified.
+                     * @param message MindfulnessSessionRollupValue
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.MindfulnessSessionRollupValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this MindfulnessSessionRollupValue to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for MindfulnessSessionRollupValue
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Speed. */
+                interface ISpeed {
+
+                    /** Speed sampleTime */
+                    sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** Speed millimetersPerSecond */
+                    millimetersPerSecond?: (number|Long|string|null);
+                }
+
+                /** Represents a Speed. */
+                class Speed implements ISpeed {
+
+                    /**
+                     * Constructs a new Speed.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.ISpeed);
+
+                    /** Speed sampleTime. */
+                    public sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** Speed millimetersPerSecond. */
+                    public millimetersPerSecond?: (number|Long|string|null);
+
+                    /**
+                     * Creates a new Speed instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Speed instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.ISpeed): google.devicesandservices.health.v4beta.Speed;
+
+                    /**
+                     * Encodes the specified Speed message. Does not implicitly {@link google.devicesandservices.health.v4beta.Speed.verify|verify} messages.
+                     * @param message Speed message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.ISpeed, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Speed message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.Speed.verify|verify} messages.
+                     * @param message Speed message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.ISpeed, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Speed message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Speed
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.Speed;
+
+                    /**
+                     * Decodes a Speed message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Speed
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.Speed;
+
+                    /**
+                     * Verifies a Speed message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Speed message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Speed
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.Speed;
+
+                    /**
+                     * Creates a plain object from a Speed message. Also converts values to other types if specified.
+                     * @param message Speed
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.Speed, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Speed to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Speed
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SpeedRollupValue. */
+                interface ISpeedRollupValue {
+
+                    /** SpeedRollupValue millimetersPerSecondAvg */
+                    millimetersPerSecondAvg?: (number|null);
+                }
+
+                /** Represents a SpeedRollupValue. */
+                class SpeedRollupValue implements ISpeedRollupValue {
+
+                    /**
+                     * Constructs a new SpeedRollupValue.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.ISpeedRollupValue);
+
+                    /** SpeedRollupValue millimetersPerSecondAvg. */
+                    public millimetersPerSecondAvg?: (number|null);
+
+                    /**
+                     * Creates a new SpeedRollupValue instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SpeedRollupValue instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.ISpeedRollupValue): google.devicesandservices.health.v4beta.SpeedRollupValue;
+
+                    /**
+                     * Encodes the specified SpeedRollupValue message. Does not implicitly {@link google.devicesandservices.health.v4beta.SpeedRollupValue.verify|verify} messages.
+                     * @param message SpeedRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.ISpeedRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SpeedRollupValue message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.SpeedRollupValue.verify|verify} messages.
+                     * @param message SpeedRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.ISpeedRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SpeedRollupValue message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SpeedRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.SpeedRollupValue;
+
+                    /**
+                     * Decodes a SpeedRollupValue message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SpeedRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.SpeedRollupValue;
+
+                    /**
+                     * Verifies a SpeedRollupValue message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SpeedRollupValue message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SpeedRollupValue
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.SpeedRollupValue;
+
+                    /**
+                     * Creates a plain object from a SpeedRollupValue message. Also converts values to other types if specified.
+                     * @param message SpeedRollupValue
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.SpeedRollupValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SpeedRollupValue to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SpeedRollupValue
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StepCadence. */
+                interface IStepCadence {
+
+                    /** StepCadence sampleTime */
+                    sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** StepCadence stepsPerMinute */
+                    stepsPerMinute?: (number|Long|string|null);
+                }
+
+                /** Represents a StepCadence. */
+                class StepCadence implements IStepCadence {
+
+                    /**
+                     * Constructs a new StepCadence.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IStepCadence);
+
+                    /** StepCadence sampleTime. */
+                    public sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** StepCadence stepsPerMinute. */
+                    public stepsPerMinute?: (number|Long|string|null);
+
+                    /**
+                     * Creates a new StepCadence instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StepCadence instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IStepCadence): google.devicesandservices.health.v4beta.StepCadence;
+
+                    /**
+                     * Encodes the specified StepCadence message. Does not implicitly {@link google.devicesandservices.health.v4beta.StepCadence.verify|verify} messages.
+                     * @param message StepCadence message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IStepCadence, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StepCadence message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.StepCadence.verify|verify} messages.
+                     * @param message StepCadence message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IStepCadence, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StepCadence message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StepCadence
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.StepCadence;
+
+                    /**
+                     * Decodes a StepCadence message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StepCadence
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.StepCadence;
+
+                    /**
+                     * Verifies a StepCadence message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StepCadence message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StepCadence
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.StepCadence;
+
+                    /**
+                     * Creates a plain object from a StepCadence message. Also converts values to other types if specified.
+                     * @param message StepCadence
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.StepCadence, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StepCadence to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StepCadence
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StepCadenceRollupValue. */
+                interface IStepCadenceRollupValue {
+
+                    /** StepCadenceRollupValue stepsPerMinuteAvg */
+                    stepsPerMinuteAvg?: (number|null);
+                }
+
+                /** Represents a StepCadenceRollupValue. */
+                class StepCadenceRollupValue implements IStepCadenceRollupValue {
+
+                    /**
+                     * Constructs a new StepCadenceRollupValue.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IStepCadenceRollupValue);
+
+                    /** StepCadenceRollupValue stepsPerMinuteAvg. */
+                    public stepsPerMinuteAvg?: (number|null);
+
+                    /**
+                     * Creates a new StepCadenceRollupValue instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StepCadenceRollupValue instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IStepCadenceRollupValue): google.devicesandservices.health.v4beta.StepCadenceRollupValue;
+
+                    /**
+                     * Encodes the specified StepCadenceRollupValue message. Does not implicitly {@link google.devicesandservices.health.v4beta.StepCadenceRollupValue.verify|verify} messages.
+                     * @param message StepCadenceRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IStepCadenceRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StepCadenceRollupValue message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.StepCadenceRollupValue.verify|verify} messages.
+                     * @param message StepCadenceRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IStepCadenceRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StepCadenceRollupValue message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StepCadenceRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.StepCadenceRollupValue;
+
+                    /**
+                     * Decodes a StepCadenceRollupValue message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StepCadenceRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.StepCadenceRollupValue;
+
+                    /**
+                     * Verifies a StepCadenceRollupValue message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StepCadenceRollupValue message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StepCadenceRollupValue
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.StepCadenceRollupValue;
+
+                    /**
+                     * Creates a plain object from a StepCadenceRollupValue message. Also converts values to other types if specified.
+                     * @param message StepCadenceRollupValue
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.StepCadenceRollupValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StepCadenceRollupValue to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StepCadenceRollupValue
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StrideLength. */
+                interface IStrideLength {
+
+                    /** StrideLength sampleTime */
+                    sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** StrideLength millimeters */
+                    millimeters?: (number|Long|string|null);
+                }
+
+                /** Represents a StrideLength. */
+                class StrideLength implements IStrideLength {
+
+                    /**
+                     * Constructs a new StrideLength.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IStrideLength);
+
+                    /** StrideLength sampleTime. */
+                    public sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** StrideLength millimeters. */
+                    public millimeters?: (number|Long|string|null);
+
+                    /**
+                     * Creates a new StrideLength instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StrideLength instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IStrideLength): google.devicesandservices.health.v4beta.StrideLength;
+
+                    /**
+                     * Encodes the specified StrideLength message. Does not implicitly {@link google.devicesandservices.health.v4beta.StrideLength.verify|verify} messages.
+                     * @param message StrideLength message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IStrideLength, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StrideLength message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.StrideLength.verify|verify} messages.
+                     * @param message StrideLength message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IStrideLength, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StrideLength message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StrideLength
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.StrideLength;
+
+                    /**
+                     * Decodes a StrideLength message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StrideLength
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.StrideLength;
+
+                    /**
+                     * Verifies a StrideLength message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StrideLength message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StrideLength
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.StrideLength;
+
+                    /**
+                     * Creates a plain object from a StrideLength message. Also converts values to other types if specified.
+                     * @param message StrideLength
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.StrideLength, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StrideLength to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StrideLength
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StrideLengthRollupValue. */
+                interface IStrideLengthRollupValue {
+
+                    /** StrideLengthRollupValue millimetersAvg */
+                    millimetersAvg?: (number|null);
+                }
+
+                /** Represents a StrideLengthRollupValue. */
+                class StrideLengthRollupValue implements IStrideLengthRollupValue {
+
+                    /**
+                     * Constructs a new StrideLengthRollupValue.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IStrideLengthRollupValue);
+
+                    /** StrideLengthRollupValue millimetersAvg. */
+                    public millimetersAvg?: (number|null);
+
+                    /**
+                     * Creates a new StrideLengthRollupValue instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StrideLengthRollupValue instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IStrideLengthRollupValue): google.devicesandservices.health.v4beta.StrideLengthRollupValue;
+
+                    /**
+                     * Encodes the specified StrideLengthRollupValue message. Does not implicitly {@link google.devicesandservices.health.v4beta.StrideLengthRollupValue.verify|verify} messages.
+                     * @param message StrideLengthRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IStrideLengthRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StrideLengthRollupValue message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.StrideLengthRollupValue.verify|verify} messages.
+                     * @param message StrideLengthRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IStrideLengthRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StrideLengthRollupValue message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StrideLengthRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.StrideLengthRollupValue;
+
+                    /**
+                     * Decodes a StrideLengthRollupValue message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StrideLengthRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.StrideLengthRollupValue;
+
+                    /**
+                     * Verifies a StrideLengthRollupValue message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StrideLengthRollupValue message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StrideLengthRollupValue
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.StrideLengthRollupValue;
+
+                    /**
+                     * Creates a plain object from a StrideLengthRollupValue message. Also converts values to other types if specified.
+                     * @param message StrideLengthRollupValue
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.StrideLengthRollupValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StrideLengthRollupValue to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StrideLengthRollupValue
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a RunningVerticalOscillation. */
+                interface IRunningVerticalOscillation {
+
+                    /** RunningVerticalOscillation sampleTime */
+                    sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** RunningVerticalOscillation millimeters */
+                    millimeters?: (number|null);
+                }
+
+                /** Represents a RunningVerticalOscillation. */
+                class RunningVerticalOscillation implements IRunningVerticalOscillation {
+
+                    /**
+                     * Constructs a new RunningVerticalOscillation.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IRunningVerticalOscillation);
+
+                    /** RunningVerticalOscillation sampleTime. */
+                    public sampleTime?: (google.devicesandservices.health.v4beta.IObservationSampleTime|null);
+
+                    /** RunningVerticalOscillation millimeters. */
+                    public millimeters?: (number|null);
+
+                    /**
+                     * Creates a new RunningVerticalOscillation instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RunningVerticalOscillation instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IRunningVerticalOscillation): google.devicesandservices.health.v4beta.RunningVerticalOscillation;
+
+                    /**
+                     * Encodes the specified RunningVerticalOscillation message. Does not implicitly {@link google.devicesandservices.health.v4beta.RunningVerticalOscillation.verify|verify} messages.
+                     * @param message RunningVerticalOscillation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IRunningVerticalOscillation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RunningVerticalOscillation message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.RunningVerticalOscillation.verify|verify} messages.
+                     * @param message RunningVerticalOscillation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IRunningVerticalOscillation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RunningVerticalOscillation message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RunningVerticalOscillation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.RunningVerticalOscillation;
+
+                    /**
+                     * Decodes a RunningVerticalOscillation message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RunningVerticalOscillation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.RunningVerticalOscillation;
+
+                    /**
+                     * Verifies a RunningVerticalOscillation message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RunningVerticalOscillation message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RunningVerticalOscillation
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.RunningVerticalOscillation;
+
+                    /**
+                     * Creates a plain object from a RunningVerticalOscillation message. Also converts values to other types if specified.
+                     * @param message RunningVerticalOscillation
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.RunningVerticalOscillation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RunningVerticalOscillation to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RunningVerticalOscillation
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a RunningVerticalOscillationRollupValue. */
+                interface IRunningVerticalOscillationRollupValue {
+
+                    /** RunningVerticalOscillationRollupValue millimetersAvg */
+                    millimetersAvg?: (number|null);
+                }
+
+                /** Represents a RunningVerticalOscillationRollupValue. */
+                class RunningVerticalOscillationRollupValue implements IRunningVerticalOscillationRollupValue {
+
+                    /**
+                     * Constructs a new RunningVerticalOscillationRollupValue.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue);
+
+                    /** RunningVerticalOscillationRollupValue millimetersAvg. */
+                    public millimetersAvg?: (number|null);
+
+                    /**
+                     * Creates a new RunningVerticalOscillationRollupValue instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RunningVerticalOscillationRollupValue instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue): google.devicesandservices.health.v4beta.RunningVerticalOscillationRollupValue;
+
+                    /**
+                     * Encodes the specified RunningVerticalOscillationRollupValue message. Does not implicitly {@link google.devicesandservices.health.v4beta.RunningVerticalOscillationRollupValue.verify|verify} messages.
+                     * @param message RunningVerticalOscillationRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RunningVerticalOscillationRollupValue message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.RunningVerticalOscillationRollupValue.verify|verify} messages.
+                     * @param message RunningVerticalOscillationRollupValue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RunningVerticalOscillationRollupValue message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RunningVerticalOscillationRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.RunningVerticalOscillationRollupValue;
+
+                    /**
+                     * Decodes a RunningVerticalOscillationRollupValue message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RunningVerticalOscillationRollupValue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.RunningVerticalOscillationRollupValue;
+
+                    /**
+                     * Verifies a RunningVerticalOscillationRollupValue message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RunningVerticalOscillationRollupValue message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RunningVerticalOscillationRollupValue
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.RunningVerticalOscillationRollupValue;
+
+                    /**
+                     * Creates a plain object from a RunningVerticalOscillationRollupValue message. Also converts values to other types if specified.
+                     * @param message RunningVerticalOscillationRollupValue
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.RunningVerticalOscillationRollupValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RunningVerticalOscillationRollupValue to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RunningVerticalOscillationRollupValue
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a HeartRateNotification. */
+                interface IHeartRateNotification {
+
+                    /** HeartRateNotification interval */
+                    interval?: (google.devicesandservices.health.v4beta.IObservationTimeInterval|null);
+
+                    /** HeartRateNotification notificationType */
+                    notificationType?: (google.devicesandservices.health.v4beta.HeartRateNotification.HeartRateNotificationType|keyof typeof google.devicesandservices.health.v4beta.HeartRateNotification.HeartRateNotificationType|null);
+
+                    /** HeartRateNotification thresholdBeatsPerMinute */
+                    thresholdBeatsPerMinute?: (number|Long|string|null);
+
+                    /** HeartRateNotification triggerValueBeatsPerMinute */
+                    triggerValueBeatsPerMinute?: (number|Long|string|null);
+                }
+
+                /** Represents a HeartRateNotification. */
+                class HeartRateNotification implements IHeartRateNotification {
+
+                    /**
+                     * Constructs a new HeartRateNotification.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.devicesandservices.health.v4beta.IHeartRateNotification);
+
+                    /** HeartRateNotification interval. */
+                    public interval?: (google.devicesandservices.health.v4beta.IObservationTimeInterval|null);
+
+                    /** HeartRateNotification notificationType. */
+                    public notificationType: (google.devicesandservices.health.v4beta.HeartRateNotification.HeartRateNotificationType|keyof typeof google.devicesandservices.health.v4beta.HeartRateNotification.HeartRateNotificationType);
+
+                    /** HeartRateNotification thresholdBeatsPerMinute. */
+                    public thresholdBeatsPerMinute?: (number|Long|string|null);
+
+                    /** HeartRateNotification triggerValueBeatsPerMinute. */
+                    public triggerValueBeatsPerMinute?: (number|Long|string|null);
+
+                    /**
+                     * Creates a new HeartRateNotification instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns HeartRateNotification instance
+                     */
+                    public static create(properties?: google.devicesandservices.health.v4beta.IHeartRateNotification): google.devicesandservices.health.v4beta.HeartRateNotification;
+
+                    /**
+                     * Encodes the specified HeartRateNotification message. Does not implicitly {@link google.devicesandservices.health.v4beta.HeartRateNotification.verify|verify} messages.
+                     * @param message HeartRateNotification message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.devicesandservices.health.v4beta.IHeartRateNotification, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified HeartRateNotification message, length delimited. Does not implicitly {@link google.devicesandservices.health.v4beta.HeartRateNotification.verify|verify} messages.
+                     * @param message HeartRateNotification message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.devicesandservices.health.v4beta.IHeartRateNotification, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a HeartRateNotification message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns HeartRateNotification
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.devicesandservices.health.v4beta.HeartRateNotification;
+
+                    /**
+                     * Decodes a HeartRateNotification message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns HeartRateNotification
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.devicesandservices.health.v4beta.HeartRateNotification;
+
+                    /**
+                     * Verifies a HeartRateNotification message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a HeartRateNotification message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns HeartRateNotification
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.devicesandservices.health.v4beta.HeartRateNotification;
+
+                    /**
+                     * Creates a plain object from a HeartRateNotification message. Also converts values to other types if specified.
+                     * @param message HeartRateNotification
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.devicesandservices.health.v4beta.HeartRateNotification, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this HeartRateNotification to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for HeartRateNotification
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace HeartRateNotification {
+
+                    /** HeartRateNotificationType enum. */
+                    enum HeartRateNotificationType {
+                        HEART_RATE_NOTIFICATION_TYPE_UNSPECIFIED = 0,
+                        HIGH = 1,
+                        LOW = 2
+                    }
+                }
+
                 /** Properties of a MedicalDeviceInfo. */
                 interface IMedicalDeviceInfo {
 
@@ -33202,6 +34445,24 @@ export namespace google {
                     /** DataPoint skinTemperatureSensors */
                     skinTemperatureSensors?: (google.devicesandservices.health.v4beta.ISkinTemperatureSensors|null);
 
+                    /** DataPoint mindfulnessSession */
+                    mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSession|null);
+
+                    /** DataPoint speed */
+                    speed?: (google.devicesandservices.health.v4beta.ISpeed|null);
+
+                    /** DataPoint stepCadence */
+                    stepCadence?: (google.devicesandservices.health.v4beta.IStepCadence|null);
+
+                    /** DataPoint strideLength */
+                    strideLength?: (google.devicesandservices.health.v4beta.IStrideLength|null);
+
+                    /** DataPoint runningVerticalOscillation */
+                    runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillation|null);
+
+                    /** DataPoint heartRateNotification */
+                    heartRateNotification?: (google.devicesandservices.health.v4beta.IHeartRateNotification|null);
+
                     /** DataPoint name */
                     name?: (string|null);
 
@@ -33347,6 +34608,24 @@ export namespace google {
                     /** DataPoint skinTemperatureSensors. */
                     public skinTemperatureSensors?: (google.devicesandservices.health.v4beta.ISkinTemperatureSensors|null);
 
+                    /** DataPoint mindfulnessSession. */
+                    public mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSession|null);
+
+                    /** DataPoint speed. */
+                    public speed?: (google.devicesandservices.health.v4beta.ISpeed|null);
+
+                    /** DataPoint stepCadence. */
+                    public stepCadence?: (google.devicesandservices.health.v4beta.IStepCadence|null);
+
+                    /** DataPoint strideLength. */
+                    public strideLength?: (google.devicesandservices.health.v4beta.IStrideLength|null);
+
+                    /** DataPoint runningVerticalOscillation. */
+                    public runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillation|null);
+
+                    /** DataPoint heartRateNotification. */
+                    public heartRateNotification?: (google.devicesandservices.health.v4beta.IHeartRateNotification|null);
+
                     /** DataPoint name. */
                     public name: string;
 
@@ -33354,7 +34633,7 @@ export namespace google {
                     public dataSource?: (google.devicesandservices.health.v4beta.IDataSource|null);
 
                     /** DataPoint data. */
-                    public data?: ("steps"|"floors"|"heartRate"|"sleep"|"dailyRestingHeartRate"|"dailyHeartRateVariability"|"exercise"|"weight"|"altitude"|"distance"|"bodyFat"|"activeZoneMinutes"|"heartRateVariability"|"dailySleepTemperatureDerivations"|"sedentaryPeriod"|"runVo2Max"|"oxygenSaturation"|"dailyOxygenSaturation"|"activityLevel"|"vo2Max"|"dailyVo2Max"|"nutritionLog"|"irregularRhythmNotification"|"electrocardiogram"|"dailyHeartRateZones"|"hydrationLog"|"food"|"timeInHeartRateZone"|"activeMinutes"|"respiratoryRateSleepSummary"|"dailyRespiratoryRate"|"swimLengthsData"|"height"|"basalEnergyBurned"|"coreBodyTemperature"|"activeEnergyBurned"|"foodMeasurementUnit"|"bloodGlucose"|"menstrualPeriod"|"ovulationTest"|"symptoms"|"moods"|"skinTemperatureSensors");
+                    public data?: ("steps"|"floors"|"heartRate"|"sleep"|"dailyRestingHeartRate"|"dailyHeartRateVariability"|"exercise"|"weight"|"altitude"|"distance"|"bodyFat"|"activeZoneMinutes"|"heartRateVariability"|"dailySleepTemperatureDerivations"|"sedentaryPeriod"|"runVo2Max"|"oxygenSaturation"|"dailyOxygenSaturation"|"activityLevel"|"vo2Max"|"dailyVo2Max"|"nutritionLog"|"irregularRhythmNotification"|"electrocardiogram"|"dailyHeartRateZones"|"hydrationLog"|"food"|"timeInHeartRateZone"|"activeMinutes"|"respiratoryRateSleepSummary"|"dailyRespiratoryRate"|"swimLengthsData"|"height"|"basalEnergyBurned"|"coreBodyTemperature"|"activeEnergyBurned"|"foodMeasurementUnit"|"bloodGlucose"|"menstrualPeriod"|"ovulationTest"|"symptoms"|"moods"|"skinTemperatureSensors"|"mindfulnessSession"|"speed"|"stepCadence"|"strideLength"|"runningVerticalOscillation"|"heartRateNotification");
 
                     /**
                      * Creates a new DataPoint instance using the specified properties.
@@ -33542,6 +34821,21 @@ export namespace google {
                     /** ReconciledDataPoint skinTemperatureSensors */
                     skinTemperatureSensors?: (google.devicesandservices.health.v4beta.ISkinTemperatureSensors|null);
 
+                    /** ReconciledDataPoint mindfulnessSession */
+                    mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSession|null);
+
+                    /** ReconciledDataPoint speed */
+                    speed?: (google.devicesandservices.health.v4beta.ISpeed|null);
+
+                    /** ReconciledDataPoint stepCadence */
+                    stepCadence?: (google.devicesandservices.health.v4beta.IStepCadence|null);
+
+                    /** ReconciledDataPoint strideLength */
+                    strideLength?: (google.devicesandservices.health.v4beta.IStrideLength|null);
+
+                    /** ReconciledDataPoint runningVerticalOscillation */
+                    runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillation|null);
+
                     /** ReconciledDataPoint dataPointName */
                     dataPointName?: (string|null);
                 }
@@ -33660,11 +34954,26 @@ export namespace google {
                     /** ReconciledDataPoint skinTemperatureSensors. */
                     public skinTemperatureSensors?: (google.devicesandservices.health.v4beta.ISkinTemperatureSensors|null);
 
+                    /** ReconciledDataPoint mindfulnessSession. */
+                    public mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSession|null);
+
+                    /** ReconciledDataPoint speed. */
+                    public speed?: (google.devicesandservices.health.v4beta.ISpeed|null);
+
+                    /** ReconciledDataPoint stepCadence. */
+                    public stepCadence?: (google.devicesandservices.health.v4beta.IStepCadence|null);
+
+                    /** ReconciledDataPoint strideLength. */
+                    public strideLength?: (google.devicesandservices.health.v4beta.IStrideLength|null);
+
+                    /** ReconciledDataPoint runningVerticalOscillation. */
+                    public runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillation|null);
+
                     /** ReconciledDataPoint dataPointName. */
                     public dataPointName: string;
 
                     /** ReconciledDataPoint data. */
-                    public data?: ("steps"|"floors"|"heartRate"|"sleep"|"dailyRestingHeartRate"|"dailyHeartRateVariability"|"exercise"|"weight"|"altitude"|"distance"|"bodyFat"|"activeZoneMinutes"|"heartRateVariability"|"dailySleepTemperatureDerivations"|"sedentaryPeriod"|"runVo2Max"|"oxygenSaturation"|"dailyOxygenSaturation"|"activityLevel"|"vo2Max"|"dailyVo2Max"|"nutritionLog"|"dailyHeartRateZones"|"hydrationLog"|"timeInHeartRateZone"|"activeMinutes"|"respiratoryRateSleepSummary"|"dailyRespiratoryRate"|"swimLengthsData"|"height"|"basalEnergyBurned"|"coreBodyTemperature"|"activeEnergyBurned"|"bloodGlucose"|"skinTemperatureSensors");
+                    public data?: ("steps"|"floors"|"heartRate"|"sleep"|"dailyRestingHeartRate"|"dailyHeartRateVariability"|"exercise"|"weight"|"altitude"|"distance"|"bodyFat"|"activeZoneMinutes"|"heartRateVariability"|"dailySleepTemperatureDerivations"|"sedentaryPeriod"|"runVo2Max"|"oxygenSaturation"|"dailyOxygenSaturation"|"activityLevel"|"vo2Max"|"dailyVo2Max"|"nutritionLog"|"dailyHeartRateZones"|"hydrationLog"|"timeInHeartRateZone"|"activeMinutes"|"respiratoryRateSleepSummary"|"dailyRespiratoryRate"|"swimLengthsData"|"height"|"basalEnergyBurned"|"coreBodyTemperature"|"activeEnergyBurned"|"bloodGlucose"|"skinTemperatureSensors"|"mindfulnessSession"|"speed"|"stepCadence"|"strideLength"|"runningVerticalOscillation");
 
                     /**
                      * Creates a new ReconciledDataPoint instance using the specified properties.
@@ -33810,6 +35119,21 @@ export namespace google {
                     /** RollupDataPoint bloodGlucose */
                     bloodGlucose?: (google.devicesandservices.health.v4beta.IBloodGlucoseRollupValue|null);
 
+                    /** RollupDataPoint mindfulnessSession */
+                    mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue|null);
+
+                    /** RollupDataPoint speed */
+                    speed?: (google.devicesandservices.health.v4beta.ISpeedRollupValue|null);
+
+                    /** RollupDataPoint stepCadence */
+                    stepCadence?: (google.devicesandservices.health.v4beta.IStepCadenceRollupValue|null);
+
+                    /** RollupDataPoint strideLength */
+                    strideLength?: (google.devicesandservices.health.v4beta.IStrideLengthRollupValue|null);
+
+                    /** RollupDataPoint runningVerticalOscillation */
+                    runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue|null);
+
                     /** RollupDataPoint startTime */
                     startTime?: (google.protobuf.ITimestamp|null);
 
@@ -33889,6 +35213,21 @@ export namespace google {
                     /** RollupDataPoint bloodGlucose. */
                     public bloodGlucose?: (google.devicesandservices.health.v4beta.IBloodGlucoseRollupValue|null);
 
+                    /** RollupDataPoint mindfulnessSession. */
+                    public mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue|null);
+
+                    /** RollupDataPoint speed. */
+                    public speed?: (google.devicesandservices.health.v4beta.ISpeedRollupValue|null);
+
+                    /** RollupDataPoint stepCadence. */
+                    public stepCadence?: (google.devicesandservices.health.v4beta.IStepCadenceRollupValue|null);
+
+                    /** RollupDataPoint strideLength. */
+                    public strideLength?: (google.devicesandservices.health.v4beta.IStrideLengthRollupValue|null);
+
+                    /** RollupDataPoint runningVerticalOscillation. */
+                    public runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue|null);
+
                     /** RollupDataPoint startTime. */
                     public startTime?: (google.protobuf.ITimestamp|null);
 
@@ -33896,7 +35235,7 @@ export namespace google {
                     public endTime?: (google.protobuf.ITimestamp|null);
 
                     /** RollupDataPoint value. */
-                    public value?: ("steps"|"floors"|"heartRate"|"weight"|"altitude"|"distance"|"bodyFat"|"totalCalories"|"activeZoneMinutes"|"sedentaryPeriod"|"runVo2Max"|"caloriesInHeartRateZone"|"activityLevel"|"nutritionLog"|"hydrationLog"|"timeInHeartRateZone"|"activeMinutes"|"swimLengthsData"|"coreBodyTemperature"|"activeEnergyBurned"|"bloodGlucose");
+                    public value?: ("steps"|"floors"|"heartRate"|"weight"|"altitude"|"distance"|"bodyFat"|"totalCalories"|"activeZoneMinutes"|"sedentaryPeriod"|"runVo2Max"|"caloriesInHeartRateZone"|"activityLevel"|"nutritionLog"|"hydrationLog"|"timeInHeartRateZone"|"activeMinutes"|"swimLengthsData"|"coreBodyTemperature"|"activeEnergyBurned"|"bloodGlucose"|"mindfulnessSession"|"speed"|"stepCadence"|"strideLength"|"runningVerticalOscillation");
 
                     /**
                      * Creates a new RollupDataPoint instance using the specified properties.
@@ -34048,6 +35387,21 @@ export namespace google {
                     /** DailyRollupDataPoint bloodGlucose */
                     bloodGlucose?: (google.devicesandservices.health.v4beta.IBloodGlucoseRollupValue|null);
 
+                    /** DailyRollupDataPoint mindfulnessSession */
+                    mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue|null);
+
+                    /** DailyRollupDataPoint speed */
+                    speed?: (google.devicesandservices.health.v4beta.ISpeedRollupValue|null);
+
+                    /** DailyRollupDataPoint stepCadence */
+                    stepCadence?: (google.devicesandservices.health.v4beta.IStepCadenceRollupValue|null);
+
+                    /** DailyRollupDataPoint strideLength */
+                    strideLength?: (google.devicesandservices.health.v4beta.IStrideLengthRollupValue|null);
+
+                    /** DailyRollupDataPoint runningVerticalOscillation */
+                    runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue|null);
+
                     /** DailyRollupDataPoint civilStartTime */
                     civilStartTime?: (google.devicesandservices.health.v4beta.ICivilDateTime|null);
 
@@ -34133,6 +35487,21 @@ export namespace google {
                     /** DailyRollupDataPoint bloodGlucose. */
                     public bloodGlucose?: (google.devicesandservices.health.v4beta.IBloodGlucoseRollupValue|null);
 
+                    /** DailyRollupDataPoint mindfulnessSession. */
+                    public mindfulnessSession?: (google.devicesandservices.health.v4beta.IMindfulnessSessionRollupValue|null);
+
+                    /** DailyRollupDataPoint speed. */
+                    public speed?: (google.devicesandservices.health.v4beta.ISpeedRollupValue|null);
+
+                    /** DailyRollupDataPoint stepCadence. */
+                    public stepCadence?: (google.devicesandservices.health.v4beta.IStepCadenceRollupValue|null);
+
+                    /** DailyRollupDataPoint strideLength. */
+                    public strideLength?: (google.devicesandservices.health.v4beta.IStrideLengthRollupValue|null);
+
+                    /** DailyRollupDataPoint runningVerticalOscillation. */
+                    public runningVerticalOscillation?: (google.devicesandservices.health.v4beta.IRunningVerticalOscillationRollupValue|null);
+
                     /** DailyRollupDataPoint civilStartTime. */
                     public civilStartTime?: (google.devicesandservices.health.v4beta.ICivilDateTime|null);
 
@@ -34140,7 +35509,7 @@ export namespace google {
                     public civilEndTime?: (google.devicesandservices.health.v4beta.ICivilDateTime|null);
 
                     /** DailyRollupDataPoint value. */
-                    public value?: ("steps"|"floors"|"heartRate"|"restingHeartRatePersonalRange"|"heartRateVariabilityPersonalRange"|"weight"|"altitude"|"distance"|"bodyFat"|"totalCalories"|"activeZoneMinutes"|"sedentaryPeriod"|"runVo2Max"|"caloriesInHeartRateZone"|"activityLevel"|"nutritionLog"|"hydrationLog"|"timeInHeartRateZone"|"activeMinutes"|"swimLengthsData"|"coreBodyTemperature"|"activeEnergyBurned"|"bloodGlucose");
+                    public value?: ("steps"|"floors"|"heartRate"|"restingHeartRatePersonalRange"|"heartRateVariabilityPersonalRange"|"weight"|"altitude"|"distance"|"bodyFat"|"totalCalories"|"activeZoneMinutes"|"sedentaryPeriod"|"runVo2Max"|"caloriesInHeartRateZone"|"activityLevel"|"nutritionLog"|"hydrationLog"|"timeInHeartRateZone"|"activeMinutes"|"swimLengthsData"|"coreBodyTemperature"|"activeEnergyBurned"|"bloodGlucose"|"mindfulnessSession"|"speed"|"stepCadence"|"strideLength"|"runningVerticalOscillation");
 
                     /**
                      * Creates a new DailyRollupDataPoint instance using the specified properties.

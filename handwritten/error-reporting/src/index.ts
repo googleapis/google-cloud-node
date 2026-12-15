@@ -65,6 +65,9 @@ export {ErrorMessage};
  *     -> Always report errors regardless of the value of NODE_ENV.
  *  -> 'never'
  *     -> Never report errors regardless of the value of NODE_ENV.
+ * @property {String} [universeDomain] - The Cloud universe domain for the
+ *  Error Reporting API (defaults to GOOGLE_CLOUD_UNIVERSE_DOMAIN or
+ *  'googleapis.com').
  */
 
 /**

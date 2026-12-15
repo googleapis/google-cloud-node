@@ -40,9 +40,10 @@ export interface ClientOptions
   /**
    * The default service domain for a given Cloud universe (defaults to
    * `googleapis.com`). Used to construct the default endpoint and validate
-   * against the credentials' universe domain (not forwarded to `GoogleAuth`).
-   * Both camelCase and snake_case are supported; an error is thrown if both
-   * are set to different values.
+   * against the credentials' universe domain (forwarded to `GoogleAuth` only
+   * when `apiKey` is the sole auth option and `clientOptions.universeDomain`
+   * is unset). Both camelCase and snake_case are supported; an error is thrown
+   * if both are set to different values.
    */
   universeDomain?: string;
   universe_domain?: string;

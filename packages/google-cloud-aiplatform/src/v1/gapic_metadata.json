@@ -3427,6 +3427,74 @@
         }
       }
     },
+    "SemanticGovernancePolicyService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "SemanticGovernancePolicyServiceClient",
+          "rpcs": {
+            "GetSemanticGovernancePolicy": {
+              "methods": [
+                "getSemanticGovernancePolicy"
+              ]
+            },
+            "CreateSemanticGovernancePolicy": {
+              "methods": [
+                "createSemanticGovernancePolicy"
+              ]
+            },
+            "UpdateSemanticGovernancePolicy": {
+              "methods": [
+                "updateSemanticGovernancePolicy"
+              ]
+            },
+            "DeleteSemanticGovernancePolicy": {
+              "methods": [
+                "deleteSemanticGovernancePolicy"
+              ]
+            },
+            "ListSemanticGovernancePolicies": {
+              "methods": [
+                "listSemanticGovernancePolicies",
+                "listSemanticGovernancePoliciesStream",
+                "listSemanticGovernancePoliciesAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "SemanticGovernancePolicyServiceClient",
+          "rpcs": {
+            "GetSemanticGovernancePolicy": {
+              "methods": [
+                "getSemanticGovernancePolicy"
+              ]
+            },
+            "CreateSemanticGovernancePolicy": {
+              "methods": [
+                "createSemanticGovernancePolicy"
+              ]
+            },
+            "UpdateSemanticGovernancePolicy": {
+              "methods": [
+                "updateSemanticGovernancePolicy"
+              ]
+            },
+            "DeleteSemanticGovernancePolicy": {
+              "methods": [
+                "deleteSemanticGovernancePolicy"
+              ]
+            },
+            "ListSemanticGovernancePolicies": {
+              "methods": [
+                "listSemanticGovernancePolicies",
+                "listSemanticGovernancePoliciesStream",
+                "listSemanticGovernancePoliciesAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
     "SessionService": {
       "clients": {
         "grpc": {
