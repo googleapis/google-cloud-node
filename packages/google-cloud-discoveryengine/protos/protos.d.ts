@@ -53589,6 +53589,15 @@ export namespace google {
 
                     /** ProvisionProjectRequest saasParams */
                     saasParams?: (google.cloud.discoveryengine.v1.ProvisionProjectRequest.ISaasParams|null);
+
+                    /** ProvisionProjectRequest provisionIntent */
+                    provisionIntent?: (google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent|keyof typeof google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent|null);
+
+                    /** ProvisionProjectRequest idpConfig */
+                    idpConfig?: (google.cloud.discoveryengine.v1.IIdpConfig|null);
+
+                    /** ProvisionProjectRequest preProvisionMode */
+                    preProvisionMode?: (boolean|null);
                 }
 
                 /** Represents a ProvisionProjectRequest. */
@@ -53611,6 +53620,15 @@ export namespace google {
 
                     /** ProvisionProjectRequest saasParams. */
                     public saasParams?: (google.cloud.discoveryengine.v1.ProvisionProjectRequest.ISaasParams|null);
+
+                    /** ProvisionProjectRequest provisionIntent. */
+                    public provisionIntent: (google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent|keyof typeof google.cloud.discoveryengine.v1.ProvisionProjectRequest.ProvisionIntent);
+
+                    /** ProvisionProjectRequest idpConfig. */
+                    public idpConfig?: (google.cloud.discoveryengine.v1.IIdpConfig|null);
+
+                    /** ProvisionProjectRequest preProvisionMode. */
+                    public preProvisionMode: boolean;
 
                     /**
                      * Creates a new ProvisionProjectRequest instance using the specified properties.
@@ -53793,6 +53811,13 @@ export namespace google {
                          * @returns The default type url
                          */
                         public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** ProvisionIntent enum. */
+                    enum ProvisionIntent {
+                        PROVISION_INTENT_UNSPECIFIED = 0,
+                        PROVISION_INTENT_SOBI = 1,
+                        PROVISION_INTENT_LEGACY = 2
                     }
                 }
 
@@ -168961,6 +168986,15 @@ export namespace google {
 
                     /** ProvisionProjectRequest saasParams */
                     saasParams?: (google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.ISaasParams|null);
+
+                    /** ProvisionProjectRequest provisionIntent */
+                    provisionIntent?: (google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.ProvisionIntent|keyof typeof google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.ProvisionIntent|null);
+
+                    /** ProvisionProjectRequest idpConfig */
+                    idpConfig?: (google.cloud.discoveryengine.v1beta.IIdpConfig|null);
+
+                    /** ProvisionProjectRequest preProvisionMode */
+                    preProvisionMode?: (boolean|null);
                 }
 
                 /** Represents a ProvisionProjectRequest. */
@@ -168983,6 +169017,15 @@ export namespace google {
 
                     /** ProvisionProjectRequest saasParams. */
                     public saasParams?: (google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.ISaasParams|null);
+
+                    /** ProvisionProjectRequest provisionIntent. */
+                    public provisionIntent: (google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.ProvisionIntent|keyof typeof google.cloud.discoveryengine.v1beta.ProvisionProjectRequest.ProvisionIntent);
+
+                    /** ProvisionProjectRequest idpConfig. */
+                    public idpConfig?: (google.cloud.discoveryengine.v1beta.IIdpConfig|null);
+
+                    /** ProvisionProjectRequest preProvisionMode. */
+                    public preProvisionMode: boolean;
 
                     /**
                      * Creates a new ProvisionProjectRequest instance using the specified properties.
@@ -169165,6 +169208,13 @@ export namespace google {
                          * @returns The default type url
                          */
                         public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** ProvisionIntent enum. */
+                    enum ProvisionIntent {
+                        PROVISION_INTENT_UNSPECIFIED = 0,
+                        PROVISION_INTENT_SOBI = 1,
+                        PROVISION_INTENT_LEGACY = 2
                     }
                 }
 

@@ -41,7 +41,7 @@ export interface GetZonesCallback {
     err: Error | null,
     zones: Zone[] | null,
     nextQuery?: GetZonesRequest | null,
-    apiResponse?: Metadata
+    apiResponse?: Metadata,
   ): void;
 }
 
@@ -90,13 +90,16 @@ export interface DnsKeySpec {
   kind?: string | null;
 }
 
+const DEFAULT_UNIVERSE = 'googleapis.com';
+
 export type CreateZoneResponse = [Zone, Metadata];
 export type CreateZoneCallback = GetZoneCallback;
 
 export interface DNSOptions extends GoogleAuthOptions {
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `dns.googleapis.com`.
+   * Defaults to `dns.googleapis.com` (or `dns.${universeDomain}` when a custom
+   * universe domain is configured).
    */
   apiEndpoint?: string;
 }
@@ -119,6 +122,9 @@ export interface DNSOptions extends GoogleAuthOptions {
  * @property {object} [credentials] Credentials object.
  * @property {string} [credentials.client_email]
  * @property {string} [credentials.private_key]
+ * @property {string} [universeDomain] The Cloud universe domain for the
+ *     service. Defaults to `googleapis.com` (or `GOOGLE_CLOUD_UNIVERSE_DOMAIN`
+ *     if set).
  * @property {boolean} [autoRetry=true] Automatically retry requests if the
  *     response is related to rate limits or certain intermittent server errors.
  *     We will exponentially backoff subsequent requests by default.
@@ -161,10 +167,14 @@ export interface DNSOptions extends GoogleAuthOptions {
 class DNS extends Service {
   getZonesStream: (query: GetZonesRequest) => Stream;
   constructor(options: DNSOptions = {}) {
-    options.apiEndpoint = options.apiEndpoint || 'dns.googleapis.com';
+    const universeDomain =
+      options.universeDomain ??
+      (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN || DEFAULT_UNIVERSE);
+    const apiEndpoint = options.apiEndpoint || `dns.${universeDomain}`;
+    const baseUrl = `https://${apiEndpoint}/dns/v1`;
     const config = {
-      apiEndpoint: options.apiEndpoint,
-      baseUrl: `https://${options.apiEndpoint}/dns/v1`,
+      apiEndpoint,
+      baseUrl,
       scopes: [
         'https://www.googleapis.com/auth/ndev.clouddns.readwrite',
         'https://www.googleapis.com/auth/cloud-platform',
@@ -208,12 +218,12 @@ class DNS extends Service {
 
   createZone(
     name: string,
-    config: CreateZoneRequest
+    config: CreateZoneRequest,
   ): Promise<CreateZoneResponse>;
   createZone(
     name: string,
     config: CreateZoneRequest,
-    callback: GetZoneCallback
+    callback: GetZoneCallback,
   ): void;
   /**
    * Config to set for the zone.
@@ -275,7 +285,7 @@ class DNS extends Service {
   createZone(
     name: string,
     config: CreateZoneRequest,
-    callback?: GetZoneCallback
+    callback?: GetZoneCallback,
   ): void | Promise<CreateZoneResponse> {
     if (!name) {
       throw new Error('A zone name is required.');
@@ -300,7 +310,7 @@ class DNS extends Service {
         const zone = this.zone(resp.name);
         zone.metadata = resp;
         callback!(null, zone, resp);
-      }
+      },
     );
   }
 
@@ -355,7 +365,7 @@ class DNS extends Service {
    */
   getZones(
     queryOrCallback?: GetZonesRequest | GetZonesCallback,
-    callback?: GetZonesCallback
+    callback?: GetZonesCallback,
   ): void | Promise<GetZonesResponse> {
     const query = typeof queryOrCallback === 'object' ? queryOrCallback : {};
     callback =
@@ -383,7 +393,7 @@ class DNS extends Service {
           });
         }
         callback!(null, zones, nextQuery, resp);
-      }
+      },
     );
   }
 

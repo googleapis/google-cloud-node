@@ -482,6 +482,1852 @@ describe('v1.SessionControllerClient', () => {
     });
   });
 
+  describe('accessSessionSparkApplication', () => {
+    it('invokes accessSessionSparkApplication without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplication =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.accessSessionSparkApplication(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplication as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplication as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplication without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplication =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplication(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplication as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplication as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplication with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplication = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.accessSessionSparkApplication(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplication as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplication as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplication with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplication(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationJob', () => {
+    it('invokes accessSessionSparkApplicationJob without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationJob =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.accessSessionSparkApplicationJob(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplicationJob as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplicationJob as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationJob without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationJob =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationJob(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationJobResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplicationJob as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplicationJob as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationJob with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationJob = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.accessSessionSparkApplicationJob(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplicationJob as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplicationJob as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationJob with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationJob(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationStageAttempt', () => {
+    it('invokes accessSessionSparkApplicationStageAttempt without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationStageAttempt =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.accessSessionSparkApplicationStageAttempt(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageAttempt as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageAttempt as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationStageAttempt without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationStageAttempt =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationStageAttempt(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageAttemptResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageAttempt as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageAttempt as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationStageAttempt with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationStageAttempt =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.accessSessionSparkApplicationStageAttempt(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageAttempt as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageAttempt as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationStageAttempt with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationStageAttempt(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationSqlQuery', () => {
+    it('invokes accessSessionSparkApplicationSqlQuery without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationSqlQuery =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.accessSessionSparkApplicationSqlQuery(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplicationSqlQuery as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplicationSqlQuery as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationSqlQuery without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationSqlQuery =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationSqlQuery(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlQueryResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplicationSqlQuery as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplicationSqlQuery as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationSqlQuery with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationSqlQuery =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.accessSessionSparkApplicationSqlQuery(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.accessSessionSparkApplicationSqlQuery as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.accessSessionSparkApplicationSqlQuery as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationSqlQuery with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationSqlQuery(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationSqlSparkPlanGraph', () => {
+    it('invokes accessSessionSparkApplicationSqlSparkPlanGraph without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationSqlSparkPlanGraph =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.accessSessionSparkApplicationSqlSparkPlanGraph(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationSqlSparkPlanGraph as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationSqlSparkPlanGraph as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationSqlSparkPlanGraph without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationSqlSparkPlanGraph =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationSqlSparkPlanGraph(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationSqlSparkPlanGraphResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationSqlSparkPlanGraph as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationSqlSparkPlanGraph as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationSqlSparkPlanGraph with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationSqlSparkPlanGraph =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.accessSessionSparkApplicationSqlSparkPlanGraph(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationSqlSparkPlanGraph as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationSqlSparkPlanGraph as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationSqlSparkPlanGraph with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationSqlSparkPlanGraph(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationStageRddOperationGraph', () => {
+    it('invokes accessSessionSparkApplicationStageRddOperationGraph without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationStageRddOperationGraph =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.accessSessionSparkApplicationStageRddOperationGraph(
+          request,
+        );
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageRddOperationGraph as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageRddOperationGraph as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationStageRddOperationGraph without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationStageRddOperationGraph =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationStageRddOperationGraph(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationStageRddOperationGraphResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageRddOperationGraph as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageRddOperationGraph as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationStageRddOperationGraph with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationStageRddOperationGraph =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.accessSessionSparkApplicationStageRddOperationGraph(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageRddOperationGraph as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationStageRddOperationGraph as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationStageRddOperationGraph with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationStageRddOperationGraph(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationEnvironmentInfo', () => {
+    it('invokes accessSessionSparkApplicationEnvironmentInfo without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationEnvironmentInfo =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.accessSessionSparkApplicationEnvironmentInfo(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationEnvironmentInfo as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationEnvironmentInfo as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationEnvironmentInfo without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationEnvironmentInfo =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationEnvironmentInfo(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationEnvironmentInfoResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationEnvironmentInfo as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationEnvironmentInfo as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationEnvironmentInfo with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationEnvironmentInfo =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.accessSessionSparkApplicationEnvironmentInfo(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationEnvironmentInfo as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationEnvironmentInfo as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationEnvironmentInfo with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationEnvironmentInfo(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('summarizeSessionSparkApplicationJobs', () => {
+    it('invokes summarizeSessionSparkApplicationJobs without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationJobs =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.summarizeSessionSparkApplicationJobs(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.summarizeSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.summarizeSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationJobs without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationJobs =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.summarizeSessionSparkApplicationJobs(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationJobsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.summarizeSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.summarizeSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationJobs with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.summarizeSessionSparkApplicationJobs =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationJobs(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.summarizeSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.summarizeSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationJobs with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationJobs(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('summarizeSessionSparkApplicationStages', () => {
+    it('invokes summarizeSessionSparkApplicationStages without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationStages =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.summarizeSessionSparkApplicationStages(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.summarizeSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.summarizeSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationStages without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationStages =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.summarizeSessionSparkApplicationStages(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStagesResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.summarizeSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.summarizeSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationStages with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.summarizeSessionSparkApplicationStages =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationStages(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.summarizeSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.summarizeSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationStages with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationStages(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('summarizeSessionSparkApplicationStageAttemptTasks', () => {
+    it('invokes summarizeSessionSparkApplicationStageAttemptTasks without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationStageAttemptTasks =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.summarizeSessionSparkApplicationStageAttemptTasks(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationStageAttemptTasks without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationStageAttemptTasks =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.summarizeSessionSparkApplicationStageAttemptTasks(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationStageAttemptTasksResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationStageAttemptTasks with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.summarizeSessionSparkApplicationStageAttemptTasks =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationStageAttemptTasks(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationStageAttemptTasks with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationStageAttemptTasks(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('summarizeSessionSparkApplicationExecutors', () => {
+    it('invokes summarizeSessionSparkApplicationExecutors without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationExecutors =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.summarizeSessionSparkApplicationExecutors(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationExecutors without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse(),
+      );
+      client.innerApiCalls.summarizeSessionSparkApplicationExecutors =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.summarizeSessionSparkApplicationExecutors(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.ISummarizeSessionSparkApplicationExecutorsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationExecutors with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.summarizeSessionSparkApplicationExecutors =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationExecutors(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .summarizeSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes summarizeSessionSparkApplicationExecutors with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.summarizeSessionSparkApplicationExecutors(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationNativeSqlQuery', () => {
+    it('invokes accessSessionSparkApplicationNativeSqlQuery without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationNativeSqlQuery =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.accessSessionSparkApplicationNativeSqlQuery(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeSqlQuery as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeSqlQuery as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationNativeSqlQuery without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationNativeSqlQuery =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationNativeSqlQuery(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeSqlQueryResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeSqlQuery as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeSqlQuery as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationNativeSqlQuery with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationNativeSqlQuery =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.accessSessionSparkApplicationNativeSqlQuery(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeSqlQuery as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeSqlQuery as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationNativeSqlQuery with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationNativeSqlQuery(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('accessSessionSparkApplicationNativeBuildInfo', () => {
+    it('invokes accessSessionSparkApplicationNativeBuildInfo without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationNativeBuildInfo =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.accessSessionSparkApplicationNativeBuildInfo(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeBuildInfo as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeBuildInfo as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationNativeBuildInfo without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoResponse(),
+      );
+      client.innerApiCalls.accessSessionSparkApplicationNativeBuildInfo =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.accessSessionSparkApplicationNativeBuildInfo(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IAccessSessionSparkApplicationNativeBuildInfoResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeBuildInfo as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeBuildInfo as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationNativeBuildInfo with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.accessSessionSparkApplicationNativeBuildInfo =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.accessSessionSparkApplicationNativeBuildInfo(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeBuildInfo as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .accessSessionSparkApplicationNativeBuildInfo as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes accessSessionSparkApplicationNativeBuildInfo with closed client', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.accessSessionSparkApplicationNativeBuildInfo(request),
+        expectedError,
+      );
+    });
+  });
+
   describe('createSession', () => {
     it('invokes createSession without error', async () => {
       const client = new sessioncontrollerModule.v1.SessionControllerClient({
@@ -1359,6 +3205,3189 @@ describe('v1.SessionControllerClient', () => {
       );
       assert(
         (client.descriptors.page.listSessions.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplications', () => {
+    it('invokes searchSessionSparkApplications without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplications =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.searchSessionSparkApplications(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplications as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplications as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplications without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplications =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplications(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.ISparkApplication[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplications as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplications as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplications with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplications = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.searchSessionSparkApplications(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplications as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplications as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationsStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplications.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.searchSessionSparkApplicationsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.SparkApplication[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.SparkApplication) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplications,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationsStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplications.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.searchSessionSparkApplicationsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.SparkApplication[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.SparkApplication) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplications,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplications without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SparkApplication(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplications.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.ISparkApplication[] = [];
+      const iterable = client.searchSessionSparkApplicationsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplications with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplications.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.searchSessionSparkApplicationsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.ISparkApplication[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplications
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationJobs', () => {
+    it('invokes searchSessionSparkApplicationJobs without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationJobs =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationJobs(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationJobs without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationJobs =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationJobs(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IJobData[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationJobs with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationJobs = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.searchSessionSparkApplicationJobs(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationJobs as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationJobsStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationJobs.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.searchSessionSparkApplicationJobsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.JobData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.JobData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationJobs,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationJobsStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationJobs.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.searchSessionSparkApplicationJobsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.JobData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.JobData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationJobs,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationJobs without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.JobData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationJobs.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.IJobData[] = [];
+      const iterable = client.searchSessionSparkApplicationJobsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationJobs with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationJobs.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.searchSessionSparkApplicationJobsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.IJobData[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationJobs
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationStages', () => {
+    it('invokes searchSessionSparkApplicationStages without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationStages =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationStages(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStages without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationStages =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationStages(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IStageData[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStages with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationStages = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.searchSessionSparkApplicationStages(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationStages as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStagesStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationStages.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.searchSessionSparkApplicationStagesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.StageData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.StageData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationStages,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationStagesStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationStages.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.searchSessionSparkApplicationStagesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.StageData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.StageData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationStages,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationStages without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationStages.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.IStageData[] = [];
+      const iterable = client.searchSessionSparkApplicationStagesAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationStages with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationStages.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.searchSessionSparkApplicationStagesAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.IStageData[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStages
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationStageAttempts', () => {
+    it('invokes searchSessionSparkApplicationStageAttempts without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationStageAttempts =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationStageAttempts(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttempts as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttempts as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttempts without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationStageAttempts =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationStageAttempts(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IStageData[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttempts as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttempts as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttempts with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationStageAttempts =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.searchSessionSparkApplicationStageAttempts(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttempts as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttempts as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttemptsStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationStageAttempts.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream =
+        client.searchSessionSparkApplicationStageAttemptsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.StageData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.StageData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationStageAttempts,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttemptsStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationStageAttempts.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream =
+        client.searchSessionSparkApplicationStageAttemptsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.StageData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.StageData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationStageAttempts,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationStageAttempts without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.StageData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationStageAttempts.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.IStageData[] = [];
+      const iterable =
+        client.searchSessionSparkApplicationStageAttemptsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationStageAttempts with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationStageAttempts.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable =
+        client.searchSessionSparkApplicationStageAttemptsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.IStageData[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttempts
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationStageAttemptTasks', () => {
+    it('invokes searchSessionSparkApplicationStageAttemptTasks without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationStageAttemptTasks =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationStageAttemptTasks(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttemptTasks without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationStageAttemptTasks =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationStageAttemptTasks(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.ITaskData[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttemptTasks with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationStageAttemptTasks =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.searchSessionSparkApplicationStageAttemptTasks(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationStageAttemptTasks as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttemptTasksStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream =
+        client.searchSessionSparkApplicationStageAttemptTasksStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.TaskData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.TaskData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationStageAttemptTasks,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationStageAttemptTasksStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream =
+        client.searchSessionSparkApplicationStageAttemptTasksStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.TaskData[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.TaskData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationStageAttemptTasks,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationStageAttemptTasks without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+        generateSampleMessage(new protos.google.cloud.dataproc.v1.TaskData()),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.ITaskData[] = [];
+      const iterable =
+        client.searchSessionSparkApplicationStageAttemptTasksAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationStageAttemptTasks with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable =
+        client.searchSessionSparkApplicationStageAttemptTasksAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.ITaskData[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationStageAttemptTasks
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationExecutors', () => {
+    it('invokes searchSessionSparkApplicationExecutors without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationExecutors =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationExecutors(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationExecutors without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationExecutors =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationExecutors(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.dataproc.v1.IExecutorSummary[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationExecutors with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationExecutors =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.searchSessionSparkApplicationExecutors(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.searchSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.searchSessionSparkApplicationExecutors as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationExecutorsStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationExecutors.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream =
+        client.searchSessionSparkApplicationExecutorsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.ExecutorSummary[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.ExecutorSummary) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationExecutors,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationExecutorsStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationExecutors.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream =
+        client.searchSessionSparkApplicationExecutorsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.ExecutorSummary[] = [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.ExecutorSummary) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationExecutors,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationExecutors without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorSummary(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationExecutors.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.IExecutorSummary[] = [];
+      const iterable =
+        client.searchSessionSparkApplicationExecutorsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationExecutors with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationExecutors.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable =
+        client.searchSessionSparkApplicationExecutorsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.IExecutorSummary[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationExecutors
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationExecutorStageSummary', () => {
+    it('invokes searchSessionSparkApplicationExecutorStageSummary without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationExecutorStageSummary =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationExecutorStageSummary(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationExecutorStageSummary as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationExecutorStageSummary as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationExecutorStageSummary without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationExecutorStageSummary =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationExecutorStageSummary(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              protos.google.cloud.dataproc.v1.IExecutorStageSummary[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationExecutorStageSummary as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationExecutorStageSummary as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationExecutorStageSummary with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationExecutorStageSummary =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.searchSessionSparkApplicationExecutorStageSummary(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationExecutorStageSummary as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationExecutorStageSummary as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationExecutorStageSummaryStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationExecutorStageSummary.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream =
+        client.searchSessionSparkApplicationExecutorStageSummaryStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.ExecutorStageSummary[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.ExecutorStageSummary) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls
+              .searchSessionSparkApplicationExecutorStageSummary,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationExecutorStageSummaryStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationExecutorStageSummary.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream =
+        client.searchSessionSparkApplicationExecutorStageSummaryStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.ExecutorStageSummary[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.ExecutorStageSummary) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls
+              .searchSessionSparkApplicationExecutorStageSummary,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationExecutorStageSummary without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.ExecutorStageSummary(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationExecutorStageSummary.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.IExecutorStageSummary[] =
+        [];
+      const iterable =
+        client.searchSessionSparkApplicationExecutorStageSummaryAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationExecutorStageSummary with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationExecutorStageSummary.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable =
+        client.searchSessionSparkApplicationExecutorStageSummaryAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.IExecutorStageSummary[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page
+            .searchSessionSparkApplicationExecutorStageSummary
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationSqlQueries', () => {
+    it('invokes searchSessionSparkApplicationSqlQueries without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationSqlQueries =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationSqlQueries(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationSqlQueries as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationSqlQueries as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationSqlQueries without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationSqlQueries =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationSqlQueries(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              protos.google.cloud.dataproc.v1.ISqlExecutionUiData[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationSqlQueries as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationSqlQueries as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationSqlQueries with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationSqlQueries =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.searchSessionSparkApplicationSqlQueries(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationSqlQueries as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationSqlQueries as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationSqlQueriesStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationSqlQueries.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream =
+        client.searchSessionSparkApplicationSqlQueriesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.SqlExecutionUiData[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.SqlExecutionUiData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationSqlQueries,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationSqlQueriesStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationSqlQueries.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream =
+        client.searchSessionSparkApplicationSqlQueriesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.SqlExecutionUiData[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.dataproc.v1.SqlExecutionUiData) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationSqlQueries,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationSqlQueries without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.SqlExecutionUiData(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationSqlQueries.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.ISqlExecutionUiData[] =
+        [];
+      const iterable =
+        client.searchSessionSparkApplicationSqlQueriesAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationSqlQueries with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationSqlQueries.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable =
+        client.searchSessionSparkApplicationSqlQueriesAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.ISqlExecutionUiData[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationSqlQueries
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('searchSessionSparkApplicationNativeSqlQueries', () => {
+    it('invokes searchSessionSparkApplicationNativeSqlQueries without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationNativeSqlQueries =
+        stubSimpleCall(expectedResponse);
+      const [response] =
+        await client.searchSessionSparkApplicationNativeSqlQueries(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationNativeSqlQueries as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationNativeSqlQueries as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationNativeSqlQueries without error using callback', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+      ];
+      client.innerApiCalls.searchSessionSparkApplicationNativeSqlQueries =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.searchSessionSparkApplicationNativeSqlQueries(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              | protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData[]
+              | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationNativeSqlQueries as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationNativeSqlQueries as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationNativeSqlQueries with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.searchSessionSparkApplicationNativeSqlQueries =
+        stubSimpleCall(undefined, expectedError);
+      await assert.rejects(
+        client.searchSessionSparkApplicationNativeSqlQueries(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationNativeSqlQueries as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls
+          .searchSessionSparkApplicationNativeSqlQueries as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes searchSessionSparkApplicationNativeSqlQueriesStream without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream =
+        client.searchSessionSparkApplicationNativeSqlQueriesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationNativeSqlQueries,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes searchSessionSparkApplicationNativeSqlQueriesStream with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream =
+        client.searchSessionSparkApplicationNativeSqlQueriesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.searchSessionSparkApplicationNativeSqlQueries,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationNativeSqlQueries without error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.dataproc.v1.NativeSqlExecutionUiData(),
+        ),
+      ];
+      client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData[] =
+        [];
+      const iterable =
+        client.searchSessionSparkApplicationNativeSqlQueriesAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with searchSessionSparkApplicationNativeSqlQueries with error', async () => {
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable =
+        client.searchSessionSparkApplicationNativeSqlQueriesAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.dataproc.v1.INativeSqlExecutionUiData[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.searchSessionSparkApplicationNativeSqlQueries
+            .asyncIterate as SinonStub
+        )
           .getCall(0)
           .args[2].otherArgs.headers['x-goog-request-params'].includes(
             expectedHeaderRequestParams,
@@ -2319,6 +7348,218 @@ describe('v1.SessionControllerClient', () => {
         assert(
           (
             client.pathTemplates.projectLocationAutoscalingPolicyPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationBatchSparkApplications', async () => {
+      const fakePath = '/rendered/path/projectLocationBatchSparkApplications';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        batch: 'batchValue',
+        application: 'applicationValue',
+      };
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationBatchSparkApplicationsPath', () => {
+        const result = client.projectLocationBatchSparkApplicationsPath(
+          'projectValue',
+          'locationValue',
+          'batchValue',
+          'applicationValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchBatchFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchBatchFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'batchValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchApplicationFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchApplicationFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'applicationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationSessionSparkApplications', async () => {
+      const fakePath = '/rendered/path/projectLocationSessionSparkApplications';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        session: 'sessionValue',
+        application: 'applicationValue',
+      };
+      const client = new sessioncontrollerModule.v1.SessionControllerClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationSessionSparkApplicationsPath', () => {
+        const result = client.projectLocationSessionSparkApplicationsPath(
+          'projectValue',
+          'locationValue',
+          'sessionValue',
+          'applicationValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSessionFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchSessionFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'sessionValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchApplicationFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchApplicationFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'applicationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
               .match as SinonStub
           )
             .getCall(-1)

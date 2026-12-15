@@ -593,6 +593,34 @@
                             }
                           ]
                         },
+                        "CreateWorkspaceLongRunning": {
+                          "requestType": "CreateWorkspaceRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning",
+                            "(google.api.http).body": "workspace",
+                            "(google.api.method_signature)": "parent,workspace,workspace_id",
+                            "(google.longrunning.operation_info).response_type": "Workspace",
+                            "(google.longrunning.operation_info).metadata_type": "CreateWorkspaceMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning",
+                                "body": "workspace"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,workspace,workspace_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "Workspace",
+                                "metadata_type": "CreateWorkspaceMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteWorkspace": {
                           "requestType": "DeleteWorkspaceRequest",
                           "responseType": "google.protobuf.Empty",
@@ -2317,6 +2345,57 @@
                           "id": 3,
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "CreateWorkspaceMetadata": {
+                      "oneofs": {
+                        "request": {
+                          "oneof": [
+                            "createWorkspaceRequest"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "createWorkspaceRequest": {
+                          "type": "CreateWorkspaceRequest",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "id": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "target": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "CREATED": 1,
+                            "RUNNING": 2,
+                            "FINISHED": 3,
+                            "SUCCEEDED": 4,
+                            "FAILED": 5
                           }
                         }
                       }
@@ -6622,6 +6701,34 @@
                             }
                           ]
                         },
+                        "CreateWorkspaceLongRunning": {
+                          "requestType": "CreateWorkspaceRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1beta1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning",
+                            "(google.api.http).body": "workspace",
+                            "(google.api.method_signature)": "parent,workspace,workspace_id",
+                            "(google.longrunning.operation_info).response_type": "Workspace",
+                            "(google.longrunning.operation_info).metadata_type": "CreateWorkspaceMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1beta1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning",
+                                "body": "workspace"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,workspace,workspace_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "Workspace",
+                                "metadata_type": "CreateWorkspaceMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteWorkspace": {
                           "requestType": "DeleteWorkspaceRequest",
                           "responseType": "google.protobuf.Empty",
@@ -8522,6 +8629,57 @@
                         }
                       }
                     },
+                    "CreateWorkspaceMetadata": {
+                      "oneofs": {
+                        "request": {
+                          "oneof": [
+                            "createWorkspaceRequest"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "createWorkspaceRequest": {
+                          "type": "CreateWorkspaceRequest",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "id": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "target": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "CREATED": 1,
+                            "RUNNING": 2,
+                            "FINISHED": 3,
+                            "SUCCEEDED": 4,
+                            "FAILED": 5
+                          }
+                        }
+                      }
+                    },
                     "DeleteWorkspaceRequest": {
                       "fields": {
                         "name": {
@@ -10193,7 +10351,8 @@
                             "declaration",
                             "notebook",
                             "dataPreparation",
-                            "bigqueryUnitTest"
+                            "bigqueryUnitTest",
+                            "propertyGraph"
                           ]
                         },
                         "_internalMetadata": {
@@ -10230,6 +10389,10 @@
                         "bigqueryUnitTest": {
                           "type": "BigQueryUnitTest",
                           "id": 11
+                        },
+                        "propertyGraph": {
+                          "type": "PropertyGraph",
+                          "id": 12
                         },
                         "target": {
                           "type": "Target",
@@ -10586,6 +10749,165 @@
                             }
                           }
                         },
+                        "PropertyGraph": {
+                          "fields": {
+                            "dependencyTargets": {
+                              "rule": "repeated",
+                              "type": "Target",
+                              "id": 1
+                            },
+                            "description": {
+                              "type": "string",
+                              "id": 2
+                            },
+                            "nodes": {
+                              "rule": "repeated",
+                              "type": "GraphNodeTable",
+                              "id": 3
+                            },
+                            "edges": {
+                              "rule": "repeated",
+                              "type": "GraphEdgeTable",
+                              "id": 4
+                            },
+                            "graphBody": {
+                              "type": "string",
+                              "id": 5
+                            },
+                            "disabled": {
+                              "type": "bool",
+                              "id": 6
+                            }
+                          },
+                          "nested": {
+                            "GraphNodeTable": {
+                              "fields": {
+                                "nodeName": {
+                                  "type": "string",
+                                  "id": 1
+                                },
+                                "dataSource": {
+                                  "type": "Target",
+                                  "id": 2
+                                },
+                                "keys": {
+                                  "rule": "repeated",
+                                  "type": "string",
+                                  "id": 3
+                                },
+                                "labels": {
+                                  "rule": "repeated",
+                                  "type": "GraphLabel",
+                                  "id": 4
+                                }
+                              }
+                            },
+                            "GraphEdgeTable": {
+                              "fields": {
+                                "edgeName": {
+                                  "type": "string",
+                                  "id": 1
+                                },
+                                "dataSource": {
+                                  "type": "Target",
+                                  "id": 2
+                                },
+                                "keys": {
+                                  "rule": "repeated",
+                                  "type": "string",
+                                  "id": 3
+                                },
+                                "source": {
+                                  "type": "GraphEndpoint",
+                                  "id": 4
+                                },
+                                "destination": {
+                                  "type": "GraphEndpoint",
+                                  "id": 5
+                                },
+                                "labels": {
+                                  "rule": "repeated",
+                                  "type": "GraphLabel",
+                                  "id": 6
+                                }
+                              }
+                            },
+                            "GraphLabel": {
+                              "fields": {
+                                "labelName": {
+                                  "type": "string",
+                                  "id": 1
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "id": 2
+                                },
+                                "synonyms": {
+                                  "rule": "repeated",
+                                  "type": "string",
+                                  "id": 3
+                                },
+                                "fields": {
+                                  "rule": "repeated",
+                                  "type": "GraphField",
+                                  "id": 4
+                                },
+                                "allColumns": {
+                                  "type": "bool",
+                                  "id": 5
+                                },
+                                "excludedColumns": {
+                                  "rule": "repeated",
+                                  "type": "string",
+                                  "id": 6
+                                },
+                                "isDefault": {
+                                  "type": "bool",
+                                  "id": 7
+                                }
+                              }
+                            },
+                            "GraphField": {
+                              "fields": {
+                                "fieldName": {
+                                  "type": "string",
+                                  "id": 1
+                                },
+                                "expression": {
+                                  "type": "string",
+                                  "id": 2
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "id": 3
+                                },
+                                "synonyms": {
+                                  "rule": "repeated",
+                                  "type": "string",
+                                  "id": 4
+                                }
+                              }
+                            },
+                            "GraphEndpoint": {
+                              "fields": {
+                                "node": {
+                                  "type": "string",
+                                  "id": 1
+                                },
+                                "edgeColumns": {
+                                  "rule": "repeated",
+                                  "type": "string",
+                                  "id": 2
+                                },
+                                "nodeColumns": {
+                                  "rule": "repeated",
+                                  "type": "string",
+                                  "id": 3
+                                }
+                              }
+                            }
+                          }
+                        },
                         "LoadConfig": {
                           "oneofs": {
                             "mode": {
@@ -10815,6 +11137,11 @@
                           "oneof": [
                             "concurrentActionsLimit"
                           ]
+                        },
+                        "_lineageEmissionMode": {
+                          "oneof": [
+                            "lineageEmissionMode"
+                          ]
                         }
                       },
                       "fields": {
@@ -10885,6 +11212,21 @@
                             "proto3_optional": true
                           }
                         },
+                        "lineageEmissionMode": {
+                          "type": "LineageEmissionMode",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "proto3_optional": true
+                          }
+                        },
+                        "effectiveLineageEmissionMode": {
+                          "type": "LineageEmissionMode",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
                         "executionMode": {
                           "type": "ExecutionMode",
                           "id": 16,
@@ -10893,12 +11235,6 @@
                           }
                         }
                       },
-                      "reserved": [
-                        [
-                          11,
-                          11
-                        ]
-                      ],
                       "nested": {
                         "EndUserAuthenticationConfig": {
                           "fields": {
@@ -10923,6 +11259,13 @@
                             "QUERY_PRIORITY_UNSPECIFIED": 0,
                             "INTERACTIVE": 1,
                             "BATCH": 2
+                          }
+                        },
+                        "LineageEmissionMode": {
+                          "values": {
+                            "LINEAGE_EMISSION_MODE_UNSPECIFIED": 0,
+                            "ENABLED": 1,
+                            "DISABLED": 2
                           }
                         },
                         "ExecutionMode": {

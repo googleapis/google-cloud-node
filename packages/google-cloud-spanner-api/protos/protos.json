@@ -5134,6 +5134,10 @@
                         "enableDropProtection": {
                           "type": "bool",
                           "id": 4
+                        },
+                        "encryptionConfig": {
+                          "type": "google.spanner.admin.database.v1.EncryptionConfig",
+                          "id": 5
                         }
                       }
                     },

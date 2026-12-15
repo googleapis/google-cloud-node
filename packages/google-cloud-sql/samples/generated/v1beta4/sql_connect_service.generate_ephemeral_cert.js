@@ -50,7 +50,8 @@ function main() {
    */
   // const readTime = {}
   /**
-   *  Optional. If set, it will contain the cert valid duration.
+   *  Optional. The valid duration of the certificate. The maximum duration is 25
+   *  hours.
    */
   // const validDuration = {}
 

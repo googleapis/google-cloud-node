@@ -29,14 +29,22 @@ import AsyncRetry from 'async-retry';
 import {RetryOptions, PreconditionOptions} from './storage.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
-import {assertUniverseDomain} from './util.js';
+import {
+  assertUniverseDomain,
+  buildGoogleAuthOptions,
+  isCustomEndpoint,
+  normalizeUniverseDomain,
+  PROTOCOL_REGEX,
+  resolveConfiguredUniverseDomain,
+  sanitizeEndpoint,
+} from './util.js';
 import {FileExceptionMessages, FileMetadata, RequestError} from './file.js';
 import {HashStreamValidator} from './hash-stream-validator.js';
 
 const NOT_FOUND_STATUS_CODE = 404;
 const RESUMABLE_INCOMPLETE_STATUS_CODE = 308;
 
-export const PROTOCOL_REGEX = /^(\w*):\/\//;
+export {PROTOCOL_REGEX};
 
 export interface ErrorWithCode extends Error {
   code: number;
@@ -68,7 +76,8 @@ export interface QueryParameters extends PreconditionOptions {
 export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   /**
    * The API endpoint used for the request.
-   * Defaults to `storage.googleapis.com`.
+   * Defaults to `storage.googleapis.com` (or `storage.<universeDomain>` when
+   * a non-default universe domain is configured).
    *
    * **Warning**:
    * If this value does not match the current GCP universe an emulator context
@@ -218,8 +227,19 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
 
   /**
    * The service domain for a given Cloud universe.
+   * Defaults to `authConfig.universeDomain`, then the
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, and finally
+   * `'googleapis.com'`.
    */
   universeDomain?: string;
+
+  /**
+   * Whether to append custom-endpoint guidance on universe domain mismatch.
+   *
+   * @private
+   * @internal
+   */
+  showCustomEndpointHint?: boolean;
 
   /**
    * If you already have a resumable URI from a previously-created resumable
@@ -354,6 +374,7 @@ export class Upload extends Writable {
   private localWriteCacheByteLength = 0;
   private upstreamEnded = false;
   private universeDomain: string;
+  private showCustomEndpointHint: boolean;
   #gcclGcsCmd?: string;
 
   constructor(cfg: UploadConfig) {
@@ -376,37 +397,61 @@ export class Upload extends Writable {
       );
     }
 
-    cfg.authConfig = cfg.authConfig || {};
-    cfg.authConfig.scopes = [
-      'https://www.googleapis.com/auth/devstorage.full_control',
-    ];
-    this.authClient = cfg.authClient || new GoogleAuth(cfg.authConfig);
-
-    const universe = cfg.universeDomain || DEFAULT_UNIVERSE;
+    const configuredUniverse = resolveConfiguredUniverseDomain(
+      normalizeUniverseDomain(cfg.universeDomain) ||
+        normalizeUniverseDomain(cfg.authConfig?.universeDomain),
+    );
+    const universe = configuredUniverse || DEFAULT_UNIVERSE;
     this.universeDomain = universe;
 
     this.apiEndpoint = `https://storage.${universe}`;
-    if (cfg.apiEndpoint && cfg.apiEndpoint !== this.apiEndpoint) {
-      this.apiEndpoint = this.sanitizeEndpoint(cfg.apiEndpoint);
+    let hasCustomApiEndpoint = false;
+    let useUnauthenticatedCustomEndpoint = false;
+    if (cfg.apiEndpoint) {
+      const sanitizedEndpoint = sanitizeEndpoint(cfg.apiEndpoint);
+      hasCustomApiEndpoint = isCustomEndpoint(sanitizedEndpoint, universe);
+      if (hasCustomApiEndpoint) {
+        this.apiEndpoint = sanitizedEndpoint;
 
-      const hostname = new URL(this.apiEndpoint).hostname;
+        const hostname = new URL(this.apiEndpoint).hostname;
+        const normalizedUniverseHost = universe.toLowerCase();
 
-      // check if it is a domain of the configured universe
-      const isDomain = hostname === universe;
+        // check if it is a domain of the configured universe
+        const isDomain = hostname === normalizedUniverseHost;
 
-      // check if it is a subdomain of the configured universe
-      // by checking a last (universe's length + 1) of a hostname
-      const isSubDomainOfUniverse =
-        hostname.slice(-(universe.length + 1)) === `.${universe}`;
+        // check if it is a subdomain of the configured universe
+        const isSubDomainOfUniverse = hostname.endsWith(
+          `.${normalizedUniverseHost}`,
+        );
 
-      if (!isDomain && !isSubDomainOfUniverse) {
-        // a custom, non-universe domain,
-        // use gaxios only if useAuthWithCustomEndpoint is not true
-        if (cfg.useAuthWithCustomEndpoint !== true) {
-          this.authClient = gaxios;
+        if (!isDomain && !isSubDomainOfUniverse) {
+          // a custom, non-universe domain,
+          // use gaxios only if useAuthWithCustomEndpoint is not true
+          if (cfg.useAuthWithCustomEndpoint !== true) {
+            useUnauthenticatedCustomEndpoint = true;
+          }
         }
       }
     }
+
+    this.authClient = useUnauthenticatedCustomEndpoint
+      ? gaxios
+      : cfg.authClient ||
+        new GoogleAuth(
+          buildGoogleAuthOptions(
+            {
+              ...cfg.authConfig,
+              scopes: [
+                'https://www.googleapis.com/auth/devstorage.full_control',
+              ],
+            },
+            configuredUniverse,
+          ),
+        );
+    this.showCustomEndpointHint =
+      cfg.showCustomEndpointHint !== undefined
+        ? cfg.showCustomEndpointHint
+        : Boolean(!configuredUniverse && hasCustomApiEndpoint);
 
     this.baseURI = `${this.apiEndpoint}/upload/storage/v1/b`;
     this.bucket = cfg.bucket;
@@ -1364,7 +1409,9 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      showCustomEndpointHint: this.showCustomEndpointHint,
+    });
     const res = await this.authClient.request<{error?: object}>(
       combinedReqOpts,
     );
@@ -1408,7 +1455,9 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
+    await assertUniverseDomain(this.authClient, this.universeDomain, {
+      showCustomEndpointHint: this.showCustomEndpointHint,
+    });
     const res = await this.authClient.request(combinedReqOpts);
     const successfulRequest = await this.onResponse(res);
     this.removeListener('error', errorCallback);
@@ -1498,16 +1547,6 @@ export class Upload extends Writable {
     const maxRetryDelayMs = this.retryOptions.maxRetryDelay! * 1000;
 
     return Math.min(waitTime, maxRetryDelayMs, maxAllowableDelayMs);
-  }
-
-  /*
-   * Prepare user-defined API endpoint for compatibility with our API.
-   */
-  private sanitizeEndpoint(url: string) {
-    if (!PROTOCOL_REGEX.test(url)) {
-      url = `https://${url}`;
-    }
-    return url.replace(/\/+$/, ''); // Remove trailing slashes
   }
 
   /**
