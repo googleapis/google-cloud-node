@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13.0](https://github.com/googleapis/google-cloud-node/compare/chronicle-v0.12.0...chronicle-v0.13.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [0.12.0](https://github.com/googleapis/google-cloud-node/compare/chronicle-v0.11.0...chronicle-v0.12.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
 ## [0.11.0](https://github.com/googleapis/google-cloud-node/compare/chronicle-v0.10.1...chronicle-v0.11.0) (2026-10-08)
 
 

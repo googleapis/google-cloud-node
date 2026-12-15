@@ -1959,15 +1959,7 @@
                       },
                       "nested": {
                         "MemoryConfig": {
-                          "fields": {
-                            "storageSizeGib": {
-                              "type": "int32",
-                              "id": 2,
-                              "options": {
-                                "(google.api.field_behavior)": "OUTPUT_ONLY"
-                              }
-                            }
-                          }
+                          "fields": {}
                         },
                         "State": {
                           "values": {
@@ -3114,6 +3106,20 @@
                           "id": 3,
                           "options": {
                             "(google.api.resource_reference).type": "bigtableadmin.googleapis.com/Backup"
+                          }
+                        },
+                        "table": {
+                          "type": "Table",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
                       }

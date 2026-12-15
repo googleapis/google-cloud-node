@@ -17,8 +17,8 @@ const path = require('path');
 module.exports = {
   entry: './src/index.ts',
   output: {
-    library: 'DataFoundryService',
-    filename: './data-foundry-service.js',
+    library: 'AgentAnomalyDetectionService',
+    filename: './agent-anomaly-detection-service.js',
   },
   node: {
     child_process: 'empty',

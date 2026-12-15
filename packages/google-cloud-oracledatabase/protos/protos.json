@@ -15,8 +15,8 @@
                     "java_package": "com.google.cloud.oracledatabase.v1",
                     "php_namespace": "Google\\Cloud\\OracleDatabase\\V1",
                     "ruby_package": "Google::Cloud::OracleDatabase::V1",
-                    "(google.api.resource_definition).type": "secretmanager.googleapis.com/SecretVersion",
-                    "(google.api.resource_definition).pattern": "projects/{project}/secrets/{secret}/versions/{secret_version}"
+                    "(google.api.resource_definition).type": "compute.googleapis.com/NetworkAttachment",
+                    "(google.api.resource_definition).pattern": "projects/{project}/regions/{region}/networkAttachments/{network_attachment}"
                   },
                   "nested": {
                     "GenerateType": {
@@ -69,7 +69,8 @@
                         "OLTP": 1,
                         "DW": 2,
                         "AJD": 3,
-                        "APEX": 4
+                        "APEX": 4,
+                        "LH": 5
                       }
                     },
                     "AutonomousDatabase": {
@@ -1338,6 +1339,28 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
+                        },
+                        "workloadIdentityPool": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).type": "iam.googleapis.com/WorkloadIdentityPool"
+                          }
+                        },
+                        "identityConnectorId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "lifecycleStateDetails": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       },
                       "nested": {
@@ -1700,14 +1723,14 @@
                           "type": "string",
                           "id": 4,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "INPUT_ONLY"
                           }
                         },
                         "adminPasswordSecretVersion": {
                           "type": "string",
                           "id": 17,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "INPUT_ONLY",
                             "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
                           }
                         },
@@ -1715,14 +1738,14 @@
                           "type": "string",
                           "id": 5,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "INPUT_ONLY"
                           }
                         },
                         "tdeWalletPasswordSecretVersion": {
                           "type": "string",
                           "id": 18,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "INPUT_ONLY",
                             "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
                           }
                         },
@@ -2448,6 +2471,301 @@
                         }
                       }
                     },
+                    "DatabaseConnection": {
+                      "options": {
+                        "(google.api.resource).type": "oracledatabase.googleapis.com/DatabaseConnection",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/databaseConnections/{database_connection}",
+                        "(google.api.resource).plural": "databaseConnections",
+                        "(google.api.resource).singular": "databaseConnection"
+                      },
+                      "oneofs": {
+                        "walletSource": {
+                          "oneof": [
+                            "walletSecretVersion"
+                          ]
+                        },
+                        "networkConfiguration": {
+                          "oneof": [
+                            "odbNetwork"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "walletSecretVersion": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
+                        },
+                        "odbNetwork": {
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbNetwork"
+                          }
+                        },
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "username": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "passwordSecretVersion": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
+                        },
+                        "connectionString": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "labels": {
+                          "keyType": "string",
+                          "type": "string",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "lifecycleDetails": {
+                          "type": "string",
+                          "id": 14,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "CREATING": 1,
+                            "ACTIVE": 2,
+                            "FAILED": 3,
+                            "DELETING": 4
+                          }
+                        }
+                      }
+                    },
+                    "CreateDatabaseConnectionRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "oracledatabase.googleapis.com/DatabaseConnection"
+                          }
+                        },
+                        "databaseConnectionId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "databaseConnection": {
+                          "type": "DatabaseConnection",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteDatabaseConnectionRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/DatabaseConnection"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListDatabaseConnectionsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "oracledatabase.googleapis.com/DatabaseConnection"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListDatabaseConnectionsResponse": {
+                      "fields": {
+                        "databaseConnections": {
+                          "rule": "repeated",
+                          "type": "DatabaseConnection",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "unreachable": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "GetDatabaseConnectionRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/DatabaseConnection"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateDatabaseConnectionRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "databaseConnection": {
+                          "type": "DatabaseConnection",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "TestDatabaseConnectionRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/DatabaseConnection"
+                          }
+                        }
+                      }
+                    },
+                    "TestDatabaseConnectionResponse": {
+                      "fields": {
+                        "success": {
+                          "type": "bool",
+                          "id": 1
+                        },
+                        "errorMessage": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
                     "DbNode": {
                       "options": {
                         "(google.api.resource).type": "oracledatabase.googleapis.com/DbNode",
@@ -2686,14 +3004,14 @@
                           "type": "DbSystemProperties",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "gcpOracleZone": {
                           "type": "string",
                           "id": 3,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "labels": {
@@ -2708,7 +3026,7 @@
                           "type": "string",
                           "id": 5,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbNetwork"
                           }
                         },
@@ -2716,7 +3034,7 @@
                           "type": "string",
                           "id": 6,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbSubnet"
                           }
                         },
@@ -2731,7 +3049,7 @@
                           "type": "string",
                           "id": 8,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "createTime": {
@@ -3070,6 +3388,32 @@
                         }
                       }
                     },
+                    "UpdateDbSystemRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "dbSystem": {
+                          "type": "DbSystem",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
                     "GetDbSystemRequest": {
                       "fields": {
                         "name": {
@@ -3137,6 +3481,124 @@
                           "rule": "repeated",
                           "type": "string",
                           "id": 3
+                        }
+                      }
+                    },
+                    "DbSystemComputePerformance": {
+                      "options": {
+                        "(google.api.resource).type": "oracledatabase.googleapis.com/DbSystemComputePerformance",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/dbSystemComputePerformances/{db_system_compute_performance}",
+                        "(google.api.resource).plural": "dbSystemComputePerformances",
+                        "(google.api.resource).singular": "dbSystemComputePerformance"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "shape": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "computePerformances": {
+                          "rule": "repeated",
+                          "type": "ComputePerformance",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "ComputePerformance": {
+                      "fields": {
+                        "cpuCoreCount": {
+                          "type": "int32",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "computeModel": {
+                          "type": "ComputeModel",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "computeCount": {
+                          "type": "int32",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "memoryInGbs": {
+                          "type": "double",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "ListDbSystemComputePerformancesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "oracledatabase.googleapis.com/DbSystemComputePerformance"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListDbSystemComputePerformancesResponse": {
+                      "fields": {
+                        "dbSystemComputePerformances": {
+                          "rule": "repeated",
+                          "type": "DbSystemComputePerformance",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "unreachable": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "UNORDERED_LIST"
+                          }
                         }
                       }
                     },
@@ -3606,14 +4068,14 @@
                           "type": "string",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "gcpOracleZone": {
                           "type": "string",
                           "id": 8,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "entitlementId": {
@@ -3627,7 +4089,7 @@
                           "type": "CloudExadataInfrastructureProperties",
                           "id": 5,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "labels": {
@@ -4124,6 +4586,13 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
+                        },
+                        "identityConnectorDisabled": {
+                          "type": "bool",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
                         }
                       }
                     },
@@ -4324,21 +4793,21 @@
                           "type": "string",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "gcpOracleZone": {
                           "type": "string",
                           "id": 3,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "properties": {
                           "type": "ExascaleDbStorageVaultProperties",
                           "id": 4,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "createTime": {
@@ -4367,7 +4836,7 @@
                           "type": "string",
                           "id": 8,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/CloudExadataInfrastructure"
                           }
                         }
@@ -4491,6 +4960,32 @@
                           "id": 2,
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateExascaleDbStorageVaultRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "exascaleDbStorageVault": {
+                          "type": "ExascaleDbStorageVault",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
                       }
@@ -4619,6 +5114,337 @@
                         }
                       }
                     },
+                    "ExecuteSqlRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/DatabaseConnection"
+                          }
+                        },
+                        "sqlStatement": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "params": {
+                          "rule": "repeated",
+                          "type": "SqlParameter",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "SqlParameter": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "value": {
+                          "type": "google.protobuf.Value",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "typeName": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ExecuteSqlResponse": {
+                      "fields": {
+                        "sqlResults": {
+                          "rule": "repeated",
+                          "type": "SqlResult",
+                          "id": 1
+                        },
+                        "metadata": {
+                          "type": "ExecuteSqlMetadata",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "SqlResult": {
+                      "fields": {
+                        "columns": {
+                          "rule": "repeated",
+                          "type": "Column",
+                          "id": 1
+                        },
+                        "rows": {
+                          "rule": "repeated",
+                          "type": "Row",
+                          "id": 2
+                        }
+                      },
+                      "nested": {
+                        "Column": {
+                          "fields": {
+                            "name": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            },
+                            "type": {
+                              "type": "string",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            }
+                          }
+                        },
+                        "Row": {
+                          "fields": {
+                            "values": {
+                              "rule": "repeated",
+                              "type": "Value",
+                              "id": 1
+                            }
+                          }
+                        },
+                        "Value": {
+                          "oneofs": {
+                            "_nullValue": {
+                              "oneof": [
+                                "nullValue"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "value": {
+                              "type": "string",
+                              "id": 1
+                            },
+                            "nullValue": {
+                              "type": "bool",
+                              "id": 2,
+                              "options": {
+                                "proto3_optional": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "ExecuteSqlMetadata": {
+                      "fields": {
+                        "message": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "partialResult": {
+                          "type": "bool",
+                          "id": 2
+                        },
+                        "executionDuration": {
+                          "type": "google.protobuf.Duration",
+                          "id": 3
+                        },
+                        "status": {
+                          "type": "Status",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Status": {
+                          "values": {
+                            "STATUS_UNSPECIFIED": 0,
+                            "OK": 1,
+                            "PARTIAL": 2,
+                            "ERROR": 3
+                          }
+                        }
+                      }
+                    },
+                    "FlexComponent": {
+                      "options": {
+                        "(google.api.resource).type": "oracledatabase.googleapis.com/FlexComponent",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/flexComponents/{flex_component}",
+                        "(google.api.resource).plural": "flexComponents",
+                        "(google.api.resource).singular": "flexComponent"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "properties": {
+                          "type": "FlexComponentProperties",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "FlexComponentProperties": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "hardwareType": {
+                          "type": "HardwareType",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "shape": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "availableCoreCount": {
+                          "type": "int32",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "availableMemoryGb": {
+                          "type": "int32",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "availableLocalStorageGb": {
+                          "type": "int32",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "availableDbNodeStoragePerNodeGb": {
+                          "type": "int32",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "minimumCoreCount": {
+                          "type": "int32",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "runtimeMinimumCoreCount": {
+                          "type": "int32",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "descriptionSummary": {
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "computeModel": {
+                          "type": "ComputeModel",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "HardwareType": {
+                          "values": {
+                            "HARDWARE_TYPE_UNSPECIFIED": 0,
+                            "COMPUTE": 1,
+                            "CELL": 2
+                          }
+                        }
+                      }
+                    },
+                    "ListFlexComponentsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "oracledatabase.googleapis.com/FlexComponent"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListFlexComponentsResponse": {
+                      "fields": {
+                        "flexComponents": {
+                          "rule": "repeated",
+                          "type": "FlexComponent",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "unreachable": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "UNORDERED_LIST"
+                          }
+                        }
+                      }
+                    },
                     "GiVersion": {
                       "options": {
                         "(google.api.resource).type": "oracledatabase.googleapis.com/GiVersion",
@@ -4662,14 +5488,14 @@
                           "type": "GoldengateConnectionProperties",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "gcpOracleZone": {
                           "type": "string",
                           "id": 3,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "labels": {
@@ -4684,7 +5510,7 @@
                           "type": "string",
                           "id": 5,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbNetwork"
                           }
                         },
@@ -4692,7 +5518,7 @@
                           "type": "string",
                           "id": 6,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbSubnet"
                           }
                         },
@@ -7569,6 +8395,32 @@
                         }
                       }
                     },
+                    "UpdateGoldengateConnectionRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "goldengateConnection": {
+                          "type": "GoldengateConnection",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
                     "DeleteGoldengateConnectionRequest": {
                       "fields": {
                         "name": {
@@ -7725,7 +8577,7 @@
                           "type": "GoldengateConnectionAssignmentProperties",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "createTime": {
@@ -7747,7 +8599,7 @@
                           "type": "string",
                           "id": 5,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "entitlementId": {
@@ -7990,6 +8842,32 @@
                         }
                       }
                     },
+                    "UpdateGoldengateConnectionAssignmentRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "goldengateConnectionAssignment": {
+                          "type": "GoldengateConnectionAssignment",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
                     "DeleteGoldengateConnectionAssignmentRequest": {
                       "fields": {
                         "name": {
@@ -8151,14 +9029,14 @@
                           "type": "GoldengateDeploymentProperties",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "gcpOracleZone": {
                           "type": "string",
                           "id": 3,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "labels": {
@@ -8173,7 +9051,7 @@
                           "type": "string",
                           "id": 5,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbNetwork"
                           }
                         },
@@ -8181,7 +9059,7 @@
                           "type": "string",
                           "id": 6,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbSubnet"
                           }
                         },
@@ -8196,7 +9074,7 @@
                           "type": "string",
                           "id": 8,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "createTime": {
@@ -8593,7 +9471,7 @@
                           "type": "string",
                           "id": 3,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "INPUT_ONLY"
                           }
                         },
                         "adminPasswordSecretVersion": {
@@ -8977,6 +9855,32 @@
                         "requestId": {
                           "type": "string",
                           "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateGoldengateDeploymentRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "goldengateDeployment": {
+                          "type": "GoldengateDeployment",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
                           "options": {
                             "(google.api.field_info).format": "UUID4",
                             "(google.api.field_behavior)": "OPTIONAL"
@@ -9851,6 +10755,32 @@
                         }
                       }
                     },
+                    "UpdateOdbDnsZoneRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "odbDnsZone": {
+                          "type": "OdbDnsZone",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
                     "OdbNetwork": {
                       "options": {
                         "(google.api.resource).type": "oracledatabase.googleapis.com/OdbNetwork",
@@ -9870,7 +10800,7 @@
                           "type": "string",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "compute.googleapis.com/Network"
                           }
                         },
@@ -9907,7 +10837,21 @@
                           "type": "string",
                           "id": 7,
                           "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "serviceConnectivityConfig": {
+                          "type": "ServiceConnectivityConfig",
+                          "id": 8,
+                          "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "reconciling": {
+                          "type": "bool",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         }
                       },
@@ -9970,6 +10914,32 @@
                         "requestId": {
                           "type": "string",
                           "id": 2,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateOdbNetworkRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "odbNetwork": {
+                          "type": "OdbNetwork",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
                           "options": {
                             "(google.api.field_info).format": "UUID4",
                             "(google.api.field_behavior)": "OPTIONAL"
@@ -10047,6 +11017,29 @@
                         }
                       }
                     },
+                    "PscInterfaceConfig": {
+                      "fields": {
+                        "networkAttachment": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "compute.googleapis.com/NetworkAttachment"
+                          }
+                        }
+                      }
+                    },
+                    "ServiceConnectivityConfig": {
+                      "fields": {
+                        "pscInterfaceConfig": {
+                          "type": "PscInterfaceConfig",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
                     "OdbSubnet": {
                       "options": {
                         "(google.api.resource).type": "oracledatabase.googleapis.com/OdbSubnet",
@@ -10066,14 +11059,14 @@
                           "type": "string",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "purpose": {
                           "type": "Purpose",
                           "id": 3,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "labels": {
@@ -10145,6 +11138,32 @@
                         "requestId": {
                           "type": "string",
                           "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateOdbSubnetRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "odbSubnet": {
+                          "type": "OdbSubnet",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
                           "options": {
                             "(google.api.field_info).format": "UUID4",
                             "(google.api.field_behavior)": "OPTIONAL"
@@ -10312,6 +11331,34 @@
                             }
                           ]
                         },
+                        "UpdateCloudExadataInfrastructure": {
+                          "requestType": "UpdateCloudExadataInfrastructureRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{cloud_exadata_infrastructure.name=projects/*/locations/*/cloudExadataInfrastructures/*}",
+                            "(google.api.http).body": "cloud_exadata_infrastructure",
+                            "(google.api.method_signature)": "cloud_exadata_infrastructure,update_mask",
+                            "(google.longrunning.operation_info).response_type": "CloudExadataInfrastructure",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{cloud_exadata_infrastructure.name=projects/*/locations/*/cloudExadataInfrastructures/*}",
+                                "body": "cloud_exadata_infrastructure"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "cloud_exadata_infrastructure,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "CloudExadataInfrastructure",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteCloudExadataInfrastructure": {
                           "requestType": "DeleteCloudExadataInfrastructureRequest",
                           "responseType": "google.longrunning.Operation",
@@ -10430,6 +11477,34 @@
                             }
                           ]
                         },
+                        "UpdateCloudVmCluster": {
+                          "requestType": "UpdateCloudVmClusterRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{cloud_vm_cluster.name=projects/*/locations/*/cloudVmClusters/*}",
+                            "(google.api.http).body": "cloud_vm_cluster",
+                            "(google.api.method_signature)": "cloud_vm_cluster,update_mask",
+                            "(google.longrunning.operation_info).response_type": "CloudVmCluster",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{cloud_vm_cluster.name=projects/*/locations/*/cloudVmClusters/*}",
+                                "body": "cloud_vm_cluster"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "cloud_vm_cluster,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "CloudVmCluster",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteCloudVmCluster": {
                           "requestType": "DeleteCloudVmClusterRequest",
                           "responseType": "google.longrunning.Operation",
@@ -10456,6 +11531,118 @@
                             }
                           ]
                         },
+                        "EnableCloudVmClusterIdentityConnector": {
+                          "requestType": "EnableCloudVmClusterIdentityConnectorRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/cloudVmClusters/*}:enableIdentityConnector",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "CloudVmCluster",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/cloudVmClusters/*}:enableIdentityConnector",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "CloudVmCluster",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DisableCloudVmClusterIdentityConnector": {
+                          "requestType": "DisableCloudVmClusterIdentityConnectorRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/cloudVmClusters/*}:disableIdentityConnector",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "CloudVmCluster",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/cloudVmClusters/*}:disableIdentityConnector",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "CloudVmCluster",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "EnableExadbVmClusterIdentityConnector": {
+                          "requestType": "EnableExadbVmClusterIdentityConnectorRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/exadbVmClusters/*}:enableIdentityConnector",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "ExadbVmCluster",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/exadbVmClusters/*}:enableIdentityConnector",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "ExadbVmCluster",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DisableExadbVmClusterIdentityConnector": {
+                          "requestType": "DisableExadbVmClusterIdentityConnectorRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/exadbVmClusters/*}:disableIdentityConnector",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "ExadbVmCluster",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/exadbVmClusters/*}:disableIdentityConnector",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "ExadbVmCluster",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "ListEntitlements": {
                           "requestType": "ListEntitlementsRequest",
                           "responseType": "ListEntitlementsResponse",
@@ -10467,6 +11654,24 @@
                             {
                               "(google.api.http)": {
                                 "get": "/v1/{parent=projects/*/locations/*}/entitlements"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "ListFlexComponents": {
+                          "requestType": "ListFlexComponentsRequest",
+                          "responseType": "ListFlexComponentsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/flexComponents",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/flexComponents"
                               }
                             },
                             {
@@ -11038,6 +12243,34 @@
                             }
                           ]
                         },
+                        "UpdateOdbNetwork": {
+                          "requestType": "UpdateOdbNetworkRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{odb_network.name=projects/*/locations/*/odbNetworks/*}",
+                            "(google.api.http).body": "odb_network",
+                            "(google.api.method_signature)": "odb_network,update_mask",
+                            "(google.longrunning.operation_info).response_type": "OdbNetwork",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{odb_network.name=projects/*/locations/*/odbNetworks/*}",
+                                "body": "odb_network"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "odb_network,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "OdbNetwork",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteOdbNetwork": {
                           "requestType": "DeleteOdbNetworkRequest",
                           "responseType": "google.longrunning.Operation",
@@ -11128,6 +12361,34 @@
                             }
                           ]
                         },
+                        "UpdateOdbSubnet": {
+                          "requestType": "UpdateOdbSubnetRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{odb_subnet.name=projects/*/locations/*/odbNetworks/*/odbSubnets/*}",
+                            "(google.api.http).body": "odb_subnet",
+                            "(google.api.method_signature)": "odb_subnet,update_mask",
+                            "(google.longrunning.operation_info).response_type": "OdbSubnet",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{odb_subnet.name=projects/*/locations/*/odbNetworks/*/odbSubnets/*}",
+                                "body": "odb_subnet"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "odb_subnet,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "OdbSubnet",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteOdbSubnet": {
                           "requestType": "DeleteOdbSubnetRequest",
                           "responseType": "google.longrunning.Operation",
@@ -11209,6 +12470,34 @@
                             },
                             {
                               "(google.api.method_signature)": "parent,odb_dns_zone,odb_dns_zone_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "OdbDnsZone",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "UpdateOdbDnsZone": {
+                          "requestType": "UpdateOdbDnsZoneRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{odb_dns_zone.name=projects/*/locations/*/odbNetworks/*/odbDnsZones/*}",
+                            "(google.api.http).body": "odb_dns_zone",
+                            "(google.api.method_signature)": "odb_dns_zone,update_mask",
+                            "(google.longrunning.operation_info).response_type": "OdbDnsZone",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{odb_dns_zone.name=projects/*/locations/*/odbNetworks/*/odbDnsZones/*}",
+                                "body": "odb_dns_zone"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "odb_dns_zone,update_mask"
                             },
                             {
                               "(google.longrunning.operation_info)": {
@@ -11454,6 +12743,34 @@
                             }
                           ]
                         },
+                        "UpdateExascaleDbStorageVault": {
+                          "requestType": "UpdateExascaleDbStorageVaultRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{exascale_db_storage_vault.name=projects/*/locations/*/exascaleDbStorageVaults/*}",
+                            "(google.api.http).body": "exascale_db_storage_vault",
+                            "(google.api.method_signature)": "exascale_db_storage_vault,update_mask",
+                            "(google.longrunning.operation_info).response_type": "ExascaleDbStorageVault",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{exascale_db_storage_vault.name=projects/*/locations/*/exascaleDbStorageVaults/*}",
+                                "body": "exascale_db_storage_vault"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "exascale_db_storage_vault,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "ExascaleDbStorageVault",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteExascaleDbStorageVault": {
                           "requestType": "DeleteExascaleDbStorageVaultRequest",
                           "responseType": "google.longrunning.Operation",
@@ -11491,6 +12808,24 @@
                             {
                               "(google.api.http)": {
                                 "get": "/v1/{parent=projects/*/locations/*}/dbSystemInitialStorageSizes"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "ListDbSystemComputePerformances": {
+                          "requestType": "ListDbSystemComputePerformancesRequest",
+                          "responseType": "ListDbSystemComputePerformancesResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/dbSystemComputePerformances",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/dbSystemComputePerformances"
                               }
                             },
                             {
@@ -11634,6 +12969,34 @@
                             }
                           ]
                         },
+                        "UpdateDbSystem": {
+                          "requestType": "UpdateDbSystemRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{db_system.name=projects/*/locations/*/dbSystems/*}",
+                            "(google.api.http).body": "db_system",
+                            "(google.api.method_signature)": "db_system,update_mask",
+                            "(google.longrunning.operation_info).response_type": "DbSystem",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{db_system.name=projects/*/locations/*/dbSystems/*}",
+                                "body": "db_system"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "db_system,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "DbSystem",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteDbSystem": {
                           "requestType": "DeleteDbSystemRequest",
                           "responseType": "google.longrunning.Operation",
@@ -11715,6 +13078,34 @@
                             },
                             {
                               "(google.api.method_signature)": "parent,goldengate_deployment,goldengate_deployment_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "GoldengateDeployment",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "UpdateGoldengateDeployment": {
+                          "requestType": "UpdateGoldengateDeploymentRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{goldengate_deployment.name=projects/*/locations/*/goldengateDeployments/*}",
+                            "(google.api.http).body": "goldengate_deployment",
+                            "(google.api.method_signature)": "goldengate_deployment,update_mask",
+                            "(google.longrunning.operation_info).response_type": "GoldengateDeployment",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{goldengate_deployment.name=projects/*/locations/*/goldengateDeployments/*}",
+                                "body": "goldengate_deployment"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "goldengate_deployment,update_mask"
                             },
                             {
                               "(google.longrunning.operation_info)": {
@@ -11861,6 +13252,34 @@
                             },
                             {
                               "(google.api.method_signature)": "parent,goldengate_connection,goldengate_connection_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "GoldengateConnection",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "UpdateGoldengateConnection": {
+                          "requestType": "UpdateGoldengateConnectionRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{goldengate_connection.name=projects/*/locations/*/goldengateConnections/*}",
+                            "(google.api.http).body": "goldengate_connection",
+                            "(google.api.method_signature)": "goldengate_connection,update_mask",
+                            "(google.longrunning.operation_info).response_type": "GoldengateConnection",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{goldengate_connection.name=projects/*/locations/*/goldengateConnections/*}",
+                                "body": "goldengate_connection"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "goldengate_connection,update_mask"
                             },
                             {
                               "(google.longrunning.operation_info)": {
@@ -12068,6 +13487,34 @@
                             }
                           ]
                         },
+                        "UpdateGoldengateConnectionAssignment": {
+                          "requestType": "UpdateGoldengateConnectionAssignmentRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{goldengate_connection_assignment.name=projects/*/locations/*/goldengateConnectionAssignments/*}",
+                            "(google.api.http).body": "goldengate_connection_assignment",
+                            "(google.api.method_signature)": "goldengate_connection_assignment,update_mask",
+                            "(google.longrunning.operation_info).response_type": "GoldengateConnectionAssignment",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{goldengate_connection_assignment.name=projects/*/locations/*/goldengateConnectionAssignments/*}",
+                                "body": "goldengate_connection_assignment"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "goldengate_connection_assignment,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "GoldengateConnectionAssignment",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
                         "DeleteGoldengateConnectionAssignment": {
                           "requestType": "DeleteGoldengateConnectionAssignmentRequest",
                           "responseType": "google.longrunning.Operation",
@@ -12111,6 +13558,164 @@
                             },
                             {
                               "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListDatabaseConnections": {
+                          "requestType": "ListDatabaseConnectionsRequest",
+                          "responseType": "ListDatabaseConnectionsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/databaseConnections",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/databaseConnections"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetDatabaseConnection": {
+                          "requestType": "GetDatabaseConnectionRequest",
+                          "responseType": "DatabaseConnection",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/databaseConnections/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/databaseConnections/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "CreateDatabaseConnection": {
+                          "requestType": "CreateDatabaseConnectionRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*}/databaseConnections",
+                            "(google.api.http).body": "database_connection",
+                            "(google.api.method_signature)": "parent,database_connection,database_connection_id",
+                            "(google.longrunning.operation_info).response_type": "DatabaseConnection",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*}/databaseConnections",
+                                "body": "database_connection"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,database_connection,database_connection_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "DatabaseConnection",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "UpdateDatabaseConnection": {
+                          "requestType": "UpdateDatabaseConnectionRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{database_connection.name=projects/*/locations/*/databaseConnections/*}",
+                            "(google.api.http).body": "database_connection",
+                            "(google.api.method_signature)": "database_connection,update_mask",
+                            "(google.longrunning.operation_info).response_type": "DatabaseConnection",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{database_connection.name=projects/*/locations/*/databaseConnections/*}",
+                                "body": "database_connection"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "database_connection,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "DatabaseConnection",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DeleteDatabaseConnection": {
+                          "requestType": "DeleteDatabaseConnectionRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/databaseConnections/*}",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/databaseConnections/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "TestDatabaseConnection": {
+                          "requestType": "TestDatabaseConnectionRequest",
+                          "responseType": "TestDatabaseConnectionResponse",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/databaseConnections/*}:test",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/databaseConnections/*}:test",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ExecuteSql": {
+                          "requestType": "ExecuteSqlRequest",
+                          "responseType": "ExecuteSqlResponse",
+                          "options": {
+                            "(google.api.http).post": "/v1/{name=projects/*/locations/*/databaseConnections/*}:executeSql",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "name,sql_statement"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{name=projects/*/locations/*/databaseConnections/*}:executeSql",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name,sql_statement"
                             }
                           ]
                         }
@@ -12213,6 +13818,32 @@
                         "requestId": {
                           "type": "string",
                           "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateCloudExadataInfrastructureRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "cloudExadataInfrastructure": {
+                          "type": "CloudExadataInfrastructure",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
                           "options": {
                             "(google.api.field_info).format": "UUID4",
                             "(google.api.field_behavior)": "OPTIONAL"
@@ -12337,6 +13968,32 @@
                         "requestId": {
                           "type": "string",
                           "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateCloudVmClusterRequest": {
+                      "fields": {
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "cloudVmCluster": {
+                          "type": "CloudVmCluster",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
                           "options": {
                             "(google.api.field_info).format": "UUID4",
                             "(google.api.field_behavior)": "OPTIONAL"
@@ -13278,6 +14935,54 @@
                         }
                       }
                     },
+                    "EnableCloudVmClusterIdentityConnectorRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/CloudVmCluster"
+                          }
+                        }
+                      }
+                    },
+                    "EnableExadbVmClusterIdentityConnectorRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/ExadbVmCluster"
+                          }
+                        }
+                      }
+                    },
+                    "DisableCloudVmClusterIdentityConnectorRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/CloudVmCluster"
+                          }
+                        }
+                      }
+                    },
+                    "DisableExadbVmClusterIdentityConnectorRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "oracledatabase.googleapis.com/ExadbVmCluster"
+                          }
+                        }
+                      }
+                    },
                     "CloudVmCluster": {
                       "options": {
                         "(google.api.resource).type": "oracledatabase.googleapis.com/CloudVmCluster",
@@ -13297,7 +15002,7 @@
                           "type": "string",
                           "id": 2,
                           "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/CloudExadataInfrastructure"
                           }
                         },
@@ -13305,14 +15010,14 @@
                           "type": "string",
                           "id": 3,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "properties": {
                           "type": "CloudVmClusterProperties",
                           "id": 6,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "labels": {
@@ -13334,21 +15039,21 @@
                           "type": "string",
                           "id": 9,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "backupSubnetCidr": {
                           "type": "string",
                           "id": 10,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         },
                         "network": {
                           "type": "string",
                           "id": 11,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "compute.googleapis.com/Network"
                           }
                         },
@@ -13363,7 +15068,7 @@
                           "type": "string",
                           "id": 13,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbNetwork"
                           }
                         },
@@ -13371,7 +15076,7 @@
                           "type": "string",
                           "id": 14,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbSubnet"
                           }
                         },
@@ -13379,7 +15084,7 @@
                           "type": "string",
                           "id": 15,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/OdbSubnet"
                           }
                         },
@@ -13402,8 +15107,15 @@
                           "type": "string",
                           "id": 17,
                           "options": {
-                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.field_behavior)": "IMMUTABLE",
                             "(google.api.resource_reference).type": "oracledatabase.googleapis.com/ExascaleDbStorageVault"
+                          }
+                        },
+                        "identityConnectorDisabled": {
+                          "type": "bool",
+                          "id": 19,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
                           }
                         }
                       }
@@ -15951,6 +17663,78 @@
                 }
               }
             },
+            "FieldMask": {
+              "fields": {
+                "paths": {
+                  "rule": "repeated",
+                  "type": "string",
+                  "id": 1
+                }
+              }
+            },
+            "Struct": {
+              "fields": {
+                "fields": {
+                  "keyType": "string",
+                  "type": "Value",
+                  "id": 1
+                }
+              }
+            },
+            "Value": {
+              "oneofs": {
+                "kind": {
+                  "oneof": [
+                    "nullValue",
+                    "numberValue",
+                    "stringValue",
+                    "boolValue",
+                    "structValue",
+                    "listValue"
+                  ]
+                }
+              },
+              "fields": {
+                "nullValue": {
+                  "type": "NullValue",
+                  "id": 1
+                },
+                "numberValue": {
+                  "type": "double",
+                  "id": 2
+                },
+                "stringValue": {
+                  "type": "string",
+                  "id": 3
+                },
+                "boolValue": {
+                  "type": "bool",
+                  "id": 4
+                },
+                "structValue": {
+                  "type": "Struct",
+                  "id": 5
+                },
+                "listValue": {
+                  "type": "ListValue",
+                  "id": 6
+                }
+              }
+            },
+            "NullValue": {
+              "values": {
+                "NULL_VALUE": 0
+              }
+            },
+            "ListValue": {
+              "fields": {
+                "values": {
+                  "rule": "repeated",
+                  "type": "Value",
+                  "id": 1
+                }
+              }
+            },
             "Any": {
               "fields": {
                 "type_url": {
@@ -15965,15 +17749,6 @@
             },
             "Empty": {
               "fields": {}
-            },
-            "FieldMask": {
-              "fields": {
-                "paths": {
-                  "rule": "repeated",
-                  "type": "string",
-                  "id": 1
-                }
-              }
             }
           }
         },
