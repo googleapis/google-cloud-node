@@ -150,7 +150,7 @@ export function createReadStreamInternal(
       }
       const {row, rawRowKey} = event;
       if (
-        typeof lastRowKey !== 'undefined' &&
+        lastRowKey !== undefined &&
         TableUtils.lessThanOrEqualTo(rawRowKey, lastRowKey)
       ) {
         /*
@@ -237,7 +237,8 @@ export function createReadStreamInternal(
       },
     };
 
-    if (typeof lastRowKey !== 'undefined') {
+    if (lastRowKey !== undefined) {
+      const currentLastRowKey = lastRowKey;
       // Readjust and/or remove ranges based on previous valid row reads.
       // Iterate backward since items may need to be removed.
       for (let index = ranges.length - 1; index >= 0; index--) {
@@ -250,16 +251,16 @@ export function createReadStreamInternal(
           : range.end;
         const startKeyIsRead =
           !startValue ||
-          TableUtils.lessThanOrEqualTo(startValue as Bytes, lastRowKey);
+          TableUtils.lessThanOrEqualTo(startValue as Bytes, currentLastRowKey);
         const endKeyIsNotRead =
           !endValue ||
           (endValue as Buffer).length === 0 ||
-          TableUtils.lessThan(lastRowKey, endValue as Bytes);
+          TableUtils.lessThan(currentLastRowKey, endValue as Bytes);
         if (startKeyIsRead) {
           if (endKeyIsNotRead) {
             // EndKey is not read, reset the range to start from lastRowKey open
             range.start = {
-              value: lastRowKey,
+              value: currentLastRowKey,
               inclusive: false,
             };
           } else {
@@ -271,7 +272,7 @@ export function createReadStreamInternal(
 
       // Remove rowKeys already read.
       rowKeys = rowKeys.filter(rowKey =>
-        TableUtils.greaterThan(rowKey, lastRowKey!),
+        TableUtils.greaterThan(rowKey, currentLastRowKey),
       );
 
       // If there was a row limit in the original request and
@@ -357,7 +358,10 @@ export function createReadStreamInternal(
           const chunkRow = rowData as ChunkRow;
           const row = table.row(chunkRow.key as string);
           row.data = chunkRow.data;
-          next(null, {row, rawRowKey: chunkRow[RAW_ROW_KEY]!});
+          next(null, {
+            row,
+            rawRowKey: chunkRow[RAW_ROW_KEY] ?? (chunkRow.key as Bytes),
+          });
         }
       },
       objectMode: true,

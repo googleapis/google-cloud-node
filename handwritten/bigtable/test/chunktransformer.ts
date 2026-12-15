@@ -1337,6 +1337,88 @@ describe('Bigtable/ChunkTransformer', () => {
       assert.deepStrictEqual(emitted[1][RAW_ROW_KEY], key81);
     });
 
+    it('should reject duplicate committed non-UTF-8 row keys across distinct Buffer instances', () => {
+      const {transformer} = createRealTransformer({decode: true});
+      let emittedError: Error | undefined;
+      transformer.on('error', (err: Error) => {
+        emittedError = err;
+      });
+      transformer._transform(
+        {
+          chunks: [
+            {
+              rowKey: Buffer.from([0x80]),
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v1'),
+              valueSize: 0,
+              commitRow: true,
+            },
+            {
+              rowKey: Buffer.from([0x80]),
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v2'),
+              valueSize: 0,
+              commitRow: true,
+            },
+          ],
+        },
+        '',
+        () => {},
+      );
+      assert(emittedError);
+      assert(
+        emittedError.message.includes(
+          'A commit happened but the same key followed',
+        ),
+      );
+    });
+
+    it('should reject decreasing committed non-UTF-8 row keys when decode is true', () => {
+      const {transformer} = createRealTransformer({decode: true});
+      let emittedError: Error | undefined;
+      transformer.on('error', (err: Error) => {
+        emittedError = err;
+      });
+      transformer._transform(
+        {
+          chunks: [
+            {
+              rowKey: key81,
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v1'),
+              valueSize: 0,
+              commitRow: true,
+            },
+            {
+              rowKey: key80,
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v2'),
+              valueSize: 0,
+              commitRow: true,
+            },
+          ],
+        },
+        '',
+        () => {},
+      );
+      assert(emittedError);
+      assert(
+        emittedError.message.includes('A row key must be strictly increasing'),
+      );
+    });
+
     it('should emit raw bytes for lastScannedRowKey updates when decode is true', () => {
       const {transformer, emitted} = createRealTransformer({decode: true});
       transformer._transform(

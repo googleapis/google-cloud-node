@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import {Transform, TransformOptions} from 'stream';
-import {Bytes, Mutation} from './mutation';
+import {Bytes, ConvertFromBytesRawOptions, Mutation} from './mutation';
 import {TableUtils} from './utils/table';
 
 export type Value = string | number | boolean | Uint8Array;
@@ -22,6 +22,7 @@ export enum DataEvent {
   LAST_ROW_KEY_UPDATE,
 }
 
+/** @internal */
 export const RAW_ROW_KEY = Symbol('rawRowKey');
 
 export interface Chunk {
@@ -52,6 +53,7 @@ export interface Qualifier {
 export interface Row {
   key?: Value;
   data?: {[index: string]: Family};
+  /** @internal */
   [RAW_ROW_KEY]?: Bytes;
 }
 export interface TransformErrorProps {
@@ -109,12 +111,14 @@ export class ChunkTransformer extends Transform {
     this.reset();
   }
 
+  private static readonly RAW_KEY_OPTIONS: ConvertFromBytesRawOptions = {
+    userOptions: {decode: false},
+  };
+
   // Reuse convertFromBytes with decode: false to normalize Buffer or base64
   // string keys to raw bytes while remaining compatible with test stubs.
   private static toRawRowKey(bytes: Bytes): Buffer {
-    return Mutation.convertFromBytes(bytes, {
-      userOptions: {decode: false},
-    });
+    return Mutation.convertFromBytes(bytes, ChunkTransformer.RAW_KEY_OPTIONS);
   }
 
   /**
@@ -288,7 +292,7 @@ export class ChunkTransformer extends Transform {
    * @param {chunk} chunk chunk to validate
    * @param {newRowKey} newRowKey newRowKey of the new row
    */
-  validateNewRow(chunk: Chunk, newRowKey: string | Buffer): void {
+  validateNewRow(chunk: Chunk, newRowKey: Bytes): void {
     const row = this.row;
     const lastRowKey = this.lastRowKey as Bytes | undefined;
     let errorMessage: string | undefined;
@@ -303,18 +307,20 @@ export class ChunkTransformer extends Transform {
       errorMessage = 'A row key must be set';
     } else if (chunk.resetRow) {
       errorMessage = 'A new row cannot be reset';
-    } else if (
-      typeof lastRowKey !== 'undefined' &&
-      TableUtils.compare(newRowKey, lastRowKey) <= 0
-    ) {
-      errorMessage =
-        TableUtils.compare(newRowKey, lastRowKey) === 0
-          ? 'A commit happened but the same key followed'
-          : 'A row key must be strictly increasing';
-    } else if (!chunk.familyName) {
-      errorMessage = 'A family must be set';
-    } else if (chunk.qualifier === null || chunk.qualifier === undefined) {
-      errorMessage = 'A column qualifier must be set';
+    } else {
+      const keyComparison =
+        lastRowKey !== undefined
+          ? TableUtils.compare(newRowKey, lastRowKey)
+          : 1;
+      if (keyComparison === 0) {
+        errorMessage = 'A commit happened but the same key followed';
+      } else if (keyComparison < 0) {
+        errorMessage = 'A row key must be strictly increasing';
+      } else if (!chunk.familyName) {
+        errorMessage = 'A family must be set';
+      } else if (chunk.qualifier === null || chunk.qualifier === undefined) {
+        errorMessage = 'A column qualifier must be set';
+      }
     }
     if (errorMessage) {
       this.destroy(new TransformError({message: errorMessage, chunk}));
@@ -381,7 +387,7 @@ export class ChunkTransformer extends Transform {
   moveToNextState(chunk: Chunk): void {
     const row = this.row;
     if (chunk.commitRow) {
-      if (typeof this.currentRawRowKey !== 'undefined') {
+      if (this.currentRawRowKey !== undefined) {
         Object.defineProperty(row, RAW_ROW_KEY, {
           value: this.currentRawRowKey,
         });
@@ -404,7 +410,7 @@ export class ChunkTransformer extends Transform {
    */
   processNewRow(chunk: Chunk): void {
     const rawRowKey = ChunkTransformer.toRawRowKey(chunk.rowKey! as Bytes);
-    const newRowKey = Mutation.convertFromBytes(chunk.rowKey! as Bytes, {
+    const newRowKey = Mutation.convertFromBytes(rawRowKey, {
       userOptions: this.options,
     }) as string;
     this.validateNewRow(chunk, rawRowKey);

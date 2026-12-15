@@ -50,8 +50,6 @@ export class TableUtils {
     return ranges;
   }
 
-  // TODO: lhs and rhs type shouldn't be limited to Bytes, it could also be
-  // number, Uint8Array, or boolean. Widen further if needed.
   static compare(lhs: Bytes, rhs: Bytes) {
     const lhsBytes = Mutation.convertToBytes(lhs);
     const rhsBytes = Mutation.convertToBytes(rhs);

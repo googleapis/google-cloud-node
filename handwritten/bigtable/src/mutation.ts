@@ -57,6 +57,10 @@ export interface ConvertFromBytesOptions {
   userOptions?: ConvertFromBytesUserOptions;
   isPossibleNumber?: boolean;
 }
+export interface ConvertFromBytesRawOptions extends ConvertFromBytesOptions {
+  userOptions: {decode: false};
+  isPossibleNumber?: false;
+}
 export interface ConvertFromBytesUserOptions {
   decode?: boolean;
   encoding?: BufferEncoding;
@@ -128,7 +132,7 @@ export class Mutation {
    */
   static convertFromBytes(
     bytes: Buffer | string,
-    options: {userOptions: {decode: false}; isPossibleNumber?: false},
+    options: ConvertFromBytesRawOptions,
   ): Buffer;
   static convertFromBytes(
     bytes: Buffer | string,
