@@ -667,50 +667,6 @@ function universeDomainsOfCompute(
 }
 
 /**
- * Returns invalid (empty-string) or mutually conflicting `clientOptions`
- * universe domain keys for non-`Compute` clients. `google-auth-library`
- * ignores falsy `''` values in `fromJSON` and resolves `universe_domain` ahead
- * of `universeDomain`, which would otherwise hide those invalid or conflicting
- * values on the resolved auth client.
- *
- * @param googleAuth The auth object holding optional `clientOptions`.
- */
-function invalidOrConflictingClientOptionUniverseDomains(
-  googleAuth: GoogleAuthWithClientOptions | undefined,
-): string[] {
-  const [universeDomain, universeDomainSnake] =
-    clientOptionUniverseDomains(googleAuth);
-  if (
-    universeDomain !== undefined &&
-    universeDomainSnake !== undefined &&
-    universeDomain !== universeDomainSnake
-  ) {
-    return [universeDomain, universeDomainSnake];
-  }
-  const empty: string[] = [];
-  if (universeDomain === '') empty.push(universeDomain);
-  if (universeDomainSnake === '') empty.push(universeDomainSnake);
-  return empty;
-}
-
-/**
- * Checks whether already-known credential JSON or `clientOptions` universe
- * domains on `googleAuth` disagree with `normalizedTarget`.
- *
- * @param googleAuth The auth object to inspect.
- * @param normalizedTarget The normalized target universe domain.
- */
-function knownUniverseMismatch(
-  googleAuth: GoogleAuthWithClientOptions | undefined,
-  normalizedTarget: string,
-): string | undefined {
-  return [
-    universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
-    ...clientOptionUniverseDomains(googleAuth),
-  ].find(domain => domain !== undefined && domain !== normalizedTarget);
-}
-
-/**
  * Whether `client` is an instance of `type`. An instance created by another
  * copy of the auth library is recognised by the name of its class.
  *
@@ -735,21 +691,6 @@ export interface AssertUniverseDomainOptions {
   showCustomEndpointHint?: boolean;
 }
 
-function throwUniverseDomainMismatch(
-  normalizedTarget: string,
-  found: string,
-  options?: AssertUniverseDomainOptions,
-): never {
-  const customEndpointHint = options?.showCustomEndpointHint
-    ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
-    : '';
-  throw new UniverseDomainMismatchError(
-    `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
-      "If you haven't configured the universe domain explicitly, googleapis.com is the default." +
-      customEndpointHint,
-  );
-}
-
 /**
  * Verifies that the credentials of `auth` belong to `universeDomain`. An
  * absent auth object has no credentials to verify.
@@ -768,51 +709,16 @@ export async function assertUniverseDomain(
 ): Promise<string> {
   const normalizedTarget = trimUniverseDomain(universeDomain);
   let googleAuth = auth as GoogleAuthWithClientOptions | undefined;
-  let client: {universeDomain?: string} | undefined;
-  try {
-    // When no credential is cached yet, fail closed on already-known
-    // jsonContent or clientOptions mismatches before getClient() performs
-    // metadata, gcloud, disk, or STS I/O.
-    if (
-      googleAuth &&
-      typeof googleAuth.getClient === 'function' &&
-      'cachedCredential' in googleAuth &&
-      !googleAuth.cachedCredential
-    ) {
-      const preflightFound = knownUniverseMismatch(
-        googleAuth,
-        normalizedTarget,
-      );
-      if (preflightFound !== undefined) {
-        throwUniverseDomainMismatch(normalizedTarget, preflightFound, options);
-      }
-    }
-    // An object that does not create a client is the client itself.
-    client =
-      (await googleAuth?.getClient?.()) ??
-      (auth as {universeDomain?: string} | undefined);
-    // An auth object created by another copy of the auth library is held as the
-    // client of a new auth object. Its own credentials are the ones to verify.
-    const nested = client as GoogleAuthWithClientOptions | undefined;
-    if (typeof nested?.getClient === 'function' && nested !== googleAuth) {
-      googleAuth = nested;
-      if ('cachedCredential' in nested && !nested.cachedCredential) {
-        const nestedFound = knownUniverseMismatch(nested, normalizedTarget);
-        if (nestedFound !== undefined) {
-          throwUniverseDomainMismatch(normalizedTarget, nestedFound, options);
-        }
-      }
-      client = await nested.getClient();
-    }
-  } catch (err) {
-    if (err instanceof UniverseDomainMismatchError) {
-      throw err;
-    }
-    const found = knownUniverseMismatch(googleAuth, normalizedTarget);
-    if (found !== undefined) {
-      throwUniverseDomainMismatch(normalizedTarget, found, options);
-    }
-    throw err;
+  // An object that does not create a client is the client itself.
+  let client: {universeDomain?: string} | undefined =
+    (await googleAuth?.getClient?.()) ??
+    (auth as {universeDomain?: string} | undefined);
+  // An auth object created by another copy of the auth library is held as the
+  // client of a new auth object. Its own credentials are the ones to verify.
+  const nested = client as GoogleAuthWithClientOptions | undefined;
+  if (typeof nested?.getClient === 'function' && nested !== googleAuth) {
+    googleAuth = nested;
+    client = await nested.getClient();
   }
   // A pass-through client sends no credentials.
   if (isA(client, PassThroughClient)) return normalizedTarget;
@@ -821,25 +727,26 @@ export async function assertUniverseDomain(
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     ...(isVm
       ? universeDomainsOfCompute(googleAuth, client)
-      : [
-          ...invalidOrConflictingClientOptionUniverseDomains(googleAuth),
-          client?.universeDomain,
-        ]),
+      : [...clientOptionUniverseDomains(googleAuth), client?.universeDomain]),
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
   if (found !== undefined) {
-    throwUniverseDomainMismatch(normalizedTarget, found, options);
+    const customEndpointHint = options?.showCustomEndpointHint
+      ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
+      : '';
+    throw new UniverseDomainMismatchError(
+      `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default." +
+        customEndpointHint,
+    );
   }
   return normalizedTarget;
 }
 
 /**
- * Verifies the credentials of `auth` for unauthenticated requests (such as
- * `File.isPublic`) or as a fail-closed pre-check prior to credential lookup
- * (such as V4 signing). Credentials or explicit `clientOptions` found to
- * belong to another universe domain are rejected like in
- * {@link assertUniverseDomain}, including when `getClient()` fails; other
- * errors (such as missing ADC) are ignored so callers can proceed or handle
- * them directly.
+ * Verifies the credentials of `auth` for a request that is sent without them.
+ * Credentials found to belong to another universe domain are rejected like in
+ * {@link assertUniverseDomain}. The request needs no credentials, so it is not
+ * held back when none are found or their universe domain cannot be read.
  *
  * @param auth The auth object of the client.
  * @param universeDomain The universe domain the client is configured for.
@@ -857,7 +764,7 @@ export async function assertUniverseDomainIfKnown(
   } catch (e) {
     if (e instanceof UniverseDomainMismatchError) throw e;
     // Intentionally ignored: any other error means the universe domain of the
-    // credentials is not known, so the caller may proceed or handle it.
+    // credentials is not known, and the request is sent without them.
   }
 }
 

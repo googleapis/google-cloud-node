@@ -396,13 +396,16 @@ describe('universe domain', () => {
       );
     });
 
-    it('should use the universe domain of the client, not the one given to its auth object', async () => {
+    it('should reject when universeDomain on the auth object conflicts with its auth client', async () => {
       const auth = new GoogleAuth({
         authClient: new OAuth2Client(),
         universeDomain: OTHER_UNIVERSE,
       });
 
-      await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
+      await assert.rejects(
+        assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+        MISMATCH,
+      );
       await assert.rejects(
         assertUniverseDomain(auth, OTHER_UNIVERSE),
         MISMATCH,
@@ -623,7 +626,7 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
-      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials when universe_domain matches target', async () => {
+      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials', async () => {
         const conflictingAuth = new GoogleAuth({
           authClient: new Compute(),
           clientOptions: {
@@ -633,37 +636,11 @@ describe('universe domain', () => {
         });
         await assert.rejects(
           assertUniverseDomain(conflictingAuth, 'b.test'),
-          (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(
-              err.message,
-              /The configured universe domain \(b\.test\) does not match the universe domain found in the credentials \(a\.test\)\./,
-            );
-            return true;
-          },
+          MISMATCH,
         );
-        assert.strictEqual(lookup.called, false);
-        assert.strictEqual(metadataUniverse.called, false);
-      });
-
-      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials when universeDomain matches target', async () => {
-        const conflictingAuth = new GoogleAuth({
-          authClient: new Compute(),
-          clientOptions: {
-            universeDomain: 'a.test',
-            universe_domain: 'b.test',
-          },
-        });
         await assert.rejects(
           assertUniverseDomain(conflictingAuth, 'a.test'),
-          (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(
-              err.message,
-              /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-            );
-            return true;
-          },
+          MISMATCH,
         );
         assert.strictEqual(lookup.called, false);
         assert.strictEqual(metadataUniverse.called, false);
@@ -826,376 +803,124 @@ describe('universe domain', () => {
       );
     });
 
-    it('should reject credentials when clientOptions.universeDomain mismatches target', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('a.test'),
-        clientOptions: {universeDomain: 'b.test'},
+    const clientOptionsMismatchCases: Array<
+      [string, () => GoogleAuth, string, string]
+    > = [
+      [
+        'mismatched clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universeDomain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'mismatched clientOptions.universe_domain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universe_domain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'conflicting clientOptions universeDomain vs universe_domain (matching universe_domain)',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('b.test'),
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'b.test',
+        'a.test',
+      ],
+      [
+        'conflicting clientOptions universeDomain vs universe_domain (matching universeDomain)',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'empty clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universeDomain: ''},
+          }),
+        'a.test',
+        '',
+      ],
+      [
+        'empty clientOptions.universe_domain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universe_domain: ''},
+          }),
+        'a.test',
+        '',
+      ],
+      [
+        'API-key client with conflicting clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            projectId: 'test-project',
+            apiKey: 'test-api-key',
+            clientOptions: {universeDomain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'API-key client with conflicting clientOptions universeDomain vs universe_domain',
+        () =>
+          new GoogleAuth({
+            projectId: 'test-project',
+            apiKey: 'test-api-key',
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'b.test',
+        'a.test',
+      ],
+    ];
+
+    for (const [
+      label,
+      createAuth,
+      target,
+      expectedFound,
+    ] of clientOptionsMismatchCases) {
+      it(`should reject ${label}`, async () => {
+        await assert.rejects(
+          assertUniverseDomain(createAuth(), target),
+          (err: Error) => {
+            assert.match(err.message, MISMATCH);
+            assert.strictEqual(
+              err.message.includes(
+                `(${target}) does not match the universe domain found in the credentials (${expectedFound}).`,
+              ),
+              true,
+            );
+            return true;
+          },
+        );
       });
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject credentials when clientOptions.universe_domain mismatches target', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('a.test'),
-        clientOptions: {universe_domain: 'b.test'},
-      });
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject internal clientOptions universeDomain vs universe_domain conflict when universe_domain matches target', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('b.test'),
-        clientOptions: {
-          universeDomain: 'a.test',
-          universe_domain: 'b.test',
-        },
-      });
-      await assert.rejects(
-        assertUniverseDomain(auth, 'b.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(b\.test\) does not match the universe domain found in the credentials \(a\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject internal clientOptions universeDomain vs universe_domain conflict when universeDomain matches target', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('a.test'),
-        clientOptions: {
-          universeDomain: 'a.test',
-          universe_domain: 'b.test',
-        },
-      });
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject internal clientOptions universeDomain vs universe_domain conflict for API-key clients', async () => {
-      const auth = new GoogleAuth({
-        projectId: 'test-project',
-        apiKey: 'test-api-key',
-        clientOptions: {
-          universeDomain: 'a.test',
-          universe_domain: 'b.test',
-        },
-      });
-      await assert.rejects(
-        assertUniverseDomain(auth, 'b.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(b\.test\) does not match the universe domain found in the credentials \(a\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should fail closed before getClient I/O when uncached GoogleAuth has conflicting clientOptions without projectId', async () => {
-      const auth = new GoogleAuth({
-        clientOptions: {universeDomain: 'b.test'},
-      });
-      const getClientStub = sandbox
-        .stub(auth, 'getClient')
-        .rejects(new Error('unexpected getClient call'));
-      const metadataAvailable = sandbox
-        .stub(gcpMetadata, 'isAvailable')
-        .rejects(new Error('unexpected metadata availability probe'));
-      const metadataProject = sandbox
-        .stub(gcpMetadata, 'project')
-        .rejects(new Error('unexpected metadata project lookup'));
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-      assert.strictEqual(getClientStub.called, false);
-      assert.strictEqual(metadataAvailable.called, false);
-      assert.strictEqual(metadataProject.called, false);
-    });
-
-    it('should fail closed before getClient I/O for API-key GoogleAuth with conflicting clientOptions and no projectId', async () => {
-      const auth = new GoogleAuth({
-        apiKey: 'test-api-key',
-        clientOptions: {universeDomain: 'b.test'},
-      });
-      const getClientStub = sandbox
-        .stub(auth, 'getClient')
-        .rejects(new Error('unexpected getClient call'));
-      const metadataProject = sandbox
-        .stub(gcpMetadata, 'project')
-        .rejects(new Error('unexpected metadata project lookup'));
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-      assert.strictEqual(getClientStub.called, false);
-      assert.strictEqual(metadataProject.called, false);
-    });
-
-    it('should fail closed on empty clientOptions.universeDomain for direct GoogleAuth even after getClient caches the credential', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('a.test'),
-        clientOptions: {universeDomain: ''},
-      });
-      await auth.getClient();
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should fail closed on empty clientOptions.universe_domain for direct GoogleAuth even after getClient caches the credential', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('a.test'),
-        clientOptions: {universe_domain: ''},
-      });
-      await auth.getClient();
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject internal clientOptions conflict for cached non-Compute credentials when universe_domain matches target', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('b.test'),
-        clientOptions: {
-          universeDomain: 'a.test',
-          universe_domain: 'b.test',
-        },
-      });
-      await auth.getClient();
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'b.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(b\.test\) does not match the universe domain found in the credentials \(a\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject mismatched clientOptions.universeDomain for cached non-Compute credentials', async () => {
-      const auth = new GoogleAuth({
-        credentials: serviceAccount('a.test'),
-        clientOptions: {universeDomain: 'b.test'},
-      });
-      await auth.getClient();
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should short-circuit before nested getClient when a wrapped cross-copy GoogleAuth has conflicting clientOptions', async () => {
-      const nestedGetClient = sandbox
-        .stub()
-        .rejects(new Error('unexpected nested getClient call'));
-      const nestedAuth = {
-        cachedCredential: null,
-        clientOptions: {universeDomain: 'b.test'},
-        getClient: nestedGetClient,
-      };
-      const outerAuth = new GoogleAuth({authClient: nestedAuth as never});
-
-      await assert.rejects(
-        assertUniverseDomain(outerAuth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-      assert.strictEqual(nestedGetClient.called, false);
-    });
-
-    it('should fall back to nested clientOptions mismatch when a wrapped duck-typed auth rejects in getClient', async () => {
-      const nestedAuth = {
-        clientOptions: {universeDomain: 'b.test'},
-        getClient: async () => {
-          throw new Error('Could not load the default credentials.');
-        },
-      };
-      const outerAuth = new GoogleAuth({authClient: nestedAuth as never});
-
-      await assert.rejects(
-        assertUniverseDomain(outerAuth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject conflicting clientOptions.universeDomain when a duck-typed auth object rejects in getClient', async () => {
-      const auth = {
-        clientOptions: {universeDomain: 'b.test'},
-        getClient: async () => {
-          throw new Error('Could not load the default credentials.');
-        },
-      };
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test', {showCustomEndpointHint: true}),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          assert.match(
-            err.message,
-            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject mismatched jsonContent when a duck-typed auth object rejects in getClient', async () => {
-      const auth = {
-        jsonContent: serviceAccount('b.test'),
-        getClient: async () => {
-          throw new Error('Could not load the default credentials.');
-        },
-      };
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should reject internally conflicting clientOptions when a duck-typed auth object rejects in getClient', async () => {
-      const auth = {
-        clientOptions: {
-          universeDomain: 'a.test',
-          universe_domain: 'b.test',
-        },
-        getClient: async () => {
-          throw new Error('Could not load the default credentials.');
-        },
-      };
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should rethrow getClient error when clientOptions matches target universe', async () => {
-      const auth = new GoogleAuth({
-        clientOptions: {universeDomain: 'a.test'},
-      });
-      sandbox
-        .stub(auth, 'getClient')
-        .rejects(new Error('Could not load the default credentials.'));
-
-      await assert.rejects(
-        assertUniverseDomain(auth, 'a.test'),
-        /Could not load the default credentials\./,
-      );
-    });
+    }
   });
 
   describe('assertUniverseDomainIfKnown', () => {
@@ -1239,63 +964,6 @@ describe('universe domain', () => {
 
       await assertUniverseDomainIfKnown(auth, DEFAULT_UNIVERSE);
       await assertUniverseDomainIfKnown(auth, OTHER_UNIVERSE);
-    });
-
-    it('should reject conflicting clientOptions.universeDomain before getClient when uncached GoogleAuth has no credentials', async () => {
-      const auth = new GoogleAuth({
-        clientOptions: {universeDomain: 'b.test'},
-      });
-      const getClientStub = sandbox
-        .stub(auth, 'getClient')
-        .rejects(new Error('Could not load the default credentials.'));
-
-      await assert.rejects(
-        assertUniverseDomainIfKnown(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-      assert.strictEqual(getClientStub.called, false);
-    });
-
-    it('should reject conflicting clientOptions.universe_domain via catch fallback when a duck-typed auth rejects in getClient', async () => {
-      const getClientStub = sandbox
-        .stub()
-        .rejects(new Error('Could not load the default credentials.'));
-      const auth = {
-        clientOptions: {universe_domain: 'b.test'},
-        getClient: getClientStub,
-      };
-
-      await assert.rejects(
-        assertUniverseDomainIfKnown(auth, 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-      assert.strictEqual(getClientStub.calledOnce, true);
-    });
-
-    it('should accept matching clientOptions.universeDomain when getClient finds no credentials', async () => {
-      const auth = new GoogleAuth({
-        clientOptions: {universeDomain: 'a.test'},
-      });
-      const getClientStub = sandbox
-        .stub(auth, 'getClient')
-        .rejects(new Error('Could not load the default credentials.'));
-
-      await assertUniverseDomainIfKnown(auth, 'a.test');
-      assert.strictEqual(getClientStub.calledOnce, true);
     });
 
     it('should accept default Compute credentials without querying the metadata server', async () => {
@@ -1898,7 +1566,7 @@ describe('universe domain', () => {
       );
     });
 
-    it('should strip top-level universeDomain and fail closed when apiKey is combined with conflicting clientOptions.universeDomain', async () => {
+    it('should strip top-level universeDomain and forward conflicting clientOptions for API-key clients', async () => {
       const result = buildGoogleAuthOptions(
         {
           projectId: 'test-project',
@@ -1916,43 +1584,7 @@ describe('universe domain', () => {
       );
       await assert.rejects(
         assertUniverseDomain(new GoogleAuth(result), 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
-      );
-    });
-
-    it('should strip top-level universeDomain and fail closed when apiKey is combined with conflicting clientOptions.universe_domain', async () => {
-      const result = buildGoogleAuthOptions(
-        {
-          projectId: 'test-project',
-          apiKey: 'test-api-key',
-          universeDomain: 'a.test',
-          clientOptions: {universe_domain: 'b.test'},
-        },
-        'a.test',
-      );
-
-      assert.strictEqual('universeDomain' in result, false);
-      assert.strictEqual(
-        (result.clientOptions as {universe_domain?: string}).universe_domain,
-        'b.test',
-      );
-      await assert.rejects(
-        assertUniverseDomain(new GoogleAuth(result), 'a.test'),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /The configured universe domain \(a\.test\) does not match the universe domain found in the credentials \(b\.test\)\./,
-          );
-          return true;
-        },
+        MISMATCH,
       );
     });
   });

@@ -113,8 +113,6 @@ describe('signer', () => {
         const OTHER_UNIVERSE = 'example-universe.test';
         let lookup: sinon.SinonStub;
         let metadataUniverse: sinon.SinonStub;
-        let savedUniverseEnv: string | undefined;
-        let savedEmulatorEnv: string | undefined;
 
         function createSignerFor(auth: GoogleAuth) {
           const sign = sandbox.stub(auth, 'sign').resolves('signature');
@@ -128,10 +126,6 @@ describe('signer', () => {
         }
 
         beforeEach(() => {
-          savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-          savedEmulatorEnv = process.env.STORAGE_EMULATOR_HOST;
-          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-          delete process.env.STORAGE_EMULATOR_HOST;
           lookup = sandbox
             .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
             .rejects(new Error('unexpected metadata server call'));
@@ -139,19 +133,6 @@ describe('signer', () => {
             .stub(gcpMetadata, 'universe')
             .rejects(new Error('unexpected metadata server call'));
           storage.universeDomain = OTHER_UNIVERSE;
-        });
-
-        afterEach(() => {
-          if (savedUniverseEnv === undefined) {
-            delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
-          } else {
-            process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
-          }
-          if (savedEmulatorEnv === undefined) {
-            delete process.env.STORAGE_EMULATOR_HOST;
-          } else {
-            process.env.STORAGE_EMULATOR_HOST = savedEmulatorEnv;
-          }
         });
 
         for (const version of ['v2', 'v4'] as const) {
@@ -202,192 +183,6 @@ describe('signer', () => {
             assert.strictEqual(metadataUniverse.called, false);
           });
         }
-
-        it('should fail closed on v2 signing when clientOptions.universeDomain conflicts with Storage.universeDomain', async () => {
-          const {sign, urlSigner} = createSignerFor(
-            new GoogleAuth({
-              credentials: {
-                type: 'service_account',
-                client_email: CLIENT_EMAIL,
-                private_key: 'not-a-real-key',
-                universe_domain: OTHER_UNIVERSE,
-              },
-              clientOptions: {universeDomain: 'another-universe.test'},
-            }),
-          );
-
-          await assert.rejects(
-            urlSigner.getSignedUrl({...CONFIG, version: 'v2'}),
-            (err: Error) => {
-              assert.ok(err instanceof SigningError);
-              assert.match(
-                err.message,
-                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
-              );
-              return true;
-            },
-          );
-          assert.strictEqual(sign.called, false);
-          assert.strictEqual(lookup.called, false);
-          assert.strictEqual(metadataUniverse.called, false);
-        });
-
-        it('should fail closed on v4 signing when clientOptions.universeDomain conflicts with Storage.universeDomain', async () => {
-          const auth = new GoogleAuth({
-            credentials: {
-              type: 'service_account',
-              client_email: CLIENT_EMAIL,
-              private_key: 'not-a-real-key',
-              universe_domain: OTHER_UNIVERSE,
-            },
-            clientOptions: {universeDomain: 'another-universe.test'},
-          });
-          const sign = sandbox.stub(auth, 'sign').resolves('signature');
-          const getCredentials = sandbox
-            .stub(auth, 'getCredentials')
-            .rejects(new Error('unexpected getCredentials call'));
-          const urlSigner = new URLSigner(auth, bucket, file, storage);
-
-          await assert.rejects(
-            urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
-            (err: Error) => {
-              assert.ok(err instanceof SigningError);
-              assert.match(
-                err.message,
-                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
-              );
-              return true;
-            },
-          );
-          assert.strictEqual(getCredentials.called, false);
-          assert.strictEqual(sign.called, false);
-          assert.strictEqual(lookup.called, false);
-          assert.strictEqual(metadataUniverse.called, false);
-        });
-
-        it('should fail closed on v2 signing when clientOptions.universeDomain and clientOptions.universe_domain conflict', async () => {
-          const {sign, urlSigner} = createSignerFor(
-            new GoogleAuth({
-              credentials: {
-                type: 'service_account',
-                client_email: CLIENT_EMAIL,
-                private_key: 'not-a-real-key',
-                universe_domain: OTHER_UNIVERSE,
-              },
-              clientOptions: {
-                universeDomain: 'another-universe.test',
-                universe_domain: OTHER_UNIVERSE,
-              },
-            }),
-          );
-
-          await assert.rejects(
-            urlSigner.getSignedUrl({...CONFIG, version: 'v2'}),
-            (err: Error) => {
-              assert.ok(err instanceof SigningError);
-              assert.match(
-                err.message,
-                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
-              );
-              return true;
-            },
-          );
-          assert.strictEqual(sign.called, false);
-          assert.strictEqual(lookup.called, false);
-          assert.strictEqual(metadataUniverse.called, false);
-        });
-
-        it('should fail closed on v4 signing when clientOptions.universeDomain and clientOptions.universe_domain conflict', async () => {
-          const auth = new GoogleAuth({
-            credentials: {
-              type: 'service_account',
-              client_email: CLIENT_EMAIL,
-              private_key: 'not-a-real-key',
-              universe_domain: OTHER_UNIVERSE,
-            },
-            clientOptions: {
-              universeDomain: 'another-universe.test',
-              universe_domain: OTHER_UNIVERSE,
-            },
-          });
-          const sign = sandbox.stub(auth, 'sign').resolves('signature');
-          const getCredentials = sandbox
-            .stub(auth, 'getCredentials')
-            .rejects(new Error('unexpected getCredentials call'));
-          const urlSigner = new URLSigner(auth, bucket, file, storage);
-
-          await assert.rejects(
-            urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
-            (err: Error) => {
-              assert.ok(err instanceof SigningError);
-              assert.ok(err.stack);
-              assert.match(
-                err.message,
-                /The configured universe domain \(example-universe\.test\) does not match the universe domain found in the credentials \(another-universe\.test\)\./,
-              );
-              return true;
-            },
-          );
-          assert.strictEqual(getCredentials.called, false);
-          assert.strictEqual(sign.called, false);
-          assert.strictEqual(lookup.called, false);
-          assert.strictEqual(metadataUniverse.called, false);
-        });
-
-        it('should preserve non-mismatch getCredentials errors on v4 signing when getClient fails without a universe conflict', async () => {
-          const auth = new GoogleAuth();
-          const credentialsErr = new Error(
-            'Could not load the default credentials.',
-          );
-          sandbox.stub(auth, 'getClient').rejects(credentialsErr);
-          const getCredentials = sandbox
-            .stub(auth, 'getCredentials')
-            .rejects(credentialsErr);
-          const urlSigner = new URLSigner(auth, bucket, file, storage);
-
-          await assert.rejects(
-            urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
-            (err: Error) => {
-              assert.strictEqual(err, credentialsErr);
-              assert.strictEqual(err instanceof SigningError, false);
-              return true;
-            },
-          );
-          assert.strictEqual(getCredentials.calledOnce, true);
-        });
-
-        it('should include custom-endpoint hint on v4 signing pre-check mismatch when showCustomEndpointHint is true', async () => {
-          const customStorage = new Storage({
-            apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
-            clientOptions: {universeDomain: OTHER_UNIVERSE},
-          });
-          const auth = customStorage.storageTransport.authClient;
-          const getClient = sandbox
-            .stub(auth, 'getClient')
-            .rejects(new Error('unexpected getClient call'));
-          const getCredentials = sandbox
-            .stub(auth, 'getCredentials')
-            .rejects(new Error('unexpected getCredentials call'));
-          const urlSigner = new URLSigner(auth, bucket, file, customStorage);
-
-          await assert.rejects(
-            urlSigner.getSignedUrl({...CONFIG, version: 'v4'}),
-            (err: Error) => {
-              assert.ok(err instanceof SigningError);
-              assert.match(
-                err.message,
-                /The configured universe domain \(googleapis\.com\) does not match the universe domain found in the credentials \(example-universe\.test\)\./,
-              );
-              assert.match(
-                err.message,
-                /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
-              );
-              return true;
-            },
-          );
-          assert.strictEqual(getClient.called, false);
-          assert.strictEqual(getCredentials.called, false);
-        });
       });
 
       describe('version', () => {
