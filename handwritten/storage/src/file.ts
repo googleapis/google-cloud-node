@@ -60,6 +60,7 @@ import {
   handleContextValidation,
   getMime,
   assertUniverseDomain,
+  assertUniverseDomainIfKnown,
   signBlob,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
@@ -171,6 +172,12 @@ export interface GetSignedUrlConfig extends Pick<
 
   /**
    * The signing version to use.
+   *
+   * Warning: The legacy V2 signing process isn't considered secure and lacks
+   * the security protections of V4 signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   *
    * @default 'v2'
    */
   version?: 'v2' | 'v4';
@@ -244,6 +251,11 @@ export interface GetSignedUrlConfig extends Pick<
 
   /**
    * Additional query parameters to include natively in the generated signed URL.
+   *
+   * Warning: The legacy V2 signing process isn't considered secure and lacks
+   * the security protections of V4 signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
    */
   queryParams?: Query;
 }
@@ -2048,6 +2060,7 @@ class File extends ServiceObject<File, FileMetadata> {
         retryOptions: retryOptions,
         params: options?.preconditionOpts || this.instancePreconditionOpts,
         universeDomain: this.bucket.storage.universeDomain,
+        showCustomEndpointHint: this.storage.showCustomEndpointHint,
         useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
         [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
       },
@@ -2313,6 +2326,7 @@ class File extends ServiceObject<File, FileMetadata> {
           await assertUniverseDomain(
             this.storageTransport.authClient,
             this.storage.universeDomain,
+            {showCustomEndpointHint: this.storage.showCustomEndpointHint},
           );
         }
 
@@ -3096,6 +3110,7 @@ class File extends ServiceObject<File, FileMetadata> {
       this.storage.universeDomain,
       policyBase64,
       options.signingEndpoint,
+      {showCustomEndpointHint: this.storage.showCustomEndpointHint},
     ).then(
       // eslint-disable-next-line promise/always-return
       signature => {
@@ -3287,6 +3302,9 @@ class File extends ServiceObject<File, FileMetadata> {
           this.storage.universeDomain,
           policyBase64,
           options.signingEndpoint,
+          {
+            showCustomEndpointHint: this.storage.showCustomEndpointHint,
+          },
         );
         const signatureHex = Buffer.from(signature, 'base64').toString('hex');
         const universe = this.parent.storage.universeDomain;
@@ -3340,6 +3358,12 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * Get a signed URL to allow limited time access to the file.
    *
+   * Warning: This method defaults to the legacy V2 signing process (`'v2'`),
+   * which isn't considered secure and lacks the security protections of V4
+   * signing. For stronger security, use the
+   * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   * instead and migrate any existing V2 signed URL workflows to V4.
+   *
    * In Google Cloud Platform environments, such as Cloud Functions and App
    * Engine, you usually don't provide a `keyFilename` or `credentials` during
    * instantiation. In those environments, we call the
@@ -3363,7 +3387,11 @@ class File extends ServiceObject<File, FileMetadata> {
    *     Note: 'v4' supports maximum duration of 7 days (604800 seconds) from now.
    *     See [reference]{@link https://cloud.google.com/storage/docs/access-control/signed-urls#example}
    * @param {string} [config.version='v2'] The signing version to use, either
-   *     'v2' or 'v4'.
+   *     'v2' or 'v4'. Warning: The legacy V2 signing process isn't considered
+   *     secure and lacks the security protections of V4 signing. For stronger
+   *     security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {boolean} [config.virtualHostedStyle=false] Use virtual hosted-style
    *     URLs (e.g. 'https://mybucket.storage.googleapis.com/...') instead of path-style
    *     (e.g. 'https://storage.googleapis.com/mybucket/...'). Virtual hosted-style URLs
@@ -3393,7 +3421,11 @@ class File extends ServiceObject<File, FileMetadata> {
    *       delimit multi-valued headers using a single `,` as well, or
    *       else the server will report a mismatched signature.
    * @param {object} [config.queryParams] Additional query parameters to include
-   *     in the signed URL.
+   *     in the signed URL. Warning: The legacy V2 signing process isn't
+   *     considered secure and lacks the security protections of V4 signing.
+   *     For stronger security, use the
+   *     {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
+   *     instead and migrate any existing V2 signed URL workflows to V4.
    * @param {string} [config.promptSaveAs] The filename to prompt the user to
    *     save the file as when the signed url is accessed. This is ignored if
    *     `config.responseDisposition` is set.
@@ -3644,6 +3676,13 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
+        // The request is sent without credentials, but credentials of another
+        // universe domain are still reported like for the other requests.
+        await assertUniverseDomainIfKnown(
+          this.storageTransport.authClient,
+          this.storage.universeDomain,
+          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
+        );
         await gaxios.request({
           method: 'GET',
           url,
@@ -4793,6 +4832,7 @@ class File extends ServiceObject<File, FileMetadata> {
       chunkSize: options?.chunkSize,
       highWaterMark: options?.highWaterMark,
       universeDomain: this.bucket.storage.universeDomain,
+      showCustomEndpointHint: this.storage.showCustomEndpointHint,
       useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
       [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
     };
@@ -4836,6 +4876,7 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {object=} options - Configuration object.
    *
    * @private
+   * @internal Required so stripInternal omits this method alongside CreateWriteStreamOptionsInternal.
    */
   startSimpleUpload_(
     dup: Duplexify,

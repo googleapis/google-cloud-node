@@ -17,6 +17,7 @@
 // ** All changes to this file may be overwritten. **
 
 import {
+  AgentAnomalyDetectionServiceClient,
   DataFoundryServiceClient,
   DatasetServiceClient,
   DeploymentResourcePoolServiceClient,
@@ -45,6 +46,7 @@ import {
   ReasoningEngineExecutionServiceClient,
   ReasoningEngineServiceClient,
   ScheduleServiceClient,
+  SemanticGovernancePolicyServiceClient,
   SessionServiceClient,
   SpecialistPoolServiceClient,
   TensorboardServiceClient,
@@ -54,6 +56,11 @@ import {
 } from '@google-cloud/aiplatform';
 
 // check that the client class type name can be used
+function doStuffWithAgentAnomalyDetectionServiceClient(
+  client: AgentAnomalyDetectionServiceClient,
+) {
+  client.close();
+}
 function doStuffWithDataFoundryServiceClient(client: DataFoundryServiceClient) {
   client.close();
 }
@@ -158,6 +165,11 @@ function doStuffWithReasoningEngineServiceClient(
 function doStuffWithScheduleServiceClient(client: ScheduleServiceClient) {
   client.close();
 }
+function doStuffWithSemanticGovernancePolicyServiceClient(
+  client: SemanticGovernancePolicyServiceClient,
+) {
+  client.close();
+}
 function doStuffWithSessionServiceClient(client: SessionServiceClient) {
   client.close();
 }
@@ -182,6 +194,12 @@ function doStuffWithVizierServiceClient(client: VizierServiceClient) {
 }
 
 function main() {
+  // check that the client instance can be created
+  const agentAnomalyDetectionServiceClient =
+    new AgentAnomalyDetectionServiceClient();
+  doStuffWithAgentAnomalyDetectionServiceClient(
+    agentAnomalyDetectionServiceClient,
+  );
   // check that the client instance can be created
   const dataFoundryServiceClient = new DataFoundryServiceClient();
   doStuffWithDataFoundryServiceClient(dataFoundryServiceClient);
@@ -278,6 +296,12 @@ function main() {
   // check that the client instance can be created
   const scheduleServiceClient = new ScheduleServiceClient();
   doStuffWithScheduleServiceClient(scheduleServiceClient);
+  // check that the client instance can be created
+  const semanticGovernancePolicyServiceClient =
+    new SemanticGovernancePolicyServiceClient();
+  doStuffWithSemanticGovernancePolicyServiceClient(
+    semanticGovernancePolicyServiceClient,
+  );
   // check that the client instance can be created
   const sessionServiceClient = new SessionServiceClient();
   doStuffWithSessionServiceClient(sessionServiceClient);

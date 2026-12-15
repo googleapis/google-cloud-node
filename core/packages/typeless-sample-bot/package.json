@@ -1,7 +1,7 @@
 {
   "name": "@google-cloud/typeless-sample-bot",
   "description": "Google Cloud GitHub bot that converts TypeScript snippets into JavaScript",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "license": "Apache-2.0",
   "author": "Google LLC",
   "engines": {
@@ -26,7 +26,7 @@
     "fix": "gts fix"
   },
   "dependencies": {
-    "@babel/core": "^7.26.9",
+    "@babel/core": "^7.29.6",
     "@babel/plugin-transform-modules-commonjs": "^7.26.3",
     "@babel/preset-env": "^7.26.9",
     "@babel/preset-typescript": "^7.26.0",

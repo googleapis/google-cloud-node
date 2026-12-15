@@ -17,3 +17,4 @@
 // ** All changes to this file may be overwritten. **
 
 export {SecretManagerServiceClient} from './secret_manager_service_client';
+export {SecretOperationsServiceClient} from './secret_operations_service_client';

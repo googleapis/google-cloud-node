@@ -21,8 +21,10 @@ import * as v1beta2 from './v1beta2';
 
 const SecretManagerServiceClient = v1.SecretManagerServiceClient;
 type SecretManagerServiceClient = v1.SecretManagerServiceClient;
+const SecretOperationsServiceClient = v1.SecretOperationsServiceClient;
+type SecretOperationsServiceClient = v1.SecretOperationsServiceClient;
 
-export {v1, v1beta2, SecretManagerServiceClient};
-export default {v1, v1beta2, SecretManagerServiceClient};
+export {v1, v1beta2, SecretManagerServiceClient, SecretOperationsServiceClient};
+export default {v1, v1beta2, SecretManagerServiceClient, SecretOperationsServiceClient};
 import * as protos from '../protos/protos';
 export {protos};

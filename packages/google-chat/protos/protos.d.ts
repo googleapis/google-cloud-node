@@ -16226,6 +16226,20 @@ export namespace google {
                 public updateSpaceReadState(request: google.chat.v1.IUpdateSpaceReadStateRequest): Promise<google.chat.v1.SpaceReadState>;
 
                 /**
+                 * Calls UpdateThreadReadState.
+                 * @param request UpdateThreadReadStateRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and ThreadReadState
+                 */
+                public updateThreadReadState(request: google.chat.v1.IUpdateThreadReadStateRequest, callback: google.chat.v1.ChatService.UpdateThreadReadStateCallback): void;
+
+                /**
+                 * Calls UpdateThreadReadState.
+                 * @param request UpdateThreadReadStateRequest message or plain object
+                 * @returns Promise
+                 */
+                public updateThreadReadState(request: google.chat.v1.IUpdateThreadReadStateRequest): Promise<google.chat.v1.ThreadReadState>;
+
+                /**
                  * Calls GetThreadReadState.
                  * @param request GetThreadReadStateRequest message or plain object
                  * @param callback Node-style callback called with the error, if any, and ThreadReadState
@@ -16724,6 +16738,13 @@ export namespace google {
                  * @param [response] SpaceReadState
                  */
                 type UpdateSpaceReadStateCallback = (error: (Error|null), response?: google.chat.v1.SpaceReadState) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|updateThreadReadState}.
+                 * @param error Error, if any
+                 * @param [response] ThreadReadState
+                 */
+                type UpdateThreadReadStateCallback = (error: (Error|null), response?: google.chat.v1.ThreadReadState) => void;
 
                 /**
                  * Callback as used by {@link google.chat.v1.ChatService|getThreadReadState}.
@@ -31160,6 +31181,109 @@ export namespace google {
 
                 /**
                  * Gets the default type url for GetThreadReadStateRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of an UpdateThreadReadStateRequest. */
+            interface IUpdateThreadReadStateRequest {
+
+                /** UpdateThreadReadStateRequest threadReadState */
+                threadReadState?: (google.chat.v1.IThreadReadState|null);
+
+                /** UpdateThreadReadStateRequest updateMask */
+                updateMask?: (google.protobuf.IFieldMask|null);
+            }
+
+            /** Represents an UpdateThreadReadStateRequest. */
+            class UpdateThreadReadStateRequest implements IUpdateThreadReadStateRequest {
+
+                /**
+                 * Constructs a new UpdateThreadReadStateRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IUpdateThreadReadStateRequest);
+
+                /** UpdateThreadReadStateRequest threadReadState. */
+                public threadReadState?: (google.chat.v1.IThreadReadState|null);
+
+                /** UpdateThreadReadStateRequest updateMask. */
+                public updateMask?: (google.protobuf.IFieldMask|null);
+
+                /**
+                 * Creates a new UpdateThreadReadStateRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns UpdateThreadReadStateRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IUpdateThreadReadStateRequest): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Encodes the specified UpdateThreadReadStateRequest message. Does not implicitly {@link google.chat.v1.UpdateThreadReadStateRequest.verify|verify} messages.
+                 * @param message UpdateThreadReadStateRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IUpdateThreadReadStateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified UpdateThreadReadStateRequest message, length delimited. Does not implicitly {@link google.chat.v1.UpdateThreadReadStateRequest.verify|verify} messages.
+                 * @param message UpdateThreadReadStateRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IUpdateThreadReadStateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an UpdateThreadReadStateRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns UpdateThreadReadStateRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Decodes an UpdateThreadReadStateRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns UpdateThreadReadStateRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Verifies an UpdateThreadReadStateRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an UpdateThreadReadStateRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns UpdateThreadReadStateRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Creates a plain object from an UpdateThreadReadStateRequest message. Also converts values to other types if specified.
+                 * @param message UpdateThreadReadStateRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.UpdateThreadReadStateRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this UpdateThreadReadStateRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for UpdateThreadReadStateRequest
                  * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                  * @returns The default type url
                  */

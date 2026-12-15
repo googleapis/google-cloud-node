@@ -14,7 +14,7 @@
 
 import * as assert from 'assert';
 import {EventEmitter} from 'events';
-import {describe, it, before, after, beforeEach} from 'mocha';
+import {describe, it, before, after, beforeEach, afterEach} from 'mocha';
 import * as Module from 'module';
 import * as arrow from 'apache-arrow';
 import {
@@ -2797,6 +2797,349 @@ describe('Arrow Support', () => {
         batches[0].schema.fields.map(f => f.name),
         ['id', 'name'],
       );
+    });
+  });
+
+  describe('getStorageReadClient (universeDomain)', () => {
+    let originalEnv: string | undefined;
+    let originalEmulator: string | undefined;
+
+    const makeStorageSpy = () => {
+      let calls = 0;
+      let capturedOpts: Record<string, unknown> | undefined;
+      const storage: StorageModule = {
+        BigQueryReadClient: class {
+          constructor(opts?: Record<string, unknown>) {
+            calls++;
+            capturedOpts = opts;
+          }
+          createReadSession = () => {
+            throw new Error('not called');
+          };
+          readRows = () => {
+            throw new Error('not called');
+          };
+        },
+      };
+      return {
+        storage,
+        getCalls: () => calls,
+        getOpts: () => capturedOpts,
+      };
+    };
+
+    before(() => {
+      originalEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      originalEmulator = process.env.BIGQUERY_EMULATOR_HOST;
+    });
+
+    beforeEach(() => {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.BIGQUERY_EMULATOR_HOST;
+    });
+
+    afterEach(() => {
+      if (originalEnv !== undefined) {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = originalEnv;
+      } else {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      }
+      if (originalEmulator !== undefined) {
+        process.env.BIGQUERY_EMULATOR_HOST = originalEmulator;
+      } else {
+        delete process.env.BIGQUERY_EMULATOR_HOST;
+      }
+    });
+
+    it('should forward GOOGLE_CLOUD_UNIVERSE_DOMAIN to BigQueryReadClient', () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.example.com/';
+      const bq = new BigQuery({projectId: 'test-project'});
+      const spy = makeStorageSpy();
+
+      getStorageReadClient(bq, spy.storage);
+      assert.strictEqual(
+        spy.getOpts()?.universeDomain,
+        'env-universe.example.com',
+      );
+    });
+
+    it('should allow explicit default endpoint matching universeDomain regardless of case, port 443, or scheme omission', () => {
+      for (const opts of [
+        {
+          universeDomain: 'universe.example.com',
+          apiEndpoint: 'https://BIGQUERY.UNIVERSE.EXAMPLE.COM:443/',
+        },
+        {
+          apiEndpoint: 'bigquery.googleapis.com',
+        },
+        {
+          universeDomain: 'universe.xn--bcher-kva.example',
+        },
+      ]) {
+        const bq = new BigQuery({projectId: 'test-project', ...opts});
+        const spy = makeStorageSpy();
+        getStorageReadClient(bq, spy.storage);
+        assert.strictEqual(spy.getCalls(), 1);
+      }
+    });
+
+    it('should reject custom apiEndpoint without matching universeDomain and not cache failed attempts', () => {
+      const bq = new BigQuery({
+        projectId: 'test-project',
+        apiEndpoint: 'https://bigquery.universe.example.com',
+      });
+      const spy = makeStorageSpy();
+
+      for (let i = 0; i < 2; i++) {
+        assert.throws(
+          () => getStorageReadClient(bq, spy.storage),
+          /Arrow requires default endpoint for universeDomain\./,
+        );
+      }
+      assert.strictEqual(spy.getCalls(), 0);
+    });
+
+    it('should reject post-cache mutation of bq.baseUrl', () => {
+      const bq = new BigQuery({projectId: 'test-project'});
+      const spy = makeStorageSpy();
+
+      getStorageReadClient(bq, spy.storage);
+      assert.strictEqual(spy.getCalls(), 1);
+
+      bq.baseUrl = 'http://localhost:9050';
+      assert.throws(
+        () => getStorageReadClient(bq, spy.storage),
+        /Arrow requires default endpoint for universeDomain\./,
+      );
+
+      bq.baseUrl = 'https://bigquery.googleapis.com/bigquery/v2\x00';
+      assert.throws(
+        () => getStorageReadClient(bq, spy.storage),
+        /Arrow requires default endpoint for universeDomain\./,
+      );
+    });
+
+    it('should reject BIGQUERY_EMULATOR_HOST alone or with apiEndpoint', () => {
+      const cases = [
+        // BIGQUERY_EMULATOR_HOST alone (no apiEndpoint): always rejected, even
+        // when set to the default host or baseUrl, because BigQuery derives
+        // both apiEndpoint and baseUrl from it so they cannot simultaneously
+        // match `https://bigquery.<ud>` and `https://bigquery.<ud>/bigquery/v2`.
+        {emulator: 'http://localhost:9050'},
+        {emulator: 'localhost:9050'},
+        {emulator: ''},
+        {emulator: 'https://bigquery.googleapis.com'},
+        {emulator: 'https://bigquery.googleapis.com/bigquery/v2'},
+        // BIGQUERY_EMULATOR_HOST with apiEndpoint: rejected whenever either
+        // apiEndpoint or baseUrl (still sourced from BIGQUERY_EMULATOR_HOST)
+        // is not the canonical default for universeDomain, even if both match
+        // each other.
+        {
+          emulator: 'http://localhost:9050',
+          apiEndpoint: 'http://localhost:9050',
+        },
+        {
+          emulator: 'http://localhost:9050',
+          apiEndpoint: 'https://bigquery.googleapis.com',
+        },
+        {
+          emulator: 'https://bigquery.googleapis.com\\bigquery\\v2',
+          apiEndpoint: 'https://bigquery.googleapis.com',
+        },
+        {
+          emulator: 'https://bigquery.googleapis.com/x/../bigquery/v2',
+          apiEndpoint: 'https://bigquery.googleapis.com',
+        },
+        {
+          emulator: 'https://bigquery.googleapis.com/bigquery/v2?',
+          apiEndpoint: 'https://bigquery.googleapis.com',
+        },
+        {
+          emulator: 'https://bigquery.googleapis.com/bigquery/v2#',
+          apiEndpoint: 'https://bigquery.googleapis.com',
+        },
+        {
+          emulator: 'https://bigquery.googleapis.com/bigquery/v2\x01',
+          apiEndpoint: 'https://bigquery.googleapis.com',
+        },
+      ];
+      for (const {emulator, apiEndpoint} of cases) {
+        process.env.BIGQUERY_EMULATOR_HOST = emulator;
+        const bq = new BigQuery(
+          apiEndpoint
+            ? {projectId: 'test-project', apiEndpoint}
+            : {projectId: 'test-project'},
+        );
+        const spy = makeStorageSpy();
+        assert.throws(
+          () => getStorageReadClient(bq, spy.storage),
+          /Arrow requires default endpoint for universeDomain\./,
+          `expected emulator=${JSON.stringify(emulator)} apiEndpoint=${JSON.stringify(apiEndpoint)} to be rejected`,
+        );
+        assert.strictEqual(spy.getCalls(), 0);
+      }
+    });
+
+    it('should reject non-canonical apiEndpoint values including WHATWG URL normalization traps', () => {
+      const badEndpoints = [
+        'http://bigquery.googleapis.com',
+        'http://bigquery.googleapis.com:443',
+        'https://bigquery.googleapis.com:8443',
+        'localhost:9050',
+        'https://user:secret@bigquery.googleapis.com',
+        'https://token@bigquery.googleapis.com',
+        'https://:secret@bigquery.googleapis.com',
+        'https://@bigquery.googleapis.com',
+        'https://:@bigquery.googleapis.com',
+        'https://bigquery.googleapis.com?foo=bar',
+        'https://bigquery.googleapis.com?',
+        'https://bigquery.googleapis.com#frag',
+        'https://bigquery.googleapis.com#',
+        'https://bigquery.googleapis.com/proxy',
+        'https://bigquery.googleapis.com/proxy/..',
+        'https://bigquery.googleapis.com/.',
+        'https://bigquery.googleapis.com/./',
+        'https://bigquery.googleapis.com\\proxy\\..',
+        'https://bigquery.google\tapis.com',
+        'https://bigquery.google\napis.com',
+        'https://bigquery.googleapis.com\t/',
+        'https://bigquery.googleapis.com\n/',
+        'https://bigquery.%67oogleapis.com',
+        'https://bigquery.googleapis.com.',
+        'https://invalid host',
+      ];
+      for (const apiEndpoint of badEndpoints) {
+        const bq = new BigQuery({projectId: 'test-project', apiEndpoint});
+        const spy = makeStorageSpy();
+        assert.throws(
+          () => getStorageReadClient(bq, spy.storage),
+          /Arrow requires default endpoint for universeDomain\./,
+          `expected ${JSON.stringify(apiEndpoint)} to be rejected`,
+        );
+        assert.strictEqual(spy.getCalls(), 0);
+      }
+      // Also guard stub/mutated objects with trailing whitespace that
+      // BigQuery.sanitizeEndpoint trims during construction.
+      for (const apiEndpoint of [
+        'https://bigquery.googleapis.com\t',
+        'https://bigquery.googleapis.com\n',
+      ]) {
+        const spy = makeStorageSpy();
+        assert.throws(
+          () =>
+            getStorageReadClient(
+              {
+                universeDomain: 'googleapis.com',
+                apiEndpoint,
+                baseUrl: `${apiEndpoint}/bigquery/v2`,
+              } as unknown as BigQuery,
+              spy.storage,
+            ),
+          /Arrow requires default endpoint for universeDomain\./,
+          `expected stub ${JSON.stringify(apiEndpoint)} to be rejected`,
+        );
+        assert.strictEqual(spy.getCalls(), 0);
+      }
+    });
+
+    it('should not leak credentials in error messages', () => {
+      for (const apiEndpoint of [
+        'https://secret-user:top-secret@bigquery.googleapis.com',
+        'https://secret-token@bigquery.googleapis.com',
+      ]) {
+        const bq = new BigQuery({projectId: 'test-project', apiEndpoint});
+        const spy = makeStorageSpy();
+        assert.throws(
+          () => getStorageReadClient(bq, spy.storage),
+          (err: unknown) =>
+            err instanceof Error &&
+            /Arrow requires default endpoint for universeDomain\./.test(
+              err.message,
+            ) &&
+            !err.message.includes('secret-user') &&
+            !err.message.includes('top-secret') &&
+            !err.message.includes('secret-token') &&
+            (err as Error & {cause?: unknown}).cause === undefined,
+        );
+        assert.strictEqual(spy.getCalls(), 0);
+      }
+    });
+
+    it('should reject empty, whitespace, control, percent-encoded, IDN, or malformed universeDomain values', () => {
+      const badDomains = [
+        'google\tapis.com',
+        'google\napis.com',
+        'google\r\napis.com',
+        'googleapis.com\n/',
+        'googleapis.com\r\n/',
+        'googleapis.com /',
+        'googleapis.com\x00',
+        'googleapis.com?',
+        'googleapis.com#',
+        '%67oogleapis.com',
+        'googleapis\u3002com',
+        'universe.bücher.example',
+        '.',
+        '..',
+        '.googleapis.com',
+        'universe..example.com',
+        'googleapis.com.',
+        'universe.example.com/path',
+        'universe.example.com\\path',
+        'universe.example.com:8443',
+      ];
+      for (const universeDomain of badDomains) {
+        for (const apiEndpoint of [
+          undefined,
+          'https://bigquery.googleapis.com',
+        ]) {
+          const bq = new BigQuery({
+            projectId: 'test-project',
+            universeDomain,
+            apiEndpoint,
+          });
+          const spy = makeStorageSpy();
+          assert.throws(
+            () => getStorageReadClient(bq, spy.storage),
+            /Arrow requires default endpoint for universeDomain\./,
+            `expected universeDomain=${JSON.stringify(universeDomain)} apiEndpoint=${JSON.stringify(apiEndpoint)} to be rejected`,
+          );
+          assert.strictEqual(spy.getCalls(), 0);
+        }
+      }
+      // Also guard stub/mutated objects with empty or untrimmed universeDomain
+      // values that BigQuery.sanitizeDomain rejects or trims during construction.
+      for (const universeDomain of [
+        '',
+        '\t',
+        '\n',
+        '\r',
+        '   ',
+        'googleapis.com\n',
+        'googleapis.com\r\n',
+        'googleapis.com ',
+      ]) {
+        for (const apiEndpoint of [
+          `https://bigquery.${universeDomain}`,
+          'https://bigquery.googleapis.com',
+        ]) {
+          const spy = makeStorageSpy();
+          assert.throws(
+            () =>
+              getStorageReadClient(
+                {
+                  universeDomain,
+                  apiEndpoint,
+                  baseUrl: `${apiEndpoint}/bigquery/v2`,
+                } as unknown as BigQuery,
+                spy.storage,
+              ),
+            /Arrow requires default endpoint for universeDomain\./,
+            `expected stub universeDomain=${JSON.stringify(universeDomain)} apiEndpoint=${JSON.stringify(apiEndpoint)} to be rejected`,
+          );
+          assert.strictEqual(spy.getCalls(), 0);
+        }
+      }
     });
   });
 });
