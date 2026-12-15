@@ -485,8 +485,10 @@ describe('universe domain', () => {
         await assert.rejects(
           assertUniverseDomain(auth, DEFAULT_UNIVERSE),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, new RegExp(`\\(${OTHER_UNIVERSE}\\)`));
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           },
         );
@@ -572,10 +574,9 @@ describe('universe domain', () => {
           await assert.rejects(
             assertUniverseDomain(auth, mismatchedUniverse),
             (err: Error) => {
-              assert.match(err.message, MISMATCH);
               assert.strictEqual(
-                err.message.includes(`(${matchingUniverse})`),
-                true,
+                err.message,
+                mismatchMessage(mismatchedUniverse, matchingUniverse),
               );
               return true;
             },

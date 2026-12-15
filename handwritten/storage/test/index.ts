@@ -2225,7 +2225,13 @@ describe('Storage', () => {
             }),
           });
           assert.strictEqual(jwtStorage.universeDomain, DEFAULT_UNIVERSE);
-          await assert.rejects(jwtStorage.getBuckets(), MISMATCH);
+          await assert.rejects(jwtStorage.getBuckets(), (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
+            return true;
+          });
         });
 
         it('should not infer universe domain from GoogleAuth when universeDomain and env are unset', async () => {
@@ -2240,7 +2246,13 @@ describe('Storage', () => {
             googleAuthStorage.universeDomain,
             DEFAULT_UNIVERSE,
           );
-          await assert.rejects(googleAuthStorage.getBuckets(), MISMATCH);
+          await assert.rejects(googleAuthStorage.getBuckets(), (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
+            return true;
+          });
         });
 
         it('should reject custom apiEndpoint with non-default authClient on StorageTransport when universeDomain and env are unset', async () => {

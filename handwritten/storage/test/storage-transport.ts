@@ -579,8 +579,6 @@ describe('Storage Transport', () => {
 
   describe('universe domain', () => {
     const OTHER_UNIVERSE = 'example-universe.test';
-    const MISMATCH =
-      /does not match the universe domain found in the credentials/;
     function mismatchMessage(configured: string, found: string): string {
       return (
         `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
@@ -759,10 +757,9 @@ describe('Storage Transport', () => {
       await assert.rejects(
         createTransport(auth).makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
+          assert.strictEqual(
             err.message,
-            /The configured universe domain \(googleapis\.com\)/,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
           );
           return true;
         },
@@ -819,7 +816,13 @@ describe('Storage Transport', () => {
 
       await assert.rejects(
         transport.makeRequest({url: '/bucket/object'}),
-        MISMATCH,
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage(OTHER_UNIVERSE, 'googleapis.com'),
+          );
+          return true;
+        },
       );
       assert.strictEqual(requestStub.calledOnce, true);
     });

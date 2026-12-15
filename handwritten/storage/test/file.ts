@@ -4331,7 +4331,14 @@ describe('File', () => {
       });
       const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
 
-      await assert.rejects(otherFile.isPublic(), MISMATCH);
+      await assert.rejects(otherFile.isPublic(), (err: Error) => {
+        assert.strictEqual(
+          err.message,
+          `The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (${OTHER_UNIVERSE_CREDENTIALS.universe_domain}). ` +
+            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+        );
+        return true;
+      });
       assert.strictEqual(gaxiosStub.called, false);
     });
 

@@ -79,9 +79,15 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
    * Defaults to `storage.googleapis.com` (or `storage.<universeDomain>` when
    * a non-default universe domain is configured).
    *
+   * This option overrides only the upload request endpoint and does not
+   * configure `universeDomain`. To target a non-default universe, set
+   * `universeDomain`, `authConfig.universeDomain`, or the
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable.
+   *
    * **Warning**:
    * If this value does not match the current GCP universe an emulator context
-   * will be assumed and authentication will be bypassed.
+   * will be assumed and authentication will be bypassed, unless
+   * `useAuthWithCustomEndpoint` is set to `true`.
    */
   apiEndpoint?: string;
 

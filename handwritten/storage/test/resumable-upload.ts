@@ -2865,8 +2865,6 @@ describe('resumable-upload', () => {
     });
 
     describe('universe domain', () => {
-      const MISMATCH =
-        /does not match the universe domain found in the credentials/;
       function mismatchMessage(configured: string, found: string): string {
         return (
           `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
@@ -2883,10 +2881,16 @@ describe('resumable-upload', () => {
           universeDomain: 'example-universe.test',
           retryOptions: RETRY_OPTIONS,
         });
+        const expected = mismatchMessage(
+          'example-universe.test',
+          'googleapis.com',
+        );
 
-        await assert.rejects(up.makeRequest(REQ_OPTS), MISMATCH);
-        await assert.rejects(up.makeRequestStream(REQ_OPTS), MISMATCH);
-        await assert.rejects(up.createURI(), MISMATCH);
+        await assert.rejects(up.makeRequest(REQ_OPTS), {message: expected});
+        await assert.rejects(up.makeRequestStream(REQ_OPTS), {
+          message: expected,
+        });
+        await assert.rejects(up.createURI(), {message: expected});
       });
 
       it('should resolve GOOGLE_CLOUD_UNIVERSE_DOMAIN when no option is provided', async () => {
@@ -2901,7 +2905,9 @@ describe('resumable-upload', () => {
           envUp.apiEndpoint,
           'https://storage.env-universe.test',
         );
-        await assert.rejects(envUp.makeRequest(REQ_OPTS), MISMATCH);
+        await assert.rejects(envUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('env-universe.test', 'googleapis.com'),
+        });
       });
 
       it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
@@ -2932,7 +2938,12 @@ describe('resumable-upload', () => {
           authConfigUp.apiEndpoint,
           'https://storage.auth-config-universe.test',
         );
-        await assert.rejects(authConfigUp.makeRequest(REQ_OPTS), MISMATCH);
+        await assert.rejects(authConfigUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage(
+            'auth-config-universe.test',
+            'googleapis.com',
+          ),
+        });
       });
 
       it('should prioritize cfg.universeDomain over cfg.authConfig.universeDomain and GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
@@ -3194,28 +3205,33 @@ describe('resumable-upload', () => {
         const authClient = new OAuth2Client({
           universeDomain: 'other-universe.test',
         });
-        const defaultSanitizedUp = upload({
-          bucket: BUCKET,
-          file: FILE,
-          apiEndpoint: 'storage.googleapis.com/',
-          authClient,
-          retryOptions: RETRY_OPTIONS,
-        });
-        assert.strictEqual(
-          defaultSanitizedUp.apiEndpoint,
-          'https://storage.googleapis.com',
-        );
-        assert.strictEqual(defaultSanitizedUp.authClient, authClient);
-        await assert.rejects(
-          defaultSanitizedUp.makeRequest(REQ_OPTS),
-          (err: Error) => {
-            assert.strictEqual(
-              err.message,
-              mismatchMessage('googleapis.com', 'other-universe.test'),
-            );
-            return true;
-          },
-        );
+        for (const apiEndpoint of [
+          'storage.googleapis.com/',
+          'HTTPS://STORAGE.GOOGLEAPIS.COM:443/',
+        ]) {
+          const defaultSanitizedUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            apiEndpoint,
+            authClient,
+            retryOptions: RETRY_OPTIONS,
+          });
+          assert.strictEqual(
+            defaultSanitizedUp.apiEndpoint,
+            'https://storage.googleapis.com',
+          );
+          assert.strictEqual(defaultSanitizedUp.authClient, authClient);
+          await assert.rejects(
+            defaultSanitizedUp.makeRequest(REQ_OPTS),
+            (err: Error) => {
+              assert.strictEqual(
+                err.message,
+                mismatchMessage('googleapis.com', 'other-universe.test'),
+              );
+              return true;
+            },
+          );
+        }
       });
     });
 
