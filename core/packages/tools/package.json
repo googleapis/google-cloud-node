@@ -33,7 +33,7 @@
     "@babel/core": "^7.29.6",
     "@babel/template": "^7.26.8",
     "@babel/traverse": "^7.26.8",
-    "google-gax": "^6.12.1",
+    "google-gax": "^6.18.1",
     "google-proto-files": "^6.1.0",
     "protobufjs-cli": "^1.2.0",
     "uglify-js": "^3.19.3",

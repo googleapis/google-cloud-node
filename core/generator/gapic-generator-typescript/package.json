@@ -65,7 +65,7 @@
     "espower-typescript": "^10.0.1",
     "gapic-node-processing": "^0.3.0",
     "gapic-tools": "^2.2.0",
-    "google-gax": "^6.12.1",
+    "google-gax": "^6.18.1",
     "gts": "^6.0.2",
     "mocha": "^11.7.4",
     "nunjucks": "^3.2.4",

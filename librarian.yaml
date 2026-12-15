@@ -1459,7 +1459,7 @@ libraries:
     nodejs:
       default_version: v1
       dependencies:
-        google-gax: ^6.5.0
+        google-gax: ^6.18.1
       extra_protoc_parameters:
         - enable_telemetry_tracing=true
       package_name: '@google-cloud/secret-manager'
