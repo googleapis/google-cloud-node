@@ -534,21 +534,26 @@ describe('Bigtable/Table', () => {
 
     it('should handle raw Buffer prefixes including trailing 0xff bytes', () => {
       const input = Buffer.from([0x58, 0xff]);
-      assert.deepStrictEqual(Table.createPrefixRange(input), {
-        start: {
-          value: Buffer.from([0x58, 0xff]),
-          inclusive: true,
+      assert.deepStrictEqual(
+        Table.createPrefixRange(input as unknown as string),
+        {
+          start: {
+            value: Buffer.from([0x58, 0xff]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from('Y'),
+            inclusive: false,
+          },
         },
-        end: {
-          value: Buffer.from('Y'),
-          inclusive: false,
-        },
-      });
+      );
       // Input buffer must not be mutated
       assert.deepStrictEqual(input, Buffer.from([0x58, 0xff]));
 
       assert.deepStrictEqual(
-        Table.createPrefixRange(Buffer.from([0x78, 0x6f, 0x6f, 0xff])),
+        Table.createPrefixRange(
+          Buffer.from([0x78, 0x6f, 0x6f, 0xff]) as unknown as string,
+        ),
         {
           start: {
             value: Buffer.from([0x78, 0x6f, 0x6f, 0xff]),
@@ -562,7 +567,9 @@ describe('Bigtable/Table', () => {
       );
 
       assert.deepStrictEqual(
-        Table.createPrefixRange(Buffer.from([0x61, 0xff, 0x62])),
+        Table.createPrefixRange(
+          Buffer.from([0x61, 0xff, 0x62]) as unknown as string,
+        ),
         {
           start: {
             value: Buffer.from([0x61, 0xff, 0x62]),
@@ -584,22 +591,28 @@ describe('Bigtable/Table', () => {
         },
       });
 
-      assert.deepStrictEqual(Table.createPrefixRange(Buffer.alloc(0)), {
-        start: {
-          value: Buffer.alloc(0),
-          inclusive: true,
+      assert.deepStrictEqual(
+        Table.createPrefixRange(Buffer.alloc(0) as unknown as string),
+        {
+          start: {
+            value: Buffer.alloc(0),
+            inclusive: true,
+          },
         },
-      });
-
-      assert.deepStrictEqual(Table.createPrefixRange(Buffer.from([0xff])), {
-        start: {
-          value: Buffer.from([0xff]),
-          inclusive: true,
-        },
-      });
+      );
 
       assert.deepStrictEqual(
-        Table.createPrefixRange(Buffer.from([0xff, 0xff])),
+        Table.createPrefixRange(Buffer.from([0xff]) as unknown as string),
+        {
+          start: {
+            value: Buffer.from([0xff]),
+            inclusive: true,
+          },
+        },
+      );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(Buffer.from([0xff, 0xff]) as unknown as string),
         {
           start: {
             value: Buffer.from([0xff, 0xff]),

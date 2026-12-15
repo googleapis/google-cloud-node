@@ -68,7 +68,7 @@ export class TableUtils {
     return !this.greaterThan(lhs, rhs);
   }
 
-  static createPrefixRange(start: Bytes): PrefixRange {
+  static createPrefixRange(start: string): PrefixRange {
     const startBytes = Mutation.convertToBytes(start) as Buffer;
     const startBound = {
       value: startBytes,
