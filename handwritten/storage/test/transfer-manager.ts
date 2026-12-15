@@ -749,6 +749,41 @@ describe('Transfer Manager', () => {
         assert.strictEqual(fs.existsSync(danglingTarget), false);
       });
 
+      it('skips files when a created parent directory resolves outside the base destination', async () => {
+        const baseDir = path.join(tempDir, 'base');
+        const otherDir = path.join(tempDir, 'other');
+        await fsp.mkdir(baseDir);
+        await fsp.mkdir(otherDir);
+        const createdDir = path.join(baseDir, 'created-dir');
+        const linkTarget =
+          process.platform === 'win32' ? otherDir : path.join('..', 'other');
+
+        const realMkdir = fsp.mkdir.bind(fsp);
+        sandbox.stub(fsp, 'mkdir').callsFake(async (dirPath, options) => {
+          const created = await realMkdir(dirPath, options);
+          if (path.resolve(String(dirPath)) === createdDir) {
+            await fsp.rm(createdDir, {recursive: true, force: true});
+            await fsp.symlink(linkTarget, createdDir, dirLinkType);
+          }
+          return created;
+        });
+
+        const file = new File(bucket, 'created-dir/sample.txt');
+        const downloadStub = sandbox
+          .stub(file, 'download')
+          .resolves([Buffer.alloc(0)]);
+
+        const result = (await transferManager.downloadManyFiles([file], {
+          passthroughOptions: {destination: baseDir},
+        })) as DownloadResponseWithStatus[];
+
+        assert.strictEqual(downloadStub.called, false);
+        assert.strictEqual(result.length, 1);
+        assert.strictEqual(result[0].skipped, true);
+        assert.strictEqual(result[0].reason, SkipReason.PATH_TRAVERSAL);
+        assert.deepStrictEqual(await fsp.readdir(otherDir), []);
+      });
+
       it('allows downloads when the base destination or an in-tree link is a symbolic link', async () => {
         const realBase = path.join(tempDir, 'real-base');
         const linkedBase = path.join(tempDir, 'linked-base');
