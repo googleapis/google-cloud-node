@@ -208,11 +208,11 @@ export class NativeStyleServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
-      adBreakPathTemplate: new this._gaxModule.PathTemplate(
-        'networks/{network_code}/liveStreamEventsByAssetKey/{asset_key}/adBreaks/{ad_break}',
-      ),
       adCategoryPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/adCategories/{ad_category}',
+      ),
+      adProductPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/adProducts/{ad_product}',
       ),
       adReviewCenterAdPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad}',
@@ -243,6 +243,9 @@ export class NativeStyleServiceClient {
       ),
       bandwidthGroupPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/bandwidthGroups/{bandwidth_group}',
+      ),
+      bidderPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/bidders/{bidder}',
       ),
       breakTemplatePathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/breakTemplates/{break_template}',
@@ -329,6 +332,12 @@ export class NativeStyleServiceClient {
       entitySignalsMappingPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/entitySignalsMappings/{entity_signals_mapping}',
       ),
+      exchangeAdvertiserPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/exchangeAdvertisers/{exchange_advertiser}',
+      ),
+      exchangeBrandPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/exchangeBrands/{exchange_brand}',
+      ),
       forecastAdjustmentPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/forecastAdjustments/{forecast_adjustment}',
       ),
@@ -355,9 +364,6 @@ export class NativeStyleServiceClient {
       ),
       liveStreamPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/liveStreams/{live_stream}',
-      ),
-      liveStreamEventPathTemplate: new this._gaxModule.PathTemplate(
-        'networks/{network_code}/liveStreamEvents/{live_stream_event}',
       ),
       mobileCarrierPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/mobileCarriers/{mobile_carrier}',
@@ -389,6 +395,9 @@ export class NativeStyleServiceClient {
       placementPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/placements/{placement}',
       ),
+      pricingRulePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/pricingRules/{pricing_rule}',
+      ),
       privateAuctionPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/privateAuctions/{private_auction}',
       ),
@@ -400,6 +409,9 @@ export class NativeStyleServiceClient {
       ),
       proposalPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/proposals/{proposal}',
+      ),
+      proposalLineItemPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/proposalLineItems/{proposal_line_item}',
       ),
       reportPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/reports/{report}',
@@ -2104,56 +2116,6 @@ export class NativeStyleServiceClient {
   // --------------------
 
   /**
-   * Return a fully-qualified adBreak resource name string.
-   *
-   * @param {string} network_code
-   * @param {string} asset_key
-   * @param {string} ad_break
-   * @returns {string} Resource name string.
-   */
-  adBreakPath(networkCode: string, assetKey: string, adBreak: string) {
-    return this.pathTemplates.adBreakPathTemplate.render({
-      network_code: networkCode,
-      asset_key: assetKey,
-      ad_break: adBreak,
-    });
-  }
-
-  /**
-   * Parse the network_code from AdBreak resource.
-   *
-   * @param {string} adBreakName
-   *   A fully-qualified path representing AdBreak resource.
-   * @returns {string} A string representing the network_code.
-   */
-  matchNetworkCodeFromAdBreakName(adBreakName: string) {
-    return this.pathTemplates.adBreakPathTemplate.match(adBreakName)
-      .network_code;
-  }
-
-  /**
-   * Parse the asset_key from AdBreak resource.
-   *
-   * @param {string} adBreakName
-   *   A fully-qualified path representing AdBreak resource.
-   * @returns {string} A string representing the asset_key.
-   */
-  matchAssetKeyFromAdBreakName(adBreakName: string) {
-    return this.pathTemplates.adBreakPathTemplate.match(adBreakName).asset_key;
-  }
-
-  /**
-   * Parse the ad_break from AdBreak resource.
-   *
-   * @param {string} adBreakName
-   *   A fully-qualified path representing AdBreak resource.
-   * @returns {string} A string representing the ad_break.
-   */
-  matchAdBreakFromAdBreakName(adBreakName: string) {
-    return this.pathTemplates.adBreakPathTemplate.match(adBreakName).ad_break;
-  }
-
-  /**
    * Return a fully-qualified adCategory resource name string.
    *
    * @param {string} network_code
@@ -2189,6 +2151,44 @@ export class NativeStyleServiceClient {
   matchAdCategoryFromAdCategoryName(adCategoryName: string) {
     return this.pathTemplates.adCategoryPathTemplate.match(adCategoryName)
       .ad_category;
+  }
+
+  /**
+   * Return a fully-qualified adProduct resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} ad_product
+   * @returns {string} Resource name string.
+   */
+  adProductPath(networkCode: string, adProduct: string) {
+    return this.pathTemplates.adProductPathTemplate.render({
+      network_code: networkCode,
+      ad_product: adProduct,
+    });
+  }
+
+  /**
+   * Parse the network_code from AdProduct resource.
+   *
+   * @param {string} adProductName
+   *   A fully-qualified path representing AdProduct resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAdProductName(adProductName: string) {
+    return this.pathTemplates.adProductPathTemplate.match(adProductName)
+      .network_code;
+  }
+
+  /**
+   * Parse the ad_product from AdProduct resource.
+   *
+   * @param {string} adProductName
+   *   A fully-qualified path representing AdProduct resource.
+   * @returns {string} A string representing the ad_product.
+   */
+  matchAdProductFromAdProductName(adProductName: string) {
+    return this.pathTemplates.adProductPathTemplate.match(adProductName)
+      .ad_product;
   }
 
   /**
@@ -2604,6 +2604,42 @@ export class NativeStyleServiceClient {
     return this.pathTemplates.bandwidthGroupPathTemplate.match(
       bandwidthGroupName,
     ).bandwidth_group;
+  }
+
+  /**
+   * Return a fully-qualified bidder resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} bidder
+   * @returns {string} Resource name string.
+   */
+  bidderPath(networkCode: string, bidder: string) {
+    return this.pathTemplates.bidderPathTemplate.render({
+      network_code: networkCode,
+      bidder: bidder,
+    });
+  }
+
+  /**
+   * Parse the network_code from Bidder resource.
+   *
+   * @param {string} bidderName
+   *   A fully-qualified path representing Bidder resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromBidderName(bidderName: string) {
+    return this.pathTemplates.bidderPathTemplate.match(bidderName).network_code;
+  }
+
+  /**
+   * Parse the bidder from Bidder resource.
+   *
+   * @param {string} bidderName
+   *   A fully-qualified path representing Bidder resource.
+   * @returns {string} A string representing the bidder.
+   */
+  matchBidderFromBidderName(bidderName: string) {
+    return this.pathTemplates.bidderPathTemplate.match(bidderName).bidder;
   }
 
   /**
@@ -3703,6 +3739,86 @@ export class NativeStyleServiceClient {
   }
 
   /**
+   * Return a fully-qualified exchangeAdvertiser resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} exchange_advertiser
+   * @returns {string} Resource name string.
+   */
+  exchangeAdvertiserPath(networkCode: string, exchangeAdvertiser: string) {
+    return this.pathTemplates.exchangeAdvertiserPathTemplate.render({
+      network_code: networkCode,
+      exchange_advertiser: exchangeAdvertiser,
+    });
+  }
+
+  /**
+   * Parse the network_code from ExchangeAdvertiser resource.
+   *
+   * @param {string} exchangeAdvertiserName
+   *   A fully-qualified path representing ExchangeAdvertiser resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromExchangeAdvertiserName(exchangeAdvertiserName: string) {
+    return this.pathTemplates.exchangeAdvertiserPathTemplate.match(
+      exchangeAdvertiserName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the exchange_advertiser from ExchangeAdvertiser resource.
+   *
+   * @param {string} exchangeAdvertiserName
+   *   A fully-qualified path representing ExchangeAdvertiser resource.
+   * @returns {string} A string representing the exchange_advertiser.
+   */
+  matchExchangeAdvertiserFromExchangeAdvertiserName(
+    exchangeAdvertiserName: string,
+  ) {
+    return this.pathTemplates.exchangeAdvertiserPathTemplate.match(
+      exchangeAdvertiserName,
+    ).exchange_advertiser;
+  }
+
+  /**
+   * Return a fully-qualified exchangeBrand resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} exchange_brand
+   * @returns {string} Resource name string.
+   */
+  exchangeBrandPath(networkCode: string, exchangeBrand: string) {
+    return this.pathTemplates.exchangeBrandPathTemplate.render({
+      network_code: networkCode,
+      exchange_brand: exchangeBrand,
+    });
+  }
+
+  /**
+   * Parse the network_code from ExchangeBrand resource.
+   *
+   * @param {string} exchangeBrandName
+   *   A fully-qualified path representing ExchangeBrand resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromExchangeBrandName(exchangeBrandName: string) {
+    return this.pathTemplates.exchangeBrandPathTemplate.match(exchangeBrandName)
+      .network_code;
+  }
+
+  /**
+   * Parse the exchange_brand from ExchangeBrand resource.
+   *
+   * @param {string} exchangeBrandName
+   *   A fully-qualified path representing ExchangeBrand resource.
+   * @returns {string} A string representing the exchange_brand.
+   */
+  matchExchangeBrandFromExchangeBrandName(exchangeBrandName: string) {
+    return this.pathTemplates.exchangeBrandPathTemplate.match(exchangeBrandName)
+      .exchange_brand;
+  }
+
+  /**
    * Return a fully-qualified forecastAdjustment resource name string.
    *
    * @param {string} network_code
@@ -4073,46 +4189,6 @@ export class NativeStyleServiceClient {
   matchLiveStreamFromLiveStreamName(liveStreamName: string) {
     return this.pathTemplates.liveStreamPathTemplate.match(liveStreamName)
       .live_stream;
-  }
-
-  /**
-   * Return a fully-qualified liveStreamEvent resource name string.
-   *
-   * @param {string} network_code
-   * @param {string} live_stream_event
-   * @returns {string} Resource name string.
-   */
-  liveStreamEventPath(networkCode: string, liveStreamEvent: string) {
-    return this.pathTemplates.liveStreamEventPathTemplate.render({
-      network_code: networkCode,
-      live_stream_event: liveStreamEvent,
-    });
-  }
-
-  /**
-   * Parse the network_code from LiveStreamEvent resource.
-   *
-   * @param {string} liveStreamEventName
-   *   A fully-qualified path representing LiveStreamEvent resource.
-   * @returns {string} A string representing the network_code.
-   */
-  matchNetworkCodeFromLiveStreamEventName(liveStreamEventName: string) {
-    return this.pathTemplates.liveStreamEventPathTemplate.match(
-      liveStreamEventName,
-    ).network_code;
-  }
-
-  /**
-   * Parse the live_stream_event from LiveStreamEvent resource.
-   *
-   * @param {string} liveStreamEventName
-   *   A fully-qualified path representing LiveStreamEvent resource.
-   * @returns {string} A string representing the live_stream_event.
-   */
-  matchLiveStreamEventFromLiveStreamEventName(liveStreamEventName: string) {
-    return this.pathTemplates.liveStreamEventPathTemplate.match(
-      liveStreamEventName,
-    ).live_stream_event;
   }
 
   /**
@@ -4496,6 +4572,44 @@ export class NativeStyleServiceClient {
   }
 
   /**
+   * Return a fully-qualified pricingRule resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} pricing_rule
+   * @returns {string} Resource name string.
+   */
+  pricingRulePath(networkCode: string, pricingRule: string) {
+    return this.pathTemplates.pricingRulePathTemplate.render({
+      network_code: networkCode,
+      pricing_rule: pricingRule,
+    });
+  }
+
+  /**
+   * Parse the network_code from PricingRule resource.
+   *
+   * @param {string} pricingRuleName
+   *   A fully-qualified path representing PricingRule resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromPricingRuleName(pricingRuleName: string) {
+    return this.pathTemplates.pricingRulePathTemplate.match(pricingRuleName)
+      .network_code;
+  }
+
+  /**
+   * Parse the pricing_rule from PricingRule resource.
+   *
+   * @param {string} pricingRuleName
+   *   A fully-qualified path representing PricingRule resource.
+   * @returns {string} A string representing the pricing_rule.
+   */
+  matchPricingRuleFromPricingRuleName(pricingRuleName: string) {
+    return this.pathTemplates.pricingRulePathTemplate.match(pricingRuleName)
+      .pricing_rule;
+  }
+
+  /**
    * Return a fully-qualified privateAuction resource name string.
    *
    * @param {string} network_code
@@ -4654,6 +4768,46 @@ export class NativeStyleServiceClient {
    */
   matchProposalFromProposalName(proposalName: string) {
     return this.pathTemplates.proposalPathTemplate.match(proposalName).proposal;
+  }
+
+  /**
+   * Return a fully-qualified proposalLineItem resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} proposal_line_item
+   * @returns {string} Resource name string.
+   */
+  proposalLineItemPath(networkCode: string, proposalLineItem: string) {
+    return this.pathTemplates.proposalLineItemPathTemplate.render({
+      network_code: networkCode,
+      proposal_line_item: proposalLineItem,
+    });
+  }
+
+  /**
+   * Parse the network_code from ProposalLineItem resource.
+   *
+   * @param {string} proposalLineItemName
+   *   A fully-qualified path representing ProposalLineItem resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromProposalLineItemName(proposalLineItemName: string) {
+    return this.pathTemplates.proposalLineItemPathTemplate.match(
+      proposalLineItemName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the proposal_line_item from ProposalLineItem resource.
+   *
+   * @param {string} proposalLineItemName
+   *   A fully-qualified path representing ProposalLineItem resource.
+   * @returns {string} A string representing the proposal_line_item.
+   */
+  matchProposalLineItemFromProposalLineItemName(proposalLineItemName: string) {
+    return this.pathTemplates.proposalLineItemPathTemplate.match(
+      proposalLineItemName,
+    ).proposal_line_item;
   }
 
   /**
