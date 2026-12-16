@@ -18,6 +18,8 @@
 /* eslint-disable no-undef */
 
 import assert from 'assert';
+import * as http from 'http';
+import {AddressInfo} from 'net';
 import {describe, it, beforeEach, afterEach, after} from 'mocha';
 import * as protobuf from 'protobufjs';
 import * as sinon from 'sinon';
@@ -1674,6 +1676,7 @@ describe('grpc-fallback', () => {
 
       const validateStatus = requestOptions[0].validateStatus;
       assert(validateStatus, 'the transport must set validateStatus');
+      assert.strictEqual(requestOptions[0].redirect, 'manual');
       // Rejected, so that AuthClient can refresh credentials and retry.
       assert.strictEqual(validateStatus(401), false);
       assert.strictEqual(validateStatus(403), false);
@@ -2043,6 +2046,104 @@ describe('grpc-fallback', () => {
       assert(err instanceof GoogleError);
       assert.strictEqual(err.code, Status.INTERNAL);
       assert.strictEqual(err.httpStatusCode, 500);
+    });
+
+    it('should reject 3xx redirects against real loopback servers without contacting target', async () => {
+      const savedEnv: Record<string, string | undefined> = {
+        HTTP_PROXY: process.env.HTTP_PROXY,
+        http_proxy: process.env.http_proxy,
+        HTTPS_PROXY: process.env.HTTPS_PROXY,
+        https_proxy: process.env.https_proxy,
+        NO_PROXY: process.env.NO_PROXY,
+      };
+      delete process.env.HTTP_PROXY;
+      delete process.env.http_proxy;
+      delete process.env.HTTPS_PROXY;
+      delete process.env.https_proxy;
+      process.env.NO_PROXY = '127.0.0.1';
+
+      let originHits = 0;
+      let targetHits = 0;
+      let currentStatus = 307;
+      let targetOrigin = '';
+
+      const targetServer = http.createServer((req, res) => {
+        targetHits++;
+        req.resume();
+        res.writeHead(200, {
+          'content-type': 'application/json',
+          connection: 'close',
+        });
+        res.end(JSON.stringify({content: 'leaked'}));
+      });
+      const originServer = http.createServer((req, res) => {
+        originHits++;
+        req.resume();
+        res.writeHead(currentStatus, {
+          location: `${targetOrigin}/v1beta1/echo:echo`,
+          connection: 'close',
+        });
+        res.end();
+      });
+
+      await Promise.all([
+        new Promise<void>(resolve =>
+          targetServer.listen(0, '127.0.0.1', resolve),
+        ),
+        new Promise<void>(resolve =>
+          originServer.listen(0, '127.0.0.1', resolve),
+        ),
+      ]);
+      targetOrigin = `http://127.0.0.1:${(targetServer.address() as AddressInfo).port}`;
+      const originPort = (originServer.address() as AddressInfo).port;
+
+      try {
+        const realGrpc = new GrpcClient({
+          fallback: 'rest',
+          auth: new GoogleAuth({authClient: new PassThroughClient()}),
+        });
+        const stub = await realGrpc.createStub(echoService, {
+          protocol: 'http',
+          servicePath: '127.0.0.1',
+          port: originPort,
+        });
+
+        for (const status of [301, 302, 303, 307, 308]) {
+          originHits = 0;
+          targetHits = 0;
+          currentStatus = status;
+
+          const err = await new Promise<GoogleError>(resolve => {
+            stub.echo(
+              {content: 'secret-payload'},
+              {'x-goog-api-key': ['secret-api-key']},
+              {},
+              (callErr?: Error) => resolve(callErr as GoogleError),
+            );
+          });
+
+          assert(err instanceof GoogleError);
+          assert.strictEqual(err.code, Status.UNKNOWN);
+          assert.strictEqual(err.httpStatusCode, status);
+          assert(!err.message.includes(targetOrigin));
+          assert.strictEqual(originHits, 1);
+          assert.strictEqual(targetHits, 0);
+        }
+      } finally {
+        for (const [key, value] of Object.entries(savedEnv)) {
+          if (value === undefined) {
+            delete process.env[key];
+          } else {
+            process.env[key] = value;
+          }
+        }
+        originServer.closeAllConnections?.();
+        targetServer.closeAllConnections?.();
+        await Promise.all([
+          new Promise<void>(resolve => originServer.close(() => resolve())),
+          new Promise<void>(resolve => targetServer.close(() => resolve())),
+        ]);
+      }
     });
   });
 });
