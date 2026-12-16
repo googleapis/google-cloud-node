@@ -14,6 +14,20 @@
  * limitations under the License.
  */
 
+/**
+ * Unit-test-only outbound network guard loaded via Mocha's `--require` hook
+ * plugin mechanism (`exports.mochaHooks`).
+ *
+ * Prevents unit tests from silently probing live servers (such as the GCE
+ * metadata server at 169.254.169.254 / metadata.google.internal) while still
+ * allowing loopback servers (`localhost`, `127.0.0.1`, `::1`), local Unix
+ * sockets, and `data:`/`blob:` URLs.
+ *
+ * Calling `installNetworkGuard()` inside `mochaHooks.beforeAll` keeps this
+ * module free of import-time side effects; tests run standalone without
+ * `--require` can call `installNetworkGuard()` explicitly.
+ */
+
 import http from 'http';
 import https from 'https';
 import moduleBuiltin from 'module';
@@ -26,9 +40,16 @@ const LOOPBACK_HOSTS = new Set([
   '::ffff:127.0.0.1',
 ]);
 
+// Tracks every blocked outbound attempt during the current test/run so
+// `afterEach` / `afterAll` can fail loudly even when library code catches and
+// swallows the rejected request (for example, GoogleAuth.getGCEProjectId()).
 const blockedOutboundRequests: string[] = [];
 let installed = false;
 
+/**
+ * Returns true if `rawHost` targets the local loopback interface (or is empty,
+ * which Node's `http.request` defaults to `localhost`).
+ */
 export function isLoopbackHost(rawHost: string | undefined | null): boolean {
   if (!rawHost) {
     return true;
@@ -38,17 +59,21 @@ export function isLoopbackHost(rawHost: string | undefined | null): boolean {
     return true;
   }
   if (host.startsWith('[')) {
+    // Bracketed IPv6 literal, e.g. `[::1]` or `[::1]:8080`.
     const closeBracket = host.indexOf(']');
     if (closeBracket !== -1) {
       host = host.slice(1, closeBracket);
     }
   } else {
+    // Strip a trailing `:port` from hostnames and IPv4 addresses, while
+    // leaving unbracketed IPv6 addresses (which contain multiple colons) intact.
     const firstColon = host.indexOf(':');
     const lastColon = host.lastIndexOf(':');
     if (firstColon !== -1 && firstColon === lastColon) {
       host = host.slice(0, firstColon);
     }
   }
+  // Normalize FQDN trailing dot (e.g. `localhost.`).
   if (host.endsWith('.')) {
     host = host.slice(0, -1);
   }
@@ -67,6 +92,13 @@ interface RequestTargetInfo {
   isLocalSocket: boolean;
 }
 
+/**
+ * Extracts the destination host and printable target from any of Node's
+ * `http.request` / `https.request` overload signatures:
+ *   - `(url, callback?)`
+ *   - `(url, options, callback?)`
+ *   - `(options, callback?)`
+ */
 function inspectNodeRequestArgs(
   defaultProtocol: 'http:' | 'https:',
   args: unknown[],
@@ -97,8 +129,12 @@ function inspectNodeRequestArgs(
     opts = first as http.RequestOptions;
   }
 
+  // In Node's `http.request(url, options)`, explicit `options.hostname` /
+  // `options.host` overrides the host parsed from `url`.
   const explicitHost = opts?.hostname ?? opts?.host;
   const host = explicitHost ?? urlHost;
+
+  // Local Unix domain sockets / Windows named pipes do not touch the network.
   if (opts?.socketPath && !host) {
     return {host: undefined, target: opts.socketPath, isLocalSocket: true};
   }
@@ -128,6 +164,10 @@ function wrapNodeRequest<T extends (...args: never[]) => http.ClientRequest>(
   } as unknown as T;
 }
 
+/**
+ * Parses `fetch(input)` targets (`string`, `URL`, or `Request`-like objects)
+ * and checks whether they stay local (`data:`, `blob:`, or loopback).
+ */
 function inspectFetchInput(input: unknown): {
   allowed: boolean;
   target: string;
@@ -159,10 +199,19 @@ function inspectFetchInput(input: unknown): {
   }
 }
 
+/**
+ * Drains and returns any blocked outbound requests recorded so far. Intended
+ * for unit tests that verify the guard itself without tripping `afterEach`.
+ */
 export function consumeBlockedOutboundRequests(): string[] {
   return blockedOutboundRequests.splice(0);
 }
 
+/**
+ * Installs process-wide guards blocking non-loopback `http`, `https`, and
+ * `globalThis.fetch` requests and disables `gcp-metadata` availability probes.
+ * Safe to call more than once (subsequent calls are no-ops).
+ */
 export function installNetworkGuard(): void {
   if (installed) {
     return;
@@ -172,6 +221,8 @@ export function installNetworkGuard(): void {
   // Prevent gcp-metadata availability probes from trying BIOS or network checks.
   process.env.METADATA_SERVER_DETECTION = 'none';
 
+  // On Node.js, gaxios delegates to `node-fetch`, which uses Node's `http` and
+  // `https` modules rather than `globalThis.fetch`.
   const httpModule = http as {
     request: typeof http.request;
     get: typeof http.get;
@@ -190,6 +241,8 @@ export function installNetworkGuard(): void {
   );
   httpsModule.get = wrapNodeRequest('https.get', 'https:', https.get);
 
+  // Keep ESM imports (such as `import http from 'node:http'` inside `node-fetch`)
+  // aligned with the patched CommonJS built-in exports.
   if (typeof moduleBuiltin.syncBuiltinESMExports === 'function') {
     try {
       moduleBuiltin.syncBuiltinESMExports();
@@ -198,6 +251,8 @@ export function installNetworkGuard(): void {
     }
   }
 
+  // On Bun (and for direct native fetch callers on Node), gaxios uses
+  // `globalThis.fetch`.
   if (typeof globalThis.fetch === 'function') {
     const originalFetch = globalThis.fetch.bind(globalThis);
     globalThis.fetch = function guardedFetch(
@@ -213,8 +268,6 @@ export function installNetworkGuard(): void {
   }
 }
 
-installNetworkGuard();
-
 function formatAttemptedRequests(entries: string[]): string {
   const counts = new Map<string, number>();
   for (const entry of entries) {
@@ -225,7 +278,13 @@ function formatAttemptedRequests(entries: string[]): string {
     .join(', ');
 }
 
+/**
+ * Mocha root hook plugin registered when loaded via `--require`.
+ */
 export const mochaHooks = {
+  beforeAll() {
+    installNetworkGuard();
+  },
   beforeEach() {
     blockedOutboundRequests.length = 0;
   },
@@ -237,7 +296,7 @@ export const mochaHooks = {
       );
     }
   },
-  after() {
+  afterAll() {
     if (blockedOutboundRequests.length > 0) {
       const attempted = blockedOutboundRequests.splice(0);
       throw new Error(

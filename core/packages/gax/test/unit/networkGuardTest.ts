@@ -17,10 +17,19 @@
 import assert from 'assert';
 import http from 'http';
 import https from 'https';
-import {describe, it} from 'mocha';
-import {consumeBlockedOutboundRequests, isLoopbackHost} from './networkGuard';
+import {before, describe, it} from 'mocha';
+import {
+  consumeBlockedOutboundRequests,
+  installNetworkGuard,
+  isLoopbackHost,
+  mochaHooks,
+} from './networkGuard';
 
 describe('unit test network guard', () => {
+  before(() => {
+    installNetworkGuard();
+  });
+
   it('sets METADATA_SERVER_DETECTION to none', () => {
     assert.strictEqual(process.env.METADATA_SERVER_DETECTION, 'none');
   });
@@ -87,6 +96,20 @@ describe('unit test network guard', () => {
 
     const blocked = consumeBlockedOutboundRequests();
     assert.strictEqual(blocked.length, 5);
+  });
+
+  it('reports unconsumed blocked requests in mochaHooks.afterEach and afterAll', () => {
+    assert.throws(() => https.get({hostname: 'example.com', path: '/a'}));
+    assert.throws(
+      () => mochaHooks.afterEach(),
+      /Unexpected outbound network request\(s\) attempted during unit test: https\.get https:\/\/example\.com\/a/,
+    );
+
+    assert.throws(() => http.get({hostname: 'example.com', path: '/b'}));
+    assert.throws(
+      () => mochaHooks.afterAll(),
+      /Unexpected outbound network request\(s\) attempted during unit tests: http\.get http:\/\/example\.com\/b/,
+    );
   });
 
   it('allows loopback http and fetch requests', async () => {
