@@ -1422,6 +1422,7 @@ describe('Transfer Manager', () => {
           {name: 'a?b#c', encodedPrefix: '/a%3Fb%23c/'},
           {name: '%2e%2e', encodedPrefix: '/%252e%252e/'},
           {name: 'a b@c:d', encodedPrefix: '/a%20b%40c%3Ad/'},
+          {name: "b!'()*", encodedPrefix: '/b%21%27%28%29%2A/'},
         ];
 
         for (const {name, encodedPrefix} of bucketCases) {
@@ -1467,7 +1468,7 @@ describe('Transfer Manager', () => {
       });
 
       it('should encode special characters in fileName and uploadId across initiate, uploadPart, and complete requests', async () => {
-        const specialFileName = 'dir/sub folder/file?a=1#frag&b=2';
+        const specialFileName = "dir/sub folder/file!'()*?a=1#frag&b=2";
         const specialUploadId = 'id?evil=1#frag&partNumber=99 with spaces';
         const seenRequests = stubMultipartRequests(
           requestStub,
@@ -1487,7 +1488,7 @@ describe('Transfer Manager', () => {
         const initiateUrl = new URL(initiateReq.url);
         assert.strictEqual(
           initiateUrl.pathname,
-          '/dir/sub%20folder/file%3Fa%3D1%23frag%26b%3D2',
+          '/dir/sub%20folder/file%21%27%28%29%2A%3Fa%3D1%23frag%26b%3D2',
         );
         assert.strictEqual(initiateUrl.hash, '');
         assert.strictEqual(initiateUrl.search, '?uploads');
@@ -1498,7 +1499,7 @@ describe('Transfer Manager', () => {
         const partUrl = new URL(partReq.url);
         assert.strictEqual(
           partUrl.pathname,
-          '/dir/sub%20folder/file%3Fa%3D1%23frag%26b%3D2',
+          '/dir/sub%20folder/file%21%27%28%29%2A%3Fa%3D1%23frag%26b%3D2',
         );
         assert.strictEqual(partUrl.hash, '');
         assert.strictEqual(partUrl.searchParams.get('partNumber'), '1');
@@ -1512,7 +1513,7 @@ describe('Transfer Manager', () => {
         const completeUrl = new URL(completeReq.url);
         assert.strictEqual(
           completeUrl.pathname,
-          '/dir/sub%20folder/file%3Fa%3D1%23frag%26b%3D2',
+          '/dir/sub%20folder/file%21%27%28%29%2A%3Fa%3D1%23frag%26b%3D2',
         );
         assert.strictEqual(completeUrl.hash, '');
         assert.strictEqual(
