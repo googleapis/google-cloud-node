@@ -684,7 +684,7 @@ function universeDomainsOfCompute(
 
 /**
  * Whether `client` is an instance of `type`. An instance created by another
- * copy of the auth library is recognised by the name of its class.
+ * copy of the auth library is recognized by the name of its class.
  *
  * @param client The client to look at.
  * @param type The class of the auth library.
@@ -760,7 +760,7 @@ export async function assertUniverseDomain(
   }
   if (
     normalizedTarget.trim().length === 0 &&
-    reported.some(domain => domain !== undefined)
+    (isVm || reported.some(domain => domain !== undefined))
   ) {
     throw new UniverseDomainMismatchError(
       'The configured universe domain cannot be empty or whitespace-only.',

@@ -653,7 +653,7 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
-      it('should recognise credentials of a VM created by another copy of the auth library', async () => {
+      it('should recognize credentials of a VM created by another copy of the auth library', async () => {
         // Has the name of the class, without being an instance of it.
         const defaultClient = new (class Compute {
           universeDomain = DEFAULT_UNIVERSE;
@@ -762,6 +762,26 @@ describe('universe domain', () => {
           assert.strictEqual(metadataUniverse.called, false);
         });
       }
+
+      it('should reject empty or whitespace-only target universe domain for default Compute credentials without querying the metadata server', async () => {
+        await assert.rejects(
+          assertUniverseDomain(new GoogleAuth({authClient: new Compute()}), ''),
+          BLANK_UNIVERSE_ERROR,
+        );
+        await assert.rejects(
+          assertUniverseDomain(
+            new GoogleAuth({authClient: new Compute()}),
+            '   ',
+          ),
+          BLANK_UNIVERSE_ERROR,
+        );
+        await assert.rejects(
+          assertUniverseDomain(new Compute(), '\t'),
+          BLANK_UNIVERSE_ERROR,
+        );
+        assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
+      });
     });
 
     it('should reject credentials reporting empty, whitespace-only, or padded universe domains', async () => {
@@ -848,6 +868,20 @@ describe('universe domain', () => {
           new OAuth2Client({universeDomain: '   '}),
           '   ',
         ),
+        BLANK_UNIVERSE_ERROR,
+      );
+    });
+
+    it('should rethrow empty or whitespace-only target universe domain for default Compute credentials', async () => {
+      await assert.rejects(
+        assertUniverseDomainIfKnown(
+          new GoogleAuth({authClient: new Compute()}),
+          '',
+        ),
+        BLANK_UNIVERSE_ERROR,
+      );
+      await assert.rejects(
+        assertUniverseDomainIfKnown(new Compute(), '   '),
         BLANK_UNIVERSE_ERROR,
       );
     });
