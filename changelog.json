@@ -4,6 +4,372 @@
     {
       "changes": [
         {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "3.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/places",
+      "id": "2b178c80-66bf-430e-b1d6-a187684a1876",
+      "createTime": "2026-12-15T21:54:41.219Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "0.12.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google/developer-knowledge",
+      "id": "6c77228b-5745-403e-a347-fcff02adf628",
+      "createTime": "2026-12-15T21:54:41.166Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "0.17.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vectorsearch",
+      "id": "0aef9306-5492-4f0b-b09d-35ff947be54c",
+      "createTime": "2026-12-15T21:54:41.108Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "0.3.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/universalledger",
+      "id": "4effa654-df6b-44de-990f-c2cee97073af",
+      "createTime": "2026-12-15T21:54:41.054Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "5f42080a93055c23cc12c79eaf3ad2cb12fec96c",
+          "message": "Resolve and forward universeDomain in v2.Translate",
+          "issues": [],
+          "scope": "translate"
+        }
+      ],
+      "version": "10.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/translate",
+      "id": "a045b298-41bf-4b61-991b-b56a589d7e89",
+      "createTime": "2026-12-15T21:54:40.997Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "3.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storageinsights",
+      "id": "47d217c4-0e34-4275-a343-39076cc75ccd",
+      "createTime": "2026-12-15T21:54:40.928Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "3.4.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gsuiteaddons",
+      "id": "0b1feafb-3126-4f57-8880-ce445b94e62e",
+      "createTime": "2026-12-15T21:54:40.866Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "3.8.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataform",
+      "id": "8156376f-1b79-413b-b9ec-498de362bdbb",
+      "createTime": "2026-12-15T21:54:40.790Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "0.14.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable-api",
+      "id": "b2790536-ce8e-4124-a8d5-273959e5b225",
+      "createTime": "2026-12-15T21:54:40.723Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "0.38.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-apps/chat",
+      "id": "db3bbff7-8e7b-494b-876c-bff15e3d7c56",
+      "createTime": "2026-12-15T21:54:40.668Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "feat",
+          "sha": "b3e084234a76d386d5ce1de35866ec40e2f55922",
+          "message": "Remove deprecated AdBreakService, *AndOverbook* methods and fields",
+          "issues": [],
+          "scope": "admanager",
+          "breakingChangeNote": "Removes deprecated AdBreakService/LiveStreamEvent protos, *AndOverbook* and BatchRejectChildPublishers RPCs, deprecated ID fields, renames overbookingAllowed to allowOverbook, and marks TemplateCreativeDetails.creative_template as required (from #10129)."
+        },
+        {
+          "type": "feat",
+          "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10129"
+          ]
+        }
+      ],
+      "version": "2.0.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ads/admanager",
+      "id": "f8fe398f-9387-41eb-916d-f03bdab597fc",
+      "createTime": "2026-12-15T21:54:40.603Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "cda9d99546d562cf1941163747e8011d793e2cb7",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10140"
+          ],
+          "scope": "deps"
+        },
+        {
+          "type": "fix",
+          "sha": "a0f4c374e9b7d765f35e5982de85dc915824b533",
+          "message": "Delegate GoogleAuth creation to gax.GrpcClient",
+          "issues": [
+            "10039"
+          ],
+          "scope": "pubsub"
+        }
+      ],
+      "version": "6.5.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/pubsub",
+      "id": "b2c77209-8135-4d88-954c-946a833511fe",
+      "createTime": "2026-12-15T21:54:40.546Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "cda9d99546d562cf1941163747e8011d793e2cb7",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10140"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "12.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/logging",
+      "id": "27ccdfad-d99d-41b7-8b30-451a2f33a11b",
+      "createTime": "2026-12-15T21:54:40.489Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "cda9d99546d562cf1941163747e8011d793e2cb7",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10140"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.4.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dns",
+      "id": "7ddd5006-85ff-4ebc-ad22-846faeb42244",
+      "createTime": "2026-12-15T21:54:40.432Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "cda9d99546d562cf1941163747e8011d793e2cb7",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10140"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "11.4.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datastore",
+      "id": "d1c7edfc-4324-4709-b436-db10839a463f",
+      "createTime": "2026-12-15T21:54:40.374Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "6195bed8ff3c05dbb7feefb6cb9183d8cc56ea93",
+          "message": "Upgrade @google-cloud/logging-min to ^12.1.0",
+          "issues": [
+            "10121",
+            "10120"
+          ],
+          "scope": "profiler"
+        }
+      ],
+      "version": "8.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/profiler",
+      "id": "076eca4d-9174-4bde-9170-aeb5fb77737e",
+      "createTime": "2026-12-15T21:54:40.320Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "de924bb58e3fa92da06aa58f7e859af449436c5a",
+          "message": "Compare and resume ReadRows row keys using raw bytes",
+          "issues": [
+            "10111"
+          ],
+          "scope": "bigtable"
+        },
+        {
+          "type": "fix",
+          "sha": "ea300fe1ff64992c8683f84a0aeff3af19503a8d",
+          "message": "Handle falsy bounds in Filter.createRange",
+          "issues": [
+            "10125"
+          ],
+          "scope": "bigtable"
+        },
+        {
+          "type": "fix",
+          "sha": "cda9d99546d562cf1941163747e8011d793e2cb7",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10140"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.6.3",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable",
+      "id": "2ae2ce64-ac51-4c51-8c16-c96b0bdaff0e",
+      "createTime": "2026-12-15T21:54:40.263Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "cda9d99546d562cf1941163747e8011d793e2cb7",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10140"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-storage",
+      "id": "bf6f5015-3fa9-4d5d-ac6b-7a09c45a30d2",
+      "createTime": "2026-12-15T21:54:40.205Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "7e2fe3d740f1439bc4f43cb8fec5bebca3f92c49",
+          "message": "Preserve rootUrl on media uploads and rewrite bare googleapis.com",
+          "issues": [
+            "10105"
+          ],
+          "scope": "googleapis-common"
+        }
+      ],
+      "version": "9.4.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "googleapis-common",
+      "id": "3540e189-d365-4253-9d2e-6188f541dd99",
+      "createTime": "2026-12-15T21:54:40.148Z"
+    },
+    {
+      "changes": [
+        {
           "type": "fix",
           "sha": "0de699be63d84558ac8c255a73a1006a1fa189dd",
           "message": "Skip metadata-server lookup for default Compute credentials",
@@ -113751,5 +114117,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-14T19:47:20.227Z"
+  "updateTime": "2026-12-15T21:54:41.219Z"
 }
