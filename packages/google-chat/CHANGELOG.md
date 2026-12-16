@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.0](https://github.com/googleapis/google-cloud-node/compare/chat-v0.37.0...chat-v0.38.0) (2026-12-15)
+
+
+### Features
+
+* Update API sources and regenerate ([#10129](https://github.com/googleapis/google-cloud-node/issues/10129)) ([8fb0eda](https://github.com/googleapis/google-cloud-node/commit/8fb0edae864917bfcf016f2477c4d27d86450c18))
+
 ## [0.37.0](https://github.com/googleapis/google-cloud-node/compare/chat-v0.36.0...chat-v0.37.0) (2026-12-07)
 
 

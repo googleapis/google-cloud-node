@@ -1673,8 +1673,11 @@ class Database extends common.GrpcServiceObject {
       }
       return this.databaseDialect || undefined;
     } catch (err) {
-      cb!(err as grpc.ServiceError);
-      return;
+      if (cb) {
+        cb(err as grpc.ServiceError);
+        return;
+      }
+      throw err;
     }
   }
 

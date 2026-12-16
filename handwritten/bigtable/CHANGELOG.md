@@ -5,6 +5,15 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigtable?activeTab=versions
 
+## [7.6.3](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.2...bigtable-v7.6.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **bigtable:** Compare and resume ReadRows row keys using raw bytes ([#10111](https://github.com/googleapis/google-cloud-node/issues/10111)) ([de924bb](https://github.com/googleapis/google-cloud-node/commit/de924bb58e3fa92da06aa58f7e859af449436c5a))
+* **bigtable:** Handle falsy bounds in Filter.createRange ([#10125](https://github.com/googleapis/google-cloud-node/issues/10125)) ([ea300fe](https://github.com/googleapis/google-cloud-node/commit/ea300fe1ff64992c8683f84a0aeff3af19503a8d))
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10140](https://github.com/googleapis/google-cloud-node/issues/10140)) ([cda9d99](https://github.com/googleapis/google-cloud-node/commit/cda9d99546d562cf1941163747e8011d793e2cb7))
+
 ## [7.6.2](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.1...bigtable-v7.6.2) (2026-12-14)
 
 
