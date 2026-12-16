@@ -226,7 +226,21 @@ The internal `Service` class (`src/nodejs-common/service.ts`) has been removed a
 
 ### 9. `apiResponse` Now Returns the Full HTTP Response Object
 
-For methods that pass the transport response through directly (such as `Bucket#getFiles`, `Storage#getBuckets`, `Storage#getHmacKeys`, `Bucket#getNotifications`, and `File#copy`), `apiResponse` now returns the full HTTP response object (`GaxiosResponse`) rather than just the parsed JSON body. Response payload fields like `prefixes`, `nextPageToken`, and `items` are now nested under `apiResponse.data` (e.g., `apiResponse.data.prefixes` and `apiResponse.data.nextPageToken`).
+For methods that pass the transport response through directly, `apiResponse` now returns the full HTTP response object (`GaxiosResponse`) rather than just the parsed JSON body. Response payload fields like `prefixes`, `nextPageToken`, and `items` are now nested under `apiResponse.data` (e.g., `apiResponse.data.prefixes` and `apiResponse.data.nextPageToken`).
+
+**Affected methods:**
+
+- **`Storage`**: `getBuckets`, `getHmacKeys`, `getServiceAccount`
+- **`Bucket`**: `createChannel`, `createNotification`, `delete`, `getFiles`, `getMetadata`, `getNotifications`, `setMetadata` _(as the 2nd tuple element / 3rd callback argument, including wrappers that delegate to `setMetadata`)_
+- **`File`**: `copy`, `delete`, `getMetadata`, `move`, `moveFileAtomic`, `rename`, `rotateEncryptionKey`, `setMetadata` _(as the 2nd tuple element / 3rd callback argument, including `makePrivate`)_, `setStorageClass`
+- **`Acl`**: `get`
+- **`Iam`**: `getPolicy`, `setPolicy`, `testPermissions`
+- **`Channel`**: `stop`
+- **`HmacKey`**: `delete`, `getMetadata`, `setMetadata` _(as the 2nd tuple element / 3rd callback argument)_
+- **`Notification`**: `create`, `delete`, `getMetadata`
+
+> [!NOTE]
+> Methods that return the parsed JSON body directly as `apiResponse`—such as `Storage#createBucket`, `Bucket#create`, `Storage#createHmacKey`, `Bucket#upload`, `Bucket#combine`, `Acl#add`, `Acl#update`, and `File#makePublic`—do not wrap payload fields under `.data`.
 
 **Before (v8.0.0):**
 
