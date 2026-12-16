@@ -1209,33 +1209,21 @@ export function joinURIComponents(components: string[]): string {
 }
 
 /**
- * Returns whether a URI string starts with an HTTP or HTTPS scheme after
- * stripping leading ASCII whitespace/control characters and embedded
- * tabs/newlines per WHATWG URL parsing rules.
+ * Returns whether a URI string parses as an absolute HTTP or HTTPS URL using
+ * the WHATWG `URL` parser.
  *
  * @param {string} uri - The URI string to inspect.
- * @return {boolean} True if the URI specifies an HTTP(S) scheme.
+ * @return {boolean} True if the URI is a valid absolute HTTP(S) URL.
  */
 export function isAbsoluteHttpUri(uri: string): boolean {
-  if (typeof uri !== 'string') {
+  try {
+    const {protocol} = new URL(uri);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    // new URL() throws on relative paths and malformed strings; we use
+    // try/catch rather than URL.parse() to stay compatible with Node 22.0.x.
     return false;
   }
-  let normalized = '';
-  for (let i = 0; i < uri.length; i++) {
-    const code = uri.charCodeAt(i);
-    if (code === 0x09 || code === 0x0a || code === 0x0d) {
-      continue;
-    }
-    if (normalized.length === 0 && code <= 0x20) {
-      continue;
-    }
-    normalized += uri[i];
-    if (normalized.length >= 6) {
-      break;
-    }
-  }
-  const lower = normalized.toLowerCase();
-  return lower.startsWith('http:') || lower.startsWith('https:');
 }
 
 /**
@@ -1313,7 +1301,7 @@ export function deliverRequestError(
     });
     return stream as unknown as Request;
   }
-  if (typeof callback === 'function') {
+  if (callback) {
     callback(err);
     return;
   }

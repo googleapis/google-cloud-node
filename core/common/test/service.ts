@@ -621,11 +621,6 @@ describe('Service', () => {
           uri: 'http:/other.example.com/v1/items',
           expectedError: /does not match configured baseUrl origin/,
         },
-        {
-          name: 'malformed absolute http URI',
-          uri: 'http://',
-          expectedError: /Invalid absolute request URI/,
-        },
       ];
 
       for (const {name, uri, expectedError} of invalidCases) {

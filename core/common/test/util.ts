@@ -2342,10 +2342,9 @@ describe('common/util', () => {
       );
       assert.strictEqual(isAbsoluteHttpUri('http:api.example.com/v1'), true);
       assert.strictEqual(isAbsoluteHttpUri('http:/api.example.com/v1'), true);
-      assert.strictEqual(isAbsoluteHttpUri('http://'), true);
     });
 
-    it('should return false for relative paths and non-HTTP schemes', () => {
+    it('should return false for relative paths, malformed URIs, and non-HTTP schemes', () => {
       assert.strictEqual(isAbsoluteHttpUri(''), false);
       assert.strictEqual(isAbsoluteHttpUri('   '), false);
       assert.strictEqual(isAbsoluteHttpUri('/items/1'), false);
@@ -2355,6 +2354,7 @@ describe('common/util', () => {
       assert.strictEqual(isAbsoluteHttpUri('/http://api.example.com'), false);
       assert.strictEqual(isAbsoluteHttpUri('ftp://api.example.com/v1'), false);
       assert.strictEqual(isAbsoluteHttpUri('http ://api.example.com'), false);
+      assert.strictEqual(isAbsoluteHttpUri('http://'), false);
     });
   });
 

@@ -244,7 +244,7 @@ export class Service {
         // Good: https://.../projects:list
         .replace(/\/:/g, ':');
 
-      if (typeof this.baseUrl === 'string' && isAbsoluteHttpUri(this.baseUrl)) {
+      if (isAbsoluteHttpUri(this.baseUrl)) {
         try {
           validateAbsoluteUriOrigin(reqOpts.uri, this.baseUrl);
         } catch (err) {

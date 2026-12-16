@@ -148,23 +148,29 @@ export interface ResponseCallback {
 export type SetMetadataResponse = [Metadata];
 export type SetMetadataOptions = object;
 
+interface ServiceObjectParentWithBaseUrl extends ServiceObjectParent {
+  parent?: ServiceObjectParent;
+  baseUrl?: string;
+}
+
+/**
+ * Walks up the `parent` chain (with cycle detection) to find the top-level
+ * service's `baseUrl`, if present.
+ *
+ * @param {ServiceObjectParent=} parent - The immediate parent object.
+ * @return {string|undefined} The root parent's `baseUrl`, if defined.
+ */
 function getRootBaseUrl(
   parent: ServiceObjectParent | undefined,
 ): string | undefined {
-  const seen = new Set<unknown>();
-  let current: unknown = parent;
-  while (current && typeof current === 'object' && !seen.has(current)) {
+  const seen = new Set<ServiceObjectParent>();
+  let current: ServiceObjectParentWithBaseUrl | undefined = parent;
+  while (current && !seen.has(current)) {
     seen.add(current);
-    const candidate = current as {
-      parent?: ServiceObjectParent;
-      baseUrl?: string;
-    };
-    if (!candidate.parent) {
-      return typeof candidate.baseUrl === 'string'
-        ? candidate.baseUrl
-        : undefined;
+    if (!current.parent) {
+      return current.baseUrl;
     }
-    current = candidate.parent;
+    current = current.parent;
   }
   return undefined;
 }
@@ -591,7 +597,7 @@ class ServiceObject<T = any> extends EventEmitter {
     if (isAbsoluteUrl) {
       const rootBaseUrl =
         getRootBaseUrl(this.parent) ??
-        (typeof this.baseUrl === 'string' && isAbsoluteHttpUri(this.baseUrl)
+        (this.baseUrl && isAbsoluteHttpUri(this.baseUrl)
           ? this.baseUrl
           : undefined);
       if (rootBaseUrl !== undefined) {
