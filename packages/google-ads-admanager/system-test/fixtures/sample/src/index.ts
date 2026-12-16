@@ -17,7 +17,8 @@
 // ** All changes to this file may be overwritten. **
 
 import {
-  AdBreakServiceClient,
+  AdCategoryServiceClient,
+  AdProductServiceClient,
   AdReviewCenterAdServiceClient,
   AdRuleServiceClient,
   AdSpotServiceClient,
@@ -26,6 +27,7 @@ import {
   AudienceSegmentCategoryServiceClient,
   AudienceSegmentServiceClient,
   BandwidthGroupServiceClient,
+  BidderServiceClient,
   BreakTemplateServiceClient,
   BrowserLanguageServiceClient,
   BrowserServiceClient,
@@ -53,6 +55,8 @@ import {
   DeviceCategoryServiceClient,
   DeviceManufacturerServiceClient,
   EntitySignalsMappingServiceClient,
+  ExchangeAdvertiserServiceClient,
+  ExchangeBrandServiceClient,
   ForecastAdjustmentServiceClient,
   ForecastServiceClient,
   GeoTargetServiceClient,
@@ -73,9 +77,11 @@ import {
   OrderServiceClient,
   PartnerServiceClient,
   PlacementServiceClient,
+  PricingRuleServiceClient,
   PrivateAuctionDealServiceClient,
   PrivateAuctionServiceClient,
   ProgrammaticBuyerServiceClient,
+  ProposalLineItemServiceClient,
   ProposalServiceClient,
   ReportServiceClient,
   RichMediaAdsCompanyServiceClient,
@@ -95,7 +101,10 @@ import {
 } from '@google-ads/admanager';
 
 // check that the client class type name can be used
-function doStuffWithAdBreakServiceClient(client: AdBreakServiceClient) {
+function doStuffWithAdCategoryServiceClient(client: AdCategoryServiceClient) {
+  client.close();
+}
+function doStuffWithAdProductServiceClient(client: AdProductServiceClient) {
   client.close();
 }
 function doStuffWithAdReviewCenterAdServiceClient(
@@ -128,6 +137,9 @@ function doStuffWithAudienceSegmentServiceClient(
 function doStuffWithBandwidthGroupServiceClient(
   client: BandwidthGroupServiceClient,
 ) {
+  client.close();
+}
+function doStuffWithBidderServiceClient(client: BidderServiceClient) {
   client.close();
 }
 function doStuffWithBreakTemplateServiceClient(
@@ -245,6 +257,16 @@ function doStuffWithEntitySignalsMappingServiceClient(
 ) {
   client.close();
 }
+function doStuffWithExchangeAdvertiserServiceClient(
+  client: ExchangeAdvertiserServiceClient,
+) {
+  client.close();
+}
+function doStuffWithExchangeBrandServiceClient(
+  client: ExchangeBrandServiceClient,
+) {
+  client.close();
+}
 function doStuffWithForecastAdjustmentServiceClient(
   client: ForecastAdjustmentServiceClient,
 ) {
@@ -323,6 +345,9 @@ function doStuffWithPartnerServiceClient(client: PartnerServiceClient) {
 function doStuffWithPlacementServiceClient(client: PlacementServiceClient) {
   client.close();
 }
+function doStuffWithPricingRuleServiceClient(client: PricingRuleServiceClient) {
+  client.close();
+}
 function doStuffWithPrivateAuctionDealServiceClient(
   client: PrivateAuctionDealServiceClient,
 ) {
@@ -335,6 +360,11 @@ function doStuffWithPrivateAuctionServiceClient(
 }
 function doStuffWithProgrammaticBuyerServiceClient(
   client: ProgrammaticBuyerServiceClient,
+) {
+  client.close();
+}
+function doStuffWithProposalLineItemServiceClient(
+  client: ProposalLineItemServiceClient,
 ) {
   client.close();
 }
@@ -405,8 +435,11 @@ function doStuffWithYieldPartnerServiceClient(
 
 function main() {
   // check that the client instance can be created
-  const adBreakServiceClient = new AdBreakServiceClient();
-  doStuffWithAdBreakServiceClient(adBreakServiceClient);
+  const adCategoryServiceClient = new AdCategoryServiceClient();
+  doStuffWithAdCategoryServiceClient(adCategoryServiceClient);
+  // check that the client instance can be created
+  const adProductServiceClient = new AdProductServiceClient();
+  doStuffWithAdProductServiceClient(adProductServiceClient);
   // check that the client instance can be created
   const adReviewCenterAdServiceClient = new AdReviewCenterAdServiceClient();
   doStuffWithAdReviewCenterAdServiceClient(adReviewCenterAdServiceClient);
@@ -434,6 +467,9 @@ function main() {
   // check that the client instance can be created
   const bandwidthGroupServiceClient = new BandwidthGroupServiceClient();
   doStuffWithBandwidthGroupServiceClient(bandwidthGroupServiceClient);
+  // check that the client instance can be created
+  const bidderServiceClient = new BidderServiceClient();
+  doStuffWithBidderServiceClient(bidderServiceClient);
   // check that the client instance can be created
   const breakTemplateServiceClient = new BreakTemplateServiceClient();
   doStuffWithBreakTemplateServiceClient(breakTemplateServiceClient);
@@ -525,6 +561,12 @@ function main() {
     entitySignalsMappingServiceClient,
   );
   // check that the client instance can be created
+  const exchangeAdvertiserServiceClient = new ExchangeAdvertiserServiceClient();
+  doStuffWithExchangeAdvertiserServiceClient(exchangeAdvertiserServiceClient);
+  // check that the client instance can be created
+  const exchangeBrandServiceClient = new ExchangeBrandServiceClient();
+  doStuffWithExchangeBrandServiceClient(exchangeBrandServiceClient);
+  // check that the client instance can be created
   const forecastAdjustmentServiceClient = new ForecastAdjustmentServiceClient();
   doStuffWithForecastAdjustmentServiceClient(forecastAdjustmentServiceClient);
   // check that the client instance can be created
@@ -594,6 +636,9 @@ function main() {
   const placementServiceClient = new PlacementServiceClient();
   doStuffWithPlacementServiceClient(placementServiceClient);
   // check that the client instance can be created
+  const pricingRuleServiceClient = new PricingRuleServiceClient();
+  doStuffWithPricingRuleServiceClient(pricingRuleServiceClient);
+  // check that the client instance can be created
   const privateAuctionDealServiceClient = new PrivateAuctionDealServiceClient();
   doStuffWithPrivateAuctionDealServiceClient(privateAuctionDealServiceClient);
   // check that the client instance can be created
@@ -602,6 +647,9 @@ function main() {
   // check that the client instance can be created
   const programmaticBuyerServiceClient = new ProgrammaticBuyerServiceClient();
   doStuffWithProgrammaticBuyerServiceClient(programmaticBuyerServiceClient);
+  // check that the client instance can be created
+  const proposalLineItemServiceClient = new ProposalLineItemServiceClient();
+  doStuffWithProposalLineItemServiceClient(proposalLineItemServiceClient);
   // check that the client instance can be created
   const proposalServiceClient = new ProposalServiceClient();
   doStuffWithProposalServiceClient(proposalServiceClient);

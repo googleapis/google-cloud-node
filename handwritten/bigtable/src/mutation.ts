@@ -57,6 +57,10 @@ export interface ConvertFromBytesOptions {
   userOptions?: ConvertFromBytesUserOptions;
   isPossibleNumber?: boolean;
 }
+export interface ConvertFromBytesRawOptions extends ConvertFromBytesOptions {
+  userOptions: {decode: false};
+  isPossibleNumber?: false;
+}
 export interface ConvertFromBytesUserOptions {
   decode?: boolean;
   encoding?: BufferEncoding;
@@ -128,10 +132,24 @@ export class Mutation {
    */
   static convertFromBytes(
     bytes: Buffer | string,
+    options: ConvertFromBytesRawOptions,
+  ): Buffer;
+  static convertFromBytes(
+    bytes: Buffer | string,
+    options?: ConvertFromBytesOptions,
+  ): Buffer | Value | string;
+  static convertFromBytes(
+    bytes: Buffer | string,
     options?: ConvertFromBytesOptions,
   ): Buffer | Value | string {
     const buf =
       bytes instanceof Buffer ? bytes : Buffer.from(bytes as string, 'base64');
+    const userOptions = (options && options.userOptions) || {};
+
+    if (userOptions.decode === false) {
+      return buf;
+    }
+
     if (options && options.isPossibleNumber && buf.length === 8) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const num = Long.fromBytes(buf as any).toNumber();
@@ -139,12 +157,6 @@ export class Mutation {
       if (Number.isSafeInteger(num)) {
         return num;
       }
-    }
-
-    const userOptions = (options && options.userOptions) || {};
-
-    if (userOptions.decode === false) {
-      return buf;
     }
 
     return buf.toString(userOptions.encoding);
