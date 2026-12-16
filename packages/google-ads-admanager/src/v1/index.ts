@@ -16,7 +16,8 @@
 // ** https://github.com/googleapis/gapic-generator-typescript **
 // ** All changes to this file may be overwritten. **
 
-export {AdBreakServiceClient} from './ad_break_service_client';
+export {AdCategoryServiceClient} from './ad_category_service_client';
+export {AdProductServiceClient} from './ad_product_service_client';
 export {AdReviewCenterAdServiceClient} from './ad_review_center_ad_service_client';
 export {AdRuleServiceClient} from './ad_rule_service_client';
 export {AdSpotServiceClient} from './ad_spot_service_client';
@@ -25,6 +26,7 @@ export {ApplicationServiceClient} from './application_service_client';
 export {AudienceSegmentCategoryServiceClient} from './audience_segment_category_service_client';
 export {AudienceSegmentServiceClient} from './audience_segment_service_client';
 export {BandwidthGroupServiceClient} from './bandwidth_group_service_client';
+export {BidderServiceClient} from './bidder_service_client';
 export {BreakTemplateServiceClient} from './break_template_service_client';
 export {BrowserLanguageServiceClient} from './browser_language_service_client';
 export {BrowserServiceClient} from './browser_service_client';
@@ -52,6 +54,8 @@ export {DeviceCapabilityServiceClient} from './device_capability_service_client'
 export {DeviceCategoryServiceClient} from './device_category_service_client';
 export {DeviceManufacturerServiceClient} from './device_manufacturer_service_client';
 export {EntitySignalsMappingServiceClient} from './entity_signals_mapping_service_client';
+export {ExchangeAdvertiserServiceClient} from './exchange_advertiser_service_client';
+export {ExchangeBrandServiceClient} from './exchange_brand_service_client';
 export {ForecastAdjustmentServiceClient} from './forecast_adjustment_service_client';
 export {ForecastServiceClient} from './forecast_service_client';
 export {GeoTargetServiceClient} from './geo_target_service_client';
@@ -72,9 +76,11 @@ export {OperatingSystemVersionServiceClient} from './operating_system_version_se
 export {OrderServiceClient} from './order_service_client';
 export {PartnerServiceClient} from './partner_service_client';
 export {PlacementServiceClient} from './placement_service_client';
+export {PricingRuleServiceClient} from './pricing_rule_service_client';
 export {PrivateAuctionDealServiceClient} from './private_auction_deal_service_client';
 export {PrivateAuctionServiceClient} from './private_auction_service_client';
 export {ProgrammaticBuyerServiceClient} from './programmatic_buyer_service_client';
+export {ProposalLineItemServiceClient} from './proposal_line_item_service_client';
 export {ProposalServiceClient} from './proposal_service_client';
 export {ReportServiceClient} from './report_service_client';
 export {RichMediaAdsCompanyServiceClient} from './rich_media_ads_company_service_client';
