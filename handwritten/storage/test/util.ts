@@ -257,10 +257,7 @@ describe('universe domain', () => {
     /The configured universe domain cannot be empty or whitespace-only\./;
   let sandbox: sinon.SinonSandbox;
 
-  function expectUniverseMismatch(
-    expectedUniverse: string,
-    options?: {hint?: boolean},
-  ) {
+  function expectUniverseMismatch(expectedUniverse: string) {
     return (err: Error) => {
       assert.match(err.message, MISMATCH);
       assert.ok(
@@ -268,9 +265,6 @@ describe('universe domain', () => {
           `The configured universe domain (${expectedUniverse})`,
         ),
       );
-      if (options?.hint !== undefined) {
-        assert.strictEqual(err.message.includes('apiEndpoint'), options.hint);
-      }
       return true;
     };
   }
@@ -841,6 +835,32 @@ describe('universe domain', () => {
         BLANK_UNIVERSE_ERROR,
       );
     });
+
+    it('should allow blank universe domain when auth is undefined or reports no universe domain', async () => {
+      assert.strictEqual(await assertUniverseDomain(undefined, ''), '');
+      assert.strictEqual(await assertUniverseDomain(undefined, '   '), '   ');
+
+      const authWithNoUniverse = new GoogleAuth();
+      sandbox
+        .stub(authWithNoUniverse, 'getClient')
+        .resolves({universeDomain: undefined} as never);
+      assert.strictEqual(
+        await assertUniverseDomain(authWithNoUniverse, ''),
+        '',
+      );
+      assert.strictEqual(
+        await assertUniverseDomain(authWithNoUniverse, '   '),
+        '   ',
+      );
+      assert.strictEqual(
+        await assertUniverseDomain({universeDomain: undefined}, ''),
+        '',
+      );
+      assert.strictEqual(
+        await assertUniverseDomain({universeDomain: undefined}, '   '),
+        '   ',
+      );
+    });
   });
 
   describe('assertUniverseDomainIfKnown', () => {
@@ -873,6 +893,13 @@ describe('universe domain', () => {
     });
 
     it('should rethrow empty or whitespace-only target universe domain for default Compute credentials', async () => {
+      const lookup = sandbox
+        .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+        .rejects(new Error('unexpected metadata server call'));
+      const metadataUniverse = sandbox
+        .stub(gcpMetadata, 'universe')
+        .rejects(new Error('unexpected metadata server call'));
+
       await assert.rejects(
         assertUniverseDomainIfKnown(
           new GoogleAuth({authClient: new Compute()}),
@@ -884,6 +911,8 @@ describe('universe domain', () => {
         assertUniverseDomainIfKnown(new Compute(), '   '),
         BLANK_UNIVERSE_ERROR,
       );
+      assert.strictEqual(lookup.called, false);
+      assert.strictEqual(metadataUniverse.called, false);
     });
 
     it('should include custom-endpoint guidance hint when showCustomEndpointHint is true', async () => {
@@ -1040,6 +1069,27 @@ describe('universe domain', () => {
         BLANK_UNIVERSE_ERROR,
       );
       assert.strictEqual(sign.called, false);
+    });
+
+    it('should sign with a custom signing endpoint when universe domain is blank and auth reports no universe domain', async () => {
+      const sign = sandbox.stub().resolves('signature');
+      assert.strictEqual(
+        await signBlob({sign}, '', 'data', 'https://my-endpoint.com'),
+        'signature',
+      );
+      assert.strictEqual(
+        await signBlob({sign}, ' ', 'data', 'https://my-endpoint.com'),
+        'signature',
+      );
+      assert.strictEqual(sign.callCount, 2);
+      assert.deepStrictEqual(sign.firstCall.args, [
+        'data',
+        'https://my-endpoint.com',
+      ]);
+      assert.deepStrictEqual(sign.secondCall.args, [
+        'data',
+        'https://my-endpoint.com',
+      ]);
     });
   });
 
@@ -1521,6 +1571,7 @@ describe('universe domain', () => {
           },
           configured,
         );
+        assert.strictEqual('universeDomain' in result, false);
         assert.deepStrictEqual(result.clientOptions, {
           quotaProjectId: 'my-proj',
         });

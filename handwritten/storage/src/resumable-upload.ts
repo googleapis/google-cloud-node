@@ -405,6 +405,7 @@ export class Upload extends Writable {
     this.universeDomain = universe;
 
     this.apiEndpoint = `https://storage.${universe}`;
+    const hasBlankUniverse = universe.trim().length === 0;
     let hasCustomApiEndpoint = false;
     let useUnauthenticatedCustomEndpoint = false;
     if (cfg.apiEndpoint) {
@@ -413,29 +414,29 @@ export class Upload extends Writable {
       if (hasCustomApiEndpoint) {
         this.apiEndpoint = sanitizedEndpoint;
 
-        let hostname = '';
-        try {
-          hostname = new URL(this.apiEndpoint).hostname;
-        } catch {
-          // Treat unparseable custom endpoints as non-universe domains.
-        }
-        const normalizedUniverseHost = universe.toLowerCase();
+        if (!hasBlankUniverse) {
+          let hostname = '';
+          try {
+            hostname = new URL(this.apiEndpoint).hostname;
+          } catch {
+            // Treat unparseable custom endpoints as non-universe domains.
+          }
+          const normalizedUniverseHost = universe.toLowerCase();
 
-        // check if it is a domain of the configured universe
-        const isDomain =
-          normalizedUniverseHost.length > 0 &&
-          hostname === normalizedUniverseHost;
+          // check if it is a domain of the configured universe
+          const isDomain = hostname === normalizedUniverseHost;
 
-        // check if it is a subdomain of the configured universe
-        const isSubDomainOfUniverse =
-          normalizedUniverseHost.length > 0 &&
-          hostname.endsWith(`.${normalizedUniverseHost}`);
+          // check if it is a subdomain of the configured universe
+          const isSubDomainOfUniverse = hostname.endsWith(
+            `.${normalizedUniverseHost}`,
+          );
 
-        if (!isDomain && !isSubDomainOfUniverse) {
-          // a custom, non-universe domain,
-          // use gaxios only if useAuthWithCustomEndpoint is not true
-          if (cfg.useAuthWithCustomEndpoint !== true) {
-            useUnauthenticatedCustomEndpoint = true;
+          if (!isDomain && !isSubDomainOfUniverse) {
+            // a custom, non-universe domain,
+            // use gaxios only if useAuthWithCustomEndpoint is not true
+            if (cfg.useAuthWithCustomEndpoint !== true) {
+              useUnauthenticatedCustomEndpoint = true;
+            }
           }
         }
       }

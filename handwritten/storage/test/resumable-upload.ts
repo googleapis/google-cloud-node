@@ -3034,15 +3034,71 @@ describe('resumable-upload', () => {
         );
       });
 
-      it('should treat trailing-dot, empty-hostname, and unparseable custom apiEndpoints as non-universe when universeDomain is empty', () => {
-        const assertUnauthCustom = (apiEndpoint: string) => {
-          const customUp = createUpload({universeDomain: '', apiEndpoint});
-          assert.strictEqual(customUp.apiEndpoint, apiEndpoint);
-          assert.strictEqual('getClient' in customUp.authClient, false);
-        };
-        assertUnauthCustom('https://example.com.');
-        assertUnauthCustom('file:///tmp/object');
-        assertUnauthCustom('https://[invalid-url');
+      it('should preserve authClient and fail closed for blank universeDomain with storage.googleapis.com or custom endpoints', async () => {
+        const defaultEndpointUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://storage.googleapis.com',
+          authConfig: {keyFile},
+        });
+        assert.strictEqual(
+          defaultEndpointUp.apiEndpoint,
+          'https://storage.googleapis.com',
+        );
+        assert.strictEqual('getClient' in defaultEndpointUp.authClient, true);
+        await assert.rejects(
+          defaultEndpointUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('', {hint: false}),
+        );
+
+        const oauthClient = new OAuth2Client();
+        const requestStub = sinon.stub(oauthClient, 'request');
+        const spacesEndpointUp = createUpload({
+          universeDomain: '   ',
+          apiEndpoint: 'https://storage.googleapis.com',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(spacesEndpointUp.authClient, oauthClient);
+        await assert.rejects(
+          spacesEndpointUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('   ', {hint: false}),
+        );
+        assert.strictEqual(requestStub.called, false);
+
+        const customAuthUp = createUpload({
+          universeDomain: '\t',
+          apiEndpoint: 'https://example.com.',
+          authConfig: {keyFile},
+        });
+        assert.strictEqual(customAuthUp.apiEndpoint, 'https://example.com.');
+        assert.strictEqual('getClient' in customAuthUp.authClient, true);
+        await assert.rejects(
+          customAuthUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('\t', {hint: false}),
+        );
+
+        const emptyHostUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'file:///tmp/object',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(emptyHostUp.apiEndpoint, 'file:///tmp/object');
+        assert.strictEqual(emptyHostUp.authClient, oauthClient);
+        await assert.rejects(
+          emptyHostUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('', {hint: false}),
+        );
+
+        const invalidUrlUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://[invalid-url',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(invalidUrlUp.apiEndpoint, 'https://[invalid-url');
+        assert.strictEqual(invalidUrlUp.authClient, oauthClient);
+        await assert.rejects(
+          invalidUrlUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('', {hint: false}),
+        );
       });
 
       it('should prioritize cfg.authConfig.universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {

@@ -466,16 +466,14 @@ export function isCustomEndpoint(
  * @private
  * @internal
  */
+export function normalizeUniverseDomain(value: string): string;
+export function normalizeUniverseDomain(value: unknown): string | undefined;
 export function normalizeUniverseDomain(value: unknown): string | undefined {
   if (typeof value !== 'string') {
     return undefined;
   }
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : value;
-}
-
-function trimUniverseDomain(universeDomain: string): string {
-  return normalizeUniverseDomain(universeDomain) ?? universeDomain;
 }
 
 /**
@@ -723,7 +721,7 @@ export async function assertUniverseDomain(
   universeDomain: string,
   options?: AssertUniverseDomainOptions,
 ): Promise<string> {
-  const normalizedTarget = trimUniverseDomain(universeDomain);
+  const normalizedTarget = normalizeUniverseDomain(universeDomain);
   let googleAuth = auth as GoogleAuthWithClientOptions | undefined;
   // An object that does not create a client is the client itself.
   let client: {universeDomain?: string} | undefined =
