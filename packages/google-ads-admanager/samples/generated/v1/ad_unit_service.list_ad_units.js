@@ -60,6 +60,7 @@ function main(parent) {
    *  (...)`).
    *  **Filterable fields:**
    *  * `adUnitCode`
+   *  * `ctvApplication`
    *  * `displayName`
    *  * `effectiveAdsenseEnabled`
    *  * `explicitlyTargeted`

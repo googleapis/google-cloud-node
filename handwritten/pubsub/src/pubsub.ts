@@ -17,12 +17,7 @@
 import {paginator} from '@google-cloud/paginator';
 import {replaceProjectIdToken} from '@google-cloud/projectify';
 import * as extend from 'extend';
-import {
-  AuthClient,
-  GoogleAuth,
-  GoogleAuthOptions,
-  JWT,
-} from 'google-auth-library';
+import {GoogleAuth, JWT} from 'google-auth-library';
 import * as gax from 'google-gax';
 
 // Module augmentation for google-gax CallOptions until the updated google-gax package is published.
@@ -349,9 +344,12 @@ export class PubSub {
     this.isEmulator = false;
     this.determineBaseUrl_();
     this.api = {};
+    // Delegate GoogleAuth creation to gax.GrpcClient so auth universeDomain
+    // handling matches the google-gax instance passed to v1 clients (avoiding
+    // validation mismatches against older google-gax releases).
     this.auth =
       this.options.auth ||
-      new GoogleAuth(this.options as GoogleAuthOptions<AuthClient>);
+      new gax.GrpcClient(this.options as gax.GrpcClientOptions).auth;
     this.projectId = this.options.projectId || PROJECT_ID_PLACEHOLDER;
     if (this.projectId !== PROJECT_ID_PLACEHOLDER) {
       this.name = PubSub.formatName_(this.projectId);
@@ -1303,7 +1301,7 @@ export class PubSub {
   async getSchemaClient(): Promise<SchemaServiceClient> {
     if (!this.schemaClient) {
       const options = (await this.getClientConfig()) as gax.ClientOptions;
-      this.schemaClient = new v1.SchemaServiceClient(options);
+      this.schemaClient = new v1.SchemaServiceClient(options, gax);
       this.syncGapicJwt_();
     }
 
@@ -1353,7 +1351,10 @@ export class PubSub {
 
     if (!gaxClient) {
       // Lazily instantiate client.
-      gaxClient = new v1[config.client](options) as unknown as gax.ClientStub;
+      gaxClient = new v1[config.client](
+        options,
+        gax,
+      ) as unknown as gax.ClientStub;
       this.wrapClientForSignal_(gaxClient);
       this.syncGapicJwt_();
       this.api[config.client] = gaxClient;
