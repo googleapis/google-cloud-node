@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/googleapis/google-cloud-node/compare/gsuiteaddons-v3.3.0...gsuiteaddons-v3.4.0) (2026-12-15)
+
+
+### Features
+
+* Update API sources and regenerate ([#10129](https://github.com/googleapis/google-cloud-node/issues/10129)) ([8fb0eda](https://github.com/googleapis/google-cloud-node/commit/8fb0edae864917bfcf016f2477c4d27d86450c18))
+
 ## [3.3.0](https://github.com/googleapis/google-cloud-node/compare/gsuiteaddons-v3.2.0...gsuiteaddons-v3.3.0) (2026-12-07)
 
 

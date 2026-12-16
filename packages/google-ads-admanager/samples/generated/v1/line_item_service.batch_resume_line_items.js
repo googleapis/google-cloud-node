@@ -38,6 +38,10 @@ function main(parent, names) {
    *  Format: `networks/{network_code}/lineItems/{line_item}`
    */
   // const names = ['abc','def']
+  /**
+   *  Optional. Whether to allow overbooking when resuming line items.
+   */
+  // const allowOverbook = true
 
   // Imports the Admanager library
   const {LineItemServiceClient} = require('@google-ads/admanager').v1;
