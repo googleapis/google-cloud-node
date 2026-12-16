@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.8.0](https://github.com/googleapis/google-cloud-node/compare/dataform-v3.7.0...dataform-v3.8.0) (2026-12-15)
+
+
+### Features
+
+* Update API sources and regenerate ([#10129](https://github.com/googleapis/google-cloud-node/issues/10129)) ([8fb0eda](https://github.com/googleapis/google-cloud-node/commit/8fb0edae864917bfcf016f2477c4d27d86450c18))
+
 ## [3.7.0](https://github.com/googleapis/google-cloud-node/compare/dataform-v3.6.0...dataform-v3.7.0) (2026-12-07)
 
 

@@ -17,8 +17,8 @@ const path = require('path');
 module.exports = {
   entry: './src/index.ts',
   output: {
-    library: 'AdBreakService',
-    filename: './ad-break-service.js',
+    library: 'AdCategoryService',
+    filename: './ad-category-service.js',
   },
   node: {
     child_process: 'empty',
