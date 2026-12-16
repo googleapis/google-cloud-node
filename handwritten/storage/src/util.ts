@@ -393,6 +393,16 @@ const FETCH_TIMEOUT_HINT =
   ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
 const INVALID_CREDENTIALS_HINT =
   ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+const TLS_TOKEN_REGEX = /\bTLS\b/i;
+const TLS_DISCONNECT_OR_TIMEOUT_REGEX =
+  /\b(disconnect\w*|time(?:d)?[\s-]*out)\b/i;
+
+function isTlsDisconnectOrTimeoutMessage(message: string): boolean {
+  return (
+    TLS_TOKEN_REGEX.test(message) &&
+    TLS_DISCONNECT_OR_TIMEOUT_REGEX.test(message)
+  );
+}
 
 /**
  * Safely assigns a property on an error object in place when writable/configurable,
@@ -516,7 +526,8 @@ export function augmentError<T>(err: T): T {
       cause &&
       typeof cause === 'object' &&
       (cause.code === 'UND_ERR_CONNECT_TIMEOUT' ||
-        (typeof cause.message === 'string' && cause.message.includes('TLS')))
+        (typeof cause.message === 'string' &&
+          isTlsDisconnectOrTimeoutMessage(cause.message)))
     ) {
       return appendErrorHint(errObj, FETCH_TIMEOUT_HINT) as unknown as T;
     }

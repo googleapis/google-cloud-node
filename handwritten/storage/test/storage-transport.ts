@@ -677,6 +677,21 @@ describe('Storage Transport', () => {
       );
     });
 
+    it('should not append CPU starvation hint when fetch fails with an unrelated TLS error', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = new Error('TLS certificate verification failed');
+      const fetchError = createFetchError(cause);
+      requestStub.rejects(fetchError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error) => {
+          assert.strictEqual(err.message, 'fetch failed');
+          return true;
+        },
+      );
+    });
+
     it('should append in-flight token expiration hint when request returns a 401 status', async () => {
       const requestStub = authClientStub.request as sinon.SinonStub;
       const cause = new Error('Underlying auth failure');

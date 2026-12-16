@@ -1463,9 +1463,12 @@ export class Upload extends Writable {
     await assertUniverseDomain(this.authClient, this.universeDomain, {
       showCustomEndpointHint: this.showCustomEndpointHint,
     });
-    const res = await this.authClient.request(combinedReqOpts).catch(e => {
+    let res: GaxiosResponse;
+    try {
+      res = await this.authClient.request(combinedReqOpts);
+    } catch (e) {
       throw augmentError(e);
-    });
+    }
     const successfulRequest = await this.onResponse(res);
     this.removeListener('error', errorCallback);
 

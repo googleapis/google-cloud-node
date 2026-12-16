@@ -28,15 +28,16 @@ import {
 } from 'google-auth-library';
 import {
   assertUniverseDomain,
+  augmentError,
   buildGoogleAuthOptions,
   isCustomEndpoint,
   normalizeUniverseDomain,
+  setErrorProperty,
 } from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import {getPackageJSON} from './package-json-helper.cjs';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
-import {augmentError, setErrorProperty} from './util.js';
 import {
   IdempotencyStrategy,
   RETRYABLE_ERR_FN_DEFAULT,
