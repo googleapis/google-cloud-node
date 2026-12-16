@@ -175,6 +175,7 @@ export class AwsClient extends BaseExternalAccountClient {
           regionUrl: regionUrl,
           securityCredentialsUrl: securityCredentialsUrl,
           imdsV2SessionTokenUrl: imdsV2SessionTokenUrl,
+          additionalGaxiosOptions: {redirect: 'manual'},
         });
 
       this.regionalCredVerificationUrl = credentialSourceOpts.get(

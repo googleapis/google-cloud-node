@@ -13,6 +13,8 @@
 // limitations under the License.
 
 import * as assert from 'assert';
+import * as http from 'http';
+import {AddressInfo} from 'net';
 import {describe, it, afterEach} from 'mocha';
 import * as nock from 'nock';
 import * as sinon from 'sinon';
@@ -435,6 +437,99 @@ describe('StsCredentials', () => {
           expectedError,
         );
         scope.done();
+      });
+
+      it('should reject 3xx redirects against real loopback servers without forwarding subject_token', async () => {
+        const savedEnv: Record<string, string | undefined> = {
+          HTTP_PROXY: process.env.HTTP_PROXY,
+          http_proxy: process.env.http_proxy,
+          HTTPS_PROXY: process.env.HTTPS_PROXY,
+          https_proxy: process.env.https_proxy,
+          NO_PROXY: process.env.NO_PROXY,
+        };
+        delete process.env.HTTP_PROXY;
+        delete process.env.http_proxy;
+        delete process.env.HTTPS_PROXY;
+        delete process.env.https_proxy;
+        process.env.NO_PROXY = '127.0.0.1';
+
+        let originHits = 0;
+        let targetHits = 0;
+        let currentStatus = 307;
+        let targetOrigin = '';
+
+        const targetServer = http.createServer((req, res) => {
+          targetHits++;
+          req.resume();
+          res.writeHead(200, {
+            'content-type': 'application/json',
+            connection: 'close',
+          });
+          res.end(JSON.stringify(stsSuccessfulResponse));
+        });
+        const originServer = http.createServer((req, res) => {
+          originHits++;
+          req.resume();
+          res.writeHead(currentStatus, {
+            location: `${targetOrigin}/exfil`,
+            connection: 'close',
+          });
+          res.end();
+        });
+
+        await Promise.all([
+          new Promise<void>(resolve =>
+            targetServer.listen(0, '127.0.0.1', resolve),
+          ),
+          new Promise<void>(resolve =>
+            originServer.listen(0, '127.0.0.1', resolve),
+          ),
+        ]);
+        targetOrigin = `http://127.0.0.1:${(targetServer.address() as AddressInfo).port}`;
+        const originBase = `http://127.0.0.1:${(originServer.address() as AddressInfo).port}`;
+
+        nock.enableNetConnect('127.0.0.1');
+        try {
+          for (const status of [301, 302, 303, 307, 308]) {
+            originHits = 0;
+            targetHits = 0;
+            currentStatus = status;
+
+            const stsCredentials = new StsCredentials(
+              `${originBase}${path}`,
+              requestBodyAuth,
+            );
+
+            await assert.rejects(
+              stsCredentials.exchangeToken(stsCredentialsOptions),
+              (err: Error & {status?: number}) => {
+                assert.strictEqual(err.status, status);
+                assert(!err.message.includes(targetOrigin));
+                assert(
+                  !err.message.includes(stsCredentialsOptions.subjectToken),
+                );
+                return true;
+              },
+            );
+            assert.strictEqual(originHits, 1);
+            assert.strictEqual(targetHits, 0);
+          }
+        } finally {
+          for (const [key, value] of Object.entries(savedEnv)) {
+            if (value === undefined) {
+              delete process.env[key];
+            } else {
+              process.env[key] = value;
+            }
+          }
+          nock.disableNetConnect();
+          originServer.closeAllConnections?.();
+          targetServer.closeAllConnections?.();
+          await Promise.all([
+            new Promise<void>(resolve => originServer.close(() => resolve())),
+            new Promise<void>(resolve => targetServer.close(() => resolve())),
+          ]);
+        }
       });
     });
   });

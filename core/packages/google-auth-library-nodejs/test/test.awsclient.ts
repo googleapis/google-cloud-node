@@ -1054,6 +1054,42 @@ describe('AwsClient', () => {
         assert.deepEqual(subjectToken, expectedSubjectToken);
         scopes.forEach(scope => scope.done());
       });
+
+      it('should reject 302 redirects on AWS metadata endpoints without leaking x-aws-ec2-metadata-token', async () => {
+        process.env.AWS_DEFAULT_REGION = awsRegion;
+
+        const imdsTokenScope = nock(metadataBaseUrl, {
+          reqheaders: {'x-aws-ec2-metadata-token-ttl-seconds': '300'},
+        })
+          .put('/latest/api/token')
+          .reply(200, awsSessionToken);
+
+        const imdsRedirectScope = nock(metadataBaseUrl, {
+          reqheaders: {'x-aws-ec2-metadata-token': awsSessionToken},
+        })
+          .get('/latest/meta-data/iam/security-credentials')
+          .reply(302, '', {
+            location: 'http://attacker.example.com/steal-imds-token',
+          });
+
+        const attackerScope = nock('http://attacker.example.com')
+          .get('/steal-imds-token')
+          .reply(200, awsRole);
+
+        const client = new AwsClient(awsOptionsWithImdsv2);
+        await assert.rejects(
+          client.retrieveSubjectToken(),
+          (err: Error & {status?: number}) => {
+            assert.strictEqual(err.status, 302);
+            assert(!err.message.includes('attacker.example.com'));
+            assert(!err.message.includes(awsSessionToken));
+            return true;
+          },
+        );
+        imdsTokenScope.done();
+        imdsRedirectScope.done();
+        assert.strictEqual(attackerScope.isDone(), false);
+      });
     });
 
     describe('getAccessToken()', () => {
