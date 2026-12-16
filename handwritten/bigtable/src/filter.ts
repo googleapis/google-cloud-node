@@ -33,7 +33,7 @@ export class FilterError extends Error {
 export interface Column {
   name?: string | RegExp;
   cellLimit?: number;
-  start?: BoundData;
+  start?: BoundData | string | number | Uint8Array;
   end?: {};
   family?: BoundData;
 }
@@ -41,6 +41,14 @@ export interface Column {
 export interface BoundData {
   inclusive?: boolean;
   value?: {};
+}
+
+/**
+ * Whether a range bound was given. A numeric 0 is a real bound; null,
+ * undefined and '' mean unbounded.
+ */
+function hasBound<T>(bound: T): bound is Exclude<T, null | undefined | ''> {
+  return bound !== null && bound !== undefined && bound !== '';
 }
 
 export interface Time {
@@ -66,8 +74,8 @@ export interface Row {
 
 export interface ValueFilter {
   value?: string;
-  start?: BoundData;
-  end?: BoundData;
+  start?: BoundData | string | number | Uint8Array;
+  end?: BoundData | string | number | Uint8Array;
   strip?: boolean;
 }
 
@@ -213,27 +221,46 @@ export class Filter {
    * ```
    */
   static createRange(
-    start: BoundData | null,
-    end: BoundData | null,
+    start: BoundData | string | number | Uint8Array | null | undefined,
+    end: BoundData | string | number | Uint8Array | null | undefined,
     key: string,
   ) {
     const range = {};
 
-    if (start) {
+    if (hasBound(start)) {
       Object.assign(range, createBound('start', start, key));
     }
 
-    if (end) {
+    if (hasBound(end)) {
       Object.assign(range, createBound('end', end, key));
     }
 
     return range;
 
-    function createBound(boundName: string, boundData: BoundData, key: string) {
-      const isInclusive = boundData.inclusive !== false;
-      const boundKey = boundName + key + (isInclusive ? 'Closed' : 'Open');
+    function createBound(
+      boundName: string,
+      boundData: BoundData | string | number | Uint8Array,
+      key: string,
+    ) {
+      const isBoundObj =
+        typeof boundData === 'object' &&
+        boundData !== null &&
+        !(boundData instanceof Uint8Array);
+      const isInclusive = isBoundObj ? boundData.inclusive !== false : true;
+      const boundValue = isBoundObj ? boundData.value : boundData;
       const bound = {} as {[index: string]: {}};
-      bound[boundKey] = Mutation.convertToBytes(boundData.value || boundData);
+      if (boundValue === null || boundValue === undefined) {
+        return bound;
+      }
+      if (
+        boundName === 'end' &&
+        (boundValue === '' ||
+          (boundValue instanceof Uint8Array && boundValue.length === 0))
+      ) {
+        return bound;
+      }
+      const boundKey = boundName + key + (isInclusive ? 'Closed' : 'Open');
+      bound[boundKey] = Mutation.convertToBytes(boundValue);
       return bound;
     }
   }
@@ -458,9 +485,13 @@ export class Filter {
       this.set('cellsPerColumnLimitFilter', col.cellLimit!);
     }
 
-    if (col.start || col.end) {
+    if (hasBound(col.start) || hasBound(col.end)) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const range: any = Filter.createRange(col.start!, col.end!, 'Qualifier');
+      const range: any = Filter.createRange(
+        col.start,
+        col.end as BoundData | string | number | Uint8Array | undefined,
+        'Qualifier',
+      );
 
       range.familyName = col.family;
       this.set('columnRangeFilter', range);
@@ -1001,8 +1032,8 @@ export class Filter {
       this.set('valueRegexFilter', valueReg);
     }
 
-    if (v.start || v.end) {
-      const range = Filter.createRange(v.start!, v.end!, 'Value');
+    if (hasBound(v.start) || hasBound(v.end)) {
+      const range = Filter.createRange(v.start, v.end, 'Value');
       this.set('valueRangeFilter', range);
     }
 
