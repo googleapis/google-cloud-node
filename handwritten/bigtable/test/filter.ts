@@ -160,8 +160,7 @@ describe('Bigtable/Filter', () => {
     });
 
     it('should preserve numeric 0 bounds', () => {
-      const zero = 0 as unknown as fr.BoundData;
-      assert.deepStrictEqual(Filter.createRange(zero, zero, 'Value'), {
+      assert.deepStrictEqual(Filter.createRange(0, 0, 'Value'), {
         startValueClosed: 0,
         endValueClosed: 0,
       });
@@ -192,9 +191,8 @@ describe('Bigtable/Filter', () => {
     });
 
     it('should preserve wrapped empty start bounds', () => {
-      const b = 'b' as fr.BoundData;
       assert.deepStrictEqual(
-        Filter.createRange({value: '', inclusive: false}, b, 'Qualifier'),
+        Filter.createRange({value: '', inclusive: false}, 'b', 'Qualifier'),
         {
           startQualifierOpen: '',
           endQualifierClosed: 'b',
@@ -202,7 +200,7 @@ describe('Bigtable/Filter', () => {
       );
 
       assert.deepStrictEqual(
-        Filter.createRange({value: '', inclusive: true}, b, 'Qualifier'),
+        Filter.createRange({value: '', inclusive: true}, 'b', 'Qualifier'),
         {
           startQualifierClosed: '',
           endQualifierClosed: 'b',
@@ -218,23 +216,15 @@ describe('Bigtable/Filter', () => {
     });
 
     it('should omit empty end bounds so upper end remains unbounded', () => {
-      const a = 'a' as fr.BoundData;
       assert.deepStrictEqual(
-        Filter.createRange(a, {value: '', inclusive: true}, 'Key'),
+        Filter.createRange('a', {value: '', inclusive: true}, 'Key'),
         {
           startKeyClosed: 'a',
         },
       );
 
       assert.deepStrictEqual(
-        Filter.createRange(a, {value: '', inclusive: false}, 'Key'),
-        {
-          startKeyClosed: 'a',
-        },
-      );
-
-      assert.deepStrictEqual(
-        Filter.createRange(a, {value: Buffer.alloc(0), inclusive: true}, 'Key'),
+        Filter.createRange('a', {value: '', inclusive: false}, 'Key'),
         {
           startKeyClosed: 'a',
         },
@@ -242,14 +232,18 @@ describe('Bigtable/Filter', () => {
 
       assert.deepStrictEqual(
         Filter.createRange(
-          a,
-          Buffer.alloc(0) as unknown as fr.BoundData,
+          'a',
+          {value: Buffer.alloc(0), inclusive: true},
           'Key',
         ),
         {
           startKeyClosed: 'a',
         },
       );
+
+      assert.deepStrictEqual(Filter.createRange('a', Buffer.alloc(0), 'Key'), {
+        startKeyClosed: 'a',
+      });
     });
 
     it('should omit BoundData wrappers with null or undefined value', () => {
@@ -732,11 +726,10 @@ describe('Bigtable/Filter', () => {
     it('should create a value range for numeric 0 bounds', () => {
       const spy = sandbox.stub(Filter, 'createRange').returns({});
       const set = sandbox.stub(filter, 'set');
-      const zero = 0 as unknown as fr.BoundData;
 
-      filter.value({start: zero});
-      filter.value({end: zero});
-      filter.value({start: zero, end: zero});
+      filter.value({start: 0});
+      filter.value({end: 0});
+      filter.value({start: 0, end: 0});
 
       assert.deepStrictEqual(spy.args, [
         [0, undefined, 'Value'],
@@ -750,9 +743,8 @@ describe('Bigtable/Filter', () => {
     it('should not create a value range for empty bounds', () => {
       const spy = sandbox.stub(Filter, 'createRange').returns({});
       const set = sandbox.stub(filter, 'set');
-      const empty = '' as fr.BoundData;
 
-      filter.value({start: empty, end: empty});
+      filter.value({start: '', end: ''});
 
       assert.strictEqual(spy.callCount, 0);
       assert.strictEqual(set.callCount, 0);

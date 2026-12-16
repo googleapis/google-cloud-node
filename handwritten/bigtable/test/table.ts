@@ -24,6 +24,7 @@ import {ServiceError} from 'google-gax';
 import * as inst from '../src/instance';
 import {ChunkTransformer, RAW_ROW_KEY} from '../src/chunktransformer.js';
 import {Family} from '../src/family.js';
+import {BoundData, Filter} from '../src/filter.js';
 import {Mutation} from '../src/mutation.js';
 import '../src/table.js';
 import {Row} from '../src/row.js';
@@ -581,6 +582,38 @@ describe('Bigtable/Table', () => {
           },
         },
       );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(
+          Buffer.from([0x61, 0xff, 0xff]) as unknown as string,
+        ),
+        {
+          start: {
+            value: Buffer.from([0x61, 0xff, 0xff]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from('b'),
+            inclusive: false,
+          },
+        },
+      );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(
+          Buffer.from([0x61, 0xfe, 0xff]) as unknown as string,
+        ),
+        {
+          start: {
+            value: Buffer.from([0x61, 0xfe, 0xff]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from([0x61, 0xff]),
+            inclusive: false,
+          },
+        },
+      );
     });
 
     it('should omit the end bound when the prefix is empty or all 0xff bytes', () => {
@@ -618,6 +651,43 @@ describe('Bigtable/Table', () => {
             value: Buffer.from([0xff, 0xff]),
             inclusive: true,
           },
+        },
+      );
+    });
+
+    it('should produce valid RowRange bounds when wired into Filter.createRange', () => {
+      const toRowRange = (prefix: string) => {
+        const range = TableUtils.createPrefixRange(prefix);
+        return Filter.createRange(
+          range.start as BoundData,
+          range.end as BoundData,
+          'Key',
+        );
+      };
+
+      assert.deepStrictEqual(toRowRange('a\x7f'), {
+        startKeyClosed: Buffer.from([0x61, 0x7f]),
+        endKeyOpen: Buffer.from([0x61, 0x80]),
+      });
+
+      assert.deepStrictEqual(toRowRange('a\xff'), {
+        startKeyClosed: Buffer.from([0x61, 0xc3, 0xbf]),
+        endKeyOpen: Buffer.from([0x61, 0xc3, 0xc0]),
+      });
+
+      assert.deepStrictEqual(toRowRange('a\uffff'), {
+        startKeyClosed: Buffer.from([0x61, 0xef, 0xbf, 0xbf]),
+        endKeyOpen: Buffer.from([0x61, 0xef, 0xbf, 0xc0]),
+      });
+
+      assert.deepStrictEqual(toRowRange(''), {
+        startKeyClosed: Buffer.alloc(0),
+      });
+
+      assert.deepStrictEqual(
+        toRowRange(Buffer.from([0xff]) as unknown as string),
+        {
+          startKeyClosed: Buffer.from([0xff]),
         },
       );
     });
