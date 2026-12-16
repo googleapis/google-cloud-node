@@ -261,19 +261,16 @@ describe('File', () => {
       });
 
       it('should not send transport options as query parameters', async () => {
-        STORAGE.storageTransport.makeRequest = sandbox
-          .stub()
-          .callsFake((reqOpts, callback) => {
-            assert.strictEqual(reqOpts.queryParameters.responseType, undefined);
-            assert.strictEqual(
-              reqOpts.queryParameters.validateStatus,
-              undefined,
-            );
-            assert.strictEqual(reqOpts.queryParameters.userProject, 'proj');
-            callback(null, {}, {data: {}});
-            return Promise.resolve({data: {}});
-          });
+        const makeRequest = sandbox.stub().callsFake((reqOpts, callback) => {
+          assert.strictEqual(reqOpts.queryParameters.responseType, undefined);
+          assert.strictEqual(reqOpts.queryParameters.validateStatus, undefined);
+          assert.strictEqual(reqOpts.queryParameters.userProject, 'proj');
+          callback(null, {}, {data: {}});
+          return Promise.resolve({data: {}});
+        });
+        sandbox.replace(STORAGE.storageTransport, 'makeRequest', makeRequest);
         await file.delete({userProject: 'proj'});
+        assert.ok(makeRequest.calledOnce);
       });
 
       it('should return an error if the request fails', async () => {
