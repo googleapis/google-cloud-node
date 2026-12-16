@@ -1696,8 +1696,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       long:
         specifier: ^5.2.0
         version: 5.3.2
@@ -1826,8 +1826,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       google-gax:
-        specifier: ^6.12.1
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       grpc-gcp:
         specifier: ^1.0.1
         version: 1.1.1
@@ -2086,8 +2086,8 @@ importers:
         specifier: ^3.0.2
         version: 3.0.2
       google-gax:
-        specifier: ^6.18.0
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       is:
         specifier: ^3.3.0
         version: 3.3.2
@@ -2283,8 +2283,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       protobufjs:
         specifier: ^7.5.3
         version: 7.5.9
@@ -2437,8 +2437,8 @@ importers:
         specifier: 0.2.10
         version: 0.2.10
       google-gax:
-        specifier: ^6.12.1
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       lodash.groupby:
         specifier: ^4.6.0
         version: 4.6.0
@@ -2534,8 +2534,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       long:
         specifier: ^5.3.2
         version: 5.3.2
@@ -2831,8 +2831,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       google-logging-utils:
         specifier: ^2.1.0
         version: 2.1.0
@@ -3033,8 +3033,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.18.0
+        specifier: ^6.18.1
+        version: 6.18.1
       grpc-gcp:
         specifier: ^1.0.1
         version: 1.1.1
@@ -20295,6 +20295,10 @@ packages:
     resolution: {integrity: sha512-gv5OTOQ0RDINe2RaXLzYjssxi8C7HmrP+lDOZUFYEr9bXtz5NKF/HprcvjgYQRxxj9C9BA6Gk41eryZQHlcVig==}
     engines: {node: '>=22'}
 
+  google-gax@6.18.1:
+    resolution: {integrity: sha512-lERnZaz76OyOK+B6BEvTyqqUJUKtR1i4ktKalY9QCfRbW1TmrT/SbbxNHMbzjLTRA3vGbzBeEGGb8PGD/FtXxg==}
+    engines: {node: '>=22'}
+
   google-gax@6.5.0:
     resolution: {integrity: sha512-blRydUxE3Rfl+2CfzamnUUqSXgI9DkzU9FJXv9jvB0m1qX9p2k9vLhu4DGFKt7kgqhZFniGAVdBdEsEC3gmuEQ==}
     engines: {node: '>=22'}
@@ -25188,13 +25192,13 @@ snapshots:
 
   '@google-cloud/bigquery-storage-api@0.5.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/bigquery-storage-api@0.6.1':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25230,7 +25234,7 @@ snapshots:
 
   '@google-cloud/bigtable-api@0.11.1':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25294,7 +25298,7 @@ snapshots:
 
   '@google-cloud/datastore-api@0.5.1':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25306,7 +25310,7 @@ snapshots:
 
   '@google-cloud/firestore-api@0.7.1':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
       long: 5.3.2
     transitivePeerDependencies:
       - supports-color
@@ -25319,19 +25323,19 @@ snapshots:
 
   '@google-cloud/grafeas@7.1.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/logging-api@0.3.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/logging-api@0.5.1':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25349,7 +25353,7 @@ snapshots:
       extend: 3.0.2
       gcp-metadata: 9.2.2
       google-auth-library: 11.3.1
-      google-gax: 6.18.0
+      google-gax: 6.18.1
       long: 5.3.2
       on-finished: 2.4.1
       pumpify: 2.0.1
@@ -25371,7 +25375,7 @@ snapshots:
       extend: 3.0.2
       gcp-metadata: 9.2.2
       google-auth-library: 11.3.1
-      google-gax: 6.18.0
+      google-gax: 6.18.1
       long: 5.3.2
       on-finished: 2.4.1
       pumpify: 2.0.1
@@ -25381,7 +25385,7 @@ snapshots:
 
   '@google-cloud/monitoring@6.0.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25455,13 +25459,13 @@ snapshots:
 
   '@google-cloud/pubsub-api@0.3.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/pubsub-api@0.7.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25478,7 +25482,7 @@ snapshots:
       arrify: 2.0.1
       extend: 3.0.2
       google-auth-library: 11.3.1
-      google-gax: 6.18.0
+      google-gax: 6.18.1
       google-logging-utils: 2.3.0
       heap-js: 2.7.1
       is-stream-ended: 0.1.4
@@ -25490,20 +25494,20 @@ snapshots:
 
   '@google-cloud/spanner-api@0.3.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
     optional: true
 
   '@google-cloud/spanner-api@0.4.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/spanner-api@0.5.0':
     dependencies:
-      google-gax: 6.18.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25531,7 +25535,7 @@ snapshots:
       duplexify: 4.1.3
       extend: 3.0.2
       google-auth-library: 11.3.1
-      google-gax: 6.18.0
+      google-gax: 6.18.1
       grpc-gcp: 1.1.1
       lodash.snakecase: 4.1.1
       protobufjs: 7.5.9
@@ -30541,7 +30545,7 @@ snapshots:
       '@babel/core': 7.29.6
       '@babel/template': 7.29.7
       '@babel/traverse': 7.27.7
-      google-gax: 6.18.0
+      google-gax: 6.18.1
       google-proto-files: 6.1.0
       protobufjs-cli: 1.3.3(protobufjs@8.8.0)
       uglify-js: 3.19.3
@@ -30915,6 +30919,22 @@ snapshots:
       - supports-color
 
   google-gax@6.18.0:
+    dependencies:
+      '@grpc/grpc-js': 1.14.5
+      '@grpc/proto-loader': 0.8.1
+      '@opentelemetry/api': 1.9.1
+      duplexify: 4.1.3
+      google-auth-library: 11.3.1
+      google-logging-utils: 2.3.0
+      node-fetch: 3.3.2
+      object-hash: 3.0.0
+      proto3-json-serializer: 4.1.0
+      protobufjs: 7.5.9
+      retry-request: 9.1.0
+    transitivePeerDependencies:
+      - supports-color
+
+  google-gax@6.18.1:
     dependencies:
       '@grpc/grpc-js': 1.14.5
       '@grpc/proto-loader': 0.8.1

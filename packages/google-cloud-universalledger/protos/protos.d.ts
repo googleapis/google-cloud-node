@@ -2774,7 +2774,9 @@ export namespace google {
                 enum KeyFormat {
                     KEY_FORMAT_UNSPECIFIED = 0,
                     KEY_FORMAT_TINK_WIRE_FORMAT = 1,
-                    KEY_FORMAT_PEM_EC_P256_SHA256 = 2
+                    KEY_FORMAT_PEM_EC_P256_SHA256 = 2,
+                    KEY_FORMAT_PEM_ML_DSA44 = 5,
+                    KEY_FORMAT_PEM_ML_DSA65 = 6
                 }
 
                 /** Properties of a SettlementRequest. */

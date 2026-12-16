@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v1.0.0...admanager-v2.0.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **admanager:** Removes deprecated AdBreakService/LiveStreamEvent protos, *AndOverbook* and BatchRejectChildPublishers RPCs, deprecated ID fields, renames overbookingAllowed to allowOverbook, and marks TemplateCreativeDetails.creative_template as required (from #10129).
+
+### Features
+
+* **admanager:** Remove deprecated AdBreakService, *AndOverbook* methods and fields ([b3e0842](https://github.com/googleapis/google-cloud-node/commit/b3e084234a76d386d5ce1de35866ec40e2f55922))
+* Update API sources and regenerate ([#10129](https://github.com/googleapis/google-cloud-node/issues/10129)) ([8fb0eda](https://github.com/googleapis/google-cloud-node/commit/8fb0edae864917bfcf016f2477c4d27d86450c18))
+
 ## [1.0.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.17.0...admanager-v1.0.0) (2026-12-14)
 
 
