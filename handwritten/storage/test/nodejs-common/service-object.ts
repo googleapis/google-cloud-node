@@ -280,6 +280,52 @@ describe('ServiceObject', () => {
       assert.strictEqual(apiResponse, response);
     });
 
+    it('should respect ignoreNotFound option when 404 is a numeric string on err.code', async () => {
+      const response = {status: 404} as GaxiosResponse;
+      const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
+      error.code = '404';
+      assert.strictEqual(error.status, undefined);
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.reject(error);
+        });
+
+      const [apiResponse] = await serviceObject.delete({ignoreNotFound: true});
+      assert.strictEqual(apiResponse, response);
+    });
+
+    it('should invoke callback only once when makeRequest invokes callback and rejects', async () => {
+      const response = {status: 404} as GaxiosResponse;
+      const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
+      error.code = 404;
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.reject(error);
+        });
+
+      let callCount = 0;
+      let receivedErr: Error | null | undefined;
+      let receivedResp: GaxiosResponse | undefined;
+
+      serviceObject.delete({ignoreNotFound: true}, (err, apiResponse) => {
+        callCount++;
+        receivedErr = err;
+        receivedResp = apiResponse;
+      });
+
+      await new Promise<void>(resolve => setImmediate(resolve));
+
+      assert.strictEqual(callCount, 1);
+      assert.strictEqual(receivedErr, null);
+      assert.strictEqual(receivedResp, response);
+    });
+
     it('should propagate other then 404 error', done => {
       const options = {ignoreNotFound: true};
       const error = new GaxiosError('406', {} as GaxiosOptionsPrepared);
@@ -375,6 +421,26 @@ describe('ServiceObject', () => {
       sandbox.stub(serviceObject, 'get').callsArgWith(1, error);
       const [exists] = await serviceObject.exists();
       assert.strictEqual(exists, false);
+    });
+
+    it('should resolve false if 404 is a numeric string on err.code', async () => {
+      const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
+      error.code = '404';
+      assert.strictEqual(error.status, undefined);
+      sandbox.stub(serviceObject, 'get').callsArgWith(1, error);
+      const [exists] = await serviceObject.exists();
+      assert.strictEqual(exists, false);
+    });
+
+    it('should propagate error if err.code is a non-numeric string', async () => {
+      const error = new GaxiosError('network', {} as GaxiosOptionsPrepared);
+      error.code = 'ECONNRESET';
+      assert.strictEqual(error.status, undefined);
+      sandbox.stub(serviceObject, 'get').callsArgWith(1, error);
+      await assert.rejects(
+        () => serviceObject.exists(),
+        err => err === error,
+      );
     });
 
     it('should execute callback with error if not 404', async done => {
@@ -715,6 +781,35 @@ describe('ServiceObject', () => {
         assert.ifError(err);
         assert.strictEqual(metadata, apiResponse);
       });
+    });
+
+    it('should invoke callback only once when makeRequest invokes callback and rejects', async () => {
+      const response = {status: 500} as GaxiosResponse;
+      const error = new GaxiosError('500', {} as GaxiosOptionsPrepared);
+      error.code = 500;
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.reject(error);
+        });
+
+      let callCount = 0;
+      let receivedErr: GaxiosError | null | undefined;
+      let receivedResp: GaxiosResponse | undefined;
+
+      serviceObject.getMetadata({}, (err, _metadata, apiResponse) => {
+        callCount++;
+        receivedErr = err;
+        receivedResp = apiResponse;
+      });
+
+      await new Promise<void>(resolve => setImmediate(resolve));
+
+      assert.strictEqual(callCount, 1);
+      assert.strictEqual(receivedErr, error);
+      assert.strictEqual(receivedResp, response);
     });
   });
 

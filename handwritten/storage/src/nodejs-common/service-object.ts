@@ -44,16 +44,22 @@ interface ErrorWithStatus {
   code?: number | string;
 }
 
-function getErrorStatus(err: unknown): number | string | undefined {
+function getErrorStatus(err: unknown): number | undefined {
   if (!err || typeof err !== 'object') {
     return undefined;
   }
   const errorWithStatus = err as ErrorWithStatus;
-  return (
+  const status =
     errorWithStatus.response?.status ??
     errorWithStatus.status ??
-    errorWithStatus.code
-  );
+    errorWithStatus.code;
+  if (typeof status === 'number') {
+    return Number.isFinite(status) ? status : undefined;
+  }
+  if (typeof status === 'string' && /^\d+$/.test(status)) {
+    return Number(status);
+  }
+  return undefined;
 }
 
 export type GetMetadataOptions = object;
