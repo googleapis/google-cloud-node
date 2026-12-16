@@ -4,6 +4,13 @@
 
 [1]: https://www.npmjs.com/package/nodejs-translate?activeTab=versions
 
+## [10.4.1](https://github.com/googleapis/google-cloud-node/compare/translate-v10.4.0...translate-v10.4.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **translate:** Resolve and forward universeDomain in v2.Translate ([5f42080](https://github.com/googleapis/google-cloud-node/commit/5f42080a93055c23cc12c79eaf3ad2cb12fec96c))
+
 ## [10.4.0](https://github.com/googleapis/google-cloud-node/compare/translate-v10.3.0...translate-v10.4.0) (2026-12-07)
 
 
