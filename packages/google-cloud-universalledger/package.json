@@ -1,6 +1,6 @@
 {
   "name": "@google-cloud/universalledger",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Universalledger client for Node.js",
   "repository": {
     "type": "git",
