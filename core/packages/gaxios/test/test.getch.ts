@@ -12,6 +12,8 @@
 // limitations under the License.
 
 import assert from 'assert';
+import http from 'http';
+import {AddressInfo} from 'net';
 import nock from 'nock';
 import {createSandbox, fake} from 'sinon';
 import stream, {Readable} from 'stream';
@@ -365,16 +367,151 @@ describe('🥁 configuration options', () => {
     }
   });
 
-  it('should support redirects by default', async () => {
+  it('should disallow redirects by default without retrying', async () => {
+    const scope = nock(url)
+      .get('/')
+      .reply(302, undefined, {location: 'https://other.example.com/foo'});
+    const targetScope = nock('https://other.example.com')
+      .get('/foo')
+      .reply(200, {leaked: true});
+
+    await assert.rejects(
+      request({
+        url,
+        retry: true,
+        headers: {'x-goog-api-key': 'secret-api-key'},
+      }),
+      (err: GaxiosError) => {
+        assert(err instanceof GaxiosError);
+        assert.strictEqual(err.status, 302);
+        assert.strictEqual(err.config.retryConfig?.currentRetryAttempt, 0);
+        assert(!err.message.includes('other.example.com'));
+        return true;
+      },
+    );
+    scope.done();
+    assert.strictEqual(targetScope.isDone(), false);
+  });
+
+  it('should allow opting in to redirects with redirect: follow', async () => {
     const body = {hello: '🌎'};
     const scopes = [
       nock(url).get('/foo').reply(200, body),
       nock(url).get('/').reply(302, undefined, {location: '/foo'}),
     ];
-    const res = await request({url});
+    const res = await request({url, redirect: 'follow'});
     scopes.forEach(x => x.done());
     assert.deepStrictEqual(res.data, body);
     assert.strictEqual(res.url, `${url}/foo`);
+  });
+
+  it('should allow 304 and 308 responses when validateStatus permits them without following Location', async () => {
+    for (const status of [304, 308]) {
+      const originScope = nock(url).put('/upload').reply(status, '', {
+        location: 'https://other.example.com/upload',
+        range: 'bytes=0-10',
+      });
+      const targetScope = nock('https://other.example.com')
+        .put('/upload')
+        .reply(200, {leaked: true});
+
+      const res = await request({
+        url: `${url}/upload`,
+        method: 'PUT',
+        validateStatus: s => s === status,
+      });
+      originScope.done();
+      assert.strictEqual(targetScope.isDone(), false);
+      assert.strictEqual(res.status, status);
+      assert.strictEqual(res.headers.get('range'), 'bytes=0-10');
+    }
+  });
+
+  it('should reject 3xx redirects against real loopback servers without contacting target', async () => {
+    let originHits = 0;
+    let targetHits = 0;
+    let currentStatus = 302;
+    let targetOrigin = '';
+
+    const targetServer = http.createServer((req, res) => {
+      targetHits++;
+      req.resume();
+      res.writeHead(200, {
+        'content-type': 'application/json',
+        connection: 'close',
+      });
+      res.end(JSON.stringify({leaked: true}));
+    });
+    const originServer = http.createServer((req, res) => {
+      originHits++;
+      req.resume();
+      res.writeHead(currentStatus, {
+        location: `${targetOrigin}/exfil`,
+        connection: 'close',
+      });
+      res.end();
+    });
+
+    await Promise.all([
+      new Promise<void>(resolve =>
+        targetServer.listen(0, '127.0.0.1', resolve),
+      ),
+      new Promise<void>(resolve =>
+        originServer.listen(0, '127.0.0.1', resolve),
+      ),
+    ]);
+    targetOrigin = `http://127.0.0.1:${(targetServer.address() as AddressInfo).port}`;
+    const originBase = `http://127.0.0.1:${(originServer.address() as AddressInfo).port}`;
+
+    const prevNoProxy = process.env.NO_PROXY;
+    process.env.NO_PROXY = '127.0.0.1';
+    nock.enableNetConnect('127.0.0.1');
+    try {
+      for (const status of [301, 302, 303, 307, 308]) {
+        originHits = 0;
+        targetHits = 0;
+        currentStatus = status;
+
+        await assert.rejects(
+          request({
+            url: `${originBase}/resource`,
+            method: status === 307 || status === 308 ? 'POST' : 'GET',
+            data:
+              status === 307 || status === 308
+                ? 'refresh_token=secret'
+                : undefined,
+            headers: {
+              'x-goog-api-key': 'secret-api-key',
+              'x-goog-encryption-key': 'csek-secret',
+            },
+            noProxy: ['127.0.0.1'],
+            retry: true,
+          }),
+          (err: GaxiosError) => {
+            assert(err instanceof GaxiosError);
+            assert.strictEqual(err.status, status);
+            assert.strictEqual(err.config.retryConfig?.currentRetryAttempt, 0);
+            assert(!err.message.includes(targetOrigin));
+            return true;
+          },
+        );
+        assert.strictEqual(originHits, 1);
+        assert.strictEqual(targetHits, 0);
+      }
+    } finally {
+      if (prevNoProxy === undefined) {
+        delete process.env.NO_PROXY;
+      } else {
+        process.env.NO_PROXY = prevNoProxy;
+      }
+      nock.disableNetConnect();
+      originServer.closeAllConnections?.();
+      targetServer.closeAllConnections?.();
+      await Promise.all([
+        new Promise<void>(resolve => originServer.close(() => resolve())),
+        new Promise<void>(resolve => targetServer.close(() => resolve())),
+      ]);
+    }
   });
 
   it('should allow overriding the adapter', async () => {
