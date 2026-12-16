@@ -642,28 +642,19 @@ function clientOptionUniverseDomains(
 }
 
 /**
- * Returns any explicit universe domain overrides configured for a `Compute`
- * client via `googleAuth.clientOptions` or a non-default `client.universeDomain`.
- * Default `Compute` credentials report `DEFAULT_UNIVERSE` without querying the
- * metadata server, so `DEFAULT_UNIVERSE` on `client.universeDomain` is skipped.
+ * Returns a non-default `client.universeDomain` configured on a `Compute`
+ * client. Default `Compute` credentials report `DEFAULT_UNIVERSE` without
+ * querying the metadata server, so `DEFAULT_UNIVERSE` is skipped.
  *
- * @param googleAuth The auth object holding optional `clientOptions`.
  * @param client The `Compute` auth client.
  */
-function universeDomainsOfCompute(
-  googleAuth: GoogleAuthWithClientOptions | undefined,
+function universeDomainOfCompute(
   client: {universeDomain?: unknown} | undefined,
-): Array<string | undefined> {
-  const [universeDomain, universeDomainSnake] =
-    clientOptionUniverseDomains(googleAuth);
-  return [
-    universeDomain,
-    universeDomainSnake,
-    typeof client?.universeDomain === 'string' &&
+): string | undefined {
+  return typeof client?.universeDomain === 'string' &&
     client.universeDomain !== DEFAULT_UNIVERSE
-      ? client.universeDomain
-      : undefined,
-  ];
+    ? client.universeDomain
+    : undefined;
 }
 
 /**
@@ -725,9 +716,8 @@ export async function assertUniverseDomain(
   const isVm = isA(client, Compute);
   const found = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
-    ...(isVm
-      ? universeDomainsOfCompute(googleAuth, client)
-      : [...clientOptionUniverseDomains(googleAuth), client?.universeDomain]),
+    ...clientOptionUniverseDomains(googleAuth),
+    isVm ? universeDomainOfCompute(client) : client?.universeDomain,
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
   if (found !== undefined) {
     const customEndpointHint = options?.showCustomEndpointHint
