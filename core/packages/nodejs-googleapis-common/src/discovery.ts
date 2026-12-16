@@ -24,54 +24,82 @@ export type EndpointCreator = (options: GlobalOptions, google: {}) => Endpoint;
 
 const readFile = util.promisify(fs.readFile);
 
-const DISCOVERY_REQUEST_OPTION_KEYS = new Set<string>([
+// Compile-time exhaustive map of options owned by GlobalOptions, MethodOptions,
+// and GaxiosOptions so adding or renaming a property fails compilation until
+// this split is updated. `'key'` is intentionally excluded because it is
+// ambiguous between an mTLS private key and a Discovery API key query param
+// (handled in `discoverAPI` only when `cert` is also provided).
+const GOOGLEAPIS_AND_GAXIOS_OPTION_KEYS: Record<
+  Exclude<keyof GlobalOptions, keyof RequestInit | 'key'>,
+  true
+> = {
   // GlobalOptions
-  'auth',
-  'universeDomain',
-  'universe_domain',
+  auth: true,
+  universeDomain: true,
+  universe_domain: true,
   // MethodOptions
-  'apiVersion',
-  'rootUrl',
-  'http2',
-  'userAgentDirectives',
-  // GaxiosOptions / RequestInit
-  'adapter',
-  'agent',
-  'baseURL',
-  'body',
-  'cache',
-  'cert',
-  'credentials',
-  'data',
-  'errorRedactor',
-  'fetchImplementation',
-  'follow',
-  'headers',
-  'integrity',
-  'keepalive',
-  'maxContentLength',
-  'maxRedirects',
-  'method',
-  'mode',
-  'multipart',
-  'noProxy',
-  'onUploadProgress',
-  'params',
-  'paramsSerializer',
-  'proxy',
-  'redirect',
-  'referrer',
-  'referrerPolicy',
-  'responseType',
-  'retry',
-  'retryConfig',
-  'signal',
-  'size',
-  'timeout',
-  'url',
-  'validateStatus',
+  apiVersion: true,
+  rootUrl: true,
+  http2: true,
+  userAgentDirectives: true,
+  // GaxiosOptions
+  adapter: true,
+  agent: true,
+  baseURL: true,
+  cert: true,
+  data: true,
+  errorRedactor: true,
+  fetchImplementation: true,
+  follow: true,
+  maxContentLength: true,
+  maxRedirects: true,
+  multipart: true,
+  noProxy: true,
+  onUploadProgress: true,
+  params: true,
+  paramsSerializer: true,
+  proxy: true,
+  responseType: true,
+  retry: true,
+  retryConfig: true,
+  size: true,
+  timeout: true,
+  url: true,
+  validateStatus: true,
+};
+
+// Standard Fetch RequestInit keys (Partial so browser-only DOM fields added in
+// future TypeScript or @types/node upgrades do not break compilation).
+const FETCH_INIT_OPTION_KEYS: Partial<Record<keyof RequestInit, true>> = {
+  body: true,
+  cache: true,
+  credentials: true,
+  headers: true,
+  integrity: true,
+  keepalive: true,
+  method: true,
+  mode: true,
+  redirect: true,
+  referrer: true,
+  referrerPolicy: true,
+  signal: true,
+};
+
+const DISCOVERY_REQUEST_OPTION_KEYS = new Set<string>([
+  ...Object.keys(GOOGLEAPIS_AND_GAXIOS_OPTION_KEYS),
+  ...Object.keys(FETCH_INIT_OPTION_KEYS),
 ]);
 
+/**
+ * Rewrites `googleapis.com` and `*.googleapis.com` discovery URLs when
+ * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` is set to a non-default universe.
+ *
+ * The string-URL paths in `discoverAPI` and `discoverAllAPIs` call
+ * `this.transporter.request()` directly rather than `createAPIRequest()`, so
+ * they bypass `apirequest.ts`'s universe-domain rewrite and need this helper.
+ * Non-Google hosts and non-URL inputs (such as local file paths) are returned
+ * unchanged.
+ */
 function applyEnvUniverseDomain(discoveryUrl: string): string {
   const universeDomainEnvVar =
     typeof process === 'object' && typeof process.env === 'object'
