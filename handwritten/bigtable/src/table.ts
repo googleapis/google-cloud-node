@@ -379,15 +379,15 @@ export class Table extends TabularApiSurface {
    *
    * @example
    * ```
-   * const {Table} = require('@google-cloud/bigtable');
-   * Table.createPrefixRange('start');
+   * const {Bigtable} = require('@google-cloud/bigtable');
+   * const bigtable = new Bigtable();
+   * const instance = bigtable.instance('my-instance');
+   * const table = instance.table('prezzy');
+   * table.createPrefixRange('start');
    * // => {
-   * //   start: {
-   * //     value: Buffer.from('start'),
-   * //     inclusive: true
-   * //   },
+   * //   start: 'start',
    * //   end: {
-   * //     value: Buffer.from('staru'),
+   * //     value: 'staru',
    * //     inclusive: false
    * //   }
    * // }
