@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/nodejs-googleapis-common?activeTab=versions
 
+## [9.4.2](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.1...googleapis-common-v9.4.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **googleapis-common:** Preserve rootUrl on media uploads and rewrite bare googleapis.com ([#10105](https://github.com/googleapis/google-cloud-node/issues/10105)) ([7e2fe3d](https://github.com/googleapis/google-cloud-node/commit/7e2fe3d740f1439bc4f43cb8fec5bebca3f92c49))
+
 ## [9.4.1](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.0...googleapis-common-v9.4.1) (2026-12-14)
 
 
