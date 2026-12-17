@@ -232,8 +232,8 @@ For methods that pass the transport response through directly, `apiResponse` now
 
 - **`Storage`**: `getBuckets`, `getHmacKeys`, `getServiceAccount`
 - **`Bucket`**: `createChannel`, `createNotification`, `delete`, `getFiles`, `getMetadata`, `getNotifications`, `setMetadata` _(as the 2nd tuple element / 3rd callback argument, including wrappers that delegate to `setMetadata`)_
-- **`File`**: `copy`, `delete`, `getMetadata`, `move`, `moveFileAtomic`, `rename`, `rotateEncryptionKey`, `setMetadata` _(as the 2nd tuple element / 3rd callback argument, including `makePrivate`)_, `setStorageClass`
-- **`Acl`**: `get`
+- **`File`**: `copy`, `delete`, `getExpirationDate` _(as the 2nd tuple element / 3rd callback argument)_, `getMetadata`, `move`, `moveFileAtomic`, `rename`, `rotateEncryptionKey`, `setMetadata` _(as the 2nd tuple element / 3rd callback argument, including `makePrivate`)_, `setStorageClass`
+- **`Acl`**: `delete` _(on empty `204` responses)_, `get`
 - **`Iam`**: `getPolicy`, `setPolicy`, `testPermissions`
 - **`Channel`**: `stop`
 - **`HmacKey`**: `delete`, `getMetadata`, `setMetadata` _(as the 2nd tuple element / 3rd callback argument)_

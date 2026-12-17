@@ -529,6 +529,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
    * @param {object=} options - Configuration options.
    * @param {function=} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
+   * @param {object} callback.metadata - The metadata for this object.
    * @param {object} callback.apiResponse - The full HTTP API response, with
    *     payload properties nested under `apiResponse.data`.
    */

@@ -377,6 +377,7 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
    * @param {object=} options - Configuration options.
    * @param {function=} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
+   * @param {object} callback.metadata - The metadata for this object.
    * @param {object} callback.apiResponse - The full HTTP API response, with
    *     payload properties nested under `apiResponse.data`.
    */
