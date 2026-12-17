@@ -158,6 +158,17 @@ export class StorageTransport {
     this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
   }
 
+  /**
+   * Executes an authenticated HTTP request to the Cloud Storage API.
+   *
+   * Error contract:
+   * - Without `callback` (`makeRequest<T>(reqOpts)`): resolves
+   *   `Promise<GaxiosResponse<T>>` and rejects on setup or request errors.
+   * - With `callback` (`makeRequest<T>(reqOpts, callback)`): invokes
+   *   `callback(err, data, resp)` once and resolves `Promise<void>` on setup,
+   *   request, or metadata-decoration errors (only rejecting if `callback`
+   *   itself throws).
+   */
   makeRequest<T>(reqOpts: StorageRequestOptions): Promise<GaxiosResponse<T>>;
   makeRequest<T>(
     reqOpts: StorageRequestOptions,
@@ -399,27 +410,63 @@ export class StorageTransport {
   // Helper to enrich GaxiosError objects with legacy ApiError properties
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   #decorateError(err: any) {
-    if (err && typeof err === 'object') {
-      const code = err.response?.status || err.status || err.code;
-      if (code !== undefined) {
-        err.code = code;
-      }
-      if (err.response?.data?.error) {
-        const apiError = err.response.data.error;
-        if (typeof apiError === 'string') {
-          err.message = apiError;
-        } else if (apiError && typeof apiError === 'object') {
-          if (typeof apiError.message === 'string') {
-            err.message = apiError.message;
-          } else if (apiError.message && typeof apiError.message === 'object') {
-            err.message =
-              apiError.message.error?.message ||
-              apiError.message.message ||
-              JSON.stringify(apiError.message);
+    try {
+      if (err && typeof err === 'object') {
+        const code = err.response?.status || err.status || err.code;
+        if (code !== undefined && err.code !== code) {
+          try {
+            err.code = code;
+          } catch {
+            // Best-effort enrichment for read-only/frozen error objects.
           }
-          if (apiError.errors) err.errors = apiError.errors;
+        }
+        if (err.response?.data?.error) {
+          const apiError = err.response.data.error;
+          let message: string | undefined;
+          if (typeof apiError === 'string') {
+            message = apiError;
+          } else if (apiError && typeof apiError === 'object') {
+            if (typeof apiError.message === 'string') {
+              message = apiError.message;
+            } else if (
+              apiError.message &&
+              typeof apiError.message === 'object'
+            ) {
+              if (apiError.message.error?.message) {
+                message = apiError.message.error.message;
+              } else if (apiError.message.message) {
+                message = apiError.message.message;
+              } else {
+                try {
+                  message = JSON.stringify(apiError.message);
+                } catch {
+                  try {
+                    message = String(apiError.message);
+                  } catch {
+                    // Leave err.message unchanged for non-stringifiable objects.
+                  }
+                }
+              }
+            }
+            if (apiError.errors) {
+              try {
+                err.errors = apiError.errors;
+              } catch {
+                // Best-effort enrichment for read-only/frozen error objects.
+              }
+            }
+          }
+          if (message !== undefined) {
+            try {
+              err.message = message;
+            } catch {
+              // Best-effort enrichment for read-only/frozen error objects.
+            }
+          }
         }
       }
+    } catch {
+      // Best-effort enrichment; never suppress the original failure.
     }
     return err;
   }

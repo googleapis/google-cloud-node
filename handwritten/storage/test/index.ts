@@ -2734,66 +2734,104 @@ describe('Storage', () => {
   });
 
   describe('callback invocation count on failed requests (issue #10061)', () => {
-    it('should invoke callbacks once on HTTP 404 without unhandled rejections', async () => {
-      const unhandledRejections: unknown[] = [];
-      const onUnhandledRejection = (reason: unknown) => {
-        unhandledRejections.push(reason);
-      };
-      process.on('unhandledRejection', onUnhandledRejection);
+    const createFailingStorage = () => {
+      const storageInstance = new Storage({
+        projectId: 'test-project',
+        apiEndpoint: 'http://127.0.0.1:12345',
+        universeDomain: DEFAULT_UNIVERSE,
+        retryOptions: {autoRetry: false},
+        authClient: new GoogleAuth({authClient: new PassThroughClient()}),
+      });
+      storageInstance.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+        async () =>
+          new Response(
+            JSON.stringify({error: {code: 404, message: 'Not Found'}}),
+            {
+              status: 404,
+              headers: {'content-type': 'application/json'},
+            },
+          );
+      return storageInstance;
+    };
 
-      try {
-        const storageInstance = new Storage({
-          projectId: 'test-project',
-          apiEndpoint: 'http://127.0.0.1:12345',
-          universeDomain: DEFAULT_UNIVERSE,
-          retryOptions: {autoRetry: false},
-          authClient: new GoogleAuth({authClient: new PassThroughClient()}),
+    const invokeOnce = async (
+      run: (cb: (err?: Error | null) => void) => void,
+    ) => {
+      let calls = 0;
+      let capturedErr: (Error & {code?: number}) | null | undefined;
+      await new Promise<void>(resolve => {
+        run(err => {
+          calls++;
+          capturedErr = err;
+          resolve();
         });
-        storageInstance.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-          async () =>
-            new Response(
-              JSON.stringify({error: {code: 404, message: 'Not Found'}}),
-              {
-                status: 404,
-                headers: {'content-type': 'application/json'},
-              },
-            );
-        const bucketInstance = storageInstance.bucket('my-bucket');
+      });
+      await new Promise<void>(resolve => setImmediate(resolve));
+      return {calls, capturedErr};
+    };
 
-        const invokeOnce = async (
-          run: (cb: (err?: Error | null) => void) => void,
-        ) => {
-          let calls = 0;
-          let capturedErr: (Error & {code?: number}) | null | undefined;
-          await new Promise<void>(resolve => {
-            run(err => {
-              calls++;
-              capturedErr = err;
-              resolve();
-            });
-          });
-          return {calls, capturedErr};
-        };
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
 
-        const bucketGet = await invokeOnce(cb => bucketInstance.get(cb));
-        const getBuckets = await invokeOnce(cb =>
-          storageInstance.getBuckets(cb),
-        );
-        const getFiles = await invokeOnce(cb => bucketInstance.getFiles(cb));
-        const getPolicy = await invokeOnce(cb =>
-          bucketInstance.iam.getPolicy(cb),
-        );
-        await new Promise<void>(resolve => setImmediate(resolve));
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
 
-        for (const result of [bucketGet, getBuckets, getFiles, getPolicy]) {
-          assert.strictEqual(result.calls, 1);
-          assert.strictEqual(result.capturedErr?.message, 'Not Found');
-        }
-        assert.strictEqual(bucketGet.capturedErr?.code, 404);
-        assert.strictEqual(unhandledRejections.length, 0);
-      } finally {
-        process.off('unhandledRejection', onUnhandledRejection);
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    it('should invoke callbacks once on HTTP 404 without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const bucketInstance = storageInstance.bucket('my-bucket');
+
+      const bucketGet = await invokeOnce(cb => bucketInstance.get(cb));
+      const getBuckets = await invokeOnce(cb => storageInstance.getBuckets(cb));
+      const getFiles = await invokeOnce(cb => bucketInstance.getFiles(cb));
+      const getPolicy = await invokeOnce(cb =>
+        bucketInstance.iam.getPolicy(cb),
+      );
+
+      for (const result of [bucketGet, getBuckets, getFiles, getPolicy]) {
+        assert.strictEqual(result.calls, 1);
+        assert.strictEqual(result.capturedErr?.message, 'Not Found');
       }
+      assert.strictEqual(bucketGet.capturedErr?.code, 404);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should emit error once on failed file.createReadStream without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const fileInstance = storageInstance.bucket('my-bucket').file('test.txt');
+
+      const readStreamResult = await invokeOnce(cb => {
+        const readStream = fileInstance.createReadStream();
+        readStream.on('error', cb);
+        readStream.resume();
+      });
+
+      assert.strictEqual(readStreamResult.calls, 1);
+      assert.strictEqual(readStreamResult.capturedErr?.code, 404);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should emit error once on failed file.createWriteStream({resumable: false}) without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const fileInstance = storageInstance.bucket('my-bucket').file('test.txt');
+
+      const writeStreamResult = await invokeOnce(cb => {
+        const writeStream = fileInstance.createWriteStream({resumable: false});
+        writeStream.on('error', cb);
+        writeStream.end('hello');
+      });
+
+      assert.strictEqual(writeStreamResult.calls, 1);
+      assert.strictEqual(writeStreamResult.capturedErr?.code, 404);
+      assert.strictEqual(writeStreamResult.capturedErr?.message, 'Not Found');
+      assert.strictEqual(unhandledRejections.length, 0);
     });
   });
 });
