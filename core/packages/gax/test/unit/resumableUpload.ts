@@ -295,7 +295,7 @@ describe('resumable upload', () => {
       const command = commandOf(opts);
       if (command === 'start') {
         return resumableUploadResponse(200, {
-          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-url': 'https://example.com:8443/upload/session-123',
           'x-goog-upload-status': 'active',
         });
       }
@@ -2248,10 +2248,12 @@ describe('resumable upload', () => {
     }
   });
 
-  it('validates server-returned uploadUrl scheme, host, and credentials', async () => {
+  it('validates server-returned uploadUrl scheme, host, port, and credentials', async () => {
     const badUrls = [
       'http://example.com/upload/session-123',
       'file:///etc/passwd',
+      'blob:https://example.com/upload/session-123',
+      'https://example.com:8443/upload/session-123',
       'https://evil.com/upload/session-123',
       'https://example.com.evil.com/upload/session-123',
       'https://user:pass@example.com/upload/session-123',
@@ -2314,6 +2316,45 @@ describe('resumable upload', () => {
       }),
       (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
     );
+
+    const normalizedRequests: MockRequestOptions[] = [];
+    const normalizedAuth = mockAuth(async opts => {
+      normalizedRequests.push(opts);
+      const command = commandOf(opts);
+      if (command === 'start') {
+        // Omit x-goog-upload-status so sendStart() also runs queryOffset().
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url':
+            '\x00https://EXAMPLE.COM:443/upload/session-123\x01',
+        });
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '0',
+        });
+      }
+      return resumableUploadResponse(
+        200,
+        {'x-goog-upload-status': 'final'},
+        JSON.stringify({name: 'normalized-ok'}),
+      );
+    });
+    const normalizedHelper = new gax.ResumableUploadSession(
+      buildContext(normalizedAuth),
+    );
+    await normalizedHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+    });
+    assert.strictEqual(normalizedHelper.uploadUrl, SESSION_URL);
+    assert.deepStrictEqual(await normalizedHelper.finished(), {
+      name: 'normalized-ok',
+    });
+    assert.deepStrictEqual(
+      normalizedRequests.slice(1).map(r => r.url),
+      [SESSION_URL, SESSION_URL],
+    );
   });
 
   it('validates resumeUrl and configured endpoint before sending requests', async () => {
@@ -2327,6 +2368,7 @@ describe('resumable upload', () => {
       '/upload/session-123',
       'http://127.0.0.1:63981/upload/session-123',
       'file:///etc/passwd',
+      'blob:https://127.0.0.1:63981/upload/session-123',
       'https://localhost:65101/upload/session-123',
       'https://127.0.0.1:65101/upload/session-123',
       'https://evil.com/upload/session-123',
@@ -2377,7 +2419,9 @@ describe('resumable upload', () => {
       assert.strictEqual(auth.request.callCount, 0);
     }
 
+    const okRequests: MockRequestOptions[] = [];
     const okAuth = mockAuth(async opts => {
+      okRequests.push(opts);
       if (commandOf(opts) === 'query') {
         return resumableUploadResponse(200, {
           'x-goog-upload-status': 'active',
@@ -2394,9 +2438,14 @@ describe('resumable upload', () => {
     await okHelper.start({
       uploadSource: bufferSource(Buffer.alloc(16)).source,
       chunkSize: GRANULARITY,
-      resumeUrl: 'https://example.com:443/upload/session-123',
+      resumeUrl: '\x00https://EXAMPLE.COM:443/upload/session-123\x01',
     });
+    assert.strictEqual(okHelper.uploadUrl, SESSION_URL);
     assert.deepStrictEqual(await okHelper.finished(), {name: 'resumed-ok'});
+    assert.deepStrictEqual(
+      okRequests.map(r => r.url),
+      [SESSION_URL, SESSION_URL],
+    );
   });
 
   it('rejects stub-gated resumable upload calls without unhandled rejections', async () => {

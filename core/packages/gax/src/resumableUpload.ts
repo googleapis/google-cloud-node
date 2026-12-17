@@ -562,17 +562,17 @@ export class ResumableUploadSession {
     try {
       await this.validateUniverseDomain();
       if (params.resumeUrl !== undefined) {
-        this.validateUrl(params.resumeUrl, true);
+        const resumeUrl = this.validateUrl(params.resumeUrl);
         this.state_ = ResumableUploadState.RECOVERY;
-        const queried = await this.queryOffset(params.resumeUrl);
-        this.uploadUrl_ = params.resumeUrl;
+        const queried = await this.queryOffset(resumeUrl);
+        this.uploadUrl_ = resumeUrl;
         this.committedBytes_ = queried.offset;
         this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
           params.chunkSize,
           queried.granularity,
         );
         this.reportProgress();
-        sessionUrl = params.resumeUrl;
+        sessionUrl = resumeUrl;
         finalResponse = queried.finalResponse;
       } else {
         this.state_ = ResumableUploadState.STARTING;
@@ -728,14 +728,14 @@ export class ResumableUploadSession {
       -1,
       startHeaders,
     );
-    const uploadUrl = response.headers.get(UPLOAD_URL_HEADER);
-    if (!uploadUrl) {
+    const rawUploadUrl = response.headers.get(UPLOAD_URL_HEADER);
+    if (!rawUploadUrl) {
       throw new Category3Error(
         'The resumable upload start response did not include a ' +
           `${UPLOAD_URL_HEADER} header.`,
       );
     }
-    this.validateUrl(uploadUrl, false);
+    const uploadUrl = this.validateUrl(rawUploadUrl);
     const granularity = parsePositiveHeaderInt(
       response.headers.get(UPLOAD_CHUNK_GRANULARITY_HEADER),
     );
@@ -793,7 +793,7 @@ export class ResumableUploadSession {
     }
   }
 
-  private validateUrl(rawUrl: string, requireSameOrigin: boolean): void {
+  private validateUrl(rawUrl: string): string {
     const endpoint = new URL(this.getEndpointBase());
     const parsed = this.parseUrl(rawUrl);
     if (
@@ -801,14 +801,14 @@ export class ResumableUploadSession {
       parsed.username ||
       parsed.password ||
       parsed.protocol !== endpoint.protocol ||
-      parsed.hostname !== endpoint.hostname ||
-      (requireSameOrigin && parsed.origin !== endpoint.origin)
+      parsed.origin !== endpoint.origin
     ) {
       throw createGoogleError(
         `Resumable upload URL does not match configured endpoint "${endpoint.origin}".`,
         Status.INVALID_ARGUMENT,
       );
     }
+    return parsed.href;
   }
 
   private async validateUniverseDomain(): Promise<void> {
