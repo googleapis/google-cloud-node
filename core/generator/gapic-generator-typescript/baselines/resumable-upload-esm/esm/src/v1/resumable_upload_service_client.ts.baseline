@@ -62,7 +62,6 @@ export class ResumableUploadServiceClient {
   private _providedCustomServicePath: boolean;
   private _gaxModule: typeof gax | typeof gax.fallback;
   private _gaxGrpc: gax.GrpcClient | gax.fallback.GrpcClient;
-  private _fallbackRest?: gax.GrpcClient | gax.fallback.GrpcClient;
   private _protos: {};
   private _defaults: {[method: string]: gax.CallSettings};
   private _universeDomain: string;
@@ -173,13 +172,6 @@ export class ResumableUploadServiceClient {
 
     // Create a `gaxGrpc` object, with any grpc-specific options sent to the client.
     this._gaxGrpc = new this._gaxModule.GrpcClient(opts);
-
-    // This service contains resumable upload methods, which are HTTPS-only.
-    // Make sure the REST transport is available even when the client was
-    // configured for gRPC.
-    this._fallbackRest = opts.fallback
-      ? this._gaxGrpc
-      : new gaxInstance.fallback.GrpcClient({...opts, fallback: true});
 
     // Save options to use in initialize() method.
     this._opts = opts;
@@ -309,8 +301,12 @@ export class ResumableUploadServiceClient {
 
     // Resumable upload methods do not use the gRPC/REST service stub; the
     // The ResumableUploadSession performs its own HTTP requests.
+    const resumableUploadStub = this.resumableUploadServiceStub.then(
+      () => this._gaxModule.resumableUploadStub,
+    );
+    resumableUploadStub.catch(() => {});
     this.innerApiCalls['createResumableUpload'] = this._gaxModule.createApiCall(
-      this._gaxModule.resumableUploadStub,
+      resumableUploadStub,
       this._defaults['createResumableUpload'],
       this.descriptors.resumableUpload!['createResumableUpload'],
       this._opts.fallback,
@@ -493,7 +489,7 @@ export class ResumableUploadServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getUploadStatus request %j', request);
+    this._log.debug('getUploadStatus request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.samples.resumable.v1.IGetUploadStatusResponse,
@@ -504,7 +500,7 @@ export class ResumableUploadServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getUploadStatus response %j', response);
+          this._log.debug('getUploadStatus response %j', response);
           callback!(error, response, options, rawResponse);
         }
       : undefined;
@@ -519,7 +515,7 @@ export class ResumableUploadServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getUploadStatus response %j', response);
+          this._log.debug('getUploadStatus response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -570,7 +566,7 @@ export class ResumableUploadServiceClient {
    *   Call `.start(uploadParams)` with the source to upload, then await
    *   `.finished()` for the final RPC response.
    */
-  createResumableUpload(
+  async createResumableUpload(
     request?: protos.google.samples.resumable.v1.ICreateResumableUploadRequest,
     options?: CallOptions,
   ): Promise<gax.ResumableUploadSession> {
@@ -585,15 +581,13 @@ export class ResumableUploadServiceClient {
         ),
       );
     }
-    this.initialize().catch(err => {
-      throw err;
-    });
-    this._log.info('createResumableUpload request %j', request);
+    await this.initialize();
+    this._log.debug('createResumableUpload request %j', request);
     return (
       this.innerApiCalls['createResumableUpload'](request, {
         ...options,
         resumableUpload: {
-          auth: this._fallbackRest!.auth as gax.GoogleAuth,
+          auth: this.auth,
           servicePath: this._opts.servicePath ?? this._servicePath,
           servicePort: this._opts.port || 443,
           protocol: this._opts.protocol || 'https',
@@ -604,6 +598,7 @@ export class ResumableUploadServiceClient {
           uploadPrefix: '/resumable/upload',
           numericEnums: this._opts.numericEnums,
           minifyJson: this._opts.minifyJson,
+          universeDomain: this._opts.universeDomain ?? this._universeDomain,
         },
       }) as Promise<[gax.ResumableUploadSession]>
     ).then(([session]) => session);

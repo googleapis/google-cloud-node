@@ -140,6 +140,10 @@
           "retry_codes_name": "non_idempotent",
           "retry_params_name": "default"
         },
+        "CreateWorkspaceLongRunning": {
+          "retry_codes_name": "non_idempotent",
+          "retry_params_name": "default"
+        },
         "DeleteWorkspace": {
           "retry_codes_name": "non_idempotent",
           "retry_params_name": "default"
@@ -241,6 +245,10 @@
           "retry_params_name": "default"
         },
         "CreateCompilationResult": {
+          "retry_codes_name": "non_idempotent",
+          "retry_params_name": "default"
+        },
+        "CreateCompilationResultLongRunning": {
           "retry_codes_name": "non_idempotent",
           "retry_params_name": "default"
         },

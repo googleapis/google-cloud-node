@@ -22,6 +22,7 @@ const secretmanager = require('@google-cloud/secret-manager');
 
 function main() {
   const secretManagerServiceClient = new secretmanager.SecretManagerServiceClient();
+  const secretOperationsServiceClient = new secretmanager.SecretOperationsServiceClient();
 }
 
 main();

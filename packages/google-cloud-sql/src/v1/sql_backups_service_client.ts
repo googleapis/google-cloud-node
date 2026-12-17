@@ -42,6 +42,7 @@ import * as gapicConfig from './sql_backups_service_client_config.json';
 const version = require('../../../package.json').version;
 
 /**
+ *  Service for managing database backups for Cloud SQL instances.
  * @class
  * @memberof v1
  */
@@ -210,6 +211,15 @@ export class SqlBackupsServiceClient {
     this.pathTemplates = {
       backupPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/backups/{backup}',
+      ),
+      blueGreenDeploymentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/blueGreenDeployments/{blue_green_deployment}',
+      ),
+      cryptoKeyPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}',
+      ),
+      cryptoKeyVersionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{crypto_key_version}',
       ),
       projectPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}',
@@ -485,7 +495,7 @@ export class SqlBackupsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createBackup request %j', request);
+    this._log.debug('createBackup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.sql.v1.IOperation,
@@ -494,7 +504,7 @@ export class SqlBackupsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createBackup response %j', response);
+          this._log.debug('createBackup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -506,7 +516,7 @@ export class SqlBackupsServiceClient {
           protos.google.cloud.sql.v1.ICreateBackupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createBackup response %j', response);
+          this._log.debug('createBackup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -610,7 +620,7 @@ export class SqlBackupsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBackup request %j', request);
+    this._log.debug('getBackup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.sql.v1.IBackup,
@@ -619,7 +629,7 @@ export class SqlBackupsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBackup response %j', response);
+          this._log.debug('getBackup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -631,7 +641,7 @@ export class SqlBackupsServiceClient {
           protos.google.cloud.sql.v1.IGetBackupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getBackup response %j', response);
+          this._log.debug('getBackup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -740,7 +750,7 @@ export class SqlBackupsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateBackup request %j', request);
+    this._log.debug('updateBackup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.sql.v1.IOperation,
@@ -749,7 +759,7 @@ export class SqlBackupsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateBackup response %j', response);
+          this._log.debug('updateBackup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -761,7 +771,7 @@ export class SqlBackupsServiceClient {
           protos.google.cloud.sql.v1.IUpdateBackupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateBackup response %j', response);
+          this._log.debug('updateBackup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -865,7 +875,7 @@ export class SqlBackupsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteBackup request %j', request);
+    this._log.debug('deleteBackup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.sql.v1.IOperation,
@@ -874,7 +884,7 @@ export class SqlBackupsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteBackup response %j', response);
+          this._log.debug('deleteBackup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -886,7 +896,7 @@ export class SqlBackupsServiceClient {
           protos.google.cloud.sql.v1.IDeleteBackupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteBackup response %j', response);
+          this._log.debug('deleteBackup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1019,11 +1029,11 @@ export class SqlBackupsServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBackups values %j', values);
+          this._log.debug('listBackups values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBackups request %j', request);
+    this._log.debug('listBackups request %j', request);
     return this.innerApiCalls
       .listBackups(request, options, wrappedCallback)
       ?.then(
@@ -1032,7 +1042,7 @@ export class SqlBackupsServiceClient {
           protos.google.cloud.sql.v1.IListBackupsRequest | null,
           protos.google.cloud.sql.v1.IListBackupsResponse,
         ]) => {
-          this._log.info('listBackups values %j', response);
+          this._log.debug('listBackups values %j', response);
           return [response, input, output];
         },
       );
@@ -1090,7 +1100,7 @@ export class SqlBackupsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackups stream %j', request);
+    this._log.debug('listBackups stream %j', request);
     return this.descriptors.page.listBackups.createStream(
       this.innerApiCalls.listBackups as GaxCall,
       request,
@@ -1153,7 +1163,7 @@ export class SqlBackupsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackups iterate %j', request);
+    this._log.debug('listBackups iterate %j', request);
     return this.descriptors.page.listBackups.asyncIterate(
       this.innerApiCalls['listBackups'] as GaxCall,
       request as {},
@@ -1276,6 +1286,229 @@ export class SqlBackupsServiceClient {
    */
   matchBackupFromBackupName(backupName: string) {
     return this.pathTemplates.backupPathTemplate.match(backupName).backup;
+  }
+
+  /**
+   * Return a fully-qualified blueGreenDeployment resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} blue_green_deployment
+   * @returns {string} Resource name string.
+   */
+  blueGreenDeploymentPath(
+    project: string,
+    location: string,
+    blueGreenDeployment: string,
+  ) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.render({
+      project: project,
+      location: location,
+      blue_green_deployment: blueGreenDeployment,
+    });
+  }
+
+  /**
+   * Parse the project from BlueGreenDeployment resource.
+   *
+   * @param {string} blueGreenDeploymentName
+   *   A fully-qualified path representing BlueGreenDeployment resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromBlueGreenDeploymentName(blueGreenDeploymentName: string) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.match(
+      blueGreenDeploymentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from BlueGreenDeployment resource.
+   *
+   * @param {string} blueGreenDeploymentName
+   *   A fully-qualified path representing BlueGreenDeployment resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromBlueGreenDeploymentName(blueGreenDeploymentName: string) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.match(
+      blueGreenDeploymentName,
+    ).location;
+  }
+
+  /**
+   * Parse the blue_green_deployment from BlueGreenDeployment resource.
+   *
+   * @param {string} blueGreenDeploymentName
+   *   A fully-qualified path representing BlueGreenDeployment resource.
+   * @returns {string} A string representing the blue_green_deployment.
+   */
+  matchBlueGreenDeploymentFromBlueGreenDeploymentName(
+    blueGreenDeploymentName: string,
+  ) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.match(
+      blueGreenDeploymentName,
+    ).blue_green_deployment;
+  }
+
+  /**
+   * Return a fully-qualified cryptoKey resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} key_ring
+   * @param {string} crypto_key
+   * @returns {string} Resource name string.
+   */
+  cryptoKeyPath(
+    project: string,
+    location: string,
+    keyRing: string,
+    cryptoKey: string,
+  ) {
+    return this.pathTemplates.cryptoKeyPathTemplate.render({
+      project: project,
+      location: location,
+      key_ring: keyRing,
+      crypto_key: cryptoKey,
+    });
+  }
+
+  /**
+   * Parse the project from CryptoKey resource.
+   *
+   * @param {string} cryptoKeyName
+   *   A fully-qualified path representing CryptoKey resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCryptoKeyName(cryptoKeyName: string) {
+    return this.pathTemplates.cryptoKeyPathTemplate.match(cryptoKeyName)
+      .project;
+  }
+
+  /**
+   * Parse the location from CryptoKey resource.
+   *
+   * @param {string} cryptoKeyName
+   *   A fully-qualified path representing CryptoKey resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCryptoKeyName(cryptoKeyName: string) {
+    return this.pathTemplates.cryptoKeyPathTemplate.match(cryptoKeyName)
+      .location;
+  }
+
+  /**
+   * Parse the key_ring from CryptoKey resource.
+   *
+   * @param {string} cryptoKeyName
+   *   A fully-qualified path representing CryptoKey resource.
+   * @returns {string} A string representing the key_ring.
+   */
+  matchKeyRingFromCryptoKeyName(cryptoKeyName: string) {
+    return this.pathTemplates.cryptoKeyPathTemplate.match(cryptoKeyName)
+      .key_ring;
+  }
+
+  /**
+   * Parse the crypto_key from CryptoKey resource.
+   *
+   * @param {string} cryptoKeyName
+   *   A fully-qualified path representing CryptoKey resource.
+   * @returns {string} A string representing the crypto_key.
+   */
+  matchCryptoKeyFromCryptoKeyName(cryptoKeyName: string) {
+    return this.pathTemplates.cryptoKeyPathTemplate.match(cryptoKeyName)
+      .crypto_key;
+  }
+
+  /**
+   * Return a fully-qualified cryptoKeyVersion resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} key_ring
+   * @param {string} crypto_key
+   * @param {string} crypto_key_version
+   * @returns {string} Resource name string.
+   */
+  cryptoKeyVersionPath(
+    project: string,
+    location: string,
+    keyRing: string,
+    cryptoKey: string,
+    cryptoKeyVersion: string,
+  ) {
+    return this.pathTemplates.cryptoKeyVersionPathTemplate.render({
+      project: project,
+      location: location,
+      key_ring: keyRing,
+      crypto_key: cryptoKey,
+      crypto_key_version: cryptoKeyVersion,
+    });
+  }
+
+  /**
+   * Parse the project from CryptoKeyVersion resource.
+   *
+   * @param {string} cryptoKeyVersionName
+   *   A fully-qualified path representing CryptoKeyVersion resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCryptoKeyVersionName(cryptoKeyVersionName: string) {
+    return this.pathTemplates.cryptoKeyVersionPathTemplate.match(
+      cryptoKeyVersionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CryptoKeyVersion resource.
+   *
+   * @param {string} cryptoKeyVersionName
+   *   A fully-qualified path representing CryptoKeyVersion resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCryptoKeyVersionName(cryptoKeyVersionName: string) {
+    return this.pathTemplates.cryptoKeyVersionPathTemplate.match(
+      cryptoKeyVersionName,
+    ).location;
+  }
+
+  /**
+   * Parse the key_ring from CryptoKeyVersion resource.
+   *
+   * @param {string} cryptoKeyVersionName
+   *   A fully-qualified path representing CryptoKeyVersion resource.
+   * @returns {string} A string representing the key_ring.
+   */
+  matchKeyRingFromCryptoKeyVersionName(cryptoKeyVersionName: string) {
+    return this.pathTemplates.cryptoKeyVersionPathTemplate.match(
+      cryptoKeyVersionName,
+    ).key_ring;
+  }
+
+  /**
+   * Parse the crypto_key from CryptoKeyVersion resource.
+   *
+   * @param {string} cryptoKeyVersionName
+   *   A fully-qualified path representing CryptoKeyVersion resource.
+   * @returns {string} A string representing the crypto_key.
+   */
+  matchCryptoKeyFromCryptoKeyVersionName(cryptoKeyVersionName: string) {
+    return this.pathTemplates.cryptoKeyVersionPathTemplate.match(
+      cryptoKeyVersionName,
+    ).crypto_key;
+  }
+
+  /**
+   * Parse the crypto_key_version from CryptoKeyVersion resource.
+   *
+   * @param {string} cryptoKeyVersionName
+   *   A fully-qualified path representing CryptoKeyVersion resource.
+   * @returns {string} A string representing the crypto_key_version.
+   */
+  matchCryptoKeyVersionFromCryptoKeyVersionName(cryptoKeyVersionName: string) {
+    return this.pathTemplates.cryptoKeyVersionPathTemplate.match(
+      cryptoKeyVersionName,
+    ).crypto_key_version;
   }
 
   /**

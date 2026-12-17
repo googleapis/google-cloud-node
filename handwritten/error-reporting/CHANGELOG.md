@@ -5,6 +5,34 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/error-reporting?activeTab=versions
 
+## [4.4.1](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.4.0...error-reporting-v4.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **error-reporting:** Update service config ([#10010](https://github.com/googleapis/google-cloud-node/issues/10010)) ([86d0bfc](https://github.com/googleapis/google-cloud-node/commit/86d0bfcfa5883419030dfd67b61d2eae95c05d31))
+
+## [4.4.0](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.3.0...error-reporting-v4.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [4.3.0](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.2.0...error-reporting-v4.3.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [4.2.0](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.1.0...error-reporting-v4.2.0) (2026-10-07)
+
+
+### Features
+
+* **tools:** Add individual CLI flags for Bun monkey patches ([#9533](https://github.com/googleapis/google-cloud-node/issues/9533)) ([a5eec89](https://github.com/googleapis/google-cloud-node/commit/a5eec894b054e0605fd8e79591a88393bb2697c6))
+
 ## [4.1.0](https://github.com/googleapis/google-cloud-node/compare/error-reporting-v4.0.1...error-reporting-v4.1.0) (2026-09-15)
 
 

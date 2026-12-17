@@ -1323,8 +1323,8 @@
                     "retention": "RETENTION_SOURCE",
                     "targets": "TARGET_TYPE_FILE",
                     "feature_support.edition_introduced": "EDITION_2024",
-                    "edition_defaults.edition": "EDITION_2024",
-                    "edition_defaults.value": "EXPORT_TOP_LEVEL"
+                    "edition_defaults.edition": "EDITION_2026",
+                    "edition_defaults.value": "STRICT"
                   }
                 },
                 "enforceProtoLimits": {
@@ -8521,12 +8521,12 @@
                     "csharp_namespace": "Google.Cloud.Chronicle.V1",
                     "go_package": "cloud.google.com/go/chronicle/apiv1/chroniclepb;chroniclepb",
                     "java_multiple_files": true,
-                    "java_outer_classname": "RuleExecutionErrorProto",
+                    "java_outer_classname": "SimulatedDataProto",
                     "java_package": "com.google.cloud.chronicle.v1",
                     "php_namespace": "Google\\Cloud\\Chronicle\\V1",
                     "ruby_package": "Google::Cloud::Chronicle::V1",
-                    "(google.api.resource_definition).type": "chronicle.googleapis.com/CuratedRule",
-                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/instances/{instance}/curatedRules/{curatedRule}",
+                    "(google.api.resource_definition).type": "chronicle.googleapis.com/CuratedRuleSet",
+                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/instances/{instance}/curatedRuleSetCategories/{category}/curatedRuleSets/{rule_set}",
                     "(google.api.resource_definition).plural": "contentHub",
                     "(google.api.resource_definition).singular": "contentHub"
                   },
@@ -8754,6 +8754,1121 @@
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED",
                             "(google.api.resource_reference).child_type": "chronicle.googleapis.com/BigQueryExport"
+                          }
+                        }
+                      }
+                    },
+                    "CuratedRulePrecision": {
+                      "values": {
+                        "CURATED_RULE_PRECISION_UNSPECIFIED": 0,
+                        "PRECISE": 1,
+                        "BROAD": 2
+                      }
+                    },
+                    "CuratedRule": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/CuratedRule",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/curatedRules/{curatedRule}"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "severity": {
+                          "type": "Severity",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "metadata": {
+                          "keyType": "string",
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "type": {
+                          "type": "RuleType",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "precision": {
+                          "type": "CuratedRulePrecision",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "tactics": {
+                          "rule": "repeated",
+                          "type": "MitreTactic",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "techniques": {
+                          "rule": "repeated",
+                          "type": "MitreTechnique",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "curatedRuleSet": {
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/CuratedRuleSet"
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "MitreTactic": {
+                      "fields": {
+                        "id": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "MitreTechnique": {
+                      "fields": {
+                        "id": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "RuleService": {
+                      "options": {
+                        "(google.api.default_host)": "chronicle.googleapis.com",
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/chronicle,https://www.googleapis.com/auth/chronicle.readonly,https://www.googleapis.com/auth/cloud-platform"
+                      },
+                      "methods": {
+                        "CreateRule": {
+                          "requestType": "CreateRuleRequest",
+                          "responseType": "Rule",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/instances/*}/rules",
+                            "(google.api.http).body": "rule",
+                            "(google.api.method_signature)": "parent,rule"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*/instances/*}/rules",
+                                "body": "rule"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,rule"
+                            }
+                          ]
+                        },
+                        "GetRule": {
+                          "requestType": "GetRuleRequest",
+                          "responseType": "Rule",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListRules": {
+                          "requestType": "ListRulesRequest",
+                          "responseType": "ListRulesResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*}/rules",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/instances/*}/rules"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "UpdateRule": {
+                          "requestType": "UpdateRuleRequest",
+                          "responseType": "Rule",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{rule.name=projects/*/locations/*/instances/*/rules/*}",
+                            "(google.api.http).body": "rule",
+                            "(google.api.method_signature)": "rule,update_mask"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{rule.name=projects/*/locations/*/instances/*/rules/*}",
+                                "body": "rule"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "rule,update_mask"
+                            }
+                          ]
+                        },
+                        "DeleteRule": {
+                          "requestType": "DeleteRuleRequest",
+                          "responseType": "google.protobuf.Empty",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/instances/*/rules/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/instances/*/rules/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "VerifyRuleText": {
+                          "requestType": "VerifyRuleTextRequest",
+                          "responseType": "VerifyRuleTextResponse",
+                          "options": {
+                            "(google.api.http).post": "/v1/{instance=projects/*/locations/*/instances/*}:verifyRuleText",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "instance,rule_text"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{instance=projects/*/locations/*/instances/*}:verifyRuleText",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "instance,rule_text"
+                            }
+                          ]
+                        },
+                        "ListRuleRevisions": {
+                          "requestType": "ListRuleRevisionsRequest",
+                          "responseType": "ListRuleRevisionsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}:listRevisions",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}:listRevisions"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "CreateRetrohunt": {
+                          "requestType": "CreateRetrohuntRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts",
+                            "(google.api.http).body": "retrohunt",
+                            "(google.api.method_signature)": "parent,retrohunt",
+                            "(google.longrunning.operation_info).response_type": "Retrohunt",
+                            "(google.longrunning.operation_info).metadata_type": "RetrohuntMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts",
+                                "body": "retrohunt"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,retrohunt"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "Retrohunt",
+                                "metadata_type": "RetrohuntMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "GetRetrohunt": {
+                          "requestType": "GetRetrohuntRequest",
+                          "responseType": "Retrohunt",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/retrohunts/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/retrohunts/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListRetrohunts": {
+                          "requestType": "ListRetrohuntsRequest",
+                          "responseType": "ListRetrohuntsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetRuleDeployment": {
+                          "requestType": "GetRuleDeploymentRequest",
+                          "responseType": "RuleDeployment",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/deployment}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/deployment}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListRuleDeployments": {
+                          "requestType": "ListRuleDeploymentsRequest",
+                          "responseType": "ListRuleDeploymentsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/deployments",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/deployments"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "UpdateRuleDeployment": {
+                          "requestType": "UpdateRuleDeploymentRequest",
+                          "responseType": "RuleDeployment",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{rule_deployment.name=projects/*/locations/*/instances/*/rules/*/deployment}",
+                            "(google.api.http).body": "rule_deployment",
+                            "(google.api.method_signature)": "rule_deployment,update_mask"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{rule_deployment.name=projects/*/locations/*/instances/*/rules/*/deployment}",
+                                "body": "rule_deployment"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "rule_deployment,update_mask"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "RunFrequency": {
+                      "values": {
+                        "RUN_FREQUENCY_UNSPECIFIED": 0,
+                        "LIVE": 1,
+                        "HOURLY": 2,
+                        "DAILY": 3
+                      }
+                    },
+                    "RuleType": {
+                      "values": {
+                        "RULE_TYPE_UNSPECIFIED": 0,
+                        "SINGLE_EVENT": 1,
+                        "MULTI_EVENT": 2
+                      }
+                    },
+                    "RuleView": {
+                      "values": {
+                        "RULE_VIEW_UNSPECIFIED": 0,
+                        "BASIC": 1,
+                        "FULL": 2,
+                        "REVISION_METADATA_ONLY": 3
+                      }
+                    },
+                    "Rule": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/Rule",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/rules/{rule}"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "revisionId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "text": {
+                          "type": "string",
+                          "id": 4
+                        },
+                        "author": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "severity": {
+                          "type": "Severity",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "metadata": {
+                          "keyType": "string",
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "revisionCreateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "compilationState": {
+                          "type": "CompilationState",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "type": {
+                          "type": "RuleType",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "referenceLists": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/ReferenceList"
+                          }
+                        },
+                        "allowedRunFrequencies": {
+                          "rule": "repeated",
+                          "type": "RunFrequency",
+                          "id": 14,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "etag": {
+                          "type": "string",
+                          "id": 15
+                        },
+                        "scope": {
+                          "type": "string",
+                          "id": 16,
+                          "options": {
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/DataAccessScope"
+                          }
+                        },
+                        "compilationDiagnostics": {
+                          "rule": "repeated",
+                          "type": "CompilationDiagnostic",
+                          "id": 17,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "nearRealTimeLiveRuleEligible": {
+                          "type": "bool",
+                          "id": 18,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "inputsUsed": {
+                          "type": "InputsUsed",
+                          "id": 20,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "CompilationState": {
+                          "values": {
+                            "COMPILATION_STATE_UNSPECIFIED": 0,
+                            "SUCCEEDED": 1,
+                            "FAILED": 2
+                          }
+                        }
+                      }
+                    },
+                    "RuleDeployment": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/RuleDeployment",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "enabled": {
+                          "type": "bool",
+                          "id": 2
+                        },
+                        "alerting": {
+                          "type": "bool",
+                          "id": 3
+                        },
+                        "archived": {
+                          "type": "bool",
+                          "id": 4
+                        },
+                        "archiveTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "runFrequency": {
+                          "type": "RunFrequency",
+                          "id": 6
+                        },
+                        "executionState": {
+                          "type": "ExecutionState",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "producerRules": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "consumerRules": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "lastAlertStatusChangeTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "ExecutionState": {
+                          "values": {
+                            "EXECUTION_STATE_UNSPECIFIED": 0,
+                            "DEFAULT": 1,
+                            "LIMITED": 2,
+                            "PAUSED": 3
+                          }
+                        }
+                      }
+                    },
+                    "Retrohunt": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/Retrohunt",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "processInterval": {
+                          "type": "google.type.Interval",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "executionInterval": {
+                          "type": "google.type.Interval",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "progressPercentage": {
+                          "type": "float",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "RUNNING": 1,
+                            "DONE": 2,
+                            "CANCELLED": 3,
+                            "FAILED": 4
+                          }
+                        }
+                      }
+                    },
+                    "CreateRuleRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "rule": {
+                          "type": "Rule",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "GetRuleRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "view": {
+                          "type": "RuleView",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "ListRulesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3
+                        },
+                        "view": {
+                          "type": "RuleView",
+                          "id": 4
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 5
+                        }
+                      }
+                    },
+                    "ListRulesResponse": {
+                      "fields": {
+                        "rules": {
+                          "rule": "repeated",
+                          "type": "Rule",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "UpdateRuleRequest": {
+                      "fields": {
+                        "rule": {
+                          "type": "Rule",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "DeleteRuleRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "force": {
+                          "type": "bool",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "VerifyRuleTextRequest": {
+                      "fields": {
+                        "instance": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Instance"
+                          }
+                        },
+                        "ruleText": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "VerifyRuleTextResponse": {
+                      "fields": {
+                        "success": {
+                          "type": "bool",
+                          "id": 1
+                        },
+                        "compilationDiagnostics": {
+                          "rule": "repeated",
+                          "type": "CompilationDiagnostic",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "ListRuleRevisionsRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3
+                        },
+                        "view": {
+                          "type": "RuleView",
+                          "id": 4
+                        }
+                      }
+                    },
+                    "ListRuleRevisionsResponse": {
+                      "fields": {
+                        "rules": {
+                          "rule": "repeated",
+                          "type": "Rule",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "CreateRetrohuntRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Retrohunt"
+                          }
+                        },
+                        "retrohunt": {
+                          "type": "Retrohunt",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "GetRetrohuntRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Retrohunt"
+                          }
+                        }
+                      }
+                    },
+                    "ListRetrohuntsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Retrohunt"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4
+                        }
+                      }
+                    },
+                    "ListRetrohuntsResponse": {
+                      "fields": {
+                        "retrohunts": {
+                          "rule": "repeated",
+                          "type": "Retrohunt",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetRuleDeploymentRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/RuleDeployment"
+                          }
+                        }
+                      }
+                    },
+                    "ListRuleDeploymentsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/RuleDeployment"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4
+                        }
+                      }
+                    },
+                    "ListRuleDeploymentsResponse": {
+                      "fields": {
+                        "ruleDeployments": {
+                          "rule": "repeated",
+                          "type": "RuleDeployment",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "UpdateRuleDeploymentRequest": {
+                      "fields": {
+                        "ruleDeployment": {
+                          "type": "RuleDeployment",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "CompilationPosition": {
+                      "fields": {
+                        "startLine": {
+                          "type": "int32",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "startColumn": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "endLine": {
+                          "type": "int32",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "endColumn": {
+                          "type": "int32",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "CompilationDiagnostic": {
+                      "fields": {
+                        "message": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "position": {
+                          "type": "CompilationPosition",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "severity": {
+                          "type": "Severity",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "uri": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Severity": {
+                          "values": {
+                            "SEVERITY_UNSPECIFIED": 0,
+                            "WARNING": 1,
+                            "ERROR": 2
+                          }
+                        }
+                      }
+                    },
+                    "Severity": {
+                      "fields": {
+                        "displayName": {
+                          "type": "string",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "RetrohuntMetadata": {
+                      "fields": {
+                        "retrohunt": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
+                          }
+                        },
+                        "executionInterval": {
+                          "type": "google.type.Interval",
+                          "id": 2
+                        },
+                        "progressPercentage": {
+                          "type": "float",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "InputsUsed": {
+                      "fields": {
+                        "usesUdm": {
+                          "type": "bool",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "usesEntity": {
+                          "type": "bool",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "usesDetection": {
+                          "type": "bool",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
                       }
@@ -12529,6 +13644,45 @@
                         }
                       }
                     },
+                    "Entity": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/Entity",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/watchlists/{watchlist}/entities/{entity}",
+                        "(google.api.resource).plural": "entities",
+                        "(google.api.resource).singular": "entity"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "metadata": {
+                          "type": "backstory.EntityMetadata",
+                          "id": 2
+                        },
+                        "entity": {
+                          "type": "backstory.Noun",
+                          "id": 3
+                        },
+                        "additional": {
+                          "type": "google.protobuf.Struct",
+                          "id": 5
+                        },
+                        "riskScore": {
+                          "type": "backstory.EntityRisk",
+                          "id": 6
+                        },
+                        "metric": {
+                          "type": "backstory.Metric",
+                          "id": 7
+                        },
+                        "relations": {
+                          "rule": "repeated",
+                          "type": "backstory.Relation",
+                          "id": 8
+                        }
+                      }
+                    },
                     "Watchlist": {
                       "options": {
                         "(google.api.resource).type": "chronicle.googleapis.com/Watchlist",
@@ -12780,6 +13934,22 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        }
+                      }
+                    },
+                    "Event": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/Event",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/events/{event}"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "udm": {
+                          "type": "backstory.UDM",
+                          "id": 2
                         }
                       }
                     },
@@ -13930,6 +15100,221 @@
                               }
                             }
                           }
+                        }
+                      }
+                    },
+                    "FeaturedContentRuleService": {
+                      "options": {
+                        "(google.api.default_host)": "chronicle.googleapis.com",
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/chronicle,https://www.googleapis.com/auth/chronicle.readonly,https://www.googleapis.com/auth/cloud-platform"
+                      },
+                      "methods": {
+                        "ListFeaturedContentRules": {
+                          "requestType": "ListFeaturedContentRulesRequest",
+                          "responseType": "ListFeaturedContentRulesResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*/contentHub}/featuredContentRules",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/instances/*/contentHub}/featuredContentRules"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "RuleEntitlement": {
+                      "values": {
+                        "RULE_ENTITLEMENT_UNSPECIFIED": 0,
+                        "ENTERPRISE": 1,
+                        "ENTERPRISE_PLUS": 2
+                      }
+                    },
+                    "FeaturedContentRule": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/FeaturedContentRule",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/contentHub/featuredContentRules/{featured_content_rule}",
+                        "(google.api.resource).plural": "featuredContentRules",
+                        "(google.api.resource).singular": "featuredContentRule"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "contentMetadata": {
+                          "type": "FeaturedContentMetadata",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "curatedRuleContent": {
+                          "type": "CuratedRule",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "ruleText": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "ruleTextHidden": {
+                          "type": "bool",
+                          "id": 5
+                        },
+                        "ruleAssumption": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "severity": {
+                          "type": "RuleSeverity",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "alertingStatusEnabled": {
+                          "type": "bool",
+                          "id": 8
+                        },
+                        "liveStatusEnabled": {
+                          "type": "bool",
+                          "id": 9
+                        },
+                        "ruleEntitlement": {
+                          "type": "RuleEntitlement",
+                          "id": 10
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "ruleSet": {
+                          "type": "RuleSet",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "privateRule": {
+                          "type": "bool",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "missingEntitlements": {
+                          "type": "bool",
+                          "id": 14,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "nonUpgradable": {
+                          "type": "bool",
+                          "id": 15,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "RuleSeverity": {
+                          "values": {
+                            "RULE_SEVERITY_UNSPECIFIED": 0,
+                            "LOW": 1,
+                            "MEDIUM": 2,
+                            "HIGH": 3,
+                            "CRITICAL": 4
+                          }
+                        }
+                      }
+                    },
+                    "ListFeaturedContentRulesRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/FeaturedContentRule"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListFeaturedContentRulesResponse": {
+                      "fields": {
+                        "featuredContentRules": {
+                          "rule": "repeated",
+                          "type": "FeaturedContentRule",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "RuleSet": {
+                      "fields": {
+                        "curatedRuleSet": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "id": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 3
                         }
                       }
                     },
@@ -19093,1001 +20478,6 @@
                         }
                       }
                     },
-                    "RuleService": {
-                      "options": {
-                        "(google.api.default_host)": "chronicle.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/chronicle,https://www.googleapis.com/auth/chronicle.readonly,https://www.googleapis.com/auth/cloud-platform"
-                      },
-                      "methods": {
-                        "CreateRule": {
-                          "requestType": "CreateRuleRequest",
-                          "responseType": "Rule",
-                          "options": {
-                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/instances/*}/rules",
-                            "(google.api.http).body": "rule",
-                            "(google.api.method_signature)": "parent,rule"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "post": "/v1/{parent=projects/*/locations/*/instances/*}/rules",
-                                "body": "rule"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "parent,rule"
-                            }
-                          ]
-                        },
-                        "GetRule": {
-                          "requestType": "GetRuleRequest",
-                          "responseType": "Rule",
-                          "options": {
-                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}",
-                            "(google.api.method_signature)": "name"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "name"
-                            }
-                          ]
-                        },
-                        "ListRules": {
-                          "requestType": "ListRulesRequest",
-                          "responseType": "ListRulesResponse",
-                          "options": {
-                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*}/rules",
-                            "(google.api.method_signature)": "parent"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "get": "/v1/{parent=projects/*/locations/*/instances/*}/rules"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "parent"
-                            }
-                          ]
-                        },
-                        "UpdateRule": {
-                          "requestType": "UpdateRuleRequest",
-                          "responseType": "Rule",
-                          "options": {
-                            "(google.api.http).patch": "/v1/{rule.name=projects/*/locations/*/instances/*/rules/*}",
-                            "(google.api.http).body": "rule",
-                            "(google.api.method_signature)": "rule,update_mask"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "patch": "/v1/{rule.name=projects/*/locations/*/instances/*/rules/*}",
-                                "body": "rule"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "rule,update_mask"
-                            }
-                          ]
-                        },
-                        "DeleteRule": {
-                          "requestType": "DeleteRuleRequest",
-                          "responseType": "google.protobuf.Empty",
-                          "options": {
-                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/instances/*/rules/*}",
-                            "(google.api.method_signature)": "name"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "delete": "/v1/{name=projects/*/locations/*/instances/*/rules/*}"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "name"
-                            }
-                          ]
-                        },
-                        "VerifyRuleText": {
-                          "requestType": "VerifyRuleTextRequest",
-                          "responseType": "VerifyRuleTextResponse",
-                          "options": {
-                            "(google.api.http).post": "/v1/{instance=projects/*/locations/*/instances/*}:verifyRuleText",
-                            "(google.api.http).body": "*",
-                            "(google.api.method_signature)": "instance,rule_text"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "post": "/v1/{instance=projects/*/locations/*/instances/*}:verifyRuleText",
-                                "body": "*"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "instance,rule_text"
-                            }
-                          ]
-                        },
-                        "ListRuleRevisions": {
-                          "requestType": "ListRuleRevisionsRequest",
-                          "responseType": "ListRuleRevisionsResponse",
-                          "options": {
-                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}:listRevisions",
-                            "(google.api.method_signature)": "name"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*}:listRevisions"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "name"
-                            }
-                          ]
-                        },
-                        "CreateRetrohunt": {
-                          "requestType": "CreateRetrohuntRequest",
-                          "responseType": "google.longrunning.Operation",
-                          "options": {
-                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts",
-                            "(google.api.http).body": "retrohunt",
-                            "(google.api.method_signature)": "parent,retrohunt",
-                            "(google.longrunning.operation_info).response_type": "Retrohunt",
-                            "(google.longrunning.operation_info).metadata_type": "RetrohuntMetadata"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "post": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts",
-                                "body": "retrohunt"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "parent,retrohunt"
-                            },
-                            {
-                              "(google.longrunning.operation_info)": {
-                                "response_type": "Retrohunt",
-                                "metadata_type": "RetrohuntMetadata"
-                              }
-                            }
-                          ]
-                        },
-                        "GetRetrohunt": {
-                          "requestType": "GetRetrohuntRequest",
-                          "responseType": "Retrohunt",
-                          "options": {
-                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/retrohunts/*}",
-                            "(google.api.method_signature)": "name"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/retrohunts/*}"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "name"
-                            }
-                          ]
-                        },
-                        "ListRetrohunts": {
-                          "requestType": "ListRetrohuntsRequest",
-                          "responseType": "ListRetrohuntsResponse",
-                          "options": {
-                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts",
-                            "(google.api.method_signature)": "parent"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/retrohunts"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "parent"
-                            }
-                          ]
-                        },
-                        "GetRuleDeployment": {
-                          "requestType": "GetRuleDeploymentRequest",
-                          "responseType": "RuleDeployment",
-                          "options": {
-                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/deployment}",
-                            "(google.api.method_signature)": "name"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "get": "/v1/{name=projects/*/locations/*/instances/*/rules/*/deployment}"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "name"
-                            }
-                          ]
-                        },
-                        "ListRuleDeployments": {
-                          "requestType": "ListRuleDeploymentsRequest",
-                          "responseType": "ListRuleDeploymentsResponse",
-                          "options": {
-                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/deployments",
-                            "(google.api.method_signature)": "parent"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "get": "/v1/{parent=projects/*/locations/*/instances/*/rules/*}/deployments"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "parent"
-                            }
-                          ]
-                        },
-                        "UpdateRuleDeployment": {
-                          "requestType": "UpdateRuleDeploymentRequest",
-                          "responseType": "RuleDeployment",
-                          "options": {
-                            "(google.api.http).patch": "/v1/{rule_deployment.name=projects/*/locations/*/instances/*/rules/*/deployment}",
-                            "(google.api.http).body": "rule_deployment",
-                            "(google.api.method_signature)": "rule_deployment,update_mask"
-                          },
-                          "parsedOptions": [
-                            {
-                              "(google.api.http)": {
-                                "patch": "/v1/{rule_deployment.name=projects/*/locations/*/instances/*/rules/*/deployment}",
-                                "body": "rule_deployment"
-                              }
-                            },
-                            {
-                              "(google.api.method_signature)": "rule_deployment,update_mask"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    "RunFrequency": {
-                      "values": {
-                        "RUN_FREQUENCY_UNSPECIFIED": 0,
-                        "LIVE": 1,
-                        "HOURLY": 2,
-                        "DAILY": 3
-                      }
-                    },
-                    "RuleType": {
-                      "values": {
-                        "RULE_TYPE_UNSPECIFIED": 0,
-                        "SINGLE_EVENT": 1,
-                        "MULTI_EVENT": 2
-                      }
-                    },
-                    "RuleView": {
-                      "values": {
-                        "RULE_VIEW_UNSPECIFIED": 0,
-                        "BASIC": 1,
-                        "FULL": 2,
-                        "REVISION_METADATA_ONLY": 3
-                      }
-                    },
-                    "Rule": {
-                      "options": {
-                        "(google.api.resource).type": "chronicle.googleapis.com/Rule",
-                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/rules/{rule}"
-                      },
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "IDENTIFIER"
-                          }
-                        },
-                        "revisionId": {
-                          "type": "string",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "displayName": {
-                          "type": "string",
-                          "id": 3,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "text": {
-                          "type": "string",
-                          "id": 4
-                        },
-                        "author": {
-                          "type": "string",
-                          "id": 5,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "severity": {
-                          "type": "Severity",
-                          "id": 6,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "metadata": {
-                          "keyType": "string",
-                          "type": "string",
-                          "id": 7,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "createTime": {
-                          "type": "google.protobuf.Timestamp",
-                          "id": 8,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "revisionCreateTime": {
-                          "type": "google.protobuf.Timestamp",
-                          "id": 9,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "compilationState": {
-                          "type": "CompilationState",
-                          "id": 10,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "type": {
-                          "type": "RuleType",
-                          "id": 12,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "referenceLists": {
-                          "rule": "repeated",
-                          "type": "string",
-                          "id": 13,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY",
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/ReferenceList"
-                          }
-                        },
-                        "allowedRunFrequencies": {
-                          "rule": "repeated",
-                          "type": "RunFrequency",
-                          "id": 14,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "etag": {
-                          "type": "string",
-                          "id": 15
-                        },
-                        "scope": {
-                          "type": "string",
-                          "id": 16,
-                          "options": {
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/DataAccessScope"
-                          }
-                        },
-                        "compilationDiagnostics": {
-                          "rule": "repeated",
-                          "type": "CompilationDiagnostic",
-                          "id": 17,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "nearRealTimeLiveRuleEligible": {
-                          "type": "bool",
-                          "id": 18,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "inputsUsed": {
-                          "type": "InputsUsed",
-                          "id": 20,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        }
-                      },
-                      "nested": {
-                        "CompilationState": {
-                          "values": {
-                            "COMPILATION_STATE_UNSPECIFIED": 0,
-                            "SUCCEEDED": 1,
-                            "FAILED": 2
-                          }
-                        }
-                      }
-                    },
-                    "RuleDeployment": {
-                      "options": {
-                        "(google.api.resource).type": "chronicle.googleapis.com/RuleDeployment",
-                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment"
-                      },
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        },
-                        "enabled": {
-                          "type": "bool",
-                          "id": 2
-                        },
-                        "alerting": {
-                          "type": "bool",
-                          "id": 3
-                        },
-                        "archived": {
-                          "type": "bool",
-                          "id": 4
-                        },
-                        "archiveTime": {
-                          "type": "google.protobuf.Timestamp",
-                          "id": 5,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "runFrequency": {
-                          "type": "RunFrequency",
-                          "id": 6
-                        },
-                        "executionState": {
-                          "type": "ExecutionState",
-                          "id": 7,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "producerRules": {
-                          "rule": "repeated",
-                          "type": "string",
-                          "id": 8,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY",
-                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "consumerRules": {
-                          "rule": "repeated",
-                          "type": "string",
-                          "id": 9,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY",
-                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "lastAlertStatusChangeTime": {
-                          "type": "google.protobuf.Timestamp",
-                          "id": 10,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        }
-                      },
-                      "nested": {
-                        "ExecutionState": {
-                          "values": {
-                            "EXECUTION_STATE_UNSPECIFIED": 0,
-                            "DEFAULT": 1,
-                            "LIMITED": 2,
-                            "PAUSED": 3
-                          }
-                        }
-                      }
-                    },
-                    "Retrohunt": {
-                      "options": {
-                        "(google.api.resource).type": "chronicle.googleapis.com/Retrohunt",
-                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}"
-                      },
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1
-                        },
-                        "processInterval": {
-                          "type": "google.type.Interval",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        },
-                        "executionInterval": {
-                          "type": "google.type.Interval",
-                          "id": 3,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "state": {
-                          "type": "State",
-                          "id": 4,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "progressPercentage": {
-                          "type": "float",
-                          "id": 5,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        }
-                      },
-                      "nested": {
-                        "State": {
-                          "values": {
-                            "STATE_UNSPECIFIED": 0,
-                            "RUNNING": 1,
-                            "DONE": 2,
-                            "CANCELLED": 3,
-                            "FAILED": 4
-                          }
-                        }
-                      }
-                    },
-                    "CreateRuleRequest": {
-                      "fields": {
-                        "parent": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "rule": {
-                          "type": "Rule",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        }
-                      }
-                    },
-                    "GetRuleRequest": {
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "view": {
-                          "type": "RuleView",
-                          "id": 2
-                        }
-                      }
-                    },
-                    "ListRulesRequest": {
-                      "fields": {
-                        "parent": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "pageSize": {
-                          "type": "int32",
-                          "id": 2
-                        },
-                        "pageToken": {
-                          "type": "string",
-                          "id": 3
-                        },
-                        "view": {
-                          "type": "RuleView",
-                          "id": 4
-                        },
-                        "filter": {
-                          "type": "string",
-                          "id": 5
-                        }
-                      }
-                    },
-                    "ListRulesResponse": {
-                      "fields": {
-                        "rules": {
-                          "rule": "repeated",
-                          "type": "Rule",
-                          "id": 1
-                        },
-                        "nextPageToken": {
-                          "type": "string",
-                          "id": 2
-                        }
-                      }
-                    },
-                    "UpdateRuleRequest": {
-                      "fields": {
-                        "rule": {
-                          "type": "Rule",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        },
-                        "updateMask": {
-                          "type": "google.protobuf.FieldMask",
-                          "id": 2
-                        }
-                      }
-                    },
-                    "DeleteRuleRequest": {
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "force": {
-                          "type": "bool",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
-                          }
-                        }
-                      }
-                    },
-                    "VerifyRuleTextRequest": {
-                      "fields": {
-                        "instance": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Instance"
-                          }
-                        },
-                        "ruleText": {
-                          "type": "string",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        }
-                      }
-                    },
-                    "VerifyRuleTextResponse": {
-                      "fields": {
-                        "success": {
-                          "type": "bool",
-                          "id": 1
-                        },
-                        "compilationDiagnostics": {
-                          "rule": "repeated",
-                          "type": "CompilationDiagnostic",
-                          "id": 3
-                        }
-                      }
-                    },
-                    "ListRuleRevisionsRequest": {
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "pageSize": {
-                          "type": "int32",
-                          "id": 2
-                        },
-                        "pageToken": {
-                          "type": "string",
-                          "id": 3
-                        },
-                        "view": {
-                          "type": "RuleView",
-                          "id": 4
-                        }
-                      }
-                    },
-                    "ListRuleRevisionsResponse": {
-                      "fields": {
-                        "rules": {
-                          "rule": "repeated",
-                          "type": "Rule",
-                          "id": 1
-                        },
-                        "nextPageToken": {
-                          "type": "string",
-                          "id": 2
-                        }
-                      }
-                    },
-                    "CreateRetrohuntRequest": {
-                      "fields": {
-                        "parent": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Retrohunt"
-                          }
-                        },
-                        "retrohunt": {
-                          "type": "Retrohunt",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        }
-                      }
-                    },
-                    "GetRetrohuntRequest": {
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Retrohunt"
-                          }
-                        }
-                      }
-                    },
-                    "ListRetrohuntsRequest": {
-                      "fields": {
-                        "parent": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/Retrohunt"
-                          }
-                        },
-                        "pageSize": {
-                          "type": "int32",
-                          "id": 2
-                        },
-                        "pageToken": {
-                          "type": "string",
-                          "id": 3
-                        },
-                        "filter": {
-                          "type": "string",
-                          "id": 4
-                        }
-                      }
-                    },
-                    "ListRetrohuntsResponse": {
-                      "fields": {
-                        "retrohunts": {
-                          "rule": "repeated",
-                          "type": "Retrohunt",
-                          "id": 1
-                        },
-                        "nextPageToken": {
-                          "type": "string",
-                          "id": 2
-                        }
-                      }
-                    },
-                    "GetRuleDeploymentRequest": {
-                      "fields": {
-                        "name": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/RuleDeployment"
-                          }
-                        }
-                      }
-                    },
-                    "ListRuleDeploymentsRequest": {
-                      "fields": {
-                        "parent": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "chronicle.googleapis.com/RuleDeployment"
-                          }
-                        },
-                        "pageSize": {
-                          "type": "int32",
-                          "id": 2
-                        },
-                        "pageToken": {
-                          "type": "string",
-                          "id": 3
-                        },
-                        "filter": {
-                          "type": "string",
-                          "id": 4
-                        }
-                      }
-                    },
-                    "ListRuleDeploymentsResponse": {
-                      "fields": {
-                        "ruleDeployments": {
-                          "rule": "repeated",
-                          "type": "RuleDeployment",
-                          "id": 1
-                        },
-                        "nextPageToken": {
-                          "type": "string",
-                          "id": 2
-                        }
-                      }
-                    },
-                    "UpdateRuleDeploymentRequest": {
-                      "fields": {
-                        "ruleDeployment": {
-                          "type": "RuleDeployment",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        },
-                        "updateMask": {
-                          "type": "google.protobuf.FieldMask",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "REQUIRED"
-                          }
-                        }
-                      }
-                    },
-                    "CompilationPosition": {
-                      "fields": {
-                        "startLine": {
-                          "type": "int32",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "startColumn": {
-                          "type": "int32",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "endLine": {
-                          "type": "int32",
-                          "id": 3,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "endColumn": {
-                          "type": "int32",
-                          "id": 4,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        }
-                      }
-                    },
-                    "CompilationDiagnostic": {
-                      "fields": {
-                        "message": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "position": {
-                          "type": "CompilationPosition",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "severity": {
-                          "type": "Severity",
-                          "id": 3,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        },
-                        "uri": {
-                          "type": "string",
-                          "id": 5,
-                          "options": {
-                            "(google.api.field_behavior)": "OUTPUT_ONLY"
-                          }
-                        }
-                      },
-                      "nested": {
-                        "Severity": {
-                          "values": {
-                            "SEVERITY_UNSPECIFIED": 0,
-                            "WARNING": 1,
-                            "ERROR": 2
-                          }
-                        }
-                      }
-                    },
-                    "Severity": {
-                      "fields": {
-                        "displayName": {
-                          "type": "string",
-                          "id": 1
-                        }
-                      }
-                    },
-                    "RetrohuntMetadata": {
-                      "fields": {
-                        "retrohunt": {
-                          "type": "string",
-                          "id": 1,
-                          "options": {
-                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Rule"
-                          }
-                        },
-                        "executionInterval": {
-                          "type": "google.type.Interval",
-                          "id": 2
-                        },
-                        "progressPercentage": {
-                          "type": "float",
-                          "id": 3
-                        }
-                      }
-                    },
-                    "InputsUsed": {
-                      "fields": {
-                        "usesUdm": {
-                          "type": "bool",
-                          "id": 1,
-                          "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
-                          }
-                        },
-                        "usesEntity": {
-                          "type": "bool",
-                          "id": 2,
-                          "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
-                          }
-                        },
-                        "usesDetection": {
-                          "type": "bool",
-                          "id": 3,
-                          "options": {
-                            "(google.api.field_behavior)": "OPTIONAL"
-                          }
-                        }
-                      }
-                    },
                     "RuleExecutionErrorService": {
                       "options": {
                         "(google.api.default_host)": "chronicle.googleapis.com",
@@ -20202,6 +20592,757 @@
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         }
+                      }
+                    },
+                    "SearchService": {
+                      "options": {
+                        "(google.api.default_host)": "chronicle.googleapis.com",
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/chronicle,https://www.googleapis.com/auth/chronicle.readonly,https://www.googleapis.com/auth/cloud-platform"
+                      },
+                      "methods": {
+                        "Search": {
+                          "requestType": "SearchRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/instances/*}:search",
+                            "(google.api.http).body": "*",
+                            "(google.api.method_signature)": "parent,query,time_range",
+                            "(google.longrunning.operation_info).response_type": "SearchSession",
+                            "(google.longrunning.operation_info).metadata_type": "SearchOperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*/instances/*}:search",
+                                "body": "*"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,query,time_range"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "SearchSession",
+                                "metadata_type": "SearchOperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "ListSearchedResults": {
+                          "requestType": "ListSearchedResultsRequest",
+                          "responseType": "ListSearchedResultsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/instances/*/searchSessions/*}/searchedResults",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/instances/*/searchSessions/*}/searchedResults"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "QueryDialect": {
+                      "values": {
+                        "QUERY_DIALECT_UNSPECIFIED": 0,
+                        "YL2": 1,
+                        "SQL": 2
+                      }
+                    },
+                    "SearchSession": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/SearchSession",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/searchSessions/{search_session}",
+                        "(google.api.resource).plural": "searchSessions",
+                        "(google.api.resource).singular": "searchSession"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "query": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "timeRange": {
+                          "type": "google.type.Interval",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "dialect": {
+                          "type": "QueryDialect",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "draftDataAccessScope": {
+                          "type": "DataAccessScope",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "metadata": {
+                          "type": "SearchSessionMetadata",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "SearchedResult": {
+                      "options": {
+                        "(google.api.resource).type": "chronicle.googleapis.com/SearchedResult",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/instances/{instance}/searchSessions/{search_session}/searchedResults/{searched_result}",
+                        "(google.api.resource).plural": "searchedResults",
+                        "(google.api.resource).singular": "searchedResult"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "resultRow": {
+                          "type": "ResultRow",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "SearchRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/Instance"
+                          }
+                        },
+                        "query": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "timeRange": {
+                          "type": "google.type.Interval",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "dialect": {
+                          "type": "QueryDialect",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "draftDataAccessScope": {
+                          "type": "DataAccessScope",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "resultLimit": {
+                          "type": "int32",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "simulatedDataVisibility": {
+                          "type": "SimulatedDataVisibility",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListSearchedResultsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/SearchSession"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "skip": {
+                          "type": "int32",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListSearchedResultsResponse": {
+                      "fields": {
+                        "searchedResults": {
+                          "rule": "repeated",
+                          "type": "SearchedResult",
+                          "id": 1
+                        },
+                        "totalSize": {
+                          "type": "int32",
+                          "id": 2
+                        },
+                        "columnNames": {
+                          "type": "ColumnNames",
+                          "id": 3
+                        },
+                        "columnSchema": {
+                          "type": "ColumnSchema",
+                          "id": 4
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 5
+                        }
+                      }
+                    },
+                    "SearchSessionMetadata": {
+                      "fields": {
+                        "operationId": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "startTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "endTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "expireTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "resultRowCount": {
+                          "type": "int32",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "moreDataAvailable": {
+                          "type": "bool",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "SearchOperationMetadata": {
+                      "fields": {
+                        "state": {
+                          "type": "State",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "startTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "endTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "expireTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "progress": {
+                          "type": "int32",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "datatableExportMetadata": {
+                          "type": "DataTableExportMetadata",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "RUNNING": 1,
+                            "SUCCEEDED": 2,
+                            "FAILED": 3,
+                            "CANCELLED": 4,
+                            "EXPIRED": 5
+                          }
+                        }
+                      }
+                    },
+                    "DataTableExportMetadata": {
+                      "oneofs": {
+                        "resultMetadataOrError": {
+                          "oneof": [
+                            "error",
+                            "resultMetadata"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "error": {
+                          "type": "google.rpc.Status",
+                          "id": 2
+                        },
+                        "resultMetadata": {
+                          "type": "ResultMetadata",
+                          "id": 3
+                        },
+                        "dataTable": {
+                          "type": "string",
+                          "id": 1
+                        }
+                      },
+                      "nested": {
+                        "ResultMetadata": {
+                          "fields": {
+                            "datatableExportOperationId": {
+                              "type": "string",
+                              "id": 1
+                            },
+                            "rowsCount": {
+                              "type": "int32",
+                              "id": 2
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "TableMetadata": {
+                      "fields": {
+                        "table": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "dataSource": {
+                          "type": "DataSource",
+                          "id": 2
+                        },
+                        "index": {
+                          "type": "int32",
+                          "id": 3
+                        }
+                      },
+                      "nested": {
+                        "DataSource": {
+                          "values": {
+                            "DATA_SOURCE_UNSPECIFIED": 0,
+                            "EVENTS": 1,
+                            "ENTITY_CONTEXT": 2,
+                            "DATA_TABLES": 3,
+                            "DETECTIONS": 4,
+                            "SOAR_CASE": 5,
+                            "SOAR_CASE_HISTORY": 6
+                          }
+                        }
+                      }
+                    },
+                    "ColumnSchema": {
+                      "fields": {
+                        "metadata": {
+                          "rule": "repeated",
+                          "type": "TableMetadata",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "ColumnNames": {
+                      "fields": {
+                        "names": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "ResultRow": {
+                      "oneofs": {
+                        "result": {
+                          "oneof": [
+                            "eventRecord",
+                            "statsRecord",
+                            "entityContextRecord",
+                            "joinRecord",
+                            "detectionRecord",
+                            "dataTableRecord"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "eventRecord": {
+                          "type": "EventRecord",
+                          "id": 1
+                        },
+                        "statsRecord": {
+                          "type": "StatsRecord",
+                          "id": 2
+                        },
+                        "entityContextRecord": {
+                          "type": "EntityContextRecord",
+                          "id": 3
+                        },
+                        "joinRecord": {
+                          "type": "JoinRecord",
+                          "id": 4
+                        },
+                        "detectionRecord": {
+                          "type": "DetectionRecord",
+                          "id": 5
+                        },
+                        "dataTableRecord": {
+                          "type": "DataTableRecord",
+                          "id": 6
+                        },
+                        "outcomes": {
+                          "rule": "repeated",
+                          "type": "ColumnType",
+                          "id": 7
+                        }
+                      },
+                      "reserved": [
+                        [
+                          8,
+                          8
+                        ],
+                        [
+                          9,
+                          9
+                        ],
+                        "case_record",
+                        "case_history_record"
+                      ]
+                    },
+                    "StatsRecord": {
+                      "fields": {
+                        "results": {
+                          "rule": "repeated",
+                          "type": "StatsColumnData",
+                          "id": 1
+                        }
+                      }
+                    },
+                    "StatsColumnData": {
+                      "fields": {
+                        "column": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "values": {
+                          "type": "ColumnType",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "ColumnType": {
+                      "oneofs": {
+                        "type": {
+                          "oneof": [
+                            "value",
+                            "list"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "value": {
+                          "type": "ColumnValue",
+                          "id": 1
+                        },
+                        "list": {
+                          "type": "ColumnValueList",
+                          "id": 2
+                        }
+                      },
+                      "nested": {
+                        "ColumnValue": {
+                          "oneofs": {
+                            "value": {
+                              "oneof": [
+                                "nullVal",
+                                "boolVal",
+                                "bytesVal",
+                                "doubleVal",
+                                "int64Val",
+                                "uint64Val",
+                                "stringVal",
+                                "timestampVal",
+                                "dateVal",
+                                "protoVal"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "nullVal": {
+                              "type": "bool",
+                              "id": 1
+                            },
+                            "boolVal": {
+                              "type": "bool",
+                              "id": 2
+                            },
+                            "bytesVal": {
+                              "type": "bytes",
+                              "id": 3
+                            },
+                            "doubleVal": {
+                              "type": "double",
+                              "id": 4
+                            },
+                            "int64Val": {
+                              "type": "int64",
+                              "id": 5
+                            },
+                            "uint64Val": {
+                              "type": "uint64",
+                              "id": 6
+                            },
+                            "stringVal": {
+                              "type": "string",
+                              "id": 7
+                            },
+                            "timestampVal": {
+                              "type": "google.protobuf.Timestamp",
+                              "id": 8
+                            },
+                            "dateVal": {
+                              "type": "google.type.Date",
+                              "id": 9
+                            },
+                            "protoVal": {
+                              "type": "google.protobuf.Any",
+                              "id": 10
+                            }
+                          }
+                        },
+                        "ColumnValueList": {
+                          "fields": {
+                            "values": {
+                              "rule": "repeated",
+                              "type": "ColumnValue",
+                              "id": 1
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "SearchDataTableRowCell": {
+                      "fields": {
+                        "column": {
+                          "type": "string",
+                          "id": 1
+                        },
+                        "value": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "DataTableRecord": {
+                      "fields": {
+                        "dataTable": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.resource_reference).type": "chronicle.googleapis.com/DataTable"
+                          }
+                        },
+                        "cells": {
+                          "rule": "repeated",
+                          "type": "SearchDataTableRowCell",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "EventRecord": {
+                      "fields": {
+                        "event": {
+                          "type": "Event",
+                          "id": 1
+                        },
+                        "eventLogToken": {
+                          "type": "bytes",
+                          "id": 2
+                        },
+                        "alertNumber": {
+                          "type": "int32",
+                          "id": 3
+                        },
+                        "alertViewId": {
+                          "type": "bytes",
+                          "id": 4
+                        },
+                        "annotations": {
+                          "rule": "repeated",
+                          "type": "Annotation",
+                          "id": 5
+                        },
+                        "detections": {
+                          "rule": "repeated",
+                          "type": "backstory.Collection",
+                          "id": 6
+                        },
+                        "table": {
+                          "type": "string",
+                          "id": 7
+                        }
+                      },
+                      "nested": {
+                        "Annotation": {
+                          "values": {
+                            "ANNOTATION_UNSPECIFIED": 0,
+                            "ANNOTATION_ALERT": 1
+                          }
+                        }
+                      }
+                    },
+                    "EntityContextRecord": {
+                      "fields": {
+                        "entity": {
+                          "type": "Entity",
+                          "id": 1
+                        },
+                        "eventLogToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "timed": {
+                          "type": "bool",
+                          "id": 3
+                        },
+                        "table": {
+                          "type": "string",
+                          "id": 4
+                        }
+                      }
+                    },
+                    "JoinRecord": {
+                      "fields": {
+                        "events": {
+                          "rule": "repeated",
+                          "type": "EventRecord",
+                          "id": 1
+                        },
+                        "entities": {
+                          "rule": "repeated",
+                          "type": "EntityContextRecord",
+                          "id": 2
+                        },
+                        "dataTables": {
+                          "rule": "repeated",
+                          "type": "DataTableRecord",
+                          "id": 3
+                        }
+                      },
+                      "reserved": [
+                        [
+                          4,
+                          4
+                        ],
+                        [
+                          5,
+                          5
+                        ],
+                        "cases",
+                        "case_histories"
+                      ]
+                    },
+                    "DetectionRecord": {
+                      "fields": {
+                        "id": {
+                          "type": "bytes",
+                          "id": 1
+                        },
+                        "collection": {
+                          "type": "backstory.Collection",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "SimulatedDataVisibility": {
+                      "values": {
+                        "SIMULATED_DATA_VISIBILITY_UNSPECIFIED": 0,
+                        "SIMULATED_DATA_INCLUDED": 1,
+                        "SIMULATED_DATA_EXCLUDED": 2
                       }
                     }
                   }
@@ -20890,34 +22031,6 @@
             }
           }
         },
-        "rpc": {
-          "options": {
-            "go_package": "google.golang.org/genproto/googleapis/rpc/status;status",
-            "java_multiple_files": true,
-            "java_outer_classname": "StatusProto",
-            "java_package": "com.google.rpc",
-            "objc_class_prefix": "RPC"
-          },
-          "nested": {
-            "Status": {
-              "fields": {
-                "code": {
-                  "type": "int32",
-                  "id": 1
-                },
-                "message": {
-                  "type": "string",
-                  "id": 2
-                },
-                "details": {
-                  "rule": "repeated",
-                  "type": "google.protobuf.Any",
-                  "id": 3
-                }
-              }
-            }
-          }
-        },
         "longrunning": {
           "options": {
             "csharp_namespace": "Google.LongRunning",
@@ -21141,6 +22254,34 @@
                 "metadataType": {
                   "type": "string",
                   "id": 2
+                }
+              }
+            }
+          }
+        },
+        "rpc": {
+          "options": {
+            "go_package": "google.golang.org/genproto/googleapis/rpc/status;status",
+            "java_multiple_files": true,
+            "java_outer_classname": "StatusProto",
+            "java_package": "com.google.rpc",
+            "objc_class_prefix": "RPC"
+          },
+          "nested": {
+            "Status": {
+              "fields": {
+                "code": {
+                  "type": "int32",
+                  "id": 1
+                },
+                "message": {
+                  "type": "string",
+                  "id": 2
+                },
+                "details": {
+                  "rule": "repeated",
+                  "type": "google.protobuf.Any",
+                  "id": 3
                 }
               }
             }

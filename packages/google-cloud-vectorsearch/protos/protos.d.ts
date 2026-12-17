@@ -1505,6 +1505,9 @@ export namespace google {
 
                     /** TextSearch filter */
                     filter?: (google.protobuf.IStruct|null);
+
+                    /** TextSearch structuredQuery */
+                    structuredQuery?: (google.cloud.vectorsearch.v1.IStructuredQuery|null);
                 }
 
                 /** Represents a TextSearch. */
@@ -1530,6 +1533,9 @@ export namespace google {
 
                     /** TextSearch filter. */
                     public filter?: (google.protobuf.IStruct|null);
+
+                    /** TextSearch structuredQuery. */
+                    public structuredQuery?: (google.cloud.vectorsearch.v1.IStructuredQuery|null);
 
                     /**
                      * Creates a new TextSearch instance using the specified properties.
@@ -1607,6 +1613,577 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StructuredQuery. */
+                interface IStructuredQuery {
+
+                    /** StructuredQuery text */
+                    text?: (google.cloud.vectorsearch.v1.ITextQuery|null);
+
+                    /** StructuredQuery unary */
+                    unary?: (google.cloud.vectorsearch.v1.IUnaryQuery|null);
+
+                    /** StructuredQuery combine */
+                    combine?: (google.cloud.vectorsearch.v1.ICombinedQuery|null);
+
+                    /** StructuredQuery boost */
+                    boost?: (number|null);
+                }
+
+                /** Represents a StructuredQuery. */
+                class StructuredQuery implements IStructuredQuery {
+
+                    /**
+                     * Constructs a new StructuredQuery.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1.IStructuredQuery);
+
+                    /** StructuredQuery text. */
+                    public text?: (google.cloud.vectorsearch.v1.ITextQuery|null);
+
+                    /** StructuredQuery unary. */
+                    public unary?: (google.cloud.vectorsearch.v1.IUnaryQuery|null);
+
+                    /** StructuredQuery combine. */
+                    public combine?: (google.cloud.vectorsearch.v1.ICombinedQuery|null);
+
+                    /** StructuredQuery boost. */
+                    public boost: number;
+
+                    /** StructuredQuery queryType. */
+                    public queryType?: ("text"|"unary"|"combine");
+
+                    /**
+                     * Creates a new StructuredQuery instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StructuredQuery instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1.IStructuredQuery): google.cloud.vectorsearch.v1.StructuredQuery;
+
+                    /**
+                     * Encodes the specified StructuredQuery message. Does not implicitly {@link google.cloud.vectorsearch.v1.StructuredQuery.verify|verify} messages.
+                     * @param message StructuredQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1.IStructuredQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StructuredQuery message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1.StructuredQuery.verify|verify} messages.
+                     * @param message StructuredQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1.IStructuredQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StructuredQuery message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StructuredQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1.StructuredQuery;
+
+                    /**
+                     * Decodes a StructuredQuery message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StructuredQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1.StructuredQuery;
+
+                    /**
+                     * Verifies a StructuredQuery message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StructuredQuery message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StructuredQuery
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1.StructuredQuery;
+
+                    /**
+                     * Creates a plain object from a StructuredQuery message. Also converts values to other types if specified.
+                     * @param message StructuredQuery
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1.StructuredQuery, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StructuredQuery to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StructuredQuery
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a TextQuery. */
+                interface ITextQuery {
+
+                    /** TextQuery text */
+                    text?: (string|null);
+
+                    /** TextQuery fields */
+                    fields?: (string[]|null);
+
+                    /** TextQuery matchType */
+                    matchType?: (google.cloud.vectorsearch.v1.TextQuery.MatchType|keyof typeof google.cloud.vectorsearch.v1.TextQuery.MatchType|null);
+
+                    /** TextQuery queryEnhancement */
+                    queryEnhancement?: (google.cloud.vectorsearch.v1.IQueryEnhancement|null);
+                }
+
+                /** Represents a TextQuery. */
+                class TextQuery implements ITextQuery {
+
+                    /**
+                     * Constructs a new TextQuery.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1.ITextQuery);
+
+                    /** TextQuery text. */
+                    public text: string;
+
+                    /** TextQuery fields. */
+                    public fields: string[];
+
+                    /** TextQuery matchType. */
+                    public matchType: (google.cloud.vectorsearch.v1.TextQuery.MatchType|keyof typeof google.cloud.vectorsearch.v1.TextQuery.MatchType);
+
+                    /** TextQuery queryEnhancement. */
+                    public queryEnhancement?: (google.cloud.vectorsearch.v1.IQueryEnhancement|null);
+
+                    /**
+                     * Creates a new TextQuery instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns TextQuery instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1.ITextQuery): google.cloud.vectorsearch.v1.TextQuery;
+
+                    /**
+                     * Encodes the specified TextQuery message. Does not implicitly {@link google.cloud.vectorsearch.v1.TextQuery.verify|verify} messages.
+                     * @param message TextQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1.ITextQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified TextQuery message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1.TextQuery.verify|verify} messages.
+                     * @param message TextQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1.ITextQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a TextQuery message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns TextQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1.TextQuery;
+
+                    /**
+                     * Decodes a TextQuery message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns TextQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1.TextQuery;
+
+                    /**
+                     * Verifies a TextQuery message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a TextQuery message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns TextQuery
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1.TextQuery;
+
+                    /**
+                     * Creates a plain object from a TextQuery message. Also converts values to other types if specified.
+                     * @param message TextQuery
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1.TextQuery, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this TextQuery to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for TextQuery
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace TextQuery {
+
+                    /** MatchType enum. */
+                    enum MatchType {
+                        MATCH_TYPE_UNSPECIFIED = 0,
+                        TEXT = 1,
+                        EXACT = 2
+                    }
+                }
+
+                /** Properties of a QueryEnhancement. */
+                interface IQueryEnhancement {
+
+                    /** QueryEnhancement enabled */
+                    enabled?: (boolean|null);
+
+                    /** QueryEnhancement languageCode */
+                    languageCode?: (string|null);
+                }
+
+                /** Represents a QueryEnhancement. */
+                class QueryEnhancement implements IQueryEnhancement {
+
+                    /**
+                     * Constructs a new QueryEnhancement.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1.IQueryEnhancement);
+
+                    /** QueryEnhancement enabled. */
+                    public enabled: boolean;
+
+                    /** QueryEnhancement languageCode. */
+                    public languageCode: string;
+
+                    /**
+                     * Creates a new QueryEnhancement instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns QueryEnhancement instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1.IQueryEnhancement): google.cloud.vectorsearch.v1.QueryEnhancement;
+
+                    /**
+                     * Encodes the specified QueryEnhancement message. Does not implicitly {@link google.cloud.vectorsearch.v1.QueryEnhancement.verify|verify} messages.
+                     * @param message QueryEnhancement message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1.IQueryEnhancement, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified QueryEnhancement message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1.QueryEnhancement.verify|verify} messages.
+                     * @param message QueryEnhancement message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1.IQueryEnhancement, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a QueryEnhancement message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns QueryEnhancement
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1.QueryEnhancement;
+
+                    /**
+                     * Decodes a QueryEnhancement message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns QueryEnhancement
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1.QueryEnhancement;
+
+                    /**
+                     * Verifies a QueryEnhancement message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a QueryEnhancement message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns QueryEnhancement
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1.QueryEnhancement;
+
+                    /**
+                     * Creates a plain object from a QueryEnhancement message. Also converts values to other types if specified.
+                     * @param message QueryEnhancement
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1.QueryEnhancement, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this QueryEnhancement to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for QueryEnhancement
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UnaryQuery. */
+                interface IUnaryQuery {
+
+                    /** UnaryQuery op */
+                    op?: (google.cloud.vectorsearch.v1.UnaryQuery.Operator|keyof typeof google.cloud.vectorsearch.v1.UnaryQuery.Operator|null);
+
+                    /** UnaryQuery subQuery */
+                    subQuery?: (google.cloud.vectorsearch.v1.IStructuredQuery|null);
+                }
+
+                /** Represents an UnaryQuery. */
+                class UnaryQuery implements IUnaryQuery {
+
+                    /**
+                     * Constructs a new UnaryQuery.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1.IUnaryQuery);
+
+                    /** UnaryQuery op. */
+                    public op: (google.cloud.vectorsearch.v1.UnaryQuery.Operator|keyof typeof google.cloud.vectorsearch.v1.UnaryQuery.Operator);
+
+                    /** UnaryQuery subQuery. */
+                    public subQuery?: (google.cloud.vectorsearch.v1.IStructuredQuery|null);
+
+                    /**
+                     * Creates a new UnaryQuery instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UnaryQuery instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1.IUnaryQuery): google.cloud.vectorsearch.v1.UnaryQuery;
+
+                    /**
+                     * Encodes the specified UnaryQuery message. Does not implicitly {@link google.cloud.vectorsearch.v1.UnaryQuery.verify|verify} messages.
+                     * @param message UnaryQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1.IUnaryQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UnaryQuery message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1.UnaryQuery.verify|verify} messages.
+                     * @param message UnaryQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1.IUnaryQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UnaryQuery message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UnaryQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1.UnaryQuery;
+
+                    /**
+                     * Decodes an UnaryQuery message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UnaryQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1.UnaryQuery;
+
+                    /**
+                     * Verifies an UnaryQuery message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UnaryQuery message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UnaryQuery
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1.UnaryQuery;
+
+                    /**
+                     * Creates a plain object from an UnaryQuery message. Also converts values to other types if specified.
+                     * @param message UnaryQuery
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1.UnaryQuery, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UnaryQuery to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UnaryQuery
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace UnaryQuery {
+
+                    /** Operator enum. */
+                    enum Operator {
+                        OPERATOR_UNSPECIFIED = 0,
+                        NOT = 1
+                    }
+                }
+
+                /** Properties of a CombinedQuery. */
+                interface ICombinedQuery {
+
+                    /** CombinedQuery op */
+                    op?: (google.cloud.vectorsearch.v1.CombinedQuery.Operator|keyof typeof google.cloud.vectorsearch.v1.CombinedQuery.Operator|null);
+
+                    /** CombinedQuery subQueries */
+                    subQueries?: (google.cloud.vectorsearch.v1.IStructuredQuery[]|null);
+                }
+
+                /** Represents a CombinedQuery. */
+                class CombinedQuery implements ICombinedQuery {
+
+                    /**
+                     * Constructs a new CombinedQuery.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1.ICombinedQuery);
+
+                    /** CombinedQuery op. */
+                    public op: (google.cloud.vectorsearch.v1.CombinedQuery.Operator|keyof typeof google.cloud.vectorsearch.v1.CombinedQuery.Operator);
+
+                    /** CombinedQuery subQueries. */
+                    public subQueries: google.cloud.vectorsearch.v1.IStructuredQuery[];
+
+                    /**
+                     * Creates a new CombinedQuery instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CombinedQuery instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1.ICombinedQuery): google.cloud.vectorsearch.v1.CombinedQuery;
+
+                    /**
+                     * Encodes the specified CombinedQuery message. Does not implicitly {@link google.cloud.vectorsearch.v1.CombinedQuery.verify|verify} messages.
+                     * @param message CombinedQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1.ICombinedQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CombinedQuery message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1.CombinedQuery.verify|verify} messages.
+                     * @param message CombinedQuery message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1.ICombinedQuery, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CombinedQuery message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CombinedQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1.CombinedQuery;
+
+                    /**
+                     * Decodes a CombinedQuery message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CombinedQuery
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1.CombinedQuery;
+
+                    /**
+                     * Verifies a CombinedQuery message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CombinedQuery message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CombinedQuery
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1.CombinedQuery;
+
+                    /**
+                     * Creates a plain object from a CombinedQuery message. Also converts values to other types if specified.
+                     * @param message CombinedQuery
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1.CombinedQuery, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CombinedQuery to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CombinedQuery
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace CombinedQuery {
+
+                    /** Operator enum. */
+                    enum Operator {
+                        OPERATOR_UNSPECIFIED = 0,
+                        AND = 1,
+                        OR = 2
+                    }
                 }
 
                 /** Properties of a SearchDataObjectsRequest. */
@@ -9649,6 +10226,15 @@ export namespace google {
 
                     /** TextSearch structuredQuery */
                     structuredQuery?: (google.cloud.vectorsearch.v1beta.IStructuredQuery|null);
+
+                    /** TextSearch sorts */
+                    sorts?: (google.cloud.vectorsearch.v1beta.TextSearch.ISortSpec[]|null);
+
+                    /** TextSearch facets */
+                    facets?: (google.cloud.vectorsearch.v1beta.TextSearch.IFacetSpec[]|null);
+
+                    /** TextSearch returnTotalCount */
+                    returnTotalCount?: (boolean|null);
                 }
 
                 /** Represents a TextSearch. */
@@ -9677,6 +10263,15 @@ export namespace google {
 
                     /** TextSearch structuredQuery. */
                     public structuredQuery?: (google.cloud.vectorsearch.v1beta.IStructuredQuery|null);
+
+                    /** TextSearch sorts. */
+                    public sorts: google.cloud.vectorsearch.v1beta.TextSearch.ISortSpec[];
+
+                    /** TextSearch facets. */
+                    public facets: google.cloud.vectorsearch.v1beta.TextSearch.IFacetSpec[];
+
+                    /** TextSearch returnTotalCount. */
+                    public returnTotalCount: boolean;
 
                     /**
                      * Creates a new TextSearch instance using the specified properties.
@@ -9754,6 +10349,243 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace TextSearch {
+
+                    /** Properties of a SortSpec. */
+                    interface ISortSpec {
+
+                        /** SortSpec field */
+                        field?: (string|null);
+
+                        /** SortSpec relevance */
+                        relevance?: (boolean|null);
+
+                        /** SortSpec direction */
+                        direction?: (google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.Direction|keyof typeof google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.Direction|null);
+                    }
+
+                    /** Represents a SortSpec. */
+                    class SortSpec implements ISortSpec {
+
+                        /**
+                         * Constructs a new SortSpec.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.vectorsearch.v1beta.TextSearch.ISortSpec);
+
+                        /** SortSpec field. */
+                        public field?: (string|null);
+
+                        /** SortSpec relevance. */
+                        public relevance?: (boolean|null);
+
+                        /** SortSpec direction. */
+                        public direction: (google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.Direction|keyof typeof google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.Direction);
+
+                        /** SortSpec key. */
+                        public key?: ("field"|"relevance");
+
+                        /**
+                         * Creates a new SortSpec instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns SortSpec instance
+                         */
+                        public static create(properties?: google.cloud.vectorsearch.v1beta.TextSearch.ISortSpec): google.cloud.vectorsearch.v1beta.TextSearch.SortSpec;
+
+                        /**
+                         * Encodes the specified SortSpec message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.verify|verify} messages.
+                         * @param message SortSpec message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.vectorsearch.v1beta.TextSearch.ISortSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified SortSpec message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.TextSearch.SortSpec.verify|verify} messages.
+                         * @param message SortSpec message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.TextSearch.ISortSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a SortSpec message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns SortSpec
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.TextSearch.SortSpec;
+
+                        /**
+                         * Decodes a SortSpec message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns SortSpec
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.TextSearch.SortSpec;
+
+                        /**
+                         * Verifies a SortSpec message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a SortSpec message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns SortSpec
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.TextSearch.SortSpec;
+
+                        /**
+                         * Creates a plain object from a SortSpec message. Also converts values to other types if specified.
+                         * @param message SortSpec
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.vectorsearch.v1beta.TextSearch.SortSpec, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this SortSpec to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for SortSpec
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace SortSpec {
+
+                        /** Direction enum. */
+                        enum Direction {
+                            DIRECTION_UNSPECIFIED = 0,
+                            ASC = 1,
+                            DESC = 2
+                        }
+                    }
+
+                    /** Properties of a FacetSpec. */
+                    interface IFacetSpec {
+
+                        /** FacetSpec value */
+                        value?: (google.cloud.vectorsearch.v1beta.IValueFacet|null);
+
+                        /** FacetSpec range */
+                        range?: (google.cloud.vectorsearch.v1beta.IRangeFacet|null);
+
+                        /** FacetSpec field */
+                        field?: (string|null);
+                    }
+
+                    /** Represents a FacetSpec. */
+                    class FacetSpec implements IFacetSpec {
+
+                        /**
+                         * Constructs a new FacetSpec.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.vectorsearch.v1beta.TextSearch.IFacetSpec);
+
+                        /** FacetSpec value. */
+                        public value?: (google.cloud.vectorsearch.v1beta.IValueFacet|null);
+
+                        /** FacetSpec range. */
+                        public range?: (google.cloud.vectorsearch.v1beta.IRangeFacet|null);
+
+                        /** FacetSpec field. */
+                        public field: string;
+
+                        /** FacetSpec facetType. */
+                        public facetType?: ("value"|"range");
+
+                        /**
+                         * Creates a new FacetSpec instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns FacetSpec instance
+                         */
+                        public static create(properties?: google.cloud.vectorsearch.v1beta.TextSearch.IFacetSpec): google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec;
+
+                        /**
+                         * Encodes the specified FacetSpec message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec.verify|verify} messages.
+                         * @param message FacetSpec message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.vectorsearch.v1beta.TextSearch.IFacetSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified FacetSpec message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec.verify|verify} messages.
+                         * @param message FacetSpec message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.TextSearch.IFacetSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a FacetSpec message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns FacetSpec
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec;
+
+                        /**
+                         * Decodes a FacetSpec message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns FacetSpec
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec;
+
+                        /**
+                         * Verifies a FacetSpec message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a FacetSpec message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns FacetSpec
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec;
+
+                        /**
+                         * Creates a plain object from a FacetSpec message. Also converts values to other types if specified.
+                         * @param message FacetSpec
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.vectorsearch.v1beta.TextSearch.FacetSpec, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this FacetSpec to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for FacetSpec
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
                 }
 
                 /** Properties of a StructuredQuery. */
@@ -10327,6 +11159,306 @@ export namespace google {
                     }
                 }
 
+                /** Properties of a ValueFacet. */
+                interface IValueFacet {
+
+                    /** ValueFacet maxBucketCount */
+                    maxBucketCount?: (number|null);
+                }
+
+                /** Represents a ValueFacet. */
+                class ValueFacet implements IValueFacet {
+
+                    /**
+                     * Constructs a new ValueFacet.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1beta.IValueFacet);
+
+                    /** ValueFacet maxBucketCount. */
+                    public maxBucketCount: number;
+
+                    /**
+                     * Creates a new ValueFacet instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ValueFacet instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1beta.IValueFacet): google.cloud.vectorsearch.v1beta.ValueFacet;
+
+                    /**
+                     * Encodes the specified ValueFacet message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.ValueFacet.verify|verify} messages.
+                     * @param message ValueFacet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1beta.IValueFacet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ValueFacet message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.ValueFacet.verify|verify} messages.
+                     * @param message ValueFacet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.IValueFacet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ValueFacet message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ValueFacet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.ValueFacet;
+
+                    /**
+                     * Decodes a ValueFacet message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ValueFacet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.ValueFacet;
+
+                    /**
+                     * Verifies a ValueFacet message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ValueFacet message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ValueFacet
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.ValueFacet;
+
+                    /**
+                     * Creates a plain object from a ValueFacet message. Also converts values to other types if specified.
+                     * @param message ValueFacet
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1beta.ValueFacet, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ValueFacet to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ValueFacet
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a RangeFacet. */
+                interface IRangeFacet {
+
+                    /** RangeFacet ranges */
+                    ranges?: (google.cloud.vectorsearch.v1beta.RangeFacet.IRange[]|null);
+                }
+
+                /** Represents a RangeFacet. */
+                class RangeFacet implements IRangeFacet {
+
+                    /**
+                     * Constructs a new RangeFacet.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1beta.IRangeFacet);
+
+                    /** RangeFacet ranges. */
+                    public ranges: google.cloud.vectorsearch.v1beta.RangeFacet.IRange[];
+
+                    /**
+                     * Creates a new RangeFacet instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RangeFacet instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1beta.IRangeFacet): google.cloud.vectorsearch.v1beta.RangeFacet;
+
+                    /**
+                     * Encodes the specified RangeFacet message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.RangeFacet.verify|verify} messages.
+                     * @param message RangeFacet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1beta.IRangeFacet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RangeFacet message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.RangeFacet.verify|verify} messages.
+                     * @param message RangeFacet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.IRangeFacet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RangeFacet message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RangeFacet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.RangeFacet;
+
+                    /**
+                     * Decodes a RangeFacet message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RangeFacet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.RangeFacet;
+
+                    /**
+                     * Verifies a RangeFacet message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RangeFacet message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RangeFacet
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.RangeFacet;
+
+                    /**
+                     * Creates a plain object from a RangeFacet message. Also converts values to other types if specified.
+                     * @param message RangeFacet
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1beta.RangeFacet, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RangeFacet to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RangeFacet
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace RangeFacet {
+
+                    /** Properties of a Range. */
+                    interface IRange {
+
+                        /** Range startValue */
+                        startValue?: (number|null);
+
+                        /** Range endValue */
+                        endValue?: (number|null);
+                    }
+
+                    /** Represents a Range. */
+                    class Range implements IRange {
+
+                        /**
+                         * Constructs a new Range.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.vectorsearch.v1beta.RangeFacet.IRange);
+
+                        /** Range startValue. */
+                        public startValue?: (number|null);
+
+                        /** Range endValue. */
+                        public endValue?: (number|null);
+
+                        /**
+                         * Creates a new Range instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Range instance
+                         */
+                        public static create(properties?: google.cloud.vectorsearch.v1beta.RangeFacet.IRange): google.cloud.vectorsearch.v1beta.RangeFacet.Range;
+
+                        /**
+                         * Encodes the specified Range message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.RangeFacet.Range.verify|verify} messages.
+                         * @param message Range message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.vectorsearch.v1beta.RangeFacet.IRange, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Range message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.RangeFacet.Range.verify|verify} messages.
+                         * @param message Range message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.RangeFacet.IRange, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a Range message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Range
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.RangeFacet.Range;
+
+                        /**
+                         * Decodes a Range message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Range
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.RangeFacet.Range;
+
+                        /**
+                         * Verifies a Range message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a Range message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Range
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.RangeFacet.Range;
+
+                        /**
+                         * Creates a plain object from a Range message. Also converts values to other types if specified.
+                         * @param message Range
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.vectorsearch.v1beta.RangeFacet.Range, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Range to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Range
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
                 /** Properties of a SearchDataObjectsRequest. */
                 interface ISearchDataObjectsRequest {
 
@@ -10702,13 +11834,13 @@ export namespace google {
                             constructor(properties?: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.ISearchDistance);
 
                             /** SearchDistance searchIndex. */
-                            public searchIndex: number;
+                            public searchIndex?: (number|null);
 
                             /** SearchDistance rank. */
-                            public rank: number;
+                            public rank?: (number|null);
 
                             /** SearchDistance distance. */
-                            public distance: number;
+                            public distance?: (number|null);
 
                             /**
                              * Creates a new SearchDistance instance using the specified properties.
@@ -10808,10 +11940,10 @@ export namespace google {
                             constructor(properties?: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.IRrfRankerResult);
 
                             /** RrfRankerResult rank. */
-                            public rank: number;
+                            public rank?: (number|null);
 
                             /** RrfRankerResult score. */
-                            public score: number;
+                            public score?: (number|null);
 
                             /**
                              * Creates a new RrfRankerResult instance using the specified properties.
@@ -10911,10 +12043,10 @@ export namespace google {
                             constructor(properties?: google.cloud.vectorsearch.v1beta.SearchResult.SearchResultMetadata.IVertexRankerResult);
 
                             /** VertexRankerResult rank. */
-                            public rank: number;
+                            public rank?: (number|null);
 
                             /** VertexRankerResult score. */
-                            public score: number;
+                            public score?: (number|null);
 
                             /**
                              * Creates a new VertexRankerResult instance using the specified properties.
@@ -11208,6 +12340,224 @@ export namespace google {
                     }
                 }
 
+                /** Properties of a FacetResult. */
+                interface IFacetResult {
+
+                    /** FacetResult field */
+                    field?: (string|null);
+
+                    /** FacetResult buckets */
+                    buckets?: (google.cloud.vectorsearch.v1beta.FacetResult.IBucket[]|null);
+                }
+
+                /** Represents a FacetResult. */
+                class FacetResult implements IFacetResult {
+
+                    /**
+                     * Constructs a new FacetResult.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.vectorsearch.v1beta.IFacetResult);
+
+                    /** FacetResult field. */
+                    public field: string;
+
+                    /** FacetResult buckets. */
+                    public buckets: google.cloud.vectorsearch.v1beta.FacetResult.IBucket[];
+
+                    /**
+                     * Creates a new FacetResult instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns FacetResult instance
+                     */
+                    public static create(properties?: google.cloud.vectorsearch.v1beta.IFacetResult): google.cloud.vectorsearch.v1beta.FacetResult;
+
+                    /**
+                     * Encodes the specified FacetResult message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.FacetResult.verify|verify} messages.
+                     * @param message FacetResult message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.vectorsearch.v1beta.IFacetResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified FacetResult message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.FacetResult.verify|verify} messages.
+                     * @param message FacetResult message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.IFacetResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a FacetResult message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns FacetResult
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.FacetResult;
+
+                    /**
+                     * Decodes a FacetResult message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns FacetResult
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.FacetResult;
+
+                    /**
+                     * Verifies a FacetResult message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a FacetResult message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns FacetResult
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.FacetResult;
+
+                    /**
+                     * Creates a plain object from a FacetResult message. Also converts values to other types if specified.
+                     * @param message FacetResult
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.vectorsearch.v1beta.FacetResult, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this FacetResult to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for FacetResult
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace FacetResult {
+
+                    /** Properties of a Bucket. */
+                    interface IBucket {
+
+                        /** Bucket value */
+                        value?: (string|null);
+
+                        /** Bucket range */
+                        range?: (google.cloud.vectorsearch.v1beta.RangeFacet.IRange|null);
+
+                        /** Bucket count */
+                        count?: (number|Long|string|null);
+                    }
+
+                    /** Represents a Bucket. */
+                    class Bucket implements IBucket {
+
+                        /**
+                         * Constructs a new Bucket.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.vectorsearch.v1beta.FacetResult.IBucket);
+
+                        /** Bucket value. */
+                        public value?: (string|null);
+
+                        /** Bucket range. */
+                        public range?: (google.cloud.vectorsearch.v1beta.RangeFacet.IRange|null);
+
+                        /** Bucket count. */
+                        public count: (number|Long|string);
+
+                        /** Bucket key. */
+                        public key?: ("value"|"range");
+
+                        /**
+                         * Creates a new Bucket instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Bucket instance
+                         */
+                        public static create(properties?: google.cloud.vectorsearch.v1beta.FacetResult.IBucket): google.cloud.vectorsearch.v1beta.FacetResult.Bucket;
+
+                        /**
+                         * Encodes the specified Bucket message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.FacetResult.Bucket.verify|verify} messages.
+                         * @param message Bucket message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.vectorsearch.v1beta.FacetResult.IBucket, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Bucket message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.FacetResult.Bucket.verify|verify} messages.
+                         * @param message Bucket message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.FacetResult.IBucket, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a Bucket message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Bucket
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.FacetResult.Bucket;
+
+                        /**
+                         * Decodes a Bucket message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Bucket
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.FacetResult.Bucket;
+
+                        /**
+                         * Verifies a Bucket message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a Bucket message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Bucket
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.FacetResult.Bucket;
+
+                        /**
+                         * Creates a plain object from a Bucket message. Also converts values to other types if specified.
+                         * @param message Bucket
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.vectorsearch.v1beta.FacetResult.Bucket, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Bucket to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Bucket
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
                 /** Properties of a SearchDataObjectsResponse. */
                 interface ISearchDataObjectsResponse {
 
@@ -11219,6 +12569,12 @@ export namespace google {
 
                     /** SearchDataObjectsResponse searchResponseMetadata */
                     searchResponseMetadata?: (google.cloud.vectorsearch.v1beta.ISearchResponseMetadata|null);
+
+                    /** SearchDataObjectsResponse facetResults */
+                    facetResults?: (google.cloud.vectorsearch.v1beta.IFacetResult[]|null);
+
+                    /** SearchDataObjectsResponse totalCount */
+                    totalCount?: (number|Long|string|null);
                 }
 
                 /** Represents a SearchDataObjectsResponse. */
@@ -11238,6 +12594,12 @@ export namespace google {
 
                     /** SearchDataObjectsResponse searchResponseMetadata. */
                     public searchResponseMetadata?: (google.cloud.vectorsearch.v1beta.ISearchResponseMetadata|null);
+
+                    /** SearchDataObjectsResponse facetResults. */
+                    public facetResults: google.cloud.vectorsearch.v1beta.IFacetResult[];
+
+                    /** SearchDataObjectsResponse totalCount. */
+                    public totalCount: (number|Long|string);
 
                     /**
                      * Creates a new SearchDataObjectsResponse instance using the specified properties.
@@ -11875,6 +13237,9 @@ export namespace google {
 
                         /** CombineResultsOptions topK */
                         topK?: (number|null);
+
+                        /** CombineResultsOptions sorts */
+                        sorts?: (google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ISortSpec[]|null);
                     }
 
                     /** Represents a CombineResultsOptions. */
@@ -11894,6 +13259,9 @@ export namespace google {
 
                         /** CombineResultsOptions topK. */
                         public topK: number;
+
+                        /** CombineResultsOptions sorts. */
+                        public sorts: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ISortSpec[];
 
                         /**
                          * Creates a new CombineResultsOptions instance using the specified properties.
@@ -11971,6 +13339,125 @@ export namespace google {
                          * @returns The default type url
                          */
                         public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace CombineResultsOptions {
+
+                        /** Properties of a SortSpec. */
+                        interface ISortSpec {
+
+                            /** SortSpec field */
+                            field?: (string|null);
+
+                            /** SortSpec direction */
+                            direction?: (google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.Direction|keyof typeof google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.Direction|null);
+                        }
+
+                        /** Represents a SortSpec. */
+                        class SortSpec implements ISortSpec {
+
+                            /**
+                             * Constructs a new SortSpec.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ISortSpec);
+
+                            /** SortSpec field. */
+                            public field?: (string|null);
+
+                            /** SortSpec direction. */
+                            public direction: (google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.Direction|keyof typeof google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.Direction);
+
+                            /** SortSpec key. */
+                            public key?: "field";
+
+                            /**
+                             * Creates a new SortSpec instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns SortSpec instance
+                             */
+                            public static create(properties?: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ISortSpec): google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec;
+
+                            /**
+                             * Encodes the specified SortSpec message. Does not implicitly {@link google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.verify|verify} messages.
+                             * @param message SortSpec message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ISortSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified SortSpec message, length delimited. Does not implicitly {@link google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec.verify|verify} messages.
+                             * @param message SortSpec message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.ISortSpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a SortSpec message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns SortSpec
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec;
+
+                            /**
+                             * Decodes a SortSpec message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns SortSpec
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec;
+
+                            /**
+                             * Verifies a SortSpec message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a SortSpec message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns SortSpec
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec;
+
+                            /**
+                             * Creates a plain object from a SortSpec message. Also converts values to other types if specified.
+                             * @param message SortSpec
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.vectorsearch.v1beta.BatchSearchDataObjectsRequest.CombineResultsOptions.SortSpec, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this SortSpec to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for SortSpec
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        namespace SortSpec {
+
+                            /** Direction enum. */
+                            enum Direction {
+                                DIRECTION_UNSPECIFIED = 0,
+                                ASC = 1,
+                                DESC = 2
+                            }
+                        }
                     }
 
                     /** Properties of a BatchSearchMetadataOptions. */

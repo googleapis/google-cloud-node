@@ -49,11 +49,14 @@ const version = require('../../../package.json').version;
  *
  *  A typical use case is to first use
  *  {@link protos.google.developers.knowledge.v1.DeveloperKnowledge.SearchDocumentChunks|DeveloperKnowledge.SearchDocumentChunks}
- *  to find relevant page URIs based on a query, and then use
+ *  to find relevant document chunks based on a query, and then use
  *  {@link protos.google.developers.knowledge.v1.DeveloperKnowledge.GetDocument|DeveloperKnowledge.GetDocument}
  *  or
  *  {@link protos.google.developers.knowledge.v1.DeveloperKnowledge.BatchGetDocuments|DeveloperKnowledge.BatchGetDocuments}
- *  to fetch the full content of the top results.
+ *  with document resource names (such as
+ *  {@link protos.google.developers.knowledge.v1.DocumentChunk.parent|DocumentChunk.parent}
+ *  or `documents/{uri_without_scheme}`) to fetch the full content of the top
+ *  results.
  *
  *  All document content is provided in Markdown format.
  * @class
@@ -503,7 +506,7 @@ export class DeveloperKnowledgeClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDocument request %j', request);
+    this._log.debug('getDocument request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.developers.knowledge.v1.IDocument,
@@ -514,7 +517,7 @@ export class DeveloperKnowledgeClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDocument response %j', response);
+          this._log.debug('getDocument response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -526,7 +529,7 @@ export class DeveloperKnowledgeClient {
           protos.google.developers.knowledge.v1.IGetDocumentRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getDocument response %j', response);
+          this._log.debug('getDocument response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -654,7 +657,7 @@ export class DeveloperKnowledgeClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchGetDocuments request %j', request);
+    this._log.debug('batchGetDocuments request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.developers.knowledge.v1.IBatchGetDocumentsResponse,
@@ -665,7 +668,7 @@ export class DeveloperKnowledgeClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('batchGetDocuments response %j', response);
+          this._log.debug('batchGetDocuments response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -680,7 +683,7 @@ export class DeveloperKnowledgeClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('batchGetDocuments response %j', response);
+          this._log.debug('batchGetDocuments response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -707,7 +710,9 @@ export class DeveloperKnowledgeClient {
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.query
-   *   Required. The query to answer.
+   *   Required. The query to answer. The query must not exceed 2,000 Unicode
+   *   characters; values longer than 2,000 Unicode characters will result in an
+   *   `INVALID_ARGUMENT` error.
    * @param {string} [request.filter]
    *   Optional. Applies a strict filter to the search results used to ground the
    *   answer. The expression supports a subset of the syntax described at
@@ -725,13 +730,29 @@ export class DeveloperKnowledgeClient {
    *     meaningfully updated. A meaningful update is one that changes document's
    *     markdown content or metadata.
    *   * `uri` (STRING): The document URI, e.g.
-   *     `https://docs.cloud.google.com/bigquery/docs/tables`.
+   *     `https://docs.cloud.google.com/bigquery/docs/tables` or
+   *     `https://docs.cloud.google.com/bigquery/*`.
    *
    *   INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *
    *   STRING fields support `=` (equals) and `!=` (not equals) operators for
-   *   **exact match** on the whole string. Partial match, prefix match, and
-   *   regexp match are not supported.
+   *   **exact match** on the whole string. The `uri` field also supports `*`
+   *   wildcards, as described below:
+   *
+   *   * Each dot-separated label in the hostname can be either a literal or a
+   *     single `*` (e.g. `uri = "https://*.google.com/bigquery/*"` or
+   *     `uri = "https://* /bigquery/*"`), where `*` matches zero or more labels.
+   *     Prefix wildcards are not supported for hostnames.
+   *   * Each path segment can be either a literal, a single `*`, or a prefix
+   *     followed by a `*`, to a limit of 12 prefix characters (e.g.
+   *     `uri = "https://docs.cloud.google.com/bigquery/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /* /reference/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /docs/release-notes"` or
+   *     `uri = "https://docs.cloud.google.com/big* /*"`), where `/* /` matches a
+   *     single path segment at that position and a trailing `/*` matches zero or
+   *     more additional path segments.
+   *   * Wildcard `uri` filters support up to five path segments before a trailing
+   *     `/*`, or four without a trailing `/*`.
    *
    *   TIMESTAMP fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *   Timestamps must be in RFC-3339 format, e.g., `"2025-01-01T00:00:00Z"`.
@@ -751,6 +772,10 @@ export class DeveloperKnowledgeClient {
    *   * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
    *     "developer.chrome.com" OR data_source = "web.dev")`
    *   * `uri = "https://docs.cloud.google.com/release-notes"`
+   *   * `uri = "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri != "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri = "https://docs.cloud.google.com/* /* /reference/*"`
+   *   * `uri = "https://*.google.com/big* /*"`
    *
    *   The `filter` string must not exceed 500 characters; values longer than 500
    *   characters will result in an `INVALID_ARGUMENT` error.
@@ -833,7 +858,7 @@ export class DeveloperKnowledgeClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('answerQuery request %j', request);
+    this._log.debug('answerQuery request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.developers.knowledge.v1.IAnswerQueryResponse,
@@ -844,7 +869,7 @@ export class DeveloperKnowledgeClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('answerQuery response %j', response);
+          this._log.debug('answerQuery response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -856,7 +881,7 @@ export class DeveloperKnowledgeClient {
           protos.google.developers.knowledge.v1.IAnswerQueryRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('answerQuery response %j', response);
+          this._log.debug('answerQuery response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -929,13 +954,29 @@ export class DeveloperKnowledgeClient {
    *     meaningfully updated. A meaningful update is one that changes document's
    *     markdown content or metadata.
    *   * `uri` (STRING): The document URI, e.g.
-   *     `https://docs.cloud.google.com/bigquery/docs/tables`.
+   *     `https://docs.cloud.google.com/bigquery/docs/tables` or
+   *     `https://docs.cloud.google.com/bigquery/*`.
    *
    *   INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *
    *   STRING fields support `=` (equals) and `!=` (not equals) operators for
-   *   **exact match** on the whole string. Partial match, prefix match, and
-   *   regexp match are not supported.
+   *   **exact match** on the whole string. The `uri` field also supports `*`
+   *   wildcards, as described below:
+   *
+   *   * Each dot-separated label in the hostname can be either a literal or a
+   *     single `*` (e.g. `uri = "https://*.google.com/bigquery/*"` or
+   *     `uri = "https://* /bigquery/*"`), where `*` matches zero or more labels.
+   *     Prefix wildcards are not supported for hostnames.
+   *   * Each path segment can be either a literal, a single `*`, or a prefix
+   *     followed by a `*`, to a limit of 12 prefix characters (e.g.
+   *     `uri = "https://docs.cloud.google.com/bigquery/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /* /reference/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /docs/release-notes"` or
+   *     `uri = "https://docs.cloud.google.com/big* /*"`), where `/* /` matches a
+   *     single path segment at that position and a trailing `/*` matches zero or
+   *     more additional path segments.
+   *   * Wildcard `uri` filters support up to five path segments before a trailing
+   *     `/*`, or four without a trailing `/*`.
    *
    *   TIMESTAMP fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *   Timestamps must be in RFC-3339 format, e.g., `"2025-01-01T00:00:00Z"`.
@@ -959,6 +1000,10 @@ export class DeveloperKnowledgeClient {
    *   * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
    *     "developer.chrome.com" OR data_source = "web.dev")`
    *   * `uri = "https://docs.cloud.google.com/release-notes"`
+   *   * `uri = "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri != "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri = "https://docs.cloud.google.com/* /* /reference/*"`
+   *   * `uri = "https://*.google.com/big* /*"`
    *
    *   The `filter` string must not exceed 500 characters; values longer than 500
    *   characters will result in an `INVALID_ARGUMENT` error.
@@ -1054,11 +1099,11 @@ export class DeveloperKnowledgeClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('searchDocumentChunks values %j', values);
+          this._log.debug('searchDocumentChunks values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('searchDocumentChunks request %j', request);
+    this._log.debug('searchDocumentChunks request %j', request);
     return this.innerApiCalls
       .searchDocumentChunks(request, options, wrappedCallback)
       ?.then(
@@ -1067,7 +1112,7 @@ export class DeveloperKnowledgeClient {
           protos.google.developers.knowledge.v1.ISearchDocumentChunksRequest | null,
           protos.google.developers.knowledge.v1.ISearchDocumentChunksResponse,
         ]) => {
-          this._log.info('searchDocumentChunks values %j', response);
+          this._log.debug('searchDocumentChunks values %j', response);
           return [response, input, output];
         },
       );
@@ -1112,13 +1157,29 @@ export class DeveloperKnowledgeClient {
    *     meaningfully updated. A meaningful update is one that changes document's
    *     markdown content or metadata.
    *   * `uri` (STRING): The document URI, e.g.
-   *     `https://docs.cloud.google.com/bigquery/docs/tables`.
+   *     `https://docs.cloud.google.com/bigquery/docs/tables` or
+   *     `https://docs.cloud.google.com/bigquery/*`.
    *
    *   INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *
    *   STRING fields support `=` (equals) and `!=` (not equals) operators for
-   *   **exact match** on the whole string. Partial match, prefix match, and
-   *   regexp match are not supported.
+   *   **exact match** on the whole string. The `uri` field also supports `*`
+   *   wildcards, as described below:
+   *
+   *   * Each dot-separated label in the hostname can be either a literal or a
+   *     single `*` (e.g. `uri = "https://*.google.com/bigquery/*"` or
+   *     `uri = "https://* /bigquery/*"`), where `*` matches zero or more labels.
+   *     Prefix wildcards are not supported for hostnames.
+   *   * Each path segment can be either a literal, a single `*`, or a prefix
+   *     followed by a `*`, to a limit of 12 prefix characters (e.g.
+   *     `uri = "https://docs.cloud.google.com/bigquery/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /* /reference/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /docs/release-notes"` or
+   *     `uri = "https://docs.cloud.google.com/big* /*"`), where `/* /` matches a
+   *     single path segment at that position and a trailing `/*` matches zero or
+   *     more additional path segments.
+   *   * Wildcard `uri` filters support up to five path segments before a trailing
+   *     `/*`, or four without a trailing `/*`.
    *
    *   TIMESTAMP fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *   Timestamps must be in RFC-3339 format, e.g., `"2025-01-01T00:00:00Z"`.
@@ -1142,6 +1203,10 @@ export class DeveloperKnowledgeClient {
    *   * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
    *     "developer.chrome.com" OR data_source = "web.dev")`
    *   * `uri = "https://docs.cloud.google.com/release-notes"`
+   *   * `uri = "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri != "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri = "https://docs.cloud.google.com/* /* /reference/*"`
+   *   * `uri = "https://*.google.com/big* /*"`
    *
    *   The `filter` string must not exceed 500 characters; values longer than 500
    *   characters will result in an `INVALID_ARGUMENT` error.
@@ -1169,7 +1234,7 @@ export class DeveloperKnowledgeClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchDocumentChunks stream %j', request);
+    this._log.debug('searchDocumentChunks stream %j', request);
     return this.descriptors.page.searchDocumentChunks.createStream(
       this.innerApiCalls.searchDocumentChunks as GaxCall,
       request,
@@ -1218,13 +1283,29 @@ export class DeveloperKnowledgeClient {
    *     meaningfully updated. A meaningful update is one that changes document's
    *     markdown content or metadata.
    *   * `uri` (STRING): The document URI, e.g.
-   *     `https://docs.cloud.google.com/bigquery/docs/tables`.
+   *     `https://docs.cloud.google.com/bigquery/docs/tables` or
+   *     `https://docs.cloud.google.com/bigquery/*`.
    *
    *   INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *
    *   STRING fields support `=` (equals) and `!=` (not equals) operators for
-   *   **exact match** on the whole string. Partial match, prefix match, and
-   *   regexp match are not supported.
+   *   **exact match** on the whole string. The `uri` field also supports `*`
+   *   wildcards, as described below:
+   *
+   *   * Each dot-separated label in the hostname can be either a literal or a
+   *     single `*` (e.g. `uri = "https://*.google.com/bigquery/*"` or
+   *     `uri = "https://* /bigquery/*"`), where `*` matches zero or more labels.
+   *     Prefix wildcards are not supported for hostnames.
+   *   * Each path segment can be either a literal, a single `*`, or a prefix
+   *     followed by a `*`, to a limit of 12 prefix characters (e.g.
+   *     `uri = "https://docs.cloud.google.com/bigquery/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /* /reference/*"` or
+   *     `uri = "https://docs.cloud.google.com/* /docs/release-notes"` or
+   *     `uri = "https://docs.cloud.google.com/big* /*"`), where `/* /` matches a
+   *     single path segment at that position and a trailing `/*` matches zero or
+   *     more additional path segments.
+   *   * Wildcard `uri` filters support up to five path segments before a trailing
+   *     `/*`, or four without a trailing `/*`.
    *
    *   TIMESTAMP fields support `=`, `<`, `<=`, `>`, and `>=` operators.
    *   Timestamps must be in RFC-3339 format, e.g., `"2025-01-01T00:00:00Z"`.
@@ -1248,6 +1329,10 @@ export class DeveloperKnowledgeClient {
    *   * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
    *     "developer.chrome.com" OR data_source = "web.dev")`
    *   * `uri = "https://docs.cloud.google.com/release-notes"`
+   *   * `uri = "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri != "https://docs.cloud.google.com/bigquery/*"`
+   *   * `uri = "https://docs.cloud.google.com/* /* /reference/*"`
+   *   * `uri = "https://*.google.com/big* /*"`
    *
    *   The `filter` string must not exceed 500 characters; values longer than 500
    *   characters will result in an `INVALID_ARGUMENT` error.
@@ -1276,7 +1361,7 @@ export class DeveloperKnowledgeClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchDocumentChunks iterate %j', request);
+    this._log.debug('searchDocumentChunks iterate %j', request);
     return this.descriptors.page.searchDocumentChunks.asyncIterate(
       this.innerApiCalls['searchDocumentChunks'] as GaxCall,
       request as {},

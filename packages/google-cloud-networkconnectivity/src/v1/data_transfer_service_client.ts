@@ -220,6 +220,9 @@ export class DataTransferServiceClient {
       destinationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/multicloudDataTransferConfigs/{multicloud_data_transfer_config}/destinations/{destination}',
       ),
+      gatewayAdvertisedRoutePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}',
+      ),
       groupPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/global/hubs/{hub}/groups/{group}',
       ),
@@ -787,7 +790,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getMulticloudDataTransferConfig request %j', request);
+    this._log.debug('getMulticloudDataTransferConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.networkconnectivity.v1.IMulticloudDataTransferConfig,
@@ -798,7 +801,7 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'getMulticloudDataTransferConfig response %j',
             response,
           );
@@ -816,7 +819,7 @@ export class DataTransferServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'getMulticloudDataTransferConfig response %j',
             response,
           );
@@ -936,7 +939,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDestination request %j', request);
+    this._log.debug('getDestination request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.networkconnectivity.v1.IDestination,
@@ -947,7 +950,7 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDestination response %j', response);
+          this._log.debug('getDestination response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -962,7 +965,7 @@ export class DataTransferServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDestination response %j', response);
+          this._log.debug('getDestination response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1080,7 +1083,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info(
+    this._log.debug(
       'getMulticloudDataTransferSupportedService request %j',
       request,
     );
@@ -1094,7 +1097,7 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'getMulticloudDataTransferSupportedService response %j',
             response,
           );
@@ -1116,7 +1119,7 @@ export class DataTransferServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'getMulticloudDataTransferSupportedService response %j',
             response,
           );
@@ -1276,14 +1279,14 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'createMulticloudDataTransferConfig response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createMulticloudDataTransferConfig request %j', request);
+    this._log.debug('createMulticloudDataTransferConfig request %j', request);
     return this.innerApiCalls
       .createMulticloudDataTransferConfig(request, options, wrappedCallback)
       ?.then(
@@ -1295,7 +1298,7 @@ export class DataTransferServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createMulticloudDataTransferConfig response %j',
             rawResponse,
           );
@@ -1474,14 +1477,14 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'updateMulticloudDataTransferConfig response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateMulticloudDataTransferConfig request %j', request);
+    this._log.debug('updateMulticloudDataTransferConfig request %j', request);
     return this.innerApiCalls
       .updateMulticloudDataTransferConfig(request, options, wrappedCallback)
       ?.then(
@@ -1493,7 +1496,7 @@ export class DataTransferServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'updateMulticloudDataTransferConfig response %j',
             rawResponse,
           );
@@ -1669,14 +1672,14 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteMulticloudDataTransferConfig response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteMulticloudDataTransferConfig request %j', request);
+    this._log.debug('deleteMulticloudDataTransferConfig request %j', request);
     return this.innerApiCalls
       .deleteMulticloudDataTransferConfig(request, options, wrappedCallback)
       ?.then(
@@ -1688,7 +1691,7 @@ export class DataTransferServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteMulticloudDataTransferConfig response %j',
             rawResponse,
           );
@@ -1864,11 +1867,11 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createDestination response %j', rawResponse);
+          this._log.debug('createDestination response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createDestination request %j', request);
+    this._log.debug('createDestination request %j', request);
     return this.innerApiCalls
       .createDestination(request, options, wrappedCallback)
       ?.then(
@@ -1880,7 +1883,7 @@ export class DataTransferServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDestination response %j', rawResponse);
+          this._log.debug('createDestination response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2052,11 +2055,11 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateDestination response %j', rawResponse);
+          this._log.debug('updateDestination response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateDestination request %j', request);
+    this._log.debug('updateDestination request %j', request);
     return this.innerApiCalls
       .updateDestination(request, options, wrappedCallback)
       ?.then(
@@ -2068,7 +2071,7 @@ export class DataTransferServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateDestination response %j', rawResponse);
+          this._log.debug('updateDestination response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2238,11 +2241,11 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDestination response %j', rawResponse);
+          this._log.debug('deleteDestination response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDestination request %j', request);
+    this._log.debug('deleteDestination request %j', request);
     return this.innerApiCalls
       .deleteDestination(request, options, wrappedCallback)
       ?.then(
@@ -2254,7 +2257,7 @@ export class DataTransferServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDestination response %j', rawResponse);
+          this._log.debug('deleteDestination response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2409,11 +2412,14 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listMulticloudDataTransferConfigs values %j', values);
+          this._log.debug(
+            'listMulticloudDataTransferConfigs values %j',
+            values,
+          );
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listMulticloudDataTransferConfigs request %j', request);
+    this._log.debug('listMulticloudDataTransferConfigs request %j', request);
     return this.innerApiCalls
       .listMulticloudDataTransferConfigs(request, options, wrappedCallback)
       ?.then(
@@ -2422,7 +2428,7 @@ export class DataTransferServiceClient {
           protos.google.cloud.networkconnectivity.v1.IListMulticloudDataTransferConfigsRequest | null,
           protos.google.cloud.networkconnectivity.v1.IListMulticloudDataTransferConfigsResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listMulticloudDataTransferConfigs values %j',
             response,
           );
@@ -2477,7 +2483,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMulticloudDataTransferConfigs stream %j', request);
+    this._log.debug('listMulticloudDataTransferConfigs stream %j', request);
     return this.descriptors.page.listMulticloudDataTransferConfigs.createStream(
       this.innerApiCalls.listMulticloudDataTransferConfigs as GaxCall,
       request,
@@ -2534,7 +2540,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMulticloudDataTransferConfigs iterate %j', request);
+    this._log.debug('listMulticloudDataTransferConfigs iterate %j', request);
     return this.descriptors.page.listMulticloudDataTransferConfigs.asyncIterate(
       this.innerApiCalls['listMulticloudDataTransferConfigs'] as GaxCall,
       request as {},
@@ -2655,11 +2661,11 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDestinations values %j', values);
+          this._log.debug('listDestinations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDestinations request %j', request);
+    this._log.debug('listDestinations request %j', request);
     return this.innerApiCalls
       .listDestinations(request, options, wrappedCallback)
       ?.then(
@@ -2668,7 +2674,7 @@ export class DataTransferServiceClient {
           protos.google.cloud.networkconnectivity.v1.IListDestinationsRequest | null,
           protos.google.cloud.networkconnectivity.v1.IListDestinationsResponse,
         ]) => {
-          this._log.info('listDestinations values %j', response);
+          this._log.debug('listDestinations values %j', response);
           return [response, input, output];
         },
       );
@@ -2719,7 +2725,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDestinations stream %j', request);
+    this._log.debug('listDestinations stream %j', request);
     return this.descriptors.page.listDestinations.createStream(
       this.innerApiCalls.listDestinations as GaxCall,
       request,
@@ -2775,7 +2781,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDestinations iterate %j', request);
+    this._log.debug('listDestinations iterate %j', request);
     return this.descriptors.page.listDestinations.asyncIterate(
       this.innerApiCalls['listDestinations'] as GaxCall,
       request as {},
@@ -2890,14 +2896,14 @@ export class DataTransferServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'listMulticloudDataTransferSupportedServices values %j',
             values,
           );
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info(
+    this._log.debug(
       'listMulticloudDataTransferSupportedServices request %j',
       request,
     );
@@ -2913,7 +2919,7 @@ export class DataTransferServiceClient {
           protos.google.cloud.networkconnectivity.v1.IListMulticloudDataTransferSupportedServicesRequest | null,
           protos.google.cloud.networkconnectivity.v1.IListMulticloudDataTransferSupportedServicesResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listMulticloudDataTransferSupportedServices values %j',
             response,
           );
@@ -2961,7 +2967,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info(
+    this._log.debug(
       'listMulticloudDataTransferSupportedServices stream %j',
       request,
     );
@@ -3014,7 +3020,7 @@ export class DataTransferServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info(
+    this._log.debug(
       'listMulticloudDataTransferSupportedServices iterate %j',
       request,
     );
@@ -3539,6 +3545,87 @@ export class DataTransferServiceClient {
   matchDestinationFromDestinationName(destinationName: string) {
     return this.pathTemplates.destinationPathTemplate.match(destinationName)
       .destination;
+  }
+
+  /**
+   * Return a fully-qualified gatewayAdvertisedRoute resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} spoke
+   * @param {string} gateway_advertised_route
+   * @returns {string} Resource name string.
+   */
+  gatewayAdvertisedRoutePath(
+    project: string,
+    location: string,
+    spoke: string,
+    gatewayAdvertisedRoute: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.render({
+      project: project,
+      location: location,
+      spoke: spoke,
+      gateway_advertised_route: gatewayAdvertisedRoute,
+    });
+  }
+
+  /**
+   * Parse the project from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).location;
+  }
+
+  /**
+   * Parse the spoke from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the spoke.
+   */
+  matchSpokeFromGatewayAdvertisedRouteName(gatewayAdvertisedRouteName: string) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).spoke;
+  }
+
+  /**
+   * Parse the gateway_advertised_route from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the gateway_advertised_route.
+   */
+  matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).gateway_advertised_route;
   }
 
   /**

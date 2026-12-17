@@ -105,16 +105,15 @@ describe('Operation', () => {
       );
     });
 
-    it('should resolve the promise on complete', () => {
+    it('should resolve the promise on complete', async () => {
       const metadata = {};
 
       setImmediate(() => {
         operation.emit('complete', metadata);
       });
 
-      return operation.promise().then(data => {
-        assert.deepStrictEqual(data, [metadata]);
-      });
+      const data = await operation.promise();
+      assert.deepStrictEqual(data, [metadata]);
     });
   });
 

@@ -19,7 +19,7 @@ import * as assert from 'assert';
 import {describe, it, beforeEach, afterEach} from 'mocha';
 import {EventEmitter} from 'events';
 import {common as protobuf} from 'protobufjs';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as sinon from 'sinon';
 import {PassThrough} from 'stream';
 import * as opentelemetry from '@opentelemetry/api';
@@ -438,6 +438,21 @@ describe('Subscriber', () => {
       assert.ok(addStub.notCalled);
       assert.ok(nackSpy.calledOnce);
       assert.strictEqual(flushedNackBeforeClose, true);
+    });
+
+    it('should ignore empty keepalive responses without receivedMessages', () => {
+      const sub = new Subscriber(subscription);
+      sub.isOpen = true;
+      const subint = getSubInternals(sub);
+      const modAckStub = sandbox.stub(sub, 'modAck');
+      subint._inventory = new FakeLeaseManager(sub, {});
+      const addStub = sandbox.stub(subint._inventory, 'add');
+
+      subint._onData({});
+      subint._onData({receivedMessages: []});
+
+      assert.strictEqual(modAckStub.callCount, 0);
+      assert.strictEqual(addStub.callCount, 0);
     });
   });
 

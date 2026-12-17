@@ -1308,6 +1308,138 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('getOdbDnsZone', () => {
+    it('invokes getOdbDnsZone without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+      );
+      client.innerApiCalls.getOdbDnsZone = stubSimpleCall(expectedResponse);
+      const [response] = await client.getOdbDnsZone(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getOdbDnsZone without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+      );
+      client.innerApiCalls.getOdbDnsZone =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getOdbDnsZone(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.oracledatabase.v1.IOdbDnsZone | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getOdbDnsZone with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getOdbDnsZone = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.getOdbDnsZone(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getOdbDnsZone with closed client', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getOdbDnsZone(request), expectedError);
+    });
+  });
+
   describe('getExadbVmCluster', () => {
     it('invokes getExadbVmCluster without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -2534,6 +2666,416 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('getDatabaseConnection', () => {
+    it('invokes getDatabaseConnection without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+      );
+      client.innerApiCalls.getDatabaseConnection =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getDatabaseConnection(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getDatabaseConnection without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+      );
+      client.innerApiCalls.getDatabaseConnection =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getDatabaseConnection(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.oracledatabase.v1.IDatabaseConnection | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getDatabaseConnection with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getDatabaseConnection = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getDatabaseConnection(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getDatabaseConnection with closed client', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getDatabaseConnection(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('testDatabaseConnection', () => {
+    it('invokes testDatabaseConnection without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse(),
+      );
+      client.innerApiCalls.testDatabaseConnection =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.testDatabaseConnection(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.testDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.testDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes testDatabaseConnection without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse(),
+      );
+      client.innerApiCalls.testDatabaseConnection =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.testDatabaseConnection(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.testDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.testDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes testDatabaseConnection with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.testDatabaseConnection = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.testDatabaseConnection(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.testDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.testDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes testDatabaseConnection with closed client', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.testDatabaseConnection(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('executeSql', () => {
+    it('invokes executeSql without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ExecuteSqlRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ExecuteSqlRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ExecuteSqlResponse(),
+      );
+      client.innerApiCalls.executeSql = stubSimpleCall(expectedResponse);
+      const [response] = await client.executeSql(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.executeSql as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.executeSql as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes executeSql without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ExecuteSqlRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ExecuteSqlRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ExecuteSqlResponse(),
+      );
+      client.innerApiCalls.executeSql =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.executeSql(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.executeSql as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.executeSql as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes executeSql with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ExecuteSqlRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ExecuteSqlRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.executeSql = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.executeSql(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.executeSql as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.executeSql as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes executeSql with closed client', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ExecuteSqlRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ExecuteSqlRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.executeSql(request), expectedError);
+    });
+  });
+
   describe('createCloudExadataInfrastructure', () => {
     it('invokes createCloudExadataInfrastructure without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -2723,6 +3265,205 @@ describe('v1.OracleDatabaseClient', () => {
       );
       await assert.rejects(
         client.checkCreateCloudExadataInfrastructureProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateCloudExadataInfrastructure', () => {
+    it('invokes updateCloudExadataInfrastructure without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest(),
+      );
+      request.cloudExadataInfrastructure ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest',
+        ['cloudExadataInfrastructure', 'name'],
+      );
+      request.cloudExadataInfrastructure.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_exadata_infrastructure.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateCloudExadataInfrastructure =
+        stubLongRunningCall(expectedResponse);
+      const [operation] =
+        await client.updateCloudExadataInfrastructure(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateCloudExadataInfrastructure without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest(),
+      );
+      request.cloudExadataInfrastructure ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest',
+        ['cloudExadataInfrastructure', 'name'],
+      );
+      request.cloudExadataInfrastructure.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_exadata_infrastructure.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateCloudExadataInfrastructure =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateCloudExadataInfrastructure(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateCloudExadataInfrastructure with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest(),
+      );
+      request.cloudExadataInfrastructure ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest',
+        ['cloudExadataInfrastructure', 'name'],
+      );
+      request.cloudExadataInfrastructure.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_exadata_infrastructure.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateCloudExadataInfrastructure =
+        stubLongRunningCall(undefined, expectedError);
+      await assert.rejects(
+        client.updateCloudExadataInfrastructure(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateCloudExadataInfrastructure with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest(),
+      );
+      request.cloudExadataInfrastructure ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest',
+        ['cloudExadataInfrastructure', 'name'],
+      );
+      request.cloudExadataInfrastructure.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_exadata_infrastructure.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateCloudExadataInfrastructure =
+        stubLongRunningCall(undefined, undefined, expectedError);
+      const [operation] =
+        await client.updateCloudExadataInfrastructure(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudExadataInfrastructure as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateCloudExadataInfrastructureProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateCloudExadataInfrastructureProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateCloudExadataInfrastructureProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateCloudExadataInfrastructureProgress(''),
         expectedError,
       );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
@@ -3321,6 +4062,204 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('updateCloudVmCluster', () => {
+    it('invokes updateCloudVmCluster without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest(),
+      );
+      request.cloudVmCluster ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest',
+        ['cloudVmCluster', 'name'],
+      );
+      request.cloudVmCluster.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_vm_cluster.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateCloudVmCluster =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateCloudVmCluster(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateCloudVmCluster without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest(),
+      );
+      request.cloudVmCluster ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest',
+        ['cloudVmCluster', 'name'],
+      );
+      request.cloudVmCluster.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_vm_cluster.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateCloudVmCluster =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateCloudVmCluster(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateCloudVmCluster with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest(),
+      );
+      request.cloudVmCluster ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest',
+        ['cloudVmCluster', 'name'],
+      );
+      request.cloudVmCluster.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_vm_cluster.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateCloudVmCluster = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateCloudVmCluster(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateCloudVmCluster with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest(),
+      );
+      request.cloudVmCluster ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest',
+        ['cloudVmCluster', 'name'],
+      );
+      request.cloudVmCluster.name = defaultValue1;
+      const expectedHeaderRequestParams = `cloud_vm_cluster.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateCloudVmCluster = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateCloudVmCluster(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateCloudVmCluster as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateCloudVmClusterProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkUpdateCloudVmClusterProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateCloudVmClusterProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateCloudVmClusterProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
   describe('deleteCloudVmCluster', () => {
     it('invokes deleteCloudVmCluster without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -3509,6 +4448,786 @@ describe('v1.OracleDatabaseClient', () => {
       );
       await assert.rejects(
         client.checkDeleteCloudVmClusterProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('enableCloudVmClusterIdentityConnector', () => {
+    it('invokes enableCloudVmClusterIdentityConnector without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.enableCloudVmClusterIdentityConnector =
+        stubLongRunningCall(expectedResponse);
+      const [operation] =
+        await client.enableCloudVmClusterIdentityConnector(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes enableCloudVmClusterIdentityConnector without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.enableCloudVmClusterIdentityConnector =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.enableCloudVmClusterIdentityConnector(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes enableCloudVmClusterIdentityConnector with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.enableCloudVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, expectedError);
+      await assert.rejects(
+        client.enableCloudVmClusterIdentityConnector(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes enableCloudVmClusterIdentityConnector with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.enableCloudVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, undefined, expectedError);
+      const [operation] =
+        await client.enableCloudVmClusterIdentityConnector(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkEnableCloudVmClusterIdentityConnectorProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkEnableCloudVmClusterIdentityConnectorProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkEnableCloudVmClusterIdentityConnectorProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkEnableCloudVmClusterIdentityConnectorProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('disableCloudVmClusterIdentityConnector', () => {
+    it('invokes disableCloudVmClusterIdentityConnector without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.disableCloudVmClusterIdentityConnector =
+        stubLongRunningCall(expectedResponse);
+      const [operation] =
+        await client.disableCloudVmClusterIdentityConnector(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes disableCloudVmClusterIdentityConnector without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.disableCloudVmClusterIdentityConnector =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.disableCloudVmClusterIdentityConnector(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes disableCloudVmClusterIdentityConnector with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.disableCloudVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, expectedError);
+      await assert.rejects(
+        client.disableCloudVmClusterIdentityConnector(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes disableCloudVmClusterIdentityConnector with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.disableCloudVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, undefined, expectedError);
+      const [operation] =
+        await client.disableCloudVmClusterIdentityConnector(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableCloudVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDisableCloudVmClusterIdentityConnectorProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkDisableCloudVmClusterIdentityConnectorProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDisableCloudVmClusterIdentityConnectorProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDisableCloudVmClusterIdentityConnectorProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('enableExadbVmClusterIdentityConnector', () => {
+    it('invokes enableExadbVmClusterIdentityConnector without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.enableExadbVmClusterIdentityConnector =
+        stubLongRunningCall(expectedResponse);
+      const [operation] =
+        await client.enableExadbVmClusterIdentityConnector(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes enableExadbVmClusterIdentityConnector without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.enableExadbVmClusterIdentityConnector =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.enableExadbVmClusterIdentityConnector(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes enableExadbVmClusterIdentityConnector with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.enableExadbVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, expectedError);
+      await assert.rejects(
+        client.enableExadbVmClusterIdentityConnector(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes enableExadbVmClusterIdentityConnector with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.enableExadbVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, undefined, expectedError);
+      const [operation] =
+        await client.enableExadbVmClusterIdentityConnector(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.enableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkEnableExadbVmClusterIdentityConnectorProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkEnableExadbVmClusterIdentityConnectorProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkEnableExadbVmClusterIdentityConnectorProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkEnableExadbVmClusterIdentityConnectorProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('disableExadbVmClusterIdentityConnector', () => {
+    it('invokes disableExadbVmClusterIdentityConnector without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.disableExadbVmClusterIdentityConnector =
+        stubLongRunningCall(expectedResponse);
+      const [operation] =
+        await client.disableExadbVmClusterIdentityConnector(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes disableExadbVmClusterIdentityConnector without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.disableExadbVmClusterIdentityConnector =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.disableExadbVmClusterIdentityConnector(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes disableExadbVmClusterIdentityConnector with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.disableExadbVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, expectedError);
+      await assert.rejects(
+        client.disableExadbVmClusterIdentityConnector(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes disableExadbVmClusterIdentityConnector with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.disableExadbVmClusterIdentityConnector =
+        stubLongRunningCall(undefined, undefined, expectedError);
+      const [operation] =
+        await client.disableExadbVmClusterIdentityConnector(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.disableExadbVmClusterIdentityConnector as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDisableExadbVmClusterIdentityConnectorProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkDisableExadbVmClusterIdentityConnectorProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDisableExadbVmClusterIdentityConnectorProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDisableExadbVmClusterIdentityConnectorProgress(''),
         expectedError,
       );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
@@ -5692,6 +7411,204 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('updateOdbNetwork', () => {
+    it('invokes updateOdbNetwork without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest(),
+      );
+      request.odbNetwork ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest',
+        ['odbNetwork', 'name'],
+      );
+      request.odbNetwork.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_network.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateOdbNetwork =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateOdbNetwork(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbNetwork without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest(),
+      );
+      request.odbNetwork ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest',
+        ['odbNetwork', 'name'],
+      );
+      request.odbNetwork.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_network.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateOdbNetwork =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateOdbNetwork(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbNetwork with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest(),
+      );
+      request.odbNetwork ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest',
+        ['odbNetwork', 'name'],
+      );
+      request.odbNetwork.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_network.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateOdbNetwork = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateOdbNetwork(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbNetwork with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest(),
+      );
+      request.odbNetwork ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest',
+        ['odbNetwork', 'name'],
+      );
+      request.odbNetwork.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_network.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateOdbNetwork = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateOdbNetwork(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbNetwork as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateOdbNetworkProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkUpdateOdbNetworkProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateOdbNetworkProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateOdbNetworkProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
   describe('deleteOdbNetwork', () => {
     it('invokes deleteOdbNetwork without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -6080,6 +7997,204 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('updateOdbSubnet', () => {
+    it('invokes updateOdbSubnet without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest(),
+      );
+      request.odbSubnet ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest',
+        ['odbSubnet', 'name'],
+      );
+      request.odbSubnet.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_subnet.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateOdbSubnet =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateOdbSubnet(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbSubnet without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest(),
+      );
+      request.odbSubnet ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest',
+        ['odbSubnet', 'name'],
+      );
+      request.odbSubnet.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_subnet.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateOdbSubnet =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateOdbSubnet(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbSubnet with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest(),
+      );
+      request.odbSubnet ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest',
+        ['odbSubnet', 'name'],
+      );
+      request.odbSubnet.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_subnet.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateOdbSubnet = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateOdbSubnet(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbSubnet with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest(),
+      );
+      request.odbSubnet ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest',
+        ['odbSubnet', 'name'],
+      );
+      request.odbSubnet.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_subnet.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateOdbSubnet = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateOdbSubnet(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbSubnet as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateOdbSubnetProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkUpdateOdbSubnetProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateOdbSubnetProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateOdbSubnetProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
   describe('deleteOdbSubnet', () => {
     it('invokes deleteOdbSubnet without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -6268,6 +8383,592 @@ describe('v1.OracleDatabaseClient', () => {
       );
       await assert.rejects(
         client.checkDeleteOdbSubnetProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('createOdbDnsZone', () => {
+    it('invokes createOdbDnsZone without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createOdbDnsZone =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.createOdbDnsZone(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createOdbDnsZone without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createOdbDnsZone =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createOdbDnsZone(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createOdbDnsZone with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createOdbDnsZone = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.createOdbDnsZone(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createOdbDnsZone with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createOdbDnsZone = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.createOdbDnsZone(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkCreateOdbDnsZoneProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkCreateOdbDnsZoneProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkCreateOdbDnsZoneProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkCreateOdbDnsZoneProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateOdbDnsZone', () => {
+    it('invokes updateOdbDnsZone without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest(),
+      );
+      request.odbDnsZone ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest',
+        ['odbDnsZone', 'name'],
+      );
+      request.odbDnsZone.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_dns_zone.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateOdbDnsZone =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateOdbDnsZone(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbDnsZone without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest(),
+      );
+      request.odbDnsZone ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest',
+        ['odbDnsZone', 'name'],
+      );
+      request.odbDnsZone.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_dns_zone.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateOdbDnsZone =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateOdbDnsZone(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbDnsZone with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest(),
+      );
+      request.odbDnsZone ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest',
+        ['odbDnsZone', 'name'],
+      );
+      request.odbDnsZone.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_dns_zone.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateOdbDnsZone = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateOdbDnsZone(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateOdbDnsZone with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest(),
+      );
+      request.odbDnsZone ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest',
+        ['odbDnsZone', 'name'],
+      );
+      request.odbDnsZone.name = defaultValue1;
+      const expectedHeaderRequestParams = `odb_dns_zone.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateOdbDnsZone = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateOdbDnsZone(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateOdbDnsZoneProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkUpdateOdbDnsZoneProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateOdbDnsZoneProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateOdbDnsZoneProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('deleteOdbDnsZone', () => {
+    it('invokes deleteOdbDnsZone without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteOdbDnsZone =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.deleteOdbDnsZone(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteOdbDnsZone without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteOdbDnsZone =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteOdbDnsZone(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.protobuf.IEmpty,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteOdbDnsZone with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteOdbDnsZone = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.deleteOdbDnsZone(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteOdbDnsZone with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteOdbDnsZone = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.deleteOdbDnsZone(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteOdbDnsZone as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDeleteOdbDnsZoneProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkDeleteOdbDnsZoneProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDeleteOdbDnsZoneProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDeleteOdbDnsZoneProgress(''),
         expectedError,
       );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
@@ -7253,6 +9954,208 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('updateExascaleDbStorageVault', () => {
+    it('invokes updateExascaleDbStorageVault without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest(),
+      );
+      request.exascaleDbStorageVault ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest',
+        ['exascaleDbStorageVault', 'name'],
+      );
+      request.exascaleDbStorageVault.name = defaultValue1;
+      const expectedHeaderRequestParams = `exascale_db_storage_vault.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateExascaleDbStorageVault =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateExascaleDbStorageVault(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateExascaleDbStorageVault without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest(),
+      );
+      request.exascaleDbStorageVault ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest',
+        ['exascaleDbStorageVault', 'name'],
+      );
+      request.exascaleDbStorageVault.name = defaultValue1;
+      const expectedHeaderRequestParams = `exascale_db_storage_vault.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateExascaleDbStorageVault =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateExascaleDbStorageVault(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateExascaleDbStorageVault with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest(),
+      );
+      request.exascaleDbStorageVault ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest',
+        ['exascaleDbStorageVault', 'name'],
+      );
+      request.exascaleDbStorageVault.name = defaultValue1;
+      const expectedHeaderRequestParams = `exascale_db_storage_vault.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateExascaleDbStorageVault = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateExascaleDbStorageVault(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateExascaleDbStorageVault with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest(),
+      );
+      request.exascaleDbStorageVault ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest',
+        ['exascaleDbStorageVault', 'name'],
+      );
+      request.exascaleDbStorageVault.name = defaultValue1;
+      const expectedHeaderRequestParams = `exascale_db_storage_vault.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateExascaleDbStorageVault = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateExascaleDbStorageVault(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateExascaleDbStorageVault as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateExascaleDbStorageVaultProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateExascaleDbStorageVaultProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateExascaleDbStorageVaultProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateExascaleDbStorageVaultProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
   describe('deleteExascaleDbStorageVault', () => {
     it('invokes deleteExascaleDbStorageVault without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -7645,6 +10548,204 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('updateDbSystem', () => {
+    it('invokes updateDbSystem without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDbSystemRequest(),
+      );
+      request.dbSystem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDbSystemRequest',
+        ['dbSystem', 'name'],
+      );
+      request.dbSystem.name = defaultValue1;
+      const expectedHeaderRequestParams = `db_system.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateDbSystem =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateDbSystem(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateDbSystem without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDbSystemRequest(),
+      );
+      request.dbSystem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDbSystemRequest',
+        ['dbSystem', 'name'],
+      );
+      request.dbSystem.name = defaultValue1;
+      const expectedHeaderRequestParams = `db_system.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateDbSystem =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateDbSystem(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IDbSystem,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IDbSystem,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateDbSystem with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDbSystemRequest(),
+      );
+      request.dbSystem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDbSystemRequest',
+        ['dbSystem', 'name'],
+      );
+      request.dbSystem.name = defaultValue1;
+      const expectedHeaderRequestParams = `db_system.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateDbSystem = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateDbSystem(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateDbSystem with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDbSystemRequest(),
+      );
+      request.dbSystem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDbSystemRequest',
+        ['dbSystem', 'name'],
+      );
+      request.dbSystem.name = defaultValue1;
+      const expectedHeaderRequestParams = `db_system.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateDbSystem = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateDbSystem(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDbSystem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateDbSystemProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation = await client.checkUpdateDbSystemProgress(
+        expectedResponse.name,
+      );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateDbSystemProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateDbSystemProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
   describe('deleteDbSystem', () => {
     it('invokes deleteDbSystem without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -8031,6 +11132,208 @@ describe('v1.OracleDatabaseClient', () => {
       );
       await assert.rejects(
         client.checkCreateGoldengateDeploymentProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateGoldengateDeployment', () => {
+    it('invokes updateGoldengateDeployment without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest(),
+      );
+      request.goldengateDeployment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest',
+        ['goldengateDeployment', 'name'],
+      );
+      request.goldengateDeployment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_deployment.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGoldengateDeployment =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateGoldengateDeployment(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateDeployment without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest(),
+      );
+      request.goldengateDeployment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest',
+        ['goldengateDeployment', 'name'],
+      );
+      request.goldengateDeployment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_deployment.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGoldengateDeployment =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateGoldengateDeployment(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateDeployment with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest(),
+      );
+      request.goldengateDeployment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest',
+        ['goldengateDeployment', 'name'],
+      );
+      request.goldengateDeployment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_deployment.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGoldengateDeployment = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateGoldengateDeployment(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateDeployment with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest(),
+      );
+      request.goldengateDeployment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest',
+        ['goldengateDeployment', 'name'],
+      );
+      request.goldengateDeployment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_deployment.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGoldengateDeployment = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateGoldengateDeployment(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateDeployment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateGoldengateDeploymentProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateGoldengateDeploymentProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateGoldengateDeploymentProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateGoldengateDeploymentProgress(''),
         expectedError,
       );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
@@ -8829,6 +12132,208 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('updateGoldengateConnection', () => {
+    it('invokes updateGoldengateConnection without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest(),
+      );
+      request.goldengateConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest',
+        ['goldengateConnection', 'name'],
+      );
+      request.goldengateConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGoldengateConnection =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateGoldengateConnection(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateConnection without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest(),
+      );
+      request.goldengateConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest',
+        ['goldengateConnection', 'name'],
+      );
+      request.goldengateConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGoldengateConnection =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateGoldengateConnection(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateConnection with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest(),
+      );
+      request.goldengateConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest',
+        ['goldengateConnection', 'name'],
+      );
+      request.goldengateConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGoldengateConnection = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateGoldengateConnection(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateConnection with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest(),
+      );
+      request.goldengateConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest',
+        ['goldengateConnection', 'name'],
+      );
+      request.goldengateConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGoldengateConnection = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateGoldengateConnection(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateGoldengateConnectionProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateGoldengateConnectionProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateGoldengateConnectionProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateGoldengateConnectionProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
   describe('deleteGoldengateConnection', () => {
     it('invokes deleteGoldengateConnection without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -9222,6 +12727,205 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('updateGoldengateConnectionAssignment', () => {
+    it('invokes updateGoldengateConnectionAssignment without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest(),
+      );
+      request.goldengateConnectionAssignment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest',
+        ['goldengateConnectionAssignment', 'name'],
+      );
+      request.goldengateConnectionAssignment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection_assignment.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGoldengateConnectionAssignment =
+        stubLongRunningCall(expectedResponse);
+      const [operation] =
+        await client.updateGoldengateConnectionAssignment(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateConnectionAssignment without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest(),
+      );
+      request.goldengateConnectionAssignment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest',
+        ['goldengateConnectionAssignment', 'name'],
+      );
+      request.goldengateConnectionAssignment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection_assignment.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGoldengateConnectionAssignment =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateGoldengateConnectionAssignment(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateConnectionAssignment with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest(),
+      );
+      request.goldengateConnectionAssignment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest',
+        ['goldengateConnectionAssignment', 'name'],
+      );
+      request.goldengateConnectionAssignment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection_assignment.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGoldengateConnectionAssignment =
+        stubLongRunningCall(undefined, expectedError);
+      await assert.rejects(
+        client.updateGoldengateConnectionAssignment(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGoldengateConnectionAssignment with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest(),
+      );
+      request.goldengateConnectionAssignment ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest',
+        ['goldengateConnectionAssignment', 'name'],
+      );
+      request.goldengateConnectionAssignment.name = defaultValue1;
+      const expectedHeaderRequestParams = `goldengate_connection_assignment.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGoldengateConnectionAssignment =
+        stubLongRunningCall(undefined, undefined, expectedError);
+      const [operation] =
+        await client.updateGoldengateConnectionAssignment(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGoldengateConnectionAssignment as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateGoldengateConnectionAssignmentProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateGoldengateConnectionAssignmentProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateGoldengateConnectionAssignmentProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateGoldengateConnectionAssignmentProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
   describe('deleteGoldengateConnectionAssignment', () => {
     it('invokes deleteGoldengateConnectionAssignment without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -9411,6 +13115,604 @@ describe('v1.OracleDatabaseClient', () => {
       );
       await assert.rejects(
         client.checkDeleteGoldengateConnectionAssignmentProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('createDatabaseConnection', () => {
+    it('invokes createDatabaseConnection without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createDatabaseConnection =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.createDatabaseConnection(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createDatabaseConnection without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createDatabaseConnection =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createDatabaseConnection(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createDatabaseConnection with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createDatabaseConnection = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.createDatabaseConnection(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createDatabaseConnection with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createDatabaseConnection = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.createDatabaseConnection(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkCreateDatabaseConnectionProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkCreateDatabaseConnectionProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkCreateDatabaseConnectionProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkCreateDatabaseConnectionProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateDatabaseConnection', () => {
+    it('invokes updateDatabaseConnection without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest(),
+      );
+      request.databaseConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest',
+        ['databaseConnection', 'name'],
+      );
+      request.databaseConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `database_connection.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateDatabaseConnection =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateDatabaseConnection(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateDatabaseConnection without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest(),
+      );
+      request.databaseConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest',
+        ['databaseConnection', 'name'],
+      );
+      request.databaseConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `database_connection.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateDatabaseConnection =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateDatabaseConnection(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateDatabaseConnection with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest(),
+      );
+      request.databaseConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest',
+        ['databaseConnection', 'name'],
+      );
+      request.databaseConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `database_connection.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateDatabaseConnection = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateDatabaseConnection(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateDatabaseConnection with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest(),
+      );
+      request.databaseConnection ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest',
+        ['databaseConnection', 'name'],
+      );
+      request.databaseConnection.name = defaultValue1;
+      const expectedHeaderRequestParams = `database_connection.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateDatabaseConnection = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateDatabaseConnection(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateDatabaseConnectionProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateDatabaseConnectionProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateDatabaseConnectionProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateDatabaseConnectionProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('deleteDatabaseConnection', () => {
+    it('invokes deleteDatabaseConnection without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteDatabaseConnection =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.deleteDatabaseConnection(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteDatabaseConnection without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteDatabaseConnection =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteDatabaseConnection(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.protobuf.IEmpty,
+              protos.google.cloud.oracledatabase.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteDatabaseConnection with call error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteDatabaseConnection = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.deleteDatabaseConnection(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteDatabaseConnection with LRO error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteDatabaseConnection = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.deleteDatabaseConnection(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteDatabaseConnection as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDeleteDatabaseConnectionProgress without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkDeleteDatabaseConnectionProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDeleteDatabaseConnectionProgress with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDeleteDatabaseConnectionProgress(''),
         expectedError,
       );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
@@ -10435,6 +14737,337 @@ describe('v1.OracleDatabaseClient', () => {
       );
       assert(
         (client.descriptors.page.listEntitlements.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listFlexComponents', () => {
+    it('invokes listFlexComponents without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListFlexComponentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListFlexComponentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+      ];
+      client.innerApiCalls.listFlexComponents =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listFlexComponents(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listFlexComponents as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listFlexComponents as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listFlexComponents without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListFlexComponentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListFlexComponentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+      ];
+      client.innerApiCalls.listFlexComponents =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listFlexComponents(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              protos.google.cloud.oracledatabase.v1.IFlexComponent[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listFlexComponents as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listFlexComponents as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listFlexComponents with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListFlexComponentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListFlexComponentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listFlexComponents = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listFlexComponents(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listFlexComponents as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listFlexComponents as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listFlexComponentsStream without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListFlexComponentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListFlexComponentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+      ];
+      client.descriptors.page.listFlexComponents.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listFlexComponentsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.FlexComponent[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.oracledatabase.v1.FlexComponent) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listFlexComponents.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listFlexComponents, request),
+      );
+      assert(
+        (client.descriptors.page.listFlexComponents.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listFlexComponentsStream with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListFlexComponentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListFlexComponentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listFlexComponents.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listFlexComponentsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.FlexComponent[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.oracledatabase.v1.FlexComponent) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listFlexComponents.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listFlexComponents, request),
+      );
+      assert(
+        (client.descriptors.page.listFlexComponents.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listFlexComponents without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListFlexComponentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListFlexComponentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.FlexComponent(),
+        ),
+      ];
+      client.descriptors.page.listFlexComponents.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.oracledatabase.v1.IFlexComponent[] =
+        [];
+      const iterable = client.listFlexComponentsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listFlexComponents.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listFlexComponents.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listFlexComponents with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListFlexComponentsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListFlexComponentsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listFlexComponents.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listFlexComponentsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.oracledatabase.v1.IFlexComponent[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listFlexComponents.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listFlexComponents.asyncIterate as SinonStub)
           .getCall(0)
           .args[2].otherArgs.headers['x-goog-request-params'].includes(
             expectedHeaderRequestParams,
@@ -14187,6 +18820,334 @@ describe('v1.OracleDatabaseClient', () => {
     });
   });
 
+  describe('listOdbDnsZones', () => {
+    it('invokes listOdbDnsZones without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+      ];
+      client.innerApiCalls.listOdbDnsZones = stubSimpleCall(expectedResponse);
+      const [response] = await client.listOdbDnsZones(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listOdbDnsZones as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listOdbDnsZones as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listOdbDnsZones without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+      ];
+      client.innerApiCalls.listOdbDnsZones =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listOdbDnsZones(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.oracledatabase.v1.IOdbDnsZone[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listOdbDnsZones as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listOdbDnsZones as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listOdbDnsZones with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listOdbDnsZones = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listOdbDnsZones(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listOdbDnsZones as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listOdbDnsZones as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listOdbDnsZonesStream without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+      ];
+      client.descriptors.page.listOdbDnsZones.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listOdbDnsZonesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.OdbDnsZone[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.oracledatabase.v1.OdbDnsZone) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listOdbDnsZones.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listOdbDnsZones, request),
+      );
+      assert(
+        (client.descriptors.page.listOdbDnsZones.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listOdbDnsZonesStream with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listOdbDnsZones.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listOdbDnsZonesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.OdbDnsZone[] =
+          [];
+        stream.on(
+          'data',
+          (response: protos.google.cloud.oracledatabase.v1.OdbDnsZone) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listOdbDnsZones.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listOdbDnsZones, request),
+      );
+      assert(
+        (client.descriptors.page.listOdbDnsZones.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listOdbDnsZones without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.OdbDnsZone(),
+        ),
+      ];
+      client.descriptors.page.listOdbDnsZones.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.oracledatabase.v1.IOdbDnsZone[] = [];
+      const iterable = client.listOdbDnsZonesAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listOdbDnsZones.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listOdbDnsZones.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listOdbDnsZones with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listOdbDnsZones.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listOdbDnsZonesAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.oracledatabase.v1.IOdbDnsZone[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listOdbDnsZones.asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listOdbDnsZones.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
   describe('listExadbVmClusters', () => {
     it('invokes listExadbVmClusters without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -15238,6 +20199,371 @@ describe('v1.OracleDatabaseClient', () => {
       assert(
         (
           client.descriptors.page.listDbSystemInitialStorageSizes
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
+  describe('listDbSystemComputePerformances', () => {
+    it('invokes listDbSystemComputePerformances without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+      ];
+      client.innerApiCalls.listDbSystemComputePerformances =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listDbSystemComputePerformances(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listDbSystemComputePerformances as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listDbSystemComputePerformances as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listDbSystemComputePerformances without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+      ];
+      client.innerApiCalls.listDbSystemComputePerformances =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listDbSystemComputePerformances(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              | protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance[]
+              | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listDbSystemComputePerformances as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listDbSystemComputePerformances as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listDbSystemComputePerformances with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listDbSystemComputePerformances = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listDbSystemComputePerformances(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listDbSystemComputePerformances as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listDbSystemComputePerformances as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listDbSystemComputePerformancesStream without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+      ];
+      client.descriptors.page.listDbSystemComputePerformances.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listDbSystemComputePerformancesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listDbSystemComputePerformances,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listDbSystemComputePerformancesStream with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listDbSystemComputePerformances.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listDbSystemComputePerformancesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listDbSystemComputePerformances,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listDbSystemComputePerformances without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance(),
+        ),
+      ];
+      client.descriptors.page.listDbSystemComputePerformances.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance[] =
+        [];
+      const iterable = client.listDbSystemComputePerformancesAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listDbSystemComputePerformances with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listDbSystemComputePerformances.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listDbSystemComputePerformancesAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listDbSystemComputePerformances
             .asyncIterate as SinonStub
         )
           .getCall(0)
@@ -19485,6 +24811,365 @@ describe('v1.OracleDatabaseClient', () => {
       );
     });
   });
+
+  describe('listDatabaseConnections', () => {
+    it('invokes listDatabaseConnections without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+      ];
+      client.innerApiCalls.listDatabaseConnections =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listDatabaseConnections(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listDatabaseConnections as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listDatabaseConnections as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listDatabaseConnections without error using callback', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+      ];
+      client.innerApiCalls.listDatabaseConnections =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listDatabaseConnections(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              | protos.google.cloud.oracledatabase.v1.IDatabaseConnection[]
+              | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listDatabaseConnections as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listDatabaseConnections as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listDatabaseConnections with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listDatabaseConnections = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listDatabaseConnections(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listDatabaseConnections as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listDatabaseConnections as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listDatabaseConnectionsStream without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+      ];
+      client.descriptors.page.listDatabaseConnections.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listDatabaseConnectionsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.DatabaseConnection[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.oracledatabase.v1.DatabaseConnection,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listDatabaseConnections, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listDatabaseConnectionsStream with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listDatabaseConnections.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listDatabaseConnectionsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.oracledatabase.v1.DatabaseConnection[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.oracledatabase.v1.DatabaseConnection,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listDatabaseConnections, request),
+      );
+      assert(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listDatabaseConnections without error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.oracledatabase.v1.DatabaseConnection(),
+        ),
+      ];
+      client.descriptors.page.listDatabaseConnections.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.oracledatabase.v1.IDatabaseConnection[] =
+        [];
+      const iterable = client.listDatabaseConnectionsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listDatabaseConnections with error', async () => {
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listDatabaseConnections.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listDatabaseConnectionsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.oracledatabase.v1.IDatabaseConnection[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listDatabaseConnections
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
   describe('getLocation', () => {
     it('invokes getLocation without error', async () => {
       const client = new oracledatabaseModule.v1.OracleDatabaseClient({
@@ -20607,6 +26292,83 @@ describe('v1.OracleDatabaseClient', () => {
       });
     });
 
+    describe('databaseConnection', async () => {
+      const fakePath = '/rendered/path/databaseConnection';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        database_connection: 'databaseConnectionValue',
+      };
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.databaseConnectionPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.databaseConnectionPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('databaseConnectionPath', () => {
+        const result = client.databaseConnectionPath(
+          'projectValue',
+          'locationValue',
+          'databaseConnectionValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.databaseConnectionPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromDatabaseConnectionName', () => {
+        const result = client.matchProjectFromDatabaseConnectionName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.databaseConnectionPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromDatabaseConnectionName', () => {
+        const result = client.matchLocationFromDatabaseConnectionName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.databaseConnectionPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchDatabaseConnectionFromDatabaseConnectionName', () => {
+        const result =
+          client.matchDatabaseConnectionFromDatabaseConnectionName(fakePath);
+        assert.strictEqual(result, 'databaseConnectionValue');
+        assert(
+          (
+            client.pathTemplates.databaseConnectionPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('dbServer', async () => {
       const fakePath = '/rendered/path/dbServer';
       const expectedParameters = {
@@ -20742,6 +26504,87 @@ describe('v1.OracleDatabaseClient', () => {
         assert.strictEqual(result, 'dbSystemValue');
         assert(
           (client.pathTemplates.dbSystemPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('dbSystemComputePerformance', async () => {
+      const fakePath = '/rendered/path/dbSystemComputePerformance';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        db_system_compute_performance: 'dbSystemComputePerformanceValue',
+      };
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.dbSystemComputePerformancePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.dbSystemComputePerformancePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('dbSystemComputePerformancePath', () => {
+        const result = client.dbSystemComputePerformancePath(
+          'projectValue',
+          'locationValue',
+          'dbSystemComputePerformanceValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.dbSystemComputePerformancePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromDbSystemComputePerformanceName', () => {
+        const result =
+          client.matchProjectFromDbSystemComputePerformanceName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.dbSystemComputePerformancePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromDbSystemComputePerformanceName', () => {
+        const result =
+          client.matchLocationFromDbSystemComputePerformanceName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.dbSystemComputePerformancePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchDbSystemComputePerformanceFromDbSystemComputePerformanceName', () => {
+        const result =
+          client.matchDbSystemComputePerformanceFromDbSystemComputePerformanceName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'dbSystemComputePerformanceValue');
+        assert(
+          (
+            client.pathTemplates.dbSystemComputePerformancePathTemplate
+              .match as SinonStub
+          )
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -21161,6 +27004,70 @@ describe('v1.OracleDatabaseClient', () => {
             client.pathTemplates.exascaleDbStorageVaultPathTemplate
               .match as SinonStub
           )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('flexComponent', async () => {
+      const fakePath = '/rendered/path/flexComponent';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        flex_component: 'flexComponentValue',
+      };
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.flexComponentPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.flexComponentPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('flexComponentPath', () => {
+        const result = client.flexComponentPath(
+          'projectValue',
+          'locationValue',
+          'flexComponentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.flexComponentPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromFlexComponentName', () => {
+        const result = client.matchProjectFromFlexComponentName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.flexComponentPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromFlexComponentName', () => {
+        const result = client.matchLocationFromFlexComponentName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.flexComponentPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchFlexComponentFromFlexComponentName', () => {
+        const result = client.matchFlexComponentFromFlexComponentName(fakePath);
+        assert.strictEqual(result, 'flexComponentValue');
+        assert(
+          (client.pathTemplates.flexComponentPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -21913,6 +27820,82 @@ describe('v1.OracleDatabaseClient', () => {
         assert.strictEqual(result, 'minorVersionValue');
         assert(
           (client.pathTemplates.minorVersionPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('odbDnsZone', async () => {
+      const fakePath = '/rendered/path/odbDnsZone';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        odb_network: 'odbNetworkValue',
+        odb_dns_zone: 'odbDnsZoneValue',
+      };
+      const client = new oracledatabaseModule.v1.OracleDatabaseClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.odbDnsZonePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.odbDnsZonePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('odbDnsZonePath', () => {
+        const result = client.odbDnsZonePath(
+          'projectValue',
+          'locationValue',
+          'odbNetworkValue',
+          'odbDnsZoneValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.odbDnsZonePathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromOdbDnsZoneName', () => {
+        const result = client.matchProjectFromOdbDnsZoneName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.odbDnsZonePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromOdbDnsZoneName', () => {
+        const result = client.matchLocationFromOdbDnsZoneName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.odbDnsZonePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchOdbNetworkFromOdbDnsZoneName', () => {
+        const result = client.matchOdbNetworkFromOdbDnsZoneName(fakePath);
+        assert.strictEqual(result, 'odbNetworkValue');
+        assert(
+          (client.pathTemplates.odbDnsZonePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchOdbDnsZoneFromOdbDnsZoneName', () => {
+        const result = client.matchOdbDnsZoneFromOdbDnsZoneName(fakePath);
+        assert.strictEqual(result, 'odbDnsZoneValue');
+        assert(
+          (client.pathTemplates.odbDnsZonePathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

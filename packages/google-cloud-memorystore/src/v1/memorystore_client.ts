@@ -212,6 +212,12 @@ export class MemorystoreClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      aclPolicyPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/aclPolicies/{acl_policy}',
+      ),
+      aclPolicyRevisionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/aclPolicies/{acl_policy}/revisions/{revision}',
+      ),
       authTokenPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/instances/{instance}/tokenAuthUsers/{token_auth_user}/authTokens/{auth_token}',
       ),
@@ -267,10 +273,20 @@ export class MemorystoreClient {
     // (e.g. 50 results at a time, with tokens to get subsequent
     // pages). Denote the keys used for pagination and results.
     this.descriptors.page = {
+      listAclPolicies: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'aclPolicies',
+      ),
       listInstances: new this._gaxModule.PageDescriptor(
         'pageToken',
         'nextPageToken',
         'instances',
+      ),
+      listAclPolicyRevisions: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'aclPolicyRevisions',
       ),
       listBackupCollections: new this._gaxModule.PageDescriptor(
         'pageToken',
@@ -340,10 +356,22 @@ export class MemorystoreClient {
     const createInstanceMetadata = protoFilesRoot.lookup(
       '.google.cloud.memorystore.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateAclPolicyResponse = protoFilesRoot.lookup(
+      '.google.cloud.memorystore.v1.AclPolicy',
+    ) as gax.protobuf.Type;
+    const updateAclPolicyMetadata = protoFilesRoot.lookup(
+      '.google.cloud.memorystore.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const updateInstanceResponse = protoFilesRoot.lookup(
       '.google.cloud.memorystore.v1.Instance',
     ) as gax.protobuf.Type;
     const updateInstanceMetadata = protoFilesRoot.lookup(
+      '.google.cloud.memorystore.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteAclPolicyResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteAclPolicyMetadata = protoFilesRoot.lookup(
       '.google.cloud.memorystore.v1.OperationMetadata',
     ) as gax.protobuf.Type;
     const deleteInstanceResponse = protoFilesRoot.lookup(
@@ -419,10 +447,20 @@ export class MemorystoreClient {
         createInstanceResponse.decode.bind(createInstanceResponse),
         createInstanceMetadata.decode.bind(createInstanceMetadata),
       ),
+      updateAclPolicy: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateAclPolicyResponse.decode.bind(updateAclPolicyResponse),
+        updateAclPolicyMetadata.decode.bind(updateAclPolicyMetadata),
+      ),
       updateInstance: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         updateInstanceResponse.decode.bind(updateInstanceResponse),
         updateInstanceMetadata.decode.bind(updateInstanceMetadata),
+      ),
+      deleteAclPolicy: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteAclPolicyResponse.decode.bind(deleteAclPolicyResponse),
+        deleteAclPolicyMetadata.decode.bind(deleteAclPolicyMetadata),
       ),
       deleteInstance: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
@@ -535,10 +573,17 @@ export class MemorystoreClient {
     // Iterate over each of the methods that the service provides
     // and create an API call method for each.
     const memorystoreStubMethods = [
+      'listAclPolicies',
       'listInstances',
+      'getAclPolicy',
       'getInstance',
+      'createAclPolicy',
       'createInstance',
+      'updateAclPolicy',
       'updateInstance',
+      'deleteAclPolicy',
+      'getAclPolicyRevision',
+      'listAclPolicyRevisions',
       'deleteInstance',
       'getCertificateAuthority',
       'getSharedRegionalCertificateAuthority',
@@ -682,6 +727,142 @@ export class MemorystoreClient {
   // -- Service calls --
   // -------------------
   /**
+   * Gets the details of a specific Memorystore ACL policy.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Memorystore ACL policy resource name using the form:
+   *       `projects/{project}/locations/{location}/aclPolicies/{acl_policy}`
+   *   where `location` refers to a Google Cloud region.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.memorystore.v1.AclPolicy|AclPolicy}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.get_acl_policy.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_GetAclPolicy_async
+   */
+  getAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.IGetAclPolicyRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      protos.google.cloud.memorystore.v1.IGetAclPolicyRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getAclPolicy(
+    request: protos.google.cloud.memorystore.v1.IGetAclPolicyRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      | protos.google.cloud.memorystore.v1.IGetAclPolicyRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAclPolicy(
+    request: protos.google.cloud.memorystore.v1.IGetAclPolicyRequest,
+    callback: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      | protos.google.cloud.memorystore.v1.IGetAclPolicyRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.IGetAclPolicyRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.memorystore.v1.IAclPolicy,
+          | protos.google.cloud.memorystore.v1.IGetAclPolicyRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      | protos.google.cloud.memorystore.v1.IGetAclPolicyRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      protos.google.cloud.memorystore.v1.IGetAclPolicyRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getAclPolicy request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.memorystore.v1.IAclPolicy,
+          | protos.google.cloud.memorystore.v1.IGetAclPolicyRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getAclPolicy response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getAclPolicy(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.memorystore.v1.IAclPolicy,
+          protos.google.cloud.memorystore.v1.IGetAclPolicyRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('getAclPolicy response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
    * Gets details of a single Instance.
    *
    * @param {Object} request
@@ -766,7 +947,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getInstance request %j', request);
+    this._log.debug('getInstance request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.memorystore.v1.IInstance,
@@ -777,7 +958,7 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getInstance response %j', response);
+          this._log.debug('getInstance response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -789,7 +970,307 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IGetInstanceRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getInstance response %j', response);
+          this._log.debug('getInstance response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Creates an ACL policy.
+   * The creation is executed synchronously and the policy is available for use
+   * immediately after the RPC returns.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the ACL policy location using the form:
+   *       `projects/{project}/locations/{location}`
+   *   where `location` refers to a Google Cloud region.
+   * @param {string} request.aclPolicyId
+   *   Required. The logical name of the ACL policy in the customer project
+   *   with the following restrictions:
+   *
+   *   * Must contain only lowercase letters, numbers, and hyphens.
+   *   * Must start with a letter.
+   *   * Must be between 1-63 characters.
+   *   * Must end with a number or a letter.
+   *   * Must be unique within the customer project / location
+   * @param {google.cloud.memorystore.v1.AclPolicy} request.aclPolicy
+   *   Required. The ACL policy that is to be created.
+   * @param {string} [request.requestId]
+   *   Optional. Idempotent request UUID.
+   *   .
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.memorystore.v1.AclPolicy|AclPolicy}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.create_acl_policy.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_CreateAclPolicy_async
+   */
+  createAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  createAclPolicy(
+    request: protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      | protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createAclPolicy(
+    request: protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest,
+    callback: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      | protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.memorystore.v1.IAclPolicy,
+          | protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      | protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicy,
+      protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('createAclPolicy request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.memorystore.v1.IAclPolicy,
+          | protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('createAclPolicy response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .createAclPolicy(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.memorystore.v1.IAclPolicy,
+          (
+            | protos.google.cloud.memorystore.v1.ICreateAclPolicyRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('createAclPolicy response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a specific ACL policy revision.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Memorystore ACL policy revision resource name using the form:
+   *       `projects/{project}/locations/{location}/aclPolicies/{acl_policy}/revisions/{revision}`
+   *   where `location` refers to a Google Cloud region.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.memorystore.v1.AclPolicyRevision|AclPolicyRevision}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.get_acl_policy_revision.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_GetAclPolicyRevision_async
+   */
+  getAclPolicyRevision(
+    request?: protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+      (
+        | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getAclPolicyRevision(
+    request: protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+      | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAclPolicyRevision(
+    request: protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest,
+    callback: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+      | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getAclPolicyRevision(
+    request?: protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+          | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+      | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+      (
+        | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getAclPolicyRevision request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+          | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getAclPolicyRevision response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getAclPolicyRevision(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.memorystore.v1.IAclPolicyRevision,
+          (
+            | protos.google.cloud.memorystore.v1.IGetAclPolicyRevisionRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getAclPolicyRevision response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -908,7 +1389,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCertificateAuthority request %j', request);
+    this._log.debug('getCertificateAuthority request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.memorystore.v1.ICertificateAuthority,
@@ -919,7 +1400,7 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCertificateAuthority response %j', response);
+          this._log.debug('getCertificateAuthority response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -934,7 +1415,7 @@ export class MemorystoreClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCertificateAuthority response %j', response);
+          this._log.debug('getCertificateAuthority response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1054,7 +1535,10 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSharedRegionalCertificateAuthority request %j', request);
+    this._log.debug(
+      'getSharedRegionalCertificateAuthority request %j',
+      request,
+    );
     const wrappedCallback:
       | Callback<
           protos.google.cloud.memorystore.v1.ISharedRegionalCertificateAuthority,
@@ -1065,7 +1549,7 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'getSharedRegionalCertificateAuthority response %j',
             response,
           );
@@ -1083,7 +1567,7 @@ export class MemorystoreClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'getSharedRegionalCertificateAuthority response %j',
             response,
           );
@@ -1205,7 +1689,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBackupCollection request %j', request);
+    this._log.debug('getBackupCollection request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.memorystore.v1.IBackupCollection,
@@ -1216,7 +1700,7 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBackupCollection response %j', response);
+          this._log.debug('getBackupCollection response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1231,7 +1715,7 @@ export class MemorystoreClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getBackupCollection response %j', response);
+          this._log.debug('getBackupCollection response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1337,7 +1821,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBackup request %j', request);
+    this._log.debug('getBackup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.memorystore.v1.IBackup,
@@ -1348,7 +1832,7 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBackup response %j', response);
+          this._log.debug('getBackup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1360,7 +1844,7 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IGetBackupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getBackup response %j', response);
+          this._log.debug('getBackup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1473,7 +1957,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTokenAuthUser request %j', request);
+    this._log.debug('getTokenAuthUser request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.memorystore.v1.ITokenAuthUser,
@@ -1484,7 +1968,7 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTokenAuthUser response %j', response);
+          this._log.debug('getTokenAuthUser response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1499,7 +1983,7 @@ export class MemorystoreClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTokenAuthUser response %j', response);
+          this._log.debug('getTokenAuthUser response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1612,7 +2096,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAuthToken request %j', request);
+    this._log.debug('getAuthToken request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.memorystore.v1.IAuthToken,
@@ -1623,7 +2107,7 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAuthToken response %j', response);
+          this._log.debug('getAuthToken response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1635,7 +2119,7 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IGetAuthTokenRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getAuthToken response %j', response);
+          this._log.debug('getAuthToken response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1798,11 +2282,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createInstance response %j', rawResponse);
+          this._log.debug('createInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createInstance request %j', request);
+    this._log.debug('createInstance request %j', request);
     return this.innerApiCalls
       .createInstance(request, options, wrappedCallback)
       ?.then(
@@ -1814,7 +2298,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createInstance response %j', rawResponse);
+          this._log.debug('createInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1851,6 +2335,192 @@ export class MemorystoreClient {
     );
     return decodeOperation as LROperation<
       protos.google.cloud.memorystore.v1.Instance,
+      protos.google.cloud.memorystore.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the ACL policy.
+   *
+   * The operation will apply the updated ACL policy to all the linked
+   * instances. The operation will return success if it successfully applied the
+   * policy to all the instances. If the operation completed with a failure, the
+   * service will continue to apply the policy via reconciliation for the failed
+   * instances even after operation completion to ensure eventual consistency.
+   *
+   * Completed longrunning.Operation will contain the new ACL policy object
+   * in the response field.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.memorystore.v1.AclPolicy} request.aclPolicy
+   *   Required. The ACL policy to be updated.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Mask of fields to be updated. At least one path must be supplied
+   *   in this field. The elements of the repeated paths field may only include
+   *   these fields from `AclPolicy`:
+   *
+   *    *   `rules`
+   * @param {string} [request.requestId]
+   *   Optional. Idempotent request UUID.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.update_acl_policy.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_UpdateAclPolicy_async
+   */
+  updateAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.IUpdateAclPolicyRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.memorystore.v1.IAclPolicy,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateAclPolicy(
+    request: protos.google.cloud.memorystore.v1.IUpdateAclPolicyRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.memorystore.v1.IAclPolicy,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateAclPolicy(
+    request: protos.google.cloud.memorystore.v1.IUpdateAclPolicyRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.memorystore.v1.IAclPolicy,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.IUpdateAclPolicyRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.memorystore.v1.IAclPolicy,
+            protos.google.cloud.memorystore.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.memorystore.v1.IAclPolicy,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.memorystore.v1.IAclPolicy,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'acl_policy.name': request.aclPolicy!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.memorystore.v1.IAclPolicy,
+            protos.google.cloud.memorystore.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateAclPolicy response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateAclPolicy request %j', request);
+    return this.innerApiCalls
+      .updateAclPolicy(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.memorystore.v1.IAclPolicy,
+            protos.google.cloud.memorystore.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateAclPolicy response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateAclPolicy()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.update_acl_policy.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_UpdateAclPolicy_async
+   */
+  async checkUpdateAclPolicyProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.memorystore.v1.AclPolicy,
+      protos.google.cloud.memorystore.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateAclPolicy long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateAclPolicy,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.memorystore.v1.AclPolicy,
       protos.google.cloud.memorystore.v1.OperationMetadata
     >;
   }
@@ -1984,11 +2654,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateInstance response %j', rawResponse);
+          this._log.debug('updateInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateInstance request %j', request);
+    this._log.debug('updateInstance request %j', request);
     return this.innerApiCalls
       .updateInstance(request, options, wrappedCallback)
       ?.then(
@@ -2000,7 +2670,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateInstance response %j', rawResponse);
+          this._log.debug('updateInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2037,6 +2707,184 @@ export class MemorystoreClient {
     );
     return decodeOperation as LROperation<
       protos.google.cloud.memorystore.v1.Instance,
+      protos.google.cloud.memorystore.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Deletes a specific ACL policy. This action will delete the ACL policy and
+   * all the rules associated with it. An ACL policy cannot be deleted if it is
+   * attached to an instance.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Memorystore ACL policy resource name using the form:
+   *       `projects/{project}/locations/{location}/aclPolicies/{acl_policy_id}`
+   *   where `location` refers to a Google Cloud region.
+   * @param {string} [request.requestId]
+   *   Optional. Idempotent request UUID.
+   * @param {string} [request.etag]
+   *   Optional. Etag of the ACL policy. If this is different from the server's
+   *   etag, the request will fail with an ABORTED error.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.delete_acl_policy.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_DeleteAclPolicy_async
+   */
+  deleteAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.IDeleteAclPolicyRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteAclPolicy(
+    request: protos.google.cloud.memorystore.v1.IDeleteAclPolicyRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteAclPolicy(
+    request: protos.google.cloud.memorystore.v1.IDeleteAclPolicyRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteAclPolicy(
+    request?: protos.google.cloud.memorystore.v1.IDeleteAclPolicyRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.memorystore.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.memorystore.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.memorystore.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('deleteAclPolicy response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteAclPolicy request %j', request);
+    return this.innerApiCalls
+      .deleteAclPolicy(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.memorystore.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('deleteAclPolicy response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteAclPolicy()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.delete_acl_policy.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_DeleteAclPolicy_async
+   */
+  async checkDeleteAclPolicyProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.memorystore.v1.OperationMetadata
+    >
+  > {
+    this._log.info('deleteAclPolicy long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteAclPolicy,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
       protos.google.cloud.memorystore.v1.OperationMetadata
     >;
   }
@@ -2168,11 +3016,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteInstance response %j', rawResponse);
+          this._log.debug('deleteInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteInstance request %j', request);
+    this._log.debug('deleteInstance request %j', request);
     return this.innerApiCalls
       .deleteInstance(request, options, wrappedCallback)
       ?.then(
@@ -2184,7 +3032,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteInstance response %j', rawResponse);
+          this._log.debug('deleteInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2344,11 +3192,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('rescheduleMaintenance response %j', rawResponse);
+          this._log.debug('rescheduleMaintenance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('rescheduleMaintenance request %j', request);
+    this._log.debug('rescheduleMaintenance request %j', request);
     return this.innerApiCalls
       .rescheduleMaintenance(request, options, wrappedCallback)
       ?.then(
@@ -2360,7 +3208,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('rescheduleMaintenance response %j', rawResponse);
+          this._log.debug('rescheduleMaintenance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2516,11 +3364,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteBackup response %j', rawResponse);
+          this._log.debug('deleteBackup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteBackup request %j', request);
+    this._log.debug('deleteBackup request %j', request);
     return this.innerApiCalls
       .deleteBackup(request, options, wrappedCallback)
       ?.then(
@@ -2532,7 +3380,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteBackup response %j', rawResponse);
+          this._log.debug('deleteBackup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2688,11 +3536,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('exportBackup response %j', rawResponse);
+          this._log.debug('exportBackup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('exportBackup request %j', request);
+    this._log.debug('exportBackup request %j', request);
     return this.innerApiCalls
       .exportBackup(request, options, wrappedCallback)
       ?.then(
@@ -2704,7 +3552,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('exportBackup response %j', rawResponse);
+          this._log.debug('exportBackup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2876,11 +3724,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('backupInstance response %j', rawResponse);
+          this._log.debug('backupInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('backupInstance request %j', request);
+    this._log.debug('backupInstance request %j', request);
     return this.innerApiCalls
       .backupInstance(request, options, wrappedCallback)
       ?.then(
@@ -2892,7 +3740,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('backupInstance response %j', rawResponse);
+          this._log.debug('backupInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3056,11 +3904,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('startMigration response %j', rawResponse);
+          this._log.debug('startMigration response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('startMigration request %j', request);
+    this._log.debug('startMigration request %j', request);
     return this.innerApiCalls
       .startMigration(request, options, wrappedCallback)
       ?.then(
@@ -3072,7 +3920,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('startMigration response %j', rawResponse);
+          this._log.debug('startMigration response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3235,11 +4083,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('finishMigration response %j', rawResponse);
+          this._log.debug('finishMigration response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('finishMigration request %j', request);
+    this._log.debug('finishMigration request %j', request);
     return this.innerApiCalls
       .finishMigration(request, options, wrappedCallback)
       ?.then(
@@ -3251,7 +4099,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('finishMigration response %j', rawResponse);
+          this._log.debug('finishMigration response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3407,11 +4255,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('addTokenAuthUser response %j', rawResponse);
+          this._log.debug('addTokenAuthUser response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('addTokenAuthUser request %j', request);
+    this._log.debug('addTokenAuthUser request %j', request);
     return this.innerApiCalls
       .addTokenAuthUser(request, options, wrappedCallback)
       ?.then(
@@ -3423,7 +4271,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('addTokenAuthUser response %j', rawResponse);
+          this._log.debug('addTokenAuthUser response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3596,11 +4444,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteTokenAuthUser response %j', rawResponse);
+          this._log.debug('deleteTokenAuthUser response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTokenAuthUser request %j', request);
+    this._log.debug('deleteTokenAuthUser request %j', request);
     return this.innerApiCalls
       .deleteTokenAuthUser(request, options, wrappedCallback)
       ?.then(
@@ -3612,7 +4460,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteTokenAuthUser response %j', rawResponse);
+          this._log.debug('deleteTokenAuthUser response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3768,11 +4616,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('addAuthToken response %j', rawResponse);
+          this._log.debug('addAuthToken response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('addAuthToken request %j', request);
+    this._log.debug('addAuthToken request %j', request);
     return this.innerApiCalls
       .addAuthToken(request, options, wrappedCallback)
       ?.then(
@@ -3784,7 +4632,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('addAuthToken response %j', rawResponse);
+          this._log.debug('addAuthToken response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3939,11 +4787,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteAuthToken response %j', rawResponse);
+          this._log.debug('deleteAuthToken response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteAuthToken request %j', request);
+    this._log.debug('deleteAuthToken request %j', request);
     return this.innerApiCalls
       .deleteAuthToken(request, options, wrappedCallback)
       ?.then(
@@ -3955,7 +4803,7 @@ export class MemorystoreClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteAuthToken response %j', rawResponse);
+          this._log.debug('deleteAuthToken response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3994,6 +4842,267 @@ export class MemorystoreClient {
       protos.google.protobuf.Empty,
       protos.google.cloud.memorystore.v1.OperationMetadata
     >;
+  }
+  /**
+   * Lists all ACL policies owned by a project in either the specified
+   * location (region) or all locations.
+   *
+   * The location should have the following format:
+   *
+   * * `projects/{project_id}/locations/{location_id}`
+   *
+   * If `location_id` is specified as `-` (wildcard), then all regions
+   * available to the project are queried, and the results are aggregated.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the ACL policy location using the form:
+   *       `projects/{project}/locations/{location}`
+   *   where `location` refers to a Google Cloud region.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *
+   *   If not specified, a default value of 1000 will be used by the service.
+   *   Regardless of the page_size value, the response may include a partial list
+   *   and a caller should only rely on response's
+   *   `next_page_token`
+   *   to determine if there are more ACL policies left to be queried.
+   *
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. The `next_page_token` value returned from a previous
+   *   `ListAclPolicies` request, if any.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.memorystore.v1.AclPolicy|AclPolicy}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listAclPoliciesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAclPolicies(
+    request?: protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicy[],
+      protos.google.cloud.memorystore.v1.IListAclPoliciesRequest | null,
+      protos.google.cloud.memorystore.v1.IListAclPoliciesResponse,
+    ]
+  >;
+  listAclPolicies(
+    request: protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+      | protos.google.cloud.memorystore.v1.IListAclPoliciesResponse
+      | null
+      | undefined,
+      protos.google.cloud.memorystore.v1.IAclPolicy
+    >,
+  ): void;
+  listAclPolicies(
+    request: protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+      | protos.google.cloud.memorystore.v1.IListAclPoliciesResponse
+      | null
+      | undefined,
+      protos.google.cloud.memorystore.v1.IAclPolicy
+    >,
+  ): void;
+  listAclPolicies(
+    request?: protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+          | protos.google.cloud.memorystore.v1.IListAclPoliciesResponse
+          | null
+          | undefined,
+          protos.google.cloud.memorystore.v1.IAclPolicy
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+      | protos.google.cloud.memorystore.v1.IListAclPoliciesResponse
+      | null
+      | undefined,
+      protos.google.cloud.memorystore.v1.IAclPolicy
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicy[],
+      protos.google.cloud.memorystore.v1.IListAclPoliciesRequest | null,
+      protos.google.cloud.memorystore.v1.IListAclPoliciesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+          | protos.google.cloud.memorystore.v1.IListAclPoliciesResponse
+          | null
+          | undefined,
+          protos.google.cloud.memorystore.v1.IAclPolicy
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listAclPolicies values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listAclPolicies request %j', request);
+    return this.innerApiCalls
+      .listAclPolicies(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.memorystore.v1.IAclPolicy[],
+          protos.google.cloud.memorystore.v1.IListAclPoliciesRequest | null,
+          protos.google.cloud.memorystore.v1.IListAclPoliciesResponse,
+        ]) => {
+          this._log.debug('listAclPolicies values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listAclPolicies`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the ACL policy location using the form:
+   *       `projects/{project}/locations/{location}`
+   *   where `location` refers to a Google Cloud region.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *
+   *   If not specified, a default value of 1000 will be used by the service.
+   *   Regardless of the page_size value, the response may include a partial list
+   *   and a caller should only rely on response's
+   *   `next_page_token`
+   *   to determine if there are more ACL policies left to be queried.
+   *
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. The `next_page_token` value returned from a previous
+   *   `ListAclPolicies` request, if any.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.memorystore.v1.AclPolicy|AclPolicy} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listAclPoliciesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAclPoliciesStream(
+    request?: protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAclPolicies'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAclPolicies stream %j', request);
+    return this.descriptors.page.listAclPolicies.createStream(
+      this.innerApiCalls.listAclPolicies as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listAclPolicies`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the ACL policy location using the form:
+   *       `projects/{project}/locations/{location}`
+   *   where `location` refers to a Google Cloud region.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *
+   *   If not specified, a default value of 1000 will be used by the service.
+   *   Regardless of the page_size value, the response may include a partial list
+   *   and a caller should only rely on response's
+   *   `next_page_token`
+   *   to determine if there are more ACL policies left to be queried.
+   *
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. The `next_page_token` value returned from a previous
+   *   `ListAclPolicies` request, if any.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.memorystore.v1.AclPolicy|AclPolicy}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.list_acl_policies.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_ListAclPolicies_async
+   */
+  listAclPoliciesAsync(
+    request?: protos.google.cloud.memorystore.v1.IListAclPoliciesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.memorystore.v1.IAclPolicy> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAclPolicies'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAclPolicies iterate %j', request);
+    return this.descriptors.page.listAclPolicies.asyncIterate(
+      this.innerApiCalls['listAclPolicies'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.memorystore.v1.IAclPolicy>;
   }
   /**
    * Lists Instances in a given project and location.
@@ -4109,11 +5218,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listInstances values %j', values);
+          this._log.debug('listInstances values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listInstances request %j', request);
+    this._log.debug('listInstances request %j', request);
     return this.innerApiCalls
       .listInstances(request, options, wrappedCallback)
       ?.then(
@@ -4122,7 +5231,7 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IListInstancesRequest | null,
           protos.google.cloud.memorystore.v1.IListInstancesResponse,
         ]) => {
-          this._log.info('listInstances values %j', response);
+          this._log.debug('listInstances values %j', response);
           return [response, input, output];
         },
       );
@@ -4173,7 +5282,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listInstances stream %j', request);
+    this._log.debug('listInstances stream %j', request);
     return this.descriptors.page.listInstances.createStream(
       this.innerApiCalls.listInstances as GaxCall,
       request,
@@ -4229,12 +5338,238 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listInstances iterate %j', request);
+    this._log.debug('listInstances iterate %j', request);
     return this.descriptors.page.listInstances.asyncIterate(
       this.innerApiCalls['listInstances'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.memorystore.v1.IInstance>;
+  }
+  /**
+   * Lists all ACL policy revisions in a given ACL policy.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the ACL policy to list revisions for.
+   *   Format: "projects/{project}/locations/{location}/aclPolicies/{acl_policy}"
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   * @param {string} [request.pageToken]
+   *   Optional. The `next_page_token` value returned from a previous
+   *   `ListAclPolicyRevisions` request, if any.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.memorystore.v1.AclPolicyRevision|AclPolicyRevision}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listAclPolicyRevisionsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAclPolicyRevisions(
+    request?: protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision[],
+      protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest | null,
+      protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse,
+    ]
+  >;
+  listAclPolicyRevisions(
+    request: protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+      | protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision
+    >,
+  ): void;
+  listAclPolicyRevisions(
+    request: protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+      | protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision
+    >,
+  ): void;
+  listAclPolicyRevisions(
+    request?: protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+          | protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse
+          | null
+          | undefined,
+          protos.google.cloud.memorystore.v1.IAclPolicyRevision
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+      | protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.memorystore.v1.IAclPolicyRevision[],
+      protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest | null,
+      protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+          | protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse
+          | null
+          | undefined,
+          protos.google.cloud.memorystore.v1.IAclPolicyRevision
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listAclPolicyRevisions values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listAclPolicyRevisions request %j', request);
+    return this.innerApiCalls
+      .listAclPolicyRevisions(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.memorystore.v1.IAclPolicyRevision[],
+          protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest | null,
+          protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsResponse,
+        ]) => {
+          this._log.debug('listAclPolicyRevisions values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listAclPolicyRevisions`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the ACL policy to list revisions for.
+   *   Format: "projects/{project}/locations/{location}/aclPolicies/{acl_policy}"
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   * @param {string} [request.pageToken]
+   *   Optional. The `next_page_token` value returned from a previous
+   *   `ListAclPolicyRevisions` request, if any.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.memorystore.v1.AclPolicyRevision|AclPolicyRevision} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listAclPolicyRevisionsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listAclPolicyRevisionsStream(
+    request?: protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAclPolicyRevisions'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAclPolicyRevisions stream %j', request);
+    return this.descriptors.page.listAclPolicyRevisions.createStream(
+      this.innerApiCalls.listAclPolicyRevisions as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listAclPolicyRevisions`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the ACL policy to list revisions for.
+   *   Format: "projects/{project}/locations/{location}/aclPolicies/{acl_policy}"
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   * @param {string} [request.pageToken]
+   *   Optional. The `next_page_token` value returned from a previous
+   *   `ListAclPolicyRevisions` request, if any.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.memorystore.v1.AclPolicyRevision|AclPolicyRevision}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/memorystore.list_acl_policy_revisions.js</caption>
+   * region_tag:memorystore_v1_generated_Memorystore_ListAclPolicyRevisions_async
+   */
+  listAclPolicyRevisionsAsync(
+    request?: protos.google.cloud.memorystore.v1.IListAclPolicyRevisionsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.memorystore.v1.IAclPolicyRevision> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listAclPolicyRevisions'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listAclPolicyRevisions iterate %j', request);
+    return this.descriptors.page.listAclPolicyRevisions.asyncIterate(
+      this.innerApiCalls['listAclPolicyRevisions'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.memorystore.v1.IAclPolicyRevision>;
   }
   /**
    * Lists all backup collections owned by a consumer project in either the
@@ -4357,11 +5692,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBackupCollections values %j', values);
+          this._log.debug('listBackupCollections values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBackupCollections request %j', request);
+    this._log.debug('listBackupCollections request %j', request);
     return this.innerApiCalls
       .listBackupCollections(request, options, wrappedCallback)
       ?.then(
@@ -4370,7 +5705,7 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IListBackupCollectionsRequest | null,
           protos.google.cloud.memorystore.v1.IListBackupCollectionsResponse,
         ]) => {
-          this._log.info('listBackupCollections values %j', response);
+          this._log.debug('listBackupCollections values %j', response);
           return [response, input, output];
         },
       );
@@ -4424,7 +5759,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackupCollections stream %j', request);
+    this._log.debug('listBackupCollections stream %j', request);
     return this.descriptors.page.listBackupCollections.createStream(
       this.innerApiCalls.listBackupCollections as GaxCall,
       request,
@@ -4483,7 +5818,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackupCollections iterate %j', request);
+    this._log.debug('listBackupCollections iterate %j', request);
     return this.descriptors.page.listBackupCollections.asyncIterate(
       this.innerApiCalls['listBackupCollections'] as GaxCall,
       request as {},
@@ -4605,11 +5940,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBackups values %j', values);
+          this._log.debug('listBackups values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBackups request %j', request);
+    this._log.debug('listBackups request %j', request);
     return this.innerApiCalls
       .listBackups(request, options, wrappedCallback)
       ?.then(
@@ -4618,7 +5953,7 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IListBackupsRequest | null,
           protos.google.cloud.memorystore.v1.IListBackupsResponse,
         ]) => {
-          this._log.info('listBackups values %j', response);
+          this._log.debug('listBackups values %j', response);
           return [response, input, output];
         },
       );
@@ -4670,7 +6005,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackups stream %j', request);
+    this._log.debug('listBackups stream %j', request);
     return this.descriptors.page.listBackups.createStream(
       this.innerApiCalls.listBackups as GaxCall,
       request,
@@ -4727,7 +6062,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackups iterate %j', request);
+    this._log.debug('listBackups iterate %j', request);
     return this.descriptors.page.listBackups.asyncIterate(
       this.innerApiCalls['listBackups'] as GaxCall,
       request as {},
@@ -4852,11 +6187,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTokenAuthUsers values %j', values);
+          this._log.debug('listTokenAuthUsers values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTokenAuthUsers request %j', request);
+    this._log.debug('listTokenAuthUsers request %j', request);
     return this.innerApiCalls
       .listTokenAuthUsers(request, options, wrappedCallback)
       ?.then(
@@ -4865,7 +6200,7 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IListTokenAuthUsersRequest | null,
           protos.google.cloud.memorystore.v1.IListTokenAuthUsersResponse,
         ]) => {
-          this._log.info('listTokenAuthUsers values %j', response);
+          this._log.debug('listTokenAuthUsers values %j', response);
           return [response, input, output];
         },
       );
@@ -4920,7 +6255,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTokenAuthUsers stream %j', request);
+    this._log.debug('listTokenAuthUsers stream %j', request);
     return this.descriptors.page.listTokenAuthUsers.createStream(
       this.innerApiCalls.listTokenAuthUsers as GaxCall,
       request,
@@ -4980,7 +6315,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTokenAuthUsers iterate %j', request);
+    this._log.debug('listTokenAuthUsers iterate %j', request);
     return this.descriptors.page.listTokenAuthUsers.asyncIterate(
       this.innerApiCalls['listTokenAuthUsers'] as GaxCall,
       request as {},
@@ -5108,11 +6443,11 @@ export class MemorystoreClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAuthTokens values %j', values);
+          this._log.debug('listAuthTokens values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAuthTokens request %j', request);
+    this._log.debug('listAuthTokens request %j', request);
     return this.innerApiCalls
       .listAuthTokens(request, options, wrappedCallback)
       ?.then(
@@ -5121,7 +6456,7 @@ export class MemorystoreClient {
           protos.google.cloud.memorystore.v1.IListAuthTokensRequest | null,
           protos.google.cloud.memorystore.v1.IListAuthTokensResponse,
         ]) => {
-          this._log.info('listAuthTokens values %j', response);
+          this._log.debug('listAuthTokens values %j', response);
           return [response, input, output];
         },
       );
@@ -5179,7 +6514,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuthTokens stream %j', request);
+    this._log.debug('listAuthTokens stream %j', request);
     return this.descriptors.page.listAuthTokens.createStream(
       this.innerApiCalls.listAuthTokens as GaxCall,
       request,
@@ -5242,7 +6577,7 @@ export class MemorystoreClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAuthTokens iterate %j', request);
+    this._log.debug('listAuthTokens iterate %j', request);
     return this.descriptors.page.listAuthTokens.asyncIterate(
       this.innerApiCalls['listAuthTokens'] as GaxCall,
       request as {},
@@ -5553,6 +6888,133 @@ export class MemorystoreClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified aclPolicy resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} acl_policy
+   * @returns {string} Resource name string.
+   */
+  aclPolicyPath(project: string, location: string, aclPolicy: string) {
+    return this.pathTemplates.aclPolicyPathTemplate.render({
+      project: project,
+      location: location,
+      acl_policy: aclPolicy,
+    });
+  }
+
+  /**
+   * Parse the project from AclPolicy resource.
+   *
+   * @param {string} aclPolicyName
+   *   A fully-qualified path representing AclPolicy resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAclPolicyName(aclPolicyName: string) {
+    return this.pathTemplates.aclPolicyPathTemplate.match(aclPolicyName)
+      .project;
+  }
+
+  /**
+   * Parse the location from AclPolicy resource.
+   *
+   * @param {string} aclPolicyName
+   *   A fully-qualified path representing AclPolicy resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAclPolicyName(aclPolicyName: string) {
+    return this.pathTemplates.aclPolicyPathTemplate.match(aclPolicyName)
+      .location;
+  }
+
+  /**
+   * Parse the acl_policy from AclPolicy resource.
+   *
+   * @param {string} aclPolicyName
+   *   A fully-qualified path representing AclPolicy resource.
+   * @returns {string} A string representing the acl_policy.
+   */
+  matchAclPolicyFromAclPolicyName(aclPolicyName: string) {
+    return this.pathTemplates.aclPolicyPathTemplate.match(aclPolicyName)
+      .acl_policy;
+  }
+
+  /**
+   * Return a fully-qualified aclPolicyRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} acl_policy
+   * @param {string} revision
+   * @returns {string} Resource name string.
+   */
+  aclPolicyRevisionPath(
+    project: string,
+    location: string,
+    aclPolicy: string,
+    revision: string,
+  ) {
+    return this.pathTemplates.aclPolicyRevisionPathTemplate.render({
+      project: project,
+      location: location,
+      acl_policy: aclPolicy,
+      revision: revision,
+    });
+  }
+
+  /**
+   * Parse the project from AclPolicyRevision resource.
+   *
+   * @param {string} aclPolicyRevisionName
+   *   A fully-qualified path representing AclPolicyRevision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAclPolicyRevisionName(aclPolicyRevisionName: string) {
+    return this.pathTemplates.aclPolicyRevisionPathTemplate.match(
+      aclPolicyRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AclPolicyRevision resource.
+   *
+   * @param {string} aclPolicyRevisionName
+   *   A fully-qualified path representing AclPolicyRevision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAclPolicyRevisionName(aclPolicyRevisionName: string) {
+    return this.pathTemplates.aclPolicyRevisionPathTemplate.match(
+      aclPolicyRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the acl_policy from AclPolicyRevision resource.
+   *
+   * @param {string} aclPolicyRevisionName
+   *   A fully-qualified path representing AclPolicyRevision resource.
+   * @returns {string} A string representing the acl_policy.
+   */
+  matchAclPolicyFromAclPolicyRevisionName(aclPolicyRevisionName: string) {
+    return this.pathTemplates.aclPolicyRevisionPathTemplate.match(
+      aclPolicyRevisionName,
+    ).acl_policy;
+  }
+
+  /**
+   * Parse the revision from AclPolicyRevision resource.
+   *
+   * @param {string} aclPolicyRevisionName
+   *   A fully-qualified path representing AclPolicyRevision resource.
+   * @returns {string} A string representing the revision.
+   */
+  matchRevisionFromAclPolicyRevisionName(aclPolicyRevisionName: string) {
+    return this.pathTemplates.aclPolicyRevisionPathTemplate.match(
+      aclPolicyRevisionName,
+    ).revision;
+  }
 
   /**
    * Return a fully-qualified authToken resource name string.

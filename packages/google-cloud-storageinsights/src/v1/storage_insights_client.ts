@@ -532,7 +532,8 @@ export class StorageInsightsClient {
   // -- Service calls --
   // -------------------
   /**
-   * Gets details of a single ReportConfig.
+   * Gets the inventory report configuration in a given project for a given
+   * location.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -627,7 +628,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getReportConfig request %j', request);
+    this._log.debug('getReportConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.storageinsights.v1.IReportConfig,
@@ -638,7 +639,7 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getReportConfig response %j', response);
+          this._log.debug('getReportConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -653,7 +654,7 @@ export class StorageInsightsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getReportConfig response %j', response);
+          this._log.debug('getReportConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -675,7 +676,8 @@ export class StorageInsightsClient {
       });
   }
   /**
-   * Creates a new ReportConfig in a given project and location.
+   * Creates a new inventory report configuration in a given project for a given
+   * location.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -684,19 +686,17 @@ export class StorageInsightsClient {
    * @param {google.cloud.storageinsights.v1.ReportConfig} request.reportConfig
    *   Required. The resource being created
    * @param {string} [request.requestId]
-   *   Optional. An optional request ID to identify requests. Specify a unique
-   *   request ID so that if you must retry your request, the server will know to
-   *   ignore the request if it has already been completed. The server will
-   *   guarantee that for at least 60 minutes since the first request.
+   *   Optional. A unique identifier for your request.
+   *   Specify the request ID if you need to retry the request.
+   *   If you retry the request with the same ID within 60 minutes, the server
+   *   ignores the request if it has already completed the original request.
    *
-   *   For example, consider a situation where you make an initial request and
-   *   the request times out. If you make the request again with the same request
-   *   ID, the server can check if original operation with the same request ID
-   *   was received, and if so, will ignore the second request. This prevents
-   *   clients from accidentally creating duplicate commitments.
+   *   For example, if your initial request times out and you retry the request
+   *   using the same request ID, the server recognizes the original request and
+   *   does not process the new request.
    *
-   *   The request ID must be a valid UUID with the exception that zero UUID is
-   *   not supported (00000000-0000-0000-0000-000000000000).
+   *   The request ID must be a valid UUID and cannot be a zero UUID
+   *   (00000000-0000-0000-0000-000000000000).
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -786,7 +786,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createReportConfig request %j', request);
+    this._log.debug('createReportConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.storageinsights.v1.IReportConfig,
@@ -797,7 +797,7 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createReportConfig response %j', response);
+          this._log.debug('createReportConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -812,7 +812,7 @@ export class StorageInsightsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createReportConfig response %j', response);
+          this._log.debug('createReportConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -834,32 +834,32 @@ export class StorageInsightsClient {
       });
   }
   /**
-   * Updates the parameters of a single ReportConfig.
+   * Updates an existing inventory report configuration in a given project for a
+   * given location.
    *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {google.protobuf.FieldMask} request.updateMask
-   *   Required. Field mask is used to specify the fields to be overwritten in the
-   *   ReportConfig resource by the update.
-   *   The fields specified in the update_mask are relative to the resource, not
-   *   the full request. A field will be overwritten if it is in the mask. If the
-   *   user does not provide a mask then all fields will be overwritten.
+   *   Required. A mask specifying a list of fields to be updated in the
+   *   {@link protos.StorageInsights.UpdateReportConfigRequest.ReportConfig|`ReportConfig`}
+   *   resource.
+   *   The fields specified in the `update_mask` are relative to the resource, not
+   *   the full request. A field is overwritten if it is in the mask. The
+   *   `update_mask` is required.
    * @param {google.cloud.storageinsights.v1.ReportConfig} request.reportConfig
    *   Required. The resource being updated
    * @param {string} [request.requestId]
-   *   Optional. An optional request ID to identify requests. Specify a unique
-   *   request ID so that if you must retry your request, the server will know to
-   *   ignore the request if it has already been completed. The server will
-   *   guarantee that for at least 60 minutes since the first request.
+   *   Optional. A unique identifier for your request.
+   *   Specify the request ID if you need to retry the request.
+   *   If you retry the request with the same ID within 60 minutes, the server
+   *   ignores the request if it has already completed the original request.
    *
-   *   For example, consider a situation where you make an initial request and
-   *   the request times out. If you make the request again with the same request
-   *   ID, the server can check if original operation with the same request ID
-   *   was received, and if so, will ignore the second request. This prevents
-   *   clients from accidentally creating duplicate commitments.
+   *   For example, if your initial request times out and you retry the request
+   *   using the same request ID, the server recognizes the original request and
+   *   does not process the new request.
    *
-   *   The request ID must be a valid UUID with the exception that zero UUID is
-   *   not supported (00000000-0000-0000-0000-000000000000).
+   *   The request ID must be a valid UUID and cannot be a zero UUID
+   *   (00000000-0000-0000-0000-000000000000).
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -949,7 +949,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateReportConfig request %j', request);
+    this._log.debug('updateReportConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.storageinsights.v1.IReportConfig,
@@ -960,7 +960,7 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateReportConfig response %j', response);
+          this._log.debug('updateReportConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -975,7 +975,7 @@ export class StorageInsightsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateReportConfig response %j', response);
+          this._log.debug('updateReportConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -997,28 +997,28 @@ export class StorageInsightsClient {
       });
   }
   /**
-   * Deletes a single ReportConfig.
+   * Deletes an existing inventory report configuration in a given project for a
+   * given location.
    *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.name
    *   Required. Name of the resource
    * @param {boolean} [request.force]
-   *   Optional. If set, all ReportDetails for this ReportConfig will be deleted.
+   *   Optional. If set, all the inventory report details associated with this
+   *   report configuration are deleted.
    * @param {string} [request.requestId]
-   *   Optional. An optional request ID to identify requests. Specify a unique
-   *   request ID so that if you must retry your request, the server will know to
-   *   ignore the request if it has already been completed. The server will
-   *   guarantee that for at least 60 minutes after the first request.
+   *   Optional. A unique identifier for your request.
+   *   Specify the request ID if you need to retry the request.
+   *   If you retry the request with the same ID within 60 minutes, the server
+   *   ignores the request if it has already completed the original request.
    *
-   *   For example, consider a situation where you make an initial request and
-   *   the request times out. If you make the request again with the same request
-   *   ID, the server can check if original operation with the same request ID
-   *   was received, and if so, will ignore the second request. This prevents
-   *   clients from accidentally creating duplicate commitments.
+   *   For example, if your initial request times out and you retry the request
+   *   using the same request ID, the server recognizes the original request and
+   *   does not process the new request.
    *
-   *   The request ID must be a valid UUID with the exception that zero UUID is
-   *   not supported (00000000-0000-0000-0000-000000000000).
+   *   The request ID must be a valid UUID and cannot be a zero UUID
+   *   (00000000-0000-0000-0000-000000000000).
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1108,7 +1108,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteReportConfig request %j', request);
+    this._log.debug('deleteReportConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1119,7 +1119,7 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteReportConfig response %j', response);
+          this._log.debug('deleteReportConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1134,7 +1134,7 @@ export class StorageInsightsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteReportConfig response %j', response);
+          this._log.debug('deleteReportConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1156,7 +1156,7 @@ export class StorageInsightsClient {
       });
   }
   /**
-   * Gets details of a single ReportDetail.
+   * Gets an existing inventory report in a given project for a given location.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1251,7 +1251,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getReportDetail request %j', request);
+    this._log.debug('getReportDetail request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.storageinsights.v1.IReportDetail,
@@ -1262,7 +1262,7 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getReportDetail response %j', response);
+          this._log.debug('getReportDetail response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1277,7 +1277,7 @@ export class StorageInsightsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getReportDetail response %j', response);
+          this._log.debug('getReportDetail response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1394,7 +1394,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDatasetConfig request %j', request);
+    this._log.debug('getDatasetConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.storageinsights.v1.IDatasetConfig,
@@ -1405,7 +1405,7 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDatasetConfig response %j', response);
+          this._log.debug('getDatasetConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1420,7 +1420,7 @@ export class StorageInsightsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDatasetConfig response %j', response);
+          this._log.debug('getDatasetConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1574,11 +1574,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createDatasetConfig response %j', rawResponse);
+          this._log.debug('createDatasetConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createDatasetConfig request %j', request);
+    this._log.debug('createDatasetConfig request %j', request);
     return this.innerApiCalls
       .createDatasetConfig(request, options, wrappedCallback)
       ?.then(
@@ -1590,7 +1590,7 @@ export class StorageInsightsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDatasetConfig response %j', rawResponse);
+          this._log.debug('createDatasetConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1761,11 +1761,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateDatasetConfig response %j', rawResponse);
+          this._log.debug('updateDatasetConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateDatasetConfig request %j', request);
+    this._log.debug('updateDatasetConfig request %j', request);
     return this.innerApiCalls
       .updateDatasetConfig(request, options, wrappedCallback)
       ?.then(
@@ -1777,7 +1777,7 @@ export class StorageInsightsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateDatasetConfig response %j', rawResponse);
+          this._log.debug('updateDatasetConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1942,11 +1942,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDatasetConfig response %j', rawResponse);
+          this._log.debug('deleteDatasetConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDatasetConfig request %j', request);
+    this._log.debug('deleteDatasetConfig request %j', request);
     return this.innerApiCalls
       .deleteDatasetConfig(request, options, wrappedCallback)
       ?.then(
@@ -1958,7 +1958,7 @@ export class StorageInsightsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDatasetConfig response %j', rawResponse);
+          this._log.debug('deleteDatasetConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2111,11 +2111,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('linkDataset response %j', rawResponse);
+          this._log.debug('linkDataset response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('linkDataset request %j', request);
+    this._log.debug('linkDataset request %j', request);
     return this.innerApiCalls
       .linkDataset(request, options, wrappedCallback)
       ?.then(
@@ -2127,7 +2127,7 @@ export class StorageInsightsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('linkDataset response %j', rawResponse);
+          this._log.debug('linkDataset response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2281,11 +2281,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('unlinkDataset response %j', rawResponse);
+          this._log.debug('unlinkDataset response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('unlinkDataset request %j', request);
+    this._log.debug('unlinkDataset request %j', request);
     return this.innerApiCalls
       .unlinkDataset(request, options, wrappedCallback)
       ?.then(
@@ -2297,7 +2297,7 @@ export class StorageInsightsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('unlinkDataset response %j', rawResponse);
+          this._log.debug('unlinkDataset response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2338,21 +2338,22 @@ export class StorageInsightsClient {
     >;
   }
   /**
-   * Lists ReportConfigs in a given project and location.
+   * Lists the inventory report configurations in a given project for a given
+   * location.
    *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Parent value for ListReportConfigsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server may return fewer items than requested.
-   *   If unspecified, server will pick an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   *   Required. Parent value for `ListReportConfigsRequest`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, the server picks the default value.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -2449,11 +2450,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listReportConfigs values %j', values);
+          this._log.debug('listReportConfigs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listReportConfigs request %j', request);
+    this._log.debug('listReportConfigs request %j', request);
     return this.innerApiCalls
       .listReportConfigs(request, options, wrappedCallback)
       ?.then(
@@ -2462,7 +2463,7 @@ export class StorageInsightsClient {
           protos.google.cloud.storageinsights.v1.IListReportConfigsRequest | null,
           protos.google.cloud.storageinsights.v1.IListReportConfigsResponse,
         ]) => {
-          this._log.info('listReportConfigs values %j', response);
+          this._log.debug('listReportConfigs values %j', response);
           return [response, input, output];
         },
       );
@@ -2473,16 +2474,16 @@ export class StorageInsightsClient {
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Parent value for ListReportConfigsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server may return fewer items than requested.
-   *   If unspecified, server will pick an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   *   Required. Parent value for `ListReportConfigsRequest`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, the server picks the default value.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -2511,7 +2512,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listReportConfigs stream %j', request);
+    this._log.debug('listReportConfigs stream %j', request);
     return this.descriptors.page.listReportConfigs.createStream(
       this.innerApiCalls.listReportConfigs as GaxCall,
       request,
@@ -2526,16 +2527,16 @@ export class StorageInsightsClient {
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Parent value for ListReportConfigsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server may return fewer items than requested.
-   *   If unspecified, server will pick an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   *   Required. Parent value for `ListReportConfigsRequest`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, the server picks the default value.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -2565,7 +2566,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listReportConfigs iterate %j', request);
+    this._log.debug('listReportConfigs iterate %j', request);
     return this.descriptors.page.listReportConfigs.asyncIterate(
       this.innerApiCalls['listReportConfigs'] as GaxCall,
       request as {},
@@ -2573,21 +2574,21 @@ export class StorageInsightsClient {
     ) as AsyncIterable<protos.google.cloud.storageinsights.v1.IReportConfig>;
   }
   /**
-   * Lists ReportDetails in a given project and location.
+   * Lists the inventory reports in a given project for a given location.
    *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Parent value for ListReportDetailsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server may return fewer items than requested.
-   *   If unspecified, server will pick an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   *   Required. Parent value for `ListReportDetailsRequest`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. The server might return fewer items than
+   *   requested. If unspecified, the server picks the default value.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -2684,11 +2685,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listReportDetails values %j', values);
+          this._log.debug('listReportDetails values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listReportDetails request %j', request);
+    this._log.debug('listReportDetails request %j', request);
     return this.innerApiCalls
       .listReportDetails(request, options, wrappedCallback)
       ?.then(
@@ -2697,7 +2698,7 @@ export class StorageInsightsClient {
           protos.google.cloud.storageinsights.v1.IListReportDetailsRequest | null,
           protos.google.cloud.storageinsights.v1.IListReportDetailsResponse,
         ]) => {
-          this._log.info('listReportDetails values %j', response);
+          this._log.debug('listReportDetails values %j', response);
           return [response, input, output];
         },
       );
@@ -2708,16 +2709,16 @@ export class StorageInsightsClient {
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Parent value for ListReportDetailsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server may return fewer items than requested.
-   *   If unspecified, server will pick an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   *   Required. Parent value for `ListReportDetailsRequest`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. The server might return fewer items than
+   *   requested. If unspecified, the server picks the default value.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -2746,7 +2747,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listReportDetails stream %j', request);
+    this._log.debug('listReportDetails stream %j', request);
     return this.descriptors.page.listReportDetails.createStream(
       this.innerApiCalls.listReportDetails as GaxCall,
       request,
@@ -2761,16 +2762,16 @@ export class StorageInsightsClient {
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. Parent value for ListReportDetailsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server may return fewer items than requested.
-   *   If unspecified, server will pick an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   *   Required. Parent value for `ListReportDetailsRequest`
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. The server might return fewer items than
+   *   requested. If unspecified, the server picks the default value.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -2800,7 +2801,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listReportDetails iterate %j', request);
+    this._log.debug('listReportDetails iterate %j', request);
     return this.descriptors.page.listReportDetails.asyncIterate(
       this.innerApiCalls['listReportDetails'] as GaxCall,
       request as {},
@@ -2814,15 +2815,15 @@ export class StorageInsightsClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. Parent value for ListDatasetConfigsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server might return fewer items than requested.
-   *   If unspecified, server picks an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server might return fewer items than
+   *   requested. If unspecified, server picks an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -2919,11 +2920,11 @@ export class StorageInsightsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDatasetConfigs values %j', values);
+          this._log.debug('listDatasetConfigs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDatasetConfigs request %j', request);
+    this._log.debug('listDatasetConfigs request %j', request);
     return this.innerApiCalls
       .listDatasetConfigs(request, options, wrappedCallback)
       ?.then(
@@ -2932,7 +2933,7 @@ export class StorageInsightsClient {
           protos.google.cloud.storageinsights.v1.IListDatasetConfigsRequest | null,
           protos.google.cloud.storageinsights.v1.IListDatasetConfigsResponse,
         ]) => {
-          this._log.info('listDatasetConfigs values %j', response);
+          this._log.debug('listDatasetConfigs values %j', response);
           return [response, input, output];
         },
       );
@@ -2944,15 +2945,15 @@ export class StorageInsightsClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. Parent value for ListDatasetConfigsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server might return fewer items than requested.
-   *   If unspecified, server picks an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server might return fewer items than
+   *   requested. If unspecified, server picks an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -2981,7 +2982,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatasetConfigs stream %j', request);
+    this._log.debug('listDatasetConfigs stream %j', request);
     return this.descriptors.page.listDatasetConfigs.createStream(
       this.innerApiCalls.listDatasetConfigs as GaxCall,
       request,
@@ -2997,15 +2998,15 @@ export class StorageInsightsClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. Parent value for ListDatasetConfigsRequest
-   * @param {number} request.pageSize
-   *   Requested page size. Server might return fewer items than requested.
-   *   If unspecified, server picks an appropriate default.
-   * @param {string} request.pageToken
-   *   A token identifying a page of results the server should return.
-   * @param {string} request.filter
-   *   Filtering results
-   * @param {string} request.orderBy
-   *   Hint for how to order the results
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server might return fewer items than
+   *   requested. If unspecified, server picks an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. Filtering results
+   * @param {string} [request.orderBy]
+   *   Optional. Hint for how to order the results
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -3035,7 +3036,7 @@ export class StorageInsightsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatasetConfigs iterate %j', request);
+    this._log.debug('listDatasetConfigs iterate %j', request);
     return this.descriptors.page.listDatasetConfigs.asyncIterate(
       this.innerApiCalls['listDatasetConfigs'] as GaxCall,
       request as {},

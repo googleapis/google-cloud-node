@@ -1,6 +1,6 @@
 {
   "name": "@google-cloud/rapidmigrationassessment",
-  "version": "3.1.1",
+  "version": "3.3.1",
   "description": "Rapid Migration Assessment API client for Node.js",
   "repository": {
     "type": "git",
@@ -43,7 +43,7 @@
     "prelint": "cd samples; npm link ../; npm i"
   },
   "dependencies": {
-    "google-gax": "^6.0.0"
+    "google-gax": "^6.18.1"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

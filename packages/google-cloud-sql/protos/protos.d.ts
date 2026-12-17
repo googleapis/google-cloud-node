@@ -1692,6 +1692,9 @@ export namespace google {
 
                     /** PreCheckMajorVersionUpgradeContext kind */
                     kind?: (string|null);
+
+                    /** PreCheckMajorVersionUpgradeContext maxRuntime */
+                    maxRuntime?: (google.protobuf.IDuration|null);
                 }
 
                 /** Represents a PreCheckMajorVersionUpgradeContext. */
@@ -1711,6 +1714,9 @@ export namespace google {
 
                     /** PreCheckMajorVersionUpgradeContext kind. */
                     public kind: string;
+
+                    /** PreCheckMajorVersionUpgradeContext maxRuntime. */
+                    public maxRuntime?: (google.protobuf.IDuration|null);
 
                     /**
                      * Creates a new PreCheckMajorVersionUpgradeContext instance using the specified properties.
@@ -5610,6 +5616,12 @@ export namespace google {
 
                     /** DiskEncryptionConfiguration kind */
                     kind?: (string|null);
+
+                    /** DiskEncryptionConfiguration confidentialMode */
+                    confidentialMode?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration cmekSourceLogEncryptionEnforced */
+                    cmekSourceLogEncryptionEnforced?: (boolean|null);
                 }
 
                 /** Represents a DiskEncryptionConfiguration. */
@@ -5626,6 +5638,12 @@ export namespace google {
 
                     /** DiskEncryptionConfiguration kind. */
                     public kind: string;
+
+                    /** DiskEncryptionConfiguration confidentialMode. */
+                    public confidentialMode?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration cmekSourceLogEncryptionEnforced. */
+                    public cmekSourceLogEncryptionEnforced?: (boolean|null);
 
                     /**
                      * Creates a new DiskEncryptionConfiguration instance using the specified properties.
@@ -6071,6 +6089,18 @@ export namespace google {
                     /** Operation preCheckMajorVersionUpgradeContext */
                     preCheckMajorVersionUpgradeContext?: (google.cloud.sql.v1.IPreCheckMajorVersionUpgradeContext|null);
 
+                    /** Operation startWorkloadCaptureContext */
+                    startWorkloadCaptureContext?: (google.cloud.sql.v1.IStartWorkloadCaptureContext|null);
+
+                    /** Operation stopWorkloadCaptureContext */
+                    stopWorkloadCaptureContext?: (google.cloud.sql.v1.IStopWorkloadCaptureContext|null);
+
+                    /** Operation startWorkloadReplayContext */
+                    startWorkloadReplayContext?: (google.cloud.sql.v1.IStartWorkloadReplayContext|null);
+
+                    /** Operation stopWorkloadReplayContext */
+                    stopWorkloadReplayContext?: (google.cloud.sql.v1.IStopWorkloadReplayContext|null);
+
                     /** Operation name */
                     name?: (string|null);
 
@@ -6140,6 +6170,18 @@ export namespace google {
 
                     /** Operation preCheckMajorVersionUpgradeContext. */
                     public preCheckMajorVersionUpgradeContext?: (google.cloud.sql.v1.IPreCheckMajorVersionUpgradeContext|null);
+
+                    /** Operation startWorkloadCaptureContext. */
+                    public startWorkloadCaptureContext?: (google.cloud.sql.v1.IStartWorkloadCaptureContext|null);
+
+                    /** Operation stopWorkloadCaptureContext. */
+                    public stopWorkloadCaptureContext?: (google.cloud.sql.v1.IStopWorkloadCaptureContext|null);
+
+                    /** Operation startWorkloadReplayContext. */
+                    public startWorkloadReplayContext?: (google.cloud.sql.v1.IStartWorkloadReplayContext|null);
+
+                    /** Operation stopWorkloadReplayContext. */
+                    public stopWorkloadReplayContext?: (google.cloud.sql.v1.IStopWorkloadReplayContext|null);
 
                     /** Operation name. */
                     public name: string;
@@ -6294,7 +6336,11 @@ export namespace google {
                         REPAIR_READ_POOL = 52,
                         CREATE_READ_POOL = 53,
                         PRE_CHECK_MAJOR_VERSION_UPGRADE = 54,
-                        SETUP_MIGRATION = 55
+                        SETUP_MIGRATION = 55,
+                        CREATE_BLUE_GREEN_DEPLOYMENT = 56,
+                        SWITCHOVER_BLUE_GREEN_DEPLOYMENT = 57,
+                        DELETE_BLUE_GREEN_DEPLOYMENT = 58,
+                        RECONCILE_NETWORKING = 64
                     }
 
                     /** SqlOperationStatus enum. */
@@ -6935,6 +6981,12 @@ export namespace google {
                     /** Settings insightsConfig */
                     insightsConfig?: (google.cloud.sql.v1.IInsightsConfig|null);
 
+                    /** Settings msdtcEnabled */
+                    msdtcEnabled?: (boolean|null);
+
+                    /** Settings msdtcRpcAuthMode */
+                    msdtcRpcAuthMode?: (google.cloud.sql.v1.Settings.MsdtcRpcAuthMode|keyof typeof google.cloud.sql.v1.Settings.MsdtcRpcAuthMode|null);
+
                     /** Settings passwordValidationPolicy */
                     passwordValidationPolicy?: (google.cloud.sql.v1.IPasswordValidationPolicy|null);
 
@@ -7000,6 +7052,9 @@ export namespace google {
 
                     /** Settings performanceCaptureConfig */
                     performanceCaptureConfig?: (google.cloud.sql.v1.IPerformanceCaptureConfig|null);
+
+                    /** Settings initialUsersConfig */
+                    initialUsersConfig?: (google.cloud.sql.v1.IInitialUsersConfig|null);
                 }
 
                 /** Represents a Settings. */
@@ -7083,6 +7138,12 @@ export namespace google {
                     /** Settings insightsConfig. */
                     public insightsConfig?: (google.cloud.sql.v1.IInsightsConfig|null);
 
+                    /** Settings msdtcEnabled. */
+                    public msdtcEnabled?: (boolean|null);
+
+                    /** Settings msdtcRpcAuthMode. */
+                    public msdtcRpcAuthMode?: (google.cloud.sql.v1.Settings.MsdtcRpcAuthMode|keyof typeof google.cloud.sql.v1.Settings.MsdtcRpcAuthMode|null);
+
                     /** Settings passwordValidationPolicy. */
                     public passwordValidationPolicy?: (google.cloud.sql.v1.IPasswordValidationPolicy|null);
 
@@ -7148,6 +7209,9 @@ export namespace google {
 
                     /** Settings performanceCaptureConfig. */
                     public performanceCaptureConfig?: (google.cloud.sql.v1.IPerformanceCaptureConfig|null);
+
+                    /** Settings initialUsersConfig. */
+                    public initialUsersConfig?: (google.cloud.sql.v1.IInitialUsersConfig|null);
 
                     /**
                      * Creates a new Settings instance using the specified properties.
@@ -7235,6 +7299,14 @@ export namespace google {
                         ALWAYS = 1,
                         NEVER = 2,
                         ON_DEMAND = 3
+                    }
+
+                    /** MsdtcRpcAuthMode enum. */
+                    enum MsdtcRpcAuthMode {
+                        MSDTC_RPC_AUTH_MODE_UNSPECIFIED = 0,
+                        ALLOW_ONLY_SECURE_RPC_CALLS = 1,
+                        FALLBACK_TO_UNSECURE_RPC_IF_NECESSARY = 2,
+                        TURN_OFF_RPC_SECURITY = 3
                     }
 
                     /** Edition enum. */
@@ -8241,6 +8313,348 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** CertificateType enum. */
+                enum CertificateType {
+                    CERTIFICATE_TYPE_UNSPECIFIED = 0,
+                    CERTIFICATE_TYPE_PEER_SERVER_CA = 1,
+                    CERTIFICATE_TYPE_PEER_CLIENT_KEY = 2,
+                    CERTIFICATE_TYPE_PEER_CLIENT_CERTIFICATE = 3
+                }
+
+                /** Intent enum. */
+                enum Intent {
+                    INTENT_UNSPECIFIED = 0,
+                    PG_LOGICAL = 1,
+                    NATIVE_REPLICATION = 2
+                }
+
+                /** Properties of a DNSEntry. */
+                interface IDNSEntry {
+
+                    /** DNSEntry dns */
+                    dns?: (string|null);
+
+                    /** DNSEntry ipv4Address */
+                    ipv4Address?: (string|null);
+                }
+
+                /** Represents a DNSEntry. */
+                class DNSEntry implements IDNSEntry {
+
+                    /**
+                     * Constructs a new DNSEntry.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IDNSEntry);
+
+                    /** DNSEntry dns. */
+                    public dns: string;
+
+                    /** DNSEntry ipv4Address. */
+                    public ipv4Address: string;
+
+                    /**
+                     * Creates a new DNSEntry instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DNSEntry instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IDNSEntry): google.cloud.sql.v1.DNSEntry;
+
+                    /**
+                     * Encodes the specified DNSEntry message. Does not implicitly {@link google.cloud.sql.v1.DNSEntry.verify|verify} messages.
+                     * @param message DNSEntry message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IDNSEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DNSEntry message, length delimited. Does not implicitly {@link google.cloud.sql.v1.DNSEntry.verify|verify} messages.
+                     * @param message DNSEntry message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IDNSEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DNSEntry message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DNSEntry
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.DNSEntry;
+
+                    /**
+                     * Decodes a DNSEntry message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DNSEntry
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.DNSEntry;
+
+                    /**
+                     * Verifies a DNSEntry message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DNSEntry message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DNSEntry
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.DNSEntry;
+
+                    /**
+                     * Creates a plain object from a DNSEntry message. Also converts values to other types if specified.
+                     * @param message DNSEntry
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.DNSEntry, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DNSEntry to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DNSEntry
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CustomerManagedCertificate. */
+                interface ICustomerManagedCertificate {
+
+                    /** CustomerManagedCertificate certificateType */
+                    certificateType?: (google.cloud.sql.v1.CertificateType|keyof typeof google.cloud.sql.v1.CertificateType|null);
+
+                    /** CustomerManagedCertificate content */
+                    content?: (Uint8Array|Buffer|string|null);
+
+                    /** CustomerManagedCertificate filePath */
+                    filePath?: (string|null);
+                }
+
+                /** Represents a CustomerManagedCertificate. */
+                class CustomerManagedCertificate implements ICustomerManagedCertificate {
+
+                    /**
+                     * Constructs a new CustomerManagedCertificate.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ICustomerManagedCertificate);
+
+                    /** CustomerManagedCertificate certificateType. */
+                    public certificateType: (google.cloud.sql.v1.CertificateType|keyof typeof google.cloud.sql.v1.CertificateType);
+
+                    /** CustomerManagedCertificate content. */
+                    public content: (Uint8Array|Buffer|string);
+
+                    /** CustomerManagedCertificate filePath. */
+                    public filePath: string;
+
+                    /**
+                     * Creates a new CustomerManagedCertificate instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CustomerManagedCertificate instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ICustomerManagedCertificate): google.cloud.sql.v1.CustomerManagedCertificate;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificate message. Does not implicitly {@link google.cloud.sql.v1.CustomerManagedCertificate.verify|verify} messages.
+                     * @param message CustomerManagedCertificate message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ICustomerManagedCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificate message, length delimited. Does not implicitly {@link google.cloud.sql.v1.CustomerManagedCertificate.verify|verify} messages.
+                     * @param message CustomerManagedCertificate message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ICustomerManagedCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CustomerManagedCertificate message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CustomerManagedCertificate
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.CustomerManagedCertificate;
+
+                    /**
+                     * Decodes a CustomerManagedCertificate message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CustomerManagedCertificate
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.CustomerManagedCertificate;
+
+                    /**
+                     * Verifies a CustomerManagedCertificate message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CustomerManagedCertificate message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CustomerManagedCertificate
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.CustomerManagedCertificate;
+
+                    /**
+                     * Creates a plain object from a CustomerManagedCertificate message. Also converts values to other types if specified.
+                     * @param message CustomerManagedCertificate
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.CustomerManagedCertificate, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CustomerManagedCertificate to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CustomerManagedCertificate
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CustomerManagedCertificateConfig. */
+                interface ICustomerManagedCertificateConfig {
+
+                    /** CustomerManagedCertificateConfig bundle */
+                    bundle?: (string|null);
+
+                    /** CustomerManagedCertificateConfig intent */
+                    intent?: (google.cloud.sql.v1.Intent|keyof typeof google.cloud.sql.v1.Intent|null);
+
+                    /** CustomerManagedCertificateConfig primaryDnsRecord */
+                    primaryDnsRecord?: (google.cloud.sql.v1.IDNSEntry|null);
+
+                    /** CustomerManagedCertificateConfig customerManagedCertificates */
+                    customerManagedCertificates?: (google.cloud.sql.v1.ICustomerManagedCertificate[]|null);
+                }
+
+                /** Represents a CustomerManagedCertificateConfig. */
+                class CustomerManagedCertificateConfig implements ICustomerManagedCertificateConfig {
+
+                    /**
+                     * Constructs a new CustomerManagedCertificateConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ICustomerManagedCertificateConfig);
+
+                    /** CustomerManagedCertificateConfig bundle. */
+                    public bundle: string;
+
+                    /** CustomerManagedCertificateConfig intent. */
+                    public intent: (google.cloud.sql.v1.Intent|keyof typeof google.cloud.sql.v1.Intent);
+
+                    /** CustomerManagedCertificateConfig primaryDnsRecord. */
+                    public primaryDnsRecord?: (google.cloud.sql.v1.IDNSEntry|null);
+
+                    /** CustomerManagedCertificateConfig customerManagedCertificates. */
+                    public customerManagedCertificates: google.cloud.sql.v1.ICustomerManagedCertificate[];
+
+                    /**
+                     * Creates a new CustomerManagedCertificateConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CustomerManagedCertificateConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ICustomerManagedCertificateConfig): google.cloud.sql.v1.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificateConfig message. Does not implicitly {@link google.cloud.sql.v1.CustomerManagedCertificateConfig.verify|verify} messages.
+                     * @param message CustomerManagedCertificateConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ICustomerManagedCertificateConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificateConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1.CustomerManagedCertificateConfig.verify|verify} messages.
+                     * @param message CustomerManagedCertificateConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ICustomerManagedCertificateConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CustomerManagedCertificateConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CustomerManagedCertificateConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Decodes a CustomerManagedCertificateConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CustomerManagedCertificateConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Verifies a CustomerManagedCertificateConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CustomerManagedCertificateConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CustomerManagedCertificateConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Creates a plain object from a CustomerManagedCertificateConfig message. Also converts values to other types if specified.
+                     * @param message CustomerManagedCertificateConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.CustomerManagedCertificateConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CustomerManagedCertificateConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CustomerManagedCertificateConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a SqlActiveDirectoryConfig. */
                 interface ISqlActiveDirectoryConfig {
 
@@ -8601,6 +9015,231 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an InitialUsersConfig. */
+                interface IInitialUsersConfig {
+
+                    /** InitialUsersConfig initialUsers */
+                    initialUsers?: (google.cloud.sql.v1.InitialUsersConfig.IInitialUser[]|null);
+                }
+
+                /** Represents an InitialUsersConfig. */
+                class InitialUsersConfig implements IInitialUsersConfig {
+
+                    /**
+                     * Constructs a new InitialUsersConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IInitialUsersConfig);
+
+                    /** InitialUsersConfig initialUsers. */
+                    public initialUsers: google.cloud.sql.v1.InitialUsersConfig.IInitialUser[];
+
+                    /**
+                     * Creates a new InitialUsersConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns InitialUsersConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IInitialUsersConfig): google.cloud.sql.v1.InitialUsersConfig;
+
+                    /**
+                     * Encodes the specified InitialUsersConfig message. Does not implicitly {@link google.cloud.sql.v1.InitialUsersConfig.verify|verify} messages.
+                     * @param message InitialUsersConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IInitialUsersConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified InitialUsersConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1.InitialUsersConfig.verify|verify} messages.
+                     * @param message InitialUsersConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IInitialUsersConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an InitialUsersConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns InitialUsersConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.InitialUsersConfig;
+
+                    /**
+                     * Decodes an InitialUsersConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns InitialUsersConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.InitialUsersConfig;
+
+                    /**
+                     * Verifies an InitialUsersConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an InitialUsersConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns InitialUsersConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.InitialUsersConfig;
+
+                    /**
+                     * Creates a plain object from an InitialUsersConfig message. Also converts values to other types if specified.
+                     * @param message InitialUsersConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.InitialUsersConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this InitialUsersConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for InitialUsersConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace InitialUsersConfig {
+
+                    /** Properties of an InitialUser. */
+                    interface IInitialUser {
+
+                        /** InitialUser name */
+                        name?: (string|null);
+
+                        /** InitialUser type */
+                        type?: (google.cloud.sql.v1.InitialUsersConfig.InitialUser.SqlUserType|keyof typeof google.cloud.sql.v1.InitialUsersConfig.InitialUser.SqlUserType|null);
+
+                        /** InitialUser roles */
+                        roles?: (string[]|null);
+                    }
+
+                    /** Represents an InitialUser. */
+                    class InitialUser implements IInitialUser {
+
+                        /**
+                         * Constructs a new InitialUser.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1.InitialUsersConfig.IInitialUser);
+
+                        /** InitialUser name. */
+                        public name: string;
+
+                        /** InitialUser type. */
+                        public type: (google.cloud.sql.v1.InitialUsersConfig.InitialUser.SqlUserType|keyof typeof google.cloud.sql.v1.InitialUsersConfig.InitialUser.SqlUserType);
+
+                        /** InitialUser roles. */
+                        public roles: string[];
+
+                        /**
+                         * Creates a new InitialUser instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns InitialUser instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1.InitialUsersConfig.IInitialUser): google.cloud.sql.v1.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Encodes the specified InitialUser message. Does not implicitly {@link google.cloud.sql.v1.InitialUsersConfig.InitialUser.verify|verify} messages.
+                         * @param message InitialUser message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1.InitialUsersConfig.IInitialUser, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified InitialUser message, length delimited. Does not implicitly {@link google.cloud.sql.v1.InitialUsersConfig.InitialUser.verify|verify} messages.
+                         * @param message InitialUser message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1.InitialUsersConfig.IInitialUser, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an InitialUser message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns InitialUser
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Decodes an InitialUser message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns InitialUser
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Verifies an InitialUser message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an InitialUser message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns InitialUser
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Creates a plain object from an InitialUser message. Also converts values to other types if specified.
+                         * @param message InitialUser
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1.InitialUsersConfig.InitialUser, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this InitialUser to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for InitialUser
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace InitialUser {
+
+                        /** SqlUserType enum. */
+                        enum SqlUserType {
+                            BUILT_IN = 0,
+                            CLOUD_IAM_USER = 1,
+                            CLOUD_IAM_SERVICE_ACCOUNT = 2,
+                            CLOUD_IAM_GROUP = 3,
+                            CLOUD_IAM_GROUP_USER = 4,
+                            CLOUD_IAM_GROUP_SERVICE_ACCOUNT = 5,
+                            CLOUD_IAM_WORKFORCE_IDENTITY = 6,
+                            ENTRAID_USER = 7,
+                            ACTIVE_DIRECTORY_USER = 8
+                        }
+                    }
                 }
 
                 /** SqlBackendType enum. */
@@ -8979,6 +9618,406 @@ export namespace google {
                     AUTO_DNS_OK = 1,
                     AUTO_DNS_FAILED = 2,
                     AUTO_DNS_UNKNOWN = 3
+                }
+
+                /** Properties of a StartWorkloadCaptureContext. */
+                interface IStartWorkloadCaptureContext {
+
+                    /** StartWorkloadCaptureContext enableLiveReplay */
+                    enableLiveReplay?: (boolean|null);
+
+                    /** StartWorkloadCaptureContext replayInstance */
+                    replayInstance?: (string|null);
+                }
+
+                /** Represents a StartWorkloadCaptureContext. */
+                class StartWorkloadCaptureContext implements IStartWorkloadCaptureContext {
+
+                    /**
+                     * Constructs a new StartWorkloadCaptureContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IStartWorkloadCaptureContext);
+
+                    /** StartWorkloadCaptureContext enableLiveReplay. */
+                    public enableLiveReplay: boolean;
+
+                    /** StartWorkloadCaptureContext replayInstance. */
+                    public replayInstance?: (string|null);
+
+                    /**
+                     * Creates a new StartWorkloadCaptureContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StartWorkloadCaptureContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IStartWorkloadCaptureContext): google.cloud.sql.v1.StartWorkloadCaptureContext;
+
+                    /**
+                     * Encodes the specified StartWorkloadCaptureContext message. Does not implicitly {@link google.cloud.sql.v1.StartWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StartWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IStartWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StartWorkloadCaptureContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1.StartWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StartWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IStartWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StartWorkloadCaptureContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StartWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.StartWorkloadCaptureContext;
+
+                    /**
+                     * Decodes a StartWorkloadCaptureContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StartWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.StartWorkloadCaptureContext;
+
+                    /**
+                     * Verifies a StartWorkloadCaptureContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StartWorkloadCaptureContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StartWorkloadCaptureContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.StartWorkloadCaptureContext;
+
+                    /**
+                     * Creates a plain object from a StartWorkloadCaptureContext message. Also converts values to other types if specified.
+                     * @param message StartWorkloadCaptureContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.StartWorkloadCaptureContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StartWorkloadCaptureContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StartWorkloadCaptureContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StopWorkloadCaptureContext. */
+                interface IStopWorkloadCaptureContext {
+
+                    /** StopWorkloadCaptureContext abortLiveReplay */
+                    abortLiveReplay?: (boolean|null);
+                }
+
+                /** Represents a StopWorkloadCaptureContext. */
+                class StopWorkloadCaptureContext implements IStopWorkloadCaptureContext {
+
+                    /**
+                     * Constructs a new StopWorkloadCaptureContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IStopWorkloadCaptureContext);
+
+                    /** StopWorkloadCaptureContext abortLiveReplay. */
+                    public abortLiveReplay: boolean;
+
+                    /**
+                     * Creates a new StopWorkloadCaptureContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StopWorkloadCaptureContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IStopWorkloadCaptureContext): google.cloud.sql.v1.StopWorkloadCaptureContext;
+
+                    /**
+                     * Encodes the specified StopWorkloadCaptureContext message. Does not implicitly {@link google.cloud.sql.v1.StopWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StopWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IStopWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StopWorkloadCaptureContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1.StopWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StopWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IStopWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StopWorkloadCaptureContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StopWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.StopWorkloadCaptureContext;
+
+                    /**
+                     * Decodes a StopWorkloadCaptureContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StopWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.StopWorkloadCaptureContext;
+
+                    /**
+                     * Verifies a StopWorkloadCaptureContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StopWorkloadCaptureContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StopWorkloadCaptureContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.StopWorkloadCaptureContext;
+
+                    /**
+                     * Creates a plain object from a StopWorkloadCaptureContext message. Also converts values to other types if specified.
+                     * @param message StopWorkloadCaptureContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.StopWorkloadCaptureContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StopWorkloadCaptureContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StopWorkloadCaptureContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StartWorkloadReplayContext. */
+                interface IStartWorkloadReplayContext {
+
+                    /** StartWorkloadReplayContext replayInstance */
+                    replayInstance?: (string|null);
+
+                    /** StartWorkloadReplayContext workloadId */
+                    workloadId?: (string|null);
+
+                    /** StartWorkloadReplayContext sourceInstance */
+                    sourceInstance?: (string|null);
+                }
+
+                /** Represents a StartWorkloadReplayContext. */
+                class StartWorkloadReplayContext implements IStartWorkloadReplayContext {
+
+                    /**
+                     * Constructs a new StartWorkloadReplayContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IStartWorkloadReplayContext);
+
+                    /** StartWorkloadReplayContext replayInstance. */
+                    public replayInstance: string;
+
+                    /** StartWorkloadReplayContext workloadId. */
+                    public workloadId: string;
+
+                    /** StartWorkloadReplayContext sourceInstance. */
+                    public sourceInstance: string;
+
+                    /**
+                     * Creates a new StartWorkloadReplayContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StartWorkloadReplayContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IStartWorkloadReplayContext): google.cloud.sql.v1.StartWorkloadReplayContext;
+
+                    /**
+                     * Encodes the specified StartWorkloadReplayContext message. Does not implicitly {@link google.cloud.sql.v1.StartWorkloadReplayContext.verify|verify} messages.
+                     * @param message StartWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IStartWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StartWorkloadReplayContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1.StartWorkloadReplayContext.verify|verify} messages.
+                     * @param message StartWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IStartWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StartWorkloadReplayContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StartWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.StartWorkloadReplayContext;
+
+                    /**
+                     * Decodes a StartWorkloadReplayContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StartWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.StartWorkloadReplayContext;
+
+                    /**
+                     * Verifies a StartWorkloadReplayContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StartWorkloadReplayContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StartWorkloadReplayContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.StartWorkloadReplayContext;
+
+                    /**
+                     * Creates a plain object from a StartWorkloadReplayContext message. Also converts values to other types if specified.
+                     * @param message StartWorkloadReplayContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.StartWorkloadReplayContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StartWorkloadReplayContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StartWorkloadReplayContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StopWorkloadReplayContext. */
+                interface IStopWorkloadReplayContext {
+                }
+
+                /** Represents a StopWorkloadReplayContext. */
+                class StopWorkloadReplayContext implements IStopWorkloadReplayContext {
+
+                    /**
+                     * Constructs a new StopWorkloadReplayContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IStopWorkloadReplayContext);
+
+                    /**
+                     * Creates a new StopWorkloadReplayContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StopWorkloadReplayContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IStopWorkloadReplayContext): google.cloud.sql.v1.StopWorkloadReplayContext;
+
+                    /**
+                     * Encodes the specified StopWorkloadReplayContext message. Does not implicitly {@link google.cloud.sql.v1.StopWorkloadReplayContext.verify|verify} messages.
+                     * @param message StopWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IStopWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StopWorkloadReplayContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1.StopWorkloadReplayContext.verify|verify} messages.
+                     * @param message StopWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IStopWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StopWorkloadReplayContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StopWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.StopWorkloadReplayContext;
+
+                    /**
+                     * Decodes a StopWorkloadReplayContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StopWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.StopWorkloadReplayContext;
+
+                    /**
+                     * Verifies a StopWorkloadReplayContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StopWorkloadReplayContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StopWorkloadReplayContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.StopWorkloadReplayContext;
+
+                    /**
+                     * Creates a plain object from a StopWorkloadReplayContext message. Also converts values to other types if specified.
+                     * @param message StopWorkloadReplayContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.StopWorkloadReplayContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StopWorkloadReplayContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StopWorkloadReplayContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Represents a SqlBackupsService */
@@ -10317,6 +11356,34 @@ export namespace google {
                     public restart(request: google.cloud.sql.v1.ISqlInstancesRestartRequest): Promise<google.cloud.sql.v1.Operation>;
 
                     /**
+                     * Calls Start.
+                     * @param request SqlInstancesStartRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public start(request: google.cloud.sql.v1.ISqlInstancesStartRequest, callback: google.cloud.sql.v1.SqlInstancesService.StartCallback): void;
+
+                    /**
+                     * Calls Start.
+                     * @param request SqlInstancesStartRequest message or plain object
+                     * @returns Promise
+                     */
+                    public start(request: google.cloud.sql.v1.ISqlInstancesStartRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls Stop.
+                     * @param request SqlInstancesStopRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public stop(request: google.cloud.sql.v1.ISqlInstancesStopRequest, callback: google.cloud.sql.v1.SqlInstancesService.StopCallback): void;
+
+                    /**
+                     * Calls Stop.
+                     * @param request SqlInstancesStopRequest message or plain object
+                     * @returns Promise
+                     */
+                    public stop(request: google.cloud.sql.v1.ISqlInstancesStopRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
                      * Calls RestoreBackup.
                      * @param request SqlInstancesRestoreBackupRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -10541,6 +11608,20 @@ export namespace google {
                     public getLatestRecoveryTime(request: google.cloud.sql.v1.ISqlInstancesGetLatestRecoveryTimeRequest): Promise<google.cloud.sql.v1.SqlInstancesGetLatestRecoveryTimeResponse>;
 
                     /**
+                     * Calls ExecuteSqlReadOnly.
+                     * @param request SqlInstancesExecuteSqlReadOnlyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and SqlInstancesExecuteSqlReadOnlyResponse
+                     */
+                    public executeSqlReadOnly(request: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyRequest, callback: google.cloud.sql.v1.SqlInstancesService.ExecuteSqlReadOnlyCallback): void;
+
+                    /**
+                     * Calls ExecuteSqlReadOnly.
+                     * @param request SqlInstancesExecuteSqlReadOnlyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public executeSqlReadOnly(request: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyRequest): Promise<google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse>;
+
+                    /**
                      * Calls ExecuteSql.
                      * @param request SqlInstancesExecuteSqlRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and SqlInstancesExecuteSqlResponse
@@ -10609,6 +11690,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public pointInTimeRestore(request: google.cloud.sql.v1.ISqlInstancesPointInTimeRestoreRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls ReconcileNetworking.
+                     * @param request SqlInstancesReconcileNetworkingRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public reconcileNetworking(request: google.cloud.sql.v1.ISqlInstancesReconcileNetworkingRequest, callback: google.cloud.sql.v1.SqlInstancesService.ReconcileNetworkingCallback): void;
+
+                    /**
+                     * Calls ReconcileNetworking.
+                     * @param request SqlInstancesReconcileNetworkingRequest message or plain object
+                     * @returns Promise
+                     */
+                    public reconcileNetworking(request: google.cloud.sql.v1.ISqlInstancesReconcileNetworkingRequest): Promise<google.cloud.sql.v1.Operation>;
                 }
 
                 namespace SqlInstancesService {
@@ -10768,6 +11863,20 @@ export namespace google {
                     type RestartCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlInstancesService|start}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StartCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlInstancesService|stop}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StopCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.sql.v1.SqlInstancesService|restoreBackup}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -10880,6 +11989,13 @@ export namespace google {
                     type GetLatestRecoveryTimeCallback = (error: (Error|null), response?: google.cloud.sql.v1.SqlInstancesGetLatestRecoveryTimeResponse) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlInstancesService|executeSqlReadOnly}.
+                     * @param error Error, if any
+                     * @param [response] SqlInstancesExecuteSqlReadOnlyResponse
+                     */
+                    type ExecuteSqlReadOnlyCallback = (error: (Error|null), response?: google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.sql.v1.SqlInstancesService|executeSql}.
                      * @param error Error, if any
                      * @param [response] SqlInstancesExecuteSqlResponse
@@ -10913,6 +12029,13 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type PointInTimeRestoreCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlInstancesService|reconcileNetworking}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type ReconcileNetworkingCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
                 }
 
                 /** Properties of a SqlInstancesAddServerCaRequest. */
@@ -13319,6 +14442,224 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SqlInstancesRestartRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlInstancesStartRequest. */
+                interface ISqlInstancesStartRequest {
+
+                    /** SqlInstancesStartRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesStartRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesStartRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesStartRequest. */
+                class SqlInstancesStartRequest implements ISqlInstancesStartRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesStartRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ISqlInstancesStartRequest);
+
+                    /** SqlInstancesStartRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesStartRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesStartRequest location. */
+                    public location: string;
+
+                    /**
+                     * Creates a new SqlInstancesStartRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesStartRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ISqlInstancesStartRequest): google.cloud.sql.v1.SqlInstancesStartRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesStartRequest message. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesStartRequest.verify|verify} messages.
+                     * @param message SqlInstancesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ISqlInstancesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesStartRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesStartRequest.verify|verify} messages.
+                     * @param message SqlInstancesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ISqlInstancesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesStartRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.SqlInstancesStartRequest;
+
+                    /**
+                     * Decodes a SqlInstancesStartRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.SqlInstancesStartRequest;
+
+                    /**
+                     * Verifies a SqlInstancesStartRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesStartRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesStartRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.SqlInstancesStartRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesStartRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesStartRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.SqlInstancesStartRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesStartRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesStartRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlInstancesStopRequest. */
+                interface ISqlInstancesStopRequest {
+
+                    /** SqlInstancesStopRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesStopRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesStopRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesStopRequest. */
+                class SqlInstancesStopRequest implements ISqlInstancesStopRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesStopRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ISqlInstancesStopRequest);
+
+                    /** SqlInstancesStopRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesStopRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesStopRequest location. */
+                    public location: string;
+
+                    /**
+                     * Creates a new SqlInstancesStopRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesStopRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ISqlInstancesStopRequest): google.cloud.sql.v1.SqlInstancesStopRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesStopRequest message. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesStopRequest.verify|verify} messages.
+                     * @param message SqlInstancesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ISqlInstancesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesStopRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesStopRequest.verify|verify} messages.
+                     * @param message SqlInstancesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ISqlInstancesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesStopRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.SqlInstancesStopRequest;
+
+                    /**
+                     * Decodes a SqlInstancesStopRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.SqlInstancesStopRequest;
+
+                    /**
+                     * Verifies a SqlInstancesStopRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesStopRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesStopRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.SqlInstancesStopRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesStopRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesStopRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.SqlInstancesStopRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesStopRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesStopRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -16792,6 +18133,9 @@ export namespace google {
 
                     /** InstancesRestoreBackupRequest restoreInstanceClearOverridesFieldNames */
                     restoreInstanceClearOverridesFieldNames?: (string[]|null);
+
+                    /** InstancesRestoreBackupRequest ignoreMaintenanceVersion */
+                    ignoreMaintenanceVersion?: (boolean|null);
                 }
 
                 /** Represents an InstancesRestoreBackupRequest. */
@@ -16817,6 +18161,9 @@ export namespace google {
 
                     /** InstancesRestoreBackupRequest restoreInstanceClearOverridesFieldNames. */
                     public restoreInstanceClearOverridesFieldNames: string[];
+
+                    /** InstancesRestoreBackupRequest ignoreMaintenanceVersion. */
+                    public ignoreMaintenanceVersion: boolean;
 
                     /**
                      * Creates a new InstancesRestoreBackupRequest instance using the specified properties.
@@ -18505,6 +19852,9 @@ export namespace google {
                     /** DatabaseInstance includeReplicasForMajorVersionUpgrade */
                     includeReplicasForMajorVersionUpgrade?: (google.protobuf.IBoolValue|null);
 
+                    /** DatabaseInstance skipPrecheck */
+                    skipPrecheck?: (google.protobuf.IBoolValue|null);
+
                     /** DatabaseInstance tags */
                     tags?: ({ [k: string]: string }|null);
 
@@ -18517,11 +19867,20 @@ export namespace google {
                     /** DatabaseInstance dnsNames */
                     dnsNames?: (google.cloud.sql.v1.IDnsNameMapping[]|null);
 
+                    /** DatabaseInstance deploymentInfo */
+                    deploymentInfo?: (google.cloud.sql.v1.IBlueGreenDeploymentInfo|null);
+
                     /** DatabaseInstance databaseCenterIntegrationEnabled */
                     databaseCenterIntegrationEnabled?: (google.protobuf.IBoolValue|null);
 
                     /** DatabaseInstance databaseCenterIntegration */
                     databaseCenterIntegration?: (google.cloud.sql.v1.DatabaseInstance.DatabaseCenterIntegration|keyof typeof google.cloud.sql.v1.DatabaseInstance.DatabaseCenterIntegration|null);
+
+                    /** DatabaseInstance workloadReplayConfig */
+                    workloadReplayConfig?: (google.cloud.sql.v1.IWorkloadReplayConfig|null);
+
+                    /** DatabaseInstance workloadCaptureConfig */
+                    workloadCaptureConfig?: (google.cloud.sql.v1.IWorkloadCaptureConfig|null);
                 }
 
                 /** Represents a DatabaseInstance. */
@@ -18674,6 +20033,9 @@ export namespace google {
                     /** DatabaseInstance includeReplicasForMajorVersionUpgrade. */
                     public includeReplicasForMajorVersionUpgrade?: (google.protobuf.IBoolValue|null);
 
+                    /** DatabaseInstance skipPrecheck. */
+                    public skipPrecheck?: (google.protobuf.IBoolValue|null);
+
                     /** DatabaseInstance tags. */
                     public tags: { [k: string]: string };
 
@@ -18686,11 +20048,20 @@ export namespace google {
                     /** DatabaseInstance dnsNames. */
                     public dnsNames: google.cloud.sql.v1.IDnsNameMapping[];
 
+                    /** DatabaseInstance deploymentInfo. */
+                    public deploymentInfo?: (google.cloud.sql.v1.IBlueGreenDeploymentInfo|null);
+
                     /** DatabaseInstance databaseCenterIntegrationEnabled. */
                     public databaseCenterIntegrationEnabled?: (google.protobuf.IBoolValue|null);
 
                     /** DatabaseInstance databaseCenterIntegration. */
                     public databaseCenterIntegration?: (google.cloud.sql.v1.DatabaseInstance.DatabaseCenterIntegration|keyof typeof google.cloud.sql.v1.DatabaseInstance.DatabaseCenterIntegration|null);
+
+                    /** DatabaseInstance workloadReplayConfig. */
+                    public workloadReplayConfig?: (google.cloud.sql.v1.IWorkloadReplayConfig|null);
+
+                    /** DatabaseInstance workloadCaptureConfig. */
+                    public workloadCaptureConfig?: (google.cloud.sql.v1.IWorkloadCaptureConfig|null);
 
                     /**
                      * Creates a new DatabaseInstance instance using the specified properties.
@@ -19267,6 +20638,638 @@ export namespace google {
                         DATABASE_CENTER_INTEGRATION_UNSPECIFIED = 0,
                         ENABLED = 1,
                         DISABLED = 2
+                    }
+                }
+
+                /** Properties of a BlueGreenDeploymentInfo. */
+                interface IBlueGreenDeploymentInfo {
+
+                    /** BlueGreenDeploymentInfo deploymentId */
+                    deploymentId?: (string|null);
+
+                    /** BlueGreenDeploymentInfo source */
+                    source?: (google.cloud.sql.v1.BlueGreenDeploymentInfo.ISourceRole|null);
+
+                    /** BlueGreenDeploymentInfo target */
+                    target?: (google.cloud.sql.v1.BlueGreenDeploymentInfo.ITargetRole|null);
+
+                    /** BlueGreenDeploymentInfo state */
+                    state?: (google.cloud.sql.v1.BlueGreenDeploymentInfo.State|keyof typeof google.cloud.sql.v1.BlueGreenDeploymentInfo.State|null);
+                }
+
+                /** Represents a BlueGreenDeploymentInfo. */
+                class BlueGreenDeploymentInfo implements IBlueGreenDeploymentInfo {
+
+                    /**
+                     * Constructs a new BlueGreenDeploymentInfo.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IBlueGreenDeploymentInfo);
+
+                    /** BlueGreenDeploymentInfo deploymentId. */
+                    public deploymentId?: (string|null);
+
+                    /** BlueGreenDeploymentInfo source. */
+                    public source?: (google.cloud.sql.v1.BlueGreenDeploymentInfo.ISourceRole|null);
+
+                    /** BlueGreenDeploymentInfo target. */
+                    public target?: (google.cloud.sql.v1.BlueGreenDeploymentInfo.ITargetRole|null);
+
+                    /** BlueGreenDeploymentInfo state. */
+                    public state?: (google.cloud.sql.v1.BlueGreenDeploymentInfo.State|keyof typeof google.cloud.sql.v1.BlueGreenDeploymentInfo.State|null);
+
+                    /** BlueGreenDeploymentInfo roleDetails. */
+                    public roleDetails?: ("source"|"target");
+
+                    /**
+                     * Creates a new BlueGreenDeploymentInfo instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BlueGreenDeploymentInfo instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IBlueGreenDeploymentInfo): google.cloud.sql.v1.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Encodes the specified BlueGreenDeploymentInfo message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeploymentInfo.verify|verify} messages.
+                     * @param message BlueGreenDeploymentInfo message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IBlueGreenDeploymentInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BlueGreenDeploymentInfo message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeploymentInfo.verify|verify} messages.
+                     * @param message BlueGreenDeploymentInfo message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IBlueGreenDeploymentInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BlueGreenDeploymentInfo message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BlueGreenDeploymentInfo
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Decodes a BlueGreenDeploymentInfo message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BlueGreenDeploymentInfo
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Verifies a BlueGreenDeploymentInfo message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BlueGreenDeploymentInfo message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BlueGreenDeploymentInfo
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Creates a plain object from a BlueGreenDeploymentInfo message. Also converts values to other types if specified.
+                     * @param message BlueGreenDeploymentInfo
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.BlueGreenDeploymentInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BlueGreenDeploymentInfo to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BlueGreenDeploymentInfo
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace BlueGreenDeploymentInfo {
+
+                    /** Properties of a SourceRole. */
+                    interface ISourceRole {
+
+                        /** SourceRole targetId */
+                        targetId?: (google.cloud.sql.v1.IInstanceReference|null);
+                    }
+
+                    /** Represents a SourceRole. */
+                    class SourceRole implements ISourceRole {
+
+                        /**
+                         * Constructs a new SourceRole.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1.BlueGreenDeploymentInfo.ISourceRole);
+
+                        /** SourceRole targetId. */
+                        public targetId?: (google.cloud.sql.v1.IInstanceReference|null);
+
+                        /**
+                         * Creates a new SourceRole instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns SourceRole instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1.BlueGreenDeploymentInfo.ISourceRole): google.cloud.sql.v1.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Encodes the specified SourceRole message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeploymentInfo.SourceRole.verify|verify} messages.
+                         * @param message SourceRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1.BlueGreenDeploymentInfo.ISourceRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified SourceRole message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeploymentInfo.SourceRole.verify|verify} messages.
+                         * @param message SourceRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeploymentInfo.ISourceRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a SourceRole message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns SourceRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Decodes a SourceRole message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns SourceRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Verifies a SourceRole message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a SourceRole message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns SourceRole
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Creates a plain object from a SourceRole message. Also converts values to other types if specified.
+                         * @param message SourceRole
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1.BlueGreenDeploymentInfo.SourceRole, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this SourceRole to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for SourceRole
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a TargetRole. */
+                    interface ITargetRole {
+
+                        /** TargetRole sourceId */
+                        sourceId?: (google.cloud.sql.v1.IInstanceReference|null);
+                    }
+
+                    /** Represents a TargetRole. */
+                    class TargetRole implements ITargetRole {
+
+                        /**
+                         * Constructs a new TargetRole.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1.BlueGreenDeploymentInfo.ITargetRole);
+
+                        /** TargetRole sourceId. */
+                        public sourceId?: (google.cloud.sql.v1.IInstanceReference|null);
+
+                        /**
+                         * Creates a new TargetRole instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns TargetRole instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1.BlueGreenDeploymentInfo.ITargetRole): google.cloud.sql.v1.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Encodes the specified TargetRole message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeploymentInfo.TargetRole.verify|verify} messages.
+                         * @param message TargetRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1.BlueGreenDeploymentInfo.ITargetRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified TargetRole message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeploymentInfo.TargetRole.verify|verify} messages.
+                         * @param message TargetRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeploymentInfo.ITargetRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a TargetRole message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns TargetRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Decodes a TargetRole message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns TargetRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Verifies a TargetRole message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a TargetRole message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns TargetRole
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Creates a plain object from a TargetRole message. Also converts values to other types if specified.
+                         * @param message TargetRole
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1.BlueGreenDeploymentInfo.TargetRole, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this TargetRole to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for TargetRole
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        PRE_SWITCHOVER = 1,
+                        POST_SWITCHOVER = 2
+                    }
+                }
+
+                /** Properties of a WorkloadReplayConfig. */
+                interface IWorkloadReplayConfig {
+
+                    /** WorkloadReplayConfig workloadId */
+                    workloadId?: (string|null);
+
+                    /** WorkloadReplayConfig sourceInstance */
+                    sourceInstance?: (string|null);
+
+                    /** WorkloadReplayConfig replayMode */
+                    replayMode?: (google.cloud.sql.v1.WorkloadReplayConfig.ReplayMode|keyof typeof google.cloud.sql.v1.WorkloadReplayConfig.ReplayMode|null);
+
+                    /** WorkloadReplayConfig state */
+                    state?: (google.cloud.sql.v1.WorkloadReplayConfig.State|keyof typeof google.cloud.sql.v1.WorkloadReplayConfig.State|null);
+
+                    /** WorkloadReplayConfig startTime */
+                    startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadReplayConfig endTime */
+                    endTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a WorkloadReplayConfig. */
+                class WorkloadReplayConfig implements IWorkloadReplayConfig {
+
+                    /**
+                     * Constructs a new WorkloadReplayConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadReplayConfig);
+
+                    /** WorkloadReplayConfig workloadId. */
+                    public workloadId?: (string|null);
+
+                    /** WorkloadReplayConfig sourceInstance. */
+                    public sourceInstance?: (string|null);
+
+                    /** WorkloadReplayConfig replayMode. */
+                    public replayMode?: (google.cloud.sql.v1.WorkloadReplayConfig.ReplayMode|keyof typeof google.cloud.sql.v1.WorkloadReplayConfig.ReplayMode|null);
+
+                    /** WorkloadReplayConfig state. */
+                    public state?: (google.cloud.sql.v1.WorkloadReplayConfig.State|keyof typeof google.cloud.sql.v1.WorkloadReplayConfig.State|null);
+
+                    /** WorkloadReplayConfig startTime. */
+                    public startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadReplayConfig endTime. */
+                    public endTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new WorkloadReplayConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadReplayConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadReplayConfig): google.cloud.sql.v1.WorkloadReplayConfig;
+
+                    /**
+                     * Encodes the specified WorkloadReplayConfig message. Does not implicitly {@link google.cloud.sql.v1.WorkloadReplayConfig.verify|verify} messages.
+                     * @param message WorkloadReplayConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadReplayConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadReplayConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadReplayConfig.verify|verify} messages.
+                     * @param message WorkloadReplayConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadReplayConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadReplayConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadReplayConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadReplayConfig;
+
+                    /**
+                     * Decodes a WorkloadReplayConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadReplayConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadReplayConfig;
+
+                    /**
+                     * Verifies a WorkloadReplayConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadReplayConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadReplayConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadReplayConfig;
+
+                    /**
+                     * Creates a plain object from a WorkloadReplayConfig message. Also converts values to other types if specified.
+                     * @param message WorkloadReplayConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadReplayConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadReplayConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadReplayConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace WorkloadReplayConfig {
+
+                    /** ReplayMode enum. */
+                    enum ReplayMode {
+                        REPLAY_MODE_UNSPECIFIED = 0,
+                        LIVE = 1,
+                        OFFLINE = 2
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        RUNNING = 1,
+                        COMPLETED = 2,
+                        FAILED = 3,
+                        TERMINATED = 4
+                    }
+                }
+
+                /** Properties of a WorkloadCaptureConfig. */
+                interface IWorkloadCaptureConfig {
+
+                    /** WorkloadCaptureConfig workloadId */
+                    workloadId?: (string|null);
+
+                    /** WorkloadCaptureConfig captureMode */
+                    captureMode?: (google.cloud.sql.v1.WorkloadCaptureConfig.CaptureMode|keyof typeof google.cloud.sql.v1.WorkloadCaptureConfig.CaptureMode|null);
+
+                    /** WorkloadCaptureConfig state */
+                    state?: (google.cloud.sql.v1.WorkloadCaptureConfig.State|keyof typeof google.cloud.sql.v1.WorkloadCaptureConfig.State|null);
+
+                    /** WorkloadCaptureConfig startTime */
+                    startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig endTime */
+                    endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig replayInstance */
+                    replayInstance?: (string|null);
+
+                    /** WorkloadCaptureConfig retentionDays */
+                    retentionDays?: (number|null);
+
+                    /** WorkloadCaptureConfig backupId */
+                    backupId?: (string|null);
+
+                    /** WorkloadCaptureConfig maxCaptureDuration */
+                    maxCaptureDuration?: (google.protobuf.IDuration|null);
+                }
+
+                /** Represents a WorkloadCaptureConfig. */
+                class WorkloadCaptureConfig implements IWorkloadCaptureConfig {
+
+                    /**
+                     * Constructs a new WorkloadCaptureConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadCaptureConfig);
+
+                    /** WorkloadCaptureConfig workloadId. */
+                    public workloadId?: (string|null);
+
+                    /** WorkloadCaptureConfig captureMode. */
+                    public captureMode?: (google.cloud.sql.v1.WorkloadCaptureConfig.CaptureMode|keyof typeof google.cloud.sql.v1.WorkloadCaptureConfig.CaptureMode|null);
+
+                    /** WorkloadCaptureConfig state. */
+                    public state?: (google.cloud.sql.v1.WorkloadCaptureConfig.State|keyof typeof google.cloud.sql.v1.WorkloadCaptureConfig.State|null);
+
+                    /** WorkloadCaptureConfig startTime. */
+                    public startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig endTime. */
+                    public endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig replayInstance. */
+                    public replayInstance?: (string|null);
+
+                    /** WorkloadCaptureConfig retentionDays. */
+                    public retentionDays?: (number|null);
+
+                    /** WorkloadCaptureConfig backupId. */
+                    public backupId?: (string|null);
+
+                    /** WorkloadCaptureConfig maxCaptureDuration. */
+                    public maxCaptureDuration?: (google.protobuf.IDuration|null);
+
+                    /**
+                     * Creates a new WorkloadCaptureConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCaptureConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadCaptureConfig): google.cloud.sql.v1.WorkloadCaptureConfig;
+
+                    /**
+                     * Encodes the specified WorkloadCaptureConfig message. Does not implicitly {@link google.cloud.sql.v1.WorkloadCaptureConfig.verify|verify} messages.
+                     * @param message WorkloadCaptureConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadCaptureConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCaptureConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadCaptureConfig.verify|verify} messages.
+                     * @param message WorkloadCaptureConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadCaptureConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCaptureConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCaptureConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadCaptureConfig;
+
+                    /**
+                     * Decodes a WorkloadCaptureConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCaptureConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadCaptureConfig;
+
+                    /**
+                     * Verifies a WorkloadCaptureConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCaptureConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCaptureConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadCaptureConfig;
+
+                    /**
+                     * Creates a plain object from a WorkloadCaptureConfig message. Also converts values to other types if specified.
+                     * @param message WorkloadCaptureConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadCaptureConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCaptureConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCaptureConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace WorkloadCaptureConfig {
+
+                    /** CaptureMode enum. */
+                    enum CaptureMode {
+                        CAPTURE_MODE_UNSPECIFIED = 0,
+                        CAPTURE_ONLY = 1,
+                        CAPTURE_AND_LIVE_REPLAY = 2
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        RUNNING = 1,
+                        COMPLETED = 2,
+                        FAILED = 3,
+                        TERMINATED = 4
                     }
                 }
 
@@ -20851,7 +22854,9 @@ export namespace google {
                         SELECTED_OBJECTS_REFERENCE_UNSELECTED_OBJECTS = 55,
                         PROMPT_DELETE_EXISTING = 56,
                         WILL_DELETE_EXISTING = 57,
-                        PG_DDL_REPLICATION_INSUFFICIENT_PRIVILEGE = 58
+                        PG_DDL_REPLICATION_INSUFFICIENT_PRIVILEGE = 58,
+                        WRITABLE_DESTINATION_REPLICA_RECREATION_DOWNTIME = 59,
+                        WRITABLE_DESTINATION_STORAGE_AUTO_INCREASE_DISABLED = 60
                     }
                 }
 
@@ -21241,6 +23246,121 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a SqlInstancesExecuteSqlReadOnlyRequest. */
+                interface ISqlInstancesExecuteSqlReadOnlyRequest {
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest body */
+                    body?: (google.cloud.sql.v1.IExecuteSqlReadOnlyPayload|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesExecuteSqlReadOnlyRequest. */
+                class SqlInstancesExecuteSqlReadOnlyRequest implements ISqlInstancesExecuteSqlReadOnlyRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesExecuteSqlReadOnlyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyRequest);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest body. */
+                    public body?: (google.cloud.sql.v1.IExecuteSqlReadOnlyPayload|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest location. */
+                    public location: string;
+
+                    /**
+                     * Creates a new SqlInstancesExecuteSqlReadOnlyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyRequest): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyRequest message. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyRequest.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyRequest.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Verifies a SqlInstancesExecuteSqlReadOnlyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesExecuteSqlReadOnlyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesExecuteSqlReadOnlyRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesExecuteSqlReadOnlyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesExecuteSqlReadOnlyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesExecuteSqlReadOnlyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a SqlInstancesExecuteSqlRequest. */
                 interface ISqlInstancesExecuteSqlRequest {
 
@@ -21350,6 +23470,136 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SqlInstancesExecuteSqlRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ExecuteSqlReadOnlyPayload. */
+                interface IExecuteSqlReadOnlyPayload {
+
+                    /** ExecuteSqlReadOnlyPayload user */
+                    user?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload sqlStatement */
+                    sqlStatement?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload database */
+                    database?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload passwordSecretVersion */
+                    passwordSecretVersion?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload autoIamAuthn */
+                    autoIamAuthn?: (boolean|null);
+
+                    /** ExecuteSqlReadOnlyPayload rowLimit */
+                    rowLimit?: (number|Long|string|null);
+                }
+
+                /** Represents an ExecuteSqlReadOnlyPayload. */
+                class ExecuteSqlReadOnlyPayload implements IExecuteSqlReadOnlyPayload {
+
+                    /**
+                     * Constructs a new ExecuteSqlReadOnlyPayload.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IExecuteSqlReadOnlyPayload);
+
+                    /** ExecuteSqlReadOnlyPayload user. */
+                    public user: string;
+
+                    /** ExecuteSqlReadOnlyPayload sqlStatement. */
+                    public sqlStatement: string;
+
+                    /** ExecuteSqlReadOnlyPayload database. */
+                    public database: string;
+
+                    /** ExecuteSqlReadOnlyPayload passwordSecretVersion. */
+                    public passwordSecretVersion?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload autoIamAuthn. */
+                    public autoIamAuthn?: (boolean|null);
+
+                    /** ExecuteSqlReadOnlyPayload rowLimit. */
+                    public rowLimit: (number|Long|string);
+
+                    /** ExecuteSqlReadOnlyPayload userPassword. */
+                    public userPassword?: ("passwordSecretVersion"|"autoIamAuthn");
+
+                    /**
+                     * Creates a new ExecuteSqlReadOnlyPayload instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ExecuteSqlReadOnlyPayload instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IExecuteSqlReadOnlyPayload): google.cloud.sql.v1.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Encodes the specified ExecuteSqlReadOnlyPayload message. Does not implicitly {@link google.cloud.sql.v1.ExecuteSqlReadOnlyPayload.verify|verify} messages.
+                     * @param message ExecuteSqlReadOnlyPayload message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IExecuteSqlReadOnlyPayload, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ExecuteSqlReadOnlyPayload message, length delimited. Does not implicitly {@link google.cloud.sql.v1.ExecuteSqlReadOnlyPayload.verify|verify} messages.
+                     * @param message ExecuteSqlReadOnlyPayload message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IExecuteSqlReadOnlyPayload, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ExecuteSqlReadOnlyPayload message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ExecuteSqlReadOnlyPayload
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Decodes an ExecuteSqlReadOnlyPayload message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ExecuteSqlReadOnlyPayload
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Verifies an ExecuteSqlReadOnlyPayload message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ExecuteSqlReadOnlyPayload message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ExecuteSqlReadOnlyPayload
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Creates a plain object from an ExecuteSqlReadOnlyPayload message. Also converts values to other types if specified.
+                     * @param message ExecuteSqlReadOnlyPayload
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.ExecuteSqlReadOnlyPayload, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ExecuteSqlReadOnlyPayload to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ExecuteSqlReadOnlyPayload
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -21506,6 +23756,121 @@ export namespace google {
                         FAIL_PARTIAL_RESULT = 1,
                         ALLOW_PARTIAL_RESULT = 2
                     }
+                }
+
+                /** Properties of a SqlInstancesExecuteSqlReadOnlyResponse. */
+                interface ISqlInstancesExecuteSqlReadOnlyResponse {
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse messages */
+                    messages?: (google.cloud.sql.v1.SqlInstancesExecuteSqlResponse.IMessage[]|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse metadata */
+                    metadata?: (google.cloud.sql.v1.IMetadata|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse results */
+                    results?: (google.cloud.sql.v1.IQueryResult[]|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse status */
+                    status?: (google.rpc.IStatus|null);
+                }
+
+                /** Represents a SqlInstancesExecuteSqlReadOnlyResponse. */
+                class SqlInstancesExecuteSqlReadOnlyResponse implements ISqlInstancesExecuteSqlReadOnlyResponse {
+
+                    /**
+                     * Constructs a new SqlInstancesExecuteSqlReadOnlyResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyResponse);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse messages. */
+                    public messages: google.cloud.sql.v1.SqlInstancesExecuteSqlResponse.IMessage[];
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse metadata. */
+                    public metadata?: (google.cloud.sql.v1.IMetadata|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse results. */
+                    public results: google.cloud.sql.v1.IQueryResult[];
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse status. */
+                    public status?: (google.rpc.IStatus|null);
+
+                    /**
+                     * Creates a new SqlInstancesExecuteSqlReadOnlyResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyResponse): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyResponse message. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ISqlInstancesExecuteSqlReadOnlyResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Verifies a SqlInstancesExecuteSqlReadOnlyResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesExecuteSqlReadOnlyResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesExecuteSqlReadOnlyResponse message. Also converts values to other types if specified.
+                     * @param message SqlInstancesExecuteSqlReadOnlyResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.SqlInstancesExecuteSqlReadOnlyResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesExecuteSqlReadOnlyResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesExecuteSqlReadOnlyResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of a SqlInstancesExecuteSqlResponse. */
@@ -22777,7 +25142,8 @@ export namespace google {
                     CLOUD_SQL_INSTANCE = 1,
                     ON_PREMISES_INSTANCE = 2,
                     READ_REPLICA_INSTANCE = 3,
-                    READ_POOL_INSTANCE = 5
+                    READ_POOL_INSTANCE = 5,
+                    GREEN_INSTANCE = 7
                 }
 
                 /** SqlSuspensionReason enum. */
@@ -22788,6 +25154,1860 @@ export namespace google {
                     OPERATIONAL_ISSUE = 4,
                     KMS_KEY_ISSUE = 5,
                     PROJECT_ABUSE = 8
+                }
+
+                /** Properties of a SqlInstancesReconcileNetworkingRequest. */
+                interface ISqlInstancesReconcileNetworkingRequest {
+
+                    /** SqlInstancesReconcileNetworkingRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest pscDns */
+                    pscDns?: (google.cloud.sql.v1.IPscDnsReconcileNetworkingRequest|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesReconcileNetworkingRequest. */
+                class SqlInstancesReconcileNetworkingRequest implements ISqlInstancesReconcileNetworkingRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesReconcileNetworkingRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ISqlInstancesReconcileNetworkingRequest);
+
+                    /** SqlInstancesReconcileNetworkingRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesReconcileNetworkingRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesReconcileNetworkingRequest pscDns. */
+                    public pscDns?: (google.cloud.sql.v1.IPscDnsReconcileNetworkingRequest|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest location. */
+                    public location: string;
+
+                    /** SqlInstancesReconcileNetworkingRequest reconcileData. */
+                    public reconcileData?: "pscDns";
+
+                    /**
+                     * Creates a new SqlInstancesReconcileNetworkingRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesReconcileNetworkingRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ISqlInstancesReconcileNetworkingRequest): google.cloud.sql.v1.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesReconcileNetworkingRequest message. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message SqlInstancesReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ISqlInstancesReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesReconcileNetworkingRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.SqlInstancesReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message SqlInstancesReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ISqlInstancesReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesReconcileNetworkingRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Decodes a SqlInstancesReconcileNetworkingRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Verifies a SqlInstancesReconcileNetworkingRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesReconcileNetworkingRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesReconcileNetworkingRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesReconcileNetworkingRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesReconcileNetworkingRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.SqlInstancesReconcileNetworkingRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesReconcileNetworkingRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesReconcileNetworkingRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a PscDnsReconcileNetworkingRequest. */
+                interface IPscDnsReconcileNetworkingRequest {
+
+                    /** PscDnsReconcileNetworkingRequest networks */
+                    networks?: (string[]|null);
+
+                    /** PscDnsReconcileNetworkingRequest force */
+                    force?: (boolean|null);
+                }
+
+                /** Represents a PscDnsReconcileNetworkingRequest. */
+                class PscDnsReconcileNetworkingRequest implements IPscDnsReconcileNetworkingRequest {
+
+                    /**
+                     * Constructs a new PscDnsReconcileNetworkingRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IPscDnsReconcileNetworkingRequest);
+
+                    /** PscDnsReconcileNetworkingRequest networks. */
+                    public networks: string[];
+
+                    /** PscDnsReconcileNetworkingRequest force. */
+                    public force: boolean;
+
+                    /**
+                     * Creates a new PscDnsReconcileNetworkingRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns PscDnsReconcileNetworkingRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IPscDnsReconcileNetworkingRequest): google.cloud.sql.v1.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Encodes the specified PscDnsReconcileNetworkingRequest message. Does not implicitly {@link google.cloud.sql.v1.PscDnsReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message PscDnsReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IPscDnsReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified PscDnsReconcileNetworkingRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.PscDnsReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message PscDnsReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IPscDnsReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a PscDnsReconcileNetworkingRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns PscDnsReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Decodes a PscDnsReconcileNetworkingRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns PscDnsReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Verifies a PscDnsReconcileNetworkingRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a PscDnsReconcileNetworkingRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns PscDnsReconcileNetworkingRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Creates a plain object from a PscDnsReconcileNetworkingRequest message. Also converts values to other types if specified.
+                     * @param message PscDnsReconcileNetworkingRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.PscDnsReconcileNetworkingRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this PscDnsReconcileNetworkingRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for PscDnsReconcileNetworkingRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Represents a BlueGreenDeploymentsService */
+                class BlueGreenDeploymentsService extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new BlueGreenDeploymentsService service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new BlueGreenDeploymentsService service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): BlueGreenDeploymentsService;
+
+                    /**
+                     * Calls CreateBlueGreenDeployment.
+                     * @param request CreateBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createBlueGreenDeployment(request: google.cloud.sql.v1.ICreateBlueGreenDeploymentRequest, callback: google.cloud.sql.v1.BlueGreenDeploymentsService.CreateBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls CreateBlueGreenDeployment.
+                     * @param request CreateBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createBlueGreenDeployment(request: google.cloud.sql.v1.ICreateBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls GetBlueGreenDeployment.
+                     * @param request GetBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and BlueGreenDeployment
+                     */
+                    public getBlueGreenDeployment(request: google.cloud.sql.v1.IGetBlueGreenDeploymentRequest, callback: google.cloud.sql.v1.BlueGreenDeploymentsService.GetBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls GetBlueGreenDeployment.
+                     * @param request GetBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getBlueGreenDeployment(request: google.cloud.sql.v1.IGetBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1.BlueGreenDeployment>;
+
+                    /**
+                     * Calls SwitchoverBlueGreenDeployment.
+                     * @param request SwitchoverBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public switchoverBlueGreenDeployment(request: google.cloud.sql.v1.ISwitchoverBlueGreenDeploymentRequest, callback: google.cloud.sql.v1.BlueGreenDeploymentsService.SwitchoverBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls SwitchoverBlueGreenDeployment.
+                     * @param request SwitchoverBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public switchoverBlueGreenDeployment(request: google.cloud.sql.v1.ISwitchoverBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls ListBlueGreenDeployments.
+                     * @param request ListBlueGreenDeploymentsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListBlueGreenDeploymentsResponse
+                     */
+                    public listBlueGreenDeployments(request: google.cloud.sql.v1.IListBlueGreenDeploymentsRequest, callback: google.cloud.sql.v1.BlueGreenDeploymentsService.ListBlueGreenDeploymentsCallback): void;
+
+                    /**
+                     * Calls ListBlueGreenDeployments.
+                     * @param request ListBlueGreenDeploymentsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listBlueGreenDeployments(request: google.cloud.sql.v1.IListBlueGreenDeploymentsRequest): Promise<google.cloud.sql.v1.ListBlueGreenDeploymentsResponse>;
+
+                    /**
+                     * Calls DeleteBlueGreenDeployment.
+                     * @param request DeleteBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteBlueGreenDeployment(request: google.cloud.sql.v1.IDeleteBlueGreenDeploymentRequest, callback: google.cloud.sql.v1.BlueGreenDeploymentsService.DeleteBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls DeleteBlueGreenDeployment.
+                     * @param request DeleteBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteBlueGreenDeployment(request: google.cloud.sql.v1.IDeleteBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1.Operation>;
+                }
+
+                namespace BlueGreenDeploymentsService {
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.BlueGreenDeploymentsService|createBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.BlueGreenDeploymentsService|getBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] BlueGreenDeployment
+                     */
+                    type GetBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1.BlueGreenDeployment) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.BlueGreenDeploymentsService|switchoverBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type SwitchoverBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.BlueGreenDeploymentsService|listBlueGreenDeployments}.
+                     * @param error Error, if any
+                     * @param [response] ListBlueGreenDeploymentsResponse
+                     */
+                    type ListBlueGreenDeploymentsCallback = (error: (Error|null), response?: google.cloud.sql.v1.ListBlueGreenDeploymentsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.BlueGreenDeploymentsService|deleteBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+                }
+
+                /** Properties of a BlueGreenDeployment. */
+                interface IBlueGreenDeployment {
+
+                    /** BlueGreenDeployment name */
+                    name?: (string|null);
+
+                    /** BlueGreenDeployment description */
+                    description?: (string|null);
+
+                    /** BlueGreenDeployment createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BlueGreenDeployment state */
+                    state?: (google.cloud.sql.v1.BlueGreenDeployment.State|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.State|null);
+
+                    /** BlueGreenDeployment sourceInstance */
+                    sourceInstance?: (string|null);
+
+                    /** BlueGreenDeployment switchoverTargetInstance */
+                    switchoverTargetInstance?: (string|null);
+
+                    /** BlueGreenDeployment errorDetail */
+                    errorDetail?: (string|null);
+
+                    /** BlueGreenDeployment deploymentMappings */
+                    deploymentMappings?: (google.cloud.sql.v1.BlueGreenDeployment.ISourceTargetPairedNode[]|null);
+
+                    /** BlueGreenDeployment deploymentTasks */
+                    deploymentTasks?: (google.cloud.sql.v1.BlueGreenDeployment.IDeploymentTasks|null);
+
+                    /** BlueGreenDeployment requestedConfig */
+                    requestedConfig?: (google.cloud.sql.v1.BlueGreenDeployment.IRequestedConfig|null);
+                }
+
+                /** Represents a BlueGreenDeployment. */
+                class BlueGreenDeployment implements IBlueGreenDeployment {
+
+                    /**
+                     * Constructs a new BlueGreenDeployment.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IBlueGreenDeployment);
+
+                    /** BlueGreenDeployment name. */
+                    public name: string;
+
+                    /** BlueGreenDeployment description. */
+                    public description: string;
+
+                    /** BlueGreenDeployment createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BlueGreenDeployment state. */
+                    public state: (google.cloud.sql.v1.BlueGreenDeployment.State|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.State);
+
+                    /** BlueGreenDeployment sourceInstance. */
+                    public sourceInstance: string;
+
+                    /** BlueGreenDeployment switchoverTargetInstance. */
+                    public switchoverTargetInstance: string;
+
+                    /** BlueGreenDeployment errorDetail. */
+                    public errorDetail: string;
+
+                    /** BlueGreenDeployment deploymentMappings. */
+                    public deploymentMappings: google.cloud.sql.v1.BlueGreenDeployment.ISourceTargetPairedNode[];
+
+                    /** BlueGreenDeployment deploymentTasks. */
+                    public deploymentTasks?: (google.cloud.sql.v1.BlueGreenDeployment.IDeploymentTasks|null);
+
+                    /** BlueGreenDeployment requestedConfig. */
+                    public requestedConfig?: (google.cloud.sql.v1.BlueGreenDeployment.IRequestedConfig|null);
+
+                    /**
+                     * Creates a new BlueGreenDeployment instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BlueGreenDeployment instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IBlueGreenDeployment): google.cloud.sql.v1.BlueGreenDeployment;
+
+                    /**
+                     * Encodes the specified BlueGreenDeployment message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.verify|verify} messages.
+                     * @param message BlueGreenDeployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IBlueGreenDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BlueGreenDeployment message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.verify|verify} messages.
+                     * @param message BlueGreenDeployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IBlueGreenDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BlueGreenDeployment message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BlueGreenDeployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeployment;
+
+                    /**
+                     * Decodes a BlueGreenDeployment message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BlueGreenDeployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeployment;
+
+                    /**
+                     * Verifies a BlueGreenDeployment message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BlueGreenDeployment message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BlueGreenDeployment
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeployment;
+
+                    /**
+                     * Creates a plain object from a BlueGreenDeployment message. Also converts values to other types if specified.
+                     * @param message BlueGreenDeployment
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.BlueGreenDeployment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BlueGreenDeployment to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BlueGreenDeployment
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace BlueGreenDeployment {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        PROVISIONING = 1,
+                        SWITCHOVER_READY = 2,
+                        SWITCHOVER_NOT_READY = 3,
+                        SWITCHOVER_IN_PROGRESS = 4,
+                        SWITCHOVER_COMPLETED = 5,
+                        DELETING = 6
+                    }
+
+                    /** Properties of a RequestedConfig. */
+                    interface IRequestedConfig {
+
+                        /** RequestedConfig databaseVersion */
+                        databaseVersion?: (string|null);
+                    }
+
+                    /** Represents a RequestedConfig. */
+                    class RequestedConfig implements IRequestedConfig {
+
+                        /**
+                         * Constructs a new RequestedConfig.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1.BlueGreenDeployment.IRequestedConfig);
+
+                        /** RequestedConfig databaseVersion. */
+                        public databaseVersion: string;
+
+                        /**
+                         * Creates a new RequestedConfig instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns RequestedConfig instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1.BlueGreenDeployment.IRequestedConfig): google.cloud.sql.v1.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Encodes the specified RequestedConfig message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.RequestedConfig.verify|verify} messages.
+                         * @param message RequestedConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1.BlueGreenDeployment.IRequestedConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified RequestedConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.RequestedConfig.verify|verify} messages.
+                         * @param message RequestedConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeployment.IRequestedConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a RequestedConfig message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns RequestedConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Decodes a RequestedConfig message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns RequestedConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Verifies a RequestedConfig message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a RequestedConfig message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns RequestedConfig
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Creates a plain object from a RequestedConfig message. Also converts values to other types if specified.
+                         * @param message RequestedConfig
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1.BlueGreenDeployment.RequestedConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this RequestedConfig to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for RequestedConfig
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a DeploymentTasks. */
+                    interface IDeploymentTasks {
+
+                        /** DeploymentTasks task */
+                        task?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask[]|null);
+                    }
+
+                    /** Represents a DeploymentTasks. */
+                    class DeploymentTasks implements IDeploymentTasks {
+
+                        /**
+                         * Constructs a new DeploymentTasks.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1.BlueGreenDeployment.IDeploymentTasks);
+
+                        /** DeploymentTasks task. */
+                        public task: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask[];
+
+                        /**
+                         * Creates a new DeploymentTasks instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns DeploymentTasks instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1.BlueGreenDeployment.IDeploymentTasks): google.cloud.sql.v1.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Encodes the specified DeploymentTasks message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.DeploymentTasks.verify|verify} messages.
+                         * @param message DeploymentTasks message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1.BlueGreenDeployment.IDeploymentTasks, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified DeploymentTasks message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.DeploymentTasks.verify|verify} messages.
+                         * @param message DeploymentTasks message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeployment.IDeploymentTasks, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a DeploymentTasks message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns DeploymentTasks
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Decodes a DeploymentTasks message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns DeploymentTasks
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Verifies a DeploymentTasks message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a DeploymentTasks message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns DeploymentTasks
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Creates a plain object from a DeploymentTasks message. Also converts values to other types if specified.
+                         * @param message DeploymentTasks
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1.BlueGreenDeployment.DeploymentTasks, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this DeploymentTasks to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for DeploymentTasks
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a SourceTargetPairedNode. */
+                    interface ISourceTargetPairedNode {
+
+                        /** SourceTargetPairedNode source */
+                        source?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode target */
+                        target?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode state */
+                        state?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.State|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.State|null);
+
+                        /** SourceTargetPairedNode diffs */
+                        diffs?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff[]|null);
+                    }
+
+                    /** Represents a SourceTargetPairedNode. */
+                    class SourceTargetPairedNode implements ISourceTargetPairedNode {
+
+                        /**
+                         * Constructs a new SourceTargetPairedNode.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1.BlueGreenDeployment.ISourceTargetPairedNode);
+
+                        /** SourceTargetPairedNode source. */
+                        public source?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode target. */
+                        public target?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode state. */
+                        public state: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.State|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.State);
+
+                        /** SourceTargetPairedNode diffs. */
+                        public diffs: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff[];
+
+                        /**
+                         * Creates a new SourceTargetPairedNode instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns SourceTargetPairedNode instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1.BlueGreenDeployment.ISourceTargetPairedNode): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Encodes the specified SourceTargetPairedNode message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.verify|verify} messages.
+                         * @param message SourceTargetPairedNode message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1.BlueGreenDeployment.ISourceTargetPairedNode, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified SourceTargetPairedNode message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.verify|verify} messages.
+                         * @param message SourceTargetPairedNode message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeployment.ISourceTargetPairedNode, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a SourceTargetPairedNode message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns SourceTargetPairedNode
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Decodes a SourceTargetPairedNode message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns SourceTargetPairedNode
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Verifies a SourceTargetPairedNode message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a SourceTargetPairedNode message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns SourceTargetPairedNode
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Creates a plain object from a SourceTargetPairedNode message. Also converts values to other types if specified.
+                         * @param message SourceTargetPairedNode
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this SourceTargetPairedNode to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for SourceTargetPairedNode
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace SourceTargetPairedNode {
+
+                        /** State enum. */
+                        enum State {
+                            STATE_UNSPECIFIED = 0,
+                            PROVISIONING = 1,
+                            PROVISIONED = 2,
+                            UPGRADING = 3,
+                            UPGRADED = 4,
+                            UPGRADE_FAILED = 5,
+                            SWITCHOVER_IN_PROGRESS = 6,
+                            SWITCHOVER_FAILED = 7,
+                            SWITCHOVER_SUCCEEDED = 8,
+                            DELETING = 11
+                        }
+
+                        /** Properties of a ConfigDiff. */
+                        interface IConfigDiff {
+
+                            /** ConfigDiff field */
+                            field?: (string|null);
+
+                            /** ConfigDiff sourceValue */
+                            sourceValue?: (string|null);
+
+                            /** ConfigDiff targetValue */
+                            targetValue?: (string|null);
+                        }
+
+                        /** Represents a ConfigDiff. */
+                        class ConfigDiff implements IConfigDiff {
+
+                            /**
+                             * Constructs a new ConfigDiff.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff);
+
+                            /** ConfigDiff field. */
+                            public field: string;
+
+                            /** ConfigDiff sourceValue. */
+                            public sourceValue: string;
+
+                            /** ConfigDiff targetValue. */
+                            public targetValue: string;
+
+                            /**
+                             * Creates a new ConfigDiff instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns ConfigDiff instance
+                             */
+                            public static create(properties?: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Encodes the specified ConfigDiff message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff.verify|verify} messages.
+                             * @param message ConfigDiff message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified ConfigDiff message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff.verify|verify} messages.
+                             * @param message ConfigDiff message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a ConfigDiff message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns ConfigDiff
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Decodes a ConfigDiff message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns ConfigDiff
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Verifies a ConfigDiff message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a ConfigDiff message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns ConfigDiff
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Creates a plain object from a ConfigDiff message. Also converts values to other types if specified.
+                             * @param message ConfigDiff
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this ConfigDiff to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for ConfigDiff
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** Properties of a NodeInfo. */
+                        interface INodeInfo {
+
+                            /** NodeInfo instance */
+                            instance?: (string|null);
+
+                            /** NodeInfo connection */
+                            connection?: (string|null);
+
+                            /** NodeInfo dns */
+                            dns?: (string|null);
+
+                            /** NodeInfo ipMappings */
+                            ipMappings?: (google.cloud.sql.v1.IIpMapping[]|null);
+                        }
+
+                        /** Represents a NodeInfo. */
+                        class NodeInfo implements INodeInfo {
+
+                            /**
+                             * Constructs a new NodeInfo.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo);
+
+                            /** NodeInfo instance. */
+                            public instance: string;
+
+                            /** NodeInfo connection. */
+                            public connection: string;
+
+                            /** NodeInfo dns. */
+                            public dns: string;
+
+                            /** NodeInfo ipMappings. */
+                            public ipMappings: google.cloud.sql.v1.IIpMapping[];
+
+                            /**
+                             * Creates a new NodeInfo instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns NodeInfo instance
+                             */
+                            public static create(properties?: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Encodes the specified NodeInfo message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo.verify|verify} messages.
+                             * @param message NodeInfo message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified NodeInfo message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo.verify|verify} messages.
+                             * @param message NodeInfo message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a NodeInfo message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns NodeInfo
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Decodes a NodeInfo message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns NodeInfo
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Verifies a NodeInfo message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a NodeInfo message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns NodeInfo
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Creates a plain object from a NodeInfo message. Also converts values to other types if specified.
+                             * @param message NodeInfo
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this NodeInfo to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for NodeInfo
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** Properties of a DeploymentTask. */
+                        interface IDeploymentTask {
+
+                            /** DeploymentTask type */
+                            type?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type|null);
+
+                            /** DeploymentTask state */
+                            state?: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State|null);
+
+                            /** DeploymentTask startTime */
+                            startTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask endTime */
+                            endTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask errorMessage */
+                            errorMessage?: (string|null);
+                        }
+
+                        /** Represents a DeploymentTask. */
+                        class DeploymentTask implements IDeploymentTask {
+
+                            /**
+                             * Constructs a new DeploymentTask.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask);
+
+                            /** DeploymentTask type. */
+                            public type: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type);
+
+                            /** DeploymentTask state. */
+                            public state: (google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State|keyof typeof google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State);
+
+                            /** DeploymentTask startTime. */
+                            public startTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask endTime. */
+                            public endTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask errorMessage. */
+                            public errorMessage: string;
+
+                            /**
+                             * Creates a new DeploymentTask instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns DeploymentTask instance
+                             */
+                            public static create(properties?: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Encodes the specified DeploymentTask message. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.verify|verify} messages.
+                             * @param message DeploymentTask message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified DeploymentTask message, length delimited. Does not implicitly {@link google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.verify|verify} messages.
+                             * @param message DeploymentTask message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a DeploymentTask message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns DeploymentTask
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Decodes a DeploymentTask message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns DeploymentTask
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Verifies a DeploymentTask message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a DeploymentTask message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns DeploymentTask
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Creates a plain object from a DeploymentTask message. Also converts values to other types if specified.
+                             * @param message DeploymentTask
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.sql.v1.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this DeploymentTask to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for DeploymentTask
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        namespace DeploymentTask {
+
+                            /** Type enum. */
+                            enum Type {
+                                TYPE_UNSPECIFIED = 0,
+                                PROVISION = 1,
+                                UPGRADE = 2,
+                                SWITCHOVER = 3,
+                                DELETE = 4,
+                                POST_SWITCHOVER_OPERATIONS = 5
+                            }
+
+                            /** State enum. */
+                            enum State {
+                                STATE_UNSPECIFIED = 0,
+                                PENDING = 1,
+                                RUNNING = 2,
+                                SUCCEEDED = 3,
+                                FAILED = 4
+                            }
+                        }
+                    }
+                }
+
+                /** Properties of a CreateBlueGreenDeploymentRequest. */
+                interface ICreateBlueGreenDeploymentRequest {
+
+                    /** CreateBlueGreenDeploymentRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeploymentId */
+                    blueGreenDeploymentId?: (string|null);
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeployment */
+                    blueGreenDeployment?: (google.cloud.sql.v1.IBlueGreenDeployment|null);
+                }
+
+                /** Represents a CreateBlueGreenDeploymentRequest. */
+                class CreateBlueGreenDeploymentRequest implements ICreateBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new CreateBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ICreateBlueGreenDeploymentRequest);
+
+                    /** CreateBlueGreenDeploymentRequest parent. */
+                    public parent: string;
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeploymentId. */
+                    public blueGreenDeploymentId: string;
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeployment. */
+                    public blueGreenDeployment?: (google.cloud.sql.v1.IBlueGreenDeployment|null);
+
+                    /**
+                     * Creates a new CreateBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ICreateBlueGreenDeploymentRequest): google.cloud.sql.v1.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified CreateBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1.CreateBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message CreateBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ICreateBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.CreateBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message CreateBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ICreateBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a CreateBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a CreateBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a CreateBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message CreateBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.CreateBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetBlueGreenDeploymentRequest. */
+                interface IGetBlueGreenDeploymentRequest {
+
+                    /** GetBlueGreenDeploymentRequest name */
+                    name?: (string|null);
+
+                    /** GetBlueGreenDeploymentRequest view */
+                    view?: (google.cloud.sql.v1.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView|keyof typeof google.cloud.sql.v1.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView|null);
+                }
+
+                /** Represents a GetBlueGreenDeploymentRequest. */
+                class GetBlueGreenDeploymentRequest implements IGetBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new GetBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IGetBlueGreenDeploymentRequest);
+
+                    /** GetBlueGreenDeploymentRequest name. */
+                    public name: string;
+
+                    /** GetBlueGreenDeploymentRequest view. */
+                    public view: (google.cloud.sql.v1.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView|keyof typeof google.cloud.sql.v1.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView);
+
+                    /**
+                     * Creates a new GetBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IGetBlueGreenDeploymentRequest): google.cloud.sql.v1.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified GetBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1.GetBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message GetBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IGetBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.GetBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message GetBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IGetBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a GetBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a GetBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a GetBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message GetBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.GetBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace GetBlueGreenDeploymentRequest {
+
+                    /** BlueGreenDeploymentView enum. */
+                    enum BlueGreenDeploymentView {
+                        BLUE_GREEN_DEPLOYMENT_VIEW_UNSPECIFIED = 0,
+                        BASIC = 1,
+                        DETAILED = 2
+                    }
+                }
+
+                /** Properties of a SwitchoverBlueGreenDeploymentRequest. */
+                interface ISwitchoverBlueGreenDeploymentRequest {
+
+                    /** SwitchoverBlueGreenDeploymentRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a SwitchoverBlueGreenDeploymentRequest. */
+                class SwitchoverBlueGreenDeploymentRequest implements ISwitchoverBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new SwitchoverBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ISwitchoverBlueGreenDeploymentRequest);
+
+                    /** SwitchoverBlueGreenDeploymentRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new SwitchoverBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SwitchoverBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ISwitchoverBlueGreenDeploymentRequest): google.cloud.sql.v1.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified SwitchoverBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1.SwitchoverBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message SwitchoverBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ISwitchoverBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SwitchoverBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.SwitchoverBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message SwitchoverBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ISwitchoverBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SwitchoverBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SwitchoverBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a SwitchoverBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SwitchoverBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a SwitchoverBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SwitchoverBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SwitchoverBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a SwitchoverBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message SwitchoverBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.SwitchoverBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SwitchoverBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SwitchoverBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListBlueGreenDeploymentsRequest. */
+                interface IListBlueGreenDeploymentsRequest {
+
+                    /** ListBlueGreenDeploymentsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListBlueGreenDeploymentsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListBlueGreenDeploymentsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListBlueGreenDeploymentsRequest filter */
+                    filter?: (string|null);
+
+                    /** ListBlueGreenDeploymentsRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListBlueGreenDeploymentsRequest. */
+                class ListBlueGreenDeploymentsRequest implements IListBlueGreenDeploymentsRequest {
+
+                    /**
+                     * Constructs a new ListBlueGreenDeploymentsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IListBlueGreenDeploymentsRequest);
+
+                    /** ListBlueGreenDeploymentsRequest parent. */
+                    public parent: string;
+
+                    /** ListBlueGreenDeploymentsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListBlueGreenDeploymentsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListBlueGreenDeploymentsRequest filter. */
+                    public filter: string;
+
+                    /** ListBlueGreenDeploymentsRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListBlueGreenDeploymentsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBlueGreenDeploymentsRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IListBlueGreenDeploymentsRequest): google.cloud.sql.v1.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsRequest message. Does not implicitly {@link google.cloud.sql.v1.ListBlueGreenDeploymentsRequest.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IListBlueGreenDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.ListBlueGreenDeploymentsRequest.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IListBlueGreenDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBlueGreenDeploymentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBlueGreenDeploymentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Verifies a ListBlueGreenDeploymentsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBlueGreenDeploymentsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBlueGreenDeploymentsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Creates a plain object from a ListBlueGreenDeploymentsRequest message. Also converts values to other types if specified.
+                     * @param message ListBlueGreenDeploymentsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.ListBlueGreenDeploymentsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBlueGreenDeploymentsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBlueGreenDeploymentsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListBlueGreenDeploymentsResponse. */
+                interface IListBlueGreenDeploymentsResponse {
+
+                    /** ListBlueGreenDeploymentsResponse blueGreenDeployments */
+                    blueGreenDeployments?: (google.cloud.sql.v1.IBlueGreenDeployment[]|null);
+
+                    /** ListBlueGreenDeploymentsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListBlueGreenDeploymentsResponse. */
+                class ListBlueGreenDeploymentsResponse implements IListBlueGreenDeploymentsResponse {
+
+                    /**
+                     * Constructs a new ListBlueGreenDeploymentsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IListBlueGreenDeploymentsResponse);
+
+                    /** ListBlueGreenDeploymentsResponse blueGreenDeployments. */
+                    public blueGreenDeployments: google.cloud.sql.v1.IBlueGreenDeployment[];
+
+                    /** ListBlueGreenDeploymentsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListBlueGreenDeploymentsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBlueGreenDeploymentsResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IListBlueGreenDeploymentsResponse): google.cloud.sql.v1.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsResponse message. Does not implicitly {@link google.cloud.sql.v1.ListBlueGreenDeploymentsResponse.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IListBlueGreenDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1.ListBlueGreenDeploymentsResponse.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IListBlueGreenDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBlueGreenDeploymentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBlueGreenDeploymentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Verifies a ListBlueGreenDeploymentsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBlueGreenDeploymentsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBlueGreenDeploymentsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Creates a plain object from a ListBlueGreenDeploymentsResponse message. Also converts values to other types if specified.
+                     * @param message ListBlueGreenDeploymentsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.ListBlueGreenDeploymentsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBlueGreenDeploymentsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBlueGreenDeploymentsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteBlueGreenDeploymentRequest. */
+                interface IDeleteBlueGreenDeploymentRequest {
+
+                    /** DeleteBlueGreenDeploymentRequest name */
+                    name?: (string|null);
+
+                    /** DeleteBlueGreenDeploymentRequest deleteOldSource */
+                    deleteOldSource?: (boolean|null);
+                }
+
+                /** Represents a DeleteBlueGreenDeploymentRequest. */
+                class DeleteBlueGreenDeploymentRequest implements IDeleteBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new DeleteBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IDeleteBlueGreenDeploymentRequest);
+
+                    /** DeleteBlueGreenDeploymentRequest name. */
+                    public name: string;
+
+                    /** DeleteBlueGreenDeploymentRequest deleteOldSource. */
+                    public deleteOldSource: boolean;
+
+                    /**
+                     * Creates a new DeleteBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IDeleteBlueGreenDeploymentRequest): google.cloud.sql.v1.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified DeleteBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1.DeleteBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message DeleteBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IDeleteBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.DeleteBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message DeleteBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IDeleteBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a DeleteBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a DeleteBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message DeleteBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.DeleteBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Represents a SqlConnectService */
@@ -25611,6 +29831,48 @@ export namespace google {
                      * @returns Promise
                      */
                     public list(request: google.cloud.sql.v1.ISqlSslCertsListRequest): Promise<google.cloud.sql.v1.SslCertsListResponse>;
+
+                    /**
+                     * Calls UpdateCustomerManagedCertificate.
+                     * @param request UpdateCustomerManagedCertificateRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateCustomerManagedCertificate(request: google.cloud.sql.v1.IUpdateCustomerManagedCertificateRequest, callback: google.cloud.sql.v1.SqlSslCertsService.UpdateCustomerManagedCertificateCallback): void;
+
+                    /**
+                     * Calls UpdateCustomerManagedCertificate.
+                     * @param request UpdateCustomerManagedCertificateRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateCustomerManagedCertificate(request: google.cloud.sql.v1.IUpdateCustomerManagedCertificateRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls DeleteCustomerManagedCertificate.
+                     * @param request DeleteCustomerManagedCertificateRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteCustomerManagedCertificate(request: google.cloud.sql.v1.IDeleteCustomerManagedCertificateRequest, callback: google.cloud.sql.v1.SqlSslCertsService.DeleteCustomerManagedCertificateCallback): void;
+
+                    /**
+                     * Calls DeleteCustomerManagedCertificate.
+                     * @param request DeleteCustomerManagedCertificateRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteCustomerManagedCertificate(request: google.cloud.sql.v1.IDeleteCustomerManagedCertificateRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls ListCustomerManagedCertificates.
+                     * @param request ListCustomerManagedCertificatesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListCustomerManagedCertificatesResponse
+                     */
+                    public listCustomerManagedCertificates(request: google.cloud.sql.v1.IListCustomerManagedCertificatesRequest, callback: google.cloud.sql.v1.SqlSslCertsService.ListCustomerManagedCertificatesCallback): void;
+
+                    /**
+                     * Calls ListCustomerManagedCertificates.
+                     * @param request ListCustomerManagedCertificatesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listCustomerManagedCertificates(request: google.cloud.sql.v1.IListCustomerManagedCertificatesRequest): Promise<google.cloud.sql.v1.ListCustomerManagedCertificatesResponse>;
                 }
 
                 namespace SqlSslCertsService {
@@ -25642,6 +29904,27 @@ export namespace google {
                      * @param [response] SslCertsListResponse
                      */
                     type ListCallback = (error: (Error|null), response?: google.cloud.sql.v1.SslCertsListResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlSslCertsService|updateCustomerManagedCertificate}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateCustomerManagedCertificateCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlSslCertsService|deleteCustomerManagedCertificate}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteCustomerManagedCertificateCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlSslCertsService|listCustomerManagedCertificates}.
+                     * @param error Error, if any
+                     * @param [response] ListCustomerManagedCertificatesResponse
+                     */
+                    type ListCustomerManagedCertificatesCallback = (error: (Error|null), response?: google.cloud.sql.v1.ListCustomerManagedCertificatesResponse) => void;
                 }
 
                 /** Properties of a SqlSslCertsDeleteRequest. */
@@ -26383,6 +30666,442 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SslCertsListResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateCustomerManagedCertificateRequest. */
+                interface IUpdateCustomerManagedCertificateRequest {
+
+                    /** UpdateCustomerManagedCertificateRequest instance */
+                    instance?: (string|null);
+
+                    /** UpdateCustomerManagedCertificateRequest project */
+                    project?: (string|null);
+
+                    /** UpdateCustomerManagedCertificateRequest customerManagedCertificateConfig */
+                    customerManagedCertificateConfig?: (google.cloud.sql.v1.ICustomerManagedCertificateConfig|null);
+
+                    /** UpdateCustomerManagedCertificateRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCustomerManagedCertificateRequest allowMissing */
+                    allowMissing?: (boolean|null);
+
+                    /** UpdateCustomerManagedCertificateRequest certificateBundle */
+                    certificateBundle?: (string|null);
+                }
+
+                /** Represents an UpdateCustomerManagedCertificateRequest. */
+                class UpdateCustomerManagedCertificateRequest implements IUpdateCustomerManagedCertificateRequest {
+
+                    /**
+                     * Constructs a new UpdateCustomerManagedCertificateRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IUpdateCustomerManagedCertificateRequest);
+
+                    /** UpdateCustomerManagedCertificateRequest instance. */
+                    public instance: string;
+
+                    /** UpdateCustomerManagedCertificateRequest project. */
+                    public project: string;
+
+                    /** UpdateCustomerManagedCertificateRequest customerManagedCertificateConfig. */
+                    public customerManagedCertificateConfig?: (google.cloud.sql.v1.ICustomerManagedCertificateConfig|null);
+
+                    /** UpdateCustomerManagedCertificateRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCustomerManagedCertificateRequest allowMissing. */
+                    public allowMissing: boolean;
+
+                    /** UpdateCustomerManagedCertificateRequest certificateBundle. */
+                    public certificateBundle: string;
+
+                    /**
+                     * Creates a new UpdateCustomerManagedCertificateRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateCustomerManagedCertificateRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IUpdateCustomerManagedCertificateRequest): google.cloud.sql.v1.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Encodes the specified UpdateCustomerManagedCertificateRequest message. Does not implicitly {@link google.cloud.sql.v1.UpdateCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message UpdateCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IUpdateCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateCustomerManagedCertificateRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.UpdateCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message UpdateCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IUpdateCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateCustomerManagedCertificateRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Decodes an UpdateCustomerManagedCertificateRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Verifies an UpdateCustomerManagedCertificateRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateCustomerManagedCertificateRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateCustomerManagedCertificateRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateCustomerManagedCertificateRequest message. Also converts values to other types if specified.
+                     * @param message UpdateCustomerManagedCertificateRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.UpdateCustomerManagedCertificateRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateCustomerManagedCertificateRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateCustomerManagedCertificateRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteCustomerManagedCertificateRequest. */
+                interface IDeleteCustomerManagedCertificateRequest {
+
+                    /** DeleteCustomerManagedCertificateRequest instance */
+                    instance?: (string|null);
+
+                    /** DeleteCustomerManagedCertificateRequest project */
+                    project?: (string|null);
+
+                    /** DeleteCustomerManagedCertificateRequest certificateBundle */
+                    certificateBundle?: (string|null);
+                }
+
+                /** Represents a DeleteCustomerManagedCertificateRequest. */
+                class DeleteCustomerManagedCertificateRequest implements IDeleteCustomerManagedCertificateRequest {
+
+                    /**
+                     * Constructs a new DeleteCustomerManagedCertificateRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IDeleteCustomerManagedCertificateRequest);
+
+                    /** DeleteCustomerManagedCertificateRequest instance. */
+                    public instance: string;
+
+                    /** DeleteCustomerManagedCertificateRequest project. */
+                    public project: string;
+
+                    /** DeleteCustomerManagedCertificateRequest certificateBundle. */
+                    public certificateBundle: string;
+
+                    /**
+                     * Creates a new DeleteCustomerManagedCertificateRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteCustomerManagedCertificateRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IDeleteCustomerManagedCertificateRequest): google.cloud.sql.v1.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Encodes the specified DeleteCustomerManagedCertificateRequest message. Does not implicitly {@link google.cloud.sql.v1.DeleteCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message DeleteCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IDeleteCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteCustomerManagedCertificateRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.DeleteCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message DeleteCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IDeleteCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteCustomerManagedCertificateRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Decodes a DeleteCustomerManagedCertificateRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Verifies a DeleteCustomerManagedCertificateRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteCustomerManagedCertificateRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteCustomerManagedCertificateRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteCustomerManagedCertificateRequest message. Also converts values to other types if specified.
+                     * @param message DeleteCustomerManagedCertificateRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.DeleteCustomerManagedCertificateRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteCustomerManagedCertificateRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteCustomerManagedCertificateRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListCustomerManagedCertificatesRequest. */
+                interface IListCustomerManagedCertificatesRequest {
+
+                    /** ListCustomerManagedCertificatesRequest instance */
+                    instance?: (string|null);
+
+                    /** ListCustomerManagedCertificatesRequest project */
+                    project?: (string|null);
+                }
+
+                /** Represents a ListCustomerManagedCertificatesRequest. */
+                class ListCustomerManagedCertificatesRequest implements IListCustomerManagedCertificatesRequest {
+
+                    /**
+                     * Constructs a new ListCustomerManagedCertificatesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IListCustomerManagedCertificatesRequest);
+
+                    /** ListCustomerManagedCertificatesRequest instance. */
+                    public instance: string;
+
+                    /** ListCustomerManagedCertificatesRequest project. */
+                    public project: string;
+
+                    /**
+                     * Creates a new ListCustomerManagedCertificatesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListCustomerManagedCertificatesRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IListCustomerManagedCertificatesRequest): google.cloud.sql.v1.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesRequest message. Does not implicitly {@link google.cloud.sql.v1.ListCustomerManagedCertificatesRequest.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IListCustomerManagedCertificatesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.ListCustomerManagedCertificatesRequest.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IListCustomerManagedCertificatesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListCustomerManagedCertificatesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListCustomerManagedCertificatesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Verifies a ListCustomerManagedCertificatesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListCustomerManagedCertificatesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListCustomerManagedCertificatesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Creates a plain object from a ListCustomerManagedCertificatesRequest message. Also converts values to other types if specified.
+                     * @param message ListCustomerManagedCertificatesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.ListCustomerManagedCertificatesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListCustomerManagedCertificatesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListCustomerManagedCertificatesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListCustomerManagedCertificatesResponse. */
+                interface IListCustomerManagedCertificatesResponse {
+
+                    /** ListCustomerManagedCertificatesResponse customerManagedCertificates */
+                    customerManagedCertificates?: (google.cloud.sql.v1.ICustomerManagedCertificateConfig[]|null);
+                }
+
+                /** Represents a ListCustomerManagedCertificatesResponse. */
+                class ListCustomerManagedCertificatesResponse implements IListCustomerManagedCertificatesResponse {
+
+                    /**
+                     * Constructs a new ListCustomerManagedCertificatesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IListCustomerManagedCertificatesResponse);
+
+                    /** ListCustomerManagedCertificatesResponse customerManagedCertificates. */
+                    public customerManagedCertificates: google.cloud.sql.v1.ICustomerManagedCertificateConfig[];
+
+                    /**
+                     * Creates a new ListCustomerManagedCertificatesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListCustomerManagedCertificatesResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IListCustomerManagedCertificatesResponse): google.cloud.sql.v1.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesResponse message. Does not implicitly {@link google.cloud.sql.v1.ListCustomerManagedCertificatesResponse.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IListCustomerManagedCertificatesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1.ListCustomerManagedCertificatesResponse.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IListCustomerManagedCertificatesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListCustomerManagedCertificatesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListCustomerManagedCertificatesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Verifies a ListCustomerManagedCertificatesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListCustomerManagedCertificatesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListCustomerManagedCertificatesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Creates a plain object from a ListCustomerManagedCertificatesResponse message. Also converts values to other types if specified.
+                     * @param message ListCustomerManagedCertificatesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.ListCustomerManagedCertificatesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListCustomerManagedCertificatesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListCustomerManagedCertificatesResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -27920,7 +32639,8 @@ export namespace google {
                         CLOUD_IAM_GROUP_USER = 4,
                         CLOUD_IAM_GROUP_SERVICE_ACCOUNT = 5,
                         CLOUD_IAM_WORKFORCE_IDENTITY = 6,
-                        ENTRAID_USER = 7
+                        ENTRAID_USER = 7,
+                        ACTIVE_DIRECTORY_USER = 8
                     }
 
                     /** DualPasswordType enum. */
@@ -28149,6 +32869,947 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Represents a SqlWorkloadCapturesService */
+                class SqlWorkloadCapturesService extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new SqlWorkloadCapturesService service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new SqlWorkloadCapturesService service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): SqlWorkloadCapturesService;
+
+                    /**
+                     * Calls Start.
+                     * @param request WorkloadCapturesStartRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public start(request: google.cloud.sql.v1.IWorkloadCapturesStartRequest, callback: google.cloud.sql.v1.SqlWorkloadCapturesService.StartCallback): void;
+
+                    /**
+                     * Calls Start.
+                     * @param request WorkloadCapturesStartRequest message or plain object
+                     * @returns Promise
+                     */
+                    public start(request: google.cloud.sql.v1.IWorkloadCapturesStartRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls Stop.
+                     * @param request WorkloadCapturesStopRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public stop(request: google.cloud.sql.v1.IWorkloadCapturesStopRequest, callback: google.cloud.sql.v1.SqlWorkloadCapturesService.StopCallback): void;
+
+                    /**
+                     * Calls Stop.
+                     * @param request WorkloadCapturesStopRequest message or plain object
+                     * @returns Promise
+                     */
+                    public stop(request: google.cloud.sql.v1.IWorkloadCapturesStopRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls StartReplay.
+                     * @param request WorkloadCapturesStartReplayRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public startReplay(request: google.cloud.sql.v1.IWorkloadCapturesStartReplayRequest, callback: google.cloud.sql.v1.SqlWorkloadCapturesService.StartReplayCallback): void;
+
+                    /**
+                     * Calls StartReplay.
+                     * @param request WorkloadCapturesStartReplayRequest message or plain object
+                     * @returns Promise
+                     */
+                    public startReplay(request: google.cloud.sql.v1.IWorkloadCapturesStartReplayRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls StopReplay.
+                     * @param request WorkloadCapturesStopReplayRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public stopReplay(request: google.cloud.sql.v1.IWorkloadCapturesStopReplayRequest, callback: google.cloud.sql.v1.SqlWorkloadCapturesService.StopReplayCallback): void;
+
+                    /**
+                     * Calls StopReplay.
+                     * @param request WorkloadCapturesStopReplayRequest message or plain object
+                     * @returns Promise
+                     */
+                    public stopReplay(request: google.cloud.sql.v1.IWorkloadCapturesStopReplayRequest): Promise<google.cloud.sql.v1.Operation>;
+
+                    /**
+                     * Calls List.
+                     * @param request SqlWorkloadCapturesListRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and WorkloadCapturesListResponse
+                     */
+                    public list(request: google.cloud.sql.v1.ISqlWorkloadCapturesListRequest, callback: google.cloud.sql.v1.SqlWorkloadCapturesService.ListCallback): void;
+
+                    /**
+                     * Calls List.
+                     * @param request SqlWorkloadCapturesListRequest message or plain object
+                     * @returns Promise
+                     */
+                    public list(request: google.cloud.sql.v1.ISqlWorkloadCapturesListRequest): Promise<google.cloud.sql.v1.WorkloadCapturesListResponse>;
+                }
+
+                namespace SqlWorkloadCapturesService {
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlWorkloadCapturesService|start}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StartCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlWorkloadCapturesService|stop}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StopCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlWorkloadCapturesService|startReplay}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StartReplayCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlWorkloadCapturesService|stopReplay}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StopReplayCallback = (error: (Error|null), response?: google.cloud.sql.v1.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1.SqlWorkloadCapturesService|list}.
+                     * @param error Error, if any
+                     * @param [response] WorkloadCapturesListResponse
+                     */
+                    type ListCallback = (error: (Error|null), response?: google.cloud.sql.v1.WorkloadCapturesListResponse) => void;
+                }
+
+                /** Properties of a WorkloadCapturesStartRequest. */
+                interface IWorkloadCapturesStartRequest {
+
+                    /** WorkloadCapturesStartRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStartRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStartRequest startWorkloadCaptureContext */
+                    startWorkloadCaptureContext?: (google.cloud.sql.v1.IStartWorkloadCaptureContext|null);
+                }
+
+                /** Represents a WorkloadCapturesStartRequest. */
+                class WorkloadCapturesStartRequest implements IWorkloadCapturesStartRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStartRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadCapturesStartRequest);
+
+                    /** WorkloadCapturesStartRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStartRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStartRequest startWorkloadCaptureContext. */
+                    public startWorkloadCaptureContext?: (google.cloud.sql.v1.IStartWorkloadCaptureContext|null);
+
+                    /**
+                     * Creates a new WorkloadCapturesStartRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStartRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadCapturesStartRequest): google.cloud.sql.v1.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartRequest message. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStartRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadCapturesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStartRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadCapturesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStartRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStartRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStartRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStartRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStartRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadCapturesStartRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStartRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStartRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesStopRequest. */
+                interface IWorkloadCapturesStopRequest {
+
+                    /** WorkloadCapturesStopRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStopRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStopRequest stopWorkloadCaptureContext */
+                    stopWorkloadCaptureContext?: (google.cloud.sql.v1.IStopWorkloadCaptureContext|null);
+                }
+
+                /** Represents a WorkloadCapturesStopRequest. */
+                class WorkloadCapturesStopRequest implements IWorkloadCapturesStopRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStopRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadCapturesStopRequest);
+
+                    /** WorkloadCapturesStopRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStopRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStopRequest stopWorkloadCaptureContext. */
+                    public stopWorkloadCaptureContext?: (google.cloud.sql.v1.IStopWorkloadCaptureContext|null);
+
+                    /**
+                     * Creates a new WorkloadCapturesStopRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStopRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadCapturesStopRequest): google.cloud.sql.v1.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopRequest message. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStopRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadCapturesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStopRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadCapturesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStopRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStopRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStopRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStopRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStopRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadCapturesStopRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStopRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStopRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesStartReplayRequest. */
+                interface IWorkloadCapturesStartReplayRequest {
+
+                    /** WorkloadCapturesStartReplayRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStartReplayRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStartReplayRequest startWorkloadReplayContext */
+                    startWorkloadReplayContext?: (google.cloud.sql.v1.IStartWorkloadReplayContext|null);
+
+                    /** WorkloadCapturesStartReplayRequest workloadId */
+                    workloadId?: (string|null);
+                }
+
+                /** Represents a WorkloadCapturesStartReplayRequest. */
+                class WorkloadCapturesStartReplayRequest implements IWorkloadCapturesStartReplayRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStartReplayRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadCapturesStartReplayRequest);
+
+                    /** WorkloadCapturesStartReplayRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStartReplayRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStartReplayRequest startWorkloadReplayContext. */
+                    public startWorkloadReplayContext?: (google.cloud.sql.v1.IStartWorkloadReplayContext|null);
+
+                    /** WorkloadCapturesStartReplayRequest workloadId. */
+                    public workloadId: string;
+
+                    /**
+                     * Creates a new WorkloadCapturesStartReplayRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStartReplayRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadCapturesStartReplayRequest): google.cloud.sql.v1.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartReplayRequest message. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStartReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadCapturesStartReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartReplayRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStartReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadCapturesStartReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartReplayRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStartReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartReplayRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStartReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStartReplayRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStartReplayRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStartReplayRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStartReplayRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStartReplayRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadCapturesStartReplayRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStartReplayRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStartReplayRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesStopReplayRequest. */
+                interface IWorkloadCapturesStopReplayRequest {
+
+                    /** WorkloadCapturesStopReplayRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStopReplayRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStopReplayRequest stopWorkloadReplayContext */
+                    stopWorkloadReplayContext?: (google.cloud.sql.v1.IStopWorkloadReplayContext|null);
+                }
+
+                /** Represents a WorkloadCapturesStopReplayRequest. */
+                class WorkloadCapturesStopReplayRequest implements IWorkloadCapturesStopReplayRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStopReplayRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadCapturesStopReplayRequest);
+
+                    /** WorkloadCapturesStopReplayRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStopReplayRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStopReplayRequest stopWorkloadReplayContext. */
+                    public stopWorkloadReplayContext?: (google.cloud.sql.v1.IStopWorkloadReplayContext|null);
+
+                    /**
+                     * Creates a new WorkloadCapturesStopReplayRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStopReplayRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadCapturesStopReplayRequest): google.cloud.sql.v1.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopReplayRequest message. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStopReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadCapturesStopReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopReplayRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesStopReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadCapturesStopReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopReplayRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStopReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopReplayRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStopReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStopReplayRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStopReplayRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStopReplayRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStopReplayRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStopReplayRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadCapturesStopReplayRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStopReplayRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStopReplayRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlWorkloadCapturesListRequest. */
+                interface ISqlWorkloadCapturesListRequest {
+
+                    /** SqlWorkloadCapturesListRequest project */
+                    project?: (string|null);
+
+                    /** SqlWorkloadCapturesListRequest instance */
+                    instance?: (string|null);
+                }
+
+                /** Represents a SqlWorkloadCapturesListRequest. */
+                class SqlWorkloadCapturesListRequest implements ISqlWorkloadCapturesListRequest {
+
+                    /**
+                     * Constructs a new SqlWorkloadCapturesListRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.ISqlWorkloadCapturesListRequest);
+
+                    /** SqlWorkloadCapturesListRequest project. */
+                    public project: string;
+
+                    /** SqlWorkloadCapturesListRequest instance. */
+                    public instance: string;
+
+                    /**
+                     * Creates a new SqlWorkloadCapturesListRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlWorkloadCapturesListRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.ISqlWorkloadCapturesListRequest): google.cloud.sql.v1.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Encodes the specified SqlWorkloadCapturesListRequest message. Does not implicitly {@link google.cloud.sql.v1.SqlWorkloadCapturesListRequest.verify|verify} messages.
+                     * @param message SqlWorkloadCapturesListRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.ISqlWorkloadCapturesListRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlWorkloadCapturesListRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1.SqlWorkloadCapturesListRequest.verify|verify} messages.
+                     * @param message SqlWorkloadCapturesListRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.ISqlWorkloadCapturesListRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlWorkloadCapturesListRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlWorkloadCapturesListRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Decodes a SqlWorkloadCapturesListRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlWorkloadCapturesListRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Verifies a SqlWorkloadCapturesListRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlWorkloadCapturesListRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlWorkloadCapturesListRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Creates a plain object from a SqlWorkloadCapturesListRequest message. Also converts values to other types if specified.
+                     * @param message SqlWorkloadCapturesListRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.SqlWorkloadCapturesListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlWorkloadCapturesListRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlWorkloadCapturesListRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesListResponse. */
+                interface IWorkloadCapturesListResponse {
+
+                    /** WorkloadCapturesListResponse workloadCaptures */
+                    workloadCaptures?: (google.cloud.sql.v1.IWorkloadCapture[]|null);
+
+                    /** WorkloadCapturesListResponse kind */
+                    kind?: (string|null);
+                }
+
+                /** Represents a WorkloadCapturesListResponse. */
+                class WorkloadCapturesListResponse implements IWorkloadCapturesListResponse {
+
+                    /**
+                     * Constructs a new WorkloadCapturesListResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadCapturesListResponse);
+
+                    /** WorkloadCapturesListResponse workloadCaptures. */
+                    public workloadCaptures: google.cloud.sql.v1.IWorkloadCapture[];
+
+                    /** WorkloadCapturesListResponse kind. */
+                    public kind: string;
+
+                    /**
+                     * Creates a new WorkloadCapturesListResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesListResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadCapturesListResponse): google.cloud.sql.v1.WorkloadCapturesListResponse;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesListResponse message. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesListResponse.verify|verify} messages.
+                     * @param message WorkloadCapturesListResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadCapturesListResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesListResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapturesListResponse.verify|verify} messages.
+                     * @param message WorkloadCapturesListResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadCapturesListResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesListResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesListResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadCapturesListResponse;
+
+                    /**
+                     * Decodes a WorkloadCapturesListResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesListResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadCapturesListResponse;
+
+                    /**
+                     * Verifies a WorkloadCapturesListResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesListResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesListResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadCapturesListResponse;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesListResponse message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesListResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadCapturesListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesListResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesListResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapture. */
+                interface IWorkloadCapture {
+
+                    /** WorkloadCapture workloadId */
+                    workloadId?: (string|null);
+
+                    /** WorkloadCapture sourceInstance */
+                    sourceInstance?: (string|null);
+
+                    /** WorkloadCapture workloadCaptureState */
+                    workloadCaptureState?: (google.cloud.sql.v1.WorkloadCapture.State|keyof typeof google.cloud.sql.v1.WorkloadCapture.State|null);
+
+                    /** WorkloadCapture startTime */
+                    startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture endTime */
+                    endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture replayInstance */
+                    replayInstance?: (string|null);
+
+                    /** WorkloadCapture retentionDays */
+                    retentionDays?: (number|null);
+
+                    /** WorkloadCapture backupId */
+                    backupId?: (string|null);
+
+                    /** WorkloadCapture captureMode */
+                    captureMode?: (google.cloud.sql.v1.WorkloadCapture.WorkloadCaptureMode|keyof typeof google.cloud.sql.v1.WorkloadCapture.WorkloadCaptureMode|null);
+                }
+
+                /** Represents a WorkloadCapture. */
+                class WorkloadCapture implements IWorkloadCapture {
+
+                    /**
+                     * Constructs a new WorkloadCapture.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1.IWorkloadCapture);
+
+                    /** WorkloadCapture workloadId. */
+                    public workloadId: string;
+
+                    /** WorkloadCapture sourceInstance. */
+                    public sourceInstance: string;
+
+                    /** WorkloadCapture workloadCaptureState. */
+                    public workloadCaptureState: (google.cloud.sql.v1.WorkloadCapture.State|keyof typeof google.cloud.sql.v1.WorkloadCapture.State);
+
+                    /** WorkloadCapture startTime. */
+                    public startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture endTime. */
+                    public endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture replayInstance. */
+                    public replayInstance?: (string|null);
+
+                    /** WorkloadCapture retentionDays. */
+                    public retentionDays?: (number|null);
+
+                    /** WorkloadCapture backupId. */
+                    public backupId?: (string|null);
+
+                    /** WorkloadCapture captureMode. */
+                    public captureMode: (google.cloud.sql.v1.WorkloadCapture.WorkloadCaptureMode|keyof typeof google.cloud.sql.v1.WorkloadCapture.WorkloadCaptureMode);
+
+                    /**
+                     * Creates a new WorkloadCapture instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapture instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1.IWorkloadCapture): google.cloud.sql.v1.WorkloadCapture;
+
+                    /**
+                     * Encodes the specified WorkloadCapture message. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapture.verify|verify} messages.
+                     * @param message WorkloadCapture message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1.IWorkloadCapture, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapture message, length delimited. Does not implicitly {@link google.cloud.sql.v1.WorkloadCapture.verify|verify} messages.
+                     * @param message WorkloadCapture message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1.IWorkloadCapture, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapture message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapture
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1.WorkloadCapture;
+
+                    /**
+                     * Decodes a WorkloadCapture message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapture
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1.WorkloadCapture;
+
+                    /**
+                     * Verifies a WorkloadCapture message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapture message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapture
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1.WorkloadCapture;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapture message. Also converts values to other types if specified.
+                     * @param message WorkloadCapture
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1.WorkloadCapture, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapture to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapture
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace WorkloadCapture {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        RUNNING = 1,
+                        COMPLETED = 2,
+                        FAILED = 3,
+                        TERMINATED = 4
+                    }
+
+                    /** WorkloadCaptureMode enum. */
+                    enum WorkloadCaptureMode {
+                        WORKLOAD_CAPTURE_MODE_UNSPECIFIED = 0,
+                        CAPTURE_ONLY = 1,
+                        CAPTURE_AND_LIVE_REPLAY = 2
+                    }
                 }
             }
 
@@ -28787,6 +34448,34 @@ export namespace google {
                     public restart(request: google.cloud.sql.v1beta4.ISqlInstancesRestartRequest): Promise<google.cloud.sql.v1beta4.Operation>;
 
                     /**
+                     * Calls Start.
+                     * @param request SqlInstancesStartRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public start(request: google.cloud.sql.v1beta4.ISqlInstancesStartRequest, callback: google.cloud.sql.v1beta4.SqlInstancesService.StartCallback): void;
+
+                    /**
+                     * Calls Start.
+                     * @param request SqlInstancesStartRequest message or plain object
+                     * @returns Promise
+                     */
+                    public start(request: google.cloud.sql.v1beta4.ISqlInstancesStartRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls Stop.
+                     * @param request SqlInstancesStopRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public stop(request: google.cloud.sql.v1beta4.ISqlInstancesStopRequest, callback: google.cloud.sql.v1beta4.SqlInstancesService.StopCallback): void;
+
+                    /**
+                     * Calls Stop.
+                     * @param request SqlInstancesStopRequest message or plain object
+                     * @returns Promise
+                     */
+                    public stop(request: google.cloud.sql.v1beta4.ISqlInstancesStopRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
                      * Calls RestoreBackup.
                      * @param request SqlInstancesRestoreBackupRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and Operation
@@ -29011,6 +34700,20 @@ export namespace google {
                     public getLatestRecoveryTime(request: google.cloud.sql.v1beta4.ISqlInstancesGetLatestRecoveryTimeRequest): Promise<google.cloud.sql.v1beta4.SqlInstancesGetLatestRecoveryTimeResponse>;
 
                     /**
+                     * Calls ExecuteSqlReadOnly.
+                     * @param request SqlInstancesExecuteSqlReadOnlyRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and SqlInstancesExecuteSqlReadOnlyResponse
+                     */
+                    public executeSqlReadOnly(request: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyRequest, callback: google.cloud.sql.v1beta4.SqlInstancesService.ExecuteSqlReadOnlyCallback): void;
+
+                    /**
+                     * Calls ExecuteSqlReadOnly.
+                     * @param request SqlInstancesExecuteSqlReadOnlyRequest message or plain object
+                     * @returns Promise
+                     */
+                    public executeSqlReadOnly(request: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyRequest): Promise<google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse>;
+
+                    /**
                      * Calls ExecuteSql.
                      * @param request SqlInstancesExecuteSqlRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and SqlInstancesExecuteSqlResponse
@@ -29079,6 +34782,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public pointInTimeRestore(request: google.cloud.sql.v1beta4.ISqlInstancesPointInTimeRestoreRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls ReconcileNetworking.
+                     * @param request SqlInstancesReconcileNetworkingRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public reconcileNetworking(request: google.cloud.sql.v1beta4.ISqlInstancesReconcileNetworkingRequest, callback: google.cloud.sql.v1beta4.SqlInstancesService.ReconcileNetworkingCallback): void;
+
+                    /**
+                     * Calls ReconcileNetworking.
+                     * @param request SqlInstancesReconcileNetworkingRequest message or plain object
+                     * @returns Promise
+                     */
+                    public reconcileNetworking(request: google.cloud.sql.v1beta4.ISqlInstancesReconcileNetworkingRequest): Promise<google.cloud.sql.v1beta4.Operation>;
                 }
 
                 namespace SqlInstancesService {
@@ -29238,6 +34955,20 @@ export namespace google {
                     type RestartCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlInstancesService|start}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StartCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlInstancesService|stop}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StopCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.sql.v1beta4.SqlInstancesService|restoreBackup}.
                      * @param error Error, if any
                      * @param [response] Operation
@@ -29350,6 +35081,13 @@ export namespace google {
                     type GetLatestRecoveryTimeCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.SqlInstancesGetLatestRecoveryTimeResponse) => void;
 
                     /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlInstancesService|executeSqlReadOnly}.
+                     * @param error Error, if any
+                     * @param [response] SqlInstancesExecuteSqlReadOnlyResponse
+                     */
+                    type ExecuteSqlReadOnlyCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse) => void;
+
+                    /**
                      * Callback as used by {@link google.cloud.sql.v1beta4.SqlInstancesService|executeSql}.
                      * @param error Error, if any
                      * @param [response] SqlInstancesExecuteSqlResponse
@@ -29383,6 +35121,13 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type PointInTimeRestoreCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlInstancesService|reconcileNetworking}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type ReconcileNetworkingCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
                 }
 
                 /** Represents a SqlOperationsService */
@@ -29547,6 +35292,48 @@ export namespace google {
                      * @returns Promise
                      */
                     public list(request: google.cloud.sql.v1beta4.ISqlSslCertsListRequest): Promise<google.cloud.sql.v1beta4.SslCertsListResponse>;
+
+                    /**
+                     * Calls UpdateCustomerManagedCertificate.
+                     * @param request UpdateCustomerManagedCertificateRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateCustomerManagedCertificate(request: google.cloud.sql.v1beta4.IUpdateCustomerManagedCertificateRequest, callback: google.cloud.sql.v1beta4.SqlSslCertsService.UpdateCustomerManagedCertificateCallback): void;
+
+                    /**
+                     * Calls UpdateCustomerManagedCertificate.
+                     * @param request UpdateCustomerManagedCertificateRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateCustomerManagedCertificate(request: google.cloud.sql.v1beta4.IUpdateCustomerManagedCertificateRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls DeleteCustomerManagedCertificate.
+                     * @param request DeleteCustomerManagedCertificateRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteCustomerManagedCertificate(request: google.cloud.sql.v1beta4.IDeleteCustomerManagedCertificateRequest, callback: google.cloud.sql.v1beta4.SqlSslCertsService.DeleteCustomerManagedCertificateCallback): void;
+
+                    /**
+                     * Calls DeleteCustomerManagedCertificate.
+                     * @param request DeleteCustomerManagedCertificateRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteCustomerManagedCertificate(request: google.cloud.sql.v1beta4.IDeleteCustomerManagedCertificateRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls ListCustomerManagedCertificates.
+                     * @param request ListCustomerManagedCertificatesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListCustomerManagedCertificatesResponse
+                     */
+                    public listCustomerManagedCertificates(request: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesRequest, callback: google.cloud.sql.v1beta4.SqlSslCertsService.ListCustomerManagedCertificatesCallback): void;
+
+                    /**
+                     * Calls ListCustomerManagedCertificates.
+                     * @param request ListCustomerManagedCertificatesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listCustomerManagedCertificates(request: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesRequest): Promise<google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse>;
                 }
 
                 namespace SqlSslCertsService {
@@ -29578,6 +35365,27 @@ export namespace google {
                      * @param [response] SslCertsListResponse
                      */
                     type ListCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.SslCertsListResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlSslCertsService|updateCustomerManagedCertificate}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateCustomerManagedCertificateCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlSslCertsService|deleteCustomerManagedCertificate}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteCustomerManagedCertificateCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlSslCertsService|listCustomerManagedCertificates}.
+                     * @param error Error, if any
+                     * @param [response] ListCustomerManagedCertificatesResponse
+                     */
+                    type ListCustomerManagedCertificatesCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse) => void;
                 }
 
                 /** Represents a SqlBackupsService */
@@ -31780,6 +37588,442 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an UpdateCustomerManagedCertificateRequest. */
+                interface IUpdateCustomerManagedCertificateRequest {
+
+                    /** UpdateCustomerManagedCertificateRequest instance */
+                    instance?: (string|null);
+
+                    /** UpdateCustomerManagedCertificateRequest project */
+                    project?: (string|null);
+
+                    /** UpdateCustomerManagedCertificateRequest customerManagedCertificateConfig */
+                    customerManagedCertificateConfig?: (google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig|null);
+
+                    /** UpdateCustomerManagedCertificateRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCustomerManagedCertificateRequest allowMissing */
+                    allowMissing?: (boolean|null);
+
+                    /** UpdateCustomerManagedCertificateRequest certificateBundle */
+                    certificateBundle?: (string|null);
+                }
+
+                /** Represents an UpdateCustomerManagedCertificateRequest. */
+                class UpdateCustomerManagedCertificateRequest implements IUpdateCustomerManagedCertificateRequest {
+
+                    /**
+                     * Constructs a new UpdateCustomerManagedCertificateRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IUpdateCustomerManagedCertificateRequest);
+
+                    /** UpdateCustomerManagedCertificateRequest instance. */
+                    public instance: string;
+
+                    /** UpdateCustomerManagedCertificateRequest project. */
+                    public project: string;
+
+                    /** UpdateCustomerManagedCertificateRequest customerManagedCertificateConfig. */
+                    public customerManagedCertificateConfig?: (google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig|null);
+
+                    /** UpdateCustomerManagedCertificateRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateCustomerManagedCertificateRequest allowMissing. */
+                    public allowMissing: boolean;
+
+                    /** UpdateCustomerManagedCertificateRequest certificateBundle. */
+                    public certificateBundle: string;
+
+                    /**
+                     * Creates a new UpdateCustomerManagedCertificateRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateCustomerManagedCertificateRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IUpdateCustomerManagedCertificateRequest): google.cloud.sql.v1beta4.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Encodes the specified UpdateCustomerManagedCertificateRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.UpdateCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message UpdateCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IUpdateCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateCustomerManagedCertificateRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.UpdateCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message UpdateCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IUpdateCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateCustomerManagedCertificateRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Decodes an UpdateCustomerManagedCertificateRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Verifies an UpdateCustomerManagedCertificateRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateCustomerManagedCertificateRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateCustomerManagedCertificateRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.UpdateCustomerManagedCertificateRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateCustomerManagedCertificateRequest message. Also converts values to other types if specified.
+                     * @param message UpdateCustomerManagedCertificateRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.UpdateCustomerManagedCertificateRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateCustomerManagedCertificateRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateCustomerManagedCertificateRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteCustomerManagedCertificateRequest. */
+                interface IDeleteCustomerManagedCertificateRequest {
+
+                    /** DeleteCustomerManagedCertificateRequest instance */
+                    instance?: (string|null);
+
+                    /** DeleteCustomerManagedCertificateRequest project */
+                    project?: (string|null);
+
+                    /** DeleteCustomerManagedCertificateRequest certificateBundle */
+                    certificateBundle?: (string|null);
+                }
+
+                /** Represents a DeleteCustomerManagedCertificateRequest. */
+                class DeleteCustomerManagedCertificateRequest implements IDeleteCustomerManagedCertificateRequest {
+
+                    /**
+                     * Constructs a new DeleteCustomerManagedCertificateRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IDeleteCustomerManagedCertificateRequest);
+
+                    /** DeleteCustomerManagedCertificateRequest instance. */
+                    public instance: string;
+
+                    /** DeleteCustomerManagedCertificateRequest project. */
+                    public project: string;
+
+                    /** DeleteCustomerManagedCertificateRequest certificateBundle. */
+                    public certificateBundle: string;
+
+                    /**
+                     * Creates a new DeleteCustomerManagedCertificateRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteCustomerManagedCertificateRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IDeleteCustomerManagedCertificateRequest): google.cloud.sql.v1beta4.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Encodes the specified DeleteCustomerManagedCertificateRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.DeleteCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message DeleteCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IDeleteCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteCustomerManagedCertificateRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.DeleteCustomerManagedCertificateRequest.verify|verify} messages.
+                     * @param message DeleteCustomerManagedCertificateRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IDeleteCustomerManagedCertificateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteCustomerManagedCertificateRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Decodes a DeleteCustomerManagedCertificateRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteCustomerManagedCertificateRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Verifies a DeleteCustomerManagedCertificateRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteCustomerManagedCertificateRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteCustomerManagedCertificateRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.DeleteCustomerManagedCertificateRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteCustomerManagedCertificateRequest message. Also converts values to other types if specified.
+                     * @param message DeleteCustomerManagedCertificateRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.DeleteCustomerManagedCertificateRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteCustomerManagedCertificateRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteCustomerManagedCertificateRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListCustomerManagedCertificatesRequest. */
+                interface IListCustomerManagedCertificatesRequest {
+
+                    /** ListCustomerManagedCertificatesRequest instance */
+                    instance?: (string|null);
+
+                    /** ListCustomerManagedCertificatesRequest project */
+                    project?: (string|null);
+                }
+
+                /** Represents a ListCustomerManagedCertificatesRequest. */
+                class ListCustomerManagedCertificatesRequest implements IListCustomerManagedCertificatesRequest {
+
+                    /**
+                     * Constructs a new ListCustomerManagedCertificatesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesRequest);
+
+                    /** ListCustomerManagedCertificatesRequest instance. */
+                    public instance: string;
+
+                    /** ListCustomerManagedCertificatesRequest project. */
+                    public project: string;
+
+                    /**
+                     * Creates a new ListCustomerManagedCertificatesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListCustomerManagedCertificatesRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesRequest): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.ListCustomerManagedCertificatesRequest.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.ListCustomerManagedCertificatesRequest.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListCustomerManagedCertificatesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListCustomerManagedCertificatesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Verifies a ListCustomerManagedCertificatesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListCustomerManagedCertificatesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListCustomerManagedCertificatesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesRequest;
+
+                    /**
+                     * Creates a plain object from a ListCustomerManagedCertificatesRequest message. Also converts values to other types if specified.
+                     * @param message ListCustomerManagedCertificatesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.ListCustomerManagedCertificatesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListCustomerManagedCertificatesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListCustomerManagedCertificatesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListCustomerManagedCertificatesResponse. */
+                interface IListCustomerManagedCertificatesResponse {
+
+                    /** ListCustomerManagedCertificatesResponse customerManagedCertificates */
+                    customerManagedCertificates?: (google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig[]|null);
+                }
+
+                /** Represents a ListCustomerManagedCertificatesResponse. */
+                class ListCustomerManagedCertificatesResponse implements IListCustomerManagedCertificatesResponse {
+
+                    /**
+                     * Constructs a new ListCustomerManagedCertificatesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesResponse);
+
+                    /** ListCustomerManagedCertificatesResponse customerManagedCertificates. */
+                    public customerManagedCertificates: google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig[];
+
+                    /**
+                     * Creates a new ListCustomerManagedCertificatesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListCustomerManagedCertificatesResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesResponse): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesResponse message. Does not implicitly {@link google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListCustomerManagedCertificatesResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse.verify|verify} messages.
+                     * @param message ListCustomerManagedCertificatesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IListCustomerManagedCertificatesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListCustomerManagedCertificatesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Decodes a ListCustomerManagedCertificatesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListCustomerManagedCertificatesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Verifies a ListCustomerManagedCertificatesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListCustomerManagedCertificatesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListCustomerManagedCertificatesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse;
+
+                    /**
+                     * Creates a plain object from a ListCustomerManagedCertificatesResponse message. Also converts values to other types if specified.
+                     * @param message ListCustomerManagedCertificatesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.ListCustomerManagedCertificatesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListCustomerManagedCertificatesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListCustomerManagedCertificatesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a SqlInstancesCloneRequest. */
                 interface ISqlInstancesCloneRequest {
 
@@ -33857,6 +40101,224 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SqlInstancesRestartRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlInstancesStartRequest. */
+                interface ISqlInstancesStartRequest {
+
+                    /** SqlInstancesStartRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesStartRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesStartRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesStartRequest. */
+                class SqlInstancesStartRequest implements ISqlInstancesStartRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesStartRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlInstancesStartRequest);
+
+                    /** SqlInstancesStartRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesStartRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesStartRequest location. */
+                    public location: string;
+
+                    /**
+                     * Creates a new SqlInstancesStartRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesStartRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlInstancesStartRequest): google.cloud.sql.v1beta4.SqlInstancesStartRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesStartRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesStartRequest.verify|verify} messages.
+                     * @param message SqlInstancesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlInstancesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesStartRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesStartRequest.verify|verify} messages.
+                     * @param message SqlInstancesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlInstancesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesStartRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlInstancesStartRequest;
+
+                    /**
+                     * Decodes a SqlInstancesStartRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlInstancesStartRequest;
+
+                    /**
+                     * Verifies a SqlInstancesStartRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesStartRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesStartRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlInstancesStartRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesStartRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesStartRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlInstancesStartRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesStartRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesStartRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlInstancesStopRequest. */
+                interface ISqlInstancesStopRequest {
+
+                    /** SqlInstancesStopRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesStopRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesStopRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesStopRequest. */
+                class SqlInstancesStopRequest implements ISqlInstancesStopRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesStopRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlInstancesStopRequest);
+
+                    /** SqlInstancesStopRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesStopRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesStopRequest location. */
+                    public location: string;
+
+                    /**
+                     * Creates a new SqlInstancesStopRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesStopRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlInstancesStopRequest): google.cloud.sql.v1beta4.SqlInstancesStopRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesStopRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesStopRequest.verify|verify} messages.
+                     * @param message SqlInstancesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlInstancesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesStopRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesStopRequest.verify|verify} messages.
+                     * @param message SqlInstancesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlInstancesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesStopRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlInstancesStopRequest;
+
+                    /**
+                     * Decodes a SqlInstancesStopRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlInstancesStopRequest;
+
+                    /**
+                     * Verifies a SqlInstancesStopRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesStopRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesStopRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlInstancesStopRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesStopRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesStopRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlInstancesStopRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesStopRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesStopRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -37076,6 +43538,121 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a SqlInstancesExecuteSqlReadOnlyRequest. */
+                interface ISqlInstancesExecuteSqlReadOnlyRequest {
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest body */
+                    body?: (google.cloud.sql.v1beta4.IExecuteSqlReadOnlyPayload|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesExecuteSqlReadOnlyRequest. */
+                class SqlInstancesExecuteSqlReadOnlyRequest implements ISqlInstancesExecuteSqlReadOnlyRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesExecuteSqlReadOnlyRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyRequest);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest body. */
+                    public body?: (google.cloud.sql.v1beta4.IExecuteSqlReadOnlyPayload|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyRequest location. */
+                    public location: string;
+
+                    /**
+                     * Creates a new SqlInstancesExecuteSqlReadOnlyRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyRequest): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyRequest.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyRequest.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Verifies a SqlInstancesExecuteSqlReadOnlyRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesExecuteSqlReadOnlyRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesExecuteSqlReadOnlyRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesExecuteSqlReadOnlyRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesExecuteSqlReadOnlyRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesExecuteSqlReadOnlyRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesExecuteSqlReadOnlyRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of a SqlInstancesExecuteSqlRequest. */
                 interface ISqlInstancesExecuteSqlRequest {
 
@@ -37397,6 +43974,136 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an ExecuteSqlReadOnlyPayload. */
+                interface IExecuteSqlReadOnlyPayload {
+
+                    /** ExecuteSqlReadOnlyPayload user */
+                    user?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload sqlStatement */
+                    sqlStatement?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload database */
+                    database?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload passwordSecretVersion */
+                    passwordSecretVersion?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload autoIamAuthn */
+                    autoIamAuthn?: (boolean|null);
+
+                    /** ExecuteSqlReadOnlyPayload rowLimit */
+                    rowLimit?: (number|Long|string|null);
+                }
+
+                /** Represents an ExecuteSqlReadOnlyPayload. */
+                class ExecuteSqlReadOnlyPayload implements IExecuteSqlReadOnlyPayload {
+
+                    /**
+                     * Constructs a new ExecuteSqlReadOnlyPayload.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IExecuteSqlReadOnlyPayload);
+
+                    /** ExecuteSqlReadOnlyPayload user. */
+                    public user: string;
+
+                    /** ExecuteSqlReadOnlyPayload sqlStatement. */
+                    public sqlStatement: string;
+
+                    /** ExecuteSqlReadOnlyPayload database. */
+                    public database: string;
+
+                    /** ExecuteSqlReadOnlyPayload passwordSecretVersion. */
+                    public passwordSecretVersion?: (string|null);
+
+                    /** ExecuteSqlReadOnlyPayload autoIamAuthn. */
+                    public autoIamAuthn?: (boolean|null);
+
+                    /** ExecuteSqlReadOnlyPayload rowLimit. */
+                    public rowLimit: (number|Long|string);
+
+                    /** ExecuteSqlReadOnlyPayload userPassword. */
+                    public userPassword?: ("passwordSecretVersion"|"autoIamAuthn");
+
+                    /**
+                     * Creates a new ExecuteSqlReadOnlyPayload instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ExecuteSqlReadOnlyPayload instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IExecuteSqlReadOnlyPayload): google.cloud.sql.v1beta4.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Encodes the specified ExecuteSqlReadOnlyPayload message. Does not implicitly {@link google.cloud.sql.v1beta4.ExecuteSqlReadOnlyPayload.verify|verify} messages.
+                     * @param message ExecuteSqlReadOnlyPayload message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IExecuteSqlReadOnlyPayload, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ExecuteSqlReadOnlyPayload message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.ExecuteSqlReadOnlyPayload.verify|verify} messages.
+                     * @param message ExecuteSqlReadOnlyPayload message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IExecuteSqlReadOnlyPayload, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ExecuteSqlReadOnlyPayload message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ExecuteSqlReadOnlyPayload
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Decodes an ExecuteSqlReadOnlyPayload message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ExecuteSqlReadOnlyPayload
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Verifies an ExecuteSqlReadOnlyPayload message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ExecuteSqlReadOnlyPayload message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ExecuteSqlReadOnlyPayload
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.ExecuteSqlReadOnlyPayload;
+
+                    /**
+                     * Creates a plain object from an ExecuteSqlReadOnlyPayload message. Also converts values to other types if specified.
+                     * @param message ExecuteSqlReadOnlyPayload
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.ExecuteSqlReadOnlyPayload, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ExecuteSqlReadOnlyPayload to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ExecuteSqlReadOnlyPayload
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Properties of an ExecuteSqlPayload. */
                 interface IExecuteSqlPayload {
 
@@ -37547,6 +44254,121 @@ export namespace google {
                         FAIL_PARTIAL_RESULT = 1,
                         ALLOW_PARTIAL_RESULT = 2
                     }
+                }
+
+                /** Properties of a SqlInstancesExecuteSqlReadOnlyResponse. */
+                interface ISqlInstancesExecuteSqlReadOnlyResponse {
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse messages */
+                    messages?: (google.cloud.sql.v1beta4.SqlInstancesExecuteSqlResponse.IMessage[]|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse metadata */
+                    metadata?: (google.cloud.sql.v1beta4.IMetadata|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse results */
+                    results?: (google.cloud.sql.v1beta4.IQueryResult[]|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse status */
+                    status?: (google.rpc.IStatus|null);
+                }
+
+                /** Represents a SqlInstancesExecuteSqlReadOnlyResponse. */
+                class SqlInstancesExecuteSqlReadOnlyResponse implements ISqlInstancesExecuteSqlReadOnlyResponse {
+
+                    /**
+                     * Constructs a new SqlInstancesExecuteSqlReadOnlyResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyResponse);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse messages. */
+                    public messages: google.cloud.sql.v1beta4.SqlInstancesExecuteSqlResponse.IMessage[];
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse metadata. */
+                    public metadata?: (google.cloud.sql.v1beta4.IMetadata|null);
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse results. */
+                    public results: google.cloud.sql.v1beta4.IQueryResult[];
+
+                    /** SqlInstancesExecuteSqlReadOnlyResponse status. */
+                    public status?: (google.rpc.IStatus|null);
+
+                    /**
+                     * Creates a new SqlInstancesExecuteSqlReadOnlyResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyResponse): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyResponse message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesExecuteSqlReadOnlyResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse.verify|verify} messages.
+                     * @param message SqlInstancesExecuteSqlReadOnlyResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlInstancesExecuteSqlReadOnlyResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Decodes a SqlInstancesExecuteSqlReadOnlyResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Verifies a SqlInstancesExecuteSqlReadOnlyResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesExecuteSqlReadOnlyResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesExecuteSqlReadOnlyResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesExecuteSqlReadOnlyResponse message. Also converts values to other types if specified.
+                     * @param message SqlInstancesExecuteSqlReadOnlyResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlInstancesExecuteSqlReadOnlyResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesExecuteSqlReadOnlyResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesExecuteSqlReadOnlyResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of a SqlInstancesExecuteSqlResponse. */
@@ -38715,6 +45537,227 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SqlInstancesPointInTimeRestoreRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlInstancesReconcileNetworkingRequest. */
+                interface ISqlInstancesReconcileNetworkingRequest {
+
+                    /** SqlInstancesReconcileNetworkingRequest instance */
+                    instance?: (string|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest project */
+                    project?: (string|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest pscDns */
+                    pscDns?: (google.cloud.sql.v1beta4.IPscDnsReconcileNetworkingRequest|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest location */
+                    location?: (string|null);
+                }
+
+                /** Represents a SqlInstancesReconcileNetworkingRequest. */
+                class SqlInstancesReconcileNetworkingRequest implements ISqlInstancesReconcileNetworkingRequest {
+
+                    /**
+                     * Constructs a new SqlInstancesReconcileNetworkingRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlInstancesReconcileNetworkingRequest);
+
+                    /** SqlInstancesReconcileNetworkingRequest instance. */
+                    public instance: string;
+
+                    /** SqlInstancesReconcileNetworkingRequest project. */
+                    public project: string;
+
+                    /** SqlInstancesReconcileNetworkingRequest pscDns. */
+                    public pscDns?: (google.cloud.sql.v1beta4.IPscDnsReconcileNetworkingRequest|null);
+
+                    /** SqlInstancesReconcileNetworkingRequest location. */
+                    public location: string;
+
+                    /** SqlInstancesReconcileNetworkingRequest reconcileData. */
+                    public reconcileData?: "pscDns";
+
+                    /**
+                     * Creates a new SqlInstancesReconcileNetworkingRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlInstancesReconcileNetworkingRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlInstancesReconcileNetworkingRequest): google.cloud.sql.v1beta4.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Encodes the specified SqlInstancesReconcileNetworkingRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message SqlInstancesReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlInstancesReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlInstancesReconcileNetworkingRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlInstancesReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message SqlInstancesReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlInstancesReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlInstancesReconcileNetworkingRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlInstancesReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Decodes a SqlInstancesReconcileNetworkingRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlInstancesReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Verifies a SqlInstancesReconcileNetworkingRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlInstancesReconcileNetworkingRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlInstancesReconcileNetworkingRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlInstancesReconcileNetworkingRequest;
+
+                    /**
+                     * Creates a plain object from a SqlInstancesReconcileNetworkingRequest message. Also converts values to other types if specified.
+                     * @param message SqlInstancesReconcileNetworkingRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlInstancesReconcileNetworkingRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlInstancesReconcileNetworkingRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlInstancesReconcileNetworkingRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a PscDnsReconcileNetworkingRequest. */
+                interface IPscDnsReconcileNetworkingRequest {
+
+                    /** PscDnsReconcileNetworkingRequest networks */
+                    networks?: (string[]|null);
+
+                    /** PscDnsReconcileNetworkingRequest force */
+                    force?: (boolean|null);
+                }
+
+                /** Represents a PscDnsReconcileNetworkingRequest. */
+                class PscDnsReconcileNetworkingRequest implements IPscDnsReconcileNetworkingRequest {
+
+                    /**
+                     * Constructs a new PscDnsReconcileNetworkingRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IPscDnsReconcileNetworkingRequest);
+
+                    /** PscDnsReconcileNetworkingRequest networks. */
+                    public networks: string[];
+
+                    /** PscDnsReconcileNetworkingRequest force. */
+                    public force: boolean;
+
+                    /**
+                     * Creates a new PscDnsReconcileNetworkingRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns PscDnsReconcileNetworkingRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IPscDnsReconcileNetworkingRequest): google.cloud.sql.v1beta4.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Encodes the specified PscDnsReconcileNetworkingRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.PscDnsReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message PscDnsReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IPscDnsReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified PscDnsReconcileNetworkingRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.PscDnsReconcileNetworkingRequest.verify|verify} messages.
+                     * @param message PscDnsReconcileNetworkingRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IPscDnsReconcileNetworkingRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a PscDnsReconcileNetworkingRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns PscDnsReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Decodes a PscDnsReconcileNetworkingRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns PscDnsReconcileNetworkingRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Verifies a PscDnsReconcileNetworkingRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a PscDnsReconcileNetworkingRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns PscDnsReconcileNetworkingRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.PscDnsReconcileNetworkingRequest;
+
+                    /**
+                     * Creates a plain object from a PscDnsReconcileNetworkingRequest message. Also converts values to other types if specified.
+                     * @param message PscDnsReconcileNetworkingRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.PscDnsReconcileNetworkingRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this PscDnsReconcileNetworkingRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for PscDnsReconcileNetworkingRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -40905,6 +47948,9 @@ export namespace google {
                     /** DatabaseInstance includeReplicasForMajorVersionUpgrade */
                     includeReplicasForMajorVersionUpgrade?: (google.protobuf.IBoolValue|null);
 
+                    /** DatabaseInstance skipPrecheck */
+                    skipPrecheck?: (google.protobuf.IBoolValue|null);
+
                     /** DatabaseInstance tags */
                     tags?: ({ [k: string]: string }|null);
 
@@ -40917,11 +47963,20 @@ export namespace google {
                     /** DatabaseInstance dnsNames */
                     dnsNames?: (google.cloud.sql.v1beta4.IDnsNameMapping[]|null);
 
+                    /** DatabaseInstance deploymentInfo */
+                    deploymentInfo?: (google.cloud.sql.v1beta4.IBlueGreenDeploymentInfo|null);
+
                     /** DatabaseInstance databaseCenterIntegrationEnabled */
                     databaseCenterIntegrationEnabled?: (google.protobuf.IBoolValue|null);
 
                     /** DatabaseInstance databaseCenterIntegration */
                     databaseCenterIntegration?: (google.cloud.sql.v1beta4.DatabaseInstance.DatabaseCenterIntegration|keyof typeof google.cloud.sql.v1beta4.DatabaseInstance.DatabaseCenterIntegration|null);
+
+                    /** DatabaseInstance workloadReplayConfig */
+                    workloadReplayConfig?: (google.cloud.sql.v1beta4.IWorkloadReplayConfig|null);
+
+                    /** DatabaseInstance workloadCaptureConfig */
+                    workloadCaptureConfig?: (google.cloud.sql.v1beta4.IWorkloadCaptureConfig|null);
                 }
 
                 /** Represents a DatabaseInstance. */
@@ -41074,6 +48129,9 @@ export namespace google {
                     /** DatabaseInstance includeReplicasForMajorVersionUpgrade. */
                     public includeReplicasForMajorVersionUpgrade?: (google.protobuf.IBoolValue|null);
 
+                    /** DatabaseInstance skipPrecheck. */
+                    public skipPrecheck?: (google.protobuf.IBoolValue|null);
+
                     /** DatabaseInstance tags. */
                     public tags: { [k: string]: string };
 
@@ -41086,11 +48144,20 @@ export namespace google {
                     /** DatabaseInstance dnsNames. */
                     public dnsNames: google.cloud.sql.v1beta4.IDnsNameMapping[];
 
+                    /** DatabaseInstance deploymentInfo. */
+                    public deploymentInfo?: (google.cloud.sql.v1beta4.IBlueGreenDeploymentInfo|null);
+
                     /** DatabaseInstance databaseCenterIntegrationEnabled. */
                     public databaseCenterIntegrationEnabled?: (google.protobuf.IBoolValue|null);
 
                     /** DatabaseInstance databaseCenterIntegration. */
                     public databaseCenterIntegration?: (google.cloud.sql.v1beta4.DatabaseInstance.DatabaseCenterIntegration|keyof typeof google.cloud.sql.v1beta4.DatabaseInstance.DatabaseCenterIntegration|null);
+
+                    /** DatabaseInstance workloadReplayConfig. */
+                    public workloadReplayConfig?: (google.cloud.sql.v1beta4.IWorkloadReplayConfig|null);
+
+                    /** DatabaseInstance workloadCaptureConfig. */
+                    public workloadCaptureConfig?: (google.cloud.sql.v1beta4.IWorkloadCaptureConfig|null);
 
                     /**
                      * Creates a new DatabaseInstance instance using the specified properties.
@@ -41667,6 +48734,638 @@ export namespace google {
                         DATABASE_CENTER_INTEGRATION_UNSPECIFIED = 0,
                         ENABLED = 1,
                         DISABLED = 2
+                    }
+                }
+
+                /** Properties of a BlueGreenDeploymentInfo. */
+                interface IBlueGreenDeploymentInfo {
+
+                    /** BlueGreenDeploymentInfo deploymentId */
+                    deploymentId?: (string|null);
+
+                    /** BlueGreenDeploymentInfo source */
+                    source?: (google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ISourceRole|null);
+
+                    /** BlueGreenDeploymentInfo target */
+                    target?: (google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ITargetRole|null);
+
+                    /** BlueGreenDeploymentInfo state */
+                    state?: (google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.State|null);
+                }
+
+                /** Represents a BlueGreenDeploymentInfo. */
+                class BlueGreenDeploymentInfo implements IBlueGreenDeploymentInfo {
+
+                    /**
+                     * Constructs a new BlueGreenDeploymentInfo.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IBlueGreenDeploymentInfo);
+
+                    /** BlueGreenDeploymentInfo deploymentId. */
+                    public deploymentId?: (string|null);
+
+                    /** BlueGreenDeploymentInfo source. */
+                    public source?: (google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ISourceRole|null);
+
+                    /** BlueGreenDeploymentInfo target. */
+                    public target?: (google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ITargetRole|null);
+
+                    /** BlueGreenDeploymentInfo state. */
+                    public state?: (google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.State|null);
+
+                    /** BlueGreenDeploymentInfo roleDetails. */
+                    public roleDetails?: ("source"|"target");
+
+                    /**
+                     * Creates a new BlueGreenDeploymentInfo instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BlueGreenDeploymentInfo instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IBlueGreenDeploymentInfo): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Encodes the specified BlueGreenDeploymentInfo message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.verify|verify} messages.
+                     * @param message BlueGreenDeploymentInfo message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IBlueGreenDeploymentInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BlueGreenDeploymentInfo message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.verify|verify} messages.
+                     * @param message BlueGreenDeploymentInfo message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IBlueGreenDeploymentInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BlueGreenDeploymentInfo message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BlueGreenDeploymentInfo
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Decodes a BlueGreenDeploymentInfo message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BlueGreenDeploymentInfo
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Verifies a BlueGreenDeploymentInfo message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BlueGreenDeploymentInfo message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BlueGreenDeploymentInfo
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo;
+
+                    /**
+                     * Creates a plain object from a BlueGreenDeploymentInfo message. Also converts values to other types if specified.
+                     * @param message BlueGreenDeploymentInfo
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BlueGreenDeploymentInfo to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BlueGreenDeploymentInfo
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace BlueGreenDeploymentInfo {
+
+                    /** Properties of a SourceRole. */
+                    interface ISourceRole {
+
+                        /** SourceRole targetId */
+                        targetId?: (google.cloud.sql.v1beta4.IInstanceReference|null);
+                    }
+
+                    /** Represents a SourceRole. */
+                    class SourceRole implements ISourceRole {
+
+                        /**
+                         * Constructs a new SourceRole.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ISourceRole);
+
+                        /** SourceRole targetId. */
+                        public targetId?: (google.cloud.sql.v1beta4.IInstanceReference|null);
+
+                        /**
+                         * Creates a new SourceRole instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns SourceRole instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ISourceRole): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Encodes the specified SourceRole message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole.verify|verify} messages.
+                         * @param message SourceRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ISourceRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified SourceRole message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole.verify|verify} messages.
+                         * @param message SourceRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ISourceRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a SourceRole message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns SourceRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Decodes a SourceRole message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns SourceRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Verifies a SourceRole message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a SourceRole message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns SourceRole
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole;
+
+                        /**
+                         * Creates a plain object from a SourceRole message. Also converts values to other types if specified.
+                         * @param message SourceRole
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this SourceRole to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for SourceRole
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a TargetRole. */
+                    interface ITargetRole {
+
+                        /** TargetRole sourceId */
+                        sourceId?: (google.cloud.sql.v1beta4.IInstanceReference|null);
+                    }
+
+                    /** Represents a TargetRole. */
+                    class TargetRole implements ITargetRole {
+
+                        /**
+                         * Constructs a new TargetRole.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ITargetRole);
+
+                        /** TargetRole sourceId. */
+                        public sourceId?: (google.cloud.sql.v1beta4.IInstanceReference|null);
+
+                        /**
+                         * Creates a new TargetRole instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns TargetRole instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ITargetRole): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Encodes the specified TargetRole message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole.verify|verify} messages.
+                         * @param message TargetRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ITargetRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified TargetRole message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole.verify|verify} messages.
+                         * @param message TargetRole message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.ITargetRole, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a TargetRole message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns TargetRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Decodes a TargetRole message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns TargetRole
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Verifies a TargetRole message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a TargetRole message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns TargetRole
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole;
+
+                        /**
+                         * Creates a plain object from a TargetRole message. Also converts values to other types if specified.
+                         * @param message TargetRole
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this TargetRole to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for TargetRole
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        PRE_SWITCHOVER = 1,
+                        POST_SWITCHOVER = 2
+                    }
+                }
+
+                /** Properties of a WorkloadReplayConfig. */
+                interface IWorkloadReplayConfig {
+
+                    /** WorkloadReplayConfig workloadId */
+                    workloadId?: (string|null);
+
+                    /** WorkloadReplayConfig sourceInstance */
+                    sourceInstance?: (string|null);
+
+                    /** WorkloadReplayConfig replayMode */
+                    replayMode?: (google.cloud.sql.v1beta4.WorkloadReplayConfig.ReplayMode|keyof typeof google.cloud.sql.v1beta4.WorkloadReplayConfig.ReplayMode|null);
+
+                    /** WorkloadReplayConfig state */
+                    state?: (google.cloud.sql.v1beta4.WorkloadReplayConfig.State|keyof typeof google.cloud.sql.v1beta4.WorkloadReplayConfig.State|null);
+
+                    /** WorkloadReplayConfig startTime */
+                    startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadReplayConfig endTime */
+                    endTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a WorkloadReplayConfig. */
+                class WorkloadReplayConfig implements IWorkloadReplayConfig {
+
+                    /**
+                     * Constructs a new WorkloadReplayConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadReplayConfig);
+
+                    /** WorkloadReplayConfig workloadId. */
+                    public workloadId?: (string|null);
+
+                    /** WorkloadReplayConfig sourceInstance. */
+                    public sourceInstance?: (string|null);
+
+                    /** WorkloadReplayConfig replayMode. */
+                    public replayMode?: (google.cloud.sql.v1beta4.WorkloadReplayConfig.ReplayMode|keyof typeof google.cloud.sql.v1beta4.WorkloadReplayConfig.ReplayMode|null);
+
+                    /** WorkloadReplayConfig state. */
+                    public state?: (google.cloud.sql.v1beta4.WorkloadReplayConfig.State|keyof typeof google.cloud.sql.v1beta4.WorkloadReplayConfig.State|null);
+
+                    /** WorkloadReplayConfig startTime. */
+                    public startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadReplayConfig endTime. */
+                    public endTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new WorkloadReplayConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadReplayConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadReplayConfig): google.cloud.sql.v1beta4.WorkloadReplayConfig;
+
+                    /**
+                     * Encodes the specified WorkloadReplayConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadReplayConfig.verify|verify} messages.
+                     * @param message WorkloadReplayConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadReplayConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadReplayConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadReplayConfig.verify|verify} messages.
+                     * @param message WorkloadReplayConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadReplayConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadReplayConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadReplayConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadReplayConfig;
+
+                    /**
+                     * Decodes a WorkloadReplayConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadReplayConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadReplayConfig;
+
+                    /**
+                     * Verifies a WorkloadReplayConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadReplayConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadReplayConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadReplayConfig;
+
+                    /**
+                     * Creates a plain object from a WorkloadReplayConfig message. Also converts values to other types if specified.
+                     * @param message WorkloadReplayConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadReplayConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadReplayConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadReplayConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace WorkloadReplayConfig {
+
+                    /** ReplayMode enum. */
+                    enum ReplayMode {
+                        REPLAY_MODE_UNSPECIFIED = 0,
+                        LIVE = 1,
+                        OFFLINE = 2
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        RUNNING = 1,
+                        COMPLETED = 2,
+                        FAILED = 3,
+                        TERMINATED = 4
+                    }
+                }
+
+                /** Properties of a WorkloadCaptureConfig. */
+                interface IWorkloadCaptureConfig {
+
+                    /** WorkloadCaptureConfig workloadId */
+                    workloadId?: (string|null);
+
+                    /** WorkloadCaptureConfig captureMode */
+                    captureMode?: (google.cloud.sql.v1beta4.WorkloadCaptureConfig.CaptureMode|keyof typeof google.cloud.sql.v1beta4.WorkloadCaptureConfig.CaptureMode|null);
+
+                    /** WorkloadCaptureConfig state */
+                    state?: (google.cloud.sql.v1beta4.WorkloadCaptureConfig.State|keyof typeof google.cloud.sql.v1beta4.WorkloadCaptureConfig.State|null);
+
+                    /** WorkloadCaptureConfig startTime */
+                    startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig endTime */
+                    endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig replayInstance */
+                    replayInstance?: (string|null);
+
+                    /** WorkloadCaptureConfig retentionDays */
+                    retentionDays?: (number|null);
+
+                    /** WorkloadCaptureConfig backupId */
+                    backupId?: (string|null);
+
+                    /** WorkloadCaptureConfig maxCaptureDuration */
+                    maxCaptureDuration?: (google.protobuf.IDuration|null);
+                }
+
+                /** Represents a WorkloadCaptureConfig. */
+                class WorkloadCaptureConfig implements IWorkloadCaptureConfig {
+
+                    /**
+                     * Constructs a new WorkloadCaptureConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadCaptureConfig);
+
+                    /** WorkloadCaptureConfig workloadId. */
+                    public workloadId?: (string|null);
+
+                    /** WorkloadCaptureConfig captureMode. */
+                    public captureMode?: (google.cloud.sql.v1beta4.WorkloadCaptureConfig.CaptureMode|keyof typeof google.cloud.sql.v1beta4.WorkloadCaptureConfig.CaptureMode|null);
+
+                    /** WorkloadCaptureConfig state. */
+                    public state?: (google.cloud.sql.v1beta4.WorkloadCaptureConfig.State|keyof typeof google.cloud.sql.v1beta4.WorkloadCaptureConfig.State|null);
+
+                    /** WorkloadCaptureConfig startTime. */
+                    public startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig endTime. */
+                    public endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCaptureConfig replayInstance. */
+                    public replayInstance?: (string|null);
+
+                    /** WorkloadCaptureConfig retentionDays. */
+                    public retentionDays?: (number|null);
+
+                    /** WorkloadCaptureConfig backupId. */
+                    public backupId?: (string|null);
+
+                    /** WorkloadCaptureConfig maxCaptureDuration. */
+                    public maxCaptureDuration?: (google.protobuf.IDuration|null);
+
+                    /**
+                     * Creates a new WorkloadCaptureConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCaptureConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadCaptureConfig): google.cloud.sql.v1beta4.WorkloadCaptureConfig;
+
+                    /**
+                     * Encodes the specified WorkloadCaptureConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCaptureConfig.verify|verify} messages.
+                     * @param message WorkloadCaptureConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadCaptureConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCaptureConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCaptureConfig.verify|verify} messages.
+                     * @param message WorkloadCaptureConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadCaptureConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCaptureConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCaptureConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadCaptureConfig;
+
+                    /**
+                     * Decodes a WorkloadCaptureConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCaptureConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadCaptureConfig;
+
+                    /**
+                     * Verifies a WorkloadCaptureConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCaptureConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCaptureConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadCaptureConfig;
+
+                    /**
+                     * Creates a plain object from a WorkloadCaptureConfig message. Also converts values to other types if specified.
+                     * @param message WorkloadCaptureConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadCaptureConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCaptureConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCaptureConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace WorkloadCaptureConfig {
+
+                    /** CaptureMode enum. */
+                    enum CaptureMode {
+                        CAPTURE_MODE_UNSPECIFIED = 0,
+                        CAPTURE_ONLY = 1,
+                        CAPTURE_AND_LIVE_REPLAY = 2
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        RUNNING = 1,
+                        COMPLETED = 2,
+                        FAILED = 3,
+                        TERMINATED = 4
                     }
                 }
 
@@ -46051,6 +53750,9 @@ export namespace google {
 
                     /** InstancesRestoreBackupRequest restoreInstanceClearOverridesFieldNames */
                     restoreInstanceClearOverridesFieldNames?: (string[]|null);
+
+                    /** InstancesRestoreBackupRequest ignoreMaintenanceVersion */
+                    ignoreMaintenanceVersion?: (boolean|null);
                 }
 
                 /** Represents an InstancesRestoreBackupRequest. */
@@ -46076,6 +53778,9 @@ export namespace google {
 
                     /** InstancesRestoreBackupRequest restoreInstanceClearOverridesFieldNames. */
                     public restoreInstanceClearOverridesFieldNames: string[];
+
+                    /** InstancesRestoreBackupRequest ignoreMaintenanceVersion. */
+                    public ignoreMaintenanceVersion: boolean;
 
                     /**
                      * Creates a new InstancesRestoreBackupRequest instance using the specified properties.
@@ -47019,6 +54724,9 @@ export namespace google {
 
                     /** PreCheckMajorVersionUpgradeContext kind */
                     kind?: (string|null);
+
+                    /** PreCheckMajorVersionUpgradeContext maxRuntime */
+                    maxRuntime?: (google.protobuf.IDuration|null);
                 }
 
                 /** Represents a PreCheckMajorVersionUpgradeContext. */
@@ -47038,6 +54746,9 @@ export namespace google {
 
                     /** PreCheckMajorVersionUpgradeContext kind. */
                     public kind: string;
+
+                    /** PreCheckMajorVersionUpgradeContext maxRuntime. */
+                    public maxRuntime?: (google.protobuf.IDuration|null);
 
                     /**
                      * Creates a new PreCheckMajorVersionUpgradeContext instance using the specified properties.
@@ -47506,7 +55217,9 @@ export namespace google {
                         SELECTED_OBJECTS_REFERENCE_UNSELECTED_OBJECTS = 55,
                         PROMPT_DELETE_EXISTING = 56,
                         WILL_DELETE_EXISTING = 57,
-                        PG_DDL_REPLICATION_INSUFFICIENT_PRIVILEGE = 58
+                        PG_DDL_REPLICATION_INSUFFICIENT_PRIVILEGE = 58,
+                        WRITABLE_DESTINATION_REPLICA_RECREATION_DOWNTIME = 59,
+                        WRITABLE_DESTINATION_STORAGE_AUTO_INCREASE_DISABLED = 60
                     }
                 }
 
@@ -48996,6 +56709,15 @@ export namespace google {
 
                     /** DiskEncryptionConfiguration kind */
                     kind?: (string|null);
+
+                    /** DiskEncryptionConfiguration confidentialMode */
+                    confidentialMode?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration cmekSourceLogEncryptionEnforced */
+                    cmekSourceLogEncryptionEnforced?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration autoReencryptConfig */
+                    autoReencryptConfig?: (google.cloud.sql.v1beta4.IAutoReencryptConfig|null);
                 }
 
                 /** Represents a DiskEncryptionConfiguration. */
@@ -49012,6 +56734,15 @@ export namespace google {
 
                     /** DiskEncryptionConfiguration kind. */
                     public kind: string;
+
+                    /** DiskEncryptionConfiguration confidentialMode. */
+                    public confidentialMode?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration cmekSourceLogEncryptionEnforced. */
+                    public cmekSourceLogEncryptionEnforced?: (boolean|null);
+
+                    /** DiskEncryptionConfiguration autoReencryptConfig. */
+                    public autoReencryptConfig?: (google.cloud.sql.v1beta4.IAutoReencryptConfig|null);
 
                     /**
                      * Creates a new DiskEncryptionConfiguration instance using the specified properties.
@@ -49089,6 +56820,112 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AutoReencryptConfig. */
+                interface IAutoReencryptConfig {
+
+                    /** AutoReencryptConfig resources */
+                    resources?: (google.cloud.sql.v1beta4.AutoReencryptConfig.Resource[]|null);
+                }
+
+                /** Represents an AutoReencryptConfig. */
+                class AutoReencryptConfig implements IAutoReencryptConfig {
+
+                    /**
+                     * Constructs a new AutoReencryptConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IAutoReencryptConfig);
+
+                    /** AutoReencryptConfig resources. */
+                    public resources: google.cloud.sql.v1beta4.AutoReencryptConfig.Resource[];
+
+                    /**
+                     * Creates a new AutoReencryptConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AutoReencryptConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IAutoReencryptConfig): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Encodes the specified AutoReencryptConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.AutoReencryptConfig.verify|verify} messages.
+                     * @param message AutoReencryptConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IAutoReencryptConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AutoReencryptConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.AutoReencryptConfig.verify|verify} messages.
+                     * @param message AutoReencryptConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IAutoReencryptConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AutoReencryptConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AutoReencryptConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Decodes an AutoReencryptConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AutoReencryptConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Verifies an AutoReencryptConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AutoReencryptConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AutoReencryptConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.AutoReencryptConfig;
+
+                    /**
+                     * Creates a plain object from an AutoReencryptConfig message. Also converts values to other types if specified.
+                     * @param message AutoReencryptConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.AutoReencryptConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AutoReencryptConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AutoReencryptConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace AutoReencryptConfig {
+
+                    /** Resource enum. */
+                    enum Resource {
+                        RESOURCE_UNSPECIFIED = 0,
+                        INSTANCE = 1
+                    }
                 }
 
                 /** Properties of a DiskEncryptionStatus. */
@@ -49348,6 +57185,18 @@ export namespace google {
                     /** Operation preCheckMajorVersionUpgradeContext */
                     preCheckMajorVersionUpgradeContext?: (google.cloud.sql.v1beta4.IPreCheckMajorVersionUpgradeContext|null);
 
+                    /** Operation startWorkloadCaptureContext */
+                    startWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStartWorkloadCaptureContext|null);
+
+                    /** Operation stopWorkloadCaptureContext */
+                    stopWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStopWorkloadCaptureContext|null);
+
+                    /** Operation startWorkloadReplayContext */
+                    startWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStartWorkloadReplayContext|null);
+
+                    /** Operation stopWorkloadReplayContext */
+                    stopWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStopWorkloadReplayContext|null);
+
                     /** Operation name */
                     name?: (string|null);
 
@@ -49417,6 +57266,18 @@ export namespace google {
 
                     /** Operation preCheckMajorVersionUpgradeContext. */
                     public preCheckMajorVersionUpgradeContext?: (google.cloud.sql.v1beta4.IPreCheckMajorVersionUpgradeContext|null);
+
+                    /** Operation startWorkloadCaptureContext. */
+                    public startWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStartWorkloadCaptureContext|null);
+
+                    /** Operation stopWorkloadCaptureContext. */
+                    public stopWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStopWorkloadCaptureContext|null);
+
+                    /** Operation startWorkloadReplayContext. */
+                    public startWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStartWorkloadReplayContext|null);
+
+                    /** Operation stopWorkloadReplayContext. */
+                    public stopWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStopWorkloadReplayContext|null);
 
                     /** Operation name. */
                     public name: string;
@@ -49571,8 +57432,12 @@ export namespace google {
                         REPAIR_READ_POOL = 52,
                         CREATE_READ_POOL = 53,
                         PRE_CHECK_MAJOR_VERSION_UPGRADE = 54,
+                        CREATE_BLUE_GREEN_DEPLOYMENT = 55,
+                        SWITCHOVER_BLUE_GREEN_DEPLOYMENT = 56,
+                        DELETE_BLUE_GREEN_DEPLOYMENT = 57,
                         SETUP_MIGRATION = 58,
-                        AGENT_SEND_MESSAGE = 59
+                        AGENT_SEND_MESSAGE = 59,
+                        RECONCILE_NETWORKING = 64
                     }
 
                     /** SqlOperationStatus enum. */
@@ -49936,6 +57801,127 @@ export namespace google {
                         COMPLEXITY_UNSPECIFIED = 0,
                         COMPLEXITY_DEFAULT = 1
                     }
+                }
+
+                /** Properties of a SqlServerPasswordValidationPolicy. */
+                interface ISqlServerPasswordValidationPolicy {
+
+                    /** SqlServerPasswordValidationPolicy enablePasswordPolicy */
+                    enablePasswordPolicy?: (google.protobuf.IBoolValue|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumLength */
+                    passwordMinimumLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordHistoryLength */
+                    passwordHistoryLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumAge */
+                    passwordMinimumAge?: (google.protobuf.IDuration|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMaximumAge */
+                    passwordMaximumAge?: (google.protobuf.IDuration|null);
+                }
+
+                /** Represents a SqlServerPasswordValidationPolicy. */
+                class SqlServerPasswordValidationPolicy implements ISqlServerPasswordValidationPolicy {
+
+                    /**
+                     * Constructs a new SqlServerPasswordValidationPolicy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy);
+
+                    /** SqlServerPasswordValidationPolicy enablePasswordPolicy. */
+                    public enablePasswordPolicy?: (google.protobuf.IBoolValue|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumLength. */
+                    public passwordMinimumLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordHistoryLength. */
+                    public passwordHistoryLength?: (google.protobuf.IInt32Value|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMinimumAge. */
+                    public passwordMinimumAge?: (google.protobuf.IDuration|null);
+
+                    /** SqlServerPasswordValidationPolicy passwordMaximumAge. */
+                    public passwordMaximumAge?: (google.protobuf.IDuration|null);
+
+                    /**
+                     * Creates a new SqlServerPasswordValidationPolicy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlServerPasswordValidationPolicy instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Encodes the specified SqlServerPasswordValidationPolicy message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.verify|verify} messages.
+                     * @param message SqlServerPasswordValidationPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlServerPasswordValidationPolicy message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.verify|verify} messages.
+                     * @param message SqlServerPasswordValidationPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlServerPasswordValidationPolicy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlServerPasswordValidationPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Decodes a SqlServerPasswordValidationPolicy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlServerPasswordValidationPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Verifies a SqlServerPasswordValidationPolicy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlServerPasswordValidationPolicy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlServerPasswordValidationPolicy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy;
+
+                    /**
+                     * Creates a plain object from a SqlServerPasswordValidationPolicy message. Also converts values to other types if specified.
+                     * @param message SqlServerPasswordValidationPolicy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlServerPasswordValidationPolicy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlServerPasswordValidationPolicy
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of an OperationsListResponse. */
@@ -50861,6 +58847,12 @@ export namespace google {
                     /** Settings insightsConfig */
                     insightsConfig?: (google.cloud.sql.v1beta4.IInsightsConfig|null);
 
+                    /** Settings msdtcEnabled */
+                    msdtcEnabled?: (boolean|null);
+
+                    /** Settings msdtcRpcAuthMode */
+                    msdtcRpcAuthMode?: (google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode|keyof typeof google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode|null);
+
                     /** Settings passwordValidationPolicy */
                     passwordValidationPolicy?: (google.cloud.sql.v1beta4.IPasswordValidationPolicy|null);
 
@@ -50926,6 +58918,15 @@ export namespace google {
 
                     /** Settings performanceCaptureConfig */
                     performanceCaptureConfig?: (google.cloud.sql.v1beta4.IPerformanceCaptureConfig|null);
+
+                    /** Settings initialUsersConfig */
+                    initialUsersConfig?: (google.cloud.sql.v1beta4.IInitialUsersConfig|null);
+
+                    /** Settings sqlServerPasswordValidationPolicy */
+                    sqlServerPasswordValidationPolicy?: (google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy|null);
+
+                    /** Settings connectTunnelAccess */
+                    connectTunnelAccess?: (google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|keyof typeof google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|null);
                 }
 
                 /** Represents a Settings. */
@@ -51009,6 +59010,12 @@ export namespace google {
                     /** Settings insightsConfig. */
                     public insightsConfig?: (google.cloud.sql.v1beta4.IInsightsConfig|null);
 
+                    /** Settings msdtcEnabled. */
+                    public msdtcEnabled?: (boolean|null);
+
+                    /** Settings msdtcRpcAuthMode. */
+                    public msdtcRpcAuthMode?: (google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode|keyof typeof google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode|null);
+
                     /** Settings passwordValidationPolicy. */
                     public passwordValidationPolicy?: (google.cloud.sql.v1beta4.IPasswordValidationPolicy|null);
 
@@ -51074,6 +59081,15 @@ export namespace google {
 
                     /** Settings performanceCaptureConfig. */
                     public performanceCaptureConfig?: (google.cloud.sql.v1beta4.IPerformanceCaptureConfig|null);
+
+                    /** Settings initialUsersConfig. */
+                    public initialUsersConfig?: (google.cloud.sql.v1beta4.IInitialUsersConfig|null);
+
+                    /** Settings sqlServerPasswordValidationPolicy. */
+                    public sqlServerPasswordValidationPolicy?: (google.cloud.sql.v1beta4.ISqlServerPasswordValidationPolicy|null);
+
+                    /** Settings connectTunnelAccess. */
+                    public connectTunnelAccess?: (google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|keyof typeof google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess|null);
 
                     /**
                      * Creates a new Settings instance using the specified properties.
@@ -51163,6 +59179,14 @@ export namespace google {
                         ON_DEMAND = 3
                     }
 
+                    /** MsdtcRpcAuthMode enum. */
+                    enum MsdtcRpcAuthMode {
+                        MSDTC_RPC_AUTH_MODE_UNSPECIFIED = 0,
+                        ALLOW_ONLY_SECURE_RPC_CALLS = 1,
+                        FALLBACK_TO_UNSECURE_RPC_IF_NECESSARY = 2,
+                        TURN_OFF_RPC_SECURITY = 3
+                    }
+
                     /** Edition enum. */
                     enum Edition {
                         EDITION_UNSPECIFIED = 0,
@@ -51183,6 +59207,13 @@ export namespace google {
                         DATA_API_ACCESS_UNSPECIFIED = 0,
                         DISALLOW_DATA_API = 1,
                         ALLOW_DATA_API = 2
+                    }
+
+                    /** ConnectTunnelAccess enum. */
+                    enum ConnectTunnelAccess {
+                        CONNECT_TUNNEL_ACCESS_UNSPECIFIED = 0,
+                        DISABLED = 1,
+                        ENABLED = 2
                     }
                 }
 
@@ -51710,6 +59741,348 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SslCertDetail
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** CertificateType enum. */
+                enum CertificateType {
+                    CERTIFICATE_TYPE_UNSPECIFIED = 0,
+                    CERTIFICATE_TYPE_PEER_SERVER_CA = 1,
+                    CERTIFICATE_TYPE_PEER_CLIENT_KEY = 2,
+                    CERTIFICATE_TYPE_PEER_CLIENT_CERTIFICATE = 3
+                }
+
+                /** Intent enum. */
+                enum Intent {
+                    INTENT_UNSPECIFIED = 0,
+                    PG_LOGICAL = 1,
+                    NATIVE_REPLICATION = 2
+                }
+
+                /** Properties of a DNSEntry. */
+                interface IDNSEntry {
+
+                    /** DNSEntry dns */
+                    dns?: (string|null);
+
+                    /** DNSEntry ipv4Address */
+                    ipv4Address?: (string|null);
+                }
+
+                /** Represents a DNSEntry. */
+                class DNSEntry implements IDNSEntry {
+
+                    /**
+                     * Constructs a new DNSEntry.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IDNSEntry);
+
+                    /** DNSEntry dns. */
+                    public dns: string;
+
+                    /** DNSEntry ipv4Address. */
+                    public ipv4Address: string;
+
+                    /**
+                     * Creates a new DNSEntry instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DNSEntry instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IDNSEntry): google.cloud.sql.v1beta4.DNSEntry;
+
+                    /**
+                     * Encodes the specified DNSEntry message. Does not implicitly {@link google.cloud.sql.v1beta4.DNSEntry.verify|verify} messages.
+                     * @param message DNSEntry message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IDNSEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DNSEntry message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.DNSEntry.verify|verify} messages.
+                     * @param message DNSEntry message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IDNSEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DNSEntry message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DNSEntry
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.DNSEntry;
+
+                    /**
+                     * Decodes a DNSEntry message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DNSEntry
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.DNSEntry;
+
+                    /**
+                     * Verifies a DNSEntry message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DNSEntry message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DNSEntry
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.DNSEntry;
+
+                    /**
+                     * Creates a plain object from a DNSEntry message. Also converts values to other types if specified.
+                     * @param message DNSEntry
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.DNSEntry, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DNSEntry to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DNSEntry
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CustomerManagedCertificate. */
+                interface ICustomerManagedCertificate {
+
+                    /** CustomerManagedCertificate certificateType */
+                    certificateType?: (google.cloud.sql.v1beta4.CertificateType|keyof typeof google.cloud.sql.v1beta4.CertificateType|null);
+
+                    /** CustomerManagedCertificate content */
+                    content?: (Uint8Array|Buffer|string|null);
+
+                    /** CustomerManagedCertificate filePath */
+                    filePath?: (string|null);
+                }
+
+                /** Represents a CustomerManagedCertificate. */
+                class CustomerManagedCertificate implements ICustomerManagedCertificate {
+
+                    /**
+                     * Constructs a new CustomerManagedCertificate.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ICustomerManagedCertificate);
+
+                    /** CustomerManagedCertificate certificateType. */
+                    public certificateType: (google.cloud.sql.v1beta4.CertificateType|keyof typeof google.cloud.sql.v1beta4.CertificateType);
+
+                    /** CustomerManagedCertificate content. */
+                    public content: (Uint8Array|Buffer|string);
+
+                    /** CustomerManagedCertificate filePath. */
+                    public filePath: string;
+
+                    /**
+                     * Creates a new CustomerManagedCertificate instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CustomerManagedCertificate instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ICustomerManagedCertificate): google.cloud.sql.v1beta4.CustomerManagedCertificate;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificate message. Does not implicitly {@link google.cloud.sql.v1beta4.CustomerManagedCertificate.verify|verify} messages.
+                     * @param message CustomerManagedCertificate message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ICustomerManagedCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificate message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.CustomerManagedCertificate.verify|verify} messages.
+                     * @param message CustomerManagedCertificate message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ICustomerManagedCertificate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CustomerManagedCertificate message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CustomerManagedCertificate
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.CustomerManagedCertificate;
+
+                    /**
+                     * Decodes a CustomerManagedCertificate message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CustomerManagedCertificate
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.CustomerManagedCertificate;
+
+                    /**
+                     * Verifies a CustomerManagedCertificate message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CustomerManagedCertificate message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CustomerManagedCertificate
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.CustomerManagedCertificate;
+
+                    /**
+                     * Creates a plain object from a CustomerManagedCertificate message. Also converts values to other types if specified.
+                     * @param message CustomerManagedCertificate
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.CustomerManagedCertificate, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CustomerManagedCertificate to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CustomerManagedCertificate
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CustomerManagedCertificateConfig. */
+                interface ICustomerManagedCertificateConfig {
+
+                    /** CustomerManagedCertificateConfig bundle */
+                    bundle?: (string|null);
+
+                    /** CustomerManagedCertificateConfig intent */
+                    intent?: (google.cloud.sql.v1beta4.Intent|keyof typeof google.cloud.sql.v1beta4.Intent|null);
+
+                    /** CustomerManagedCertificateConfig primaryDnsRecord */
+                    primaryDnsRecord?: (google.cloud.sql.v1beta4.IDNSEntry|null);
+
+                    /** CustomerManagedCertificateConfig customerManagedCertificates */
+                    customerManagedCertificates?: (google.cloud.sql.v1beta4.ICustomerManagedCertificate[]|null);
+                }
+
+                /** Represents a CustomerManagedCertificateConfig. */
+                class CustomerManagedCertificateConfig implements ICustomerManagedCertificateConfig {
+
+                    /**
+                     * Constructs a new CustomerManagedCertificateConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig);
+
+                    /** CustomerManagedCertificateConfig bundle. */
+                    public bundle: string;
+
+                    /** CustomerManagedCertificateConfig intent. */
+                    public intent: (google.cloud.sql.v1beta4.Intent|keyof typeof google.cloud.sql.v1beta4.Intent);
+
+                    /** CustomerManagedCertificateConfig primaryDnsRecord. */
+                    public primaryDnsRecord?: (google.cloud.sql.v1beta4.IDNSEntry|null);
+
+                    /** CustomerManagedCertificateConfig customerManagedCertificates. */
+                    public customerManagedCertificates: google.cloud.sql.v1beta4.ICustomerManagedCertificate[];
+
+                    /**
+                     * Creates a new CustomerManagedCertificateConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CustomerManagedCertificateConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig): google.cloud.sql.v1beta4.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificateConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.verify|verify} messages.
+                     * @param message CustomerManagedCertificateConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CustomerManagedCertificateConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.verify|verify} messages.
+                     * @param message CustomerManagedCertificateConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ICustomerManagedCertificateConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CustomerManagedCertificateConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CustomerManagedCertificateConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Decodes a CustomerManagedCertificateConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CustomerManagedCertificateConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Verifies a CustomerManagedCertificateConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CustomerManagedCertificateConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CustomerManagedCertificateConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.CustomerManagedCertificateConfig;
+
+                    /**
+                     * Creates a plain object from a CustomerManagedCertificateConfig message. Also converts values to other types if specified.
+                     * @param message CustomerManagedCertificateConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CustomerManagedCertificateConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CustomerManagedCertificateConfig
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -52810,6 +61183,231 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of an InitialUsersConfig. */
+                interface IInitialUsersConfig {
+
+                    /** InitialUsersConfig initialUsers */
+                    initialUsers?: (google.cloud.sql.v1beta4.InitialUsersConfig.IInitialUser[]|null);
+                }
+
+                /** Represents an InitialUsersConfig. */
+                class InitialUsersConfig implements IInitialUsersConfig {
+
+                    /**
+                     * Constructs a new InitialUsersConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IInitialUsersConfig);
+
+                    /** InitialUsersConfig initialUsers. */
+                    public initialUsers: google.cloud.sql.v1beta4.InitialUsersConfig.IInitialUser[];
+
+                    /**
+                     * Creates a new InitialUsersConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns InitialUsersConfig instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IInitialUsersConfig): google.cloud.sql.v1beta4.InitialUsersConfig;
+
+                    /**
+                     * Encodes the specified InitialUsersConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.InitialUsersConfig.verify|verify} messages.
+                     * @param message InitialUsersConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IInitialUsersConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified InitialUsersConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.InitialUsersConfig.verify|verify} messages.
+                     * @param message InitialUsersConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IInitialUsersConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an InitialUsersConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns InitialUsersConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.InitialUsersConfig;
+
+                    /**
+                     * Decodes an InitialUsersConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns InitialUsersConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.InitialUsersConfig;
+
+                    /**
+                     * Verifies an InitialUsersConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an InitialUsersConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns InitialUsersConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.InitialUsersConfig;
+
+                    /**
+                     * Creates a plain object from an InitialUsersConfig message. Also converts values to other types if specified.
+                     * @param message InitialUsersConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.InitialUsersConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this InitialUsersConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for InitialUsersConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace InitialUsersConfig {
+
+                    /** Properties of an InitialUser. */
+                    interface IInitialUser {
+
+                        /** InitialUser name */
+                        name?: (string|null);
+
+                        /** InitialUser type */
+                        type?: (google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType|keyof typeof google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType|null);
+
+                        /** InitialUser roles */
+                        roles?: (string[]|null);
+                    }
+
+                    /** Represents an InitialUser. */
+                    class InitialUser implements IInitialUser {
+
+                        /**
+                         * Constructs a new InitialUser.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1beta4.InitialUsersConfig.IInitialUser);
+
+                        /** InitialUser name. */
+                        public name: string;
+
+                        /** InitialUser type. */
+                        public type: (google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType|keyof typeof google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType);
+
+                        /** InitialUser roles. */
+                        public roles: string[];
+
+                        /**
+                         * Creates a new InitialUser instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns InitialUser instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1beta4.InitialUsersConfig.IInitialUser): google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Encodes the specified InitialUser message. Does not implicitly {@link google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.verify|verify} messages.
+                         * @param message InitialUser message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1beta4.InitialUsersConfig.IInitialUser, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified InitialUser message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.verify|verify} messages.
+                         * @param message InitialUser message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1beta4.InitialUsersConfig.IInitialUser, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an InitialUser message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns InitialUser
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Decodes an InitialUser message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns InitialUser
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Verifies an InitialUser message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an InitialUser message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns InitialUser
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser;
+
+                        /**
+                         * Creates a plain object from an InitialUser message. Also converts values to other types if specified.
+                         * @param message InitialUser
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this InitialUser to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for InitialUser
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace InitialUser {
+
+                        /** SqlUserType enum. */
+                        enum SqlUserType {
+                            BUILT_IN = 0,
+                            CLOUD_IAM_USER = 1,
+                            CLOUD_IAM_SERVICE_ACCOUNT = 2,
+                            CLOUD_IAM_GROUP = 3,
+                            CLOUD_IAM_GROUP_USER = 4,
+                            CLOUD_IAM_GROUP_SERVICE_ACCOUNT = 5,
+                            CLOUD_IAM_WORKFORCE_IDENTITY = 6,
+                            ENTRAID_USER = 7,
+                            ACTIVE_DIRECTORY_USER = 8
+                        }
+                    }
+                }
+
                 /** SqlBackupRunStatus enum. */
                 enum SqlBackupRunStatus {
                     SQL_BACKUP_RUN_STATUS_UNSPECIFIED = 0,
@@ -52861,7 +61459,8 @@ export namespace google {
                     CLOUD_SQL_INSTANCE = 1,
                     ON_PREMISES_INSTANCE = 2,
                     READ_REPLICA_INSTANCE = 3,
-                    READ_POOL_INSTANCE = 5
+                    READ_POOL_INSTANCE = 5,
+                    GREEN_INSTANCE = 7
                 }
 
                 /** Properties of a ConnectionPoolFlags. */
@@ -53555,6 +62154,2167 @@ export namespace google {
                     SQL_FLAG_SCOPE_UNSPECIFIED = 0,
                     SQL_FLAG_SCOPE_DATABASE = 1,
                     SQL_FLAG_SCOPE_CONNECTION_POOL = 2
+                }
+
+                /** Properties of a StartWorkloadCaptureContext. */
+                interface IStartWorkloadCaptureContext {
+
+                    /** StartWorkloadCaptureContext enableLiveReplay */
+                    enableLiveReplay?: (boolean|null);
+
+                    /** StartWorkloadCaptureContext replayInstance */
+                    replayInstance?: (string|null);
+                }
+
+                /** Represents a StartWorkloadCaptureContext. */
+                class StartWorkloadCaptureContext implements IStartWorkloadCaptureContext {
+
+                    /**
+                     * Constructs a new StartWorkloadCaptureContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IStartWorkloadCaptureContext);
+
+                    /** StartWorkloadCaptureContext enableLiveReplay. */
+                    public enableLiveReplay: boolean;
+
+                    /** StartWorkloadCaptureContext replayInstance. */
+                    public replayInstance?: (string|null);
+
+                    /**
+                     * Creates a new StartWorkloadCaptureContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StartWorkloadCaptureContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IStartWorkloadCaptureContext): google.cloud.sql.v1beta4.StartWorkloadCaptureContext;
+
+                    /**
+                     * Encodes the specified StartWorkloadCaptureContext message. Does not implicitly {@link google.cloud.sql.v1beta4.StartWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StartWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IStartWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StartWorkloadCaptureContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.StartWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StartWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IStartWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StartWorkloadCaptureContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StartWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.StartWorkloadCaptureContext;
+
+                    /**
+                     * Decodes a StartWorkloadCaptureContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StartWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.StartWorkloadCaptureContext;
+
+                    /**
+                     * Verifies a StartWorkloadCaptureContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StartWorkloadCaptureContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StartWorkloadCaptureContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.StartWorkloadCaptureContext;
+
+                    /**
+                     * Creates a plain object from a StartWorkloadCaptureContext message. Also converts values to other types if specified.
+                     * @param message StartWorkloadCaptureContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.StartWorkloadCaptureContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StartWorkloadCaptureContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StartWorkloadCaptureContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StopWorkloadCaptureContext. */
+                interface IStopWorkloadCaptureContext {
+
+                    /** StopWorkloadCaptureContext abortLiveReplay */
+                    abortLiveReplay?: (boolean|null);
+                }
+
+                /** Represents a StopWorkloadCaptureContext. */
+                class StopWorkloadCaptureContext implements IStopWorkloadCaptureContext {
+
+                    /**
+                     * Constructs a new StopWorkloadCaptureContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IStopWorkloadCaptureContext);
+
+                    /** StopWorkloadCaptureContext abortLiveReplay. */
+                    public abortLiveReplay: boolean;
+
+                    /**
+                     * Creates a new StopWorkloadCaptureContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StopWorkloadCaptureContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IStopWorkloadCaptureContext): google.cloud.sql.v1beta4.StopWorkloadCaptureContext;
+
+                    /**
+                     * Encodes the specified StopWorkloadCaptureContext message. Does not implicitly {@link google.cloud.sql.v1beta4.StopWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StopWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IStopWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StopWorkloadCaptureContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.StopWorkloadCaptureContext.verify|verify} messages.
+                     * @param message StopWorkloadCaptureContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IStopWorkloadCaptureContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StopWorkloadCaptureContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StopWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.StopWorkloadCaptureContext;
+
+                    /**
+                     * Decodes a StopWorkloadCaptureContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StopWorkloadCaptureContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.StopWorkloadCaptureContext;
+
+                    /**
+                     * Verifies a StopWorkloadCaptureContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StopWorkloadCaptureContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StopWorkloadCaptureContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.StopWorkloadCaptureContext;
+
+                    /**
+                     * Creates a plain object from a StopWorkloadCaptureContext message. Also converts values to other types if specified.
+                     * @param message StopWorkloadCaptureContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.StopWorkloadCaptureContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StopWorkloadCaptureContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StopWorkloadCaptureContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StartWorkloadReplayContext. */
+                interface IStartWorkloadReplayContext {
+
+                    /** StartWorkloadReplayContext replayInstance */
+                    replayInstance?: (string|null);
+
+                    /** StartWorkloadReplayContext workloadId */
+                    workloadId?: (string|null);
+
+                    /** StartWorkloadReplayContext sourceInstance */
+                    sourceInstance?: (string|null);
+                }
+
+                /** Represents a StartWorkloadReplayContext. */
+                class StartWorkloadReplayContext implements IStartWorkloadReplayContext {
+
+                    /**
+                     * Constructs a new StartWorkloadReplayContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IStartWorkloadReplayContext);
+
+                    /** StartWorkloadReplayContext replayInstance. */
+                    public replayInstance: string;
+
+                    /** StartWorkloadReplayContext workloadId. */
+                    public workloadId: string;
+
+                    /** StartWorkloadReplayContext sourceInstance. */
+                    public sourceInstance: string;
+
+                    /**
+                     * Creates a new StartWorkloadReplayContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StartWorkloadReplayContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IStartWorkloadReplayContext): google.cloud.sql.v1beta4.StartWorkloadReplayContext;
+
+                    /**
+                     * Encodes the specified StartWorkloadReplayContext message. Does not implicitly {@link google.cloud.sql.v1beta4.StartWorkloadReplayContext.verify|verify} messages.
+                     * @param message StartWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IStartWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StartWorkloadReplayContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.StartWorkloadReplayContext.verify|verify} messages.
+                     * @param message StartWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IStartWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StartWorkloadReplayContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StartWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.StartWorkloadReplayContext;
+
+                    /**
+                     * Decodes a StartWorkloadReplayContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StartWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.StartWorkloadReplayContext;
+
+                    /**
+                     * Verifies a StartWorkloadReplayContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StartWorkloadReplayContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StartWorkloadReplayContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.StartWorkloadReplayContext;
+
+                    /**
+                     * Creates a plain object from a StartWorkloadReplayContext message. Also converts values to other types if specified.
+                     * @param message StartWorkloadReplayContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.StartWorkloadReplayContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StartWorkloadReplayContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StartWorkloadReplayContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a StopWorkloadReplayContext. */
+                interface IStopWorkloadReplayContext {
+                }
+
+                /** Represents a StopWorkloadReplayContext. */
+                class StopWorkloadReplayContext implements IStopWorkloadReplayContext {
+
+                    /**
+                     * Constructs a new StopWorkloadReplayContext.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IStopWorkloadReplayContext);
+
+                    /**
+                     * Creates a new StopWorkloadReplayContext instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns StopWorkloadReplayContext instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IStopWorkloadReplayContext): google.cloud.sql.v1beta4.StopWorkloadReplayContext;
+
+                    /**
+                     * Encodes the specified StopWorkloadReplayContext message. Does not implicitly {@link google.cloud.sql.v1beta4.StopWorkloadReplayContext.verify|verify} messages.
+                     * @param message StopWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IStopWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified StopWorkloadReplayContext message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.StopWorkloadReplayContext.verify|verify} messages.
+                     * @param message StopWorkloadReplayContext message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IStopWorkloadReplayContext, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a StopWorkloadReplayContext message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns StopWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.StopWorkloadReplayContext;
+
+                    /**
+                     * Decodes a StopWorkloadReplayContext message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns StopWorkloadReplayContext
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.StopWorkloadReplayContext;
+
+                    /**
+                     * Verifies a StopWorkloadReplayContext message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a StopWorkloadReplayContext message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns StopWorkloadReplayContext
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.StopWorkloadReplayContext;
+
+                    /**
+                     * Creates a plain object from a StopWorkloadReplayContext message. Also converts values to other types if specified.
+                     * @param message StopWorkloadReplayContext
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.StopWorkloadReplayContext, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this StopWorkloadReplayContext to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for StopWorkloadReplayContext
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Represents a BlueGreenDeploymentsService */
+                class BlueGreenDeploymentsService extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new BlueGreenDeploymentsService service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new BlueGreenDeploymentsService service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): BlueGreenDeploymentsService;
+
+                    /**
+                     * Calls CreateBlueGreenDeployment.
+                     * @param request CreateBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createBlueGreenDeployment(request: google.cloud.sql.v1beta4.ICreateBlueGreenDeploymentRequest, callback: google.cloud.sql.v1beta4.BlueGreenDeploymentsService.CreateBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls CreateBlueGreenDeployment.
+                     * @param request CreateBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createBlueGreenDeployment(request: google.cloud.sql.v1beta4.ICreateBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls GetBlueGreenDeployment.
+                     * @param request GetBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and BlueGreenDeployment
+                     */
+                    public getBlueGreenDeployment(request: google.cloud.sql.v1beta4.IGetBlueGreenDeploymentRequest, callback: google.cloud.sql.v1beta4.BlueGreenDeploymentsService.GetBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls GetBlueGreenDeployment.
+                     * @param request GetBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getBlueGreenDeployment(request: google.cloud.sql.v1beta4.IGetBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1beta4.BlueGreenDeployment>;
+
+                    /**
+                     * Calls ListBlueGreenDeployments.
+                     * @param request ListBlueGreenDeploymentsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListBlueGreenDeploymentsResponse
+                     */
+                    public listBlueGreenDeployments(request: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsRequest, callback: google.cloud.sql.v1beta4.BlueGreenDeploymentsService.ListBlueGreenDeploymentsCallback): void;
+
+                    /**
+                     * Calls ListBlueGreenDeployments.
+                     * @param request ListBlueGreenDeploymentsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listBlueGreenDeployments(request: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsRequest): Promise<google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse>;
+
+                    /**
+                     * Calls SwitchoverBlueGreenDeployment.
+                     * @param request SwitchoverBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public switchoverBlueGreenDeployment(request: google.cloud.sql.v1beta4.ISwitchoverBlueGreenDeploymentRequest, callback: google.cloud.sql.v1beta4.BlueGreenDeploymentsService.SwitchoverBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls SwitchoverBlueGreenDeployment.
+                     * @param request SwitchoverBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public switchoverBlueGreenDeployment(request: google.cloud.sql.v1beta4.ISwitchoverBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls DeleteBlueGreenDeployment.
+                     * @param request DeleteBlueGreenDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteBlueGreenDeployment(request: google.cloud.sql.v1beta4.IDeleteBlueGreenDeploymentRequest, callback: google.cloud.sql.v1beta4.BlueGreenDeploymentsService.DeleteBlueGreenDeploymentCallback): void;
+
+                    /**
+                     * Calls DeleteBlueGreenDeployment.
+                     * @param request DeleteBlueGreenDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteBlueGreenDeployment(request: google.cloud.sql.v1beta4.IDeleteBlueGreenDeploymentRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+                }
+
+                namespace BlueGreenDeploymentsService {
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.BlueGreenDeploymentsService|createBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.BlueGreenDeploymentsService|getBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] BlueGreenDeployment
+                     */
+                    type GetBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.BlueGreenDeployment) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.BlueGreenDeploymentsService|listBlueGreenDeployments}.
+                     * @param error Error, if any
+                     * @param [response] ListBlueGreenDeploymentsResponse
+                     */
+                    type ListBlueGreenDeploymentsCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.BlueGreenDeploymentsService|switchoverBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type SwitchoverBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.BlueGreenDeploymentsService|deleteBlueGreenDeployment}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteBlueGreenDeploymentCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+                }
+
+                /** Properties of a BlueGreenDeployment. */
+                interface IBlueGreenDeployment {
+
+                    /** BlueGreenDeployment name */
+                    name?: (string|null);
+
+                    /** BlueGreenDeployment description */
+                    description?: (string|null);
+
+                    /** BlueGreenDeployment createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BlueGreenDeployment state */
+                    state?: (google.cloud.sql.v1beta4.BlueGreenDeployment.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.State|null);
+
+                    /** BlueGreenDeployment sourceInstance */
+                    sourceInstance?: (string|null);
+
+                    /** BlueGreenDeployment targetConfig */
+                    targetConfig?: (google.cloud.sql.v1beta4.BlueGreenDeployment.ITargetConfig|null);
+
+                    /** BlueGreenDeployment switchoverTargetInstance */
+                    switchoverTargetInstance?: (string|null);
+
+                    /** BlueGreenDeployment pairedNodes */
+                    pairedNodes?: (google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode[]|null);
+
+                    /** BlueGreenDeployment errorDetail */
+                    errorDetail?: (string|null);
+
+                    /** BlueGreenDeployment deploymentMappings */
+                    deploymentMappings?: (google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode[]|null);
+
+                    /** BlueGreenDeployment deploymentTasks */
+                    deploymentTasks?: (google.cloud.sql.v1beta4.BlueGreenDeployment.IDeploymentTasks|null);
+
+                    /** BlueGreenDeployment requestedConfig */
+                    requestedConfig?: (google.cloud.sql.v1beta4.BlueGreenDeployment.IRequestedConfig|null);
+                }
+
+                /** Represents a BlueGreenDeployment. */
+                class BlueGreenDeployment implements IBlueGreenDeployment {
+
+                    /**
+                     * Constructs a new BlueGreenDeployment.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IBlueGreenDeployment);
+
+                    /** BlueGreenDeployment name. */
+                    public name: string;
+
+                    /** BlueGreenDeployment description. */
+                    public description: string;
+
+                    /** BlueGreenDeployment createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** BlueGreenDeployment state. */
+                    public state: (google.cloud.sql.v1beta4.BlueGreenDeployment.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.State);
+
+                    /** BlueGreenDeployment sourceInstance. */
+                    public sourceInstance: string;
+
+                    /** BlueGreenDeployment targetConfig. */
+                    public targetConfig?: (google.cloud.sql.v1beta4.BlueGreenDeployment.ITargetConfig|null);
+
+                    /** BlueGreenDeployment switchoverTargetInstance. */
+                    public switchoverTargetInstance: string;
+
+                    /** BlueGreenDeployment pairedNodes. */
+                    public pairedNodes: google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode[];
+
+                    /** BlueGreenDeployment errorDetail. */
+                    public errorDetail: string;
+
+                    /** BlueGreenDeployment deploymentMappings. */
+                    public deploymentMappings: google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode[];
+
+                    /** BlueGreenDeployment deploymentTasks. */
+                    public deploymentTasks?: (google.cloud.sql.v1beta4.BlueGreenDeployment.IDeploymentTasks|null);
+
+                    /** BlueGreenDeployment requestedConfig. */
+                    public requestedConfig?: (google.cloud.sql.v1beta4.BlueGreenDeployment.IRequestedConfig|null);
+
+                    /**
+                     * Creates a new BlueGreenDeployment instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns BlueGreenDeployment instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IBlueGreenDeployment): google.cloud.sql.v1beta4.BlueGreenDeployment;
+
+                    /**
+                     * Encodes the specified BlueGreenDeployment message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.verify|verify} messages.
+                     * @param message BlueGreenDeployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IBlueGreenDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified BlueGreenDeployment message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.verify|verify} messages.
+                     * @param message BlueGreenDeployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IBlueGreenDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a BlueGreenDeployment message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns BlueGreenDeployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment;
+
+                    /**
+                     * Decodes a BlueGreenDeployment message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns BlueGreenDeployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment;
+
+                    /**
+                     * Verifies a BlueGreenDeployment message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a BlueGreenDeployment message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns BlueGreenDeployment
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment;
+
+                    /**
+                     * Creates a plain object from a BlueGreenDeployment message. Also converts values to other types if specified.
+                     * @param message BlueGreenDeployment
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this BlueGreenDeployment to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for BlueGreenDeployment
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace BlueGreenDeployment {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        PROVISIONING = 1,
+                        SWITCHOVER_READY = 2,
+                        SWITCHOVER_NOT_READY = 3,
+                        SWITCHOVER_IN_PROGRESS = 4,
+                        SWITCHOVER_COMPLETED = 5,
+                        DELETING = 6
+                    }
+
+                    /** Properties of a TargetConfig. */
+                    interface ITargetConfig {
+
+                        /** TargetConfig databaseVersion */
+                        databaseVersion?: (string|null);
+                    }
+
+                    /** Represents a TargetConfig. */
+                    class TargetConfig implements ITargetConfig {
+
+                        /**
+                         * Constructs a new TargetConfig.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.ITargetConfig);
+
+                        /** TargetConfig databaseVersion. */
+                        public databaseVersion: string;
+
+                        /**
+                         * Creates a new TargetConfig instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns TargetConfig instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.ITargetConfig): google.cloud.sql.v1beta4.BlueGreenDeployment.TargetConfig;
+
+                        /**
+                         * Encodes the specified TargetConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.TargetConfig.verify|verify} messages.
+                         * @param message TargetConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeployment.ITargetConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified TargetConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.TargetConfig.verify|verify} messages.
+                         * @param message TargetConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeployment.ITargetConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a TargetConfig message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns TargetConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment.TargetConfig;
+
+                        /**
+                         * Decodes a TargetConfig message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns TargetConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment.TargetConfig;
+
+                        /**
+                         * Verifies a TargetConfig message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a TargetConfig message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns TargetConfig
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment.TargetConfig;
+
+                        /**
+                         * Creates a plain object from a TargetConfig message. Also converts values to other types if specified.
+                         * @param message TargetConfig
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment.TargetConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this TargetConfig to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for TargetConfig
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a DeploymentTasks. */
+                    interface IDeploymentTasks {
+
+                        /** DeploymentTasks task */
+                        task?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask[]|null);
+                    }
+
+                    /** Represents a DeploymentTasks. */
+                    class DeploymentTasks implements IDeploymentTasks {
+
+                        /**
+                         * Constructs a new DeploymentTasks.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.IDeploymentTasks);
+
+                        /** DeploymentTasks task. */
+                        public task: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask[];
+
+                        /**
+                         * Creates a new DeploymentTasks instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns DeploymentTasks instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.IDeploymentTasks): google.cloud.sql.v1beta4.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Encodes the specified DeploymentTasks message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.DeploymentTasks.verify|verify} messages.
+                         * @param message DeploymentTasks message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeployment.IDeploymentTasks, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified DeploymentTasks message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.DeploymentTasks.verify|verify} messages.
+                         * @param message DeploymentTasks message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeployment.IDeploymentTasks, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a DeploymentTasks message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns DeploymentTasks
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Decodes a DeploymentTasks message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns DeploymentTasks
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Verifies a DeploymentTasks message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a DeploymentTasks message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns DeploymentTasks
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment.DeploymentTasks;
+
+                        /**
+                         * Creates a plain object from a DeploymentTasks message. Also converts values to other types if specified.
+                         * @param message DeploymentTasks
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment.DeploymentTasks, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this DeploymentTasks to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for DeploymentTasks
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a RequestedConfig. */
+                    interface IRequestedConfig {
+
+                        /** RequestedConfig databaseVersion */
+                        databaseVersion?: (string|null);
+                    }
+
+                    /** Represents a RequestedConfig. */
+                    class RequestedConfig implements IRequestedConfig {
+
+                        /**
+                         * Constructs a new RequestedConfig.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.IRequestedConfig);
+
+                        /** RequestedConfig databaseVersion. */
+                        public databaseVersion: string;
+
+                        /**
+                         * Creates a new RequestedConfig instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns RequestedConfig instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.IRequestedConfig): google.cloud.sql.v1beta4.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Encodes the specified RequestedConfig message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.RequestedConfig.verify|verify} messages.
+                         * @param message RequestedConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeployment.IRequestedConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified RequestedConfig message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.RequestedConfig.verify|verify} messages.
+                         * @param message RequestedConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeployment.IRequestedConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a RequestedConfig message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns RequestedConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Decodes a RequestedConfig message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns RequestedConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Verifies a RequestedConfig message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a RequestedConfig message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns RequestedConfig
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment.RequestedConfig;
+
+                        /**
+                         * Creates a plain object from a RequestedConfig message. Also converts values to other types if specified.
+                         * @param message RequestedConfig
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment.RequestedConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this RequestedConfig to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for RequestedConfig
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a SourceTargetPairedNode. */
+                    interface ISourceTargetPairedNode {
+
+                        /** SourceTargetPairedNode source */
+                        source?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode target */
+                        target?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode state */
+                        state?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.State|null);
+
+                        /** SourceTargetPairedNode currentlyServingTraffic */
+                        currentlyServingTraffic?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.CurrentlyServingTraffic|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.CurrentlyServingTraffic|null);
+
+                        /** SourceTargetPairedNode tasks */
+                        tasks?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask[]|null);
+
+                        /** SourceTargetPairedNode diffs */
+                        diffs?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff[]|null);
+                    }
+
+                    /** Represents a SourceTargetPairedNode. */
+                    class SourceTargetPairedNode implements ISourceTargetPairedNode {
+
+                        /**
+                         * Constructs a new SourceTargetPairedNode.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode);
+
+                        /** SourceTargetPairedNode source. */
+                        public source?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode target. */
+                        public target?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo|null);
+
+                        /** SourceTargetPairedNode state. */
+                        public state: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.State);
+
+                        /** SourceTargetPairedNode currentlyServingTraffic. */
+                        public currentlyServingTraffic: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.CurrentlyServingTraffic|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.CurrentlyServingTraffic);
+
+                        /** SourceTargetPairedNode tasks. */
+                        public tasks: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask[];
+
+                        /** SourceTargetPairedNode diffs. */
+                        public diffs: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff[];
+
+                        /**
+                         * Creates a new SourceTargetPairedNode instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns SourceTargetPairedNode instance
+                         */
+                        public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Encodes the specified SourceTargetPairedNode message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.verify|verify} messages.
+                         * @param message SourceTargetPairedNode message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified SourceTargetPairedNode message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.verify|verify} messages.
+                         * @param message SourceTargetPairedNode message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeployment.ISourceTargetPairedNode, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a SourceTargetPairedNode message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns SourceTargetPairedNode
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Decodes a SourceTargetPairedNode message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns SourceTargetPairedNode
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Verifies a SourceTargetPairedNode message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a SourceTargetPairedNode message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns SourceTargetPairedNode
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode;
+
+                        /**
+                         * Creates a plain object from a SourceTargetPairedNode message. Also converts values to other types if specified.
+                         * @param message SourceTargetPairedNode
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this SourceTargetPairedNode to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for SourceTargetPairedNode
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace SourceTargetPairedNode {
+
+                        /** State enum. */
+                        enum State {
+                            STATE_UNSPECIFIED = 0,
+                            PROVISIONING = 1,
+                            PROVISIONED = 2,
+                            UPGRADING = 3,
+                            UPGRADED = 4,
+                            UPGRADE_FAILED = 5,
+                            SWITCHOVER_IN_PROGRESS = 6,
+                            SWITCHOVER_FAILED = 7,
+                            SWITCHOVER_SUCCEEDED = 8,
+                            DELETING = 11
+                        }
+
+                        /** CurrentlyServingTraffic enum. */
+                        enum CurrentlyServingTraffic {
+                            CURRENTLY_SERVING_TRAFFIC_UNSPECIFIED = 0,
+                            SOURCE = 1,
+                            TARGET = 2
+                        }
+
+                        /** Properties of a NodeInfo. */
+                        interface INodeInfo {
+
+                            /** NodeInfo instance */
+                            instance?: (string|null);
+
+                            /** NodeInfo connection */
+                            connection?: (string|null);
+
+                            /** NodeInfo dns */
+                            dns?: (string|null);
+
+                            /** NodeInfo ipMappings */
+                            ipMappings?: (google.cloud.sql.v1beta4.IIpMapping[]|null);
+                        }
+
+                        /** Represents a NodeInfo. */
+                        class NodeInfo implements INodeInfo {
+
+                            /**
+                             * Constructs a new NodeInfo.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo);
+
+                            /** NodeInfo instance. */
+                            public instance: string;
+
+                            /** NodeInfo connection. */
+                            public connection: string;
+
+                            /** NodeInfo dns. */
+                            public dns: string;
+
+                            /** NodeInfo ipMappings. */
+                            public ipMappings: google.cloud.sql.v1beta4.IIpMapping[];
+
+                            /**
+                             * Creates a new NodeInfo instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns NodeInfo instance
+                             */
+                            public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Encodes the specified NodeInfo message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo.verify|verify} messages.
+                             * @param message NodeInfo message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified NodeInfo message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo.verify|verify} messages.
+                             * @param message NodeInfo message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.INodeInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a NodeInfo message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns NodeInfo
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Decodes a NodeInfo message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns NodeInfo
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Verifies a NodeInfo message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a NodeInfo message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns NodeInfo
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo;
+
+                            /**
+                             * Creates a plain object from a NodeInfo message. Also converts values to other types if specified.
+                             * @param message NodeInfo
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.NodeInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this NodeInfo to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for NodeInfo
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** Properties of a DeploymentTask. */
+                        interface IDeploymentTask {
+
+                            /** DeploymentTask type */
+                            type?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type|null);
+
+                            /** DeploymentTask state */
+                            state?: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State|null);
+
+                            /** DeploymentTask startTime */
+                            startTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask endTime */
+                            endTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask errorMessage */
+                            errorMessage?: (string|null);
+                        }
+
+                        /** Represents a DeploymentTask. */
+                        class DeploymentTask implements IDeploymentTask {
+
+                            /**
+                             * Constructs a new DeploymentTask.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask);
+
+                            /** DeploymentTask type. */
+                            public type: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.Type);
+
+                            /** DeploymentTask state. */
+                            public state: (google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State|keyof typeof google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.State);
+
+                            /** DeploymentTask startTime. */
+                            public startTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask endTime. */
+                            public endTime?: (google.protobuf.ITimestamp|null);
+
+                            /** DeploymentTask errorMessage. */
+                            public errorMessage: string;
+
+                            /**
+                             * Creates a new DeploymentTask instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns DeploymentTask instance
+                             */
+                            public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Encodes the specified DeploymentTask message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.verify|verify} messages.
+                             * @param message DeploymentTask message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified DeploymentTask message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask.verify|verify} messages.
+                             * @param message DeploymentTask message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IDeploymentTask, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a DeploymentTask message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns DeploymentTask
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Decodes a DeploymentTask message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns DeploymentTask
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Verifies a DeploymentTask message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a DeploymentTask message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns DeploymentTask
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask;
+
+                            /**
+                             * Creates a plain object from a DeploymentTask message. Also converts values to other types if specified.
+                             * @param message DeploymentTask
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.DeploymentTask, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this DeploymentTask to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for DeploymentTask
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        namespace DeploymentTask {
+
+                            /** Type enum. */
+                            enum Type {
+                                TYPE_UNSPECIFIED = 0,
+                                PROVISION = 1,
+                                UPGRADE = 2,
+                                SWITCHOVER = 3,
+                                DELETE = 4,
+                                POST_SWITCHOVER_OPERATIONS = 5
+                            }
+
+                            /** State enum. */
+                            enum State {
+                                STATE_UNSPECIFIED = 0,
+                                PENDING = 1,
+                                RUNNING = 2,
+                                SUCCEEDED = 3,
+                                FAILED = 4
+                            }
+                        }
+
+                        /** Properties of a ConfigDiff. */
+                        interface IConfigDiff {
+
+                            /** ConfigDiff field */
+                            field?: (string|null);
+
+                            /** ConfigDiff sourceValue */
+                            sourceValue?: (string|null);
+
+                            /** ConfigDiff targetValue */
+                            targetValue?: (string|null);
+                        }
+
+                        /** Represents a ConfigDiff. */
+                        class ConfigDiff implements IConfigDiff {
+
+                            /**
+                             * Constructs a new ConfigDiff.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff);
+
+                            /** ConfigDiff field. */
+                            public field: string;
+
+                            /** ConfigDiff sourceValue. */
+                            public sourceValue: string;
+
+                            /** ConfigDiff targetValue. */
+                            public targetValue: string;
+
+                            /**
+                             * Creates a new ConfigDiff instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns ConfigDiff instance
+                             */
+                            public static create(properties?: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Encodes the specified ConfigDiff message. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff.verify|verify} messages.
+                             * @param message ConfigDiff message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified ConfigDiff message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff.verify|verify} messages.
+                             * @param message ConfigDiff message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.IConfigDiff, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a ConfigDiff message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns ConfigDiff
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Decodes a ConfigDiff message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns ConfigDiff
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Verifies a ConfigDiff message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a ConfigDiff message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns ConfigDiff
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff;
+
+                            /**
+                             * Creates a plain object from a ConfigDiff message. Also converts values to other types if specified.
+                             * @param message ConfigDiff
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.sql.v1beta4.BlueGreenDeployment.SourceTargetPairedNode.ConfigDiff, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this ConfigDiff to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for ConfigDiff
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+                    }
+                }
+
+                /** Properties of a CreateBlueGreenDeploymentRequest. */
+                interface ICreateBlueGreenDeploymentRequest {
+
+                    /** CreateBlueGreenDeploymentRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeploymentId */
+                    blueGreenDeploymentId?: (string|null);
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeployment */
+                    blueGreenDeployment?: (google.cloud.sql.v1beta4.IBlueGreenDeployment|null);
+                }
+
+                /** Represents a CreateBlueGreenDeploymentRequest. */
+                class CreateBlueGreenDeploymentRequest implements ICreateBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new CreateBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ICreateBlueGreenDeploymentRequest);
+
+                    /** CreateBlueGreenDeploymentRequest parent. */
+                    public parent: string;
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeploymentId. */
+                    public blueGreenDeploymentId: string;
+
+                    /** CreateBlueGreenDeploymentRequest blueGreenDeployment. */
+                    public blueGreenDeployment?: (google.cloud.sql.v1beta4.IBlueGreenDeployment|null);
+
+                    /**
+                     * Creates a new CreateBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ICreateBlueGreenDeploymentRequest): google.cloud.sql.v1beta4.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified CreateBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.CreateBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message CreateBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ICreateBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.CreateBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message CreateBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ICreateBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a CreateBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a CreateBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.CreateBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a CreateBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message CreateBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.CreateBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetBlueGreenDeploymentRequest. */
+                interface IGetBlueGreenDeploymentRequest {
+
+                    /** GetBlueGreenDeploymentRequest name */
+                    name?: (string|null);
+
+                    /** GetBlueGreenDeploymentRequest view */
+                    view?: (google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView|keyof typeof google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView|null);
+                }
+
+                /** Represents a GetBlueGreenDeploymentRequest. */
+                class GetBlueGreenDeploymentRequest implements IGetBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new GetBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IGetBlueGreenDeploymentRequest);
+
+                    /** GetBlueGreenDeploymentRequest name. */
+                    public name: string;
+
+                    /** GetBlueGreenDeploymentRequest view. */
+                    public view: (google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView|keyof typeof google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest.BlueGreenDeploymentView);
+
+                    /**
+                     * Creates a new GetBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IGetBlueGreenDeploymentRequest): google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified GetBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message GetBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IGetBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message GetBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IGetBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a GetBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a GetBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a GetBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message GetBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.GetBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace GetBlueGreenDeploymentRequest {
+
+                    /** BlueGreenDeploymentView enum. */
+                    enum BlueGreenDeploymentView {
+                        BLUE_GREEN_DEPLOYMENT_VIEW_UNSPECIFIED = 0,
+                        BASIC = 1,
+                        DETAILED = 2
+                    }
+                }
+
+                /** Properties of a ListBlueGreenDeploymentsRequest. */
+                interface IListBlueGreenDeploymentsRequest {
+
+                    /** ListBlueGreenDeploymentsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListBlueGreenDeploymentsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListBlueGreenDeploymentsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListBlueGreenDeploymentsRequest filter */
+                    filter?: (string|null);
+
+                    /** ListBlueGreenDeploymentsRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListBlueGreenDeploymentsRequest. */
+                class ListBlueGreenDeploymentsRequest implements IListBlueGreenDeploymentsRequest {
+
+                    /**
+                     * Constructs a new ListBlueGreenDeploymentsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsRequest);
+
+                    /** ListBlueGreenDeploymentsRequest parent. */
+                    public parent: string;
+
+                    /** ListBlueGreenDeploymentsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListBlueGreenDeploymentsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListBlueGreenDeploymentsRequest filter. */
+                    public filter: string;
+
+                    /** ListBlueGreenDeploymentsRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListBlueGreenDeploymentsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBlueGreenDeploymentsRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsRequest): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.ListBlueGreenDeploymentsRequest.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.ListBlueGreenDeploymentsRequest.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBlueGreenDeploymentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBlueGreenDeploymentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Verifies a ListBlueGreenDeploymentsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBlueGreenDeploymentsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBlueGreenDeploymentsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsRequest;
+
+                    /**
+                     * Creates a plain object from a ListBlueGreenDeploymentsRequest message. Also converts values to other types if specified.
+                     * @param message ListBlueGreenDeploymentsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.ListBlueGreenDeploymentsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBlueGreenDeploymentsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBlueGreenDeploymentsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SwitchoverBlueGreenDeploymentRequest. */
+                interface ISwitchoverBlueGreenDeploymentRequest {
+
+                    /** SwitchoverBlueGreenDeploymentRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a SwitchoverBlueGreenDeploymentRequest. */
+                class SwitchoverBlueGreenDeploymentRequest implements ISwitchoverBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new SwitchoverBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISwitchoverBlueGreenDeploymentRequest);
+
+                    /** SwitchoverBlueGreenDeploymentRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new SwitchoverBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SwitchoverBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISwitchoverBlueGreenDeploymentRequest): google.cloud.sql.v1beta4.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified SwitchoverBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.SwitchoverBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message SwitchoverBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISwitchoverBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SwitchoverBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SwitchoverBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message SwitchoverBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISwitchoverBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SwitchoverBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SwitchoverBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a SwitchoverBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SwitchoverBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a SwitchoverBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SwitchoverBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SwitchoverBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SwitchoverBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a SwitchoverBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message SwitchoverBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SwitchoverBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SwitchoverBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SwitchoverBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteBlueGreenDeploymentRequest. */
+                interface IDeleteBlueGreenDeploymentRequest {
+
+                    /** DeleteBlueGreenDeploymentRequest name */
+                    name?: (string|null);
+
+                    /** DeleteBlueGreenDeploymentRequest deleteOldSource */
+                    deleteOldSource?: (boolean|null);
+                }
+
+                /** Represents a DeleteBlueGreenDeploymentRequest. */
+                class DeleteBlueGreenDeploymentRequest implements IDeleteBlueGreenDeploymentRequest {
+
+                    /**
+                     * Constructs a new DeleteBlueGreenDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IDeleteBlueGreenDeploymentRequest);
+
+                    /** DeleteBlueGreenDeploymentRequest name. */
+                    public name: string;
+
+                    /** DeleteBlueGreenDeploymentRequest deleteOldSource. */
+                    public deleteOldSource: boolean;
+
+                    /**
+                     * Creates a new DeleteBlueGreenDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteBlueGreenDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IDeleteBlueGreenDeploymentRequest): google.cloud.sql.v1beta4.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Encodes the specified DeleteBlueGreenDeploymentRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.DeleteBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message DeleteBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IDeleteBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteBlueGreenDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.DeleteBlueGreenDeploymentRequest.verify|verify} messages.
+                     * @param message DeleteBlueGreenDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IDeleteBlueGreenDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteBlueGreenDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Decodes a DeleteBlueGreenDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteBlueGreenDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Verifies a DeleteBlueGreenDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteBlueGreenDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteBlueGreenDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.DeleteBlueGreenDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteBlueGreenDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message DeleteBlueGreenDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.DeleteBlueGreenDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteBlueGreenDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteBlueGreenDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListBlueGreenDeploymentsResponse. */
+                interface IListBlueGreenDeploymentsResponse {
+
+                    /** ListBlueGreenDeploymentsResponse blueGreenDeployments */
+                    blueGreenDeployments?: (google.cloud.sql.v1beta4.IBlueGreenDeployment[]|null);
+
+                    /** ListBlueGreenDeploymentsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListBlueGreenDeploymentsResponse. */
+                class ListBlueGreenDeploymentsResponse implements IListBlueGreenDeploymentsResponse {
+
+                    /**
+                     * Constructs a new ListBlueGreenDeploymentsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsResponse);
+
+                    /** ListBlueGreenDeploymentsResponse blueGreenDeployments. */
+                    public blueGreenDeployments: google.cloud.sql.v1beta4.IBlueGreenDeployment[];
+
+                    /** ListBlueGreenDeploymentsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListBlueGreenDeploymentsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListBlueGreenDeploymentsResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsResponse): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsResponse message. Does not implicitly {@link google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListBlueGreenDeploymentsResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse.verify|verify} messages.
+                     * @param message ListBlueGreenDeploymentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IListBlueGreenDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListBlueGreenDeploymentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Decodes a ListBlueGreenDeploymentsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListBlueGreenDeploymentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Verifies a ListBlueGreenDeploymentsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListBlueGreenDeploymentsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListBlueGreenDeploymentsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse;
+
+                    /**
+                     * Creates a plain object from a ListBlueGreenDeploymentsResponse message. Also converts values to other types if specified.
+                     * @param message ListBlueGreenDeploymentsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.ListBlueGreenDeploymentsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListBlueGreenDeploymentsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListBlueGreenDeploymentsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Represents a SqlConnectService */
@@ -54579,6 +65339,9 @@ export namespace google {
 
                     /** StartSession sessionId */
                     sessionId?: (string|null);
+
+                    /** StartSession authenticationType */
+                    authenticationType?: (google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType|keyof typeof google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType|null);
                 }
 
                 /** Represents a StartSession. */
@@ -54598,6 +65361,9 @@ export namespace google {
 
                     /** StartSession sessionId. */
                     public sessionId: string;
+
+                    /** StartSession authenticationType. */
+                    public authenticationType: (google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType|keyof typeof google.cloud.sql.v1beta4.StartSession.DatabaseAuthenticationType);
 
                     /**
                      * Creates a new StartSession instance using the specified properties.
@@ -54675,6 +65441,16 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace StartSession {
+
+                    /** DatabaseAuthenticationType enum. */
+                    enum DatabaseAuthenticationType {
+                        DATABASE_AUTHENTICATION_TYPE_UNSPECIFIED = 0,
+                        PASSWORD = 1,
+                        AUTO_IAM_AUTHENTICATION = 2
+                    }
                 }
 
                 /** Properties of a ContinueSession. */
@@ -56856,7 +67632,8 @@ export namespace google {
                         CLOUD_IAM_GROUP_USER = 4,
                         CLOUD_IAM_GROUP_SERVICE_ACCOUNT = 5,
                         CLOUD_IAM_WORKFORCE_IDENTITY = 6,
-                        ENTRAID_USER = 7
+                        ENTRAID_USER = 7,
+                        ACTIVE_DIRECTORY_USER = 8
                     }
 
                     /** DualPasswordType enum. */
@@ -56883,6 +67660,9 @@ export namespace google {
 
                     /** SqlServerUserDetails serverRoles */
                     serverRoles?: (string[]|null);
+
+                    /** SqlServerUserDetails passwordPolicy */
+                    passwordPolicy?: (google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy|null);
                 }
 
                 /** Represents a SqlServerUserDetails. */
@@ -56899,6 +67679,9 @@ export namespace google {
 
                     /** SqlServerUserDetails serverRoles. */
                     public serverRoles: string[];
+
+                    /** SqlServerUserDetails passwordPolicy. */
+                    public passwordPolicy?: (google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy|null);
 
                     /**
                      * Creates a new SqlServerUserDetails instance using the specified properties.
@@ -56972,6 +67755,109 @@ export namespace google {
 
                     /**
                      * Gets the default type url for SqlServerUserDetails
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlServerUserPasswordPolicy. */
+                interface ISqlServerUserPasswordPolicy {
+
+                    /** SqlServerUserPasswordPolicy checkPolicy */
+                    checkPolicy?: (boolean|null);
+
+                    /** SqlServerUserPasswordPolicy checkExpiry */
+                    checkExpiry?: (boolean|null);
+                }
+
+                /** Represents a SqlServerUserPasswordPolicy. */
+                class SqlServerUserPasswordPolicy implements ISqlServerUserPasswordPolicy {
+
+                    /**
+                     * Constructs a new SqlServerUserPasswordPolicy.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy);
+
+                    /** SqlServerUserPasswordPolicy checkPolicy. */
+                    public checkPolicy?: (boolean|null);
+
+                    /** SqlServerUserPasswordPolicy checkExpiry. */
+                    public checkExpiry?: (boolean|null);
+
+                    /**
+                     * Creates a new SqlServerUserPasswordPolicy instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlServerUserPasswordPolicy instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Encodes the specified SqlServerUserPasswordPolicy message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy.verify|verify} messages.
+                     * @param message SqlServerUserPasswordPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlServerUserPasswordPolicy message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy.verify|verify} messages.
+                     * @param message SqlServerUserPasswordPolicy message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlServerUserPasswordPolicy, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlServerUserPasswordPolicy message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlServerUserPasswordPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Decodes a SqlServerUserPasswordPolicy message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlServerUserPasswordPolicy
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Verifies a SqlServerUserPasswordPolicy message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlServerUserPasswordPolicy message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlServerUserPasswordPolicy
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy;
+
+                    /**
+                     * Creates a plain object from a SqlServerUserPasswordPolicy message. Also converts values to other types if specified.
+                     * @param message SqlServerUserPasswordPolicy
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlServerUserPasswordPolicy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlServerUserPasswordPolicy to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlServerUserPasswordPolicy
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -57085,6 +67971,953 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Represents a SqlWorkloadCapturesService */
+                class SqlWorkloadCapturesService extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new SqlWorkloadCapturesService service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new SqlWorkloadCapturesService service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): SqlWorkloadCapturesService;
+
+                    /**
+                     * Calls Start.
+                     * @param request WorkloadCapturesStartRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public start(request: google.cloud.sql.v1beta4.IWorkloadCapturesStartRequest, callback: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StartCallback): void;
+
+                    /**
+                     * Calls Start.
+                     * @param request WorkloadCapturesStartRequest message or plain object
+                     * @returns Promise
+                     */
+                    public start(request: google.cloud.sql.v1beta4.IWorkloadCapturesStartRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls Stop.
+                     * @param request WorkloadCapturesStopRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public stop(request: google.cloud.sql.v1beta4.IWorkloadCapturesStopRequest, callback: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StopCallback): void;
+
+                    /**
+                     * Calls Stop.
+                     * @param request WorkloadCapturesStopRequest message or plain object
+                     * @returns Promise
+                     */
+                    public stop(request: google.cloud.sql.v1beta4.IWorkloadCapturesStopRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls StartReplay.
+                     * @param request WorkloadCapturesStartReplayRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public startReplay(request: google.cloud.sql.v1beta4.IWorkloadCapturesStartReplayRequest, callback: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StartReplayCallback): void;
+
+                    /**
+                     * Calls StartReplay.
+                     * @param request WorkloadCapturesStartReplayRequest message or plain object
+                     * @returns Promise
+                     */
+                    public startReplay(request: google.cloud.sql.v1beta4.IWorkloadCapturesStartReplayRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls StopReplay.
+                     * @param request WorkloadCapturesStopReplayRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public stopReplay(request: google.cloud.sql.v1beta4.IWorkloadCapturesStopReplayRequest, callback: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StopReplayCallback): void;
+
+                    /**
+                     * Calls StopReplay.
+                     * @param request WorkloadCapturesStopReplayRequest message or plain object
+                     * @returns Promise
+                     */
+                    public stopReplay(request: google.cloud.sql.v1beta4.IWorkloadCapturesStopReplayRequest): Promise<google.cloud.sql.v1beta4.Operation>;
+
+                    /**
+                     * Calls List.
+                     * @param request SqlWorkloadCapturesListRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and WorkloadCapturesListResponse
+                     */
+                    public list(request: google.cloud.sql.v1beta4.ISqlWorkloadCapturesListRequest, callback: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.ListCallback): void;
+
+                    /**
+                     * Calls List.
+                     * @param request SqlWorkloadCapturesListRequest message or plain object
+                     * @returns Promise
+                     */
+                    public list(request: google.cloud.sql.v1beta4.ISqlWorkloadCapturesListRequest): Promise<google.cloud.sql.v1beta4.WorkloadCapturesListResponse>;
+                }
+
+                namespace SqlWorkloadCapturesService {
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlWorkloadCapturesService|start}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StartCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlWorkloadCapturesService|stop}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StopCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlWorkloadCapturesService|startReplay}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StartReplayCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlWorkloadCapturesService|stopReplay}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type StopReplayCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.sql.v1beta4.SqlWorkloadCapturesService|list}.
+                     * @param error Error, if any
+                     * @param [response] WorkloadCapturesListResponse
+                     */
+                    type ListCallback = (error: (Error|null), response?: google.cloud.sql.v1beta4.WorkloadCapturesListResponse) => void;
+                }
+
+                /** Properties of a WorkloadCapturesStartRequest. */
+                interface IWorkloadCapturesStartRequest {
+
+                    /** WorkloadCapturesStartRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStartRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStartRequest startWorkloadCaptureContext */
+                    startWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStartWorkloadCaptureContext|null);
+                }
+
+                /** Represents a WorkloadCapturesStartRequest. */
+                class WorkloadCapturesStartRequest implements IWorkloadCapturesStartRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStartRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStartRequest);
+
+                    /** WorkloadCapturesStartRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStartRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStartRequest startWorkloadCaptureContext. */
+                    public startWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStartWorkloadCaptureContext|null);
+
+                    /**
+                     * Creates a new WorkloadCapturesStartRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStartRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStartRequest): google.cloud.sql.v1beta4.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStartRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadCapturesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStartRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadCapturesStartRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStartRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStartRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStartRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStartRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadCapturesStartRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStartRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStartRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadCapturesStartRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStartRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStartRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesStopRequest. */
+                interface IWorkloadCapturesStopRequest {
+
+                    /** WorkloadCapturesStopRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStopRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStopRequest stopWorkloadCaptureContext */
+                    stopWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStopWorkloadCaptureContext|null);
+                }
+
+                /** Represents a WorkloadCapturesStopRequest. */
+                class WorkloadCapturesStopRequest implements IWorkloadCapturesStopRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStopRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStopRequest);
+
+                    /** WorkloadCapturesStopRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStopRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStopRequest stopWorkloadCaptureContext. */
+                    public stopWorkloadCaptureContext?: (google.cloud.sql.v1beta4.IStopWorkloadCaptureContext|null);
+
+                    /**
+                     * Creates a new WorkloadCapturesStopRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStopRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStopRequest): google.cloud.sql.v1beta4.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStopRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadCapturesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStopRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadCapturesStopRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStopRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStopRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStopRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStopRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadCapturesStopRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStopRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStopRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadCapturesStopRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStopRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStopRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesStartReplayRequest. */
+                interface IWorkloadCapturesStartReplayRequest {
+
+                    /** WorkloadCapturesStartReplayRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStartReplayRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStartReplayRequest startWorkloadReplayContext */
+                    startWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStartWorkloadReplayContext|null);
+
+                    /** WorkloadCapturesStartReplayRequest workloadId */
+                    workloadId?: (string|null);
+                }
+
+                /** Represents a WorkloadCapturesStartReplayRequest. */
+                class WorkloadCapturesStartReplayRequest implements IWorkloadCapturesStartReplayRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStartReplayRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStartReplayRequest);
+
+                    /** WorkloadCapturesStartReplayRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStartReplayRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStartReplayRequest startWorkloadReplayContext. */
+                    public startWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStartWorkloadReplayContext|null);
+
+                    /** WorkloadCapturesStartReplayRequest workloadId. */
+                    public workloadId: string;
+
+                    /**
+                     * Creates a new WorkloadCapturesStartReplayRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStartReplayRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStartReplayRequest): google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartReplayRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadCapturesStartReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStartReplayRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStartReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadCapturesStartReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartReplayRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStartReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStartReplayRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStartReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStartReplayRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStartReplayRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStartReplayRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStartReplayRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStartReplayRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStartReplayRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStartReplayRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesStopReplayRequest. */
+                interface IWorkloadCapturesStopReplayRequest {
+
+                    /** WorkloadCapturesStopReplayRequest project */
+                    project?: (string|null);
+
+                    /** WorkloadCapturesStopReplayRequest instance */
+                    instance?: (string|null);
+
+                    /** WorkloadCapturesStopReplayRequest stopWorkloadReplayContext */
+                    stopWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStopWorkloadReplayContext|null);
+                }
+
+                /** Represents a WorkloadCapturesStopReplayRequest. */
+                class WorkloadCapturesStopReplayRequest implements IWorkloadCapturesStopReplayRequest {
+
+                    /**
+                     * Constructs a new WorkloadCapturesStopReplayRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStopReplayRequest);
+
+                    /** WorkloadCapturesStopReplayRequest project. */
+                    public project: string;
+
+                    /** WorkloadCapturesStopReplayRequest instance. */
+                    public instance: string;
+
+                    /** WorkloadCapturesStopReplayRequest stopWorkloadReplayContext. */
+                    public stopWorkloadReplayContext?: (google.cloud.sql.v1beta4.IStopWorkloadReplayContext|null);
+
+                    /**
+                     * Creates a new WorkloadCapturesStopReplayRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesStopReplayRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesStopReplayRequest): google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopReplayRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadCapturesStopReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesStopReplayRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest.verify|verify} messages.
+                     * @param message WorkloadCapturesStopReplayRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadCapturesStopReplayRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopReplayRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesStopReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Decodes a WorkloadCapturesStopReplayRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesStopReplayRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Verifies a WorkloadCapturesStopReplayRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesStopReplayRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesStopReplayRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesStopReplayRequest message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesStopReplayRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesStopReplayRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesStopReplayRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SqlWorkloadCapturesListRequest. */
+                interface ISqlWorkloadCapturesListRequest {
+
+                    /** SqlWorkloadCapturesListRequest project */
+                    project?: (string|null);
+
+                    /** SqlWorkloadCapturesListRequest instance */
+                    instance?: (string|null);
+                }
+
+                /** Represents a SqlWorkloadCapturesListRequest. */
+                class SqlWorkloadCapturesListRequest implements ISqlWorkloadCapturesListRequest {
+
+                    /**
+                     * Constructs a new SqlWorkloadCapturesListRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.ISqlWorkloadCapturesListRequest);
+
+                    /** SqlWorkloadCapturesListRequest project. */
+                    public project: string;
+
+                    /** SqlWorkloadCapturesListRequest instance. */
+                    public instance: string;
+
+                    /**
+                     * Creates a new SqlWorkloadCapturesListRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SqlWorkloadCapturesListRequest instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.ISqlWorkloadCapturesListRequest): google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Encodes the specified SqlWorkloadCapturesListRequest message. Does not implicitly {@link google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest.verify|verify} messages.
+                     * @param message SqlWorkloadCapturesListRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.ISqlWorkloadCapturesListRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SqlWorkloadCapturesListRequest message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest.verify|verify} messages.
+                     * @param message SqlWorkloadCapturesListRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.ISqlWorkloadCapturesListRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SqlWorkloadCapturesListRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SqlWorkloadCapturesListRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Decodes a SqlWorkloadCapturesListRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SqlWorkloadCapturesListRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Verifies a SqlWorkloadCapturesListRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SqlWorkloadCapturesListRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SqlWorkloadCapturesListRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest;
+
+                    /**
+                     * Creates a plain object from a SqlWorkloadCapturesListRequest message. Also converts values to other types if specified.
+                     * @param message SqlWorkloadCapturesListRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SqlWorkloadCapturesListRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SqlWorkloadCapturesListRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapturesListResponse. */
+                interface IWorkloadCapturesListResponse {
+
+                    /** WorkloadCapturesListResponse workloadCaptures */
+                    workloadCaptures?: (google.cloud.sql.v1beta4.IWorkloadCapture[]|null);
+
+                    /** WorkloadCapturesListResponse kind */
+                    kind?: (string|null);
+                }
+
+                /** Represents a WorkloadCapturesListResponse. */
+                class WorkloadCapturesListResponse implements IWorkloadCapturesListResponse {
+
+                    /**
+                     * Constructs a new WorkloadCapturesListResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesListResponse);
+
+                    /** WorkloadCapturesListResponse workloadCaptures. */
+                    public workloadCaptures: google.cloud.sql.v1beta4.IWorkloadCapture[];
+
+                    /** WorkloadCapturesListResponse kind. */
+                    public kind: string;
+
+                    /**
+                     * Creates a new WorkloadCapturesListResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapturesListResponse instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadCapturesListResponse): google.cloud.sql.v1beta4.WorkloadCapturesListResponse;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesListResponse message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesListResponse.verify|verify} messages.
+                     * @param message WorkloadCapturesListResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadCapturesListResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapturesListResponse message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapturesListResponse.verify|verify} messages.
+                     * @param message WorkloadCapturesListResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadCapturesListResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapturesListResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapturesListResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadCapturesListResponse;
+
+                    /**
+                     * Decodes a WorkloadCapturesListResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapturesListResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadCapturesListResponse;
+
+                    /**
+                     * Verifies a WorkloadCapturesListResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapturesListResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapturesListResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadCapturesListResponse;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapturesListResponse message. Also converts values to other types if specified.
+                     * @param message WorkloadCapturesListResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadCapturesListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapturesListResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapturesListResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a WorkloadCapture. */
+                interface IWorkloadCapture {
+
+                    /** WorkloadCapture workloadId */
+                    workloadId?: (string|null);
+
+                    /** WorkloadCapture sourceInstance */
+                    sourceInstance?: (string|null);
+
+                    /** WorkloadCapture workloadCaptureState */
+                    workloadCaptureState?: (google.cloud.sql.v1beta4.WorkloadCapture.State|keyof typeof google.cloud.sql.v1beta4.WorkloadCapture.State|null);
+
+                    /** WorkloadCapture startTime */
+                    startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture endTime */
+                    endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture replayInstance */
+                    replayInstance?: (string|null);
+
+                    /** WorkloadCapture retentionDays */
+                    retentionDays?: (number|null);
+
+                    /** WorkloadCapture backupId */
+                    backupId?: (string|null);
+
+                    /** WorkloadCapture maxCaptureDuration */
+                    maxCaptureDuration?: (google.protobuf.IDuration|null);
+
+                    /** WorkloadCapture captureMode */
+                    captureMode?: (google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode|keyof typeof google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode|null);
+                }
+
+                /** Represents a WorkloadCapture. */
+                class WorkloadCapture implements IWorkloadCapture {
+
+                    /**
+                     * Constructs a new WorkloadCapture.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.sql.v1beta4.IWorkloadCapture);
+
+                    /** WorkloadCapture workloadId. */
+                    public workloadId: string;
+
+                    /** WorkloadCapture sourceInstance. */
+                    public sourceInstance: string;
+
+                    /** WorkloadCapture workloadCaptureState. */
+                    public workloadCaptureState: (google.cloud.sql.v1beta4.WorkloadCapture.State|keyof typeof google.cloud.sql.v1beta4.WorkloadCapture.State);
+
+                    /** WorkloadCapture startTime. */
+                    public startTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture endTime. */
+                    public endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** WorkloadCapture replayInstance. */
+                    public replayInstance?: (string|null);
+
+                    /** WorkloadCapture retentionDays. */
+                    public retentionDays?: (number|null);
+
+                    /** WorkloadCapture backupId. */
+                    public backupId?: (string|null);
+
+                    /** WorkloadCapture maxCaptureDuration. */
+                    public maxCaptureDuration?: (google.protobuf.IDuration|null);
+
+                    /** WorkloadCapture captureMode. */
+                    public captureMode: (google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode|keyof typeof google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode);
+
+                    /**
+                     * Creates a new WorkloadCapture instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns WorkloadCapture instance
+                     */
+                    public static create(properties?: google.cloud.sql.v1beta4.IWorkloadCapture): google.cloud.sql.v1beta4.WorkloadCapture;
+
+                    /**
+                     * Encodes the specified WorkloadCapture message. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapture.verify|verify} messages.
+                     * @param message WorkloadCapture message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.sql.v1beta4.IWorkloadCapture, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified WorkloadCapture message, length delimited. Does not implicitly {@link google.cloud.sql.v1beta4.WorkloadCapture.verify|verify} messages.
+                     * @param message WorkloadCapture message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.sql.v1beta4.IWorkloadCapture, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a WorkloadCapture message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns WorkloadCapture
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.sql.v1beta4.WorkloadCapture;
+
+                    /**
+                     * Decodes a WorkloadCapture message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns WorkloadCapture
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.sql.v1beta4.WorkloadCapture;
+
+                    /**
+                     * Verifies a WorkloadCapture message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a WorkloadCapture message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns WorkloadCapture
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.sql.v1beta4.WorkloadCapture;
+
+                    /**
+                     * Creates a plain object from a WorkloadCapture message. Also converts values to other types if specified.
+                     * @param message WorkloadCapture
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.sql.v1beta4.WorkloadCapture, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this WorkloadCapture to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for WorkloadCapture
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace WorkloadCapture {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        RUNNING = 1,
+                        COMPLETED = 2,
+                        FAILED = 3,
+                        TERMINATED = 4
+                    }
+
+                    /** WorkloadCaptureMode enum. */
+                    enum WorkloadCaptureMode {
+                        WORKLOAD_CAPTURE_MODE_UNSPECIFIED = 0,
+                        CAPTURE_ONLY = 1,
+                        CAPTURE_AND_LIVE_REPLAY = 2
+                    }
                 }
             }
         }

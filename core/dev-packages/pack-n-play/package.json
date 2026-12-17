@@ -1,7 +1,7 @@
 {
   "name": "pack-n-play",
   "description": "Ensure your library installs and compiles",
-  "version": "5.2.0",
+  "version": "5.4.0",
   "author": "Google LLC",
   "license": "Apache-2.0",
   "repository": {
@@ -49,7 +49,7 @@
     "execa": "^5.0.0",
     "npm-packlist": "^9.0.0",
     "once": "^1.4.0",
-    "tar": "^7.4.3",
+    "tar": "^8.0.2",
     "tmp": "^0.2.3"
   },
   "engines": {

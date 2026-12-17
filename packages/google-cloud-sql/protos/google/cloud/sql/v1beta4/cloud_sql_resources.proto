@@ -45,9 +45,25 @@ option (google.api.resource_definition) = {
   pattern: "projects/{project}/instances/{instance}"
 };
 option (google.api.resource_definition) = {
+  type: "cloudsql.googleapis.com/CustomerManagedCertificate"
+  pattern: "projects/{project}/instances/{instance}/customerManagedCertificates/{certificate_bundle}"
+};
+option (google.api.resource_definition) = {
   type: "secretmanager.googleapis.com/SecretVersion"
   pattern: "projects/{project}/secrets/{secret}/versions/{secret_version}"
   pattern: "projects/{project}/locations/{location}/secrets/{secret}/versions/{secret_version}"
+};
+option (google.api.resource_definition) = {
+  type: "cloudkms.googleapis.com/CryptoKey"
+  pattern: "projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}"
+};
+option (google.api.resource_definition) = {
+  type: "cloudkms.googleapis.com/CryptoKeyVersion"
+  pattern: "projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{crypto_key_version}"
+};
+option (google.api.resource_definition) = {
+  type: "compute.googleapis.com/NetworkAttachment"
+  pattern: "projects/{project}/regions/{region}/networkAttachments/{network_attachment}"
 };
 
 // An entry for an Access Control list.
@@ -367,11 +383,21 @@ message Backup {
 
   // Output only. This output contains the encryption configuration for a backup
   // and the resource name of the KMS key for disk encryption.
-  string kms_key = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string kms_key = 11 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {
+      type: "cloudkms.googleapis.com/CryptoKey"
+    }
+  ];
 
   // Output only. This output contains the encryption status for a backup and
   // the version of the KMS key that's used to encrypt the Cloud SQL instance.
-  string kms_key_version = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string kms_key_version = 12 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {
+      type: "cloudkms.googleapis.com/CryptoKeyVersion"
+    }
+  ];
 
   // Output only. Specifies the kind of backup, PHYSICAL or DEFAULT_SNAPSHOT.
   SqlBackupKind backup_kind = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
@@ -974,6 +1000,13 @@ message DatabaseInstance {
       include_replicas_for_major_version_upgrade = 59
       [(google.api.field_behavior) = INPUT_ONLY];
 
+  // Optional. Input only. Determines whether the precheck step is skipped
+  // during a major version upgrade.
+  optional google.protobuf.BoolValue skip_precheck = 77 [
+    (google.api.field_behavior) = INPUT_ONLY,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
   // Optional. Input only. Immutable. Tag keys and tag values that are bound to
   // this instance. You must represent each item in the map as:
   // `"<tag-key-namespaced-name>" : "<tag-value-short-name>"`.
@@ -1004,6 +1037,11 @@ message DatabaseInstance {
   repeated DnsNameMapping dns_names = 67
       [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Output only. Deployment info for the instance. This is set if the instance
+  // is currently part of any blue-green setup.
+  optional BlueGreenDeploymentInfo deployment_info = 73
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // Optional. If true, instance metadata is sent to the Database Center. If
   // false, instance metadata is not sent to the Database Center.
   google.protobuf.BoolValue database_center_integration_enabled = 72
@@ -1013,6 +1051,205 @@ message DatabaseInstance {
   // When unspecified, Database Center integration is enabled by default.
   optional DatabaseCenterIntegration database_center_integration = 76
       [(google.api.field_behavior) = OPTIONAL];
+
+  // Output only. The workload replay configuration for this instance. This
+  // field is set only for workload replay instances.
+  WorkloadReplayConfig workload_replay_config = 79
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The workload capture configuration for this instance. This
+  // field is set only when an active workload capture is present on the
+  // instance.
+  WorkloadCaptureConfig workload_capture_config = 80
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Blue-green deployment metadata for a database instance. In a blue-green
+// deployment, we maintain two environments, one of which is live.
+// This message contains details about the blue-green deployment.
+message BlueGreenDeploymentInfo {
+  // The source instance for the Blue-Green deployment.
+  message SourceRole {
+    // Output only. The target instance paired with this source instance in a
+    // blue-green deployment.
+    optional InstanceReference target_id = 1
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+
+  // The target instance for the Blue-Green deployment.
+  message TargetRole {
+    // Output only. The source instance paired with this target instance in a
+    // blue-green deployment.
+    optional InstanceReference source_id = 1
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+
+  // The state of blue-green-deployment for UI tags
+  enum State {
+    // The state of the deployment is unknown.
+    STATE_UNSPECIFIED = 0;
+
+    // The deployment is pre-switchover.
+    PRE_SWITCHOVER = 1;
+
+    // The deployment is post-switchover.
+    POST_SWITCHOVER = 2;
+  }
+
+  // Output only. The resource ID of the blue-green deployment.
+  optional string deployment_id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The role of the instance in the blue-green deployment.
+  oneof role_details {
+    // Output only. The source instance for the Blue-Green deployment.
+    SourceRole source = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. The target instance for the Blue-Green deployment.
+    TargetRole target = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+
+  // Output only. The current state of blue-green-deployment for UI tags
+  optional State state = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The workload replay configuration for a Cloud SQL replay instance.
+message WorkloadReplayConfig {
+  // The mode of workload replay.
+  enum ReplayMode {
+    // Default value. This value is unused.
+    REPLAY_MODE_UNSPECIFIED = 0;
+
+    // Live workload replay mode.
+    LIVE = 1;
+
+    // Offline (delayed) workload replay mode.
+    OFFLINE = 2;
+  }
+
+  // The state of the workload replay.
+  enum State {
+    // Default value. This value is unused.
+    STATE_UNSPECIFIED = 0;
+
+    // Workload replay is currently running.
+    RUNNING = 1;
+
+    // Workload replay completed successfully. Cloud SQL sets this state when
+    // all captured workload files finish replaying or when you explicitly
+    // stop the replay.
+    COMPLETED = 2;
+
+    // Workload replay failed.
+    FAILED = 3;
+
+    // Workload replay was terminated automatically. Cloud SQL sets this state
+    // when it automatically stops the replay because of a conflicting
+    // operation.
+    TERMINATED = 4;
+  }
+
+  // Output only. The ID of the captured workload being replayed.
+  optional string workload_id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The name of the source instance, excluding the project ID,
+  // where the workload was captured.
+  optional string source_instance = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {
+      type: "cloudsql.googleapis.com/Instance"
+    }
+  ];
+
+  // Output only. The mode of the workload replay.
+  optional ReplayMode replay_mode = 3
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The state of the workload replay.
+  optional State state = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The start time of the workload replay.
+  google.protobuf.Timestamp start_time = 5
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The end time of the workload replay. This field is unset while
+  // the replay is running.
+  google.protobuf.Timestamp end_time = 6
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The workload capture configuration for a Cloud SQL primary instance.
+message WorkloadCaptureConfig {
+  // The mode of workload capture.
+  enum CaptureMode {
+    // Default value. This value is unused.
+    CAPTURE_MODE_UNSPECIFIED = 0;
+
+    // Captures the workload on the primary instance without live replay.
+    CAPTURE_ONLY = 1;
+
+    // Captures the workload and simultaneously replays it on a live replay
+    // instance.
+    CAPTURE_AND_LIVE_REPLAY = 2;
+  }
+
+  // The state of the workload capture.
+  enum State {
+    // Default value. This value is unused.
+    STATE_UNSPECIFIED = 0;
+
+    // Workload capture is currently running.
+    RUNNING = 1;
+
+    // Workload capture completed successfully. Cloud SQL sets this state when
+    // you explicitly stop the capture.
+    COMPLETED = 2;
+
+    // Workload capture failed.
+    FAILED = 3;
+
+    // Workload capture was terminated automatically. Cloud SQL sets this state
+    // when it automatically stops the capture because of a conflicting
+    // operation or because the capture reached its maximum duration.
+    TERMINATED = 4;
+  }
+
+  // Output only. The ID of the captured workload.
+  optional string workload_id = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The mode of the workload capture.
+  optional CaptureMode capture_mode = 2
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The state of the workload capture.
+  optional State state = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The start time of the workload capture.
+  google.protobuf.Timestamp start_time = 4
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The end time of the workload capture. This field is unset
+  // while the capture is running.
+  google.protobuf.Timestamp end_time = 5
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The name of the replay instance, excluding the project ID, if
+  // live replay is enabled.
+  optional string replay_instance = 6 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.resource_reference) = {
+      type: "cloudsql.googleapis.com/Instance"
+    }
+  ];
+
+  // Output only. The retention period in days for the captured workload.
+  optional int32 retention_days = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The base backup ID associated with the workload capture.
+  optional string backup_id = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The maximum duration for this workload capture.
+  google.protobuf.Duration max_capture_duration = 13
+      [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // DNS metadata.
@@ -1821,6 +2058,11 @@ message InstancesRestoreBackupRequest {
   // With the difference that these fields are cleared in the settings.
   repeated string restore_instance_clear_overrides_field_names = 5
       [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. If true, the restore operation proceeds even if the target
+  // instance's maintenance version is older than the source instance's
+  // maintenance version.
+  bool ignore_maintenance_version = 6 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Rotate Server CA request.
@@ -1870,10 +2112,13 @@ message PointInTimeRestoreContext {
   // Target instance name.
   optional string target_instance = 3;
 
-  // Optional. The resource link for the VPC network from which the Cloud SQL
-  // instance is accessible for private IP. For example,
-  // `/projects/myProject/global/networks/default`.
-  optional string private_network = 4 [(google.api.field_behavior) = OPTIONAL];
+  // Optional. The resource name for the VPC network that your Cloud SQL
+  // instance uses for private IP connectivity. For example:
+  // `projects/myProject/global/networks/default`.
+  optional string private_network = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = { type: "compute.googleapis.com/Network" }
+  ];
 
   // Optional. The name of the allocated IP range for the internal IP Cloud SQL
   // instance. For example: "google-managed-services-default". If you set this,
@@ -1959,6 +2204,10 @@ message PreCheckMajorVersionUpgradeContext {
 
   // Optional. This is always `sql#preCheckMajorVersionUpgradeContext`.
   string kind = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The maximum allowed runtime for the precheck operation.
+  optional google.protobuf.Duration max_runtime = 4
+      [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Instance get disk shrink config response.
@@ -2195,6 +2444,15 @@ message SqlExternalSyncSettingError {
     // The replication user is missing specific privileges to setup DDL
     // replication. (e.g. CREATE EVENT TRIGGER, CREATE SCHEMA) for PostgreSQL.
     PG_DDL_REPLICATION_INSUFFICIENT_PRIVILEGE = 58;
+
+    // Read replicas of the Writable Destination instance will be recreated
+    // after external synchronization is complete, causing downtime on read
+    // replicas.
+    WRITABLE_DESTINATION_REPLICA_RECREATION_DOWNTIME = 59;
+
+    // A warning that disk storage auto increase is disabled on the destination
+    // instance for a Writable Destination migration.
+    WRITABLE_DESTINATION_STORAGE_AUTO_INCREASE_DISABLED = 60;
   }
 
   // Can be `sql#externalSyncSettingError` or
@@ -2287,10 +2545,10 @@ message IpConfiguration {
   // Whether the instance is assigned a public IP address or not.
   google.protobuf.BoolValue ipv4_enabled = 1;
 
-  // The resource link for the VPC network from which the Cloud SQL instance is
-  // accessible for private IP. For example,
-  // `/projects/myProject/global/networks/default`. This setting can
-  // be updated, but it cannot be removed after it is set.
+  // The resource name for the VPC network that your Cloud SQL instance uses
+  // for private IP connectivity. For example:
+  // `projects/myProject/global/networks/default`. After you set this field,
+  // you can update it, but you can't remove it.
   string private_network = 2;
 
   // Use `ssl_mode` instead.
@@ -2391,9 +2649,14 @@ message PscConfig {
 
   // Optional. The network attachment of the consumer network that the
   // Private Service Connect enabled Cloud SQL instance is
-  // authorized to connect via PSC interface.
+  // authorized to connect using the PSC interface.
   // format: projects/PROJECT/regions/REGION/networkAttachments/ID
-  string network_attachment_uri = 4 [(google.api.field_behavior) = OPTIONAL];
+  string network_attachment_uri = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {
+      type: "compute.googleapis.com/NetworkAttachment"
+    }
+  ];
 
   // Optional. Indicates whether Private Service Connect DNS automation is
   // enabled for this instance. When enabled, Cloud SQL provisions a universal
@@ -2709,16 +2972,55 @@ message OnPremisesConfiguration {
 // Disk encryption configuration for an instance.
 message DiskEncryptionConfiguration {
   // Resource name of KMS key for disk encryption
-  string kms_key_name = 1;
+  string kms_key_name = 1 [(google.api.resource_reference) = {
+    type: "cloudkms.googleapis.com/CryptoKey"
+  }];
 
   // This is always `sql#diskEncryptionConfiguration`.
   string kind = 2;
+
+  // Optional. If true, enables Confidential Mode for the instance's Hyperdisk
+  // Balanced volumes. Only supported for zonal C4A instances currently.
+  optional bool confidential_mode = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Whether to enforce CMEK log encryption at source. When enforced,
+  // transaction logs are encrypted prior to being uploaded to Cloud Storage. If
+  // not enforced, then CMEK logs are encrypted by the Cloud Storage service.
+  optional bool cmek_source_log_encryption_enforced = 4
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Automatic CMEK re-encryption configuration. If not set on
+  // create, the server applies the default (`[INSTANCE]` for CMEK instances).
+  // If not set on update, the current value is kept. Set it with an empty
+  // `resources` list to opt out.
+  AutoReencryptConfig auto_reencrypt_config = 5
+      [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Configuration for automatic CMEK re-encryption when the primary version of
+// the instance's Cloud KMS key rotates.
+message AutoReencryptConfig {
+  // A resource type that can be automatically re-encrypted.
+  enum Resource {
+    // Must not be used. Requests that include this value are rejected.
+    RESOURCE_UNSPECIFIED = 0;
+
+    // The instance's disks and replication-log storage.
+    INSTANCE = 1;
+  }
+
+  // Optional. The resources to re-encrypt automatically when the key rotates.
+  // An empty list disables automatic re-encryption. Duplicates are rejected.
+  // Order is not significant.
+  repeated Resource resources = 1 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Disk encryption status for an instance.
 message DiskEncryptionStatus {
   // KMS key version used to encrypt the Cloud SQL instance resource
-  string kms_key_version_name = 1;
+  string kms_key_version_name = 1 [(google.api.resource_reference) = {
+    type: "cloudkms.googleapis.com/CryptoKeyVersion"
+  }];
 
   // This is always `sql#diskEncryptionStatus`.
   string kind = 2;
@@ -2938,6 +3240,15 @@ message Operation {
     // Pre-checks for major version upgrade.
     PRE_CHECK_MAJOR_VERSION_UPGRADE = 54;
 
+    // Creates a new Blue-Green deployment.
+    CREATE_BLUE_GREEN_DEPLOYMENT = 55;
+
+    // Switches over a Blue-Green deployment.
+    SWITCHOVER_BLUE_GREEN_DEPLOYMENT = 56;
+
+    // Deletes a Blue-Green deployment.
+    DELETE_BLUE_GREEN_DEPLOYMENT = 57;
+
     // This operation type represents individual steps in a multi-step setup
     // migration workflow: including configuration, replication,
     // switchover/back, and data reseeding, as defined by operation's intent.
@@ -2945,6 +3256,10 @@ message Operation {
 
     // Sends a message to a Cloud SQL agent.
     AGENT_SEND_MESSAGE = 59;
+
+    // Reconciles network infrastructure (e.g. Private Service Connect,
+    // Automated DNS Records).
+    RECONCILE_NETWORKING = 64;
   }
 
   // The status of an operation.
@@ -3027,6 +3342,27 @@ message Operation {
   // and the results of the check (including any warnings or errors found).
   PreCheckMajorVersionUpgradeContext pre_check_major_version_upgrade_context =
       50;
+
+  // The context for the `StartWorkloadCapture` operation, which contains
+  // details to start recording the workload (SQL queries) on a Cloud SQL
+  // instance.
+  StartWorkloadCaptureContext start_workload_capture_context = 56;
+
+  // The context for the `StopWorkloadCapture` operation, which contains
+  // details to stop recording the workload (SQL queries) on a Cloud SQL
+  // instance.
+  StopWorkloadCaptureContext stop_workload_capture_context = 57;
+
+  // The context for the `StartWorkloadReplay` operation, which contains details
+  // about starting the execution of a captured workload (recorded read and
+  // write SQL queries) on a replay instance (the Cloud SQL
+  // instance where the recorded SQL queries are executed).
+  StartWorkloadReplayContext start_workload_replay_context = 58;
+
+  // The context for the `StopWorkloadReplay` operation, which contains details
+  // about stopping the execution of a captured workload (recorded read and
+  // write SQL queries) on a replay instance.
+  StopWorkloadReplayContext stop_workload_replay_context = 59;
 
   // An identifier that uniquely identifies the operation. You can use this
   // identifier to retrieve the Operations resource that has information about
@@ -3111,6 +3447,62 @@ message PasswordValidationPolicy {
   // API.
   google.protobuf.BoolValue disallow_compromised_credentials = 7
       [deprecated = true];
+}
+
+// Represents instance-level password validation policy configurations for SQL
+// Server local logins.
+message SqlServerPasswordValidationPolicy {
+  // Optional. Enables password policy enforcement for SQL Server logins created
+  // via Cloud SQL APIs.
+  //
+  // When set to `true`, Cloud SQL enforces default password policy rules when
+  // creating or altering logins via the Control Plane:
+  // - Minimum length of 8 characters (can be overridden by
+  // `password_minimum_length`).
+  // - Character complexity (password must contain characters from at least 3 of
+  // 4 categories:
+  //   uppercase, lowercase, numbers, and special characters).
+  // - Password must not contain the SQL Server login name.
+  //
+  // Setting this flag to `true` also allows configuring custom password policy
+  // rules on the instance (such as history length, minimum age, and maximum
+  // age).
+  //
+  // Note: Password policies are already enforced by default for logins created
+  // directly within SQL Server T-SQL. Setting this flag to `true` will also
+  // enable password policy enforcement for logins created via Cloud SQL APIs.
+  google.protobuf.BoolValue enable_password_policy = 1
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Specifies the minimum number of characters required for passwords
+  // on local logins. Allowed values range from 8 to 14 for SQL Server 2022, and
+  // 8 to 128 for SQL Server 2025. If unspecified, defaults to 8. Requires
+  // `enable_password_policy` to be `true`.
+  google.protobuf.Int32Value password_minimum_length = 2
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Specifies the number of previously used passwords that cannot be
+  // reused when creating or updating a password for a local login. Allowed
+  // values range from 1 to 24. If set to `null`, password history validation is
+  // disabled for the instance. Requires `enable_password_policy` to be `true`.
+  google.protobuf.Int32Value password_history_length = 3
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Specifies the minimum duration that must pass before a password
+  // can be changed for a local login. Allowed values range from 1 to 999 days
+  // (must be a whole number of days; sub-day values are not supported). If set
+  // to `null`, minimum age validation is disabled for the instance. Requires
+  // `enable_password_policy` to be `true`.
+  google.protobuf.Duration password_minimum_age = 4
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Specifies the maximum duration that a password remains valid
+  // before it expires for a local login. Allowed values range from 1 to 999
+  // days (must be a whole number of days; sub-day values are not supported). If
+  // set to `null`, password expiration validation is disabled for the instance.
+  // Requires `enable_password_policy` to be `true`.
+  google.protobuf.Duration password_maximum_age = 5
+      [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Operations list response.
@@ -3235,6 +3627,33 @@ message Settings {
     ON_DEMAND = 3 [deprecated = true];
   }
 
+  // RPC authentication modes for Microsoft Distributed Transaction Coordinator
+  // (MSDTC).
+  enum MsdtcRpcAuthMode {
+    // Unspecified RPC authentication mode.
+    MSDTC_RPC_AUTH_MODE_UNSPECIFIED = 0;
+
+    // Allows only mutually authenticated RPC calls. The caller and the receiver
+    // each verify the other's identity, typically with Active Directory
+    // machine accounts and Kerberos service principal names (SPNs). This is
+    // equivalent to the Mutual Authentication Required setting for MSDTC on
+    // Windows.
+    ALLOW_ONLY_SECURE_RPC_CALLS = 1;
+
+    // Authenticates the caller to the receiver, but the receiver doesn't
+    // authenticate itself back to the caller. This is equivalent to the
+    // Incoming Caller Authentication Required setting for MSDTC on Windows.
+    FALLBACK_TO_UNSECURE_RPC_IF_NECESSARY = 2;
+
+    // Turns off RPC authentication. MSDTC accepts RPC calls without verifying
+    // the identity of the caller, so any client that can reach the instance
+    // can send MSDTC RPC calls to it. Use this mode only on a trusted network,
+    // and use VPC firewall rules to limit which clients can reach TCP ports 135
+    // and 51999 on the instance. This is equivalent to the No Authentication
+    // Required setting for MSDTC on Windows.
+    TURN_OFF_RPC_SECURITY = 3;
+  }
+
   // The list of Cloud SQL editions available to users.
   enum Edition {
     // The instance did not specify the edition.
@@ -3276,6 +3695,21 @@ message Settings {
     // instances, this allows authorized users to access the instance from
     // the public internet using ExecuteSql API.
     ALLOW_DATA_API = 2;
+  }
+
+  // Managed connect tunnel's access to the instance.
+  enum ConnectTunnelAccess {
+    // Unspecified, effectively the same as `DISABLED`.
+    CONNECT_TUNNEL_ACCESS_UNSPECIFIED = 0;
+
+    // Disallow connecting to the instance using the managed connect tunnel.
+    DISABLED = 1;
+
+    // Allow connecting to the instance using the managed connect tunnel. This
+    // allows authorized users to connect to the instance through the
+    // managed connect tunnel without configuring network peering or authorized
+    // networks.
+    ENABLED = 2;
   }
 
   // The version of instance settings. This is a required field for update
@@ -3385,7 +3819,19 @@ message Settings {
   // Insights configuration, for now relevant only for Postgres.
   InsightsConfig insights_config = 25;
 
-  // The local user password validation policy of the instance.
+  // Optional. Whether Microsoft Distributed Transaction Coordinator (MSDTC) is
+  // enabled for the instance. MSDTC is supported only for Cloud SQL for SQL
+  // Server instances that use private services access, with public IP and
+  // Private Service Connect disabled.
+  optional bool msdtc_enabled = 58 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The RPC authentication mode for Microsoft Distributed Transaction
+  // Coordinator (MSDTC). Takes effect only when `msdtc_enabled` is `true`.
+  optional MsdtcRpcAuthMode msdtc_rpc_auth_mode = 60
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // The local user password validation policy of the instance for PostgreSQL
+  // and MySQL. For SQL Server, see `sql_server_password_validation_policy`.
   PasswordValidationPolicy password_validation_policy = 27;
 
   // SQL Server specific audit configuration.
@@ -3488,6 +3934,25 @@ message Settings {
   // Optional. Configuration for Performance Capture, provides diagnostic
   // metrics during high load situations.
   PerformanceCaptureConfig performance_capture_config = 54
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Input only. Users to be created on the instance during instance
+  // creation.
+  InitialUsersConfig initial_users_config = 55 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = INPUT_ONLY
+  ];
+
+  // Optional. Instance-level password validation policy configuration for SQL
+  // Server local logins.
+  SqlServerPasswordValidationPolicy sql_server_password_validation_policy = 61
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Controls whether to allow connecting to the instance using the
+  // managed connect tunnel. When `ENABLED`, authorized users can connect to the
+  // instance through the managed connect tunnel. When `DISABLED` (the default),
+  // connections through the managed connect tunnel are rejected.
+  optional ConnectTunnelAccess connect_tunnel_access = 63
       [(google.api.field_behavior) = OPTIONAL];
 }
 
@@ -3638,6 +4103,82 @@ message SslCertDetail {
   // The private key for the client cert, in pem format.  Keep private in order
   // to protect your security.
   string cert_private_key = 2;
+}
+
+// Certificate type for customer managed certificates.
+enum CertificateType {
+  // Unspecified certificate type.
+  CERTIFICATE_TYPE_UNSPECIFIED = 0;
+
+  // The x509 PEM-encoded certificate of the CA that signed the source database
+  // server's certificate.
+  CERTIFICATE_TYPE_PEER_SERVER_CA = 1;
+
+  // The unencrypted PKCS#1 or PKCS#8 PEM-encoded private key associated with
+  // the Client Certificate.
+  CERTIFICATE_TYPE_PEER_CLIENT_KEY = 2;
+
+  // The x509 PEM-encoded certificate used by the client to authenticate
+  // against the source database server.
+  CERTIFICATE_TYPE_PEER_CLIENT_CERTIFICATE = 3;
+}
+
+// Intent for the customer managed certificate configuration.
+enum Intent {
+  // Unspecified intent.
+  INTENT_UNSPECIFIED = 0;
+
+  // Configures customer-managed certificates for pg_logical extension to
+  // achieve mTLS authentication.
+  PG_LOGICAL = 1;
+
+  // Configures customer-managed certificates for built-in PostgreSQL native
+  // replication to achieve mTLS authentication. Supported for Cloud SQL for
+  // PostgreSQL 10 and later.
+  NATIVE_REPLICATION = 2;
+}
+
+// DNS Entry for the primary instance in a replication topology.
+message DNSEntry {
+  // Required. The DNS name.
+  string dns = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The IP address.
+  string ipv4_address = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// A single certificate or key in a customer managed certificate bundle.
+message CustomerManagedCertificate {
+  // Required. The certificate type.
+  CertificateType certificate_type = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. Input only. The PEM-encoded certificate or key content in base64
+  // format.
+  bytes content = 2 [
+    (google.api.field_behavior) = INPUT_ONLY,
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Output only. File path of the PEM-encoded certificate or key content.
+  string file_path = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Customer managed certificate SSL configuration.
+message CustomerManagedCertificateConfig {
+  // Output only. The name of the customer managed certificate configuration.
+  // This name will be used to identify a certificate bundle.
+  string bundle = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Required. The intent for this customer managed certificate configuration.
+  Intent intent = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // DNS name associated with the primary instance in a replication topology.
+  // This is needed to insert a DNS entry in a replica VM.
+  optional DNSEntry primary_dns_record = 3;
+
+  // Required. The server CA certificate, client key and client certificate.
+  repeated CustomerManagedCertificate customer_managed_certificates = 4
+      [(google.api.field_behavior) = REQUIRED];
 }
 
 // SslCerts create ephemeral certificate request.
@@ -3795,6 +4336,63 @@ message SqlServerEntraIdConfig {
   string application_id = 3 [(google.api.field_behavior) = OPTIONAL];
 }
 
+// Configuration for users created during instance creation.
+message InitialUsersConfig {
+  // Configuration for an IAM user created during instance creation.
+  message InitialUser {
+    // The user type.
+    enum SqlUserType {
+      // The database's built-in user type. Not supported for initial user
+      // creation.
+      BUILT_IN = 0;
+
+      // Cloud IAM user.
+      // MySQL will truncate the @ and domain when it stores the user.
+      CLOUD_IAM_USER = 1;
+
+      // Cloud IAM service account.
+      // For PostgreSQL, omit the .gserviceaccount.com suffix.
+      // MySQL will truncate the @ and domain when it stores the user.
+      CLOUD_IAM_SERVICE_ACCOUNT = 2;
+
+      // Cloud IAM group.
+      CLOUD_IAM_GROUP = 3;
+
+      // Login for a user that belongs to the Cloud IAM group. Not supported for
+      // initial user creation.
+      CLOUD_IAM_GROUP_USER = 4;
+
+      // Login for a service account that belongs to the
+      // Cloud IAM group. Not supported for initial user creation.
+      CLOUD_IAM_GROUP_SERVICE_ACCOUNT = 5;
+
+      // Cloud IAM workforce identity.
+      CLOUD_IAM_WORKFORCE_IDENTITY = 6;
+
+      // Microsoft Entra ID user. Not supported for initial user creation.
+      ENTRAID_USER = 7;
+
+      // Active Directory user. Not supported for initial user creation.
+      ACTIVE_DIRECTORY_USER = 8;
+    }
+
+    // Required. The name of the user in the Cloud SQL instance.
+    string name = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // Required. The user type. Cannot be BUILT_IN.
+    SqlUserType type = 2 [(google.api.field_behavior) = REQUIRED];
+
+    // Optional. The database roles to be assigned to the user. If empty, will
+    // grant role `cloudsqlsuperuser`.
+    repeated string roles = 3 [(google.api.field_behavior) = OPTIONAL];
+  }
+
+  // Optional. List of IAM users to be created during instance creation.
+  // A maximum of 5 users are allowed.
+  repeated InitialUser initial_users = 1
+      [(google.api.field_behavior) = OPTIONAL];
+}
+
 // The status of a backup run.
 enum SqlBackupRunStatus {
   // The status of the run is unknown.
@@ -3908,6 +4506,10 @@ enum SqlInstanceType {
 
   // A Cloud SQL read pool.
   READ_POOL_INSTANCE = 5;
+
+  // A Cloud SQL instance acting as a Blue-Green deployment target primary.
+  // (MySQL only)
+  GREEN_INSTANCE = 7;
 }
 
 // Connection pool flags for Cloud SQL instances managed connection pool
@@ -4300,3 +4902,65 @@ enum SqlFlagScope {
   // connection pool configuration flags
   SQL_FLAG_SCOPE_CONNECTION_POOL = 2;
 }
+
+// The context for the `StartWorkloadCapture` operation, which contains
+// details to start recording the workload (SQL queries) on a Cloud SQL
+// instance.
+message StartWorkloadCaptureContext {
+  // Optional. If true, the captured workload is simultaneously executed on a
+  // separate, ephemeral Cloud SQL instance. This "live replay" instance
+  // is automatically provisioned and is cloned from the source instance. If
+  // false (the default), the workload is only stored and no live replay occurs.
+  // It can be replayed later using a separate `StartWorkloadReplayRequest`.
+  // Note: The workload capture runs continuously until an explicit
+  // `StopWorkloadCaptureRequest` is issued.
+  bool enable_live_replay = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Required if `enable_live_replay` is true.
+  // The name of the Cloud SQL instance where the captured workload
+  // (SQL queries) is being executed, excluding the project ID (for example,
+  // `my-replay-instance`). The instance name must start with a lowercase letter
+  // and contain only lowercase letters, numbers, and hyphens. The combined
+  // length of `project-ID:instance-name` must be 98 characters or less.
+  optional string replay_instance = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The context for the `StopWorkloadCapture` operation, which contains
+// details to stop recording the workload (SQL queries) on a Cloud SQL
+// instance.
+message StopWorkloadCaptureContext {
+  // Optional. If true, immediately aborts the concurrent live replay and
+  // discards any un-replayed traffic alongside stopping the capture. If false
+  // (the default), the capture stops recording new traffic, but the live replay
+  // will continue executing until the entire backlog of captured traffic has
+  // been replayed.
+  bool abort_live_replay = 1 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The context for the `StartWorkloadReplay` operation, which contains details
+// about starting the execution of a captured workload (recorded read and
+// write SQL queries) on a replay instance (the Cloud SQL
+// instance where the recorded SQL queries are executed).
+message StartWorkloadReplayContext {
+  // Required. The name of the Cloud SQL instance where the captured workload
+  // (SQL queries) is being executed, excluding the project ID (for example,
+  // `my-replay-instance`). The instance name must start with a lowercase letter
+  // and contain only lowercase letters, numbers, and hyphens. The combined
+  // length of `project-ID:instance-name` must be 98 characters or less.
+  string replay_instance = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Output only. The ID of the workload to start executing on the replay
+  // instance. Each workload capture generates a unique ID in the format
+  // `workload-<epoch_timestamp>` (for example, `workload-1786046400`). Use this
+  // ID to start executing the recorded SQL queries.
+  string workload_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The name of the source Cloud SQL instance where the workload
+  // was captured, excluding the project ID (for example, `my-source-instance`).
+  string source_instance = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The context for the `StopWorkloadReplay` operation, which represents an
+// operation that stops an active workload replay on a target Cloud SQL replay
+// instance.
+message StopWorkloadReplayContext {}

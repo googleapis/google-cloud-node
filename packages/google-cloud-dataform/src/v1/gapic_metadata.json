@@ -295,6 +295,16 @@
                 "moveRepository"
               ]
             },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "createWorkspaceLongRunning"
+              ]
+            },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "createCompilationResultLongRunning"
+              ]
+            },
             "QueryTeamFolderContents": {
               "methods": [
                 "queryTeamFolderContents",
@@ -695,6 +705,16 @@
             "MoveRepository": {
               "methods": [
                 "moveRepository"
+              ]
+            },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "createWorkspaceLongRunning"
+              ]
+            },
+            "CreateCompilationResultLongRunning": {
+              "methods": [
+                "createCompilationResultLongRunning"
               ]
             },
             "QueryTeamFolderContents": {

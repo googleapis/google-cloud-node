@@ -5,6 +5,89 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/pubsub?activeTab=versions
 
+## [6.5.2](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.5.1...pubsub-v6.5.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10140](https://github.com/googleapis/google-cloud-node/issues/10140)) ([cda9d99](https://github.com/googleapis/google-cloud-node/commit/cda9d99546d562cf1941163747e8011d793e2cb7))
+* **pubsub:** Delegate GoogleAuth creation to gax.GrpcClient ([#10039](https://github.com/googleapis/google-cloud-node/issues/10039)) ([a0f4c37](https://github.com/googleapis/google-cloud-node/commit/a0f4c374e9b7d765f35e5982de85dc915824b533))
+
+## [6.5.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.5.0...pubsub-v6.5.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **pubsub:** Keep TLS for custom and https:// endpoints ([#10072](https://github.com/googleapis/google-cloud-node/issues/10072)) ([ac844fe](https://github.com/googleapis/google-cloud-node/commit/ac844fe5fff2c2d802a76342da6581071226ba1b))
+
+## [6.5.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.4.1...pubsub-v6.5.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [6.4.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.4.0...pubsub-v6.4.1) (2026-11-09)
+
+
+### Bug Fixes
+
+* **pubsub:** Import protos from @google-cloud/pubsub-api in index.ts ([#9686](https://github.com/googleapis/google-cloud-node/issues/9686)) ([f25cd62](https://github.com/googleapis/google-cloud-node/commit/f25cd628110307f5b54f28b07398e4e3c3b5fb9d))
+* **pubsub:** Use ROOT_CONTEXT when creating receive span without parent context ([#9499](https://github.com/googleapis/google-cloud-node/issues/9499)) ([74cd73d](https://github.com/googleapis/google-cloud-node/commit/74cd73dd26ff9409ac7661a1a1494025e932841f)), refs [#7624](https://github.com/googleapis/google-cloud-node/issues/7624)
+
+## [6.4.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.3.2...pubsub-v6.4.0) (2026-11-02)
+
+
+### Features
+
+* **pubsub:** Add CancellationSharer and HedgingScheduler ([#9464](https://github.com/googleapis/google-cloud-node/issues/9464)) ([43ef4dd](https://github.com/googleapis/google-cloud-node/commit/43ef4dd20590f314bf8e4333140e3a514a6bca79))
+* **pubsub:** Add enabled option to HedgingOptions (post-merge adjustments) ([#9654](https://github.com/googleapis/google-cloud-node/issues/9654)) ([cdb23f5](https://github.com/googleapis/google-cloud-node/commit/cdb23f50bec6859ac8387e127dbfb25ef26b5ec7))
+* **pubsub:** Add HedgingOptions validation and token bucket ([#9463](https://github.com/googleapis/google-cloud-node/issues/9463)) ([764347a](https://github.com/googleapis/google-cloud-node/commit/764347a763f9d0a20ed750e9c1a3073b68c15439))
+* **pubsub:** Add OpenTelemetry events and logging for hedged publish ([#9465](https://github.com/googleapis/google-cloud-node/issues/9465)) ([8636dba](https://github.com/googleapis/google-cloud-node/commit/8636dbae72652ddaa9b1818aa9d30fa0d9f0595b))
+* **pubsub:** Integrate publish hedging into MessageQueue ([#9466](https://github.com/googleapis/google-cloud-node/issues/9466)) ([89fd786](https://github.com/googleapis/google-cloud-node/commit/89fd786ca068856ea28e8a38f0f21fe314457e91))
+
+## [6.3.2](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.3.1...pubsub-v6.3.2) (2026-10-28)
+
+
+### Bug Fixes
+
+* **pubsub:** Reuse GoogleAuth instance and deprecate credential options ([#9721](https://github.com/googleapis/google-cloud-node/issues/9721)) ([4c4ba34](https://github.com/googleapis/google-cloud-node/commit/4c4ba3451bf2c87f9e36971765d19f6070973ae4))
+
+## [6.3.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.3.0...pubsub-v6.3.1) (2026-10-19)
+
+
+### Bug Fixes
+
+* **firestore,pubsub:** Align types and proto re-exports with -api packages ([#9621](https://github.com/googleapis/google-cloud-node/issues/9621)) ([25d945b](https://github.com/googleapis/google-cloud-node/commit/25d945b34979849ea1c6df699212854f8d390d79))
+
+## [6.3.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.2.0...pubsub-v6.3.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [6.2.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.1.1...pubsub-v6.2.0) (2026-10-07)
+
+
+### Features
+
+* **tools:** Add individual CLI flags for Bun monkey patches ([#9533](https://github.com/googleapis/google-cloud-node/issues/9533)) ([a5eec89](https://github.com/googleapis/google-cloud-node/commit/a5eec894b054e0605fd8e79591a88393bb2697c6))
+
+
+### Bug Fixes
+
+* **pubsub:** Avoid invoking callback inside promise handler in getClient_ ([#9544](https://github.com/googleapis/google-cloud-node/issues/9544)) ([752d1d7](https://github.com/googleapis/google-cloud-node/commit/752d1d72c75c2a4df5214027ea1a453a5e2c0d7f))
+* **pubsub:** Pause underlying pull streams and skip keepalive teardown while paused ([#9521](https://github.com/googleapis/google-cloud-node/issues/9521)) ([f863ecc](https://github.com/googleapis/google-cloud-node/commit/f863ecc3a280a40304ec27e83b3629bd3e55a311))
+
+## [6.1.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.1.0...pubsub-v6.1.1) (2026-10-06)
+
+
+### Bug Fixes
+
+* **pubsub:** Align ClientConfig.port type with gax.GrpcClientOptions ([#9539](https://github.com/googleapis/google-cloud-node/issues/9539)) ([4443d6d](https://github.com/googleapis/google-cloud-node/commit/4443d6d6b171975ce9d55fe9853ea144dade09d5))
+* **test-utils:** Make google-test-utils a private workspace package ([#9525](https://github.com/googleapis/google-cloud-node/issues/9525)) ([be25b6f](https://github.com/googleapis/google-cloud-node/commit/be25b6fa1a6c6c90337ecad8afdcbcaeb477ded2))
+
 ## [6.1.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.0.1...pubsub-v6.1.0) (2026-09-15)
 
 

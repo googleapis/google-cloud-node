@@ -237,11 +237,17 @@ export class OracleDatabaseClient {
       databaseCharacterSetPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/databaseCharacterSets/{database_character_set}',
       ),
+      databaseConnectionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/databaseConnections/{database_connection}',
+      ),
       dbServerPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/cloudExadataInfrastructures/{cloud_exadata_infrastructure}/dbServers/{db_server}',
       ),
       dbSystemPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/dbSystems/{db_system}',
+      ),
+      dbSystemComputePerformancePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/dbSystemComputePerformances/{db_system_compute_performance}',
       ),
       dbSystemInitialStorageSizePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/dbSystemInitialStorageSizes/{db_system_initial_storage_size}',
@@ -260,6 +266,9 @@ export class OracleDatabaseClient {
       ),
       exascaleDbStorageVaultPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/exascaleDbStorageVaults/{exascale_db_storage_vault}',
+      ),
+      flexComponentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/flexComponents/{flex_component}',
       ),
       giVersionPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/giVersions/{gi_version}',
@@ -292,6 +301,9 @@ export class OracleDatabaseClient {
       ),
       minorVersionPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/giVersions/{gi_version}/minorVersions/{minor_version}',
+      ),
+      odbDnsZonePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}',
       ),
       odbNetworkPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/odbNetworks/{odb_network}',
@@ -333,6 +345,11 @@ export class OracleDatabaseClient {
         'pageToken',
         'nextPageToken',
         'entitlements',
+      ),
+      listFlexComponents: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'flexComponents',
       ),
       listDbServers: new this._gaxModule.PageDescriptor(
         'pageToken',
@@ -389,6 +406,11 @@ export class OracleDatabaseClient {
         'nextPageToken',
         'odbSubnets',
       ),
+      listOdbDnsZones: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'odbDnsZones',
+      ),
       listExadbVmClusters: new this._gaxModule.PageDescriptor(
         'pageToken',
         'nextPageToken',
@@ -403,6 +425,11 @@ export class OracleDatabaseClient {
         'pageToken',
         'nextPageToken',
         'dbSystemInitialStorageSizes',
+      ),
+      listDbSystemComputePerformances: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'dbSystemComputePerformances',
       ),
       listDatabases: new this._gaxModule.PageDescriptor(
         'pageToken',
@@ -464,6 +491,11 @@ export class OracleDatabaseClient {
         'nextPageToken',
         'goldengateConnectionAssignments',
       ),
+      listDatabaseConnections: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'databaseConnections',
+      ),
     };
 
     const protoFilesRoot = this._gaxModule.protobufFromJSON(jsonProtos);
@@ -513,6 +545,12 @@ export class OracleDatabaseClient {
     const createCloudExadataInfrastructureMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateCloudExadataInfrastructureResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.CloudExadataInfrastructure',
+    ) as gax.protobuf.Type;
+    const updateCloudExadataInfrastructureMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteCloudExadataInfrastructureResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
@@ -533,12 +571,46 @@ export class OracleDatabaseClient {
     const createCloudVmClusterMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateCloudVmClusterResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.CloudVmCluster',
+    ) as gax.protobuf.Type;
+    const updateCloudVmClusterMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteCloudVmClusterResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
     const deleteCloudVmClusterMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const enableCloudVmClusterIdentityConnectorResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.CloudVmCluster',
+    ) as gax.protobuf.Type;
+    const enableCloudVmClusterIdentityConnectorMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const disableCloudVmClusterIdentityConnectorResponse =
+      protoFilesRoot.lookup(
+        '.google.cloud.oracledatabase.v1.CloudVmCluster',
+      ) as gax.protobuf.Type;
+    const disableCloudVmClusterIdentityConnectorMetadata =
+      protoFilesRoot.lookup(
+        '.google.cloud.oracledatabase.v1.OperationMetadata',
+      ) as gax.protobuf.Type;
+    const enableExadbVmClusterIdentityConnectorResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.ExadbVmCluster',
+    ) as gax.protobuf.Type;
+    const enableExadbVmClusterIdentityConnectorMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const disableExadbVmClusterIdentityConnectorResponse =
+      protoFilesRoot.lookup(
+        '.google.cloud.oracledatabase.v1.ExadbVmCluster',
+      ) as gax.protobuf.Type;
+    const disableExadbVmClusterIdentityConnectorMetadata =
+      protoFilesRoot.lookup(
+        '.google.cloud.oracledatabase.v1.OperationMetadata',
+      ) as gax.protobuf.Type;
     const createAutonomousDatabaseResponse = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.AutonomousDatabase',
     ) as gax.protobuf.Type;
@@ -605,6 +677,12 @@ export class OracleDatabaseClient {
     const createOdbNetworkMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateOdbNetworkResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OdbNetwork',
+    ) as gax.protobuf.Type;
+    const updateOdbNetworkMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteOdbNetworkResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
@@ -617,10 +695,34 @@ export class OracleDatabaseClient {
     const createOdbSubnetMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateOdbSubnetResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OdbSubnet',
+    ) as gax.protobuf.Type;
+    const updateOdbSubnetMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteOdbSubnetResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
     const deleteOdbSubnetMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const createOdbDnsZoneResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OdbDnsZone',
+    ) as gax.protobuf.Type;
+    const createOdbDnsZoneMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateOdbDnsZoneResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OdbDnsZone',
+    ) as gax.protobuf.Type;
+    const updateOdbDnsZoneMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteOdbDnsZoneResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteOdbDnsZoneMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
     const createExadbVmClusterResponse = protoFilesRoot.lookup(
@@ -653,6 +755,12 @@ export class OracleDatabaseClient {
     const createExascaleDbStorageVaultMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateExascaleDbStorageVaultResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.ExascaleDbStorageVault',
+    ) as gax.protobuf.Type;
+    const updateExascaleDbStorageVaultMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteExascaleDbStorageVaultResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
@@ -665,6 +773,12 @@ export class OracleDatabaseClient {
     const createDbSystemMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateDbSystemResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.DbSystem',
+    ) as gax.protobuf.Type;
+    const updateDbSystemMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteDbSystemResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
@@ -675,6 +789,12 @@ export class OracleDatabaseClient {
       '.google.cloud.oracledatabase.v1.GoldengateDeployment',
     ) as gax.protobuf.Type;
     const createGoldengateDeploymentMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateGoldengateDeploymentResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.GoldengateDeployment',
+    ) as gax.protobuf.Type;
+    const updateGoldengateDeploymentMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
     const deleteGoldengateDeploymentResponse = protoFilesRoot.lookup(
@@ -701,6 +821,12 @@ export class OracleDatabaseClient {
     const createGoldengateConnectionMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateGoldengateConnectionResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.GoldengateConnection',
+    ) as gax.protobuf.Type;
+    const updateGoldengateConnectionMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteGoldengateConnectionResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
@@ -713,10 +839,34 @@ export class OracleDatabaseClient {
     const createGoldengateConnectionAssignmentMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateGoldengateConnectionAssignmentResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.GoldengateConnectionAssignment',
+    ) as gax.protobuf.Type;
+    const updateGoldengateConnectionAssignmentMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteGoldengateConnectionAssignmentResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
     const deleteGoldengateConnectionAssignmentMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const createDatabaseConnectionResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.DatabaseConnection',
+    ) as gax.protobuf.Type;
+    const createDatabaseConnectionMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateDatabaseConnectionResponse = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.DatabaseConnection',
+    ) as gax.protobuf.Type;
+    const updateDatabaseConnectionMetadata = protoFilesRoot.lookup(
+      '.google.cloud.oracledatabase.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const deleteDatabaseConnectionResponse = protoFilesRoot.lookup(
+      '.google.protobuf.Empty',
+    ) as gax.protobuf.Type;
+    const deleteDatabaseConnectionMetadata = protoFilesRoot.lookup(
       '.google.cloud.oracledatabase.v1.OperationMetadata',
     ) as gax.protobuf.Type;
 
@@ -729,6 +879,16 @@ export class OracleDatabaseClient {
           ),
           createCloudExadataInfrastructureMetadata.decode.bind(
             createCloudExadataInfrastructureMetadata,
+          ),
+        ),
+      updateCloudExadataInfrastructure:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          updateCloudExadataInfrastructureResponse.decode.bind(
+            updateCloudExadataInfrastructureResponse,
+          ),
+          updateCloudExadataInfrastructureMetadata.decode.bind(
+            updateCloudExadataInfrastructureMetadata,
           ),
         ),
       deleteCloudExadataInfrastructure:
@@ -756,11 +916,56 @@ export class OracleDatabaseClient {
         createCloudVmClusterResponse.decode.bind(createCloudVmClusterResponse),
         createCloudVmClusterMetadata.decode.bind(createCloudVmClusterMetadata),
       ),
+      updateCloudVmCluster: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateCloudVmClusterResponse.decode.bind(updateCloudVmClusterResponse),
+        updateCloudVmClusterMetadata.decode.bind(updateCloudVmClusterMetadata),
+      ),
       deleteCloudVmCluster: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         deleteCloudVmClusterResponse.decode.bind(deleteCloudVmClusterResponse),
         deleteCloudVmClusterMetadata.decode.bind(deleteCloudVmClusterMetadata),
       ),
+      enableCloudVmClusterIdentityConnector:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          enableCloudVmClusterIdentityConnectorResponse.decode.bind(
+            enableCloudVmClusterIdentityConnectorResponse,
+          ),
+          enableCloudVmClusterIdentityConnectorMetadata.decode.bind(
+            enableCloudVmClusterIdentityConnectorMetadata,
+          ),
+        ),
+      disableCloudVmClusterIdentityConnector:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          disableCloudVmClusterIdentityConnectorResponse.decode.bind(
+            disableCloudVmClusterIdentityConnectorResponse,
+          ),
+          disableCloudVmClusterIdentityConnectorMetadata.decode.bind(
+            disableCloudVmClusterIdentityConnectorMetadata,
+          ),
+        ),
+      enableExadbVmClusterIdentityConnector:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          enableExadbVmClusterIdentityConnectorResponse.decode.bind(
+            enableExadbVmClusterIdentityConnectorResponse,
+          ),
+          enableExadbVmClusterIdentityConnectorMetadata.decode.bind(
+            enableExadbVmClusterIdentityConnectorMetadata,
+          ),
+        ),
+      disableExadbVmClusterIdentityConnector:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          disableExadbVmClusterIdentityConnectorResponse.decode.bind(
+            disableExadbVmClusterIdentityConnectorResponse,
+          ),
+          disableExadbVmClusterIdentityConnectorMetadata.decode.bind(
+            disableExadbVmClusterIdentityConnectorMetadata,
+          ),
+        ),
       createAutonomousDatabase: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         createAutonomousDatabaseResponse.decode.bind(
@@ -856,6 +1061,11 @@ export class OracleDatabaseClient {
         createOdbNetworkResponse.decode.bind(createOdbNetworkResponse),
         createOdbNetworkMetadata.decode.bind(createOdbNetworkMetadata),
       ),
+      updateOdbNetwork: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateOdbNetworkResponse.decode.bind(updateOdbNetworkResponse),
+        updateOdbNetworkMetadata.decode.bind(updateOdbNetworkMetadata),
+      ),
       deleteOdbNetwork: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         deleteOdbNetworkResponse.decode.bind(deleteOdbNetworkResponse),
@@ -866,10 +1076,30 @@ export class OracleDatabaseClient {
         createOdbSubnetResponse.decode.bind(createOdbSubnetResponse),
         createOdbSubnetMetadata.decode.bind(createOdbSubnetMetadata),
       ),
+      updateOdbSubnet: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateOdbSubnetResponse.decode.bind(updateOdbSubnetResponse),
+        updateOdbSubnetMetadata.decode.bind(updateOdbSubnetMetadata),
+      ),
       deleteOdbSubnet: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         deleteOdbSubnetResponse.decode.bind(deleteOdbSubnetResponse),
         deleteOdbSubnetMetadata.decode.bind(deleteOdbSubnetMetadata),
+      ),
+      createOdbDnsZone: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createOdbDnsZoneResponse.decode.bind(createOdbDnsZoneResponse),
+        createOdbDnsZoneMetadata.decode.bind(createOdbDnsZoneMetadata),
+      ),
+      updateOdbDnsZone: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateOdbDnsZoneResponse.decode.bind(updateOdbDnsZoneResponse),
+        updateOdbDnsZoneMetadata.decode.bind(updateOdbDnsZoneMetadata),
+      ),
+      deleteOdbDnsZone: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteOdbDnsZoneResponse.decode.bind(deleteOdbDnsZoneResponse),
+        deleteOdbDnsZoneMetadata.decode.bind(deleteOdbDnsZoneMetadata),
       ),
       createExadbVmCluster: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
@@ -905,6 +1135,15 @@ export class OracleDatabaseClient {
           createExascaleDbStorageVaultMetadata,
         ),
       ),
+      updateExascaleDbStorageVault: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateExascaleDbStorageVaultResponse.decode.bind(
+          updateExascaleDbStorageVaultResponse,
+        ),
+        updateExascaleDbStorageVaultMetadata.decode.bind(
+          updateExascaleDbStorageVaultMetadata,
+        ),
+      ),
       deleteExascaleDbStorageVault: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         deleteExascaleDbStorageVaultResponse.decode.bind(
@@ -919,6 +1158,11 @@ export class OracleDatabaseClient {
         createDbSystemResponse.decode.bind(createDbSystemResponse),
         createDbSystemMetadata.decode.bind(createDbSystemMetadata),
       ),
+      updateDbSystem: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateDbSystemResponse.decode.bind(updateDbSystemResponse),
+        updateDbSystemMetadata.decode.bind(updateDbSystemMetadata),
+      ),
       deleteDbSystem: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         deleteDbSystemResponse.decode.bind(deleteDbSystemResponse),
@@ -931,6 +1175,15 @@ export class OracleDatabaseClient {
         ),
         createGoldengateDeploymentMetadata.decode.bind(
           createGoldengateDeploymentMetadata,
+        ),
+      ),
+      updateGoldengateDeployment: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateGoldengateDeploymentResponse.decode.bind(
+          updateGoldengateDeploymentResponse,
+        ),
+        updateGoldengateDeploymentMetadata.decode.bind(
+          updateGoldengateDeploymentMetadata,
         ),
       ),
       deleteGoldengateDeployment: new this._gaxModule.LongrunningDescriptor(
@@ -969,6 +1222,15 @@ export class OracleDatabaseClient {
           createGoldengateConnectionMetadata,
         ),
       ),
+      updateGoldengateConnection: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateGoldengateConnectionResponse.decode.bind(
+          updateGoldengateConnectionResponse,
+        ),
+        updateGoldengateConnectionMetadata.decode.bind(
+          updateGoldengateConnectionMetadata,
+        ),
+      ),
       deleteGoldengateConnection: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
         deleteGoldengateConnectionResponse.decode.bind(
@@ -988,6 +1250,16 @@ export class OracleDatabaseClient {
             createGoldengateConnectionAssignmentMetadata,
           ),
         ),
+      updateGoldengateConnectionAssignment:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          updateGoldengateConnectionAssignmentResponse.decode.bind(
+            updateGoldengateConnectionAssignmentResponse,
+          ),
+          updateGoldengateConnectionAssignmentMetadata.decode.bind(
+            updateGoldengateConnectionAssignmentMetadata,
+          ),
+        ),
       deleteGoldengateConnectionAssignment:
         new this._gaxModule.LongrunningDescriptor(
           this.operationsClient,
@@ -998,6 +1270,33 @@ export class OracleDatabaseClient {
             deleteGoldengateConnectionAssignmentMetadata,
           ),
         ),
+      createDatabaseConnection: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        createDatabaseConnectionResponse.decode.bind(
+          createDatabaseConnectionResponse,
+        ),
+        createDatabaseConnectionMetadata.decode.bind(
+          createDatabaseConnectionMetadata,
+        ),
+      ),
+      updateDatabaseConnection: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateDatabaseConnectionResponse.decode.bind(
+          updateDatabaseConnectionResponse,
+        ),
+        updateDatabaseConnectionMetadata.decode.bind(
+          updateDatabaseConnectionMetadata,
+        ),
+      ),
+      deleteDatabaseConnection: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        deleteDatabaseConnectionResponse.decode.bind(
+          deleteDatabaseConnectionResponse,
+        ),
+        deleteDatabaseConnectionMetadata.decode.bind(
+          deleteDatabaseConnectionMetadata,
+        ),
+      ),
     };
 
     // Put together the default options sent with requests.
@@ -1053,13 +1352,20 @@ export class OracleDatabaseClient {
       'listCloudExadataInfrastructures',
       'getCloudExadataInfrastructure',
       'createCloudExadataInfrastructure',
+      'updateCloudExadataInfrastructure',
       'deleteCloudExadataInfrastructure',
       'configureExascaleCloudExadataInfrastructure',
       'listCloudVmClusters',
       'getCloudVmCluster',
       'createCloudVmCluster',
+      'updateCloudVmCluster',
       'deleteCloudVmCluster',
+      'enableCloudVmClusterIdentityConnector',
+      'disableCloudVmClusterIdentityConnector',
+      'enableExadbVmClusterIdentityConnector',
+      'disableExadbVmClusterIdentityConnector',
       'listEntitlements',
+      'listFlexComponents',
       'listDbServers',
       'listDbNodes',
       'listGiVersions',
@@ -1085,11 +1391,18 @@ export class OracleDatabaseClient {
       'listOdbNetworks',
       'getOdbNetwork',
       'createOdbNetwork',
+      'updateOdbNetwork',
       'deleteOdbNetwork',
       'listOdbSubnets',
       'getOdbSubnet',
       'createOdbSubnet',
+      'updateOdbSubnet',
       'deleteOdbSubnet',
+      'listOdbDnsZones',
+      'getOdbDnsZone',
+      'createOdbDnsZone',
+      'updateOdbDnsZone',
+      'deleteOdbDnsZone',
       'listExadbVmClusters',
       'getExadbVmCluster',
       'createExadbVmCluster',
@@ -1099,8 +1412,10 @@ export class OracleDatabaseClient {
       'listExascaleDbStorageVaults',
       'getExascaleDbStorageVault',
       'createExascaleDbStorageVault',
+      'updateExascaleDbStorageVault',
       'deleteExascaleDbStorageVault',
       'listDbSystemInitialStorageSizes',
+      'listDbSystemComputePerformances',
       'listDatabases',
       'getDatabase',
       'listPluggableDatabases',
@@ -1108,16 +1423,19 @@ export class OracleDatabaseClient {
       'listDbSystems',
       'getDbSystem',
       'createDbSystem',
+      'updateDbSystem',
       'deleteDbSystem',
       'listGoldengateDeployments',
       'getGoldengateDeployment',
       'createGoldengateDeployment',
+      'updateGoldengateDeployment',
       'deleteGoldengateDeployment',
       'stopGoldengateDeployment',
       'startGoldengateDeployment',
       'listGoldengateConnections',
       'getGoldengateConnection',
       'createGoldengateConnection',
+      'updateGoldengateConnection',
       'deleteGoldengateConnection',
       'listGoldengateDeploymentVersions',
       'listGoldengateDeploymentTypes',
@@ -1128,8 +1446,16 @@ export class OracleDatabaseClient {
       'listGoldengateConnectionAssignments',
       'getGoldengateConnectionAssignment',
       'createGoldengateConnectionAssignment',
+      'updateGoldengateConnectionAssignment',
       'deleteGoldengateConnectionAssignment',
       'testGoldengateConnectionAssignment',
+      'listDatabaseConnections',
+      'getDatabaseConnection',
+      'createDatabaseConnection',
+      'updateDatabaseConnection',
+      'deleteDatabaseConnection',
+      'testDatabaseConnection',
+      'executeSql',
     ];
     for (const methodName of oracleDatabaseStubMethods) {
       const callPromise = this.oracleDatabaseStub.then(
@@ -1345,7 +1671,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCloudExadataInfrastructure request %j', request);
+    this._log.debug('getCloudExadataInfrastructure request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
@@ -1356,7 +1682,10 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCloudExadataInfrastructure response %j', response);
+          this._log.debug(
+            'getCloudExadataInfrastructure response %j',
+            response,
+          );
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1371,7 +1700,10 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCloudExadataInfrastructure response %j', response);
+          this._log.debug(
+            'getCloudExadataInfrastructure response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -1489,7 +1821,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCloudVmCluster request %j', request);
+    this._log.debug('getCloudVmCluster request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
@@ -1500,7 +1832,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCloudVmCluster response %j', response);
+          this._log.debug('getCloudVmCluster response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1515,7 +1847,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCloudVmCluster response %j', response);
+          this._log.debug('getCloudVmCluster response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1633,7 +1965,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAutonomousDatabase request %j', request);
+    this._log.debug('getAutonomousDatabase request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IAutonomousDatabase,
@@ -1644,7 +1976,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAutonomousDatabase response %j', response);
+          this._log.debug('getAutonomousDatabase response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1659,7 +1991,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAutonomousDatabase response %j', response);
+          this._log.debug('getAutonomousDatabase response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1786,7 +2118,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('generateAutonomousDatabaseWallet request %j', request);
+    this._log.debug('generateAutonomousDatabaseWallet request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IGenerateAutonomousDatabaseWalletResponse,
@@ -1797,7 +2129,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'generateAutonomousDatabaseWallet response %j',
             response,
           );
@@ -1815,7 +2147,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'generateAutonomousDatabaseWallet response %j',
             response,
           );
@@ -1937,7 +2269,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info(
+    this._log.debug(
       'getAutonomousDatabaseRefreshableClones request %j',
       request,
     );
@@ -1951,7 +2283,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'getAutonomousDatabaseRefreshableClones response %j',
             response,
           );
@@ -1969,7 +2301,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'getAutonomousDatabaseRefreshableClones response %j',
             response,
           );
@@ -2084,7 +2416,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getOdbNetwork request %j', request);
+    this._log.debug('getOdbNetwork request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IOdbNetwork,
@@ -2095,7 +2427,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getOdbNetwork response %j', response);
+          this._log.debug('getOdbNetwork response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2110,7 +2442,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getOdbNetwork response %j', response);
+          this._log.debug('getOdbNetwork response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2222,7 +2554,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getOdbSubnet request %j', request);
+    this._log.debug('getOdbSubnet request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IOdbSubnet,
@@ -2233,7 +2565,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getOdbSubnet response %j', response);
+          this._log.debug('getOdbSubnet response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2248,7 +2580,145 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getOdbSubnet response %j', response);
+          this._log.debug('getOdbSubnet response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single ODB DNS Zone.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the OdbDnsZone in the following format:
+   *   projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.oracledatabase.v1.OdbDnsZone|OdbDnsZone}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.get_odb_dns_zone.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_GetOdbDnsZone_async
+   */
+  getOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+      protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+      | protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+      | protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+          | protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+      | protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+      protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getOdbDnsZone request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+          | protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getOdbDnsZone response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getOdbDnsZone(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+          (
+            | protos.google.cloud.oracledatabase.v1.IGetOdbDnsZoneRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getOdbDnsZone response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2366,7 +2836,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getExadbVmCluster request %j', request);
+    this._log.debug('getExadbVmCluster request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
@@ -2377,7 +2847,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getExadbVmCluster response %j', response);
+          this._log.debug('getExadbVmCluster response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2392,7 +2862,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getExadbVmCluster response %j', response);
+          this._log.debug('getExadbVmCluster response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2510,7 +2980,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getExascaleDbStorageVault request %j', request);
+    this._log.debug('getExascaleDbStorageVault request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
@@ -2521,7 +2991,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getExascaleDbStorageVault response %j', response);
+          this._log.debug('getExascaleDbStorageVault response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2536,7 +3006,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getExascaleDbStorageVault response %j', response);
+          this._log.debug('getExascaleDbStorageVault response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2648,7 +3118,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDatabase request %j', request);
+    this._log.debug('getDatabase request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IDatabase,
@@ -2659,7 +3129,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDatabase response %j', response);
+          this._log.debug('getDatabase response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2671,7 +3141,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IGetDatabaseRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getDatabase response %j', response);
+          this._log.debug('getDatabase response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2790,7 +3260,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPluggableDatabase request %j', request);
+    this._log.debug('getPluggableDatabase request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IPluggableDatabase,
@@ -2801,7 +3271,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPluggableDatabase response %j', response);
+          this._log.debug('getPluggableDatabase response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2816,7 +3286,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getPluggableDatabase response %j', response);
+          this._log.debug('getPluggableDatabase response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2928,7 +3398,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDbSystem request %j', request);
+    this._log.debug('getDbSystem request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IDbSystem,
@@ -2939,7 +3409,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDbSystem response %j', response);
+          this._log.debug('getDbSystem response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2951,7 +3421,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IGetDbSystemRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getDbSystem response %j', response);
+          this._log.debug('getDbSystem response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3069,7 +3539,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getGoldengateDeployment request %j', request);
+    this._log.debug('getGoldengateDeployment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
@@ -3080,7 +3550,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getGoldengateDeployment response %j', response);
+          this._log.debug('getGoldengateDeployment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3095,7 +3565,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getGoldengateDeployment response %j', response);
+          this._log.debug('getGoldengateDeployment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3213,7 +3683,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getGoldengateConnection request %j', request);
+    this._log.debug('getGoldengateConnection request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
@@ -3224,7 +3694,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getGoldengateConnection response %j', response);
+          this._log.debug('getGoldengateConnection response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3239,7 +3709,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getGoldengateConnection response %j', response);
+          this._log.debug('getGoldengateConnection response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3358,7 +3828,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getGoldengateConnectionAssignment request %j', request);
+    this._log.debug('getGoldengateConnectionAssignment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
@@ -3369,7 +3839,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'getGoldengateConnectionAssignment response %j',
             response,
           );
@@ -3387,7 +3857,7 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'getGoldengateConnectionAssignment response %j',
             response,
           );
@@ -3511,7 +3981,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('testGoldengateConnectionAssignment request %j', request);
+    this._log.debug('testGoldengateConnectionAssignment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.oracledatabase.v1.ITestGoldengateConnectionAssignmentResponse,
@@ -3522,7 +3992,7 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'testGoldengateConnectionAssignment response %j',
             response,
           );
@@ -3540,10 +4010,440 @@ export class OracleDatabaseClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'testGoldengateConnectionAssignment response %j',
             response,
           );
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details of a single DatabaseConnection.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the DatabaseConnection in the following format:
+   *   projects/{project}/locations/{location}/databaseConnections/{database_connection}.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.oracledatabase.v1.DatabaseConnection|DatabaseConnection}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.get_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_GetDatabaseConnection_async
+   */
+  getDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+      (
+        | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+      | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+      | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+          | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+      | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+      (
+        | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getDatabaseConnection request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+          | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getDatabaseConnection response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getDatabaseConnection(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+          (
+            | protos.google.cloud.oracledatabase.v1.IGetDatabaseConnectionRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getDatabaseConnection response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Tests connectivity of a DatabaseConnection.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the DatabaseConnection to test.
+   *   Format:
+   *   projects/{project}/locations/{location}/databaseConnections/{database_connection}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse|TestDatabaseConnectionResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.test_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_TestDatabaseConnection_async
+   */
+  testDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+      (
+        | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  testDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+      | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  testDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+      | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  testDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+          | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+      | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+      (
+        | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('testDatabaseConnection request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+          | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('testDatabaseConnection response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .testDatabaseConnection(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionResponse,
+          (
+            | protos.google.cloud.oracledatabase.v1.ITestDatabaseConnectionRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('testDatabaseConnection response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Executes a SQL statement on a DatabaseConnection.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the DatabaseConnection in the following format:
+   *   projects/{project}/locations/{location}/databaseConnections/{database_connection}.
+   * @param {string} request.sqlStatement
+   *   Required. The SQL statement to execute.
+   * @param {number[]} [request.params]
+   *   Optional. Optional: Bind variables (parameters) to be used with the SQL
+   *   statement. Supports named bind variables (e.g., :dept_id, :status in Oracle
+   *   SQL) or positional parameters (:1, :2).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.oracledatabase.v1.ExecuteSqlResponse|ExecuteSqlResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.execute_sql.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_ExecuteSql_async
+   */
+  executeSql(
+    request?: protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+      protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  executeSql(
+    request: protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+      | protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  executeSql(
+    request: protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest,
+    callback: Callback<
+      protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+      | protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  executeSql(
+    request?: protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+          | protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+      | protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+      protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('executeSql request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+          | protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('executeSql response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .executeSql(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.oracledatabase.v1.IExecuteSqlResponse,
+          protos.google.cloud.oracledatabase.v1.IExecuteSqlRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('executeSql response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3695,14 +4595,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'createCloudExadataInfrastructure response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createCloudExadataInfrastructure request %j', request);
+    this._log.debug('createCloudExadataInfrastructure request %j', request);
     return this.innerApiCalls
       .createCloudExadataInfrastructure(request, options, wrappedCallback)
       ?.then(
@@ -3714,7 +4614,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createCloudExadataInfrastructure response %j',
             rawResponse,
           );
@@ -3750,6 +4650,204 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createCloudExadataInfrastructure,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudExadataInfrastructure,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the parameters of a single Exadata Infrastructure.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Field mask is used to specify the fields to be overwritten in the
+   *   Exadata resource by the update. The fields specified in the `update_mask`
+   *   are relative to the resource, not the full request. A field will be
+   *   overwritten if it is in the mask. If the user does not provide a mask then
+   *   the service treats this as an implied field mask equivalent to all fields
+   *   that are populated (have a non-empty value). To clear or unset a field, the
+   *   field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.CloudExadataInfrastructure} request.cloudExadataInfrastructure
+   *   Required. The resource being updated. Note only `labels` can be updated.
+   *   The provided `labels` will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing `labels` and `update_mask` will not update the
+   *   labels. To clear all labels, specify `labels` in the `update_mask` and omit
+   *   or leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_cloud_exadata_infrastructure.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateCloudExadataInfrastructure_async
+   */
+  updateCloudExadataInfrastructure(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateCloudExadataInfrastructure(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateCloudExadataInfrastructure(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateCloudExadataInfrastructure(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateCloudExadataInfrastructureRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'cloud_exadata_infrastructure.name':
+          request.cloudExadataInfrastructure!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateCloudExadataInfrastructure response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateCloudExadataInfrastructure request %j', request);
+    return this.innerApiCalls
+      .updateCloudExadataInfrastructure(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudExadataInfrastructure,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateCloudExadataInfrastructure response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateCloudExadataInfrastructure()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_cloud_exadata_infrastructure.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateCloudExadataInfrastructure_async
+   */
+  async checkUpdateCloudExadataInfrastructureProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudExadataInfrastructure,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateCloudExadataInfrastructure long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateCloudExadataInfrastructure,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -3885,14 +4983,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteCloudExadataInfrastructure response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCloudExadataInfrastructure request %j', request);
+    this._log.debug('deleteCloudExadataInfrastructure request %j', request);
     return this.innerApiCalls
       .deleteCloudExadataInfrastructure(request, options, wrappedCallback)
       ?.then(
@@ -3904,7 +5002,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteCloudExadataInfrastructure response %j',
             rawResponse,
           );
@@ -4068,14 +5166,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'configureExascaleCloudExadataInfrastructure response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info(
+    this._log.debug(
       'configureExascaleCloudExadataInfrastructure request %j',
       request,
     );
@@ -4094,7 +5192,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'configureExascaleCloudExadataInfrastructure response %j',
             rawResponse,
           );
@@ -4267,11 +5365,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createCloudVmCluster response %j', rawResponse);
+          this._log.debug('createCloudVmCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createCloudVmCluster request %j', request);
+    this._log.debug('createCloudVmCluster request %j', request);
     return this.innerApiCalls
       .createCloudVmCluster(request, options, wrappedCallback)
       ?.then(
@@ -4283,7 +5381,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createCloudVmCluster response %j', rawResponse);
+          this._log.debug('createCloudVmCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4316,6 +5414,195 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createCloudVmCluster,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the parameters of a single Vm Cluster.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the VM Cluster should be
+   *   updated. A field specified in the mask is overwritten. If a mask isn't
+   *   provided, the service treats this as an implied field mask equivalent to
+   *   all fields that are populated (have a non-empty value). To clear or unset
+   *   a field, the field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.CloudVmCluster} request.cloudVmCluster
+   *   Required. The resource being updated. Note only `labels` can be updated.
+   *   The provided `labels` will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing `labels` and `update_mask` will not update the
+   *   labels. To clear all labels, specify `labels` in the `update_mask` and omit
+   *   or leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_cloud_vm_cluster.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateCloudVmCluster_async
+   */
+  updateCloudVmCluster(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateCloudVmCluster(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateCloudVmCluster(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateCloudVmCluster(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateCloudVmClusterRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'cloud_vm_cluster.name': request.cloudVmCluster!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateCloudVmCluster response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateCloudVmCluster request %j', request);
+    return this.innerApiCalls
+      .updateCloudVmCluster(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateCloudVmCluster response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateCloudVmCluster()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_cloud_vm_cluster.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateCloudVmCluster_async
+   */
+  async checkUpdateCloudVmClusterProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateCloudVmCluster long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateCloudVmCluster,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -4450,11 +5737,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteCloudVmCluster response %j', rawResponse);
+          this._log.debug('deleteCloudVmCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCloudVmCluster request %j', request);
+    this._log.debug('deleteCloudVmCluster request %j', request);
     return this.innerApiCalls
       .deleteCloudVmCluster(request, options, wrappedCallback)
       ?.then(
@@ -4466,7 +5753,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteCloudVmCluster response %j', rawResponse);
+          this._log.debug('deleteCloudVmCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4503,6 +5790,722 @@ export class OracleDatabaseClient {
     );
     return decodeOperation as LROperation<
       protos.google.protobuf.Empty,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Enables the Workload Identity Connector for a Cloud VM Cluster.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the Cloud VM Cluster in the following format:
+   *   projects/{project}/locations/{location}/cloudVmClusters/{cloud_vm_cluster}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.enable_cloud_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_EnableCloudVmClusterIdentityConnector_async
+   */
+  enableCloudVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  enableCloudVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  enableCloudVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  enableCloudVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IEnableCloudVmClusterIdentityConnectorRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'enableCloudVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'enableCloudVmClusterIdentityConnector request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .enableCloudVmClusterIdentityConnector(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'enableCloudVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `enableCloudVmClusterIdentityConnector()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.enable_cloud_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_EnableCloudVmClusterIdentityConnector_async
+   */
+  async checkEnableCloudVmClusterIdentityConnectorProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('enableCloudVmClusterIdentityConnector long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.enableCloudVmClusterIdentityConnector,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Disables the Workload Identity Connector for a Cloud VM Cluster.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the Cloud VM Cluster in the following format:
+   *   projects/{project}/locations/{location}/cloudVmClusters/{cloud_vm_cluster}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.disable_cloud_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DisableCloudVmClusterIdentityConnector_async
+   */
+  disableCloudVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  disableCloudVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  disableCloudVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  disableCloudVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IDisableCloudVmClusterIdentityConnectorRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'disableCloudVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'disableCloudVmClusterIdentityConnector request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .disableCloudVmClusterIdentityConnector(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.ICloudVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'disableCloudVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `disableCloudVmClusterIdentityConnector()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.disable_cloud_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DisableCloudVmClusterIdentityConnector_async
+   */
+  async checkDisableCloudVmClusterIdentityConnectorProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('disableCloudVmClusterIdentityConnector long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.disableCloudVmClusterIdentityConnector,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.CloudVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Enables the Workload Identity Connector for an Exadb VM Cluster.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the Exadb VM Cluster in the following format:
+   *   projects/{project}/locations/{location}/exadbVmClusters/{exadb_vm_cluster}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.enable_exadb_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_EnableExadbVmClusterIdentityConnector_async
+   */
+  enableExadbVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  enableExadbVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  enableExadbVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  enableExadbVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IEnableExadbVmClusterIdentityConnectorRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'enableExadbVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'enableExadbVmClusterIdentityConnector request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .enableExadbVmClusterIdentityConnector(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'enableExadbVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `enableExadbVmClusterIdentityConnector()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.enable_exadb_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_EnableExadbVmClusterIdentityConnector_async
+   */
+  async checkEnableExadbVmClusterIdentityConnectorProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.ExadbVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('enableExadbVmClusterIdentityConnector long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.enableExadbVmClusterIdentityConnector,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.ExadbVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Disables the Workload Identity Connector for an Exadb VM Cluster.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the Exadb VM Cluster in the following format:
+   *   projects/{project}/locations/{location}/exadbVmClusters/{exadb_vm_cluster}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.disable_exadb_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DisableExadbVmClusterIdentityConnector_async
+   */
+  disableExadbVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  disableExadbVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  disableExadbVmClusterIdentityConnector(
+    request: protos.google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  disableExadbVmClusterIdentityConnector(
+    request?: protos.google.cloud.oracledatabase.v1.IDisableExadbVmClusterIdentityConnectorRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'disableExadbVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug(
+      'disableExadbVmClusterIdentityConnector request %j',
+      request,
+    );
+    return this.innerApiCalls
+      .disableExadbVmClusterIdentityConnector(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExadbVmCluster,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'disableExadbVmClusterIdentityConnector response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `disableExadbVmClusterIdentityConnector()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.disable_exadb_vm_cluster_identity_connector.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DisableExadbVmClusterIdentityConnector_async
+   */
+  async checkDisableExadbVmClusterIdentityConnectorProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.ExadbVmCluster,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('disableExadbVmClusterIdentityConnector long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.disableExadbVmClusterIdentityConnector,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.ExadbVmCluster,
       protos.google.cloud.oracledatabase.v1.OperationMetadata
     >;
   }
@@ -4636,11 +6639,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createAutonomousDatabase response %j', rawResponse);
+          this._log.debug('createAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createAutonomousDatabase request %j', request);
+    this._log.debug('createAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .createAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -4652,7 +6655,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createAutonomousDatabase response %j', rawResponse);
+          this._log.debug('createAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4699,12 +6702,18 @@ export class OracleDatabaseClient {
    *   The request object that will be sent.
    * @param {google.protobuf.FieldMask} [request.updateMask]
    *   Optional. Field mask is used to specify the fields to be overwritten in the
-   *   Exadata resource by the update. The fields specified in the update_mask are
-   *   relative to the resource, not the full request. A field will be overwritten
-   *   if it is in the mask. If the user does not provide a mask then all fields
-   *   will be overwritten.
+   *   Exadata resource by the update. The fields specified in the `update_mask`
+   *   are relative to the resource, not the full request. A field will be
+   *   overwritten if it is in the mask. If the user does not provide a mask then
+   *   the service treats this as an implied field mask equivalent to
+   *   all fields that are populated (have a non-empty value). To clear or unset
+   *   a field, the field must be explicitly specified in the `update_mask`.
    * @param {google.cloud.oracledatabase.v1.AutonomousDatabase} request.autonomousDatabase
-   *   Required. The resource being updated
+   *   Required. The Autonomous Database resource being updated.
+   *   For `labels`, the provided map completely replaces existing labels; any
+   *   existing keys not included will be deleted. To clear all labels, specify
+   *   `labels` in the `update_mask` and omit or leave the `labels` field empty in
+   *   the update request.
    * @param {string} [request.requestId]
    *   Optional. An optional ID to identify the request. This value is used to
    *   identify duplicate requests. If you make a request with the same request ID
@@ -4820,11 +6829,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateAutonomousDatabase response %j', rawResponse);
+          this._log.debug('updateAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateAutonomousDatabase request %j', request);
+    this._log.debug('updateAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .updateAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -4836,7 +6845,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateAutonomousDatabase response %j', rawResponse);
+          this._log.debug('updateAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4999,11 +7008,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteAutonomousDatabase response %j', rawResponse);
+          this._log.debug('deleteAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteAutonomousDatabase request %j', request);
+    this._log.debug('deleteAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .deleteAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -5015,7 +7024,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteAutonomousDatabase response %j', rawResponse);
+          this._log.debug('deleteAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5171,11 +7180,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('restoreAutonomousDatabase response %j', rawResponse);
+          this._log.debug('restoreAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('restoreAutonomousDatabase request %j', request);
+    this._log.debug('restoreAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .restoreAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -5187,7 +7196,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('restoreAutonomousDatabase response %j', rawResponse);
+          this._log.debug('restoreAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5341,11 +7350,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('stopAutonomousDatabase response %j', rawResponse);
+          this._log.debug('stopAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('stopAutonomousDatabase request %j', request);
+    this._log.debug('stopAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .stopAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -5357,7 +7366,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('stopAutonomousDatabase response %j', rawResponse);
+          this._log.debug('stopAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5511,11 +7520,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('startAutonomousDatabase response %j', rawResponse);
+          this._log.debug('startAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('startAutonomousDatabase request %j', request);
+    this._log.debug('startAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .startAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -5527,7 +7536,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('startAutonomousDatabase response %j', rawResponse);
+          this._log.debug('startAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5681,11 +7690,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('restartAutonomousDatabase response %j', rawResponse);
+          this._log.debug('restartAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('restartAutonomousDatabase request %j', request);
+    this._log.debug('restartAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .restartAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -5697,7 +7706,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('restartAutonomousDatabase response %j', rawResponse);
+          this._log.debug('restartAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5855,14 +7864,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'switchoverAutonomousDatabase response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('switchoverAutonomousDatabase request %j', request);
+    this._log.debug('switchoverAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .switchoverAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -5874,7 +7883,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'switchoverAutonomousDatabase response %j',
             rawResponse,
           );
@@ -6035,11 +8044,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('failoverAutonomousDatabase response %j', rawResponse);
+          this._log.debug(
+            'failoverAutonomousDatabase response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('failoverAutonomousDatabase request %j', request);
+    this._log.debug('failoverAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .failoverAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -6051,7 +8063,10 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('failoverAutonomousDatabase response %j', rawResponse);
+          this._log.debug(
+            'failoverAutonomousDatabase response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -6210,11 +8225,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('refreshAutonomousDatabase response %j', rawResponse);
+          this._log.debug('refreshAutonomousDatabase response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('refreshAutonomousDatabase request %j', request);
+    this._log.debug('refreshAutonomousDatabase request %j', request);
     return this.innerApiCalls
       .refreshAutonomousDatabase(request, options, wrappedCallback)
       ?.then(
@@ -6226,7 +8241,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('refreshAutonomousDatabase response %j', rawResponse);
+          this._log.debug('refreshAutonomousDatabase response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6396,11 +8411,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createOdbNetwork response %j', rawResponse);
+          this._log.debug('createOdbNetwork response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createOdbNetwork request %j', request);
+    this._log.debug('createOdbNetwork request %j', request);
     return this.innerApiCalls
       .createOdbNetwork(request, options, wrappedCallback)
       ?.then(
@@ -6412,7 +8427,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createOdbNetwork response %j', rawResponse);
+          this._log.debug('createOdbNetwork response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6445,6 +8460,197 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createOdbNetwork,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbNetwork,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` and `service_connectivity_config` of a single
+   * OdbNetwork.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the OdbNetwork should be
+   *   updated. A field specified in the mask is updated. If a mask isn't
+   *   provided, the service treats this as an implied field mask equivalent to
+   *   all fields that are populated (have a non-empty value). To clear or unset a
+   *   field, the field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.OdbNetwork} request.odbNetwork
+   *   Required. The resource being updated. Note only `labels` and
+   *   `service_connectivity_config` can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_odb_network.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateOdbNetwork_async
+   */
+  updateOdbNetwork(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateOdbNetwork(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateOdbNetwork(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateOdbNetwork(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateOdbNetworkRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'odb_network.name': request.odbNetwork!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateOdbNetwork response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateOdbNetwork request %j', request);
+    return this.innerApiCalls
+      .updateOdbNetwork(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbNetwork,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateOdbNetwork response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateOdbNetwork()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_odb_network.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateOdbNetwork_async
+   */
+  async checkUpdateOdbNetworkProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbNetwork,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateOdbNetwork long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateOdbNetwork,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -6575,11 +8781,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteOdbNetwork response %j', rawResponse);
+          this._log.debug('deleteOdbNetwork response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteOdbNetwork request %j', request);
+    this._log.debug('deleteOdbNetwork request %j', request);
     return this.innerApiCalls
       .deleteOdbNetwork(request, options, wrappedCallback)
       ?.then(
@@ -6591,7 +8797,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteOdbNetwork response %j', rawResponse);
+          this._log.debug('deleteOdbNetwork response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6761,11 +8967,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createOdbSubnet response %j', rawResponse);
+          this._log.debug('createOdbSubnet response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createOdbSubnet request %j', request);
+    this._log.debug('createOdbSubnet request %j', request);
     return this.innerApiCalls
       .createOdbSubnet(request, options, wrappedCallback)
       ?.then(
@@ -6777,7 +8983,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createOdbSubnet response %j', rawResponse);
+          this._log.debug('createOdbSubnet response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6810,6 +9016,195 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createOdbSubnet,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbSubnet,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` of a single ODB Subnet.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the OdbSubnet should be
+   *   updated. A field specified in the mask is updated. If a mask isn't
+   *   provided, the service treats this as an implied field mask equivalent to
+   *   all fields that are populated (have a non-empty value). To clear or unset a
+   *   field, the field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.OdbSubnet} request.odbSubnet
+   *   Required. The resource being updated. Note only labels can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_odb_subnet.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateOdbSubnet_async
+   */
+  updateOdbSubnet(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateOdbSubnet(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateOdbSubnet(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateOdbSubnet(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateOdbSubnetRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'odb_subnet.name': request.odbSubnet!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateOdbSubnet response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateOdbSubnet request %j', request);
+    return this.innerApiCalls
+      .updateOdbSubnet(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbSubnet,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateOdbSubnet response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateOdbSubnet()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_odb_subnet.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateOdbSubnet_async
+   */
+  async checkUpdateOdbSubnetProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbSubnet,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateOdbSubnet long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateOdbSubnet,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -6940,11 +9335,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteOdbSubnet response %j', rawResponse);
+          this._log.debug('deleteOdbSubnet response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteOdbSubnet request %j', request);
+    this._log.debug('deleteOdbSubnet request %j', request);
     return this.innerApiCalls
       .deleteOdbSubnet(request, options, wrappedCallback)
       ?.then(
@@ -6956,7 +9351,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteOdbSubnet response %j', rawResponse);
+          this._log.debug('deleteOdbSubnet response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6989,6 +9384,560 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.deleteOdbSubnet,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Creates a new ODB DNS Zone in a given ODB Network.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the OdbDnsZone in the following format:
+   *   projects/{project}/locations/{location}/odbNetworks/{odb_network}.
+   * @param {string} request.odbDnsZoneId
+   *   Required. The ID of the OdbDnsZone to create. This value is restricted
+   *   to (^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$) and must be a maximum of 63
+   *   characters in length. The value must start with a letter and end with
+   *   a letter or a number.
+   * @param {google.cloud.oracledatabase.v1.OdbDnsZone} request.odbDnsZone
+   *   Required. Details of the OdbDnsZone instance to create.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.create_odb_dns_zone.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_CreateOdbDnsZone_async
+   */
+  createOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.ICreateOdbDnsZoneRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('createOdbDnsZone response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createOdbDnsZone request %j', request);
+    return this.innerApiCalls
+      .createOdbDnsZone(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('createOdbDnsZone response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createOdbDnsZone()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.create_odb_dns_zone.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_CreateOdbDnsZone_async
+   */
+  async checkCreateOdbDnsZoneProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbDnsZone,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('createOdbDnsZone long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createOdbDnsZone,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbDnsZone,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` of a single ODB DNS Zone.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the OdbDnsZone should be
+   *   updated. A field specified in the mask is updated. If a mask isn't
+   *   provided, the service treats this as an implied field mask equivalent to
+   *   all fields that are populated (have a non-empty value). To clear or unset a
+   *   field, the field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.OdbDnsZone} request.odbDnsZone
+   *   Required. The resource being updated. Note only labels can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_odb_dns_zone.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateOdbDnsZone_async
+   */
+  updateOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateOdbDnsZoneRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'odb_dns_zone.name': request.odbDnsZone!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateOdbDnsZone response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateOdbDnsZone request %j', request);
+    return this.innerApiCalls
+      .updateOdbDnsZone(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IOdbDnsZone,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateOdbDnsZone response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateOdbDnsZone()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_odb_dns_zone.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateOdbDnsZone_async
+   */
+  async checkUpdateOdbDnsZoneProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbDnsZone,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateOdbDnsZone long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateOdbDnsZone,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.OdbDnsZone,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Deletes a single ODB DNS Zone.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the resource in the following format:
+   *   projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.delete_odb_dns_zone.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DeleteOdbDnsZone_async
+   */
+  deleteOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteOdbDnsZone(
+    request: protos.google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteOdbDnsZone(
+    request?: protos.google.cloud.oracledatabase.v1.IDeleteOdbDnsZoneRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('deleteOdbDnsZone response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteOdbDnsZone request %j', request);
+    return this.innerApiCalls
+      .deleteOdbDnsZone(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('deleteOdbDnsZone response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteOdbDnsZone()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.delete_odb_dns_zone.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DeleteOdbDnsZone_async
+   */
+  async checkDeleteOdbDnsZoneProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('deleteOdbDnsZone long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteOdbDnsZone,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -7131,11 +10080,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createExadbVmCluster response %j', rawResponse);
+          this._log.debug('createExadbVmCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createExadbVmCluster request %j', request);
+    this._log.debug('createExadbVmCluster request %j', request);
     return this.innerApiCalls
       .createExadbVmCluster(request, options, wrappedCallback)
       ?.then(
@@ -7147,7 +10096,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createExadbVmCluster response %j', rawResponse);
+          this._log.debug('createExadbVmCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -7310,11 +10259,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteExadbVmCluster response %j', rawResponse);
+          this._log.debug('deleteExadbVmCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteExadbVmCluster request %j', request);
+    this._log.debug('deleteExadbVmCluster request %j', request);
     return this.innerApiCalls
       .deleteExadbVmCluster(request, options, wrappedCallback)
       ?.then(
@@ -7326,7 +10275,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteExadbVmCluster response %j', rawResponse);
+          this._log.debug('deleteExadbVmCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -7375,9 +10324,16 @@ export class OracleDatabaseClient {
    * @param {google.protobuf.FieldMask} [request.updateMask]
    *   Optional. A mask specifying which fields in th VM Cluster should be
    *   updated. A field specified in the mask is overwritten. If a mask isn't
-   *   provided then all the fields in the VM Cluster are overwritten.
+   *   provided then the service treats this as an implied field mask equivalent
+   *   to all fields that are populated (have a non-empty value). To clear or
+   *   unset a field, the field must be explicitly specified in the `update_mask`.
    * @param {google.cloud.oracledatabase.v1.ExadbVmCluster} request.exadbVmCluster
-   *   Required. The resource being updated.
+   *   Required. The ExadbVmCluster resource being updated.
+   *   Mutable fields that can be updated include `labels` and
+   *   `properties.node_count`. For `labels`, the provided map completely
+   *   replaces existing labels; any existing keys not included will be deleted.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
    * @param {string} [request.requestId]
    *   Optional. An optional ID to identify the request. This value is used to
    *   identify duplicate requests. If you make a request with the same request ID
@@ -7493,11 +10449,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateExadbVmCluster response %j', rawResponse);
+          this._log.debug('updateExadbVmCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateExadbVmCluster request %j', request);
+    this._log.debug('updateExadbVmCluster request %j', request);
     return this.innerApiCalls
       .updateExadbVmCluster(request, options, wrappedCallback)
       ?.then(
@@ -7509,7 +10465,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateExadbVmCluster response %j', rawResponse);
+          this._log.debug('updateExadbVmCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -7675,14 +10631,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'removeVirtualMachineExadbVmCluster response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('removeVirtualMachineExadbVmCluster request %j', request);
+    this._log.debug('removeVirtualMachineExadbVmCluster request %j', request);
     return this.innerApiCalls
       .removeVirtualMachineExadbVmCluster(request, options, wrappedCallback)
       ?.then(
@@ -7694,7 +10650,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'removeVirtualMachineExadbVmCluster response %j',
             rawResponse,
           );
@@ -7872,14 +10828,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'createExascaleDbStorageVault response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createExascaleDbStorageVault request %j', request);
+    this._log.debug('createExascaleDbStorageVault request %j', request);
     return this.innerApiCalls
       .createExascaleDbStorageVault(request, options, wrappedCallback)
       ?.then(
@@ -7891,7 +10847,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createExascaleDbStorageVault response %j',
             rawResponse,
           );
@@ -7927,6 +10883,202 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createExascaleDbStorageVault,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.ExascaleDbStorageVault,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` of a single ExascaleDbStorageVault.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the ExascaleDbStorageVault
+   *   should be updated. A field specified in the mask is updated. If a mask
+   *   isn't provided, the service treats this as an implied field mask equivalent
+   *   to all fields that are populated (have a non-empty value). To clear or
+   *   unset a field, the field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.ExascaleDbStorageVault} request.exascaleDbStorageVault
+   *   Required. The resource being updated. Note only labels can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_exascale_db_storage_vault.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateExascaleDbStorageVault_async
+   */
+  updateExascaleDbStorageVault(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateExascaleDbStorageVault(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateExascaleDbStorageVault(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateExascaleDbStorageVault(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateExascaleDbStorageVaultRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'exascale_db_storage_vault.name':
+          request.exascaleDbStorageVault!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateExascaleDbStorageVault response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateExascaleDbStorageVault request %j', request);
+    return this.innerApiCalls
+      .updateExascaleDbStorageVault(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IExascaleDbStorageVault,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateExascaleDbStorageVault response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateExascaleDbStorageVault()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_exascale_db_storage_vault.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateExascaleDbStorageVault_async
+   */
+  async checkUpdateExascaleDbStorageVaultProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.ExascaleDbStorageVault,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateExascaleDbStorageVault long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateExascaleDbStorageVault,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -8057,14 +11209,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteExascaleDbStorageVault response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteExascaleDbStorageVault request %j', request);
+    this._log.debug('deleteExascaleDbStorageVault request %j', request);
     return this.innerApiCalls
       .deleteExascaleDbStorageVault(request, options, wrappedCallback)
       ?.then(
@@ -8076,7 +11228,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteExascaleDbStorageVault response %j',
             rawResponse,
           );
@@ -8254,11 +11406,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createDbSystem response %j', rawResponse);
+          this._log.debug('createDbSystem response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createDbSystem request %j', request);
+    this._log.debug('createDbSystem request %j', request);
     return this.innerApiCalls
       .createDbSystem(request, options, wrappedCallback)
       ?.then(
@@ -8270,7 +11422,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDbSystem response %j', rawResponse);
+          this._log.debug('createDbSystem response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8303,6 +11455,195 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createDbSystem,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.DbSystem,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` of a single DbSystem.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the DbSystem should be updated.
+   *   A field specified in the mask is updated. If a mask isn't provided, the
+   *   service treats this as an implied field mask equivalent to all fields that
+   *   are populated (have a non-empty value).
+   * @param {google.cloud.oracledatabase.v1.DbSystem} request.dbSystem
+   *   Required. The resource being updated. Note only labels can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request. To clear or unset a
+   *   field, the field must be explicitly specified in the `update_mask`.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_db_system.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateDbSystem_async
+   */
+  updateDbSystem(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateDbSystemRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDbSystem,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateDbSystem(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateDbSystemRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDbSystem,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateDbSystem(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateDbSystemRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDbSystem,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateDbSystem(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateDbSystemRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDbSystem,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDbSystem,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDbSystem,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'db_system.name': request.dbSystem!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDbSystem,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateDbSystem response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateDbSystem request %j', request);
+    return this.innerApiCalls
+      .updateDbSystem(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDbSystem,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateDbSystem response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateDbSystem()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_db_system.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateDbSystem_async
+   */
+  async checkUpdateDbSystemProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.DbSystem,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateDbSystem long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateDbSystem,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -8433,11 +11774,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDbSystem response %j', rawResponse);
+          this._log.debug('deleteDbSystem response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDbSystem request %j', request);
+    this._log.debug('deleteDbSystem request %j', request);
     return this.innerApiCalls
       .deleteDbSystem(request, options, wrappedCallback)
       ?.then(
@@ -8449,7 +11790,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDbSystem response %j', rawResponse);
+          this._log.debug('deleteDbSystem response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8624,11 +11965,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createGoldengateDeployment response %j', rawResponse);
+          this._log.debug(
+            'createGoldengateDeployment response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createGoldengateDeployment request %j', request);
+    this._log.debug('createGoldengateDeployment request %j', request);
     return this.innerApiCalls
       .createGoldengateDeployment(request, options, wrappedCallback)
       ?.then(
@@ -8640,7 +11984,10 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createGoldengateDeployment response %j', rawResponse);
+          this._log.debug(
+            'createGoldengateDeployment response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -8673,6 +12020,201 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createGoldengateDeployment,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.GoldengateDeployment,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` of a single GoldengateDeployment.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the GoldengateDeployment should
+   *   be updated. A field specified in the mask is updated. If a mask isn't
+   *   provided, the service treats this as an implied field mask equivalent to
+   *   all fields that are populated (have a non-empty value). To clear or unset
+   *   a field, the field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.GoldengateDeployment} request.goldengateDeployment
+   *   Required. The resource being updated. Note only labels can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_goldengate_deployment.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateDeployment_async
+   */
+  updateGoldengateDeployment(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateGoldengateDeployment(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGoldengateDeployment(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGoldengateDeployment(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateDeploymentRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'goldengate_deployment.name': request.goldengateDeployment!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateGoldengateDeployment response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateGoldengateDeployment request %j', request);
+    return this.innerApiCalls
+      .updateGoldengateDeployment(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateDeployment,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateGoldengateDeployment response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateGoldengateDeployment()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_goldengate_deployment.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateDeployment_async
+   */
+  async checkUpdateGoldengateDeploymentProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.GoldengateDeployment,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateGoldengateDeployment long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateGoldengateDeployment,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -8803,11 +12345,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteGoldengateDeployment response %j', rawResponse);
+          this._log.debug(
+            'deleteGoldengateDeployment response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteGoldengateDeployment request %j', request);
+    this._log.debug('deleteGoldengateDeployment request %j', request);
     return this.innerApiCalls
       .deleteGoldengateDeployment(request, options, wrappedCallback)
       ?.then(
@@ -8819,7 +12364,10 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteGoldengateDeployment response %j', rawResponse);
+          this._log.debug(
+            'deleteGoldengateDeployment response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -8973,11 +12521,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('stopGoldengateDeployment response %j', rawResponse);
+          this._log.debug('stopGoldengateDeployment response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('stopGoldengateDeployment request %j', request);
+    this._log.debug('stopGoldengateDeployment request %j', request);
     return this.innerApiCalls
       .stopGoldengateDeployment(request, options, wrappedCallback)
       ?.then(
@@ -8989,7 +12537,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('stopGoldengateDeployment response %j', rawResponse);
+          this._log.debug('stopGoldengateDeployment response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9143,11 +12691,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('startGoldengateDeployment response %j', rawResponse);
+          this._log.debug('startGoldengateDeployment response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('startGoldengateDeployment request %j', request);
+    this._log.debug('startGoldengateDeployment request %j', request);
     return this.innerApiCalls
       .startGoldengateDeployment(request, options, wrappedCallback)
       ?.then(
@@ -9159,7 +12707,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('startGoldengateDeployment response %j', rawResponse);
+          this._log.debug('startGoldengateDeployment response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9334,11 +12882,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createGoldengateConnection response %j', rawResponse);
+          this._log.debug(
+            'createGoldengateConnection response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createGoldengateConnection request %j', request);
+    this._log.debug('createGoldengateConnection request %j', request);
     return this.innerApiCalls
       .createGoldengateConnection(request, options, wrappedCallback)
       ?.then(
@@ -9350,7 +12901,10 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createGoldengateConnection response %j', rawResponse);
+          this._log.debug(
+            'createGoldengateConnection response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -9383,6 +12937,201 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createGoldengateConnection,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.GoldengateConnection,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` of a single GoldengateConnection.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the GoldengateConnection should
+   *   be updated. A field specified in the mask is updated. If a mask isn't
+   *   provided, the service treats this as an implied field mask equivalent to
+   *   all fields that are populated (have a non-empty value). To clear or unset a
+   *   field, the field must be explicitly specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.GoldengateConnection} request.goldengateConnection
+   *   Required. The resource being updated. Note only labels can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_goldengate_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateConnection_async
+   */
+  updateGoldengateConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateGoldengateConnection(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGoldengateConnection(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGoldengateConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'goldengate_connection.name': request.goldengateConnection!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateGoldengateConnection response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateGoldengateConnection request %j', request);
+    return this.innerApiCalls
+      .updateGoldengateConnection(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateGoldengateConnection response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateGoldengateConnection()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_goldengate_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateConnection_async
+   */
+  async checkUpdateGoldengateConnectionProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.GoldengateConnection,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateGoldengateConnection long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateGoldengateConnection,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -9513,11 +13262,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteGoldengateConnection response %j', rawResponse);
+          this._log.debug(
+            'deleteGoldengateConnection response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteGoldengateConnection request %j', request);
+    this._log.debug('deleteGoldengateConnection request %j', request);
     return this.innerApiCalls
       .deleteGoldengateConnection(request, options, wrappedCallback)
       ?.then(
@@ -9529,7 +13281,10 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteGoldengateConnection response %j', rawResponse);
+          this._log.debug(
+            'deleteGoldengateConnection response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -9702,14 +13457,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'createGoldengateConnectionAssignment response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createGoldengateConnectionAssignment request %j', request);
+    this._log.debug('createGoldengateConnectionAssignment request %j', request);
     return this.innerApiCalls
       .createGoldengateConnectionAssignment(request, options, wrappedCallback)
       ?.then(
@@ -9721,7 +13476,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createGoldengateConnectionAssignment response %j',
             rawResponse,
           );
@@ -9757,6 +13512,203 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createGoldengateConnectionAssignment,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.GoldengateConnectionAssignment,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the `labels` of a single GoldengateConnectionAssignment.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the
+   *   GoldengateConnectionAssignment should be updated. A field specified in the
+   *   mask is updated. If a mask isn't provided, the service treats this as an
+   *   implied field mask equivalent to all fields that are populated (have a
+   *   non-empty value). To clear or unset a field, the field must be explicitly
+   *   specified in the `update_mask`.
+   * @param {google.cloud.oracledatabase.v1.GoldengateConnectionAssignment} request.goldengateConnectionAssignment
+   *   Required. The resource being updated. Note only labels can be updated.
+   *   The provided labels will completely replace the existing labels.
+   *   Any existing label keys that are not included in the update request will be
+   *   deleted. Not providing labels and update_mask will not update the labels.
+   *   To clear all labels, specify `labels` in the `update_mask` and omit or
+   *   leave the `labels` field empty in the update request.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_goldengate_connection_assignment.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateConnectionAssignment_async
+   */
+  updateGoldengateConnectionAssignment(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateGoldengateConnectionAssignment(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGoldengateConnectionAssignment(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateGoldengateConnectionAssignment(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateGoldengateConnectionAssignmentRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'goldengate_connection_assignment.name':
+          request.goldengateConnectionAssignment!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateGoldengateConnectionAssignment response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateGoldengateConnectionAssignment request %j', request);
+    return this.innerApiCalls
+      .updateGoldengateConnectionAssignment(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateGoldengateConnectionAssignment response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateGoldengateConnectionAssignment()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_goldengate_connection_assignment.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateGoldengateConnectionAssignment_async
+   */
+  async checkUpdateGoldengateConnectionAssignmentProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.GoldengateConnectionAssignment,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateGoldengateConnectionAssignment long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateGoldengateConnectionAssignment,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -9893,14 +13845,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteGoldengateConnectionAssignment response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteGoldengateConnectionAssignment request %j', request);
+    this._log.debug('deleteGoldengateConnectionAssignment request %j', request);
     return this.innerApiCalls
       .deleteGoldengateConnectionAssignment(request, options, wrappedCallback)
       ?.then(
@@ -9912,7 +13864,7 @@ export class OracleDatabaseClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteGoldengateConnectionAssignment response %j',
             rawResponse,
           );
@@ -9948,6 +13900,553 @@ export class OracleDatabaseClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.deleteGoldengateConnectionAssignment,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Creates a new DatabaseConnection in a given project and location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the DatabaseConnection in the following
+   *   format: projects/{project}/locations/{location}.
+   * @param {string} request.databaseConnectionId
+   *   Required. The ID of the DatabaseConnection to create. This value is
+   *   restricted to (^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$) and must be a maximum of
+   *   63 characters in length. The value must start with a letter and end with a
+   *   letter or a number.
+   * @param {google.cloud.oracledatabase.v1.DatabaseConnection} request.databaseConnection
+   *   Required. Details of the DatabaseConnection instance to create.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.create_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_CreateDatabaseConnection_async
+   */
+  createDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  createDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.ICreateDatabaseConnectionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('createDatabaseConnection response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('createDatabaseConnection request %j', request);
+    return this.innerApiCalls
+      .createDatabaseConnection(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('createDatabaseConnection response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `createDatabaseConnection()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.create_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_CreateDatabaseConnection_async
+   */
+  async checkCreateDatabaseConnectionProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.DatabaseConnection,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('createDatabaseConnection long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.createDatabaseConnection,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.DatabaseConnection,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the parameters of a single DatabaseConnection.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. A mask specifying which fields in the DatabaseConnection should
+   *   be updated. A field specified in the mask is overwritten. If a mask isn't
+   *   provided then all the fields in the DatabaseConnection are overwritten.
+   * @param {google.cloud.oracledatabase.v1.DatabaseConnection} request.databaseConnection
+   *   Required. The resource being updated.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateDatabaseConnection_async
+   */
+  updateDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IUpdateDatabaseConnectionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'database_connection.name': request.databaseConnection!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateDatabaseConnection response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateDatabaseConnection request %j', request);
+    return this.innerApiCalls
+      .updateDatabaseConnection(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.oracledatabase.v1.IDatabaseConnection,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateDatabaseConnection response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateDatabaseConnection()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.update_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_UpdateDatabaseConnection_async
+   */
+  async checkUpdateDatabaseConnectionProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.oracledatabase.v1.DatabaseConnection,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateDatabaseConnection long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateDatabaseConnection,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.oracledatabase.v1.DatabaseConnection,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Deletes a single DatabaseConnection.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the resource in the following format:
+   *   projects/{project}/locations/{location}/databaseConnections/{database_connection}.
+   * @param {string} [request.requestId]
+   *   Optional. An optional ID to identify the request. This value is used to
+   *   identify duplicate requests. If you make a request with the same request ID
+   *   and the original request is still in progress or completed, the server
+   *   ignores the second request. This prevents clients from
+   *   accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.delete_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DeleteDatabaseConnection_async
+   */
+  deleteDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteDatabaseConnection(
+    request: protos.google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteDatabaseConnection(
+    request?: protos.google.cloud.oracledatabase.v1.IDeleteDatabaseConnectionRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.oracledatabase.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('deleteDatabaseConnection response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('deleteDatabaseConnection request %j', request);
+    return this.innerApiCalls
+      .deleteDatabaseConnection(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.protobuf.IEmpty,
+            protos.google.cloud.oracledatabase.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('deleteDatabaseConnection response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `deleteDatabaseConnection()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.delete_database_connection.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_DeleteDatabaseConnection_async
+   */
+  async checkDeleteDatabaseConnectionProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.protobuf.Empty,
+      protos.google.cloud.oracledatabase.v1.OperationMetadata
+    >
+  > {
+    this._log.info('deleteDatabaseConnection long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.deleteDatabaseConnection,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -10069,11 +14568,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCloudExadataInfrastructures values %j', values);
+          this._log.debug('listCloudExadataInfrastructures values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCloudExadataInfrastructures request %j', request);
+    this._log.debug('listCloudExadataInfrastructures request %j', request);
     return this.innerApiCalls
       .listCloudExadataInfrastructures(request, options, wrappedCallback)
       ?.then(
@@ -10082,7 +14581,10 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListCloudExadataInfrastructuresRequest | null,
           protos.google.cloud.oracledatabase.v1.IListCloudExadataInfrastructuresResponse,
         ]) => {
-          this._log.info('listCloudExadataInfrastructures values %j', response);
+          this._log.debug(
+            'listCloudExadataInfrastructures values %j',
+            response,
+          );
           return [response, input, output];
         },
       );
@@ -10134,7 +14636,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCloudExadataInfrastructures stream %j', request);
+    this._log.debug('listCloudExadataInfrastructures stream %j', request);
     return this.descriptors.page.listCloudExadataInfrastructures.createStream(
       this.innerApiCalls.listCloudExadataInfrastructures as GaxCall,
       request,
@@ -10191,7 +14693,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCloudExadataInfrastructures iterate %j', request);
+    this._log.debug('listCloudExadataInfrastructures iterate %j', request);
     return this.descriptors.page.listCloudExadataInfrastructures.asyncIterate(
       this.innerApiCalls['listCloudExadataInfrastructures'] as GaxCall,
       request as {},
@@ -10310,11 +14812,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCloudVmClusters values %j', values);
+          this._log.debug('listCloudVmClusters values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCloudVmClusters request %j', request);
+    this._log.debug('listCloudVmClusters request %j', request);
     return this.innerApiCalls
       .listCloudVmClusters(request, options, wrappedCallback)
       ?.then(
@@ -10323,7 +14825,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListCloudVmClustersRequest | null,
           protos.google.cloud.oracledatabase.v1.IListCloudVmClustersResponse,
         ]) => {
-          this._log.info('listCloudVmClusters values %j', response);
+          this._log.debug('listCloudVmClusters values %j', response);
           return [response, input, output];
         },
       );
@@ -10372,7 +14874,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCloudVmClusters stream %j', request);
+    this._log.debug('listCloudVmClusters stream %j', request);
     return this.descriptors.page.listCloudVmClusters.createStream(
       this.innerApiCalls.listCloudVmClusters as GaxCall,
       request,
@@ -10426,7 +14928,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCloudVmClusters iterate %j', request);
+    this._log.debug('listCloudVmClusters iterate %j', request);
     return this.descriptors.page.listCloudVmClusters.asyncIterate(
       this.innerApiCalls['listCloudVmClusters'] as GaxCall,
       request as {},
@@ -10543,11 +15045,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listEntitlements values %j', values);
+          this._log.debug('listEntitlements values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listEntitlements request %j', request);
+    this._log.debug('listEntitlements request %j', request);
     return this.innerApiCalls
       .listEntitlements(request, options, wrappedCallback)
       ?.then(
@@ -10556,7 +15058,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListEntitlementsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListEntitlementsResponse,
         ]) => {
-          this._log.info('listEntitlements values %j', response);
+          this._log.debug('listEntitlements values %j', response);
           return [response, input, output];
         },
       );
@@ -10603,7 +15105,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listEntitlements stream %j', request);
+    this._log.debug('listEntitlements stream %j', request);
     return this.descriptors.page.listEntitlements.createStream(
       this.innerApiCalls.listEntitlements as GaxCall,
       request,
@@ -10655,12 +15157,247 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listEntitlements iterate %j', request);
+    this._log.debug('listEntitlements iterate %j', request);
     return this.descriptors.page.listEntitlements.asyncIterate(
       this.innerApiCalls['listEntitlements'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IEntitlement>;
+  }
+  /**
+   * Lists Flex Components in a given project and location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListFlexComponentsRequest
+   *   Format: projects/{project}/locations/{location}
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request. Only the
+   *   `shape` field is supported in the following format: `shape="{shape}"`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.oracledatabase.v1.FlexComponent|FlexComponent}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listFlexComponentsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listFlexComponents(
+    request?: protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IFlexComponent[],
+      protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse,
+    ]
+  >;
+  listFlexComponents(
+    request: protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+      | protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IFlexComponent
+    >,
+  ): void;
+  listFlexComponents(
+    request: protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+      | protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IFlexComponent
+    >,
+  ): void;
+  listFlexComponents(
+    request?: protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+          | protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IFlexComponent
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+      | protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IFlexComponent
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IFlexComponent[],
+      protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+          | protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IFlexComponent
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listFlexComponents values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listFlexComponents request %j', request);
+    return this.innerApiCalls
+      .listFlexComponents(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.oracledatabase.v1.IFlexComponent[],
+          protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest | null,
+          protos.google.cloud.oracledatabase.v1.IListFlexComponentsResponse,
+        ]) => {
+          this._log.debug('listFlexComponents values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listFlexComponents`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListFlexComponentsRequest
+   *   Format: projects/{project}/locations/{location}
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request. Only the
+   *   `shape` field is supported in the following format: `shape="{shape}"`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.oracledatabase.v1.FlexComponent|FlexComponent} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listFlexComponentsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listFlexComponentsStream(
+    request?: protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listFlexComponents'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listFlexComponents stream %j', request);
+    return this.descriptors.page.listFlexComponents.createStream(
+      this.innerApiCalls.listFlexComponents as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listFlexComponents`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListFlexComponentsRequest
+   *   Format: projects/{project}/locations/{location}
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request. Only the
+   *   `shape` field is supported in the following format: `shape="{shape}"`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.oracledatabase.v1.FlexComponent|FlexComponent}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.list_flex_components.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_ListFlexComponents_async
+   */
+  listFlexComponentsAsync(
+    request?: protos.google.cloud.oracledatabase.v1.IListFlexComponentsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.oracledatabase.v1.IFlexComponent> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listFlexComponents'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listFlexComponents iterate %j', request);
+    return this.descriptors.page.listFlexComponents.asyncIterate(
+      this.innerApiCalls['listFlexComponents'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IFlexComponent>;
   }
   /**
    * Lists the database servers of an Exadata Infrastructure instance.
@@ -10772,11 +15509,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDbServers values %j', values);
+          this._log.debug('listDbServers values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDbServers request %j', request);
+    this._log.debug('listDbServers request %j', request);
     return this.innerApiCalls
       .listDbServers(request, options, wrappedCallback)
       ?.then(
@@ -10785,7 +15522,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDbServersRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDbServersResponse,
         ]) => {
-          this._log.info('listDbServers values %j', response);
+          this._log.debug('listDbServers values %j', response);
           return [response, input, output];
         },
       );
@@ -10832,7 +15569,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbServers stream %j', request);
+    this._log.debug('listDbServers stream %j', request);
     return this.descriptors.page.listDbServers.createStream(
       this.innerApiCalls.listDbServers as GaxCall,
       request,
@@ -10884,7 +15621,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbServers iterate %j', request);
+    this._log.debug('listDbServers iterate %j', request);
     return this.descriptors.page.listDbServers.asyncIterate(
       this.innerApiCalls['listDbServers'] as GaxCall,
       request as {},
@@ -11002,11 +15739,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDbNodes values %j', values);
+          this._log.debug('listDbNodes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDbNodes request %j', request);
+    this._log.debug('listDbNodes request %j', request);
     return this.innerApiCalls
       .listDbNodes(request, options, wrappedCallback)
       ?.then(
@@ -11015,7 +15752,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDbNodesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDbNodesResponse,
         ]) => {
-          this._log.info('listDbNodes values %j', response);
+          this._log.debug('listDbNodes values %j', response);
           return [response, input, output];
         },
       );
@@ -11063,7 +15800,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbNodes stream %j', request);
+    this._log.debug('listDbNodes stream %j', request);
     return this.descriptors.page.listDbNodes.createStream(
       this.innerApiCalls.listDbNodes as GaxCall,
       request,
@@ -11116,7 +15853,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbNodes iterate %j', request);
+    this._log.debug('listDbNodes iterate %j', request);
     return this.descriptors.page.listDbNodes.asyncIterate(
       this.innerApiCalls['listDbNodes'] as GaxCall,
       request as {},
@@ -11239,11 +15976,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listGiVersions values %j', values);
+          this._log.debug('listGiVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGiVersions request %j', request);
+    this._log.debug('listGiVersions request %j', request);
     return this.innerApiCalls
       .listGiVersions(request, options, wrappedCallback)
       ?.then(
@@ -11252,7 +15989,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGiVersionsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGiVersionsResponse,
         ]) => {
-          this._log.info('listGiVersions values %j', response);
+          this._log.debug('listGiVersions values %j', response);
           return [response, input, output];
         },
       );
@@ -11304,7 +16041,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGiVersions stream %j', request);
+    this._log.debug('listGiVersions stream %j', request);
     return this.descriptors.page.listGiVersions.createStream(
       this.innerApiCalls.listGiVersions as GaxCall,
       request,
@@ -11361,7 +16098,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGiVersions iterate %j', request);
+    this._log.debug('listGiVersions iterate %j', request);
     return this.descriptors.page.listGiVersions.asyncIterate(
       this.innerApiCalls['listGiVersions'] as GaxCall,
       request as {},
@@ -11486,11 +16223,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listMinorVersions values %j', values);
+          this._log.debug('listMinorVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listMinorVersions request %j', request);
+    this._log.debug('listMinorVersions request %j', request);
     return this.innerApiCalls
       .listMinorVersions(request, options, wrappedCallback)
       ?.then(
@@ -11499,7 +16236,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListMinorVersionsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListMinorVersionsResponse,
         ]) => {
-          this._log.info('listMinorVersions values %j', response);
+          this._log.debug('listMinorVersions values %j', response);
           return [response, input, output];
         },
       );
@@ -11553,7 +16290,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMinorVersions stream %j', request);
+    this._log.debug('listMinorVersions stream %j', request);
     return this.descriptors.page.listMinorVersions.createStream(
       this.innerApiCalls.listMinorVersions as GaxCall,
       request,
@@ -11612,7 +16349,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMinorVersions iterate %j', request);
+    this._log.debug('listMinorVersions iterate %j', request);
     return this.descriptors.page.listMinorVersions.asyncIterate(
       this.innerApiCalls['listMinorVersions'] as GaxCall,
       request as {},
@@ -11735,11 +16472,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDbSystemShapes values %j', values);
+          this._log.debug('listDbSystemShapes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDbSystemShapes request %j', request);
+    this._log.debug('listDbSystemShapes request %j', request);
     return this.innerApiCalls
       .listDbSystemShapes(request, options, wrappedCallback)
       ?.then(
@@ -11748,7 +16485,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDbSystemShapesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDbSystemShapesResponse,
         ]) => {
-          this._log.info('listDbSystemShapes values %j', response);
+          this._log.debug('listDbSystemShapes values %j', response);
           return [response, input, output];
         },
       );
@@ -11801,7 +16538,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbSystemShapes stream %j', request);
+    this._log.debug('listDbSystemShapes stream %j', request);
     return this.descriptors.page.listDbSystemShapes.createStream(
       this.innerApiCalls.listDbSystemShapes as GaxCall,
       request,
@@ -11859,7 +16596,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbSystemShapes iterate %j', request);
+    this._log.debug('listDbSystemShapes iterate %j', request);
     return this.descriptors.page.listDbSystemShapes.asyncIterate(
       this.innerApiCalls['listDbSystemShapes'] as GaxCall,
       request as {},
@@ -11980,11 +16717,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAutonomousDatabases values %j', values);
+          this._log.debug('listAutonomousDatabases values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAutonomousDatabases request %j', request);
+    this._log.debug('listAutonomousDatabases request %j', request);
     return this.innerApiCalls
       .listAutonomousDatabases(request, options, wrappedCallback)
       ?.then(
@@ -11993,7 +16730,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListAutonomousDatabasesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListAutonomousDatabasesResponse,
         ]) => {
-          this._log.info('listAutonomousDatabases values %j', response);
+          this._log.debug('listAutonomousDatabases values %j', response);
           return [response, input, output];
         },
       );
@@ -12044,7 +16781,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDatabases stream %j', request);
+    this._log.debug('listAutonomousDatabases stream %j', request);
     return this.descriptors.page.listAutonomousDatabases.createStream(
       this.innerApiCalls.listAutonomousDatabases as GaxCall,
       request,
@@ -12100,7 +16837,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDatabases iterate %j', request);
+    this._log.debug('listAutonomousDatabases iterate %j', request);
     return this.descriptors.page.listAutonomousDatabases.asyncIterate(
       this.innerApiCalls['listAutonomousDatabases'] as GaxCall,
       request as {},
@@ -12218,11 +16955,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAutonomousDbVersions values %j', values);
+          this._log.debug('listAutonomousDbVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAutonomousDbVersions request %j', request);
+    this._log.debug('listAutonomousDbVersions request %j', request);
     return this.innerApiCalls
       .listAutonomousDbVersions(request, options, wrappedCallback)
       ?.then(
@@ -12231,7 +16968,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListAutonomousDbVersionsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListAutonomousDbVersionsResponse,
         ]) => {
-          this._log.info('listAutonomousDbVersions values %j', response);
+          this._log.debug('listAutonomousDbVersions values %j', response);
           return [response, input, output];
         },
       );
@@ -12278,7 +17015,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDbVersions stream %j', request);
+    this._log.debug('listAutonomousDbVersions stream %j', request);
     return this.descriptors.page.listAutonomousDbVersions.createStream(
       this.innerApiCalls.listAutonomousDbVersions as GaxCall,
       request,
@@ -12330,7 +17067,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDbVersions iterate %j', request);
+    this._log.debug('listAutonomousDbVersions iterate %j', request);
     return this.descriptors.page.listAutonomousDbVersions.asyncIterate(
       this.innerApiCalls['listAutonomousDbVersions'] as GaxCall,
       request as {},
@@ -12452,14 +17189,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'listAutonomousDatabaseCharacterSets values %j',
             values,
           );
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAutonomousDatabaseCharacterSets request %j', request);
+    this._log.debug('listAutonomousDatabaseCharacterSets request %j', request);
     return this.innerApiCalls
       .listAutonomousDatabaseCharacterSets(request, options, wrappedCallback)
       ?.then(
@@ -12468,7 +17205,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListAutonomousDatabaseCharacterSetsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListAutonomousDatabaseCharacterSetsResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listAutonomousDatabaseCharacterSets values %j',
             response,
           );
@@ -12524,7 +17261,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDatabaseCharacterSets stream %j', request);
+    this._log.debug('listAutonomousDatabaseCharacterSets stream %j', request);
     return this.descriptors.page.listAutonomousDatabaseCharacterSets.createStream(
       this.innerApiCalls.listAutonomousDatabaseCharacterSets as GaxCall,
       request,
@@ -12582,7 +17319,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDatabaseCharacterSets iterate %j', request);
+    this._log.debug('listAutonomousDatabaseCharacterSets iterate %j', request);
     return this.descriptors.page.listAutonomousDatabaseCharacterSets.asyncIterate(
       this.innerApiCalls['listAutonomousDatabaseCharacterSets'] as GaxCall,
       request as {},
@@ -12707,11 +17444,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAutonomousDatabaseBackups values %j', values);
+          this._log.debug('listAutonomousDatabaseBackups values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAutonomousDatabaseBackups request %j', request);
+    this._log.debug('listAutonomousDatabaseBackups request %j', request);
     return this.innerApiCalls
       .listAutonomousDatabaseBackups(request, options, wrappedCallback)
       ?.then(
@@ -12720,7 +17457,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListAutonomousDatabaseBackupsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListAutonomousDatabaseBackupsResponse,
         ]) => {
-          this._log.info('listAutonomousDatabaseBackups values %j', response);
+          this._log.debug('listAutonomousDatabaseBackups values %j', response);
           return [response, input, output];
         },
       );
@@ -12775,7 +17512,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDatabaseBackups stream %j', request);
+    this._log.debug('listAutonomousDatabaseBackups stream %j', request);
     return this.descriptors.page.listAutonomousDatabaseBackups.createStream(
       this.innerApiCalls.listAutonomousDatabaseBackups as GaxCall,
       request,
@@ -12835,7 +17572,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAutonomousDatabaseBackups iterate %j', request);
+    this._log.debug('listAutonomousDatabaseBackups iterate %j', request);
     return this.descriptors.page.listAutonomousDatabaseBackups.asyncIterate(
       this.innerApiCalls['listAutonomousDatabaseBackups'] as GaxCall,
       request as {},
@@ -12956,11 +17693,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listOdbNetworks values %j', values);
+          this._log.debug('listOdbNetworks values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listOdbNetworks request %j', request);
+    this._log.debug('listOdbNetworks request %j', request);
     return this.innerApiCalls
       .listOdbNetworks(request, options, wrappedCallback)
       ?.then(
@@ -12969,7 +17706,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListOdbNetworksRequest | null,
           protos.google.cloud.oracledatabase.v1.IListOdbNetworksResponse,
         ]) => {
-          this._log.info('listOdbNetworks values %j', response);
+          this._log.debug('listOdbNetworks values %j', response);
           return [response, input, output];
         },
       );
@@ -13020,7 +17757,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listOdbNetworks stream %j', request);
+    this._log.debug('listOdbNetworks stream %j', request);
     return this.descriptors.page.listOdbNetworks.createStream(
       this.innerApiCalls.listOdbNetworks as GaxCall,
       request,
@@ -13076,7 +17813,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listOdbNetworks iterate %j', request);
+    this._log.debug('listOdbNetworks iterate %j', request);
     return this.descriptors.page.listOdbNetworks.asyncIterate(
       this.innerApiCalls['listOdbNetworks'] as GaxCall,
       request as {},
@@ -13197,11 +17934,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listOdbSubnets values %j', values);
+          this._log.debug('listOdbSubnets values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listOdbSubnets request %j', request);
+    this._log.debug('listOdbSubnets request %j', request);
     return this.innerApiCalls
       .listOdbSubnets(request, options, wrappedCallback)
       ?.then(
@@ -13210,7 +17947,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListOdbSubnetsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListOdbSubnetsResponse,
         ]) => {
-          this._log.info('listOdbSubnets values %j', response);
+          this._log.debug('listOdbSubnets values %j', response);
           return [response, input, output];
         },
       );
@@ -13261,7 +17998,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listOdbSubnets stream %j', request);
+    this._log.debug('listOdbSubnets stream %j', request);
     return this.descriptors.page.listOdbSubnets.createStream(
       this.innerApiCalls.listOdbSubnets as GaxCall,
       request,
@@ -13317,12 +18054,253 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listOdbSubnets iterate %j', request);
+    this._log.debug('listOdbSubnets iterate %j', request);
     return this.descriptors.page.listOdbSubnets.asyncIterate(
       this.innerApiCalls['listOdbSubnets'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IOdbSubnet>;
+  }
+  /**
+   * Lists all the ODB DNS Zones in a given ODB Network.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the OdbDnsZone in the following format:
+   *   projects/{project}/locations/{location}/odbNetworks/{odb_network}.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *   If unspecified, at most 50 OdbDnsZones will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request.
+   * @param {string} [request.orderBy]
+   *   Optional. An expression for ordering the results of the request.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.oracledatabase.v1.OdbDnsZone|OdbDnsZone}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listOdbDnsZonesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listOdbDnsZones(
+    request?: protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone[],
+      protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse,
+    ]
+  >;
+  listOdbDnsZones(
+    request: protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+      | protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone
+    >,
+  ): void;
+  listOdbDnsZones(
+    request: protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+      | protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone
+    >,
+  ): void;
+  listOdbDnsZones(
+    request?: protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+          | protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IOdbDnsZone
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+      | protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IOdbDnsZone[],
+      protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+          | protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IOdbDnsZone
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listOdbDnsZones values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listOdbDnsZones request %j', request);
+    return this.innerApiCalls
+      .listOdbDnsZones(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.oracledatabase.v1.IOdbDnsZone[],
+          protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest | null,
+          protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesResponse,
+        ]) => {
+          this._log.debug('listOdbDnsZones values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listOdbDnsZones`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the OdbDnsZone in the following format:
+   *   projects/{project}/locations/{location}/odbNetworks/{odb_network}.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *   If unspecified, at most 50 OdbDnsZones will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request.
+   * @param {string} [request.orderBy]
+   *   Optional. An expression for ordering the results of the request.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.oracledatabase.v1.OdbDnsZone|OdbDnsZone} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listOdbDnsZonesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listOdbDnsZonesStream(
+    request?: protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listOdbDnsZones'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listOdbDnsZones stream %j', request);
+    return this.descriptors.page.listOdbDnsZones.createStream(
+      this.innerApiCalls.listOdbDnsZones as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listOdbDnsZones`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the OdbDnsZone in the following format:
+   *   projects/{project}/locations/{location}/odbNetworks/{odb_network}.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *   If unspecified, at most 50 OdbDnsZones will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request.
+   * @param {string} [request.orderBy]
+   *   Optional. An expression for ordering the results of the request.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.oracledatabase.v1.OdbDnsZone|OdbDnsZone}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.list_odb_dns_zones.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_ListOdbDnsZones_async
+   */
+  listOdbDnsZonesAsync(
+    request?: protos.google.cloud.oracledatabase.v1.IListOdbDnsZonesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.oracledatabase.v1.IOdbDnsZone> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listOdbDnsZones'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listOdbDnsZones iterate %j', request);
+    return this.descriptors.page.listOdbDnsZones.asyncIterate(
+      this.innerApiCalls['listOdbDnsZones'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IOdbDnsZone>;
   }
   /**
    * Lists all the Exadb (Exascale) VM Clusters for the given project and
@@ -13439,11 +18417,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listExadbVmClusters values %j', values);
+          this._log.debug('listExadbVmClusters values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listExadbVmClusters request %j', request);
+    this._log.debug('listExadbVmClusters request %j', request);
     return this.innerApiCalls
       .listExadbVmClusters(request, options, wrappedCallback)
       ?.then(
@@ -13452,7 +18430,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListExadbVmClustersRequest | null,
           protos.google.cloud.oracledatabase.v1.IListExadbVmClustersResponse,
         ]) => {
-          this._log.info('listExadbVmClusters values %j', response);
+          this._log.debug('listExadbVmClusters values %j', response);
           return [response, input, output];
         },
       );
@@ -13503,7 +18481,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listExadbVmClusters stream %j', request);
+    this._log.debug('listExadbVmClusters stream %j', request);
     return this.descriptors.page.listExadbVmClusters.createStream(
       this.innerApiCalls.listExadbVmClusters as GaxCall,
       request,
@@ -13559,7 +18537,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listExadbVmClusters iterate %j', request);
+    this._log.debug('listExadbVmClusters iterate %j', request);
     return this.descriptors.page.listExadbVmClusters.asyncIterate(
       this.innerApiCalls['listExadbVmClusters'] as GaxCall,
       request as {},
@@ -13683,11 +18661,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listExascaleDbStorageVaults values %j', values);
+          this._log.debug('listExascaleDbStorageVaults values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listExascaleDbStorageVaults request %j', request);
+    this._log.debug('listExascaleDbStorageVaults request %j', request);
     return this.innerApiCalls
       .listExascaleDbStorageVaults(request, options, wrappedCallback)
       ?.then(
@@ -13696,7 +18674,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListExascaleDbStorageVaultsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListExascaleDbStorageVaultsResponse,
         ]) => {
-          this._log.info('listExascaleDbStorageVaults values %j', response);
+          this._log.debug('listExascaleDbStorageVaults values %j', response);
           return [response, input, output];
         },
       );
@@ -13749,7 +18727,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listExascaleDbStorageVaults stream %j', request);
+    this._log.debug('listExascaleDbStorageVaults stream %j', request);
     return this.descriptors.page.listExascaleDbStorageVaults.createStream(
       this.innerApiCalls.listExascaleDbStorageVaults as GaxCall,
       request,
@@ -13807,7 +18785,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listExascaleDbStorageVaults iterate %j', request);
+    this._log.debug('listExascaleDbStorageVaults iterate %j', request);
     return this.descriptors.page.listExascaleDbStorageVaults.asyncIterate(
       this.innerApiCalls['listExascaleDbStorageVaults'] as GaxCall,
       request as {},
@@ -13928,11 +18906,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDbSystemInitialStorageSizes values %j', values);
+          this._log.debug('listDbSystemInitialStorageSizes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDbSystemInitialStorageSizes request %j', request);
+    this._log.debug('listDbSystemInitialStorageSizes request %j', request);
     return this.innerApiCalls
       .listDbSystemInitialStorageSizes(request, options, wrappedCallback)
       ?.then(
@@ -13941,7 +18919,10 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDbSystemInitialStorageSizesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDbSystemInitialStorageSizesResponse,
         ]) => {
-          this._log.info('listDbSystemInitialStorageSizes values %j', response);
+          this._log.debug(
+            'listDbSystemInitialStorageSizes values %j',
+            response,
+          );
           return [response, input, output];
         },
       );
@@ -13992,7 +18973,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbSystemInitialStorageSizes stream %j', request);
+    this._log.debug('listDbSystemInitialStorageSizes stream %j', request);
     return this.descriptors.page.listDbSystemInitialStorageSizes.createStream(
       this.innerApiCalls.listDbSystemInitialStorageSizes as GaxCall,
       request,
@@ -14048,12 +19029,256 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbSystemInitialStorageSizes iterate %j', request);
+    this._log.debug('listDbSystemInitialStorageSizes iterate %j', request);
     return this.descriptors.page.listDbSystemInitialStorageSizes.asyncIterate(
       this.innerApiCalls['listDbSystemInitialStorageSizes'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IDbSystemInitialStorageSize>;
+  }
+  /**
+   * Lists all the DbSystemComputePerformances for the given project and
+   * location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListDbSystemComputePerformancesRequest
+   *   Format: projects/{project}/locations/{location}
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request. Only the
+   *   `db_system_shape` field is supported in the following format:
+   *   `db_system_shape="{db_system_shape}"`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance|DbSystemComputePerformance}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listDbSystemComputePerformancesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listDbSystemComputePerformances(
+    request?: protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance[],
+      protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse,
+    ]
+  >;
+  listDbSystemComputePerformances(
+    request: protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+      | protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance
+    >,
+  ): void;
+  listDbSystemComputePerformances(
+    request: protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+      | protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance
+    >,
+  ): void;
+  listDbSystemComputePerformances(
+    request?: protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+          | protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+      | protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance[],
+      protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+          | protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listDbSystemComputePerformances values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listDbSystemComputePerformances request %j', request);
+    return this.innerApiCalls
+      .listDbSystemComputePerformances(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance[],
+          protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest | null,
+          protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesResponse,
+        ]) => {
+          this._log.debug(
+            'listDbSystemComputePerformances values %j',
+            response,
+          );
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listDbSystemComputePerformances`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListDbSystemComputePerformancesRequest
+   *   Format: projects/{project}/locations/{location}
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request. Only the
+   *   `db_system_shape` field is supported in the following format:
+   *   `db_system_shape="{db_system_shape}"`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance|DbSystemComputePerformance} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listDbSystemComputePerformancesAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listDbSystemComputePerformancesStream(
+    request?: protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['listDbSystemComputePerformances'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listDbSystemComputePerformances stream %j', request);
+    return this.descriptors.page.listDbSystemComputePerformances.createStream(
+      this.innerApiCalls.listDbSystemComputePerformances as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listDbSystemComputePerformances`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Parent value for ListDbSystemComputePerformancesRequest
+   *   Format: projects/{project}/locations/{location}
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request. Only the
+   *   `db_system_shape` field is supported in the following format:
+   *   `db_system_shape="{db_system_shape}"`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.oracledatabase.v1.DbSystemComputePerformance|DbSystemComputePerformance}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.list_db_system_compute_performances.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_ListDbSystemComputePerformances_async
+   */
+  listDbSystemComputePerformancesAsync(
+    request?: protos.google.cloud.oracledatabase.v1.IListDbSystemComputePerformancesRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings =
+      this._defaults['listDbSystemComputePerformances'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listDbSystemComputePerformances iterate %j', request);
+    return this.descriptors.page.listDbSystemComputePerformances.asyncIterate(
+      this.innerApiCalls['listDbSystemComputePerformances'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IDbSystemComputePerformance>;
   }
   /**
    * Lists all the Databases for the given project, location and DbSystem.
@@ -14172,11 +19397,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDatabases values %j', values);
+          this._log.debug('listDatabases values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDatabases request %j', request);
+    this._log.debug('listDatabases request %j', request);
     return this.innerApiCalls
       .listDatabases(request, options, wrappedCallback)
       ?.then(
@@ -14185,7 +19410,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDatabasesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDatabasesResponse,
         ]) => {
-          this._log.info('listDatabases values %j', response);
+          this._log.debug('listDatabases values %j', response);
           return [response, input, output];
         },
       );
@@ -14239,7 +19464,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatabases stream %j', request);
+    this._log.debug('listDatabases stream %j', request);
     return this.descriptors.page.listDatabases.createStream(
       this.innerApiCalls.listDatabases as GaxCall,
       request,
@@ -14298,7 +19523,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatabases iterate %j', request);
+    this._log.debug('listDatabases iterate %j', request);
     return this.descriptors.page.listDatabases.asyncIterate(
       this.innerApiCalls['listDatabases'] as GaxCall,
       request as {},
@@ -14424,11 +19649,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPluggableDatabases values %j', values);
+          this._log.debug('listPluggableDatabases values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPluggableDatabases request %j', request);
+    this._log.debug('listPluggableDatabases request %j', request);
     return this.innerApiCalls
       .listPluggableDatabases(request, options, wrappedCallback)
       ?.then(
@@ -14437,7 +19662,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListPluggableDatabasesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListPluggableDatabasesResponse,
         ]) => {
-          this._log.info('listPluggableDatabases values %j', response);
+          this._log.debug('listPluggableDatabases values %j', response);
           return [response, input, output];
         },
       );
@@ -14492,7 +19717,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPluggableDatabases stream %j', request);
+    this._log.debug('listPluggableDatabases stream %j', request);
     return this.descriptors.page.listPluggableDatabases.createStream(
       this.innerApiCalls.listPluggableDatabases as GaxCall,
       request,
@@ -14552,7 +19777,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPluggableDatabases iterate %j', request);
+    this._log.debug('listPluggableDatabases iterate %j', request);
     return this.descriptors.page.listPluggableDatabases.asyncIterate(
       this.innerApiCalls['listPluggableDatabases'] as GaxCall,
       request as {},
@@ -14673,11 +19898,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDbSystems values %j', values);
+          this._log.debug('listDbSystems values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDbSystems request %j', request);
+    this._log.debug('listDbSystems request %j', request);
     return this.innerApiCalls
       .listDbSystems(request, options, wrappedCallback)
       ?.then(
@@ -14686,7 +19911,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDbSystemsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDbSystemsResponse,
         ]) => {
-          this._log.info('listDbSystems values %j', response);
+          this._log.debug('listDbSystems values %j', response);
           return [response, input, output];
         },
       );
@@ -14737,7 +19962,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbSystems stream %j', request);
+    this._log.debug('listDbSystems stream %j', request);
     return this.descriptors.page.listDbSystems.createStream(
       this.innerApiCalls.listDbSystems as GaxCall,
       request,
@@ -14793,7 +20018,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbSystems iterate %j', request);
+    this._log.debug('listDbSystems iterate %j', request);
     return this.descriptors.page.listDbSystems.asyncIterate(
       this.innerApiCalls['listDbSystems'] as GaxCall,
       request as {},
@@ -14915,11 +20140,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listGoldengateDeployments values %j', values);
+          this._log.debug('listGoldengateDeployments values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGoldengateDeployments request %j', request);
+    this._log.debug('listGoldengateDeployments request %j', request);
     return this.innerApiCalls
       .listGoldengateDeployments(request, options, wrappedCallback)
       ?.then(
@@ -14928,7 +20153,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentsResponse,
         ]) => {
-          this._log.info('listGoldengateDeployments values %j', response);
+          this._log.debug('listGoldengateDeployments values %j', response);
           return [response, input, output];
         },
       );
@@ -14980,7 +20205,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeployments stream %j', request);
+    this._log.debug('listGoldengateDeployments stream %j', request);
     return this.descriptors.page.listGoldengateDeployments.createStream(
       this.innerApiCalls.listGoldengateDeployments as GaxCall,
       request,
@@ -15037,7 +20262,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeployments iterate %j', request);
+    this._log.debug('listGoldengateDeployments iterate %j', request);
     return this.descriptors.page.listGoldengateDeployments.asyncIterate(
       this.innerApiCalls['listGoldengateDeployments'] as GaxCall,
       request as {},
@@ -15159,11 +20384,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listGoldengateConnections values %j', values);
+          this._log.debug('listGoldengateConnections values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGoldengateConnections request %j', request);
+    this._log.debug('listGoldengateConnections request %j', request);
     return this.innerApiCalls
       .listGoldengateConnections(request, options, wrappedCallback)
       ?.then(
@@ -15172,7 +20397,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGoldengateConnectionsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGoldengateConnectionsResponse,
         ]) => {
-          this._log.info('listGoldengateConnections values %j', response);
+          this._log.debug('listGoldengateConnections values %j', response);
           return [response, input, output];
         },
       );
@@ -15224,7 +20449,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateConnections stream %j', request);
+    this._log.debug('listGoldengateConnections stream %j', request);
     return this.descriptors.page.listGoldengateConnections.createStream(
       this.innerApiCalls.listGoldengateConnections as GaxCall,
       request,
@@ -15281,7 +20506,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateConnections iterate %j', request);
+    this._log.debug('listGoldengateConnections iterate %j', request);
     return this.descriptors.page.listGoldengateConnections.asyncIterate(
       this.innerApiCalls['listGoldengateConnections'] as GaxCall,
       request as {},
@@ -15402,11 +20627,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listGoldengateDeploymentVersions values %j', values);
+          this._log.debug('listGoldengateDeploymentVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGoldengateDeploymentVersions request %j', request);
+    this._log.debug('listGoldengateDeploymentVersions request %j', request);
     return this.innerApiCalls
       .listGoldengateDeploymentVersions(request, options, wrappedCallback)
       ?.then(
@@ -15415,7 +20640,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentVersionsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentVersionsResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listGoldengateDeploymentVersions values %j',
             response,
           );
@@ -15470,7 +20695,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeploymentVersions stream %j', request);
+    this._log.debug('listGoldengateDeploymentVersions stream %j', request);
     return this.descriptors.page.listGoldengateDeploymentVersions.createStream(
       this.innerApiCalls.listGoldengateDeploymentVersions as GaxCall,
       request,
@@ -15527,7 +20752,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeploymentVersions iterate %j', request);
+    this._log.debug('listGoldengateDeploymentVersions iterate %j', request);
     return this.descriptors.page.listGoldengateDeploymentVersions.asyncIterate(
       this.innerApiCalls['listGoldengateDeploymentVersions'] as GaxCall,
       request as {},
@@ -15652,11 +20877,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listGoldengateDeploymentTypes values %j', values);
+          this._log.debug('listGoldengateDeploymentTypes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGoldengateDeploymentTypes request %j', request);
+    this._log.debug('listGoldengateDeploymentTypes request %j', request);
     return this.innerApiCalls
       .listGoldengateDeploymentTypes(request, options, wrappedCallback)
       ?.then(
@@ -15665,7 +20890,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentTypesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentTypesResponse,
         ]) => {
-          this._log.info('listGoldengateDeploymentTypes values %j', response);
+          this._log.debug('listGoldengateDeploymentTypes values %j', response);
           return [response, input, output];
         },
       );
@@ -15720,7 +20945,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeploymentTypes stream %j', request);
+    this._log.debug('listGoldengateDeploymentTypes stream %j', request);
     return this.descriptors.page.listGoldengateDeploymentTypes.createStream(
       this.innerApiCalls.listGoldengateDeploymentTypes as GaxCall,
       request,
@@ -15780,7 +21005,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeploymentTypes iterate %j', request);
+    this._log.debug('listGoldengateDeploymentTypes iterate %j', request);
     return this.descriptors.page.listGoldengateDeploymentTypes.asyncIterate(
       this.innerApiCalls['listGoldengateDeploymentTypes'] as GaxCall,
       request as {},
@@ -15898,14 +21123,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'listGoldengateDeploymentEnvironments values %j',
             values,
           );
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGoldengateDeploymentEnvironments request %j', request);
+    this._log.debug('listGoldengateDeploymentEnvironments request %j', request);
     return this.innerApiCalls
       .listGoldengateDeploymentEnvironments(request, options, wrappedCallback)
       ?.then(
@@ -15914,7 +21139,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentEnvironmentsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGoldengateDeploymentEnvironmentsResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listGoldengateDeploymentEnvironments values %j',
             response,
           );
@@ -15966,7 +21191,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeploymentEnvironments stream %j', request);
+    this._log.debug('listGoldengateDeploymentEnvironments stream %j', request);
     return this.descriptors.page.listGoldengateDeploymentEnvironments.createStream(
       this.innerApiCalls.listGoldengateDeploymentEnvironments as GaxCall,
       request,
@@ -16020,7 +21245,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateDeploymentEnvironments iterate %j', request);
+    this._log.debug('listGoldengateDeploymentEnvironments iterate %j', request);
     return this.descriptors.page.listGoldengateDeploymentEnvironments.asyncIterate(
       this.innerApiCalls['listGoldengateDeploymentEnvironments'] as GaxCall,
       request as {},
@@ -16140,11 +21365,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listGoldengateConnectionTypes values %j', values);
+          this._log.debug('listGoldengateConnectionTypes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGoldengateConnectionTypes request %j', request);
+    this._log.debug('listGoldengateConnectionTypes request %j', request);
     return this.innerApiCalls
       .listGoldengateConnectionTypes(request, options, wrappedCallback)
       ?.then(
@@ -16153,7 +21378,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGoldengateConnectionTypesRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGoldengateConnectionTypesResponse,
         ]) => {
-          this._log.info('listGoldengateConnectionTypes values %j', response);
+          this._log.debug('listGoldengateConnectionTypes values %j', response);
           return [response, input, output];
         },
       );
@@ -16203,7 +21428,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateConnectionTypes stream %j', request);
+    this._log.debug('listGoldengateConnectionTypes stream %j', request);
     return this.descriptors.page.listGoldengateConnectionTypes.createStream(
       this.innerApiCalls.listGoldengateConnectionTypes as GaxCall,
       request,
@@ -16258,7 +21483,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateConnectionTypes iterate %j', request);
+    this._log.debug('listGoldengateConnectionTypes iterate %j', request);
     return this.descriptors.page.listGoldengateConnectionTypes.asyncIterate(
       this.innerApiCalls['listGoldengateConnectionTypes'] as GaxCall,
       request as {},
@@ -16382,11 +21607,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDbVersions values %j', values);
+          this._log.debug('listDbVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDbVersions request %j', request);
+    this._log.debug('listDbVersions request %j', request);
     return this.innerApiCalls
       .listDbVersions(request, options, wrappedCallback)
       ?.then(
@@ -16395,7 +21620,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDbVersionsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDbVersionsResponse,
         ]) => {
-          this._log.info('listDbVersions values %j', response);
+          this._log.debug('listDbVersions values %j', response);
           return [response, input, output];
         },
       );
@@ -16449,7 +21674,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbVersions stream %j', request);
+    this._log.debug('listDbVersions stream %j', request);
     return this.descriptors.page.listDbVersions.createStream(
       this.innerApiCalls.listDbVersions as GaxCall,
       request,
@@ -16508,7 +21733,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDbVersions iterate %j', request);
+    this._log.debug('listDbVersions iterate %j', request);
     return this.descriptors.page.listDbVersions.asyncIterate(
       this.innerApiCalls['listDbVersions'] as GaxCall,
       request as {},
@@ -16637,11 +21862,11 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDatabaseCharacterSets values %j', values);
+          this._log.debug('listDatabaseCharacterSets values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDatabaseCharacterSets request %j', request);
+    this._log.debug('listDatabaseCharacterSets request %j', request);
     return this.innerApiCalls
       .listDatabaseCharacterSets(request, options, wrappedCallback)
       ?.then(
@@ -16650,7 +21875,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListDatabaseCharacterSetsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListDatabaseCharacterSetsResponse,
         ]) => {
-          this._log.info('listDatabaseCharacterSets values %j', response);
+          this._log.debug('listDatabaseCharacterSets values %j', response);
           return [response, input, output];
         },
       );
@@ -16709,7 +21934,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatabaseCharacterSets stream %j', request);
+    this._log.debug('listDatabaseCharacterSets stream %j', request);
     return this.descriptors.page.listDatabaseCharacterSets.createStream(
       this.innerApiCalls.listDatabaseCharacterSets as GaxCall,
       request,
@@ -16773,7 +21998,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatabaseCharacterSets iterate %j', request);
+    this._log.debug('listDatabaseCharacterSets iterate %j', request);
     return this.descriptors.page.listDatabaseCharacterSets.asyncIterate(
       this.innerApiCalls['listDatabaseCharacterSets'] as GaxCall,
       request as {},
@@ -16903,14 +22128,14 @@ export class OracleDatabaseClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'listGoldengateConnectionAssignments values %j',
             values,
           );
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGoldengateConnectionAssignments request %j', request);
+    this._log.debug('listGoldengateConnectionAssignments request %j', request);
     return this.innerApiCalls
       .listGoldengateConnectionAssignments(request, options, wrappedCallback)
       ?.then(
@@ -16919,7 +22144,7 @@ export class OracleDatabaseClient {
           protos.google.cloud.oracledatabase.v1.IListGoldengateConnectionAssignmentsRequest | null,
           protos.google.cloud.oracledatabase.v1.IListGoldengateConnectionAssignmentsResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listGoldengateConnectionAssignments values %j',
             response,
           );
@@ -16983,7 +22208,7 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateConnectionAssignments stream %j', request);
+    this._log.debug('listGoldengateConnectionAssignments stream %j', request);
     return this.descriptors.page.listGoldengateConnectionAssignments.createStream(
       this.innerApiCalls.listGoldengateConnectionAssignments as GaxCall,
       request,
@@ -17049,12 +22274,253 @@ export class OracleDatabaseClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGoldengateConnectionAssignments iterate %j', request);
+    this._log.debug('listGoldengateConnectionAssignments iterate %j', request);
     return this.descriptors.page.listGoldengateConnectionAssignments.asyncIterate(
       this.innerApiCalls['listGoldengateConnectionAssignments'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IGoldengateConnectionAssignment>;
+  }
+  /**
+   * Lists DatabaseConnections in a given project and location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the DatabaseConnection in the following
+   *   format: projects/{project}/locations/{location}.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *   If unspecified, at most 50 DatabaseConnections will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request.
+   * @param {string} [request.orderBy]
+   *   Optional. An expression for ordering the results of the request.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.oracledatabase.v1.DatabaseConnection|DatabaseConnection}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listDatabaseConnectionsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listDatabaseConnections(
+    request?: protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection[],
+      protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse,
+    ]
+  >;
+  listDatabaseConnections(
+    request: protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+      | protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection
+    >,
+  ): void;
+  listDatabaseConnections(
+    request: protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+      | protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection
+    >,
+  ): void;
+  listDatabaseConnections(
+    request?: protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+          | protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IDatabaseConnection
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+      | protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse
+      | null
+      | undefined,
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.oracledatabase.v1.IDatabaseConnection[],
+      protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest | null,
+      protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+          | protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse
+          | null
+          | undefined,
+          protos.google.cloud.oracledatabase.v1.IDatabaseConnection
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listDatabaseConnections values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listDatabaseConnections request %j', request);
+    return this.innerApiCalls
+      .listDatabaseConnections(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.oracledatabase.v1.IDatabaseConnection[],
+          protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest | null,
+          protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsResponse,
+        ]) => {
+          this._log.debug('listDatabaseConnections values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listDatabaseConnections`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the DatabaseConnection in the following
+   *   format: projects/{project}/locations/{location}.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *   If unspecified, at most 50 DatabaseConnections will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request.
+   * @param {string} [request.orderBy]
+   *   Optional. An expression for ordering the results of the request.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.oracledatabase.v1.DatabaseConnection|DatabaseConnection} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listDatabaseConnectionsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listDatabaseConnectionsStream(
+    request?: protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listDatabaseConnections'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listDatabaseConnections stream %j', request);
+    return this.descriptors.page.listDatabaseConnections.createStream(
+      this.innerApiCalls.listDatabaseConnections as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listDatabaseConnections`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent value for the DatabaseConnection in the following
+   *   format: projects/{project}/locations/{location}.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return.
+   *   If unspecified, at most 50 DatabaseConnections will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {string} [request.filter]
+   *   Optional. An expression for filtering the results of the request.
+   * @param {string} [request.orderBy]
+   *   Optional. An expression for ordering the results of the request.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.oracledatabase.v1.DatabaseConnection|DatabaseConnection}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/oracle_database.list_database_connections.js</caption>
+   * region_tag:oracledatabase_v1_generated_OracleDatabase_ListDatabaseConnections_async
+   */
+  listDatabaseConnectionsAsync(
+    request?: protos.google.cloud.oracledatabase.v1.IListDatabaseConnectionsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.oracledatabase.v1.IDatabaseConnection> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listDatabaseConnections'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listDatabaseConnections iterate %j', request);
+    return this.descriptors.page.listDatabaseConnections.asyncIterate(
+      this.innerApiCalls['listDatabaseConnections'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.oracledatabase.v1.IDatabaseConnection>;
   }
 
   /**
@@ -17850,6 +23316,67 @@ export class OracleDatabaseClient {
   }
 
   /**
+   * Return a fully-qualified databaseConnection resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} database_connection
+   * @returns {string} Resource name string.
+   */
+  databaseConnectionPath(
+    project: string,
+    location: string,
+    databaseConnection: string,
+  ) {
+    return this.pathTemplates.databaseConnectionPathTemplate.render({
+      project: project,
+      location: location,
+      database_connection: databaseConnection,
+    });
+  }
+
+  /**
+   * Parse the project from DatabaseConnection resource.
+   *
+   * @param {string} databaseConnectionName
+   *   A fully-qualified path representing DatabaseConnection resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromDatabaseConnectionName(databaseConnectionName: string) {
+    return this.pathTemplates.databaseConnectionPathTemplate.match(
+      databaseConnectionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from DatabaseConnection resource.
+   *
+   * @param {string} databaseConnectionName
+   *   A fully-qualified path representing DatabaseConnection resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromDatabaseConnectionName(databaseConnectionName: string) {
+    return this.pathTemplates.databaseConnectionPathTemplate.match(
+      databaseConnectionName,
+    ).location;
+  }
+
+  /**
+   * Parse the database_connection from DatabaseConnection resource.
+   *
+   * @param {string} databaseConnectionName
+   *   A fully-qualified path representing DatabaseConnection resource.
+   * @returns {string} A string representing the database_connection.
+   */
+  matchDatabaseConnectionFromDatabaseConnectionName(
+    databaseConnectionName: string,
+  ) {
+    return this.pathTemplates.databaseConnectionPathTemplate.match(
+      databaseConnectionName,
+    ).database_connection;
+  }
+
+  /**
    * Return a fully-qualified dbServer resource name string.
    *
    * @param {string} project
@@ -17966,6 +23493,71 @@ export class OracleDatabaseClient {
   matchDbSystemFromDbSystemName(dbSystemName: string) {
     return this.pathTemplates.dbSystemPathTemplate.match(dbSystemName)
       .db_system;
+  }
+
+  /**
+   * Return a fully-qualified dbSystemComputePerformance resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} db_system_compute_performance
+   * @returns {string} Resource name string.
+   */
+  dbSystemComputePerformancePath(
+    project: string,
+    location: string,
+    dbSystemComputePerformance: string,
+  ) {
+    return this.pathTemplates.dbSystemComputePerformancePathTemplate.render({
+      project: project,
+      location: location,
+      db_system_compute_performance: dbSystemComputePerformance,
+    });
+  }
+
+  /**
+   * Parse the project from DbSystemComputePerformance resource.
+   *
+   * @param {string} dbSystemComputePerformanceName
+   *   A fully-qualified path representing DbSystemComputePerformance resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromDbSystemComputePerformanceName(
+    dbSystemComputePerformanceName: string,
+  ) {
+    return this.pathTemplates.dbSystemComputePerformancePathTemplate.match(
+      dbSystemComputePerformanceName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from DbSystemComputePerformance resource.
+   *
+   * @param {string} dbSystemComputePerformanceName
+   *   A fully-qualified path representing DbSystemComputePerformance resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromDbSystemComputePerformanceName(
+    dbSystemComputePerformanceName: string,
+  ) {
+    return this.pathTemplates.dbSystemComputePerformancePathTemplate.match(
+      dbSystemComputePerformanceName,
+    ).location;
+  }
+
+  /**
+   * Parse the db_system_compute_performance from DbSystemComputePerformance resource.
+   *
+   * @param {string} dbSystemComputePerformanceName
+   *   A fully-qualified path representing DbSystemComputePerformance resource.
+   * @returns {string} A string representing the db_system_compute_performance.
+   */
+  matchDbSystemComputePerformanceFromDbSystemComputePerformanceName(
+    dbSystemComputePerformanceName: string,
+  ) {
+    return this.pathTemplates.dbSystemComputePerformancePathTemplate.match(
+      dbSystemComputePerformanceName,
+    ).db_system_compute_performance;
   }
 
   /**
@@ -18311,6 +23903,58 @@ export class OracleDatabaseClient {
     return this.pathTemplates.exascaleDbStorageVaultPathTemplate.match(
       exascaleDbStorageVaultName,
     ).exascale_db_storage_vault;
+  }
+
+  /**
+   * Return a fully-qualified flexComponent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} flex_component
+   * @returns {string} Resource name string.
+   */
+  flexComponentPath(project: string, location: string, flexComponent: string) {
+    return this.pathTemplates.flexComponentPathTemplate.render({
+      project: project,
+      location: location,
+      flex_component: flexComponent,
+    });
+  }
+
+  /**
+   * Parse the project from FlexComponent resource.
+   *
+   * @param {string} flexComponentName
+   *   A fully-qualified path representing FlexComponent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromFlexComponentName(flexComponentName: string) {
+    return this.pathTemplates.flexComponentPathTemplate.match(flexComponentName)
+      .project;
+  }
+
+  /**
+   * Parse the location from FlexComponent resource.
+   *
+   * @param {string} flexComponentName
+   *   A fully-qualified path representing FlexComponent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromFlexComponentName(flexComponentName: string) {
+    return this.pathTemplates.flexComponentPathTemplate.match(flexComponentName)
+      .location;
+  }
+
+  /**
+   * Parse the flex_component from FlexComponent resource.
+   *
+   * @param {string} flexComponentName
+   *   A fully-qualified path representing FlexComponent resource.
+   * @returns {string} A string representing the flex_component.
+   */
+  matchFlexComponentFromFlexComponentName(flexComponentName: string) {
+    return this.pathTemplates.flexComponentPathTemplate.match(flexComponentName)
+      .flex_component;
   }
 
   /**
@@ -18921,6 +24565,77 @@ export class OracleDatabaseClient {
   matchMinorVersionFromMinorVersionName(minorVersionName: string) {
     return this.pathTemplates.minorVersionPathTemplate.match(minorVersionName)
       .minor_version;
+  }
+
+  /**
+   * Return a fully-qualified odbDnsZone resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} odb_network
+   * @param {string} odb_dns_zone
+   * @returns {string} Resource name string.
+   */
+  odbDnsZonePath(
+    project: string,
+    location: string,
+    odbNetwork: string,
+    odbDnsZone: string,
+  ) {
+    return this.pathTemplates.odbDnsZonePathTemplate.render({
+      project: project,
+      location: location,
+      odb_network: odbNetwork,
+      odb_dns_zone: odbDnsZone,
+    });
+  }
+
+  /**
+   * Parse the project from OdbDnsZone resource.
+   *
+   * @param {string} odbDnsZoneName
+   *   A fully-qualified path representing OdbDnsZone resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromOdbDnsZoneName(odbDnsZoneName: string) {
+    return this.pathTemplates.odbDnsZonePathTemplate.match(odbDnsZoneName)
+      .project;
+  }
+
+  /**
+   * Parse the location from OdbDnsZone resource.
+   *
+   * @param {string} odbDnsZoneName
+   *   A fully-qualified path representing OdbDnsZone resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromOdbDnsZoneName(odbDnsZoneName: string) {
+    return this.pathTemplates.odbDnsZonePathTemplate.match(odbDnsZoneName)
+      .location;
+  }
+
+  /**
+   * Parse the odb_network from OdbDnsZone resource.
+   *
+   * @param {string} odbDnsZoneName
+   *   A fully-qualified path representing OdbDnsZone resource.
+   * @returns {string} A string representing the odb_network.
+   */
+  matchOdbNetworkFromOdbDnsZoneName(odbDnsZoneName: string) {
+    return this.pathTemplates.odbDnsZonePathTemplate.match(odbDnsZoneName)
+      .odb_network;
+  }
+
+  /**
+   * Parse the odb_dns_zone from OdbDnsZone resource.
+   *
+   * @param {string} odbDnsZoneName
+   *   A fully-qualified path representing OdbDnsZone resource.
+   * @returns {string} A string representing the odb_dns_zone.
+   */
+  matchOdbDnsZoneFromOdbDnsZoneName(odbDnsZoneName: string) {
+    return this.pathTemplates.odbDnsZonePathTemplate.match(odbDnsZoneName)
+      .odb_dns_zone;
   }
 
   /**

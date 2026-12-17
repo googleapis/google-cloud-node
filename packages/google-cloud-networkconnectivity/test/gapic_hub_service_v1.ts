@@ -1004,6 +1004,145 @@ describe('v1.HubServiceClient', () => {
     });
   });
 
+  describe('getGatewayAdvertisedRoute', () => {
+    it('invokes getGatewayAdvertisedRoute without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+      );
+      client.innerApiCalls.getGatewayAdvertisedRoute =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.getGatewayAdvertisedRoute(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getGatewayAdvertisedRoute without error using callback', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+      );
+      client.innerApiCalls.getGatewayAdvertisedRoute =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getGatewayAdvertisedRoute(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getGatewayAdvertisedRoute with error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getGatewayAdvertisedRoute = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.getGatewayAdvertisedRoute(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.getGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getGatewayAdvertisedRoute with closed client', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.getGatewayAdvertisedRoute(request),
+        expectedError,
+      );
+    });
+  });
+
   describe('createHub', () => {
     it('invokes createHub without error', async () => {
       const client = new hubserviceModule.v1.HubServiceClient({
@@ -3118,6 +3257,604 @@ describe('v1.HubServiceClient', () => {
         expectedError,
       );
       await assert.rejects(client.checkUpdateGroupProgress(''), expectedError);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('createGatewayAdvertisedRoute', () => {
+    it('invokes createGatewayAdvertisedRoute without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createGatewayAdvertisedRoute =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.createGatewayAdvertisedRoute(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createGatewayAdvertisedRoute without error using callback', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.createGatewayAdvertisedRoute =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createGatewayAdvertisedRoute(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+              protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createGatewayAdvertisedRoute with call error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createGatewayAdvertisedRoute = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.createGatewayAdvertisedRoute(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createGatewayAdvertisedRoute with LRO error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createGatewayAdvertisedRoute = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.createGatewayAdvertisedRoute(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkCreateGatewayAdvertisedRouteProgress without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkCreateGatewayAdvertisedRouteProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkCreateGatewayAdvertisedRouteProgress with error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkCreateGatewayAdvertisedRouteProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('updateGatewayAdvertisedRoute', () => {
+    it('invokes updateGatewayAdvertisedRoute without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest(),
+      );
+      request.gatewayAdvertisedRoute ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest',
+        ['gatewayAdvertisedRoute', 'name'],
+      );
+      request.gatewayAdvertisedRoute.name = defaultValue1;
+      const expectedHeaderRequestParams = `gateway_advertised_route.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGatewayAdvertisedRoute =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.updateGatewayAdvertisedRoute(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGatewayAdvertisedRoute without error using callback', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest(),
+      );
+      request.gatewayAdvertisedRoute ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest',
+        ['gatewayAdvertisedRoute', 'name'],
+      );
+      request.gatewayAdvertisedRoute.name = defaultValue1;
+      const expectedHeaderRequestParams = `gateway_advertised_route.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.updateGatewayAdvertisedRoute =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateGatewayAdvertisedRoute(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+              protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGatewayAdvertisedRoute with call error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest(),
+      );
+      request.gatewayAdvertisedRoute ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest',
+        ['gatewayAdvertisedRoute', 'name'],
+      );
+      request.gatewayAdvertisedRoute.name = defaultValue1;
+      const expectedHeaderRequestParams = `gateway_advertised_route.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGatewayAdvertisedRoute = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.updateGatewayAdvertisedRoute(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateGatewayAdvertisedRoute with LRO error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest(),
+      );
+      request.gatewayAdvertisedRoute ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest',
+        ['gatewayAdvertisedRoute', 'name'],
+      );
+      request.gatewayAdvertisedRoute.name = defaultValue1;
+      const expectedHeaderRequestParams = `gateway_advertised_route.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateGatewayAdvertisedRoute = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.updateGatewayAdvertisedRoute(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkUpdateGatewayAdvertisedRouteProgress without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkUpdateGatewayAdvertisedRouteProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkUpdateGatewayAdvertisedRouteProgress with error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkUpdateGatewayAdvertisedRouteProgress(''),
+        expectedError,
+      );
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+  });
+
+  describe('deleteGatewayAdvertisedRoute', () => {
+    it('invokes deleteGatewayAdvertisedRoute without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteGatewayAdvertisedRoute =
+        stubLongRunningCall(expectedResponse);
+      const [operation] = await client.deleteGatewayAdvertisedRoute(request);
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteGatewayAdvertisedRoute without error using callback', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.longrunning.Operation(),
+      );
+      client.innerApiCalls.deleteGatewayAdvertisedRoute =
+        stubLongRunningCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteGatewayAdvertisedRoute(
+          request,
+          (
+            err?: Error | null,
+            result?: LROperation<
+              protos.google.protobuf.IEmpty,
+              protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+            > | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const operation = (await promise) as LROperation<
+        protos.google.protobuf.IEmpty,
+        protos.google.cloud.networkconnectivity.v1.IOperationMetadata
+      >;
+      const [response] = await operation.promise();
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteGatewayAdvertisedRoute with call error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteGatewayAdvertisedRoute = stubLongRunningCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.deleteGatewayAdvertisedRoute(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteGatewayAdvertisedRoute with LRO error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteGatewayAdvertisedRoute = stubLongRunningCall(
+        undefined,
+        undefined,
+        expectedError,
+      );
+      const [operation] = await client.deleteGatewayAdvertisedRoute(request);
+      await assert.rejects(operation.promise(), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteGatewayAdvertisedRoute as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes checkDeleteGatewayAdvertisedRouteProgress without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedResponse = generateSampleMessage(
+        new operationsProtos.google.longrunning.Operation(),
+      );
+      expectedResponse.name = 'test';
+      expectedResponse.response = {type_url: 'url', value: Buffer.from('')};
+      expectedResponse.metadata = {type_url: 'url', value: Buffer.from('')};
+
+      client.operationsClient.getOperation = stubSimpleCall(expectedResponse);
+      const decodedOperation =
+        await client.checkDeleteGatewayAdvertisedRouteProgress(
+          expectedResponse.name,
+        );
+      assert.deepStrictEqual(decodedOperation.name, expectedResponse.name);
+      assert(decodedOperation.metadata);
+      assert((client.operationsClient.getOperation as SinonStub).getCall(0));
+    });
+
+    it('invokes checkDeleteGatewayAdvertisedRouteProgress with error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const expectedError = new Error('expected');
+
+      client.operationsClient.getOperation = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.checkDeleteGatewayAdvertisedRouteProgress(''),
+        expectedError,
+      );
       assert((client.operationsClient.getOperation as SinonStub).getCall(0));
     });
   });
@@ -5434,6 +6171,371 @@ describe('v1.HubServiceClient', () => {
       );
     });
   });
+
+  describe('listGatewayAdvertisedRoutes', () => {
+    it('invokes listGatewayAdvertisedRoutes without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+      ];
+      client.innerApiCalls.listGatewayAdvertisedRoutes =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.listGatewayAdvertisedRoutes(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listGatewayAdvertisedRoutes as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listGatewayAdvertisedRoutes as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listGatewayAdvertisedRoutes without error using callback', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+      ];
+      client.innerApiCalls.listGatewayAdvertisedRoutes =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listGatewayAdvertisedRoutes(
+          request,
+          (
+            err?: Error | null,
+            result?:
+              | protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[]
+              | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listGatewayAdvertisedRoutes as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listGatewayAdvertisedRoutes as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listGatewayAdvertisedRoutes with error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listGatewayAdvertisedRoutes = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.listGatewayAdvertisedRoutes(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.listGatewayAdvertisedRoutes as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listGatewayAdvertisedRoutes as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listGatewayAdvertisedRoutesStream without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+      ];
+      client.descriptors.page.listGatewayAdvertisedRoutes.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listGatewayAdvertisedRoutesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listGatewayAdvertisedRoutes,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listGatewayAdvertisedRoutesStream with error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listGatewayAdvertisedRoutes.createStream =
+        stubPageStreamingCall(undefined, expectedError);
+      const stream = client.listGatewayAdvertisedRoutesStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute[] =
+          [];
+        stream.on(
+          'data',
+          (
+            response: protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute,
+          ) => {
+            responses.push(response);
+          },
+        );
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .calledWith(
+            client.innerApiCalls.listGatewayAdvertisedRoutes,
+            request,
+          ),
+      );
+      assert(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .createStream as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listGatewayAdvertisedRoutes without error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+        generateSampleMessage(
+          new protos.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute(),
+        ),
+      ];
+      client.descriptors.page.listGatewayAdvertisedRoutes.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[] =
+        [];
+      const iterable = client.listGatewayAdvertisedRoutesAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listGatewayAdvertisedRoutes with error', async () => {
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listGatewayAdvertisedRoutes.asyncIterate =
+        stubAsyncIterationCall(undefined, expectedError);
+      const iterable = client.listGatewayAdvertisedRoutesAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[] =
+          [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .asyncIterate as SinonStub
+        ).getCall(0).args[1],
+        request,
+      );
+      assert(
+        (
+          client.descriptors.page.listGatewayAdvertisedRoutes
+            .asyncIterate as SinonStub
+        )
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
   describe('getIamPolicy', () => {
     it('invokes getIamPolicy without error', async () => {
       const client = new hubserviceModule.v1.HubServiceClient({
@@ -6362,6 +7464,103 @@ describe('v1.HubServiceClient', () => {
       });
     });
 
+    describe('gatewayAdvertisedRoute', async () => {
+      const fakePath = '/rendered/path/gatewayAdvertisedRoute';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        spoke: 'spokeValue',
+        gateway_advertised_route: 'gatewayAdvertisedRouteValue',
+      };
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.gatewayAdvertisedRoutePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.gatewayAdvertisedRoutePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('gatewayAdvertisedRoutePath', () => {
+        const result = client.gatewayAdvertisedRoutePath(
+          'projectValue',
+          'locationValue',
+          'spokeValue',
+          'gatewayAdvertisedRouteValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchProjectFromGatewayAdvertisedRouteName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchLocationFromGatewayAdvertisedRouteName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSpokeFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchSpokeFromGatewayAdvertisedRouteName(fakePath);
+        assert.strictEqual(result, 'spokeValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName', () => {
+        const result =
+          client.matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'gatewayAdvertisedRouteValue');
+        assert(
+          (
+            client.pathTemplates.gatewayAdvertisedRoutePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('group', async () => {
       const fakePath = '/rendered/path/group';
       const expectedParameters = {
@@ -7140,6 +8339,70 @@ describe('v1.HubServiceClient', () => {
         assert.strictEqual(result, 'routeTableValue');
         assert(
           (client.pathTemplates.routeTablePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('sACAttachment', async () => {
+      const fakePath = '/rendered/path/sACAttachment';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        sac_attachment: 'sacAttachmentValue',
+      };
+      const client = new hubserviceModule.v1.HubServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.sACAttachmentPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.sACAttachmentPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('sACAttachmentPath', () => {
+        const result = client.sACAttachmentPath(
+          'projectValue',
+          'locationValue',
+          'sacAttachmentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.sACAttachmentPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSACAttachmentName', () => {
+        const result = client.matchProjectFromSACAttachmentName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (client.pathTemplates.sACAttachmentPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromSACAttachmentName', () => {
+        const result = client.matchLocationFromSACAttachmentName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (client.pathTemplates.sACAttachmentPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSacAttachmentFromSACAttachmentName', () => {
+        const result = client.matchSacAttachmentFromSACAttachmentName(fakePath);
+        assert.strictEqual(result, 'sacAttachmentValue');
+        assert(
+          (client.pathTemplates.sACAttachmentPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

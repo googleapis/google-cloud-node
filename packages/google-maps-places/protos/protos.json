@@ -981,6 +981,10 @@
                           "type": "string",
                           "id": 30
                         },
+                        "darkIconBackgroundColor": {
+                          "type": "string",
+                          "id": 102
+                        },
                         "takeout": {
                           "type": "bool",
                           "id": 33,
@@ -4731,8 +4735,8 @@
                     "retention": "RETENTION_SOURCE",
                     "targets": "TARGET_TYPE_FILE",
                     "feature_support.edition_introduced": "EDITION_2024",
-                    "edition_defaults.edition": "EDITION_2024",
-                    "edition_defaults.value": "EXPORT_TOP_LEVEL"
+                    "edition_defaults.edition": "EDITION_2026",
+                    "edition_defaults.value": "STRICT"
                   }
                 },
                 "enforceProtoLimits": {

@@ -6,7 +6,7 @@
 
 
 # The cloud sdk nodejs team is the default owner for nodejs repositories.
-# team_members: @bshaffer @feywind @danieljbruce @shivanee-p
+# team_members: @bshaffer @feywind @danieljbruce @shivanee-p @quirogas
 *     @googleapis/cloud-sdk-nodejs-team
 
 # Generated GAPIC packages, core libraries, and documentation are strictly owned by the Node.js SDK team
@@ -23,6 +23,7 @@
 /handwritten/bigquery-storage             @googleapis/cloud-sdk-nodejs-team @googleapis/bigquery-team
 /handwritten/cloud-profiler               @googleapis/cloud-sdk-nodejs-team @googleapis/cloud-profiler-team
 /handwritten/firestore                    @googleapis/cloud-sdk-nodejs-team @googleapis/firestore-team
+/handwritten/pubsub                       @googleapis/cloud-sdk-nodejs-team @googleapis/pubsub-team
 /handwritten/spanner                      @googleapis/cloud-sdk-nodejs-team @googleapis/spanner-team
 /handwritten/spanner-driver               @googleapis/cloud-sdk-nodejs-team @googleapis/spanner-team
 /handwritten/storage                      @googleapis/cloud-sdk-nodejs-team @googleapis/gcs-team

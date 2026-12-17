@@ -34,9 +34,9 @@ function main(parent, names) {
   // const parent = 'abc123'
   /**
    *  Required. Resource names of the
-   *  ChildPublisher google.ads.admanager.v1.ChildPublisher s that should be
+   *  ChildPublishers google.ads.admanager.v1.ChildPublisher  that should be
    *  resent invitation emails. Format:
-   *  `networks/{network_code}/childPublisher/{child_publisher_id}`
+   *  `networks/{network_code}/childPublishers/{child_publisher_id}`
    */
   // const names = ['abc','def']
 

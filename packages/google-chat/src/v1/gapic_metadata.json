@@ -35,6 +35,31 @@
                 "deleteMessage"
               ]
             },
+            "CreateStreamMessage": {
+              "methods": [
+                "createStreamMessage"
+              ]
+            },
+            "AppendStreamMessageContent": {
+              "methods": [
+                "appendStreamMessageContent"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "updateStreamMessage"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "commitStreamMessage"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "deleteStreamMessage"
+              ]
+            },
             "GetAttachment": {
               "methods": [
                 "getAttachment"
@@ -140,9 +165,24 @@
                 "updateSpaceReadState"
               ]
             },
+            "UpdateThreadReadState": {
+              "methods": [
+                "updateThreadReadState"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "getThreadReadState"
+              ]
+            },
+            "GetThread": {
+              "methods": [
+                "getThread"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "updateThread"
               ]
             },
             "GetAvailability": {
@@ -210,6 +250,11 @@
                 "moveSectionItem"
               ]
             },
+            "ReplaceMessageCards": {
+              "methods": [
+                "replaceMessageCards"
+              ]
+            },
             "ListMessages": {
               "methods": [
                 "listMessages",
@@ -271,6 +316,13 @@
                 "listCustomEmojis",
                 "listCustomEmojisStream",
                 "listCustomEmojisAsync"
+              ]
+            },
+            "ListThreads": {
+              "methods": [
+                "listThreads",
+                "listThreadsStream",
+                "listThreadsAsync"
               ]
             },
             "ListSpaceEvents": {
@@ -324,6 +376,31 @@
                 "deleteMessage"
               ]
             },
+            "CreateStreamMessage": {
+              "methods": [
+                "createStreamMessage"
+              ]
+            },
+            "AppendStreamMessageContent": {
+              "methods": [
+                "appendStreamMessageContent"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "updateStreamMessage"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "commitStreamMessage"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "deleteStreamMessage"
+              ]
+            },
             "GetAttachment": {
               "methods": [
                 "getAttachment"
@@ -429,9 +506,24 @@
                 "updateSpaceReadState"
               ]
             },
+            "UpdateThreadReadState": {
+              "methods": [
+                "updateThreadReadState"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "getThreadReadState"
+              ]
+            },
+            "GetThread": {
+              "methods": [
+                "getThread"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "updateThread"
               ]
             },
             "GetAvailability": {
@@ -499,6 +591,11 @@
                 "moveSectionItem"
               ]
             },
+            "ReplaceMessageCards": {
+              "methods": [
+                "replaceMessageCards"
+              ]
+            },
             "ListMessages": {
               "methods": [
                 "listMessages",
@@ -560,6 +657,13 @@
                 "listCustomEmojis",
                 "listCustomEmojisStream",
                 "listCustomEmojisAsync"
+              ]
+            },
+            "ListThreads": {
+              "methods": [
+                "listThreads",
+                "listThreadsStream",
+                "listThreadsAsync"
               ]
             },
             "ListSpaceEvents": {

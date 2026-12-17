@@ -5,7 +5,7 @@
     "url": "https://github.com/googleapis/google-cloud-node.git"
   },
   "name": "@google-cloud/grafeas",
-  "version": "7.0.1",
+  "version": "7.2.1",
   "author": "Google LLC",
   "description": "Grafeas API client for Node.js",
   "main": "build/src/index.js",
@@ -28,7 +28,7 @@
     "Container Analysis API"
   ],
   "dependencies": {
-    "google-gax": "^6.0.0"
+    "google-gax": "^6.18.1"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

@@ -213,6 +213,9 @@ export class DocumentsClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       encryptionSpecPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/encryptionSpec',
       ),
@@ -748,7 +751,7 @@ export class DocumentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDocument request %j', request);
+    this._log.debug('getDocument request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.IDocument,
@@ -759,7 +762,7 @@ export class DocumentsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDocument response %j', response);
+          this._log.debug('getDocument response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -774,7 +777,7 @@ export class DocumentsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDocument response %j', response);
+          this._log.debug('getDocument response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -927,11 +930,11 @@ export class DocumentsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createDocument response %j', rawResponse);
+          this._log.debug('createDocument response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createDocument request %j', request);
+    this._log.debug('createDocument request %j', request);
     return this.innerApiCalls
       .createDocument(request, options, wrappedCallback)
       ?.then(
@@ -943,7 +946,7 @@ export class DocumentsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDocument response %j', rawResponse);
+          this._log.debug('createDocument response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1121,11 +1124,11 @@ export class DocumentsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('importDocuments response %j', rawResponse);
+          this._log.debug('importDocuments response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('importDocuments request %j', request);
+    this._log.debug('importDocuments request %j', request);
     return this.innerApiCalls
       .importDocuments(request, options, wrappedCallback)
       ?.then(
@@ -1137,7 +1140,7 @@ export class DocumentsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('importDocuments response %j', rawResponse);
+          this._log.debug('importDocuments response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1304,11 +1307,11 @@ export class DocumentsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDocument response %j', rawResponse);
+          this._log.debug('deleteDocument response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDocument request %j', request);
+    this._log.debug('deleteDocument request %j', request);
     return this.innerApiCalls
       .deleteDocument(request, options, wrappedCallback)
       ?.then(
@@ -1320,7 +1323,7 @@ export class DocumentsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDocument response %j', rawResponse);
+          this._log.debug('deleteDocument response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1488,11 +1491,11 @@ export class DocumentsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateDocument response %j', rawResponse);
+          this._log.debug('updateDocument response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateDocument request %j', request);
+    this._log.debug('updateDocument request %j', request);
     return this.innerApiCalls
       .updateDocument(request, options, wrappedCallback)
       ?.then(
@@ -1504,7 +1507,7 @@ export class DocumentsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateDocument response %j', rawResponse);
+          this._log.debug('updateDocument response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1682,11 +1685,11 @@ export class DocumentsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('reloadDocument response %j', rawResponse);
+          this._log.debug('reloadDocument response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('reloadDocument request %j', request);
+    this._log.debug('reloadDocument request %j', request);
     return this.innerApiCalls
       .reloadDocument(request, options, wrappedCallback)
       ?.then(
@@ -1698,7 +1701,7 @@ export class DocumentsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('reloadDocument response %j', rawResponse);
+          this._log.debug('reloadDocument response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1873,11 +1876,11 @@ export class DocumentsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDocuments values %j', values);
+          this._log.debug('listDocuments values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDocuments request %j', request);
+    this._log.debug('listDocuments request %j', request);
     return this.innerApiCalls
       .listDocuments(request, options, wrappedCallback)
       ?.then(
@@ -1886,7 +1889,7 @@ export class DocumentsClient {
           protos.google.cloud.dialogflow.v2beta1.IListDocumentsRequest | null,
           protos.google.cloud.dialogflow.v2beta1.IListDocumentsResponse,
         ]) => {
-          this._log.info('listDocuments values %j', response);
+          this._log.debug('listDocuments values %j', response);
           return [response, input, output];
         },
       );
@@ -1955,7 +1958,7 @@ export class DocumentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDocuments stream %j', request);
+    this._log.debug('listDocuments stream %j', request);
     return this.descriptors.page.listDocuments.createStream(
       this.innerApiCalls.listDocuments as GaxCall,
       request,
@@ -2029,7 +2032,7 @@ export class DocumentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDocuments iterate %j', request);
+    this._log.debug('listDocuments iterate %j', request);
     return this.descriptors.page.listDocuments.asyncIterate(
       this.innerApiCalls['listDocuments'] as GaxCall,
       request as {},
@@ -2340,6 +2343,65 @@ export class DocumentsClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified encryptionSpec resource name string.

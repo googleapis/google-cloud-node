@@ -22,12 +22,24 @@ import {
 } from '@google-cloud/projectify';
 import * as htmlEntities from 'html-entities';
 import * as extend from 'extend';
-import {AuthClient, GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
-import {CredentialBody} from 'google-auth-library';
-import * as r from 'teeny-request';
+import {
+  AuthClient,
+  Compute,
+  CredentialBody,
+  DEFAULT_UNIVERSE,
+  GoogleAuth,
+  GoogleAuthOptions,
+  PassThroughClient,
+} from 'google-auth-library';
 import * as retryRequest from 'retry-request';
 import {Duplex, DuplexOptions, Readable, Transform, Writable} from 'stream';
-import {teenyRequest} from 'teeny-request';
+import {
+  CoreOptions,
+  Options,
+  OptionsWithUri,
+  Response,
+  teenyRequest,
+} from 'teeny-request';
 
 import {Interceptor} from './service-object';
 import {DEFAULT_PROJECT_ID_TOKEN} from './service';
@@ -94,7 +106,7 @@ export interface DuplexifyConstructor {
 }
 
 export interface ParsedHttpRespMessage {
-  resp: r.Response;
+  resp: Response;
   err?: ApiError;
 }
 
@@ -128,8 +140,10 @@ export interface PackageJson {
   version: string;
 }
 
-export interface MakeAuthenticatedRequestFactoryConfig
-  extends Omit<GoogleAuthOptions, 'authClient'> {
+export interface MakeAuthenticatedRequestFactoryConfig extends Omit<
+  GoogleAuthOptions,
+  'authClient'
+> {
   /**
    * Automatically retry requests if the response is related to rate limits or
    * certain intermittent server errors. We will exponentially backoff
@@ -183,7 +197,7 @@ export interface OnAuthenticatedCallback {
 export interface GoogleErrorBody {
   code: number;
   errors?: GoogleInnerError[];
-  response: r.Response;
+  response: Response;
   message?: string;
 }
 
@@ -207,20 +221,17 @@ export interface MakeWritableStreamOptions {
   /**
    * Request object, in the format of a standard Node.js http.request() object.
    */
-  request?: r.Options;
+  request?: Options;
 
   makeAuthenticatedRequest(
-    reqOpts: r.OptionsWithUri,
+    reqOpts: OptionsWithUri,
     fnobj: {
-      onAuthenticated(
-        err: Error | null,
-        authenticatedReqOpts?: r.Options,
-      ): void;
+      onAuthenticated(err: Error | null, authenticatedReqOpts?: Options): void;
     },
   ): void;
 }
 
-export interface DecorateRequestOptions extends r.CoreOptions {
+export interface DecorateRequestOptions extends CoreOptions {
   autoPaginate?: boolean;
   autoPaginateVal?: boolean;
   objectMode?: boolean;
@@ -244,7 +255,7 @@ export interface ParsedHttpResponseBody {
 export class ApiError extends Error {
   code?: number;
   errors?: GoogleInnerError[];
-  response?: r.Response;
+  response?: Response;
   constructor(errorMessage: string);
   constructor(errorBody: GoogleErrorBody);
   constructor(errorBodyOrMessage?: GoogleErrorBody | string) {
@@ -317,7 +328,7 @@ export class ApiError extends Error {
  */
 export class PartialFailureError extends Error {
   errors?: GoogleInnerError[];
-  response?: r.Response;
+  response?: Response;
   constructor(b: GoogleErrorBody) {
     super();
     const errorObject = b;
@@ -331,7 +342,7 @@ export class PartialFailureError extends Error {
 }
 
 export interface BodyResponseCallback {
-  (err: Error | ApiError | null, body?: ResponseBody, res?: r.Response): void;
+  (err: Error | ApiError | null, body?: ResponseBody, res?: Response): void;
 }
 
 export interface RetryOptions {
@@ -363,7 +374,7 @@ export interface MakeRequestConfig {
 
   stream?: Duplexify;
 
-  shouldRetryFn?: (response?: r.Response) => boolean;
+  shouldRetryFn?: (response?: Response) => boolean;
 }
 
 export class Util {
@@ -390,7 +401,7 @@ export class Util {
    */
   handleResp(
     err: Error | null,
-    resp?: r.Response | null,
+    resp?: Response | null,
     body?: ResponseBody,
     callback?: BodyResponseCallback,
   ) {
@@ -424,7 +435,7 @@ export class Util {
    * @param {?error} parsedHttpRespMessage.err - An error detected.
    * @param {object} parsedHttpRespMessage.resp - The original response object.
    */
-  parseHttpRespMessage(httpRespMessage: r.Response) {
+  parseHttpRespMessage(httpRespMessage: Response) {
     const parsedHttpRespMessage = {
       resp: httpRespMessage,
     } as ParsedHttpRespMessage;
@@ -520,7 +531,7 @@ export class Util {
           body: writeStream,
         },
       ],
-    }) as r.OptionsWithUri;
+    }) as OptionsWithUri;
 
     options.makeAuthenticatedRequest(reqOpts, {
       onAuthenticated(err, authenticatedReqOpts) {
@@ -596,9 +607,26 @@ export class Util {
   makeAuthenticatedRequestFactory(
     config: MakeAuthenticatedRequestFactoryConfig,
   ) {
+    const universeDomain = resolveUniverseDomain(config.universeDomain);
     const googleAutoAuthConfig = extend({}, config);
     if (googleAutoAuthConfig.projectId === DEFAULT_PROJECT_ID_TOKEN) {
       delete googleAutoAuthConfig.projectId;
+    }
+    // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+    // copies it into clientOptions and getUniverseDomain() returns the client's
+    // own configured value instead of the credential's, making validation a no-op.
+    // Keep it when apiKey is the only auth option since API keys have no
+    // embedded universe domain.
+    const isApiKeyOnly = Boolean(
+      googleAutoAuthConfig.apiKey &&
+      !googleAutoAuthConfig.credentials &&
+      !googleAutoAuthConfig.keyFilename &&
+      !googleAutoAuthConfig.keyFile &&
+      !googleAutoAuthConfig.authClient &&
+      !googleAutoAuthConfig.clientOptions?.universeDomain,
+    );
+    if (!isApiKeyOnly) {
+      delete googleAutoAuthConfig.universeDomain;
     }
 
     let authClient: GoogleAuth<AuthClient>;
@@ -639,8 +667,7 @@ export class Util {
     function makeAuthenticatedRequest(
       reqOpts: DecorateRequestOptions,
       optionsOrCallback?:
-        | MakeAuthenticatedRequestOptions
-        | BodyResponseCallback,
+        MakeAuthenticatedRequestOptions | BodyResponseCallback,
     ): void | Abortable | Duplexify {
       let stream: Duplexify;
       let projectId: string;
@@ -747,6 +774,14 @@ export class Util {
 
       const prepareRequest = async () => {
         try {
+          const shouldAuthenticate = !(
+            reqConfig.customEndpoint && !reqConfig.useAuthWithCustomEndpoint
+          );
+
+          if (shouldAuthenticate) {
+            await validateUniverseDomain(authClient, universeDomain);
+          }
+
           const getProjectId = async () => {
             if (
               config.projectId &&
@@ -766,10 +801,7 @@ export class Util {
           };
 
           const authorizeRequest = async () => {
-            if (
-              reqConfig.customEndpoint &&
-              !reqConfig.useAuthWithCustomEndpoint
-            ) {
+            if (!shouldAuthenticate) {
               // Using a custom API override. Do not use `google-auth-library` for
               // authentication. (ex: connecting to a local Datastore server)
               return reqOpts;
@@ -868,7 +900,7 @@ export class Util {
       request: teenyRequest.defaults(requestDefaults),
       retries: autoRetryValue !== false ? maxRetryValue : 0,
       noResponseRetries: autoRetryValue !== false ? maxRetryValue : 0,
-      shouldRetryFn(httpRespMessage: r.Response) {
+      shouldRetryFn(httpRespMessage: Response) {
         const err = util.parseHttpRespMessage(httpRespMessage).err;
         if (config.retryOptions?.retryableErrorFn) {
           return err && config.retryOptions?.retryableErrorFn(err);
@@ -886,7 +918,7 @@ export class Util {
 
     if (!config.stream) {
       return retryRequest(reqOpts, options, (err, response, body) => {
-        util.handleResp(err, response as {} as r.Response, body, callback!);
+        util.handleResp(err, response as {} as Response, body, callback!);
       });
     }
     const dup = config.stream as AbortableDuplex;
@@ -943,7 +975,11 @@ export class Util {
       reqOpts.json = replaceProjectIdToken(reqOpts.json, projectId);
     }
 
-    reqOpts.uri = replaceProjectIdToken(reqOpts.uri, projectId);
+    const encodedProjectId =
+      typeof projectId === 'string' && projectId !== DEFAULT_PROJECT_ID_TOKEN
+        ? encodeURIPath(projectId)
+        : projectId;
+    reqOpts.uri = replaceProjectIdToken(reqOpts.uri, encodedProjectId);
 
     return reqOpts;
   }
@@ -1112,8 +1148,8 @@ export function encodeWithoutSlashes(str: string): string {
  */
 export function encodeURIPath(uri: string): string {
   const processSegment = (segment: string): string => {
-    if (segment === '') {
-      return '';
+    if (segment === '' || segment === DEFAULT_PROJECT_ID_TOKEN) {
+      return segment;
     }
     let decoded = segment;
     try {
@@ -1169,6 +1205,66 @@ export function joinURIComponents(components: string[]): string {
       return encodeURIPath(trimmed); // Encode and prevent path traversal.
     })
     .join('/');
+}
+
+/**
+ * Resolves the configured universe domain from an explicit option, the
+ * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, or `DEFAULT_UNIVERSE`.
+ *
+ * @param {string=} universeDomain - Explicitly configured universe domain.
+ * @return {string} The resolved universe domain.
+ */
+export function resolveUniverseDomain(universeDomain?: string): string {
+  if (universeDomain !== undefined) {
+    return universeDomain;
+  }
+  const envUniverseDomain =
+    typeof process === 'object' && typeof process.env === 'object'
+      ? process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN
+      : undefined;
+  // Treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset, while
+  // keeping an explicit empty universeDomain option so validation catches it.
+  if (envUniverseDomain) {
+    return envUniverseDomain;
+  }
+  return DEFAULT_UNIVERSE;
+}
+
+function shouldSkipUniverseValidation(credential: unknown): boolean {
+  // Skip validation for Compute (metadata server credentials) and
+  // PassThroughClient (unauthenticated requests carrying no credentials).
+  // Also check constructor.name in case a separate copy of
+  // google-auth-library is installed.
+  return (
+    credential instanceof Compute ||
+    credential instanceof PassThroughClient ||
+    (typeof credential === 'object' &&
+      credential !== null &&
+      (credential.constructor?.name === 'Compute' ||
+        credential.constructor?.name === 'PassThroughClient'))
+  );
+}
+
+async function validateUniverseDomain(
+  authClient: GoogleAuth<AuthClient>,
+  universeDomain: string,
+): Promise<void> {
+  if (typeof authClient.getClient === 'function') {
+    const client = await authClient.getClient();
+    if (shouldSkipUniverseValidation(client)) {
+      return;
+    }
+  }
+  const universeFromAuth =
+    typeof authClient.getUniverseDomain === 'function'
+      ? await authClient.getUniverseDomain()
+      : undefined;
+  if (universeFromAuth && universeDomain !== universeFromAuth) {
+    throw new Error(
+      `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+    );
+  }
 }
 
 const util = new Util();

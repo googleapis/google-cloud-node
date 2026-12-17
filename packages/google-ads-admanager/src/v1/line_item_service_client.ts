@@ -208,8 +208,11 @@ export class LineItemServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
-      adBreakPathTemplate: new this._gaxModule.PathTemplate(
-        'networks/{network_code}/liveStreamEventsByAssetKey/{asset_key}/adBreaks/{ad_break}',
+      adCategoryPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/adCategories/{ad_category}',
+      ),
+      adProductPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/adProducts/{ad_product}',
       ),
       adReviewCenterAdPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad}',
@@ -223,14 +226,26 @@ export class LineItemServiceClient {
       adUnitPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/adUnits/{ad_unit}',
       ),
+      allocationDeliveryProfilePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/allocationDeliveryProfiles/{allocation_delivery_profile}',
+      ),
       applicationPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/applications/{application}',
+      ),
+      assetPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/assets/{asset}',
       ),
       audienceSegmentPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/audienceSegments/{audience_segment}',
       ),
+      audienceSegmentCategoryPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/audienceSegmentCategories/{audience_segment_category}',
+      ),
       bandwidthGroupPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/bandwidthGroups/{bandwidth_group}',
+      ),
+      bidderPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/bidders/{bidder}',
       ),
       breakTemplatePathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/breakTemplates/{break_template}',
@@ -243,6 +258,9 @@ export class LineItemServiceClient {
       ),
       cdnConfigPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/cdnConfigs/{cdn_config}',
+      ),
+      changeEventPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/changeEvents/{change_event}',
       ),
       childPublisherPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/childPublishers/{child_publisher}',
@@ -314,8 +332,20 @@ export class LineItemServiceClient {
       entitySignalsMappingPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/entitySignalsMappings/{entity_signals_mapping}',
       ),
+      exchangeAdvertiserPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/exchangeAdvertisers/{exchange_advertiser}',
+      ),
+      exchangeBrandPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/exchangeBrands/{exchange_brand}',
+      ),
+      forecastAdjustmentPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/forecastAdjustments/{forecast_adjustment}',
+      ),
       geoTargetPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/geoTargets/{geo_target}',
+      ),
+      inventoryUrlPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/inventoryUrls/{inventory_url}',
       ),
       labelPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/labels/{label}',
@@ -323,14 +353,17 @@ export class LineItemServiceClient {
       lineItemPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/lineItems/{line_item}',
       ),
+      lineItemCreativeAssociationPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/lineItems/{line_item}/creatives/{creative}',
+      ),
+      lineItemTemplatePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/lineItemTemplates/{line_item_template}',
+      ),
       linkedDevicePathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/linkedDevices/{linked_device}',
       ),
       liveStreamPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/liveStreams/{live_stream}',
-      ),
-      liveStreamEventPathTemplate: new this._gaxModule.PathTemplate(
-        'networks/{network_code}/liveStreamEvents/{live_stream_event}',
       ),
       mobileCarrierPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/mobileCarriers/{mobile_carrier}',
@@ -362,6 +395,9 @@ export class LineItemServiceClient {
       placementPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/placements/{placement}',
       ),
+      pricingRulePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/pricingRules/{pricing_rule}',
+      ),
       privateAuctionPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/privateAuctions/{private_auction}',
       ),
@@ -370,6 +406,12 @@ export class LineItemServiceClient {
       ),
       programmaticBuyerPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/programmaticBuyers/{programmatic_buyer}',
+      ),
+      proposalPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/proposals/{proposal}',
+      ),
+      proposalLineItemPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/proposalLineItems/{proposal_line_item}',
       ),
       reportPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/reports/{report}',
@@ -401,6 +443,9 @@ export class LineItemServiceClient {
       thirdPartyCompanyPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/thirdPartyCompanies/{third_party_company}',
       ),
+      trafficForecastSegmentPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/trafficForecastSegments/{traffic_forecast_segment}',
+      ),
       userPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/users/{user}',
       ),
@@ -409,6 +454,12 @@ export class LineItemServiceClient {
       ),
       webPropertyPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/webProperties/{web_property}',
+      ),
+      yieldGroupPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/yieldGroups/{yield_group}',
+      ),
+      yieldPartnerPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/yieldPartners/{yield_partner}',
       ),
     };
 
@@ -472,7 +523,22 @@ export class LineItemServiceClient {
 
     // Iterate over each of the methods that the service provides
     // and create an API call method for each.
-    const lineItemServiceStubMethods = ['getLineItem', 'listLineItems'];
+    const lineItemServiceStubMethods = [
+      'getLineItem',
+      'listLineItems',
+      'createLineItem',
+      'batchCreateLineItems',
+      'updateLineItem',
+      'batchUpdateLineItems',
+      'batchActivateLineItems',
+      'batchPauseLineItems',
+      'batchResumeLineItems',
+      'batchDeleteLineItems',
+      'batchReserveLineItems',
+      'batchReleaseLineItems',
+      'batchArchiveLineItems',
+      'batchUnarchiveLineItems',
+    ];
     for (const methodName of lineItemServiceStubMethods) {
       const callPromise = this.lineItemServiceStub.then(
         stub =>
@@ -672,7 +738,7 @@ export class LineItemServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getLineItem request %j', request);
+    this._log.debug('getLineItem request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.ILineItem,
@@ -681,7 +747,7 @@ export class LineItemServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getLineItem response %j', response);
+          this._log.debug('getLineItem response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -693,7 +759,1694 @@ export class LineItemServiceClient {
           protos.google.ads.admanager.v1.IGetLineItemRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getLineItem response %j', response);
+          this._log.debug('getLineItem response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Creates a `LineItem` object.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where this `LineItem` will be created.
+   *   Format: `networks/{network_code}`
+   * @param {google.ads.admanager.v1.LineItem} request.lineItem
+   *   Required. The `LineItem` to create.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.LineItem|LineItem}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.create_line_item.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_CreateLineItem_async
+   */
+  createLineItem(
+    request?: protos.google.ads.admanager.v1.ICreateLineItemRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.ICreateLineItemRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  createLineItem(
+    request: protos.google.ads.admanager.v1.ICreateLineItemRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.ICreateLineItemRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createLineItem(
+    request: protos.google.ads.admanager.v1.ICreateLineItemRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.ICreateLineItemRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createLineItem(
+    request?: protos.google.ads.admanager.v1.ICreateLineItemRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.ILineItem,
+          | protos.google.ads.admanager.v1.ICreateLineItemRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.ICreateLineItemRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.ICreateLineItemRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('createLineItem request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.ILineItem,
+          | protos.google.ads.admanager.v1.ICreateLineItemRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('createLineItem response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .createLineItem(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.ILineItem,
+          protos.google.ads.admanager.v1.ICreateLineItemRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('createLineItem response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Creates `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be created.
+   *   Format: `networks/{network_code}`
+   *   The parent field in the CreateLineItemRequest must match this
+   *   field.
+   * @param {number[]} request.requests
+   *   Required. The `LineItem` objects to create.
+   *   A maximum of 100 objects can be created in a batch.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchCreateLineItemsResponse|BatchCreateLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_create_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchCreateLineItems_async
+   */
+  batchCreateLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchCreateLineItems(
+    request: protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchCreateLineItems(
+    request: protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchCreateLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchCreateLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchCreateLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchCreateLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchCreateLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchCreateLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Updates a `LineItem` object.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.ads.admanager.v1.LineItem} request.lineItem
+   *   Required. The `LineItem` to update.
+   *
+   *   The `LineItem`'s `name` is used to identify the `LineItem` to update.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. The list of fields to update.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.LineItem|LineItem}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.update_line_item.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_UpdateLineItem_async
+   */
+  updateLineItem(
+    request?: protos.google.ads.admanager.v1.IUpdateLineItemRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.IUpdateLineItemRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateLineItem(
+    request: protos.google.ads.admanager.v1.IUpdateLineItemRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.IUpdateLineItemRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateLineItem(
+    request: protos.google.ads.admanager.v1.IUpdateLineItemRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.IUpdateLineItemRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateLineItem(
+    request?: protos.google.ads.admanager.v1.IUpdateLineItemRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.ILineItem,
+          | protos.google.ads.admanager.v1.IUpdateLineItemRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.IUpdateLineItemRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.ILineItem,
+      protos.google.ads.admanager.v1.IUpdateLineItemRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'line_item.name': request.lineItem!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('updateLineItem request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.ILineItem,
+          | protos.google.ads.admanager.v1.IUpdateLineItemRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('updateLineItem response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .updateLineItem(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.ILineItem,
+          protos.google.ads.admanager.v1.IUpdateLineItemRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateLineItem response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch updates `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   *   The parent segment of the `line_item.name` in each `UpdateLineItemRequest`
+   *   must match this field.
+   * @param {number[]} request.requests
+   *   Required. The `LineItem` objects to update.
+   *   A maximum of 100 objects can be updated in a batch.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchUpdateLineItemsResponse|BatchUpdateLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_update_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchUpdateLineItems_async
+   */
+  batchUpdateLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchUpdateLineItems(
+    request: protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchUpdateLineItems(
+    request: protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchUpdateLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchUpdateLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchUpdateLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchUpdateLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchUpdateLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchUpdateLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch activates `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to activate.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchActivateLineItemsResponse|BatchActivateLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_activate_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchActivateLineItems_async
+   */
+  batchActivateLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchActivateLineItems(
+    request: protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchActivateLineItems(
+    request: protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchActivateLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchActivateLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchActivateLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchActivateLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchActivateLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchActivateLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch pauses `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to pause.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchPauseLineItemsResponse|BatchPauseLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_pause_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchPauseLineItems_async
+   */
+  batchPauseLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchPauseLineItems(
+    request: protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchPauseLineItems(
+    request: protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchPauseLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchPauseLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchPauseLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchPauseLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchPauseLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchPauseLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch resumes `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to resume.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {boolean} [request.allowOverbook]
+   *   Optional. Whether to allow overbooking when resuming line items.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchResumeLineItemsResponse|BatchResumeLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_resume_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchResumeLineItems_async
+   */
+  batchResumeLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchResumeLineItems(
+    request: protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchResumeLineItems(
+    request: protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchResumeLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchResumeLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchResumeLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchResumeLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchResumeLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchResumeLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch deletes `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to delete.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.protobuf.Empty|Empty}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_delete_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchDeleteLineItems_async
+   */
+  batchDeleteLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchDeleteLineItems(
+    request: protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchDeleteLineItems(
+    request: protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchDeleteLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.IEmpty,
+      | protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchDeleteLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          | protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchDeleteLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchDeleteLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.protobuf.IEmpty,
+          (
+            | protos.google.ads.admanager.v1.IBatchDeleteLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchDeleteLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch reserves `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to reserve.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {boolean} [request.allowOverbook]
+   *   Optional. Whether to allow overbooking when reserving inventory.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchReserveLineItemsResponse|BatchReserveLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_reserve_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchReserveLineItems_async
+   */
+  batchReserveLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchReserveLineItems(
+    request: protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchReserveLineItems(
+    request: protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchReserveLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchReserveLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchReserveLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchReserveLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchReserveLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchReserveLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch releases `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to release.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchReleaseLineItemsResponse|BatchReleaseLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_release_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchReleaseLineItems_async
+   */
+  batchReleaseLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchReleaseLineItems(
+    request: protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchReleaseLineItems(
+    request: protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchReleaseLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchReleaseLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchReleaseLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchReleaseLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchReleaseLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchReleaseLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch archives `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be updated.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to archive.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchArchiveLineItemsResponse|BatchArchiveLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_archive_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchArchiveLineItems_async
+   */
+  batchArchiveLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchArchiveLineItems(
+    request: protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchArchiveLineItems(
+    request: protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchArchiveLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+      protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchArchiveLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchArchiveLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchArchiveLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchArchiveLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchArchiveLineItems response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch unarchives `LineItem` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `LineItems` will be unarchived.
+   *   Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The names of the `LineItem` objects to extract.
+   *   Format: `networks/{network_code}/lineItems/{line_item}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchUnarchiveLineItemsResponse|BatchUnarchiveLineItemsResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/line_item_service.batch_unarchive_line_items.js</caption>
+   * region_tag:admanager_v1_generated_LineItemService_BatchUnarchiveLineItems_async
+   */
+  batchUnarchiveLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+      (
+        | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  batchUnarchiveLineItems(
+    request: protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchUnarchiveLineItems(
+    request: protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchUnarchiveLineItems(
+    request?: protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+      | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+      (
+        | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchUnarchiveLineItems request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+          | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchUnarchiveLineItems response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchUnarchiveLineItems(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchUnarchiveLineItems response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -739,13 +2492,20 @@ export class LineItemServiceClient {
    *    See syntax details at
    *    https://developers.google.com/ad-manager/api/beta/filters
    *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
+   *
    *   **Filterable fields:**
    *
    *   * `archived`
    *   * `contractedUnitsBought`
    *   * `costType`
    *   * `createTime`
-   *   * `creativePlaceholders.size.canonicalName`
    *   * `dealInfo.externalDealId`
    *   * `deliveryRateType`
    *   * `displayName`
@@ -753,7 +2513,6 @@ export class LineItemServiceClient {
    *   * `environmentType`
    *   * `externalLineItemId`
    *   * `goal.units`
-   *   * `grpSettings.growbirdNielsenEnabled`
    *   * `grpSettings.inTargetRatioEstimateMilliPercent`
    *   * `lineItemType`
    *   * `missingCreatives`
@@ -764,7 +2523,6 @@ export class LineItemServiceClient {
    *   * `priority`
    *   * `roadblockingType`
    *   * `startTime`
-   *   * `stats.clickThroughRate`
    *   * `stats.clicksDelivered`
    *   * `stats.impressionsDelivered`
    *   * `stats.viewableImpressionsDelivered`
@@ -871,11 +2629,11 @@ export class LineItemServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listLineItems values %j', values);
+          this._log.debug('listLineItems values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listLineItems request %j', request);
+    this._log.debug('listLineItems request %j', request);
     return this.innerApiCalls
       .listLineItems(request, options, wrappedCallback)
       ?.then(
@@ -884,7 +2642,7 @@ export class LineItemServiceClient {
           protos.google.ads.admanager.v1.IListLineItemsRequest | null,
           protos.google.ads.admanager.v1.IListLineItemsResponse,
         ]) => {
-          this._log.info('listLineItems values %j', response);
+          this._log.debug('listLineItems values %j', response);
           return [response, input, output];
         },
       );
@@ -913,13 +2671,20 @@ export class LineItemServiceClient {
    *    See syntax details at
    *    https://developers.google.com/ad-manager/api/beta/filters
    *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
+   *
    *   **Filterable fields:**
    *
    *   * `archived`
    *   * `contractedUnitsBought`
    *   * `costType`
    *   * `createTime`
-   *   * `creativePlaceholders.size.canonicalName`
    *   * `dealInfo.externalDealId`
    *   * `deliveryRateType`
    *   * `displayName`
@@ -927,7 +2692,6 @@ export class LineItemServiceClient {
    *   * `environmentType`
    *   * `externalLineItemId`
    *   * `goal.units`
-   *   * `grpSettings.growbirdNielsenEnabled`
    *   * `grpSettings.inTargetRatioEstimateMilliPercent`
    *   * `lineItemType`
    *   * `missingCreatives`
@@ -938,7 +2702,6 @@ export class LineItemServiceClient {
    *   * `priority`
    *   * `roadblockingType`
    *   * `startTime`
-   *   * `stats.clickThroughRate`
    *   * `stats.clicksDelivered`
    *   * `stats.impressionsDelivered`
    *   * `stats.viewableImpressionsDelivered`
@@ -983,7 +2746,7 @@ export class LineItemServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listLineItems stream %j', request);
+    this._log.debug('listLineItems stream %j', request);
     return this.descriptors.page.listLineItems.createStream(
       this.innerApiCalls.listLineItems as GaxCall,
       request,
@@ -1016,13 +2779,20 @@ export class LineItemServiceClient {
    *    See syntax details at
    *    https://developers.google.com/ad-manager/api/beta/filters
    *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
+   *
    *   **Filterable fields:**
    *
    *   * `archived`
    *   * `contractedUnitsBought`
    *   * `costType`
    *   * `createTime`
-   *   * `creativePlaceholders.size.canonicalName`
    *   * `dealInfo.externalDealId`
    *   * `deliveryRateType`
    *   * `displayName`
@@ -1030,7 +2800,6 @@ export class LineItemServiceClient {
    *   * `environmentType`
    *   * `externalLineItemId`
    *   * `goal.units`
-   *   * `grpSettings.growbirdNielsenEnabled`
    *   * `grpSettings.inTargetRatioEstimateMilliPercent`
    *   * `lineItemType`
    *   * `missingCreatives`
@@ -1041,7 +2810,6 @@ export class LineItemServiceClient {
    *   * `priority`
    *   * `roadblockingType`
    *   * `startTime`
-   *   * `stats.clickThroughRate`
    *   * `stats.clicksDelivered`
    *   * `stats.impressionsDelivered`
    *   * `stats.viewableImpressionsDelivered`
@@ -1087,7 +2855,7 @@ export class LineItemServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listLineItems iterate %j', request);
+    this._log.debug('listLineItems iterate %j', request);
     return this.descriptors.page.listLineItems.asyncIterate(
       this.innerApiCalls['listLineItems'] as GaxCall,
       request as {},
@@ -1099,53 +2867,79 @@ export class LineItemServiceClient {
   // --------------------
 
   /**
-   * Return a fully-qualified adBreak resource name string.
+   * Return a fully-qualified adCategory resource name string.
    *
    * @param {string} network_code
-   * @param {string} asset_key
-   * @param {string} ad_break
+   * @param {string} ad_category
    * @returns {string} Resource name string.
    */
-  adBreakPath(networkCode: string, assetKey: string, adBreak: string) {
-    return this.pathTemplates.adBreakPathTemplate.render({
+  adCategoryPath(networkCode: string, adCategory: string) {
+    return this.pathTemplates.adCategoryPathTemplate.render({
       network_code: networkCode,
-      asset_key: assetKey,
-      ad_break: adBreak,
+      ad_category: adCategory,
     });
   }
 
   /**
-   * Parse the network_code from AdBreak resource.
+   * Parse the network_code from AdCategory resource.
    *
-   * @param {string} adBreakName
-   *   A fully-qualified path representing AdBreak resource.
+   * @param {string} adCategoryName
+   *   A fully-qualified path representing AdCategory resource.
    * @returns {string} A string representing the network_code.
    */
-  matchNetworkCodeFromAdBreakName(adBreakName: string) {
-    return this.pathTemplates.adBreakPathTemplate.match(adBreakName)
+  matchNetworkCodeFromAdCategoryName(adCategoryName: string) {
+    return this.pathTemplates.adCategoryPathTemplate.match(adCategoryName)
       .network_code;
   }
 
   /**
-   * Parse the asset_key from AdBreak resource.
+   * Parse the ad_category from AdCategory resource.
    *
-   * @param {string} adBreakName
-   *   A fully-qualified path representing AdBreak resource.
-   * @returns {string} A string representing the asset_key.
+   * @param {string} adCategoryName
+   *   A fully-qualified path representing AdCategory resource.
+   * @returns {string} A string representing the ad_category.
    */
-  matchAssetKeyFromAdBreakName(adBreakName: string) {
-    return this.pathTemplates.adBreakPathTemplate.match(adBreakName).asset_key;
+  matchAdCategoryFromAdCategoryName(adCategoryName: string) {
+    return this.pathTemplates.adCategoryPathTemplate.match(adCategoryName)
+      .ad_category;
   }
 
   /**
-   * Parse the ad_break from AdBreak resource.
+   * Return a fully-qualified adProduct resource name string.
    *
-   * @param {string} adBreakName
-   *   A fully-qualified path representing AdBreak resource.
-   * @returns {string} A string representing the ad_break.
+   * @param {string} network_code
+   * @param {string} ad_product
+   * @returns {string} Resource name string.
    */
-  matchAdBreakFromAdBreakName(adBreakName: string) {
-    return this.pathTemplates.adBreakPathTemplate.match(adBreakName).ad_break;
+  adProductPath(networkCode: string, adProduct: string) {
+    return this.pathTemplates.adProductPathTemplate.render({
+      network_code: networkCode,
+      ad_product: adProduct,
+    });
+  }
+
+  /**
+   * Parse the network_code from AdProduct resource.
+   *
+   * @param {string} adProductName
+   *   A fully-qualified path representing AdProduct resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAdProductName(adProductName: string) {
+    return this.pathTemplates.adProductPathTemplate.match(adProductName)
+      .network_code;
+  }
+
+  /**
+   * Parse the ad_product from AdProduct resource.
+   *
+   * @param {string} adProductName
+   *   A fully-qualified path representing AdProduct resource.
+   * @returns {string} A string representing the ad_product.
+   */
+  matchAdProductFromAdProductName(adProductName: string) {
+    return this.pathTemplates.adProductPathTemplate.match(adProductName)
+      .ad_product;
   }
 
   /**
@@ -1316,6 +3110,53 @@ export class LineItemServiceClient {
   }
 
   /**
+   * Return a fully-qualified allocationDeliveryProfile resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} allocation_delivery_profile
+   * @returns {string} Resource name string.
+   */
+  allocationDeliveryProfilePath(
+    networkCode: string,
+    allocationDeliveryProfile: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.render({
+      network_code: networkCode,
+      allocation_delivery_profile: allocationDeliveryProfile,
+    });
+  }
+
+  /**
+   * Parse the network_code from AllocationDeliveryProfile resource.
+   *
+   * @param {string} allocationDeliveryProfileName
+   *   A fully-qualified path representing AllocationDeliveryProfile resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAllocationDeliveryProfileName(
+    allocationDeliveryProfileName: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.match(
+      allocationDeliveryProfileName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the allocation_delivery_profile from AllocationDeliveryProfile resource.
+   *
+   * @param {string} allocationDeliveryProfileName
+   *   A fully-qualified path representing AllocationDeliveryProfile resource.
+   * @returns {string} A string representing the allocation_delivery_profile.
+   */
+  matchAllocationDeliveryProfileFromAllocationDeliveryProfileName(
+    allocationDeliveryProfileName: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.match(
+      allocationDeliveryProfileName,
+    ).allocation_delivery_profile;
+  }
+
+  /**
    * Return a fully-qualified application resource name string.
    *
    * @param {string} network_code
@@ -1351,6 +3192,42 @@ export class LineItemServiceClient {
   matchApplicationFromApplicationName(applicationName: string) {
     return this.pathTemplates.applicationPathTemplate.match(applicationName)
       .application;
+  }
+
+  /**
+   * Return a fully-qualified asset resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} asset
+   * @returns {string} Resource name string.
+   */
+  assetPath(networkCode: string, asset: string) {
+    return this.pathTemplates.assetPathTemplate.render({
+      network_code: networkCode,
+      asset: asset,
+    });
+  }
+
+  /**
+   * Parse the network_code from Asset resource.
+   *
+   * @param {string} assetName
+   *   A fully-qualified path representing Asset resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAssetName(assetName: string) {
+    return this.pathTemplates.assetPathTemplate.match(assetName).network_code;
+  }
+
+  /**
+   * Parse the asset from Asset resource.
+   *
+   * @param {string} assetName
+   *   A fully-qualified path representing Asset resource.
+   * @returns {string} A string representing the asset.
+   */
+  matchAssetFromAssetName(assetName: string) {
+    return this.pathTemplates.assetPathTemplate.match(assetName).asset;
   }
 
   /**
@@ -1394,6 +3271,53 @@ export class LineItemServiceClient {
   }
 
   /**
+   * Return a fully-qualified audienceSegmentCategory resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} audience_segment_category
+   * @returns {string} Resource name string.
+   */
+  audienceSegmentCategoryPath(
+    networkCode: string,
+    audienceSegmentCategory: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.render({
+      network_code: networkCode,
+      audience_segment_category: audienceSegmentCategory,
+    });
+  }
+
+  /**
+   * Parse the network_code from AudienceSegmentCategory resource.
+   *
+   * @param {string} audienceSegmentCategoryName
+   *   A fully-qualified path representing AudienceSegmentCategory resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAudienceSegmentCategoryName(
+    audienceSegmentCategoryName: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.match(
+      audienceSegmentCategoryName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the audience_segment_category from AudienceSegmentCategory resource.
+   *
+   * @param {string} audienceSegmentCategoryName
+   *   A fully-qualified path representing AudienceSegmentCategory resource.
+   * @returns {string} A string representing the audience_segment_category.
+   */
+  matchAudienceSegmentCategoryFromAudienceSegmentCategoryName(
+    audienceSegmentCategoryName: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.match(
+      audienceSegmentCategoryName,
+    ).audience_segment_category;
+  }
+
+  /**
    * Return a fully-qualified bandwidthGroup resource name string.
    *
    * @param {string} network_code
@@ -1431,6 +3355,42 @@ export class LineItemServiceClient {
     return this.pathTemplates.bandwidthGroupPathTemplate.match(
       bandwidthGroupName,
     ).bandwidth_group;
+  }
+
+  /**
+   * Return a fully-qualified bidder resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} bidder
+   * @returns {string} Resource name string.
+   */
+  bidderPath(networkCode: string, bidder: string) {
+    return this.pathTemplates.bidderPathTemplate.render({
+      network_code: networkCode,
+      bidder: bidder,
+    });
+  }
+
+  /**
+   * Parse the network_code from Bidder resource.
+   *
+   * @param {string} bidderName
+   *   A fully-qualified path representing Bidder resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromBidderName(bidderName: string) {
+    return this.pathTemplates.bidderPathTemplate.match(bidderName).network_code;
+  }
+
+  /**
+   * Parse the bidder from Bidder resource.
+   *
+   * @param {string} bidderName
+   *   A fully-qualified path representing Bidder resource.
+   * @returns {string} A string representing the bidder.
+   */
+  matchBidderFromBidderName(bidderName: string) {
+    return this.pathTemplates.bidderPathTemplate.match(bidderName).bidder;
   }
 
   /**
@@ -1584,6 +3544,44 @@ export class LineItemServiceClient {
   matchCdnConfigFromCdnConfigName(cdnConfigName: string) {
     return this.pathTemplates.cdnConfigPathTemplate.match(cdnConfigName)
       .cdn_config;
+  }
+
+  /**
+   * Return a fully-qualified changeEvent resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} change_event
+   * @returns {string} Resource name string.
+   */
+  changeEventPath(networkCode: string, changeEvent: string) {
+    return this.pathTemplates.changeEventPathTemplate.render({
+      network_code: networkCode,
+      change_event: changeEvent,
+    });
+  }
+
+  /**
+   * Parse the network_code from ChangeEvent resource.
+   *
+   * @param {string} changeEventName
+   *   A fully-qualified path representing ChangeEvent resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromChangeEventName(changeEventName: string) {
+    return this.pathTemplates.changeEventPathTemplate.match(changeEventName)
+      .network_code;
+  }
+
+  /**
+   * Parse the change_event from ChangeEvent resource.
+   *
+   * @param {string} changeEventName
+   *   A fully-qualified path representing ChangeEvent resource.
+   * @returns {string} A string representing the change_event.
+   */
+  matchChangeEventFromChangeEventName(changeEventName: string) {
+    return this.pathTemplates.changeEventPathTemplate.match(changeEventName)
+      .change_event;
   }
 
   /**
@@ -2492,6 +4490,128 @@ export class LineItemServiceClient {
   }
 
   /**
+   * Return a fully-qualified exchangeAdvertiser resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} exchange_advertiser
+   * @returns {string} Resource name string.
+   */
+  exchangeAdvertiserPath(networkCode: string, exchangeAdvertiser: string) {
+    return this.pathTemplates.exchangeAdvertiserPathTemplate.render({
+      network_code: networkCode,
+      exchange_advertiser: exchangeAdvertiser,
+    });
+  }
+
+  /**
+   * Parse the network_code from ExchangeAdvertiser resource.
+   *
+   * @param {string} exchangeAdvertiserName
+   *   A fully-qualified path representing ExchangeAdvertiser resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromExchangeAdvertiserName(exchangeAdvertiserName: string) {
+    return this.pathTemplates.exchangeAdvertiserPathTemplate.match(
+      exchangeAdvertiserName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the exchange_advertiser from ExchangeAdvertiser resource.
+   *
+   * @param {string} exchangeAdvertiserName
+   *   A fully-qualified path representing ExchangeAdvertiser resource.
+   * @returns {string} A string representing the exchange_advertiser.
+   */
+  matchExchangeAdvertiserFromExchangeAdvertiserName(
+    exchangeAdvertiserName: string,
+  ) {
+    return this.pathTemplates.exchangeAdvertiserPathTemplate.match(
+      exchangeAdvertiserName,
+    ).exchange_advertiser;
+  }
+
+  /**
+   * Return a fully-qualified exchangeBrand resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} exchange_brand
+   * @returns {string} Resource name string.
+   */
+  exchangeBrandPath(networkCode: string, exchangeBrand: string) {
+    return this.pathTemplates.exchangeBrandPathTemplate.render({
+      network_code: networkCode,
+      exchange_brand: exchangeBrand,
+    });
+  }
+
+  /**
+   * Parse the network_code from ExchangeBrand resource.
+   *
+   * @param {string} exchangeBrandName
+   *   A fully-qualified path representing ExchangeBrand resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromExchangeBrandName(exchangeBrandName: string) {
+    return this.pathTemplates.exchangeBrandPathTemplate.match(exchangeBrandName)
+      .network_code;
+  }
+
+  /**
+   * Parse the exchange_brand from ExchangeBrand resource.
+   *
+   * @param {string} exchangeBrandName
+   *   A fully-qualified path representing ExchangeBrand resource.
+   * @returns {string} A string representing the exchange_brand.
+   */
+  matchExchangeBrandFromExchangeBrandName(exchangeBrandName: string) {
+    return this.pathTemplates.exchangeBrandPathTemplate.match(exchangeBrandName)
+      .exchange_brand;
+  }
+
+  /**
+   * Return a fully-qualified forecastAdjustment resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} forecast_adjustment
+   * @returns {string} Resource name string.
+   */
+  forecastAdjustmentPath(networkCode: string, forecastAdjustment: string) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.render({
+      network_code: networkCode,
+      forecast_adjustment: forecastAdjustment,
+    });
+  }
+
+  /**
+   * Parse the network_code from ForecastAdjustment resource.
+   *
+   * @param {string} forecastAdjustmentName
+   *   A fully-qualified path representing ForecastAdjustment resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromForecastAdjustmentName(forecastAdjustmentName: string) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.match(
+      forecastAdjustmentName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the forecast_adjustment from ForecastAdjustment resource.
+   *
+   * @param {string} forecastAdjustmentName
+   *   A fully-qualified path representing ForecastAdjustment resource.
+   * @returns {string} A string representing the forecast_adjustment.
+   */
+  matchForecastAdjustmentFromForecastAdjustmentName(
+    forecastAdjustmentName: string,
+  ) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.match(
+      forecastAdjustmentName,
+    ).forecast_adjustment;
+  }
+
+  /**
    * Return a fully-qualified geoTarget resource name string.
    *
    * @param {string} network_code
@@ -2527,6 +4647,44 @@ export class LineItemServiceClient {
   matchGeoTargetFromGeoTargetName(geoTargetName: string) {
     return this.pathTemplates.geoTargetPathTemplate.match(geoTargetName)
       .geo_target;
+  }
+
+  /**
+   * Return a fully-qualified inventoryUrl resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} inventory_url
+   * @returns {string} Resource name string.
+   */
+  inventoryUrlPath(networkCode: string, inventoryUrl: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.render({
+      network_code: networkCode,
+      inventory_url: inventoryUrl,
+    });
+  }
+
+  /**
+   * Parse the network_code from InventoryUrl resource.
+   *
+   * @param {string} inventoryUrlName
+   *   A fully-qualified path representing InventoryUrl resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromInventoryUrlName(inventoryUrlName: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.match(inventoryUrlName)
+      .network_code;
+  }
+
+  /**
+   * Parse the inventory_url from InventoryUrl resource.
+   *
+   * @param {string} inventoryUrlName
+   *   A fully-qualified path representing InventoryUrl resource.
+   * @returns {string} A string representing the inventory_url.
+   */
+  matchInventoryUrlFromInventoryUrlName(inventoryUrlName: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.match(inventoryUrlName)
+      .inventory_url;
   }
 
   /**
@@ -2604,6 +4762,111 @@ export class LineItemServiceClient {
   }
 
   /**
+   * Return a fully-qualified lineItemCreativeAssociation resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} line_item
+   * @param {string} creative
+   * @returns {string} Resource name string.
+   */
+  lineItemCreativeAssociationPath(
+    networkCode: string,
+    lineItem: string,
+    creative: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.render({
+      network_code: networkCode,
+      line_item: lineItem,
+      creative: creative,
+    });
+  }
+
+  /**
+   * Parse the network_code from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the line_item from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the line_item.
+   */
+  matchLineItemFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).line_item;
+  }
+
+  /**
+   * Parse the creative from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the creative.
+   */
+  matchCreativeFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).creative;
+  }
+
+  /**
+   * Return a fully-qualified lineItemTemplate resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} line_item_template
+   * @returns {string} Resource name string.
+   */
+  lineItemTemplatePath(networkCode: string, lineItemTemplate: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.render({
+      network_code: networkCode,
+      line_item_template: lineItemTemplate,
+    });
+  }
+
+  /**
+   * Parse the network_code from LineItemTemplate resource.
+   *
+   * @param {string} lineItemTemplateName
+   *   A fully-qualified path representing LineItemTemplate resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromLineItemTemplateName(lineItemTemplateName: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.match(
+      lineItemTemplateName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the line_item_template from LineItemTemplate resource.
+   *
+   * @param {string} lineItemTemplateName
+   *   A fully-qualified path representing LineItemTemplate resource.
+   * @returns {string} A string representing the line_item_template.
+   */
+  matchLineItemTemplateFromLineItemTemplateName(lineItemTemplateName: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.match(
+      lineItemTemplateName,
+    ).line_item_template;
+  }
+
+  /**
    * Return a fully-qualified linkedDevice resource name string.
    *
    * @param {string} network_code
@@ -2677,46 +4940,6 @@ export class LineItemServiceClient {
   matchLiveStreamFromLiveStreamName(liveStreamName: string) {
     return this.pathTemplates.liveStreamPathTemplate.match(liveStreamName)
       .live_stream;
-  }
-
-  /**
-   * Return a fully-qualified liveStreamEvent resource name string.
-   *
-   * @param {string} network_code
-   * @param {string} live_stream_event
-   * @returns {string} Resource name string.
-   */
-  liveStreamEventPath(networkCode: string, liveStreamEvent: string) {
-    return this.pathTemplates.liveStreamEventPathTemplate.render({
-      network_code: networkCode,
-      live_stream_event: liveStreamEvent,
-    });
-  }
-
-  /**
-   * Parse the network_code from LiveStreamEvent resource.
-   *
-   * @param {string} liveStreamEventName
-   *   A fully-qualified path representing LiveStreamEvent resource.
-   * @returns {string} A string representing the network_code.
-   */
-  matchNetworkCodeFromLiveStreamEventName(liveStreamEventName: string) {
-    return this.pathTemplates.liveStreamEventPathTemplate.match(
-      liveStreamEventName,
-    ).network_code;
-  }
-
-  /**
-   * Parse the live_stream_event from LiveStreamEvent resource.
-   *
-   * @param {string} liveStreamEventName
-   *   A fully-qualified path representing LiveStreamEvent resource.
-   * @returns {string} A string representing the live_stream_event.
-   */
-  matchLiveStreamEventFromLiveStreamEventName(liveStreamEventName: string) {
-    return this.pathTemplates.liveStreamEventPathTemplate.match(
-      liveStreamEventName,
-    ).live_stream_event;
   }
 
   /**
@@ -3100,6 +5323,44 @@ export class LineItemServiceClient {
   }
 
   /**
+   * Return a fully-qualified pricingRule resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} pricing_rule
+   * @returns {string} Resource name string.
+   */
+  pricingRulePath(networkCode: string, pricingRule: string) {
+    return this.pathTemplates.pricingRulePathTemplate.render({
+      network_code: networkCode,
+      pricing_rule: pricingRule,
+    });
+  }
+
+  /**
+   * Parse the network_code from PricingRule resource.
+   *
+   * @param {string} pricingRuleName
+   *   A fully-qualified path representing PricingRule resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromPricingRuleName(pricingRuleName: string) {
+    return this.pathTemplates.pricingRulePathTemplate.match(pricingRuleName)
+      .network_code;
+  }
+
+  /**
+   * Parse the pricing_rule from PricingRule resource.
+   *
+   * @param {string} pricingRuleName
+   *   A fully-qualified path representing PricingRule resource.
+   * @returns {string} A string representing the pricing_rule.
+   */
+  matchPricingRuleFromPricingRuleName(pricingRuleName: string) {
+    return this.pathTemplates.pricingRulePathTemplate.match(pricingRuleName)
+      .pricing_rule;
+  }
+
+  /**
    * Return a fully-qualified privateAuction resource name string.
    *
    * @param {string} network_code
@@ -3221,6 +5482,83 @@ export class LineItemServiceClient {
     return this.pathTemplates.programmaticBuyerPathTemplate.match(
       programmaticBuyerName,
     ).programmatic_buyer;
+  }
+
+  /**
+   * Return a fully-qualified proposal resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} proposal
+   * @returns {string} Resource name string.
+   */
+  proposalPath(networkCode: string, proposal: string) {
+    return this.pathTemplates.proposalPathTemplate.render({
+      network_code: networkCode,
+      proposal: proposal,
+    });
+  }
+
+  /**
+   * Parse the network_code from Proposal resource.
+   *
+   * @param {string} proposalName
+   *   A fully-qualified path representing Proposal resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromProposalName(proposalName: string) {
+    return this.pathTemplates.proposalPathTemplate.match(proposalName)
+      .network_code;
+  }
+
+  /**
+   * Parse the proposal from Proposal resource.
+   *
+   * @param {string} proposalName
+   *   A fully-qualified path representing Proposal resource.
+   * @returns {string} A string representing the proposal.
+   */
+  matchProposalFromProposalName(proposalName: string) {
+    return this.pathTemplates.proposalPathTemplate.match(proposalName).proposal;
+  }
+
+  /**
+   * Return a fully-qualified proposalLineItem resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} proposal_line_item
+   * @returns {string} Resource name string.
+   */
+  proposalLineItemPath(networkCode: string, proposalLineItem: string) {
+    return this.pathTemplates.proposalLineItemPathTemplate.render({
+      network_code: networkCode,
+      proposal_line_item: proposalLineItem,
+    });
+  }
+
+  /**
+   * Parse the network_code from ProposalLineItem resource.
+   *
+   * @param {string} proposalLineItemName
+   *   A fully-qualified path representing ProposalLineItem resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromProposalLineItemName(proposalLineItemName: string) {
+    return this.pathTemplates.proposalLineItemPathTemplate.match(
+      proposalLineItemName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the proposal_line_item from ProposalLineItem resource.
+   *
+   * @param {string} proposalLineItemName
+   *   A fully-qualified path representing ProposalLineItem resource.
+   * @returns {string} A string representing the proposal_line_item.
+   */
+  matchProposalLineItemFromProposalLineItemName(proposalLineItemName: string) {
+    return this.pathTemplates.proposalLineItemPathTemplate.match(
+      proposalLineItemName,
+    ).proposal_line_item;
   }
 
   /**
@@ -3608,6 +5946,53 @@ export class LineItemServiceClient {
   }
 
   /**
+   * Return a fully-qualified trafficForecastSegment resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} traffic_forecast_segment
+   * @returns {string} Resource name string.
+   */
+  trafficForecastSegmentPath(
+    networkCode: string,
+    trafficForecastSegment: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.render({
+      network_code: networkCode,
+      traffic_forecast_segment: trafficForecastSegment,
+    });
+  }
+
+  /**
+   * Parse the network_code from TrafficForecastSegment resource.
+   *
+   * @param {string} trafficForecastSegmentName
+   *   A fully-qualified path representing TrafficForecastSegment resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromTrafficForecastSegmentName(
+    trafficForecastSegmentName: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.match(
+      trafficForecastSegmentName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the traffic_forecast_segment from TrafficForecastSegment resource.
+   *
+   * @param {string} trafficForecastSegmentName
+   *   A fully-qualified path representing TrafficForecastSegment resource.
+   * @returns {string} A string representing the traffic_forecast_segment.
+   */
+  matchTrafficForecastSegmentFromTrafficForecastSegmentName(
+    trafficForecastSegmentName: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.match(
+      trafficForecastSegmentName,
+    ).traffic_forecast_segment;
+  }
+
+  /**
    * Return a fully-qualified user resource name string.
    *
    * @param {string} network_code
@@ -3721,6 +6106,82 @@ export class LineItemServiceClient {
   matchWebPropertyFromWebPropertyName(webPropertyName: string) {
     return this.pathTemplates.webPropertyPathTemplate.match(webPropertyName)
       .web_property;
+  }
+
+  /**
+   * Return a fully-qualified yieldGroup resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} yield_group
+   * @returns {string} Resource name string.
+   */
+  yieldGroupPath(networkCode: string, yieldGroup: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.render({
+      network_code: networkCode,
+      yield_group: yieldGroup,
+    });
+  }
+
+  /**
+   * Parse the network_code from YieldGroup resource.
+   *
+   * @param {string} yieldGroupName
+   *   A fully-qualified path representing YieldGroup resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromYieldGroupName(yieldGroupName: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.match(yieldGroupName)
+      .network_code;
+  }
+
+  /**
+   * Parse the yield_group from YieldGroup resource.
+   *
+   * @param {string} yieldGroupName
+   *   A fully-qualified path representing YieldGroup resource.
+   * @returns {string} A string representing the yield_group.
+   */
+  matchYieldGroupFromYieldGroupName(yieldGroupName: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.match(yieldGroupName)
+      .yield_group;
+  }
+
+  /**
+   * Return a fully-qualified yieldPartner resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} yield_partner
+   * @returns {string} Resource name string.
+   */
+  yieldPartnerPath(networkCode: string, yieldPartner: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.render({
+      network_code: networkCode,
+      yield_partner: yieldPartner,
+    });
+  }
+
+  /**
+   * Parse the network_code from YieldPartner resource.
+   *
+   * @param {string} yieldPartnerName
+   *   A fully-qualified path representing YieldPartner resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromYieldPartnerName(yieldPartnerName: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.match(yieldPartnerName)
+      .network_code;
+  }
+
+  /**
+   * Parse the yield_partner from YieldPartner resource.
+   *
+   * @param {string} yieldPartnerName
+   *   A fully-qualified path representing YieldPartner resource.
+   * @returns {string} A string representing the yield_partner.
+   */
+  matchYieldPartnerFromYieldPartnerName(yieldPartnerName: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.match(yieldPartnerName)
+      .yield_partner;
   }
 
   /**

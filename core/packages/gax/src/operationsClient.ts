@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
-import type {GoogleAuth, AuthClient} from 'google-auth-library';
+import {
+  DEFAULT_UNIVERSE,
+  type GoogleAuth,
+  type AuthClient,
+} from 'google-auth-library';
 import {ProjectIdCallback} from 'google-auth-library/build/src/auth/googleauth';
 import type {ClientOptions, Callback} from './clientInterface';
 
@@ -30,6 +34,7 @@ import {Transform} from 'stream';
 import {CancellablePromise} from './call';
 import operationProtoJson = require('../protos/operations.json');
 import {overrideHttpRules} from './transcoding';
+import {resolveUniverseDomain} from './util';
 
 export const SERVICE_ADDRESS = 'longrunning.googleapis.com';
 const version = require('../../package.json').version;
@@ -72,14 +77,42 @@ export class OperationsClient {
     operationsProtos: any,
     options: ClientOptions,
   ) {
+    const gaxGrpcEndpoint = gaxGrpc as unknown as {
+      _servicePath?: string;
+      _port?: number;
+    };
+    const universeDomain = resolveUniverseDomain(
+      options?.universeDomain,
+      options?.universe_domain,
+    );
+    const explicitServicePath =
+      options?.servicePath ||
+      options?.apiEndpoint ||
+      gaxGrpcEndpoint._servicePath;
+    const servicePath =
+      explicitServicePath ||
+      (universeDomain === DEFAULT_UNIVERSE ? SERVICE_ADDRESS : undefined);
+    if (!servicePath) {
+      throw new Error(
+        'Cannot determine service API path for service Operations. ' +
+          'Provide servicePath or apiEndpoint when using a non-default universe domain.',
+      );
+    }
+    const port = options?.port ?? gaxGrpcEndpoint._port ?? DEFAULT_SERVICE_PORT;
     const opts = Object.assign(
       {
-        servicePath: SERVICE_ADDRESS,
-        port: DEFAULT_SERVICE_PORT,
         clientConfig: {},
       },
       options,
+      {
+        servicePath,
+        port,
+        universeDomain,
+      },
     ) as ClientOptions & ClientStubOptions;
+    if (!opts.fallback && gaxGrpc.fallback) {
+      opts.fallback = gaxGrpc.fallback;
+    }
 
     const googleApiClient = ['gl-node/' + process.versions.node];
     if (opts.libName && opts.libVersion) {
@@ -97,7 +130,23 @@ export class OperationsClient {
       configData,
       opts.clientConfig || {},
       {'x-goog-api-client': googleApiClient.join(' ')},
+      opts.enableTelemetryTracing,
+      undefined,
+      opts.enableTelemetryLogging,
     );
+    const parsedPort =
+      typeof opts.port === 'string' ? parseInt(opts.port, 10) : opts.port;
+    for (const methodName of Object.keys(defaults)) {
+      const otherArgs = defaults[methodName].otherArgs;
+      if (otherArgs) {
+        if (opts.servicePath) {
+          otherArgs.servicePath = opts.servicePath;
+        }
+        if (parsedPort !== undefined && !Number.isNaN(parsedPort)) {
+          otherArgs.port = parsedPort;
+        }
+      }
+    }
 
     this.auth = gaxGrpc.auth;
 
@@ -142,6 +191,7 @@ export class OperationsClient {
         innerCallPromise,
         defaults[methodName],
         this.descriptor[methodName],
+        opts.fallback,
       );
     }
   }
@@ -589,7 +639,8 @@ export class OperationsClientBuilder {
      * @param {Object=} opts.clientConfig - The customized config to build the call settings. See {@link gax.constructSettings} for the format.
      */
     this.operationsClient = opts => {
-      if (gaxGrpc.fallback) {
+      opts = opts || {};
+      if (gaxGrpc.fallback && !opts.fallback) {
         opts.fallback = gaxGrpc.fallback;
       }
       return new OperationsClient(gaxGrpc, operationsProtos, opts);

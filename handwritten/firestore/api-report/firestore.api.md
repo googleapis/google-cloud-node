@@ -4,14 +4,11 @@
 
 ```ts
 
+import * as $protobuf from 'protobufjs';
 import { Duplex } from 'stream';
 import * as firestore from '@google-cloud/firestore';
-import { google } from '../protos/firestore_v1_proto_api';
-import { google as google_2 } from '../../protos/firestore_v1_proto_api';
 import { GoogleError } from 'google-gax';
-import * as proto from '../protos/firestore_v1_proto_api';
 import { protos } from '@google-cloud/firestore-api';
-import * as protos_2 from '../../protos/firestore_v1_proto_api';
 import { Readable } from 'stream';
 import { Span as Span_2 } from '@opentelemetry/api';
 
@@ -36,6 +33,8 @@ export class Aggregate {
     readonly alias: string;
     // (undocumented)
     readonly fieldPath?: (string | FieldPath) | undefined;
+    // Warning: (ae-forgotten-export) The symbol "google" needs to be exported by the entry point index.d.ts
+    //
     // @internal
     toProto(): IAggregation;
 }
@@ -68,10 +67,15 @@ class AggregateFunction implements AggregateFunction, HasUserData {
     _createdFromLiteral: boolean;
     // (undocumented)
     expressionType: firestore.Pipelines.ExpressionType;
+    over(frame: firestore.OneOf<{
+        documents: firestore.Pipelines.DocumentWindowFrame;
+        range: firestore.Pipelines.RangeWindowFrame;
+    }>): WindowFunction;
     // (undocumented)
     _protoValueType: "ProtoValue";
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
     // Warning: (ae-forgotten-export) The symbol "Serializer" needs to be exported by the entry point index.d.ts
+    // Warning: (ae-forgotten-export) The symbol "google" needs to be exported by the entry point index.d.ts
     //
     // @internal (undocumented)
     _toProto(serializer: Serializer): api.IValue;
@@ -168,6 +172,23 @@ class AliasedExpression implements firestore.Pipelines.Selectable, HasUserData {
     //
     // @internal (undocumented)
     _validateUserData(ignoreUndefinedProperties: boolean): void;
+}
+
+// @public
+class AliasedWindowFunction implements firestore.Pipelines.AliasedWindowFunction, HasUserData {
+    constructor(_windowFunction: WindowFunction, _alias: string);
+    // (undocumented)
+    readonly _alias: string;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    _createdFromLiteral: boolean;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _validateUserData(ignoreUndefinedProperties: boolean): void;
+    // (undocumented)
+    readonly _windowFunction: WindowFunction;
 }
 
 // @public
@@ -406,6 +427,49 @@ abstract class BooleanExpression extends Expression implements firestore.Pipelin
 // Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
 //
 // @public
+export class BsonObjectId implements firestore.BsonObjectId {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    constructor(value: string);
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static _fromProto(proto: api.IValue): BsonObjectId;
+    isEqual(other: BsonObjectId): boolean;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+    // (undocumented)
+    readonly value: string;
+}
+
+// @public
+export class BsonTimestamp implements firestore.BsonTimestamp {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    constructor(seconds: number, increment: number);
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static _fromProto(proto: api.IValue): BsonTimestamp;
+    // (undocumented)
+    readonly increment: number;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@return" is not defined in this configuration
+    isEqual(other: BsonTimestamp): boolean;
+    // (undocumented)
+    readonly seconds: number;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+}
+
+// Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
+//
+// @public
 export class BulkWriter {
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
     constructor(firestore: Firestore, options?: firestore.BulkWriterOptions);
@@ -516,6 +580,28 @@ function byteLength(expr: Expression): FunctionExpression;
 
 // @public
 function byteLength(fieldName: string): FunctionExpression;
+
+// @public
+export class Bytes implements firestore.Bytes {
+    // (undocumented)
+    readonly data: Uint8Array;
+    static fromBase64String(base64: string, subtype?: number): Bytes;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static _fromProto(proto: api.IValue): Bytes;
+    static fromUint8Array(array: Uint8Array, subtype?: number): Bytes;
+    isEqual(other: unknown): boolean;
+    // (undocumented)
+    readonly subtype: number;
+    toBase64(): string;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+    toString(): string;
+    toUint8Array(): Uint8Array;
+}
 
 // @public
 function ceil(fieldName: string): FunctionExpression;
@@ -713,6 +799,26 @@ function currentDocument(): Expression;
 // @public
 function currentTimestamp(): FunctionExpression;
 
+// @public
+export class Decimal128Value implements firestore.Decimal128Value {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    constructor(value: string);
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static _fromProto(proto: api.IValue): Decimal128Value;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@return" is not defined in this configuration
+    isEqual(other: Decimal128Value): boolean;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+    // (undocumented)
+    readonly value: string;
+}
+
 // @public (undocumented)
 export const DEFAULT_MAX_IDLE_CHANNELS = 1;
 
@@ -782,7 +888,7 @@ function documentId(documentPath: string | firestore.DocumentReference): Functio
 // @public
 function documentId(documentPathExpr: Expression): FunctionExpression;
 
-// @beta
+// @public
 function documentMatches(rquery: string | Expression): BooleanExpression;
 
 // Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
@@ -1049,6 +1155,7 @@ export class ExecutionStats implements firestore.ExecutionStats {
     // (undocumented)
     readonly executionDuration: firestore.Duration;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    // Warning: (ae-forgotten-export) The symbol "google" needs to be exported by the entry point index.d.ts
     //
     // @internal (undocumented)
     static _fromProto(stats: IExecutionStats | null | undefined, serializer: Serializer): ExecutionStats | null;
@@ -1081,6 +1188,7 @@ export class ExplainMetrics implements firestore.ExplainMetrics {
     // (undocumented)
     readonly executionStats: ExecutionStats | null;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    // Warning: (ae-forgotten-export) The symbol "google" needs to be exported by the entry point index.d.ts
     //
     // @internal (undocumented)
     static _fromProto(metrics: IExplainMetrics, serializer: Serializer): ExplainMetrics;
@@ -1317,7 +1425,6 @@ class Field extends Expression implements firestore.Pipelines.Selectable {
     readonly expressionType: firestore.Pipelines.ExpressionType;
     // (undocumented)
     get fieldName(): string;
-    // @beta
     geoDistance(location: GeoPoint | Expression): Expression;
     // (undocumented)
     selectable: true;
@@ -1577,6 +1684,7 @@ class Firestore implements firestore.Firestore {
     // @internal
     _settings: firestore.Settings;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    // Warning: (ae-forgotten-export) The symbol "google" needs to be exported by the entry point index.d.ts
     snapshot_(documentName: string, readTime?: google.protobuf.ITimestamp, encoding?: 'protobufJS'): DocumentSnapshot;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
     //
@@ -1636,7 +1744,7 @@ class FunctionExpression extends Expression {
     _validateUserData(ignoreUndefinedProperties: boolean): void;
 }
 
-// @beta
+// @public
 function geoDistance(fieldName: string | Field, location: GeoPoint | Expression): Expression;
 
 // Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
@@ -1738,6 +1846,26 @@ function ifNull(ifFieldName: string, elseExpr: Expression): FunctionExpression;
 
 // @public
 function ifNull(ifFieldName: string, elseValue: unknown): FunctionExpression;
+
+// @public
+export class Int32Value implements firestore.Int32Value {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    constructor(value: number);
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static _fromProto(proto: api.IValue): Int32Value;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@return" is not defined in this configuration
+    isEqual(other: Int32Value): boolean;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+    // (undocumented)
+    readonly value: number;
+}
 
 // @public
 function isAbsent(value: Expression): BooleanExpression;
@@ -1906,11 +2034,43 @@ function maximum(expression: Expression): AggregateFunction;
 // @public
 function maximum(fieldName: string): AggregateFunction;
 
+// Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
+//
+// @public
+export class MaxKey implements firestore.MaxKey {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static instance(): MaxKey;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+    // (undocumented)
+    readonly type = "MaxKey";
+}
+
 // @public
 function minimum(expression: Expression): AggregateFunction;
 
 // @public
 function minimum(fieldName: string): AggregateFunction;
+
+// Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
+//
+// @public
+export class MinKey implements firestore.MinKey {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static instance(): MinKey;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+    // (undocumented)
+    readonly type = "MinKey";
+}
 
 // @public
 function mod(left: Expression, right: Expression): FunctionExpression;
@@ -1997,17 +2157,15 @@ class Pipeline implements firestore.Pipelines.Pipeline {
     // Warning: (ae-forgotten-export) The symbol "Stage" needs to be exported by the entry point index.d.ts
     constructor(db: Firestore | undefined, stages: Stage[]);
     addFields(field: firestore.Pipelines.Selectable, ...additionalFields: firestore.Pipelines.Selectable[]): Pipeline;
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
     addFields(options: firestore.Pipelines.AddFieldsStageOptions): Pipeline;
+    addWindowFields(window: firestore.Pipelines.WindowSpec, field: firestore.Pipelines.AliasedAggregate | firestore.Pipelines.AliasedWindowFunction, ...additionalFields: Array<firestore.Pipelines.AliasedAggregate | firestore.Pipelines.AliasedWindowFunction>): Pipeline;
+    addWindowFields(options: firestore.Pipelines.AddWindowFieldsStageOptions): Pipeline;
     aggregate(accumulator: firestore.Pipelines.AliasedAggregate, ...additionalAccumulators: firestore.Pipelines.AliasedAggregate[]): Pipeline;
     aggregate(options: firestore.Pipelines.AggregateStageOptions): Pipeline;
     define(aliasedExpression: firestore.Pipelines.AliasedExpression, ...additionalExpressions: firestore.Pipelines.AliasedExpression[]): Pipeline;
     define(options: firestore.Pipelines.DefineStageOptions): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@return" is not defined in this configuration
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@code" is not defined in this configuration
-    //
-    // @beta
     delete(): Pipeline;
+    delete(options: firestore.Pipelines.DeleteStageOptions): Pipeline;
     distinct(group: string | firestore.Pipelines.Selectable, ...additionalGroups: Array<string | firestore.Pipelines.Selectable>): Pipeline;
     distinct(options: firestore.Pipelines.DistinctStageOptions): Pipeline;
     execute(pipelineExecuteOptions?: firestore.Pipelines.PipelineExecuteOptions): Promise<PipelineSnapshot>;
@@ -2016,6 +2174,8 @@ class Pipeline implements firestore.Pipelines.Pipeline {
     // (undocumented)
     _execute(transactionOrReadTime?: Uint8Array | Timestamp | api.ITransactionOptions, pipelineExecuteOptions?: firestore.Pipelines.PipelineExecuteOptions): Promise<PipelineResponse>;
     findNearest(options: firestore.Pipelines.FindNearestStageOptions): Pipeline;
+    insert(): Pipeline;
+    insert(options: firestore.Pipelines.InsertStageOptions): Pipeline;
     limit(limit: number): Pipeline;
     limit(options: firestore.Pipelines.LimitStageOptions): Pipeline;
     offset(offset: number): Pipeline;
@@ -2029,21 +2189,12 @@ class Pipeline implements firestore.Pipelines.Pipeline {
     replaceWith(expr: firestore.Pipelines.Expression): Pipeline;
     replaceWith(options: firestore.Pipelines.ReplaceWithStageOptions): Pipeline;
     sample(documents: number): Pipeline;
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
     sample(options: firestore.Pipelines.SampleStageOptions): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@return" is not defined in this configuration
-    //
-    // @beta
     search(options: firestore.Pipelines.SearchStageOptions): Pipeline;
     select(selection: firestore.Pipelines.Selectable | string, ...additionalSelections: Array<firestore.Pipelines.Selectable | string>): Pipeline;
     select(options: firestore.Pipelines.SelectStageOptions): Pipeline;
     sort(ordering: firestore.Pipelines.Ordering, ...additionalOrderings: firestore.Pipelines.Ordering[]): Pipeline;
     sort(options: firestore.Pipelines.SortStageOptions): Pipeline;
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
     stream(): NodeJS.ReadableStream;
     toArrayExpression(): firestore.Pipelines.Expression;
     // (undocumented)
@@ -2057,16 +2208,13 @@ class Pipeline implements firestore.Pipelines.Pipeline {
     union(options: firestore.Pipelines.UnionStageOptions): Pipeline;
     unnest(selectable: firestore.Pipelines.Selectable, indexField?: string): Pipeline;
     unnest(options: firestore.Pipelines.UnnestStageOptions): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@return" is not defined in this configuration
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@code" is not defined in this configuration
-    //
-    // @beta
     update(): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@return" is not defined in this configuration
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@code" is not defined in this configuration
-    //
-    // @beta
+    update(transformedField: AliasedExpression, ...additionalFields: AliasedExpression[]): Pipeline;
     update(transformedFields: AliasedExpression[]): Pipeline;
+    update(options: firestore.Pipelines.UpdateStageOptions): Pipeline;
+    upsert(): Pipeline;
+    upsert(additionalField: AliasedExpression, ...additionalFields: AliasedExpression[]): Pipeline;
+    upsert(options: firestore.Pipelines.UpsertStageOptions): Pipeline;
     // (undocumented)
     _validateUserData(ignoreUndefinedProperties: boolean): void;
     where(condition: firestore.Pipelines.BooleanExpression): Pipeline;
@@ -2080,14 +2228,9 @@ class PipelineResult implements firestore.Pipelines.PipelineResult {
     // @internal
     constructor(serializer: Serializer,
     _fieldsProto: ApiMapValue, ref?: DocumentReference, readTime?: Timestamp, createTime?: Timestamp, updateTime?: Timestamp);
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@type" is not defined in this configuration
     get createTime(): Timestamp | undefined;
     // (undocumented)
     readonly _createTime: Timestamp | undefined;
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
     data(): firestore.DocumentData;
     // (undocumented)
     readonly _executionTime: Timestamp | undefined;
@@ -2095,26 +2238,14 @@ class PipelineResult implements firestore.Pipelines.PipelineResult {
     //
     // @internal (undocumented)
     readonly _fieldsProto: ApiMapValue;
-    // Warning: (tsdoc-param-tag-with-invalid-type) The @param block should not include a JSDoc-style '{type}'
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
     get(fieldPath: string | FieldPath): any;
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@type" is not defined in this configuration
     get id(): string | undefined;
-    // Warning: (tsdoc-param-tag-with-invalid-type) The @param block should not include a JSDoc-style '{type}'
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
     isEqual(other: PipelineResult): boolean;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
     //
     // @internal
     protoField(field: string | FieldPath): api.IValue | undefined;
     get ref(): DocumentReference | undefined;
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@type" is not defined in this configuration
     get updateTime(): Timestamp | undefined;
     // (undocumented)
     readonly _updateTime: Timestamp | undefined;
@@ -2277,7 +2408,10 @@ declare namespace Pipelines {
         coalesce,
         documentMatches,
         score,
-        geoDistance
+        geoDistance,
+        WindowFunction,
+        AliasedWindowFunction,
+        rank
     }
 }
 export { Pipelines }
@@ -2286,9 +2420,6 @@ export { Pipelines }
 class PipelineSnapshot implements firestore.Pipelines.PipelineSnapshot {
     // Warning: (ae-forgotten-export) The symbol "ExplainStats" needs to be exported by the entry point index.d.ts
     constructor(pipeline: Pipeline, results: PipelineResult[], executionTime?: Timestamp, explainStats?: ExplainStats);
-    // Warning: (tsdoc-escape-right-brace) The "}" character should be escaped using a backslash to avoid confusion with a TSDoc inline tag
-    // Warning: (tsdoc-malformed-inline-tag) Expecting a TSDoc tag starting with "{@"
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@type" is not defined in this configuration
     get executionTime(): Timestamp;
     get explainStats(): ExplainStats | undefined;
     get pipeline(): Pipeline;
@@ -2302,16 +2433,14 @@ class PipelineSource implements firestore.Pipelines.PipelineSource {
     collection(options: firestore.Pipelines.CollectionStageOptions): Pipeline;
     collectionGroup(collectionId: string): Pipeline;
     collectionGroup(options: firestore.Pipelines.CollectionGroupStageOptions): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@FirestoreError" is not defined in this configuration
     createFrom(query: firestore.VectorQuery): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@FirestoreError" is not defined in this configuration
     createFrom(query: firestore.Query): Pipeline;
     database(): Pipeline;
     database(options: firestore.Pipelines.DatabaseStageOptions): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@FirestoreError" is not defined in this configuration
     documents(docs: Array<string | DocumentReference>): Pipeline;
-    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@FirestoreError" is not defined in this configuration
     documents(options: firestore.Pipelines.DocumentsStageOptions): Pipeline;
+    literals(documents: Array<Record<string, unknown>>): Pipeline;
+    literals(options: firestore.Pipelines.LiteralsStageOptions): Pipeline;
     // (undocumented)
     _validateReference(reference: firestore.CollectionReference | firestore.DocumentReference): reference is CollectionReference | DocumentReference;
 }
@@ -2325,6 +2454,7 @@ export class PlanSummary implements firestore.PlanSummary {
     // @internal
     constructor(indexesUsed: Record<string, unknown>[]);
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    // Warning: (ae-forgotten-export) The symbol "google" needs to be exported by the entry point index.d.ts
     //
     // @internal (undocumented)
     static _fromProto(plan: IPlanSummary | null | undefined, serializer: Serializer): PlanSummary;
@@ -2503,9 +2633,10 @@ export class Query<AppModelType = firestore.DocumentData, DbModelType extends fi
     // @internal
     _stream(transactionOrReadTime?: Uint8Array | Timestamp | api.ITransactionOptions, explainOptions?: firestore.ExplainOptions): NodeJS.ReadableStream;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    // Warning: (ae-forgotten-export) The symbol "proto" needs to be exported by the entry point index.d.ts
     //
     // @internal
-    _toBundledQuery(): protos_2.firestore.IBundledQuery;
+    _toBundledQuery(): proto.firestore.IBundledQuery;
     // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
     //
     // @internal
@@ -2620,6 +2751,9 @@ export class QuerySnapshot<AppModelType = firestore.DocumentData, DbModelType ex
 function rand(): FunctionExpression;
 
 // @public
+function rank(): WindowFunction;
+
+// @public
 function regexContains(fieldName: string, pattern: string): BooleanExpression;
 
 // @public
@@ -2667,6 +2801,29 @@ function regexMatch(stringExpression: Expression, pattern: string): BooleanExpre
 // @public
 function regexMatch(stringExpression: Expression, pattern: Expression): BooleanExpression;
 
+// Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
+//
+// @public
+export class RegexValue implements firestore.RegexValue {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    constructor(pattern: string, options: string);
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    static _fromProto(proto: api.IValue): RegexValue;
+    isEqual(other: RegexValue): boolean;
+    // (undocumented)
+    readonly options: string;
+    // (undocumented)
+    readonly pattern: string;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+}
+
 // @public
 function reverse(stringExpression: Expression): FunctionExpression;
 
@@ -2691,7 +2848,7 @@ function rtrim(fieldName: string, valueToTrim?: string | Expression | Uint8Array
 // @public
 function rtrim(expression: Expression, valueToTrim?: string | Expression | Uint8Array | Buffer): FunctionExpression;
 
-// @beta
+// @public
 function score(): Expression;
 
 // @public
@@ -3176,6 +3333,36 @@ export class VectorValue implements firestore.VectorValue {
     _toProto(serializer: Serializer): api.IValue;
 }
 
+// @public
+class WindowFunction implements firestore.Pipelines.WindowFunction, HasUserData {
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    constructor(name: string, params?: Expression[]);
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    // Warning: (ae-forgotten-export) The symbol "WindowSpecInternal" needs to be exported by the entry point index.d.ts
+    //
+    // @internal
+    constructor(name: string, params?: Expression[], window?: WindowSpecInternal);
+    as(name: string): AliasedWindowFunction;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal
+    _createdFromLiteral: boolean;
+    // (undocumented)
+    readonly expressionType: "WindowFunction";
+    // (undocumented)
+    _protoValueType: "ProtoValue";
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _toProto(serializer: Serializer): api.IValue;
+    // Warning: (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+    //
+    // @internal (undocumented)
+    _validateUserData(ignoreUndefinedProperties: boolean): void;
+}
+
 // Warning: (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
 //
 // @public
@@ -3284,6 +3471,7 @@ function xor(first: BooleanExpression, second: BooleanExpression, ...additionalC
 // build/types/src/bulk-writer.d.ts:509:8 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/bulk-writer.d.ts:516:8 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/bundle.d.ts:19:8 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+// build/types/src/field-value.d.ts:82:8 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/filter.d.ts:120:4 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/filter.d.ts:155:4 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/index.d.ts:301:8 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
@@ -3302,6 +3490,7 @@ function xor(first: BooleanExpression, second: BooleanExpression, ...additionalC
 // build/types/src/path.d.ts:31:4 - (tsdoc-undefined-tag) The TSDoc tag "@class" is not defined in this configuration
 // build/types/src/path.d.ts:146:4 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/path.d.ts:338:8 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
+// build/types/src/pipelines/expression.d.ts:7875:4 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/rate-limiter.d.ts:13:4 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/reference/aggregate-query.d.ts:86:8 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration
 // build/types/src/reference/field-filter-internal.d.ts:24:4 - (tsdoc-undefined-tag) The TSDoc tag "@private" is not defined in this configuration

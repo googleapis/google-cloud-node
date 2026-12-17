@@ -17,7 +17,11 @@
 import * as grpcProtoLoader from '@grpc/proto-loader';
 import {execFile} from 'child_process';
 import * as fs from 'fs';
-import {GoogleAuth, GoogleAuthOptions} from 'google-auth-library';
+import {
+  DEFAULT_UNIVERSE,
+  GoogleAuth,
+  GoogleAuthOptions,
+} from 'google-auth-library';
 import * as grpc from '@grpc/grpc-js';
 import * as os from 'os';
 import {join} from 'path';
@@ -27,7 +31,8 @@ import * as protobuf from 'protobufjs';
 import objectHash from 'object-hash';
 
 import * as gax from './gax';
-import {StaticTraceContext} from './observability/TracerHelper';
+import {setSettingsDefaultDomain} from './observability/contextUtil';
+import {resolveUniverseDomain, shouldSkipUniverseValidation} from './util';
 import {ClientOptions} from '@grpc/grpc-js/build/src/client';
 
 const googleProtoFilesDir = path.join(__dirname, '..', '..', 'build', 'protos');
@@ -52,7 +57,36 @@ export interface GrpcClientOptions extends GoogleAuthOptions {
   protoJson?: protobuf.Root;
   httpRules?: Array<google.api.IHttpRule>;
   numericEnums?: boolean;
+  /**
+   * The default service domain for a given Cloud universe (defaults to
+   * `googleapis.com`). Used to validate against the credentials' universe
+   * domain rather than forwarded to `GoogleAuth`, except when `apiKey` is the
+   * sole auth option and `clientOptions.universeDomain` is unset. To override
+   * the credentials' universe domain explicitly, pass `auth` or
+   * `clientOptions.universeDomain`.
+   */
   universeDomain?: string;
+  servicePath?: string;
+  apiEndpoint?: string;
+  port?: number | string;
+  /**
+   * Whether to enable telemetry tracing for the client.
+   *
+   * Tracing is only enabled via the `GOOGLE_SDK_NODE_ENABLE_TRACING` environment
+   * variable or when a user passes `enableTelemetryTracing: true` in their client
+   * options.
+   */
+  enableTelemetryTracing?: boolean;
+  /**
+   * Whether to enable telemetry logging for the client.
+   *
+   * Logging is only enabled when `enableTelemetryLogging: true` is passed here
+   * or, when unset, the `GOOGLE_SDK_NODE_LOGGING` environment variable matches
+   * the client service namespace. Explicitly setting
+   * `enableTelemetryLogging: false` disables logging for this client even when
+   * `GOOGLE_SDK_NODE_LOGGING` matches.
+   */
+  enableTelemetryLogging?: boolean;
 }
 
 export interface MetadataValue {
@@ -101,7 +135,7 @@ export type GrpcModule = typeof grpc;
 export interface ClientStubOptions {
   protocol?: string;
   servicePath?: string;
-  port?: number;
+  port?: number | string;
   sslCreds?: grpc.ChannelCredentials;
   [index: string]: string | number | undefined | {};
   // For mtls:
@@ -121,6 +155,10 @@ export class GrpcClient {
   fallback: boolean | 'rest' | 'proto';
   private static protoCache = new Map<string, grpc.GrpcObject>();
   httpRules?: Array<google.api.IHttpRule>;
+  private _servicePath?: string;
+  private _port?: number;
+  private _enableTelemetryTracing?: boolean;
+  private _enableTelemetryLogging?: boolean;
   /**
    * Base directory for resolving client certificates.
    *
@@ -160,9 +198,11 @@ export class GrpcClient {
   /**
    * A class which keeps the context of gRPC and auth for the gRPC.
    *
-   * @param {Object=} options - The optional parameters. It will be directly
-   *   passed to google-auth-library library, so parameters like keyFile or
-   *   credentials will be valid.
+   * @param {Object=} options - The optional parameters. Forwarded to
+   *   `google-auth-library` (except `universeDomain`, which configures the
+   *   target service universe rather than overriding credential universe,
+   *   unless `apiKey` is the sole auth option and
+   *   `clientOptions.universeDomain` is unset).
    * @param {Object=} options.auth - An instance of google-auth-library.
    *   When specified, this auth instance will be used instead of creating
    *   a new one.
@@ -172,8 +212,41 @@ export class GrpcClient {
    * @constructor
    */
   constructor(options: GrpcClientOptions = {}) {
-    this.auth = options.auth || new GoogleAuth(options);
+    if (options.auth) {
+      this.auth = options.auth;
+    } else {
+      const authOptions = {...options};
+      // Remove universeDomain before constructing GoogleAuth; otherwise GoogleAuth
+      // copies it into clientOptions and getUniverseDomain() returns the client's
+      // own configured value instead of the credential's, making validation a no-op.
+      // Forward the resolved universe domain when apiKey is the only auth option
+      // since API keys have no embedded universe domain.
+      const isApiKeyOnly = Boolean(
+        options.apiKey &&
+        !options.credentials &&
+        !options.keyFilename &&
+        !options.keyFile &&
+        !options.authClient &&
+        !options.clientOptions?.universeDomain,
+      );
+      if (isApiKeyOnly) {
+        authOptions.universeDomain = resolveUniverseDomain(
+          options.universeDomain,
+          (options as {universe_domain?: string}).universe_domain,
+        );
+      } else {
+        delete authOptions.universeDomain;
+      }
+      this.auth = new GoogleAuth(authOptions);
+    }
     this.fallback = false;
+    this._servicePath = options.servicePath || options.apiEndpoint;
+    this._port =
+      typeof options.port === 'string'
+        ? parseInt(options.port, 10)
+        : options.port;
+    this._enableTelemetryTracing = options.enableTelemetryTracing;
+    this._enableTelemetryLogging = options.enableTelemetryLogging;
 
     const minimumVersion = 10;
     const major = Number(process.version.match(/^v(\d+)/)?.[1]);
@@ -377,7 +450,8 @@ export class GrpcClient {
    * @param {Object} headers - A dictionary of additional HTTP header name to
    *   its value.
    * @param {boolean} [enableTelemetryTracing] - Flag to enable telemetry tracing.
-   * @param {StaticTraceContext} [internalTelemetryInfo] - Static trace context for telemetry.
+   * @param {unknown} [_legacyTelemetryInfo] - Unused legacy parameter kept for backward compatibility.
+   * @param {boolean} [enableTelemetryLogging] - Flag to enable telemetry logging.
    * @return {Object} A mapping of method names to CallSettings.
    */
   constructSettings(
@@ -386,17 +460,40 @@ export class GrpcClient {
     configOverrides: gax.ClientConfig,
     headers: OutgoingHttpHeaders,
     enableTelemetryTracing?: boolean,
-    internalTelemetryInfo?: StaticTraceContext,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _legacyTelemetryInfo?: unknown,
+    enableTelemetryLogging?: boolean,
   ) {
-    return gax.constructSettings(
+    const otherArgs: Record<string, unknown> = {
+      metadataBuilder: this.metadataBuilder(headers),
+    };
+    if (this._servicePath) {
+      otherArgs.servicePath = this._servicePath;
+    }
+    if (this._port !== undefined) {
+      otherArgs.port = this._port;
+    }
+    const defaults = gax.constructSettings(
       serviceName,
       clientConfig,
       configOverrides,
       this.grpc.status,
-      {metadataBuilder: this.metadataBuilder(headers)},
-      enableTelemetryTracing,
-      internalTelemetryInfo,
+      otherArgs,
+      enableTelemetryTracing ?? this._enableTelemetryTracing,
+      _legacyTelemetryInfo,
+      enableTelemetryLogging ?? this._enableTelemetryLogging,
     );
+    const defaultServicePath = (this.auth as {defaultServicePath?: unknown})
+      ?.defaultServicePath;
+    if (
+      typeof defaultServicePath === 'string' &&
+      defaultServicePath.includes('.')
+    ) {
+      for (const methodName of Object.keys(defaults)) {
+        setSettingsDefaultDomain(defaults[methodName], defaultServicePath);
+      }
+    }
+    return defaults;
   }
 
   /**
@@ -424,27 +521,35 @@ export class GrpcClient {
       'grpc.channelFactoryOverride',
       'grpc.gcpApiConfig',
     ];
+    // Read legacy universe_domain passed through from ClientOptions without adding it to ClientStubOptions.
+    const universeDomain = resolveUniverseDomain(
+      options.universeDomain,
+      (options as {universe_domain?: string}).universe_domain,
+    );
     const [cert, key] = await this._detectClientCertificate(
       options,
-      options.universeDomain,
+      universeDomain,
     );
     const servicePath = this._mtlsServicePath(
       options.servicePath,
       customServicePath,
       cert && key,
+      universeDomain,
     );
     const opts = Object.assign({}, options, {cert, key, servicePath});
     const serviceAddress = servicePath + ':' + opts.port;
-    if (!options.universeDomain) {
-      options.universeDomain = 'googleapis.com';
-    }
-    if (options.universeDomain) {
-      const universeFromAuth = await this.auth.getUniverseDomain();
-      if (universeFromAuth && options.universeDomain !== universeFromAuth) {
-        throw new Error(
-          `The configured universe domain (${options.universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
-            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
-        );
+    options.universeDomain = universeDomain;
+    // When opts.sslCreds is set, skip validating this.auth because this.auth is unused.
+    if (!opts.sslCreds) {
+      const authClient = await this.auth.getClient();
+      if (!shouldSkipUniverseValidation(authClient)) {
+        const universeFromAuth = await this.auth.getUniverseDomain();
+        if (universeFromAuth && universeDomain !== universeFromAuth) {
+          throw new Error(
+            `The configured universe domain (${universeDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+          );
+        }
       }
     }
     const creds = await this._getCredentials(opts);
@@ -490,7 +595,7 @@ export class GrpcClient {
    */
   async _detectClientCertificate(
     opts?: ClientOptions,
-    universeDomain?: string,
+    universeDomain = DEFAULT_UNIVERSE,
   ) {
     const certRegex =
       /(?<cert>-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----)/s;
@@ -501,7 +606,7 @@ export class GrpcClient {
       typeof process !== 'undefined' &&
       process?.env?.GOOGLE_API_USE_CLIENT_CERTIFICATE === 'true'
     ) {
-      if (universeDomain && universeDomain !== 'googleapis.com') {
+      if (universeDomain !== DEFAULT_UNIVERSE) {
         throw new Error(
           'mTLS is not supported outside of googleapis.com universe domain.',
         );
@@ -550,10 +655,15 @@ export class GrpcClient {
     servicePath: string | undefined,
     customServicePath: boolean | undefined,
     hasCertificate: boolean,
+    universeDomain = DEFAULT_UNIVERSE,
   ): string | undefined {
     // If user provides a custom service path, return the current service
     // path and do not attempt to add mtls subdomain:
     if (customServicePath || !servicePath) return servicePath;
+    // mTLS endpoint rewriting only applies to the default universe domain.
+    if (universeDomain !== DEFAULT_UNIVERSE) {
+      return servicePath;
+    }
     if (
       typeof process !== 'undefined' &&
       process?.env?.GOOGLE_API_USE_MTLS_ENDPOINT === 'never'

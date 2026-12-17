@@ -1,5 +1,65 @@
 # Changelog
 
+## [1.7.1](https://github.com/googleapis/google-cloud-node/compare/datamanager-v1.7.0...datamanager-v1.7.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [1.7.0](https://github.com/googleapis/google-cloud-node/compare/datamanager-v1.6.0...datamanager-v1.7.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [1.6.0](https://github.com/googleapis/google-cloud-node/compare/datamanager-v1.5.0...datamanager-v1.6.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
+## [1.5.0](https://github.com/googleapis/google-cloud-node/compare/datamanager-v1.4.0...datamanager-v1.5.0) (2026-10-28)
+
+
+### Features
+
+* **datamanager:** Update release_level to stable in .repo-metadata.json ([#9725](https://github.com/googleapis/google-cloud-node/issues/9725)) ([6eb9340](https://github.com/googleapis/google-cloud-node/commit/6eb93400e80b72cce51ff4ee299b66c08894196a)), refs [#9685](https://github.com/googleapis/google-cloud-node/issues/9685)
+
+## [1.4.0](https://github.com/googleapis/google-cloud-node/compare/datamanager-v1.3.0...datamanager-v1.4.0) (2026-10-23)
+
+
+### Features
+
+* Update API sources and regenerate ([#9472](https://github.com/googleapis/google-cloud-node/issues/9472)) ([514e2f6](https://github.com/googleapis/google-cloud-node/commit/514e2f64ba67ad3ab956fbe3eeafa507d44ca597))
+
+
+### Bug Fixes
+
+* Update package.json and .gitignore across packages ([#9378](https://github.com/googleapis/google-cloud-node/issues/9378)) ([9c54cec](https://github.com/googleapis/google-cloud-node/commit/9c54cece565b5cbcae63a9856c1ef3448307d46e))
+
+## [1.3.0](https://github.com/googleapis/google-cloud-node/compare/google-ads-datamanager-v1.2.0...google-ads-datamanager-v1.3.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [1.2.0](https://github.com/googleapis/google-cloud-node/compare/google-ads-datamanager-v1.1.0...google-ads-datamanager-v1.2.0) (2026-10-05)
+
+
+### Features
+
+* Update API sources and regenerate ([#9293](https://github.com/googleapis/google-cloud-node/issues/9293)) ([07ae774](https://github.com/googleapis/google-cloud-node/commit/07ae774a8e52185a3598c878513377e7a019f127))
+* Update API sources and regenerate ([#9472](https://github.com/googleapis/google-cloud-node/issues/9472)) ([514e2f6](https://github.com/googleapis/google-cloud-node/commit/514e2f64ba67ad3ab956fbe3eeafa507d44ca597))
+
+
+### Bug Fixes
+
+* Update package.json and .gitignore across packages ([#9378](https://github.com/googleapis/google-cloud-node/issues/9378)) ([9c54cec](https://github.com/googleapis/google-cloud-node/commit/9c54cece565b5cbcae63a9856c1ef3448307d46e))
+
 ## [1.1.0](https://github.com/googleapis/google-cloud-node/compare/google-ads-datamanager-v1.0.0...google-ads-datamanager-v1.1.0) (2026-09-09)
 
 

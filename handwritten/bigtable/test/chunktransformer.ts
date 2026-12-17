@@ -15,10 +15,10 @@
 import * as assert from 'assert';
 import {describe, it, before, beforeEach, afterEach} from 'mocha';
 import Long = require('long');
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as sn from 'sinon';
 
-import {RowStateEnum} from '../src/chunktransformer.js';
+import {DataEvent, RAW_ROW_KEY, RowStateEnum} from '../src/chunktransformer.js';
 import {Mutation} from '../src/mutation.js';
 import {Row} from '../src/row.js';
 
@@ -1206,6 +1206,340 @@ describe('Bigtable/ChunkTransformer', () => {
       });
       chunkTransformer.destroy();
       chunkTransformer.destroy();
+    });
+  });
+  describe('binary row keys', () => {
+    const key80 = Buffer.from([0x80]);
+    const key81 = Buffer.from([0x81]);
+
+    const createRealTransformer = (options: {decode?: boolean} = {}) => {
+      const RealChunkTransformer =
+        require('../src/chunktransformer.js').ChunkTransformer;
+      const transformer = new RealChunkTransformer(options);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const emitted: any[] = [];
+      transformer.push = (item: unknown) => {
+        emitted.push(item);
+      };
+      return {transformer, emitted};
+    };
+
+    for (const decode of [false, true]) {
+      it(`should reject uncommitted binary row key changes when decode is ${decode}`, () => {
+        const {transformer} = createRealTransformer({decode});
+        let emittedError: Error | undefined;
+        transformer.on('error', (err: Error) => {
+          emittedError = err;
+        });
+        transformer._transform(
+          {
+            chunks: [
+              {
+                rowKey: key80,
+                familyName: {value: 'cf'},
+                qualifier: {value: Buffer.from('q1')},
+                timestampMicros: 0,
+                labels: [],
+                value: Buffer.from('v1'),
+                valueSize: 0,
+                commitRow: false,
+              },
+              {
+                rowKey: key81,
+                familyName: {value: 'cf'},
+                qualifier: {value: Buffer.from('q1')},
+                timestampMicros: 0,
+                labels: [],
+                value: Buffer.from('v2'),
+                valueSize: 0,
+                commitRow: true,
+              },
+            ],
+          },
+          '',
+          () => {},
+        );
+        assert(emittedError);
+        assert(
+          emittedError.message.includes(
+            'A commit is required between row keys',
+          ),
+        );
+      });
+    }
+
+    it('should accept repeated identical binary row key buffers in the same row', () => {
+      const {transformer, emitted} = createRealTransformer({decode: false});
+      transformer._transform(
+        {
+          chunks: [
+            {
+              rowKey: Buffer.from([0x80]),
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v1'),
+              valueSize: 0,
+              commitRow: false,
+            },
+            {
+              rowKey: Buffer.from([0x80]),
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q2')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v2'),
+              valueSize: 0,
+              commitRow: true,
+            },
+          ],
+        },
+        '',
+        () => {},
+      );
+      assert.strictEqual(emitted.length, 1);
+      assert.deepStrictEqual(emitted[0].key, key80);
+    });
+
+    it('should accept distinct committed non-UTF-8 row keys when decode is true', () => {
+      const {transformer, emitted} = createRealTransformer({decode: true});
+      transformer._transform(
+        {
+          chunks: [
+            {
+              rowKey: key80,
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v1'),
+              valueSize: 0,
+              commitRow: true,
+            },
+            {
+              rowKey: key81,
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v2'),
+              valueSize: 0,
+              commitRow: true,
+            },
+          ],
+        },
+        '',
+        () => {},
+      );
+      assert.strictEqual(emitted.length, 2);
+      assert.deepStrictEqual(emitted[0][RAW_ROW_KEY], key80);
+      assert.deepStrictEqual(emitted[1][RAW_ROW_KEY], key81);
+    });
+
+    it('should reject duplicate committed non-UTF-8 row keys across distinct Buffer instances', () => {
+      const {transformer} = createRealTransformer({decode: true});
+      let emittedError: Error | undefined;
+      transformer.on('error', (err: Error) => {
+        emittedError = err;
+      });
+      transformer._transform(
+        {
+          chunks: [
+            {
+              rowKey: Buffer.from([0x80]),
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v1'),
+              valueSize: 0,
+              commitRow: true,
+            },
+            {
+              rowKey: Buffer.from([0x80]),
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v2'),
+              valueSize: 0,
+              commitRow: true,
+            },
+          ],
+        },
+        '',
+        () => {},
+      );
+      assert(emittedError);
+      assert(
+        emittedError.message.includes(
+          'A commit happened but the same key followed',
+        ),
+      );
+    });
+
+    it('should reject decreasing committed non-UTF-8 row keys when decode is true', () => {
+      const {transformer} = createRealTransformer({decode: true});
+      let emittedError: Error | undefined;
+      transformer.on('error', (err: Error) => {
+        emittedError = err;
+      });
+      transformer._transform(
+        {
+          chunks: [
+            {
+              rowKey: key81,
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v1'),
+              valueSize: 0,
+              commitRow: true,
+            },
+            {
+              rowKey: key80,
+              familyName: {value: 'cf'},
+              qualifier: {value: Buffer.from('q1')},
+              timestampMicros: 0,
+              labels: [],
+              value: Buffer.from('v2'),
+              valueSize: 0,
+              commitRow: true,
+            },
+          ],
+        },
+        '',
+        () => {},
+      );
+      assert(emittedError);
+      assert(
+        emittedError.message.includes('A row key must be strictly increasing'),
+      );
+    });
+
+    it('should emit raw bytes for lastScannedRowKey updates when decode is true', () => {
+      const {transformer, emitted} = createRealTransformer({decode: true});
+      transformer._transform(
+        {chunks: [], lastScannedRowKey: key80},
+        '',
+        () => {},
+      );
+      assert.deepStrictEqual(emitted, [
+        {
+          eventType: DataEvent.LAST_ROW_KEY_UPDATE,
+          lastScannedRowKey: key80,
+        },
+      ]);
+    });
+  });
+  describe('cell value decoding', () => {
+    const int42Buf = Buffer.from(Long.fromNumber(42).toBytesBE());
+    const suffixBuf = Buffer.from('ABCD');
+    const combinedBuf = Buffer.concat([int42Buf, suffixBuf]);
+
+    const runChunks = (options: {decode?: boolean}, chunks: object[]) => {
+      const RealChunkTransformer =
+        require('../src/chunktransformer.js').ChunkTransformer;
+      const transformer = new RealChunkTransformer(options);
+      const emitted: Row[] = [];
+      transformer.push = (row: Row) => {
+        emitted.push(row);
+      };
+      transformer._transform({chunks}, '', () => {});
+      return emitted;
+    };
+
+    it('should keep an unsplit 8-byte integer as a Buffer when decode is false', () => {
+      const emitted = runChunks({decode: false}, [
+        {
+          rowKey: Buffer.from('row-1'),
+          familyName: {value: 'cf'},
+          qualifier: {value: Buffer.from('q1')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: 0,
+          commitRow: true,
+        },
+      ]);
+      const value = emitted[0].data.cf.q1[0].value;
+      assert(Buffer.isBuffer(value));
+      assert.deepStrictEqual(value, int42Buf);
+    });
+
+    it('should reassemble split cells starting with 8 bytes when decode is false', () => {
+      const emitted = runChunks({decode: false}, [
+        {
+          rowKey: Buffer.from('row-1'),
+          familyName: {value: 'cf'},
+          qualifier: {value: Buffer.from('q1')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: combinedBuf.length,
+          commitRow: false,
+        },
+        {
+          value: suffixBuf,
+          valueSize: 0,
+          commitRow: false,
+        },
+        {
+          qualifier: {value: Buffer.from('q2')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: combinedBuf.length,
+          commitRow: false,
+        },
+        {
+          value: suffixBuf,
+          valueSize: 0,
+          commitRow: true,
+        },
+      ]);
+      assert.deepStrictEqual(emitted[0].data.cf.q1[0].value, combinedBuf);
+      assert.deepStrictEqual(emitted[0].data.cf.q2[0].value, combinedBuf);
+    });
+
+    it('should decode split cells only after concatenation when decode is true', () => {
+      const emitted = runChunks({decode: true}, [
+        {
+          rowKey: Buffer.from('row-1'),
+          familyName: {value: 'cf'},
+          qualifier: {value: Buffer.from('q1')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf,
+          valueSize: combinedBuf.length,
+          commitRow: false,
+        },
+        {
+          value: suffixBuf,
+          valueSize: 0,
+          commitRow: false,
+        },
+        {
+          qualifier: {value: Buffer.from('q2')},
+          timestampMicros: 0,
+          labels: [],
+          value: int42Buf.subarray(0, 4),
+          valueSize: int42Buf.length,
+          commitRow: false,
+        },
+        {
+          value: int42Buf.subarray(4),
+          valueSize: 0,
+          commitRow: true,
+        },
+      ]);
+      assert.strictEqual(
+        emitted[0].data.cf.q1[0].value,
+        combinedBuf.toString('utf8'),
+      );
+      assert.strictEqual(emitted[0].data.cf.q2[0].value, 42);
     });
   });
 });

@@ -15,16 +15,18 @@
 import * as promisify from '@google-cloud/promisify';
 import * as assert from 'assert';
 import {afterEach, before, beforeEach, describe, it} from 'mocha';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as pumpify from 'pumpify';
 import * as sinon from 'sinon';
 import {PassThrough, Writable, Duplex} from 'stream';
 import {ServiceError} from 'google-gax';
 
 import * as inst from '../src/instance';
-import {ChunkTransformer} from '../src/chunktransformer.js';
+import {ChunkTransformer, RAW_ROW_KEY} from '../src/chunktransformer.js';
 import {Family} from '../src/family.js';
+import {BoundData, Filter} from '../src/filter.js';
 import {Mutation} from '../src/mutation.js';
+import '../src/table.js';
 import {Row} from '../src/row.js';
 import * as tblTypes from '../src/table';
 import {Bigtable, RequestOptions} from '../src';
@@ -92,13 +94,19 @@ FakeRow.formatChunks_ = sinon.spy(chunks => {
   return chunks;
 });
 
+const attachRawRowKey = <T extends {key?: unknown}>(row: T): T =>
+  Object.defineProperty(row, RAW_ROW_KEY, {
+    value: row.key,
+    configurable: true,
+  });
+
 const FakeChunkTransformer = createFake(ChunkTransformer);
 FakeChunkTransformer.prototype._transform = function (
   rows: Row[],
   enc: {},
   next: Function,
 ) {
-  rows.forEach(row => this.push(row));
+  rows.forEach(row => this.push(attachRawRowKey(row)));
   next();
 };
 
@@ -440,64 +448,248 @@ describe('Bigtable/Table', () => {
   });
 
   describe('createPrefixRange', () => {
-    it('should create a range from the prefix', () => {
+    it('should create a range from an ASCII prefix', () => {
       assert.deepStrictEqual(Table.createPrefixRange('start'), {
-        start: 'start',
-        end: {
-          value: 'staru',
-          inclusive: false,
+        start: {
+          value: Buffer.from('start'),
+          inclusive: true,
         },
-      });
-
-      assert.deepStrictEqual(Table.createPrefixRange('X\xff'), {
-        start: 'X\xff',
         end: {
-          value: 'Y',
-          inclusive: false,
-        },
-      });
-
-      assert.deepStrictEqual(Table.createPrefixRange('xoo\xff'), {
-        start: 'xoo\xff',
-        end: {
-          value: 'xop',
-          inclusive: false,
-        },
-      });
-
-      assert.deepStrictEqual(Table.createPrefixRange('a\xffb'), {
-        start: 'a\xffb',
-        end: {
-          value: 'a\xffc',
+          value: Buffer.from('staru'),
           inclusive: false,
         },
       });
 
       assert.deepStrictEqual(Table.createPrefixRange('com.google.'), {
-        start: 'com.google.',
+        start: {
+          value: Buffer.from('com.google.'),
+          inclusive: true,
+        },
         end: {
-          value: 'com.google/',
+          value: Buffer.from('com.google/'),
           inclusive: false,
         },
       });
     });
 
-    it('should create an inclusive bound when the prefix is empty', () => {
-      assert.deepStrictEqual(Table.createPrefixRange('\xff'), {
-        start: '\xff',
+    it('should compute successor bounds on UTF-8 bytes without UTF-16 corruption', () => {
+      // 0x7f -> 0x80 (not 2-byte UTF-8 <c2 80>)
+      assert.deepStrictEqual(Table.createPrefixRange('a\x7f'), {
+        start: {
+          value: Buffer.from([0x61, 0x7f]),
+          inclusive: true,
+        },
         end: {
-          value: '',
+          value: Buffer.from([0x61, 0x80]),
+          inclusive: false,
+        },
+      });
+
+      // U+00FF ('ÿ') encodes as <c3 bf> in UTF-8, not raw byte 0xff
+      assert.deepStrictEqual(Table.createPrefixRange('a\xff'), {
+        start: {
+          value: Buffer.from([0x61, 0xc3, 0xbf]),
+          inclusive: true,
+        },
+        end: {
+          value: Buffer.from([0x61, 0xc3, 0xc0]),
+          inclusive: false,
+        },
+      });
+
+      assert.deepStrictEqual(Table.createPrefixRange('\xff'), {
+        start: {
+          value: Buffer.from([0xc3, 0xbf]),
+          inclusive: true,
+        },
+        end: {
+          value: Buffer.from([0xc3, 0xc0]),
+          inclusive: false,
+        },
+      });
+
+      // U+FFFF (<ef bf bf>) must not wrap modulo 2^16 to U+0000
+      assert.deepStrictEqual(Table.createPrefixRange('a\uffff'), {
+        start: {
+          value: Buffer.from([0x61, 0xef, 0xbf, 0xbf]),
+          inclusive: true,
+        },
+        end: {
+          value: Buffer.from([0x61, 0xef, 0xbf, 0xc0]),
+          inclusive: false,
+        },
+      });
+
+      // Surrogate pair U+1F3FF (<f0 9f 8f bf>) must not produce an unpaired surrogate
+      assert.deepStrictEqual(Table.createPrefixRange('a\u{1F3FF}'), {
+        start: {
+          value: Buffer.from([0x61, 0xf0, 0x9f, 0x8f, 0xbf]),
+          inclusive: true,
+        },
+        end: {
+          value: Buffer.from([0x61, 0xf0, 0x9f, 0x8f, 0xc0]),
+          inclusive: false,
+        },
+      });
+    });
+
+    it('should handle raw Buffer prefixes including trailing 0xff bytes', () => {
+      const input = Buffer.from([0x58, 0xff]);
+      assert.deepStrictEqual(
+        Table.createPrefixRange(input as unknown as string),
+        {
+          start: {
+            value: Buffer.from([0x58, 0xff]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from('Y'),
+            inclusive: false,
+          },
+        },
+      );
+      // Input buffer must not be mutated
+      assert.deepStrictEqual(input, Buffer.from([0x58, 0xff]));
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(
+          Buffer.from([0x78, 0x6f, 0x6f, 0xff]) as unknown as string,
+        ),
+        {
+          start: {
+            value: Buffer.from([0x78, 0x6f, 0x6f, 0xff]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from('xop'),
+            inclusive: false,
+          },
+        },
+      );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(
+          Buffer.from([0x61, 0xff, 0x62]) as unknown as string,
+        ),
+        {
+          start: {
+            value: Buffer.from([0x61, 0xff, 0x62]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from([0x61, 0xff, 0x63]),
+            inclusive: false,
+          },
+        },
+      );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(
+          Buffer.from([0x61, 0xff, 0xff]) as unknown as string,
+        ),
+        {
+          start: {
+            value: Buffer.from([0x61, 0xff, 0xff]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from('b'),
+            inclusive: false,
+          },
+        },
+      );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(
+          Buffer.from([0x61, 0xfe, 0xff]) as unknown as string,
+        ),
+        {
+          start: {
+            value: Buffer.from([0x61, 0xfe, 0xff]),
+            inclusive: true,
+          },
+          end: {
+            value: Buffer.from([0x61, 0xff]),
+            inclusive: false,
+          },
+        },
+      );
+    });
+
+    it('should omit the end bound when the prefix is empty or all 0xff bytes', () => {
+      assert.deepStrictEqual(Table.createPrefixRange(''), {
+        start: {
+          value: Buffer.alloc(0),
           inclusive: true,
         },
       });
 
-      assert.deepStrictEqual(Table.createPrefixRange(''), {
-        start: '',
-        end: {
-          value: '',
-          inclusive: true,
+      assert.deepStrictEqual(
+        Table.createPrefixRange(Buffer.alloc(0) as unknown as string),
+        {
+          start: {
+            value: Buffer.alloc(0),
+            inclusive: true,
+          },
         },
+      );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(Buffer.from([0xff]) as unknown as string),
+        {
+          start: {
+            value: Buffer.from([0xff]),
+            inclusive: true,
+          },
+        },
+      );
+
+      assert.deepStrictEqual(
+        Table.createPrefixRange(Buffer.from([0xff, 0xff]) as unknown as string),
+        {
+          start: {
+            value: Buffer.from([0xff, 0xff]),
+            inclusive: true,
+          },
+        },
+      );
+    });
+
+    it('should produce valid RowRange bounds when wired into Filter.createRange', () => {
+      const toRowRange = (prefix: string) => {
+        const range = TableUtils.createPrefixRange(prefix);
+        return Filter.createRange(
+          range.start as BoundData,
+          range.end as BoundData,
+          'Key',
+        );
+      };
+
+      assert.deepStrictEqual(toRowRange('a\x7f'), {
+        startKeyClosed: Buffer.from([0x61, 0x7f]),
+        endKeyOpen: Buffer.from([0x61, 0x80]),
       });
+
+      assert.deepStrictEqual(toRowRange('a\xff'), {
+        startKeyClosed: Buffer.from([0x61, 0xc3, 0xbf]),
+        endKeyOpen: Buffer.from([0x61, 0xc3, 0xc0]),
+      });
+
+      assert.deepStrictEqual(toRowRange('a\uffff'), {
+        startKeyClosed: Buffer.from([0x61, 0xef, 0xbf, 0xbf]),
+        endKeyOpen: Buffer.from([0x61, 0xef, 0xbf, 0xc0]),
+      });
+
+      assert.deepStrictEqual(toRowRange(''), {
+        startKeyClosed: Buffer.alloc(0),
+      });
+
+      assert.deepStrictEqual(
+        toRowRange(Buffer.from([0xff]) as unknown as string),
+        {
+          startKeyClosed: Buffer.from([0xff]),
+        },
+      );
     });
   });
 
@@ -1024,7 +1216,9 @@ describe('Bigtable/Table', () => {
           enc: {},
           next: Function,
         ) {
-          formattedRows.forEach(row => this.push(row));
+          formattedRows.forEach(row =>
+            this.push(attachRawRowKey(row as {key?: unknown})),
+          );
           next();
         };
         FakeChunkTransformer.prototype._flush = (cb: Function) => {
@@ -1265,7 +1459,7 @@ describe('Bigtable/Table', () => {
           enc: {},
           next: Function,
         ) {
-          rows.forEach(row => this.push(row));
+          rows.forEach(row => this.push(attachRawRowKey(row)));
           this.lastRowKey = rows[rows.length - 1].key;
           next();
         };
@@ -2072,12 +2266,12 @@ describe('Bigtable/Table', () => {
       let responses: any[] = [];
 
       beforeEach(() => {
-        clock = sinon.useFakeTimers({
+        clock = sandbox.useFakeTimers({
           toFake: ['setTimeout', 'clearTimeout'],
         });
-        setTimeoutSpy = sinon.spy(global, 'setTimeout');
-        clearTimeoutSpy = sinon.spy(global, 'clearTimeout');
-        checkConsistencySpy = sinon.spy(table, 'checkConsistency');
+        setTimeoutSpy = sandbox.spy(global, 'setTimeout');
+        clearTimeoutSpy = sandbox.spy(global, 'clearTimeout');
+        checkConsistencySpy = sandbox.spy(table, 'checkConsistency');
 
         table.bigtable.request = (config: {}, callback: Function) => {
           responses.shift()(config, callback);
@@ -2085,7 +2279,7 @@ describe('Bigtable/Table', () => {
       });
 
       afterEach(() => {
-        clock.restore();
+        sandbox.restore();
       });
 
       it('should return true if token is consistent', done => {

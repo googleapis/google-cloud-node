@@ -17,15 +17,13 @@ const pkg = require('../../../package.json');
 import {Configuration, Logger} from '../configuration';
 import {ErrorMessage} from '../classes/error-message';
 import * as http from 'http';
-import {Service, ServiceOptions} from '@google-cloud/common';
+import {Service, ServiceConfig, ServiceOptions} from '@google-cloud/common';
 
 /* @const {Array<String>} list of scopes needed to work with the errors api. */
 const SCOPES = ['https://www.googleapis.com/auth/cloud-platform'];
 
-/* @const {String} Base Error Reporting API */
-const API = 'https://clouderrorreporting.googleapis.com/v1beta1';
-
-const API_ENDPOINT = 'clouderrorreporting.googleapis.com';
+const SERVICE_NAME = 'clouderrorreporting';
+const API_VERSION = 'v1beta1';
 
 /**
  * The RequestHandler constructor initializes several properties on the
@@ -93,20 +91,27 @@ export class RequestHandler extends Service {
     const pid = config.getProjectId();
     // If an API key is provided, do not try to authenticate.
     const tryAuthenticate = !config.getKey();
-    const serviceOptions: ServiceOptions = Object.assign(config, {
+    const universeDomain = config.getUniverseDomain();
+    const apiEndpoint = `${SERVICE_NAME}.${universeDomain}`;
+    const baseUrl = `https://${apiEndpoint}/${API_VERSION}`;
+
+    const keyFilename = config.getKeyFilename();
+    const credentials = config.getCredentials();
+    const serviceOptions: ServiceOptions = {
       projectId: pid !== null ? pid : undefined,
+      keyFilename: keyFilename !== null ? keyFilename : undefined,
+      credentials: credentials !== null ? credentials : undefined,
+      universeDomain,
+    };
+    const serviceConfig: ServiceConfig & {customEndpoint?: boolean} = {
+      packageJson: pkg,
+      baseUrl,
+      apiEndpoint,
+      scopes: SCOPES,
+      projectIdRequired: true,
       customEndpoint: !tryAuthenticate,
-    }) as ServiceOptions;
-    super(
-      {
-        packageJson: pkg,
-        baseUrl: API,
-        apiEndpoint: API_ENDPOINT,
-        scopes: SCOPES,
-        projectIdRequired: true,
-      },
-      serviceOptions,
-    );
+    };
+    super(serviceConfig, serviceOptions);
     this._config = config;
     this._logger = logger;
 
@@ -115,18 +120,19 @@ export class RequestHandler extends Service {
         'Not configured to send errors to the API; skipping Google Cloud API Authentication.',
       );
     } else if (tryAuthenticate) {
-      this.authClient.getAccessToken().then(
-        () => {},
-        err => {
-          this._logger.error(
-            [
-              'Unable to find credential information on instance. This library',
-              'will be unable to communicate with the Google Cloud API to save',
-              'errors.  Message: ' + err.message,
-            ].join(' '),
-          );
-        },
-      );
+      const checkCredentials =
+        typeof this.authClient.getClient === 'function'
+          ? this.authClient.getClient()
+          : this.authClient.getAccessToken();
+      checkCredentials.catch(err => {
+        this._logger.error(
+          [
+            'Unable to find credential information on instance. This library',
+            'will be unable to communicate with the Google Cloud API to save',
+            'errors.  Message: ' + err.message,
+          ].join(' '),
+        );
+      });
     } else {
       this.request(
         {

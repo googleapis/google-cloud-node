@@ -210,6 +210,9 @@ export class SqlConnectServiceClient {
       backupPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/backups/{backup}',
       ),
+      blueGreenDeploymentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/blueGreenDeployments/{blue_green_deployment}',
+      ),
     };
 
     // Put together the default options sent with requests.
@@ -478,7 +481,7 @@ export class SqlConnectServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getConnectSettings request %j', request);
+    this._log.debug('getConnectSettings request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.sql.v1beta4.IConnectSettings,
@@ -489,7 +492,7 @@ export class SqlConnectServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getConnectSettings response %j', response);
+          this._log.debug('getConnectSettings response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -504,7 +507,7 @@ export class SqlConnectServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getConnectSettings response %j', response);
+          this._log.debug('getConnectSettings response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -625,7 +628,7 @@ export class SqlConnectServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('resolveConnectSettings request %j', request);
+    this._log.debug('resolveConnectSettings request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.sql.v1beta4.IConnectSettings,
@@ -636,7 +639,7 @@ export class SqlConnectServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('resolveConnectSettings response %j', response);
+          this._log.debug('resolveConnectSettings response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -651,7 +654,7 @@ export class SqlConnectServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('resolveConnectSettings response %j', response);
+          this._log.debug('resolveConnectSettings response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -692,7 +695,8 @@ export class SqlConnectServiceClient {
    *   Optional. Optional snapshot read timestamp to trade freshness for
    *   performance.
    * @param {google.protobuf.Duration} [request.validDuration]
-   *   Optional. If set, it will contain the cert valid duration.
+   *   Optional. The valid duration of the certificate. The maximum duration is 25
+   *   hours.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -777,7 +781,7 @@ export class SqlConnectServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('generateEphemeralCert request %j', request);
+    this._log.debug('generateEphemeralCert request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.sql.v1beta4.IGenerateEphemeralCertResponse,
@@ -788,7 +792,7 @@ export class SqlConnectServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('generateEphemeralCert response %j', response);
+          this._log.debug('generateEphemeralCert response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -803,7 +807,7 @@ export class SqlConnectServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('generateEphemeralCert response %j', response);
+          this._log.debug('generateEphemeralCert response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -940,6 +944,67 @@ export class SqlConnectServiceClient {
    */
   matchBackupFromBackupName(backupName: string) {
     return this.pathTemplates.backupPathTemplate.match(backupName).backup;
+  }
+
+  /**
+   * Return a fully-qualified blueGreenDeployment resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} blue_green_deployment
+   * @returns {string} Resource name string.
+   */
+  blueGreenDeploymentPath(
+    project: string,
+    location: string,
+    blueGreenDeployment: string,
+  ) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.render({
+      project: project,
+      location: location,
+      blue_green_deployment: blueGreenDeployment,
+    });
+  }
+
+  /**
+   * Parse the project from BlueGreenDeployment resource.
+   *
+   * @param {string} blueGreenDeploymentName
+   *   A fully-qualified path representing BlueGreenDeployment resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromBlueGreenDeploymentName(blueGreenDeploymentName: string) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.match(
+      blueGreenDeploymentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from BlueGreenDeployment resource.
+   *
+   * @param {string} blueGreenDeploymentName
+   *   A fully-qualified path representing BlueGreenDeployment resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromBlueGreenDeploymentName(blueGreenDeploymentName: string) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.match(
+      blueGreenDeploymentName,
+    ).location;
+  }
+
+  /**
+   * Parse the blue_green_deployment from BlueGreenDeployment resource.
+   *
+   * @param {string} blueGreenDeploymentName
+   *   A fully-qualified path representing BlueGreenDeployment resource.
+   * @returns {string} A string representing the blue_green_deployment.
+   */
+  matchBlueGreenDeploymentFromBlueGreenDeploymentName(
+    blueGreenDeploymentName: string,
+  ) {
+    return this.pathTemplates.blueGreenDeploymentPathTemplate.match(
+      blueGreenDeploymentName,
+    ).blue_green_deployment;
   }
 
   /**

@@ -217,6 +217,15 @@ export class MetadataServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      agentAnomalyDetectionScopePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}',
+      ),
+      analyzedInvocationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}',
+      ),
+      analyzedSessionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}',
+      ),
       annotationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/datasets/{dataset}/dataItems/{data_item}/annotations/{annotation}',
       ),
@@ -305,6 +314,9 @@ export class MetadataServiceClient {
       modelEvaluationSlicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/models/{model}/evaluations/{evaluation}/slices/{slice}',
       ),
+      monitoredAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}',
+      ),
       nasJobPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/nasJobs/{nas_job}',
       ),
@@ -364,6 +376,9 @@ export class MetadataServiceClient {
       ),
       schedulePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/schedules/{schedule}',
+      ),
+      semanticGovernancePolicyPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}',
       ),
       sessionPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/sessions/{session}',
@@ -729,6 +744,9 @@ export class MetadataServiceClient {
               post: '/ui/{name=projects/*/locations/*/ragEngineConfig/operations/*}:cancel',
             },
             {
+              post: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+            },
+            {
               post: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}:cancel',
             },
             {
@@ -844,6 +862,9 @@ export class MetadataServiceClient {
               post: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}:cancel',
             },
             {
+              post: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+            },
+            {
               post: '/v1/{name=projects/*/locations/*/studies/*/operations/*}:cancel',
             },
             {
@@ -875,6 +896,9 @@ export class MetadataServiceClient {
             },
             {
               post: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:cancel',
+            },
+            {
+              post: '/v1/{name=semanticGovernancePolicies/*/operations/*}:cancel',
             },
           ],
         },
@@ -1024,6 +1048,10 @@ export class MetadataServiceClient {
             {
               delete:
                 '/ui/{name=projects/*/locations/*/schedules/*/operations/*}',
+            },
+            {
+              delete:
+                '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
             },
             {
               delete:
@@ -1193,6 +1221,10 @@ export class MetadataServiceClient {
             },
             {
               delete:
+                '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
+            {
+              delete:
                 '/v1/{name=projects/*/locations/*/studies/*/operations/*}',
             },
             {
@@ -1252,6 +1284,7 @@ export class MetadataServiceClient {
                 '/v1/{name=projects/*/locations/*/featureOnlineStores/*/featureViews/*/operations/*}',
             },
             {delete: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}'},
+            {delete: '/v1/{name=semanticGovernancePolicies/*/operations/*}'},
           ],
         },
         {
@@ -1365,6 +1398,9 @@ export class MetadataServiceClient {
               get: '/ui/{name=projects/*/locations/*/ragEngineConfig/operations/*}',
             },
             {get: '/ui/{name=projects/*/locations/*/schedules/*/operations/*}'},
+            {
+              get: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
             {
               get: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}',
             },
@@ -1484,6 +1520,9 @@ export class MetadataServiceClient {
             {
               get: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}',
             },
+            {
+              get: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
             {get: '/v1/{name=projects/*/locations/*/studies/*/operations/*}'},
             {
               get: '/v1/{name=projects/*/locations/*/studies/*/trials/*/operations/*}',
@@ -1526,6 +1565,7 @@ export class MetadataServiceClient {
               get: '/v1/{name=projects/*/locations/*/featureGroups/*/features/*/operations/*}',
             },
             {get: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}'},
+            {get: '/v1/{name=semanticGovernancePolicies/*/operations/*}'},
           ],
         },
         {
@@ -1628,6 +1668,9 @@ export class MetadataServiceClient {
               get: '/ui/{name=projects/*/locations/*/ragEngineConfig}/operations',
             },
             {get: '/ui/{name=projects/*/locations/*/schedules/*}/operations'},
+            {
+              get: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+            },
             {
               get: '/ui/{name=projects/*/locations/*/specialistPools/*}/operations',
             },
@@ -1734,6 +1777,9 @@ export class MetadataServiceClient {
             {
               get: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*}/operations',
             },
+            {
+              get: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+            },
             {get: '/v1/{name=projects/*/locations/*/studies/*}/operations'},
             {
               get: '/v1/{name=projects/*/locations/*/studies/*/trials/*}/operations',
@@ -1783,6 +1829,7 @@ export class MetadataServiceClient {
               get: '/v1/{name=projects/*/locations/*/featureGroups/*/features/*/operations/*}:wait',
             },
             {get: '/v1/{name=reasoningEngines/*/sessions/*}/operations'},
+            {get: '/v1/{name=semanticGovernancePolicies/*}/operations'},
           ],
         },
         {
@@ -1905,6 +1952,9 @@ export class MetadataServiceClient {
             },
             {
               post: '/ui/{name=projects/*/locations/*/schedules/*/operations/*}:wait',
+            },
+            {
+              post: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
             },
             {
               post: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}:wait',
@@ -2034,6 +2084,9 @@ export class MetadataServiceClient {
               post: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}:wait',
             },
             {
+              post: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
+            },
+            {
               post: '/v1/{name=projects/*/locations/*/studies/*/operations/*}:wait',
             },
             {
@@ -2081,6 +2134,7 @@ export class MetadataServiceClient {
             {
               post: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:wait',
             },
+            {post: '/v1/{name=semanticGovernancePolicies/*/operations/*}:wait'},
           ],
         },
       ];
@@ -2471,7 +2525,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getMetadataStore request %j', request);
+    this._log.debug('getMetadataStore request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IMetadataStore,
@@ -2482,7 +2536,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getMetadataStore response %j', response);
+          this._log.debug('getMetadataStore response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2497,7 +2551,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getMetadataStore response %j', response);
+          this._log.debug('getMetadataStore response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2621,7 +2675,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createArtifact request %j', request);
+    this._log.debug('createArtifact request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IArtifact,
@@ -2632,7 +2686,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createArtifact response %j', response);
+          this._log.debug('createArtifact response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2644,7 +2698,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.ICreateArtifactRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createArtifact response %j', response);
+          this._log.debug('createArtifact response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2751,7 +2805,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getArtifact request %j', request);
+    this._log.debug('getArtifact request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IArtifact,
@@ -2762,7 +2816,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getArtifact response %j', response);
+          this._log.debug('getArtifact response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2774,7 +2828,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IGetArtifactRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getArtifact response %j', response);
+          this._log.debug('getArtifact response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2894,7 +2948,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateArtifact request %j', request);
+    this._log.debug('updateArtifact request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IArtifact,
@@ -2905,7 +2959,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateArtifact response %j', response);
+          this._log.debug('updateArtifact response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2917,7 +2971,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IUpdateArtifactRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateArtifact response %j', response);
+          this._log.debug('updateArtifact response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3040,7 +3094,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createContext request %j', request);
+    this._log.debug('createContext request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IContext,
@@ -3051,7 +3105,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createContext response %j', response);
+          this._log.debug('createContext response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3063,7 +3117,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.ICreateContextRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createContext response %j', response);
+          this._log.debug('createContext response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3170,7 +3224,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getContext request %j', request);
+    this._log.debug('getContext request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IContext,
@@ -3181,7 +3235,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getContext response %j', response);
+          this._log.debug('getContext response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3193,7 +3247,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IGetContextRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getContext response %j', response);
+          this._log.debug('getContext response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3312,7 +3366,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateContext request %j', request);
+    this._log.debug('updateContext request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IContext,
@@ -3323,7 +3377,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateContext response %j', response);
+          this._log.debug('updateContext response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3335,7 +3389,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IUpdateContextRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateContext response %j', response);
+          this._log.debug('updateContext response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3467,7 +3521,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addContextArtifactsAndExecutions request %j', request);
+    this._log.debug('addContextArtifactsAndExecutions request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IAddContextArtifactsAndExecutionsResponse,
@@ -3478,7 +3532,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'addContextArtifactsAndExecutions response %j',
             response,
           );
@@ -3496,7 +3550,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'addContextArtifactsAndExecutions response %j',
             response,
           );
@@ -3619,7 +3673,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addContextChildren request %j', request);
+    this._log.debug('addContextChildren request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IAddContextChildrenResponse,
@@ -3630,7 +3684,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('addContextChildren response %j', response);
+          this._log.debug('addContextChildren response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3645,7 +3699,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('addContextChildren response %j', response);
+          this._log.debug('addContextChildren response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3769,7 +3823,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeContextChildren request %j', request);
+    this._log.debug('removeContextChildren request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IRemoveContextChildrenResponse,
@@ -3780,7 +3834,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('removeContextChildren response %j', response);
+          this._log.debug('removeContextChildren response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3795,7 +3849,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('removeContextChildren response %j', response);
+          this._log.debug('removeContextChildren response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3920,7 +3974,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('queryContextLineageSubgraph request %j', request);
+    this._log.debug('queryContextLineageSubgraph request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.ILineageSubgraph,
@@ -3931,7 +3985,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('queryContextLineageSubgraph response %j', response);
+          this._log.debug('queryContextLineageSubgraph response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3946,7 +4000,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('queryContextLineageSubgraph response %j', response);
+          this._log.debug('queryContextLineageSubgraph response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4071,7 +4125,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createExecution request %j', request);
+    this._log.debug('createExecution request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IExecution,
@@ -4082,7 +4136,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createExecution response %j', response);
+          this._log.debug('createExecution response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4094,7 +4148,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.ICreateExecutionRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createExecution response %j', response);
+          this._log.debug('createExecution response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4201,7 +4255,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getExecution request %j', request);
+    this._log.debug('getExecution request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IExecution,
@@ -4212,7 +4266,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getExecution response %j', response);
+          this._log.debug('getExecution response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4224,7 +4278,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IGetExecutionRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getExecution response %j', response);
+          this._log.debug('getExecution response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4344,7 +4398,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateExecution request %j', request);
+    this._log.debug('updateExecution request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IExecution,
@@ -4355,7 +4409,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateExecution response %j', response);
+          this._log.debug('updateExecution response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4367,7 +4421,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IUpdateExecutionRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateExecution response %j', response);
+          this._log.debug('updateExecution response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4486,7 +4540,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addExecutionEvents request %j', request);
+    this._log.debug('addExecutionEvents request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IAddExecutionEventsResponse,
@@ -4497,7 +4551,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('addExecutionEvents response %j', response);
+          this._log.debug('addExecutionEvents response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4512,7 +4566,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('addExecutionEvents response %j', response);
+          this._log.debug('addExecutionEvents response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4633,7 +4687,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('queryExecutionInputsAndOutputs request %j', request);
+    this._log.debug('queryExecutionInputsAndOutputs request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.ILineageSubgraph,
@@ -4644,7 +4698,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'queryExecutionInputsAndOutputs response %j',
             response,
           );
@@ -4662,7 +4716,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'queryExecutionInputsAndOutputs response %j',
             response,
           );
@@ -4795,7 +4849,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createMetadataSchema request %j', request);
+    this._log.debug('createMetadataSchema request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IMetadataSchema,
@@ -4806,7 +4860,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createMetadataSchema response %j', response);
+          this._log.debug('createMetadataSchema response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4821,7 +4875,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createMetadataSchema response %j', response);
+          this._log.debug('createMetadataSchema response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4934,7 +4988,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getMetadataSchema request %j', request);
+    this._log.debug('getMetadataSchema request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IMetadataSchema,
@@ -4945,7 +4999,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getMetadataSchema response %j', response);
+          this._log.debug('getMetadataSchema response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4960,7 +5014,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getMetadataSchema response %j', response);
+          this._log.debug('getMetadataSchema response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -5116,7 +5170,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('queryArtifactLineageSubgraph request %j', request);
+    this._log.debug('queryArtifactLineageSubgraph request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.ILineageSubgraph,
@@ -5127,7 +5181,7 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('queryArtifactLineageSubgraph response %j', response);
+          this._log.debug('queryArtifactLineageSubgraph response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -5142,7 +5196,7 @@ export class MetadataServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('queryArtifactLineageSubgraph response %j', response);
+          this._log.debug('queryArtifactLineageSubgraph response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -5290,11 +5344,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createMetadataStore response %j', rawResponse);
+          this._log.debug('createMetadataStore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createMetadataStore request %j', request);
+    this._log.debug('createMetadataStore request %j', request);
     return this.innerApiCalls
       .createMetadataStore(request, options, wrappedCallback)
       ?.then(
@@ -5306,7 +5360,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createMetadataStore response %j', rawResponse);
+          this._log.debug('createMetadataStore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5464,11 +5518,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteMetadataStore response %j', rawResponse);
+          this._log.debug('deleteMetadataStore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteMetadataStore request %j', request);
+    this._log.debug('deleteMetadataStore request %j', request);
     return this.innerApiCalls
       .deleteMetadataStore(request, options, wrappedCallback)
       ?.then(
@@ -5480,7 +5534,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteMetadataStore response %j', rawResponse);
+          this._log.debug('deleteMetadataStore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5639,11 +5693,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteArtifact response %j', rawResponse);
+          this._log.debug('deleteArtifact response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteArtifact request %j', request);
+    this._log.debug('deleteArtifact request %j', request);
     return this.innerApiCalls
       .deleteArtifact(request, options, wrappedCallback)
       ?.then(
@@ -5655,7 +5709,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteArtifact response %j', rawResponse);
+          this._log.debug('deleteArtifact response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5817,11 +5871,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('purgeArtifacts response %j', rawResponse);
+          this._log.debug('purgeArtifacts response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('purgeArtifacts request %j', request);
+    this._log.debug('purgeArtifacts request %j', request);
     return this.innerApiCalls
       .purgeArtifacts(request, options, wrappedCallback)
       ?.then(
@@ -5833,7 +5887,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('purgeArtifacts response %j', rawResponse);
+          this._log.debug('purgeArtifacts response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5995,11 +6049,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteContext response %j', rawResponse);
+          this._log.debug('deleteContext response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteContext request %j', request);
+    this._log.debug('deleteContext request %j', request);
     return this.innerApiCalls
       .deleteContext(request, options, wrappedCallback)
       ?.then(
@@ -6011,7 +6065,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteContext response %j', rawResponse);
+          this._log.debug('deleteContext response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6173,11 +6227,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('purgeContexts response %j', rawResponse);
+          this._log.debug('purgeContexts response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('purgeContexts request %j', request);
+    this._log.debug('purgeContexts request %j', request);
     return this.innerApiCalls
       .purgeContexts(request, options, wrappedCallback)
       ?.then(
@@ -6189,7 +6243,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('purgeContexts response %j', rawResponse);
+          this._log.debug('purgeContexts response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6348,11 +6402,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteExecution response %j', rawResponse);
+          this._log.debug('deleteExecution response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteExecution request %j', request);
+    this._log.debug('deleteExecution request %j', request);
     return this.innerApiCalls
       .deleteExecution(request, options, wrappedCallback)
       ?.then(
@@ -6364,7 +6418,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteExecution response %j', rawResponse);
+          this._log.debug('deleteExecution response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6526,11 +6580,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('purgeExecutions response %j', rawResponse);
+          this._log.debug('purgeExecutions response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('purgeExecutions request %j', request);
+    this._log.debug('purgeExecutions request %j', request);
     return this.innerApiCalls
       .purgeExecutions(request, options, wrappedCallback)
       ?.then(
@@ -6542,7 +6596,7 @@ export class MetadataServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('purgeExecutions response %j', rawResponse);
+          this._log.debug('purgeExecutions response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6699,11 +6753,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listMetadataStores values %j', values);
+          this._log.debug('listMetadataStores values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listMetadataStores request %j', request);
+    this._log.debug('listMetadataStores request %j', request);
     return this.innerApiCalls
       .listMetadataStores(request, options, wrappedCallback)
       ?.then(
@@ -6712,7 +6766,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IListMetadataStoresRequest | null,
           protos.google.cloud.aiplatform.v1.IListMetadataStoresResponse,
         ]) => {
-          this._log.info('listMetadataStores values %j', response);
+          this._log.debug('listMetadataStores values %j', response);
           return [response, input, output];
         },
       );
@@ -6766,7 +6820,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMetadataStores stream %j', request);
+    this._log.debug('listMetadataStores stream %j', request);
     return this.descriptors.page.listMetadataStores.createStream(
       this.innerApiCalls.listMetadataStores as GaxCall,
       request,
@@ -6825,7 +6879,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMetadataStores iterate %j', request);
+    this._log.debug('listMetadataStores iterate %j', request);
     return this.descriptors.page.listMetadataStores.asyncIterate(
       this.innerApiCalls['listMetadataStores'] as GaxCall,
       request as {},
@@ -6987,11 +7041,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listArtifacts values %j', values);
+          this._log.debug('listArtifacts values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listArtifacts request %j', request);
+    this._log.debug('listArtifacts request %j', request);
     return this.innerApiCalls
       .listArtifacts(request, options, wrappedCallback)
       ?.then(
@@ -7000,7 +7054,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IListArtifactsRequest | null,
           protos.google.cloud.aiplatform.v1.IListArtifactsResponse,
         ]) => {
-          this._log.info('listArtifacts values %j', response);
+          this._log.debug('listArtifacts values %j', response);
           return [response, input, output];
         },
       );
@@ -7092,7 +7146,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listArtifacts stream %j', request);
+    this._log.debug('listArtifacts stream %j', request);
     return this.descriptors.page.listArtifacts.createStream(
       this.innerApiCalls.listArtifacts as GaxCall,
       request,
@@ -7189,7 +7243,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listArtifacts iterate %j', request);
+    this._log.debug('listArtifacts iterate %j', request);
     return this.descriptors.page.listArtifacts.asyncIterate(
       this.innerApiCalls['listArtifacts'] as GaxCall,
       request as {},
@@ -7355,11 +7409,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listContexts values %j', values);
+          this._log.debug('listContexts values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listContexts request %j', request);
+    this._log.debug('listContexts request %j', request);
     return this.innerApiCalls
       .listContexts(request, options, wrappedCallback)
       ?.then(
@@ -7368,7 +7422,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IListContextsRequest | null,
           protos.google.cloud.aiplatform.v1.IListContextsResponse,
         ]) => {
-          this._log.info('listContexts values %j', response);
+          this._log.debug('listContexts values %j', response);
           return [response, input, output];
         },
       );
@@ -7464,7 +7518,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listContexts stream %j', request);
+    this._log.debug('listContexts stream %j', request);
     return this.descriptors.page.listContexts.createStream(
       this.innerApiCalls.listContexts as GaxCall,
       request,
@@ -7565,7 +7619,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listContexts iterate %j', request);
+    this._log.debug('listContexts iterate %j', request);
     return this.descriptors.page.listContexts.asyncIterate(
       this.innerApiCalls['listContexts'] as GaxCall,
       request as {},
@@ -7727,11 +7781,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listExecutions values %j', values);
+          this._log.debug('listExecutions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listExecutions request %j', request);
+    this._log.debug('listExecutions request %j', request);
     return this.innerApiCalls
       .listExecutions(request, options, wrappedCallback)
       ?.then(
@@ -7740,7 +7794,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IListExecutionsRequest | null,
           protos.google.cloud.aiplatform.v1.IListExecutionsResponse,
         ]) => {
-          this._log.info('listExecutions values %j', response);
+          this._log.debug('listExecutions values %j', response);
           return [response, input, output];
         },
       );
@@ -7832,7 +7886,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listExecutions stream %j', request);
+    this._log.debug('listExecutions stream %j', request);
     return this.descriptors.page.listExecutions.createStream(
       this.innerApiCalls.listExecutions as GaxCall,
       request,
@@ -7929,7 +7983,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listExecutions iterate %j', request);
+    this._log.debug('listExecutions iterate %j', request);
     return this.descriptors.page.listExecutions.asyncIterate(
       this.innerApiCalls['listExecutions'] as GaxCall,
       request as {},
@@ -8055,11 +8109,11 @@ export class MetadataServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listMetadataSchemas values %j', values);
+          this._log.debug('listMetadataSchemas values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listMetadataSchemas request %j', request);
+    this._log.debug('listMetadataSchemas request %j', request);
     return this.innerApiCalls
       .listMetadataSchemas(request, options, wrappedCallback)
       ?.then(
@@ -8068,7 +8122,7 @@ export class MetadataServiceClient {
           protos.google.cloud.aiplatform.v1.IListMetadataSchemasRequest | null,
           protos.google.cloud.aiplatform.v1.IListMetadataSchemasResponse,
         ]) => {
-          this._log.info('listMetadataSchemas values %j', response);
+          this._log.debug('listMetadataSchemas values %j', response);
           return [response, input, output];
         },
       );
@@ -8124,7 +8178,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMetadataSchemas stream %j', request);
+    this._log.debug('listMetadataSchemas stream %j', request);
     return this.descriptors.page.listMetadataSchemas.createStream(
       this.innerApiCalls.listMetadataSchemas as GaxCall,
       request,
@@ -8185,7 +8239,7 @@ export class MetadataServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listMetadataSchemas iterate %j', request);
+    this._log.debug('listMetadataSchemas iterate %j', request);
     return this.descriptors.page.listMetadataSchemas.asyncIterate(
       this.innerApiCalls['listMetadataSchemas'] as GaxCall,
       request as {},
@@ -8633,6 +8687,243 @@ export class MetadataServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified agentAnomalyDetectionScope resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent_anomaly_detection_scope
+   * @returns {string} Resource name string.
+   */
+  agentAnomalyDetectionScopePath(
+    project: string,
+    location: string,
+    agentAnomalyDetectionScope: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.render({
+      project: project,
+      location: location,
+      agent_anomaly_detection_scope: agentAnomalyDetectionScope,
+    });
+  }
+
+  /**
+   * Parse the project from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent_anomaly_detection_scope from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the agent_anomaly_detection_scope.
+   */
+  matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).agent_anomaly_detection_scope;
+  }
+
+  /**
+   * Return a fully-qualified analyzedInvocation resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @param {string} analyzed_invocation
+   * @returns {string} Resource name string.
+   */
+  analyzedInvocationPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+    analyzedInvocation: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+      analyzed_invocation: analyzedInvocation,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_session;
+  }
+
+  /**
+   * Parse the analyzed_invocation from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_invocation.
+   */
+  matchAnalyzedInvocationFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_invocation;
+  }
+
+  /**
+   * Return a fully-qualified analyzedSession resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @returns {string} Resource name string.
+   */
+  analyzedSessionPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+  ) {
+    return this.pathTemplates.analyzedSessionPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).analyzed_session;
+  }
 
   /**
    * Return a fully-qualified annotation resource name string.
@@ -10477,6 +10768,65 @@ export class MetadataServiceClient {
   }
 
   /**
+   * Return a fully-qualified monitoredAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @returns {string} Resource name string.
+   */
+  monitoredAgentPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+  ) {
+    return this.pathTemplates.monitoredAgentPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+    });
+  }
+
+  /**
+   * Parse the project from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).monitored_agent;
+  }
+
+  /**
    * Return a fully-qualified nasJob resource name string.
    *
    * @param {string} project
@@ -11633,6 +11983,71 @@ export class MetadataServiceClient {
    */
   matchScheduleFromScheduleName(scheduleName: string) {
     return this.pathTemplates.schedulePathTemplate.match(scheduleName).schedule;
+  }
+
+  /**
+   * Return a fully-qualified semanticGovernancePolicy resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} semantic_governance_policy
+   * @returns {string} Resource name string.
+   */
+  semanticGovernancePolicyPath(
+    project: string,
+    location: string,
+    semanticGovernancePolicy: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.render({
+      project: project,
+      location: location,
+      semantic_governance_policy: semanticGovernancePolicy,
+    });
+  }
+
+  /**
+   * Parse the project from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).location;
+  }
+
+  /**
+   * Parse the semantic_governance_policy from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the semantic_governance_policy.
+   */
+  matchSemanticGovernancePolicyFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).semantic_governance_policy;
   }
 
   /**

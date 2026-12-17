@@ -97,6 +97,8 @@ const spanner = new Spanner({
 
 You can also disable these metrics by setting `SPANNER_DISABLE_BUILTIN_METRICS` to `true`.
 
+When a non-default Spanner `apiEndpoint`, `servicePath`, or `port` is configured, built-in metrics are automatically disabled to avoid sending telemetry or credentials to the default Cloud Monitoring endpoint. To export built-in metrics to a specific Cloud Monitoring endpoint (for example, with a custom endpoint or override), set the `SPANNER_MONITORING_HOST` environment variable using `host`, `host:port`, `[ipv6]`, `[ipv6]:port`, `https://host[:port]`, or `dns://[authority]/host[:port]` format (without userinfo, paths, queries, or unsupported schemes such as `http://`). Invalid `SPANNER_MONITORING_HOST` values throw an error during `Spanner` client construction when metrics are enabled.
+
 > Note: Client-side metrics needs `monitoring.timeSeries.create` IAM permission to export metrics data. Ask your administrator to grant your service account the [Monitoring Metric Writer](https://cloud.google.com/iam/docs/roles-permissions/monitoring#monitoring.metricWriter) (roles/monitoring.metricWriter) IAM role on the project.
 
 ## Traces
@@ -104,25 +106,10 @@ Refer to the Observability README to know more about tracing support in the Clou
 
 ## Multiplexed Sessions
 
-Spanner's Multiplexed Sessions is now default enabled session mode in node client. This feature helps reduce
+Spanner's Multiplexed Sessions is the default and only session mode in the Node.js client. This feature helps reduce
 session management overhead and minimize session-related errors.
 
 For a detailed explanation on multiplexed sessions, please refer to the [official documentation](https://cloud.google.com/spanner/docs/sessions#multiplexed_sessions).
-
-## Regular Sessions
-
-To use regular sessions, disable the multiplexed sessions and set the following environment variables to `false`:
-
-* **For Read-Only Transactions:**
-- `GOOGLE_CLOUD_SPANNER_MULTIPLEXED_SESSIONS`
-* **For Partitioned Operations:**
-- `GOOGLE_CLOUD_SPANNER_MULTIPLEXED_SESSIONS`
-- `GOOGLE_CLOUD_SPANNER_MULTIPLEXED_SESSIONS_PARTITIONED_OPS`
-* **For Read-Write Transactions:**
-- `GOOGLE_CLOUD_SPANNER_MULTIPLEXED_SESSIONS`
-- `GOOGLE_CLOUD_SPANNER_MULTIPLEXED_SESSIONS_FOR_RW`
-
-For a detailed explanation on session modes and env configurations, please refer to the [official documentation](https://cloud.google.com/spanner/docs/sessions).
 
 
 ## Samples

@@ -1,5 +1,54 @@
 # Changelog
 
+## [7.10.1](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.10.0...aiplatform-v7.10.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [7.10.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.9.0...aiplatform-v7.10.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
+## [7.9.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.8.0...aiplatform-v7.9.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [7.8.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.7.0...aiplatform-v7.8.0) (2026-11-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#9817](https://github.com/googleapis/google-cloud-node/issues/9817)) ([46517fb](https://github.com/googleapis/google-cloud-node/commit/46517fb49d3e3ae1b35af21adf352a277a5e45ea))
+
+## [7.7.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.6.0...aiplatform-v7.7.0) (2026-10-19)
+
+
+### Features
+
+* Update API sources and regenerate ([#9620](https://github.com/googleapis/google-cloud-node/issues/9620)) ([c812bc3](https://github.com/googleapis/google-cloud-node/commit/c812bc38fd5af3d710057ec9aa4a19eeff621175))
+
+## [7.6.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.5.0...aiplatform-v7.6.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [7.5.0](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.4.1...aiplatform-v7.5.0) (2026-10-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9481](https://github.com/googleapis/google-cloud-node/issues/9481)) ([35a2b9a](https://github.com/googleapis/google-cloud-node/commit/35a2b9a4ff3b075124f6905c423acd8d11bdfa68))
+
 ## [7.4.1](https://github.com/googleapis/google-cloud-node/compare/aiplatform-v7.4.0...aiplatform-v7.4.1) (2026-09-28)
 
 

@@ -23,6 +23,8 @@ import {SinonStub} from 'sinon';
 import {describe, it, beforeEach, afterEach} from 'mocha';
 import * as userserviceModule from '../src';
 
+import {PassThrough} from 'stream';
+
 import {GoogleAuth, protobuf} from 'google-gax';
 
 // Dynamically loaded proto JSON is needed to get the type information
@@ -62,6 +64,67 @@ function stubSimpleCallWithCallback<ResponseType>(
   return error
     ? sinon.stub().callsArgWith(2, error)
     : sinon.stub().callsArgWith(2, null, response);
+}
+
+function stubPageStreamingCall<ResponseType>(
+  responses?: ResponseType[],
+  error?: Error,
+) {
+  const pagingStub = sinon.stub();
+  if (responses) {
+    for (let i = 0; i < responses.length; ++i) {
+      pagingStub.onCall(i).callsArgWith(2, null, responses[i]);
+    }
+  }
+  const transformStub = error
+    ? sinon.stub().callsArgWith(2, error)
+    : pagingStub;
+  const mockStream = new PassThrough({
+    objectMode: true,
+    transform: transformStub,
+  });
+  // trigger as many responses as needed
+  if (responses) {
+    for (let i = 0; i < responses.length; ++i) {
+      setImmediate(() => {
+        mockStream.write({});
+      });
+    }
+    setImmediate(() => {
+      mockStream.end();
+    });
+  } else {
+    setImmediate(() => {
+      mockStream.write({});
+    });
+    setImmediate(() => {
+      mockStream.end();
+    });
+  }
+  return sinon.stub().returns(mockStream);
+}
+
+function stubAsyncIterationCall<ResponseType>(
+  responses?: ResponseType[],
+  error?: Error,
+) {
+  let counter = 0;
+  const asyncIterable = {
+    [Symbol.asyncIterator]() {
+      return {
+        async next() {
+          if (error) {
+            return Promise.reject(error);
+          }
+          if (counter >= responses!.length) {
+            return Promise.resolve({done: true, value: undefined});
+          }
+          return Promise.resolve({done: false, value: responses![counter++]});
+        },
+      };
+    },
+  };
+  return sinon.stub().returns(asyncIterable);
 }
 
 describe('v1.UserServiceClient', () => {
@@ -394,65 +457,1197 @@ describe('v1.UserServiceClient', () => {
     });
   });
 
+  describe('createUser', () => {
+    it('invokes createUser without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateUserRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateUserRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.User(),
+      );
+      client.innerApiCalls.createUser = stubSimpleCall(expectedResponse);
+      const [response] = await client.createUser(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createUser as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createUser as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createUser without error using callback', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateUserRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateUserRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.User(),
+      );
+      client.innerApiCalls.createUser =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createUser(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IUser | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createUser as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createUser as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createUser with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateUserRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateUserRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createUser = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.createUser(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createUser as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createUser as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createUser with closed client', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateUserRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateUserRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.createUser(request), expectedError);
+    });
+  });
+
+  describe('batchCreateUsers', () => {
+    it('invokes batchCreateUsers without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateUsersResponse(),
+      );
+      client.innerApiCalls.batchCreateUsers = stubSimpleCall(expectedResponse);
+      const [response] = await client.batchCreateUsers(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchCreateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchCreateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateUsers without error using callback', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateUsersResponse(),
+      );
+      client.innerApiCalls.batchCreateUsers =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchCreateUsers(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchCreateUsersResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchCreateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchCreateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateUsers with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchCreateUsers = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchCreateUsers(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchCreateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchCreateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateUsers with closed client', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchCreateUsers(request), expectedError);
+    });
+  });
+
+  describe('batchActivateUsers', () => {
+    it('invokes batchActivateUsers without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateUsersResponse(),
+      );
+      client.innerApiCalls.batchActivateUsers =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchActivateUsers(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchActivateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchActivateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchActivateUsers without error using callback', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateUsersResponse(),
+      );
+      client.innerApiCalls.batchActivateUsers =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchActivateUsers(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchActivateUsersResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchActivateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchActivateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchActivateUsers with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchActivateUsers = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchActivateUsers(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchActivateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchActivateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchActivateUsers with closed client', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchActivateUsers(request), expectedError);
+    });
+  });
+
+  describe('batchDeactivateUsers', () => {
+    it('invokes batchDeactivateUsers without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeactivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeactivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeactivateUsersResponse(),
+      );
+      client.innerApiCalls.batchDeactivateUsers =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchDeactivateUsers(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchDeactivateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchDeactivateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchDeactivateUsers without error using callback', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeactivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeactivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeactivateUsersResponse(),
+      );
+      client.innerApiCalls.batchDeactivateUsers =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchDeactivateUsers(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchDeactivateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchDeactivateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchDeactivateUsers with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeactivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeactivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchDeactivateUsers = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchDeactivateUsers(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchDeactivateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchDeactivateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchDeactivateUsers with closed client', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeactivateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeactivateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchDeactivateUsers(request), expectedError);
+    });
+  });
+
+  describe('updateUser', () => {
+    it('invokes updateUser without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateUserRequest(),
+      );
+      request.user ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateUserRequest',
+        ['user', 'name'],
+      );
+      request.user.name = defaultValue1;
+      const expectedHeaderRequestParams = `user.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.User(),
+      );
+      client.innerApiCalls.updateUser = stubSimpleCall(expectedResponse);
+      const [response] = await client.updateUser(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateUser as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateUser as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateUser without error using callback', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateUserRequest(),
+      );
+      request.user ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateUserRequest',
+        ['user', 'name'],
+      );
+      request.user.name = defaultValue1;
+      const expectedHeaderRequestParams = `user.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.User(),
+      );
+      client.innerApiCalls.updateUser =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateUser(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IUser | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateUser as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateUser as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateUser with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateUserRequest(),
+      );
+      request.user ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateUserRequest',
+        ['user', 'name'],
+      );
+      request.user.name = defaultValue1;
+      const expectedHeaderRequestParams = `user.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateUser = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateUser(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateUser as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateUser as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateUser with closed client', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateUserRequest(),
+      );
+      request.user ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateUserRequest',
+        ['user', 'name'],
+      );
+      request.user.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.updateUser(request), expectedError);
+    });
+  });
+
+  describe('batchUpdateUsers', () => {
+    it('invokes batchUpdateUsers without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateUsersResponse(),
+      );
+      client.innerApiCalls.batchUpdateUsers = stubSimpleCall(expectedResponse);
+      const [response] = await client.batchUpdateUsers(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchUpdateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUpdateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUpdateUsers without error using callback', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateUsersResponse(),
+      );
+      client.innerApiCalls.batchUpdateUsers =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchUpdateUsers(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchUpdateUsersResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchUpdateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUpdateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUpdateUsers with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchUpdateUsers = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchUpdateUsers(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchUpdateUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUpdateUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUpdateUsers with closed client', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchUpdateUsers(request), expectedError);
+    });
+  });
+
+  describe('listUsers', () => {
+    it('invokes listUsers without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.ListUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.ListUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+      ];
+      client.innerApiCalls.listUsers = stubSimpleCall(expectedResponse);
+      const [response] = await client.listUsers(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listUsers without error using callback', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.ListUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.ListUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+      ];
+      client.innerApiCalls.listUsers =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listUsers(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IUser[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listUsers with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.ListUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.ListUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listUsers = stubSimpleCall(undefined, expectedError);
+      await assert.rejects(client.listUsers(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listUsers as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listUsers as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listUsersStream without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.ListUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.ListUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+      ];
+      client.descriptors.page.listUsers.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listUsersStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.ads.admanager.v1.User[] = [];
+        stream.on('data', (response: protos.google.ads.admanager.v1.User) => {
+          responses.push(response);
+        });
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listUsers.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listUsers, request),
+      );
+      assert(
+        (client.descriptors.page.listUsers.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listUsersStream with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.ListUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.ListUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listUsers.createStream = stubPageStreamingCall(
+        undefined,
+        expectedError,
+      );
+      const stream = client.listUsersStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.ads.admanager.v1.User[] = [];
+        stream.on('data', (response: protos.google.ads.admanager.v1.User) => {
+          responses.push(response);
+        });
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listUsers.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listUsers, request),
+      );
+      assert(
+        (client.descriptors.page.listUsers.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listUsers without error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.ListUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.ListUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+        generateSampleMessage(new protos.google.ads.admanager.v1.User()),
+      ];
+      client.descriptors.page.listUsers.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.ads.admanager.v1.IUser[] = [];
+      const iterable = client.listUsersAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (client.descriptors.page.listUsers.asyncIterate as SinonStub).getCall(0)
+          .args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listUsers.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listUsers with error', async () => {
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.ListUsersRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.ListUsersRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listUsers.asyncIterate = stubAsyncIterationCall(
+        undefined,
+        expectedError,
+      );
+      const iterable = client.listUsersAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.ads.admanager.v1.IUser[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (client.descriptors.page.listUsers.asyncIterate as SinonStub).getCall(0)
+          .args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listUsers.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
   describe('Path templates', () => {
-    describe('adBreak', async () => {
-      const fakePath = '/rendered/path/adBreak';
+    describe('adCategory', async () => {
+      const fakePath = '/rendered/path/adCategory';
       const expectedParameters = {
         network_code: 'networkCodeValue',
-        asset_key: 'assetKeyValue',
-        ad_break: 'adBreakValue',
+        ad_category: 'adCategoryValue',
       };
       const client = new userserviceModule.v1.UserServiceClient({
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       });
       await client.initialize();
-      client.pathTemplates.adBreakPathTemplate.render = sinon
+      client.pathTemplates.adCategoryPathTemplate.render = sinon
         .stub()
         .returns(fakePath);
-      client.pathTemplates.adBreakPathTemplate.match = sinon
+      client.pathTemplates.adCategoryPathTemplate.match = sinon
         .stub()
         .returns(expectedParameters);
 
-      it('adBreakPath', () => {
-        const result = client.adBreakPath(
+      it('adCategoryPath', () => {
+        const result = client.adCategoryPath(
           'networkCodeValue',
-          'assetKeyValue',
-          'adBreakValue',
+          'adCategoryValue',
         );
         assert.strictEqual(result, fakePath);
         assert(
-          (client.pathTemplates.adBreakPathTemplate.render as SinonStub)
+          (client.pathTemplates.adCategoryPathTemplate.render as SinonStub)
             .getCall(-1)
             .calledWith(expectedParameters),
         );
       });
 
-      it('matchNetworkCodeFromAdBreakName', () => {
-        const result = client.matchNetworkCodeFromAdBreakName(fakePath);
+      it('matchNetworkCodeFromAdCategoryName', () => {
+        const result = client.matchNetworkCodeFromAdCategoryName(fakePath);
         assert.strictEqual(result, 'networkCodeValue');
         assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
+          (client.pathTemplates.adCategoryPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchAssetKeyFromAdBreakName', () => {
-        const result = client.matchAssetKeyFromAdBreakName(fakePath);
-        assert.strictEqual(result, 'assetKeyValue');
+      it('matchAdCategoryFromAdCategoryName', () => {
+        const result = client.matchAdCategoryFromAdCategoryName(fakePath);
+        assert.strictEqual(result, 'adCategoryValue');
         assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
+          (client.pathTemplates.adCategoryPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('adProduct', async () => {
+      const fakePath = '/rendered/path/adProduct';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        ad_product: 'adProductValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.adProductPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.adProductPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('adProductPath', () => {
+        const result = client.adProductPath(
+          'networkCodeValue',
+          'adProductValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.adProductPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAdProductName', () => {
+        const result = client.matchNetworkCodeFromAdProductName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.adProductPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchAdBreakFromAdBreakName', () => {
-        const result = client.matchAdBreakFromAdBreakName(fakePath);
-        assert.strictEqual(result, 'adBreakValue');
+      it('matchAdProductFromAdProductName', () => {
+        const result = client.matchAdProductFromAdProductName(fakePath);
+        assert.strictEqual(result, 'adProductValue');
         assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
+          (client.pathTemplates.adProductPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -676,6 +1871,71 @@ describe('v1.UserServiceClient', () => {
       });
     });
 
+    describe('allocationDeliveryProfile', async () => {
+      const fakePath = '/rendered/path/allocationDeliveryProfile';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        allocation_delivery_profile: 'allocationDeliveryProfileValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.allocationDeliveryProfilePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.allocationDeliveryProfilePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('allocationDeliveryProfilePath', () => {
+        const result = client.allocationDeliveryProfilePath(
+          'networkCodeValue',
+          'allocationDeliveryProfileValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.allocationDeliveryProfilePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAllocationDeliveryProfileName', () => {
+        const result =
+          client.matchNetworkCodeFromAllocationDeliveryProfileName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.allocationDeliveryProfilePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAllocationDeliveryProfileFromAllocationDeliveryProfileName', () => {
+        const result =
+          client.matchAllocationDeliveryProfileFromAllocationDeliveryProfileName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'allocationDeliveryProfileValue');
+        assert(
+          (
+            client.pathTemplates.allocationDeliveryProfilePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('application', async () => {
       const fakePath = '/rendered/path/application';
       const expectedParameters = {
@@ -722,6 +1982,55 @@ describe('v1.UserServiceClient', () => {
         assert.strictEqual(result, 'applicationValue');
         assert(
           (client.pathTemplates.applicationPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('asset', async () => {
+      const fakePath = '/rendered/path/asset';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        asset: 'assetValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.assetPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.assetPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('assetPath', () => {
+        const result = client.assetPath('networkCodeValue', 'assetValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.assetPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAssetName', () => {
+        const result = client.matchNetworkCodeFromAssetName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.assetPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAssetFromAssetName', () => {
+        const result = client.matchAssetFromAssetName(fakePath);
+        assert.strictEqual(result, 'assetValue');
+        assert(
+          (client.pathTemplates.assetPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -781,6 +2090,71 @@ describe('v1.UserServiceClient', () => {
       });
     });
 
+    describe('audienceSegmentCategory', async () => {
+      const fakePath = '/rendered/path/audienceSegmentCategory';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        audience_segment_category: 'audienceSegmentCategoryValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.audienceSegmentCategoryPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.audienceSegmentCategoryPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('audienceSegmentCategoryPath', () => {
+        const result = client.audienceSegmentCategoryPath(
+          'networkCodeValue',
+          'audienceSegmentCategoryValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.audienceSegmentCategoryPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAudienceSegmentCategoryName', () => {
+        const result =
+          client.matchNetworkCodeFromAudienceSegmentCategoryName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.audienceSegmentCategoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAudienceSegmentCategoryFromAudienceSegmentCategoryName', () => {
+        const result =
+          client.matchAudienceSegmentCategoryFromAudienceSegmentCategoryName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'audienceSegmentCategoryValue');
+        assert(
+          (
+            client.pathTemplates.audienceSegmentCategoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('bandwidthGroup', async () => {
       const fakePath = '/rendered/path/bandwidthGroup';
       const expectedParameters = {
@@ -828,6 +2202,55 @@ describe('v1.UserServiceClient', () => {
         assert.strictEqual(result, 'bandwidthGroupValue');
         assert(
           (client.pathTemplates.bandwidthGroupPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('bidder', async () => {
+      const fakePath = '/rendered/path/bidder';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        bidder: 'bidderValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.bidderPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.bidderPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('bidderPath', () => {
+        const result = client.bidderPath('networkCodeValue', 'bidderValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.bidderPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromBidderName', () => {
+        const result = client.matchNetworkCodeFromBidderName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.bidderPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchBidderFromBidderName', () => {
+        const result = client.matchBidderFromBidderName(fakePath);
+        assert.strictEqual(result, 'bidderValue');
+        assert(
+          (client.pathTemplates.bidderPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -1034,6 +2457,58 @@ describe('v1.UserServiceClient', () => {
         assert.strictEqual(result, 'cdnConfigValue');
         assert(
           (client.pathTemplates.cdnConfigPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('changeEvent', async () => {
+      const fakePath = '/rendered/path/changeEvent';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        change_event: 'changeEventValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.changeEventPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.changeEventPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('changeEventPath', () => {
+        const result = client.changeEventPath(
+          'networkCodeValue',
+          'changeEventValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.changeEventPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromChangeEventName', () => {
+        const result = client.matchNetworkCodeFromChangeEventName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.changeEventPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchChangeEventFromChangeEventName', () => {
+        const result = client.matchChangeEventFromChangeEventName(fakePath);
+        assert.strictEqual(result, 'changeEventValue');
+        assert(
+          (client.pathTemplates.changeEventPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -2309,6 +3784,184 @@ describe('v1.UserServiceClient', () => {
       });
     });
 
+    describe('exchangeAdvertiser', async () => {
+      const fakePath = '/rendered/path/exchangeAdvertiser';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        exchange_advertiser: 'exchangeAdvertiserValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.exchangeAdvertiserPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.exchangeAdvertiserPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('exchangeAdvertiserPath', () => {
+        const result = client.exchangeAdvertiserPath(
+          'networkCodeValue',
+          'exchangeAdvertiserValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromExchangeAdvertiserName', () => {
+        const result =
+          client.matchNetworkCodeFromExchangeAdvertiserName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchExchangeAdvertiserFromExchangeAdvertiserName', () => {
+        const result =
+          client.matchExchangeAdvertiserFromExchangeAdvertiserName(fakePath);
+        assert.strictEqual(result, 'exchangeAdvertiserValue');
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('exchangeBrand', async () => {
+      const fakePath = '/rendered/path/exchangeBrand';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        exchange_brand: 'exchangeBrandValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.exchangeBrandPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.exchangeBrandPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('exchangeBrandPath', () => {
+        const result = client.exchangeBrandPath(
+          'networkCodeValue',
+          'exchangeBrandValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromExchangeBrandName', () => {
+        const result = client.matchNetworkCodeFromExchangeBrandName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchExchangeBrandFromExchangeBrandName', () => {
+        const result = client.matchExchangeBrandFromExchangeBrandName(fakePath);
+        assert.strictEqual(result, 'exchangeBrandValue');
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('forecastAdjustment', async () => {
+      const fakePath = '/rendered/path/forecastAdjustment';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        forecast_adjustment: 'forecastAdjustmentValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.forecastAdjustmentPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.forecastAdjustmentPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('forecastAdjustmentPath', () => {
+        const result = client.forecastAdjustmentPath(
+          'networkCodeValue',
+          'forecastAdjustmentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.forecastAdjustmentPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromForecastAdjustmentName', () => {
+        const result =
+          client.matchNetworkCodeFromForecastAdjustmentName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.forecastAdjustmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchForecastAdjustmentFromForecastAdjustmentName', () => {
+        const result =
+          client.matchForecastAdjustmentFromForecastAdjustmentName(fakePath);
+        assert.strictEqual(result, 'forecastAdjustmentValue');
+        assert(
+          (
+            client.pathTemplates.forecastAdjustmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('geoTarget', async () => {
       const fakePath = '/rendered/path/geoTarget';
       const expectedParameters = {
@@ -2355,6 +4008,58 @@ describe('v1.UserServiceClient', () => {
         assert.strictEqual(result, 'geoTargetValue');
         assert(
           (client.pathTemplates.geoTargetPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('inventoryUrl', async () => {
+      const fakePath = '/rendered/path/inventoryUrl';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        inventory_url: 'inventoryUrlValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.inventoryUrlPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.inventoryUrlPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('inventoryUrlPath', () => {
+        const result = client.inventoryUrlPath(
+          'networkCodeValue',
+          'inventoryUrlValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.inventoryUrlPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromInventoryUrlName', () => {
+        const result = client.matchNetworkCodeFromInventoryUrlName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.inventoryUrlPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInventoryUrlFromInventoryUrlName', () => {
+        const result = client.matchInventoryUrlFromInventoryUrlName(fakePath);
+        assert.strictEqual(result, 'inventoryUrlValue');
+        assert(
+          (client.pathTemplates.inventoryUrlPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -2459,6 +4164,141 @@ describe('v1.UserServiceClient', () => {
       });
     });
 
+    describe('lineItemCreativeAssociation', async () => {
+      const fakePath = '/rendered/path/lineItemCreativeAssociation';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        line_item: 'lineItemValue',
+        creative: 'creativeValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.lineItemCreativeAssociationPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.lineItemCreativeAssociationPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('lineItemCreativeAssociationPath', () => {
+        const result = client.lineItemCreativeAssociationPath(
+          'networkCodeValue',
+          'lineItemValue',
+          'creativeValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromLineItemCreativeAssociationName', () => {
+        const result =
+          client.matchNetworkCodeFromLineItemCreativeAssociationName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLineItemFromLineItemCreativeAssociationName', () => {
+        const result =
+          client.matchLineItemFromLineItemCreativeAssociationName(fakePath);
+        assert.strictEqual(result, 'lineItemValue');
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchCreativeFromLineItemCreativeAssociationName', () => {
+        const result =
+          client.matchCreativeFromLineItemCreativeAssociationName(fakePath);
+        assert.strictEqual(result, 'creativeValue');
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('lineItemTemplate', async () => {
+      const fakePath = '/rendered/path/lineItemTemplate';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        line_item_template: 'lineItemTemplateValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.lineItemTemplatePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.lineItemTemplatePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('lineItemTemplatePath', () => {
+        const result = client.lineItemTemplatePath(
+          'networkCodeValue',
+          'lineItemTemplateValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.lineItemTemplatePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromLineItemTemplateName', () => {
+        const result =
+          client.matchNetworkCodeFromLineItemTemplateName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.lineItemTemplatePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLineItemTemplateFromLineItemTemplateName', () => {
+        const result =
+          client.matchLineItemTemplateFromLineItemTemplateName(fakePath);
+        assert.strictEqual(result, 'lineItemTemplateValue');
+        assert(
+          (client.pathTemplates.lineItemTemplatePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('linkedDevice', async () => {
       const fakePath = '/rendered/path/linkedDevice';
       const expectedParameters = {
@@ -2557,59 +4397,6 @@ describe('v1.UserServiceClient', () => {
         assert.strictEqual(result, 'liveStreamValue');
         assert(
           (client.pathTemplates.liveStreamPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-    });
-
-    describe('liveStreamEvent', async () => {
-      const fakePath = '/rendered/path/liveStreamEvent';
-      const expectedParameters = {
-        network_code: 'networkCodeValue',
-        live_stream_event: 'liveStreamEventValue',
-      };
-      const client = new userserviceModule.v1.UserServiceClient({
-        credentials: {client_email: 'bogus', private_key: 'bogus'},
-        projectId: 'bogus',
-      });
-      await client.initialize();
-      client.pathTemplates.liveStreamEventPathTemplate.render = sinon
-        .stub()
-        .returns(fakePath);
-      client.pathTemplates.liveStreamEventPathTemplate.match = sinon
-        .stub()
-        .returns(expectedParameters);
-
-      it('liveStreamEventPath', () => {
-        const result = client.liveStreamEventPath(
-          'networkCodeValue',
-          'liveStreamEventValue',
-        );
-        assert.strictEqual(result, fakePath);
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.render as SinonStub)
-            .getCall(-1)
-            .calledWith(expectedParameters),
-        );
-      });
-
-      it('matchNetworkCodeFromLiveStreamEventName', () => {
-        const result = client.matchNetworkCodeFromLiveStreamEventName(fakePath);
-        assert.strictEqual(result, 'networkCodeValue');
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-
-      it('matchLiveStreamEventFromLiveStreamEventName', () => {
-        const result =
-          client.matchLiveStreamEventFromLiveStreamEventName(fakePath);
-        assert.strictEqual(result, 'liveStreamEventValue');
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -3143,6 +4930,58 @@ describe('v1.UserServiceClient', () => {
       });
     });
 
+    describe('pricingRule', async () => {
+      const fakePath = '/rendered/path/pricingRule';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        pricing_rule: 'pricingRuleValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.pricingRulePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.pricingRulePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('pricingRulePath', () => {
+        const result = client.pricingRulePath(
+          'networkCodeValue',
+          'pricingRuleValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromPricingRuleName', () => {
+        const result = client.matchNetworkCodeFromPricingRuleName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchPricingRuleFromPricingRuleName', () => {
+        const result = client.matchPricingRuleFromPricingRuleName(fakePath);
+        assert.strictEqual(result, 'pricingRuleValue');
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('privateAuction', async () => {
       const fakePath = '/rendered/path/privateAuction';
       const expectedParameters = {
@@ -3316,6 +5155,112 @@ describe('v1.UserServiceClient', () => {
             client.pathTemplates.programmaticBuyerPathTemplate
               .match as SinonStub
           )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('proposal', async () => {
+      const fakePath = '/rendered/path/proposal';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        proposal: 'proposalValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.proposalPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.proposalPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('proposalPath', () => {
+        const result = client.proposalPath('networkCodeValue', 'proposalValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.proposalPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromProposalName', () => {
+        const result = client.matchNetworkCodeFromProposalName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.proposalPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchProposalFromProposalName', () => {
+        const result = client.matchProposalFromProposalName(fakePath);
+        assert.strictEqual(result, 'proposalValue');
+        assert(
+          (client.pathTemplates.proposalPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('proposalLineItem', async () => {
+      const fakePath = '/rendered/path/proposalLineItem';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        proposal_line_item: 'proposalLineItemValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.proposalLineItemPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.proposalLineItemPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('proposalLineItemPath', () => {
+        const result = client.proposalLineItemPath(
+          'networkCodeValue',
+          'proposalLineItemValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.proposalLineItemPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromProposalLineItemName', () => {
+        const result =
+          client.matchNetworkCodeFromProposalLineItemName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.proposalLineItemPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchProposalLineItemFromProposalLineItemName', () => {
+        const result =
+          client.matchProposalLineItemFromProposalLineItemName(fakePath);
+        assert.strictEqual(result, 'proposalLineItemValue');
+        assert(
+          (client.pathTemplates.proposalLineItemPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -3856,6 +5801,71 @@ describe('v1.UserServiceClient', () => {
       });
     });
 
+    describe('trafficForecastSegment', async () => {
+      const fakePath = '/rendered/path/trafficForecastSegment';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        traffic_forecast_segment: 'trafficForecastSegmentValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.trafficForecastSegmentPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.trafficForecastSegmentPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('trafficForecastSegmentPath', () => {
+        const result = client.trafficForecastSegmentPath(
+          'networkCodeValue',
+          'trafficForecastSegmentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.trafficForecastSegmentPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromTrafficForecastSegmentName', () => {
+        const result =
+          client.matchNetworkCodeFromTrafficForecastSegmentName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.trafficForecastSegmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchTrafficForecastSegmentFromTrafficForecastSegmentName', () => {
+        const result =
+          client.matchTrafficForecastSegmentFromTrafficForecastSegmentName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'trafficForecastSegmentValue');
+        assert(
+          (
+            client.pathTemplates.trafficForecastSegmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('user', async () => {
       const fakePath = '/rendered/path/user';
       const expectedParameters = {
@@ -4014,6 +6024,110 @@ describe('v1.UserServiceClient', () => {
         assert.strictEqual(result, 'webPropertyValue');
         assert(
           (client.pathTemplates.webPropertyPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('yieldGroup', async () => {
+      const fakePath = '/rendered/path/yieldGroup';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        yield_group: 'yieldGroupValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.yieldGroupPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.yieldGroupPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('yieldGroupPath', () => {
+        const result = client.yieldGroupPath(
+          'networkCodeValue',
+          'yieldGroupValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.yieldGroupPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromYieldGroupName', () => {
+        const result = client.matchNetworkCodeFromYieldGroupName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.yieldGroupPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchYieldGroupFromYieldGroupName', () => {
+        const result = client.matchYieldGroupFromYieldGroupName(fakePath);
+        assert.strictEqual(result, 'yieldGroupValue');
+        assert(
+          (client.pathTemplates.yieldGroupPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('yieldPartner', async () => {
+      const fakePath = '/rendered/path/yieldPartner';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        yield_partner: 'yieldPartnerValue',
+      };
+      const client = new userserviceModule.v1.UserServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.yieldPartnerPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.yieldPartnerPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('yieldPartnerPath', () => {
+        const result = client.yieldPartnerPath(
+          'networkCodeValue',
+          'yieldPartnerValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.yieldPartnerPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromYieldPartnerName', () => {
+        const result = client.matchNetworkCodeFromYieldPartnerName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.yieldPartnerPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchYieldPartnerFromYieldPartnerName', () => {
+        const result = client.matchYieldPartnerFromYieldPartnerName(fakePath);
+        assert.strictEqual(result, 'yieldPartnerValue');
+        assert(
+          (client.pathTemplates.yieldPartnerPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

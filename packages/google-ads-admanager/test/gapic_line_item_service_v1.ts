@@ -462,6 +462,1634 @@ describe('v1.LineItemServiceClient', () => {
     });
   });
 
+  describe('createLineItem', () => {
+    it('invokes createLineItem without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateLineItemRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateLineItemRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.LineItem(),
+      );
+      client.innerApiCalls.createLineItem = stubSimpleCall(expectedResponse);
+      const [response] = await client.createLineItem(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createLineItem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createLineItem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createLineItem without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateLineItemRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateLineItemRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.LineItem(),
+      );
+      client.innerApiCalls.createLineItem =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createLineItem(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.ILineItem | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createLineItem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createLineItem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createLineItem with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateLineItemRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateLineItemRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createLineItem = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.createLineItem(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createLineItem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createLineItem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createLineItem with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.CreateLineItemRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.CreateLineItemRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.createLineItem(request), expectedError);
+    });
+  });
+
+  describe('batchCreateLineItems', () => {
+    it('invokes batchCreateLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateLineItemsResponse(),
+      );
+      client.innerApiCalls.batchCreateLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchCreateLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchCreateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchCreateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateLineItemsResponse(),
+      );
+      client.innerApiCalls.batchCreateLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchCreateLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchCreateLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchCreateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchCreateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchCreateLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchCreateLineItems(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchCreateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchCreateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchCreateLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchCreateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchCreateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchCreateLineItems(request), expectedError);
+    });
+  });
+
+  describe('updateLineItem', () => {
+    it('invokes updateLineItem without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateLineItemRequest(),
+      );
+      request.lineItem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateLineItemRequest',
+        ['lineItem', 'name'],
+      );
+      request.lineItem.name = defaultValue1;
+      const expectedHeaderRequestParams = `line_item.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.LineItem(),
+      );
+      client.innerApiCalls.updateLineItem = stubSimpleCall(expectedResponse);
+      const [response] = await client.updateLineItem(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateLineItem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateLineItem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateLineItem without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateLineItemRequest(),
+      );
+      request.lineItem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateLineItemRequest',
+        ['lineItem', 'name'],
+      );
+      request.lineItem.name = defaultValue1;
+      const expectedHeaderRequestParams = `line_item.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.LineItem(),
+      );
+      client.innerApiCalls.updateLineItem =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateLineItem(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.ILineItem | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateLineItem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateLineItem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateLineItem with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateLineItemRequest(),
+      );
+      request.lineItem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateLineItemRequest',
+        ['lineItem', 'name'],
+      );
+      request.lineItem.name = defaultValue1;
+      const expectedHeaderRequestParams = `line_item.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateLineItem = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateLineItem(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateLineItem as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateLineItem as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateLineItem with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.UpdateLineItemRequest(),
+      );
+      request.lineItem ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.UpdateLineItemRequest',
+        ['lineItem', 'name'],
+      );
+      request.lineItem.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.updateLineItem(request), expectedError);
+    });
+  });
+
+  describe('batchUpdateLineItems', () => {
+    it('invokes batchUpdateLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateLineItemsResponse(),
+      );
+      client.innerApiCalls.batchUpdateLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchUpdateLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchUpdateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUpdateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUpdateLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateLineItemsResponse(),
+      );
+      client.innerApiCalls.batchUpdateLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchUpdateLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchUpdateLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchUpdateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUpdateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUpdateLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchUpdateLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchUpdateLineItems(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchUpdateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUpdateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUpdateLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUpdateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUpdateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchUpdateLineItems(request), expectedError);
+    });
+  });
+
+  describe('batchActivateLineItems', () => {
+    it('invokes batchActivateLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateLineItemsResponse(),
+      );
+      client.innerApiCalls.batchActivateLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchActivateLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchActivateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchActivateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchActivateLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateLineItemsResponse(),
+      );
+      client.innerApiCalls.batchActivateLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchActivateLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchActivateLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchActivateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchActivateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchActivateLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchActivateLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.batchActivateLineItems(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.batchActivateLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchActivateLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchActivateLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchActivateLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchActivateLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.batchActivateLineItems(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('batchPauseLineItems', () => {
+    it('invokes batchPauseLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchPauseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchPauseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchPauseLineItemsResponse(),
+      );
+      client.innerApiCalls.batchPauseLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchPauseLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchPauseLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchPauseLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchPauseLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchPauseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchPauseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchPauseLineItemsResponse(),
+      );
+      client.innerApiCalls.batchPauseLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchPauseLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchPauseLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchPauseLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchPauseLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchPauseLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchPauseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchPauseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchPauseLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchPauseLineItems(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchPauseLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchPauseLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchPauseLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchPauseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchPauseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchPauseLineItems(request), expectedError);
+    });
+  });
+
+  describe('batchResumeLineItems', () => {
+    it('invokes batchResumeLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchResumeLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchResumeLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchResumeLineItemsResponse(),
+      );
+      client.innerApiCalls.batchResumeLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchResumeLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchResumeLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchResumeLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchResumeLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchResumeLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchResumeLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchResumeLineItemsResponse(),
+      );
+      client.innerApiCalls.batchResumeLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchResumeLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchResumeLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchResumeLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchResumeLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchResumeLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchResumeLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchResumeLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchResumeLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchResumeLineItems(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchResumeLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchResumeLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchResumeLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchResumeLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchResumeLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchResumeLineItems(request), expectedError);
+    });
+  });
+
+  describe('batchDeleteLineItems', () => {
+    it('invokes batchDeleteLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeleteLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeleteLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.batchDeleteLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchDeleteLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchDeleteLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchDeleteLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchDeleteLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeleteLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeleteLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.batchDeleteLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchDeleteLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.protobuf.IEmpty | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchDeleteLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchDeleteLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchDeleteLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeleteLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeleteLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchDeleteLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.batchDeleteLineItems(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.batchDeleteLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchDeleteLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchDeleteLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchDeleteLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchDeleteLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.batchDeleteLineItems(request), expectedError);
+    });
+  });
+
+  describe('batchReserveLineItems', () => {
+    it('invokes batchReserveLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReserveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReserveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReserveLineItemsResponse(),
+      );
+      client.innerApiCalls.batchReserveLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchReserveLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchReserveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchReserveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchReserveLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReserveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReserveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReserveLineItemsResponse(),
+      );
+      client.innerApiCalls.batchReserveLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchReserveLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchReserveLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchReserveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchReserveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchReserveLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReserveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReserveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchReserveLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.batchReserveLineItems(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.batchReserveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchReserveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchReserveLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReserveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReserveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.batchReserveLineItems(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('batchReleaseLineItems', () => {
+    it('invokes batchReleaseLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReleaseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReleaseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReleaseLineItemsResponse(),
+      );
+      client.innerApiCalls.batchReleaseLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchReleaseLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchReleaseLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchReleaseLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchReleaseLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReleaseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReleaseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReleaseLineItemsResponse(),
+      );
+      client.innerApiCalls.batchReleaseLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchReleaseLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchReleaseLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchReleaseLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchReleaseLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchReleaseLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReleaseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReleaseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchReleaseLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.batchReleaseLineItems(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.batchReleaseLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchReleaseLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchReleaseLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchReleaseLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchReleaseLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.batchReleaseLineItems(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('batchArchiveLineItems', () => {
+    it('invokes batchArchiveLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchArchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchArchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchArchiveLineItemsResponse(),
+      );
+      client.innerApiCalls.batchArchiveLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchArchiveLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchArchiveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchArchiveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchArchiveLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchArchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchArchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchArchiveLineItemsResponse(),
+      );
+      client.innerApiCalls.batchArchiveLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchArchiveLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchArchiveLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchArchiveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchArchiveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchArchiveLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchArchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchArchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchArchiveLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.batchArchiveLineItems(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.batchArchiveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchArchiveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchArchiveLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchArchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchArchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.batchArchiveLineItems(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('batchUnarchiveLineItems', () => {
+    it('invokes batchUnarchiveLineItems without error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUnarchiveLineItemsResponse(),
+      );
+      client.innerApiCalls.batchUnarchiveLineItems =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.batchUnarchiveLineItems(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchUnarchiveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUnarchiveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUnarchiveLineItems without error using callback', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUnarchiveLineItemsResponse(),
+      );
+      client.innerApiCalls.batchUnarchiveLineItems =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.batchUnarchiveLineItems(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.ads.admanager.v1.IBatchUnarchiveLineItemsResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.batchUnarchiveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUnarchiveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUnarchiveLineItems with error', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.batchUnarchiveLineItems = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.batchUnarchiveLineItems(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.batchUnarchiveLineItems as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.batchUnarchiveLineItems as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes batchUnarchiveLineItems with closed client', async () => {
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        auth: googleAuth,
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.ads.admanager.v1.BatchUnarchiveLineItemsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.batchUnarchiveLineItems(request),
+        expectedError,
+      );
+    });
+  });
+
   describe('listLineItems', () => {
     it('invokes listLineItems without error', async () => {
       const client = new lineitemserviceModule.v1.LineItemServiceClient({
@@ -764,64 +2392,104 @@ describe('v1.LineItemServiceClient', () => {
   });
 
   describe('Path templates', () => {
-    describe('adBreak', async () => {
-      const fakePath = '/rendered/path/adBreak';
+    describe('adCategory', async () => {
+      const fakePath = '/rendered/path/adCategory';
       const expectedParameters = {
         network_code: 'networkCodeValue',
-        asset_key: 'assetKeyValue',
-        ad_break: 'adBreakValue',
+        ad_category: 'adCategoryValue',
       };
       const client = new lineitemserviceModule.v1.LineItemServiceClient({
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       });
       await client.initialize();
-      client.pathTemplates.adBreakPathTemplate.render = sinon
+      client.pathTemplates.adCategoryPathTemplate.render = sinon
         .stub()
         .returns(fakePath);
-      client.pathTemplates.adBreakPathTemplate.match = sinon
+      client.pathTemplates.adCategoryPathTemplate.match = sinon
         .stub()
         .returns(expectedParameters);
 
-      it('adBreakPath', () => {
-        const result = client.adBreakPath(
+      it('adCategoryPath', () => {
+        const result = client.adCategoryPath(
           'networkCodeValue',
-          'assetKeyValue',
-          'adBreakValue',
+          'adCategoryValue',
         );
         assert.strictEqual(result, fakePath);
         assert(
-          (client.pathTemplates.adBreakPathTemplate.render as SinonStub)
+          (client.pathTemplates.adCategoryPathTemplate.render as SinonStub)
             .getCall(-1)
             .calledWith(expectedParameters),
         );
       });
 
-      it('matchNetworkCodeFromAdBreakName', () => {
-        const result = client.matchNetworkCodeFromAdBreakName(fakePath);
+      it('matchNetworkCodeFromAdCategoryName', () => {
+        const result = client.matchNetworkCodeFromAdCategoryName(fakePath);
         assert.strictEqual(result, 'networkCodeValue');
         assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
+          (client.pathTemplates.adCategoryPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchAssetKeyFromAdBreakName', () => {
-        const result = client.matchAssetKeyFromAdBreakName(fakePath);
-        assert.strictEqual(result, 'assetKeyValue');
+      it('matchAdCategoryFromAdCategoryName', () => {
+        const result = client.matchAdCategoryFromAdCategoryName(fakePath);
+        assert.strictEqual(result, 'adCategoryValue');
         assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
+          (client.pathTemplates.adCategoryPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('adProduct', async () => {
+      const fakePath = '/rendered/path/adProduct';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        ad_product: 'adProductValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.adProductPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.adProductPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('adProductPath', () => {
+        const result = client.adProductPath(
+          'networkCodeValue',
+          'adProductValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.adProductPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAdProductName', () => {
+        const result = client.matchNetworkCodeFromAdProductName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.adProductPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
       });
 
-      it('matchAdBreakFromAdBreakName', () => {
-        const result = client.matchAdBreakFromAdBreakName(fakePath);
-        assert.strictEqual(result, 'adBreakValue');
+      it('matchAdProductFromAdProductName', () => {
+        const result = client.matchAdProductFromAdProductName(fakePath);
+        assert.strictEqual(result, 'adProductValue');
         assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
+          (client.pathTemplates.adProductPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -1045,6 +2713,71 @@ describe('v1.LineItemServiceClient', () => {
       });
     });
 
+    describe('allocationDeliveryProfile', async () => {
+      const fakePath = '/rendered/path/allocationDeliveryProfile';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        allocation_delivery_profile: 'allocationDeliveryProfileValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.allocationDeliveryProfilePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.allocationDeliveryProfilePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('allocationDeliveryProfilePath', () => {
+        const result = client.allocationDeliveryProfilePath(
+          'networkCodeValue',
+          'allocationDeliveryProfileValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.allocationDeliveryProfilePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAllocationDeliveryProfileName', () => {
+        const result =
+          client.matchNetworkCodeFromAllocationDeliveryProfileName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.allocationDeliveryProfilePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAllocationDeliveryProfileFromAllocationDeliveryProfileName', () => {
+        const result =
+          client.matchAllocationDeliveryProfileFromAllocationDeliveryProfileName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'allocationDeliveryProfileValue');
+        assert(
+          (
+            client.pathTemplates.allocationDeliveryProfilePathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('application', async () => {
       const fakePath = '/rendered/path/application';
       const expectedParameters = {
@@ -1091,6 +2824,55 @@ describe('v1.LineItemServiceClient', () => {
         assert.strictEqual(result, 'applicationValue');
         assert(
           (client.pathTemplates.applicationPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('asset', async () => {
+      const fakePath = '/rendered/path/asset';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        asset: 'assetValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.assetPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.assetPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('assetPath', () => {
+        const result = client.assetPath('networkCodeValue', 'assetValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.assetPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAssetName', () => {
+        const result = client.matchNetworkCodeFromAssetName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.assetPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAssetFromAssetName', () => {
+        const result = client.matchAssetFromAssetName(fakePath);
+        assert.strictEqual(result, 'assetValue');
+        assert(
+          (client.pathTemplates.assetPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -1150,6 +2932,71 @@ describe('v1.LineItemServiceClient', () => {
       });
     });
 
+    describe('audienceSegmentCategory', async () => {
+      const fakePath = '/rendered/path/audienceSegmentCategory';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        audience_segment_category: 'audienceSegmentCategoryValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.audienceSegmentCategoryPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.audienceSegmentCategoryPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('audienceSegmentCategoryPath', () => {
+        const result = client.audienceSegmentCategoryPath(
+          'networkCodeValue',
+          'audienceSegmentCategoryValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.audienceSegmentCategoryPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAudienceSegmentCategoryName', () => {
+        const result =
+          client.matchNetworkCodeFromAudienceSegmentCategoryName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.audienceSegmentCategoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAudienceSegmentCategoryFromAudienceSegmentCategoryName', () => {
+        const result =
+          client.matchAudienceSegmentCategoryFromAudienceSegmentCategoryName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'audienceSegmentCategoryValue');
+        assert(
+          (
+            client.pathTemplates.audienceSegmentCategoryPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('bandwidthGroup', async () => {
       const fakePath = '/rendered/path/bandwidthGroup';
       const expectedParameters = {
@@ -1197,6 +3044,55 @@ describe('v1.LineItemServiceClient', () => {
         assert.strictEqual(result, 'bandwidthGroupValue');
         assert(
           (client.pathTemplates.bandwidthGroupPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('bidder', async () => {
+      const fakePath = '/rendered/path/bidder';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        bidder: 'bidderValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.bidderPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.bidderPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('bidderPath', () => {
+        const result = client.bidderPath('networkCodeValue', 'bidderValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.bidderPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromBidderName', () => {
+        const result = client.matchNetworkCodeFromBidderName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.bidderPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchBidderFromBidderName', () => {
+        const result = client.matchBidderFromBidderName(fakePath);
+        assert.strictEqual(result, 'bidderValue');
+        assert(
+          (client.pathTemplates.bidderPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -1403,6 +3299,58 @@ describe('v1.LineItemServiceClient', () => {
         assert.strictEqual(result, 'cdnConfigValue');
         assert(
           (client.pathTemplates.cdnConfigPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('changeEvent', async () => {
+      const fakePath = '/rendered/path/changeEvent';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        change_event: 'changeEventValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.changeEventPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.changeEventPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('changeEventPath', () => {
+        const result = client.changeEventPath(
+          'networkCodeValue',
+          'changeEventValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.changeEventPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromChangeEventName', () => {
+        const result = client.matchNetworkCodeFromChangeEventName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.changeEventPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchChangeEventFromChangeEventName', () => {
+        const result = client.matchChangeEventFromChangeEventName(fakePath);
+        assert.strictEqual(result, 'changeEventValue');
+        assert(
+          (client.pathTemplates.changeEventPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -2678,6 +4626,184 @@ describe('v1.LineItemServiceClient', () => {
       });
     });
 
+    describe('exchangeAdvertiser', async () => {
+      const fakePath = '/rendered/path/exchangeAdvertiser';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        exchange_advertiser: 'exchangeAdvertiserValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.exchangeAdvertiserPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.exchangeAdvertiserPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('exchangeAdvertiserPath', () => {
+        const result = client.exchangeAdvertiserPath(
+          'networkCodeValue',
+          'exchangeAdvertiserValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromExchangeAdvertiserName', () => {
+        const result =
+          client.matchNetworkCodeFromExchangeAdvertiserName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchExchangeAdvertiserFromExchangeAdvertiserName', () => {
+        const result =
+          client.matchExchangeAdvertiserFromExchangeAdvertiserName(fakePath);
+        assert.strictEqual(result, 'exchangeAdvertiserValue');
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('exchangeBrand', async () => {
+      const fakePath = '/rendered/path/exchangeBrand';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        exchange_brand: 'exchangeBrandValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.exchangeBrandPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.exchangeBrandPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('exchangeBrandPath', () => {
+        const result = client.exchangeBrandPath(
+          'networkCodeValue',
+          'exchangeBrandValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromExchangeBrandName', () => {
+        const result = client.matchNetworkCodeFromExchangeBrandName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchExchangeBrandFromExchangeBrandName', () => {
+        const result = client.matchExchangeBrandFromExchangeBrandName(fakePath);
+        assert.strictEqual(result, 'exchangeBrandValue');
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('forecastAdjustment', async () => {
+      const fakePath = '/rendered/path/forecastAdjustment';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        forecast_adjustment: 'forecastAdjustmentValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.forecastAdjustmentPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.forecastAdjustmentPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('forecastAdjustmentPath', () => {
+        const result = client.forecastAdjustmentPath(
+          'networkCodeValue',
+          'forecastAdjustmentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.forecastAdjustmentPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromForecastAdjustmentName', () => {
+        const result =
+          client.matchNetworkCodeFromForecastAdjustmentName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.forecastAdjustmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchForecastAdjustmentFromForecastAdjustmentName', () => {
+        const result =
+          client.matchForecastAdjustmentFromForecastAdjustmentName(fakePath);
+        assert.strictEqual(result, 'forecastAdjustmentValue');
+        assert(
+          (
+            client.pathTemplates.forecastAdjustmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('geoTarget', async () => {
       const fakePath = '/rendered/path/geoTarget';
       const expectedParameters = {
@@ -2724,6 +4850,58 @@ describe('v1.LineItemServiceClient', () => {
         assert.strictEqual(result, 'geoTargetValue');
         assert(
           (client.pathTemplates.geoTargetPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('inventoryUrl', async () => {
+      const fakePath = '/rendered/path/inventoryUrl';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        inventory_url: 'inventoryUrlValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.inventoryUrlPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.inventoryUrlPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('inventoryUrlPath', () => {
+        const result = client.inventoryUrlPath(
+          'networkCodeValue',
+          'inventoryUrlValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.inventoryUrlPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromInventoryUrlName', () => {
+        const result = client.matchNetworkCodeFromInventoryUrlName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.inventoryUrlPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchInventoryUrlFromInventoryUrlName', () => {
+        const result = client.matchInventoryUrlFromInventoryUrlName(fakePath);
+        assert.strictEqual(result, 'inventoryUrlValue');
+        assert(
+          (client.pathTemplates.inventoryUrlPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -2828,6 +5006,141 @@ describe('v1.LineItemServiceClient', () => {
       });
     });
 
+    describe('lineItemCreativeAssociation', async () => {
+      const fakePath = '/rendered/path/lineItemCreativeAssociation';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        line_item: 'lineItemValue',
+        creative: 'creativeValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.lineItemCreativeAssociationPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.lineItemCreativeAssociationPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('lineItemCreativeAssociationPath', () => {
+        const result = client.lineItemCreativeAssociationPath(
+          'networkCodeValue',
+          'lineItemValue',
+          'creativeValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromLineItemCreativeAssociationName', () => {
+        const result =
+          client.matchNetworkCodeFromLineItemCreativeAssociationName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLineItemFromLineItemCreativeAssociationName', () => {
+        const result =
+          client.matchLineItemFromLineItemCreativeAssociationName(fakePath);
+        assert.strictEqual(result, 'lineItemValue');
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchCreativeFromLineItemCreativeAssociationName', () => {
+        const result =
+          client.matchCreativeFromLineItemCreativeAssociationName(fakePath);
+        assert.strictEqual(result, 'creativeValue');
+        assert(
+          (
+            client.pathTemplates.lineItemCreativeAssociationPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('lineItemTemplate', async () => {
+      const fakePath = '/rendered/path/lineItemTemplate';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        line_item_template: 'lineItemTemplateValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.lineItemTemplatePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.lineItemTemplatePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('lineItemTemplatePath', () => {
+        const result = client.lineItemTemplatePath(
+          'networkCodeValue',
+          'lineItemTemplateValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.lineItemTemplatePathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromLineItemTemplateName', () => {
+        const result =
+          client.matchNetworkCodeFromLineItemTemplateName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.lineItemTemplatePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLineItemTemplateFromLineItemTemplateName', () => {
+        const result =
+          client.matchLineItemTemplateFromLineItemTemplateName(fakePath);
+        assert.strictEqual(result, 'lineItemTemplateValue');
+        assert(
+          (client.pathTemplates.lineItemTemplatePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('linkedDevice', async () => {
       const fakePath = '/rendered/path/linkedDevice';
       const expectedParameters = {
@@ -2926,59 +5239,6 @@ describe('v1.LineItemServiceClient', () => {
         assert.strictEqual(result, 'liveStreamValue');
         assert(
           (client.pathTemplates.liveStreamPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-    });
-
-    describe('liveStreamEvent', async () => {
-      const fakePath = '/rendered/path/liveStreamEvent';
-      const expectedParameters = {
-        network_code: 'networkCodeValue',
-        live_stream_event: 'liveStreamEventValue',
-      };
-      const client = new lineitemserviceModule.v1.LineItemServiceClient({
-        credentials: {client_email: 'bogus', private_key: 'bogus'},
-        projectId: 'bogus',
-      });
-      await client.initialize();
-      client.pathTemplates.liveStreamEventPathTemplate.render = sinon
-        .stub()
-        .returns(fakePath);
-      client.pathTemplates.liveStreamEventPathTemplate.match = sinon
-        .stub()
-        .returns(expectedParameters);
-
-      it('liveStreamEventPath', () => {
-        const result = client.liveStreamEventPath(
-          'networkCodeValue',
-          'liveStreamEventValue',
-        );
-        assert.strictEqual(result, fakePath);
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.render as SinonStub)
-            .getCall(-1)
-            .calledWith(expectedParameters),
-        );
-      });
-
-      it('matchNetworkCodeFromLiveStreamEventName', () => {
-        const result = client.matchNetworkCodeFromLiveStreamEventName(fakePath);
-        assert.strictEqual(result, 'networkCodeValue');
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-
-      it('matchLiveStreamEventFromLiveStreamEventName', () => {
-        const result =
-          client.matchLiveStreamEventFromLiveStreamEventName(fakePath);
-        assert.strictEqual(result, 'liveStreamEventValue');
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -3512,6 +5772,58 @@ describe('v1.LineItemServiceClient', () => {
       });
     });
 
+    describe('pricingRule', async () => {
+      const fakePath = '/rendered/path/pricingRule';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        pricing_rule: 'pricingRuleValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.pricingRulePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.pricingRulePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('pricingRulePath', () => {
+        const result = client.pricingRulePath(
+          'networkCodeValue',
+          'pricingRuleValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromPricingRuleName', () => {
+        const result = client.matchNetworkCodeFromPricingRuleName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchPricingRuleFromPricingRuleName', () => {
+        const result = client.matchPricingRuleFromPricingRuleName(fakePath);
+        assert.strictEqual(result, 'pricingRuleValue');
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('privateAuction', async () => {
       const fakePath = '/rendered/path/privateAuction';
       const expectedParameters = {
@@ -3685,6 +5997,112 @@ describe('v1.LineItemServiceClient', () => {
             client.pathTemplates.programmaticBuyerPathTemplate
               .match as SinonStub
           )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('proposal', async () => {
+      const fakePath = '/rendered/path/proposal';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        proposal: 'proposalValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.proposalPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.proposalPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('proposalPath', () => {
+        const result = client.proposalPath('networkCodeValue', 'proposalValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.proposalPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromProposalName', () => {
+        const result = client.matchNetworkCodeFromProposalName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.proposalPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchProposalFromProposalName', () => {
+        const result = client.matchProposalFromProposalName(fakePath);
+        assert.strictEqual(result, 'proposalValue');
+        assert(
+          (client.pathTemplates.proposalPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('proposalLineItem', async () => {
+      const fakePath = '/rendered/path/proposalLineItem';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        proposal_line_item: 'proposalLineItemValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.proposalLineItemPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.proposalLineItemPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('proposalLineItemPath', () => {
+        const result = client.proposalLineItemPath(
+          'networkCodeValue',
+          'proposalLineItemValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.proposalLineItemPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromProposalLineItemName', () => {
+        const result =
+          client.matchNetworkCodeFromProposalLineItemName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.proposalLineItemPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchProposalLineItemFromProposalLineItemName', () => {
+        const result =
+          client.matchProposalLineItemFromProposalLineItemName(fakePath);
+        assert.strictEqual(result, 'proposalLineItemValue');
+        assert(
+          (client.pathTemplates.proposalLineItemPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -4225,6 +6643,71 @@ describe('v1.LineItemServiceClient', () => {
       });
     });
 
+    describe('trafficForecastSegment', async () => {
+      const fakePath = '/rendered/path/trafficForecastSegment';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        traffic_forecast_segment: 'trafficForecastSegmentValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.trafficForecastSegmentPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.trafficForecastSegmentPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('trafficForecastSegmentPath', () => {
+        const result = client.trafficForecastSegmentPath(
+          'networkCodeValue',
+          'trafficForecastSegmentValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.trafficForecastSegmentPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromTrafficForecastSegmentName', () => {
+        const result =
+          client.matchNetworkCodeFromTrafficForecastSegmentName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.trafficForecastSegmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchTrafficForecastSegmentFromTrafficForecastSegmentName', () => {
+        const result =
+          client.matchTrafficForecastSegmentFromTrafficForecastSegmentName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'trafficForecastSegmentValue');
+        assert(
+          (
+            client.pathTemplates.trafficForecastSegmentPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('user', async () => {
       const fakePath = '/rendered/path/user';
       const expectedParameters = {
@@ -4383,6 +6866,110 @@ describe('v1.LineItemServiceClient', () => {
         assert.strictEqual(result, 'webPropertyValue');
         assert(
           (client.pathTemplates.webPropertyPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('yieldGroup', async () => {
+      const fakePath = '/rendered/path/yieldGroup';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        yield_group: 'yieldGroupValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.yieldGroupPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.yieldGroupPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('yieldGroupPath', () => {
+        const result = client.yieldGroupPath(
+          'networkCodeValue',
+          'yieldGroupValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.yieldGroupPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromYieldGroupName', () => {
+        const result = client.matchNetworkCodeFromYieldGroupName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.yieldGroupPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchYieldGroupFromYieldGroupName', () => {
+        const result = client.matchYieldGroupFromYieldGroupName(fakePath);
+        assert.strictEqual(result, 'yieldGroupValue');
+        assert(
+          (client.pathTemplates.yieldGroupPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('yieldPartner', async () => {
+      const fakePath = '/rendered/path/yieldPartner';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        yield_partner: 'yieldPartnerValue',
+      };
+      const client = new lineitemserviceModule.v1.LineItemServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.yieldPartnerPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.yieldPartnerPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('yieldPartnerPath', () => {
+        const result = client.yieldPartnerPath(
+          'networkCodeValue',
+          'yieldPartnerValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.yieldPartnerPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromYieldPartnerName', () => {
+        const result = client.matchNetworkCodeFromYieldPartnerName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.yieldPartnerPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchYieldPartnerFromYieldPartnerName', () => {
+        const result = client.matchYieldPartnerFromYieldPartnerName(fakePath);
+        assert.strictEqual(result, 'yieldPartnerValue');
+        assert(
+          (client.pathTemplates.yieldPartnerPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
