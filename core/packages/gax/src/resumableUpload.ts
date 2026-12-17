@@ -454,6 +454,8 @@ export class ResumableUploadSession {
   private deadlineTimer: ReturnType<typeof setTimeout> | null = null;
   private stallTimer: ReturnType<typeof setTimeout> | null = null;
   private canceled_ = false;
+  private deadlineExceeded_ = false;
+  private setupComplete_ = false;
   private started_ = false;
   private done_ = false;
   private finishedPromise_: Promise<{}>;
@@ -528,6 +530,9 @@ export class ResumableUploadSession {
       Status.CANCELLED,
     );
     this.rejectFinished_(err);
+    if (!this.setupComplete_) {
+      this.finishedPromise_.catch(() => {});
+    }
   }
 
   /**
@@ -560,9 +565,14 @@ export class ResumableUploadSession {
     let finalResponse: {} | undefined;
 
     try {
+      const resumeUrl =
+        params.resumeUrl !== undefined
+          ? this.validateUrl(params.resumeUrl)
+          : undefined;
       await this.validateUniverseDomain();
-      if (params.resumeUrl !== undefined) {
-        const resumeUrl = this.validateUrl(params.resumeUrl);
+      this.assertActive();
+      this.assertDeadline();
+      if (resumeUrl !== undefined) {
         this.state_ = ResumableUploadState.RECOVERY;
         const queried = await this.queryOffset(resumeUrl);
         this.uploadUrl_ = resumeUrl;
@@ -599,6 +609,7 @@ export class ResumableUploadSession {
       throw err;
     }
 
+    this.setupComplete_ = true;
     if (finalResponse !== undefined) {
       this.state_ = ResumableUploadState.FINALIZING;
       this.done_ = true;
@@ -824,7 +835,7 @@ export class ResumableUploadSession {
       throw createGoogleError(
         `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${fromAuth}). ` +
           "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
-        Status.INVALID_ARGUMENT,
+        Status.UNAUTHENTICATED,
       );
     }
   }
@@ -975,8 +986,12 @@ export class ResumableUploadSession {
       this.activeAbortController?.abort();
       this.clearStallTimer();
       this.releaseActiveStream();
+      this.deadlineExceeded_ = true;
       this.done_ = true;
       this.rejectFinished_(this.deadlineError());
+      if (!this.setupComplete_) {
+        this.finishedPromise_.catch(() => {});
+      }
     }, this.globalDeadlineMs);
   }
 
@@ -1723,7 +1738,10 @@ export class ResumableUploadSession {
   }
 
   private assertDeadline(): void {
-    if (Date.now() - this.startTimeMs >= this.globalDeadlineMs) {
+    if (
+      this.deadlineExceeded_ ||
+      Date.now() - this.startTimeMs >= this.globalDeadlineMs
+    ) {
       throw this.deadlineError();
     }
   }

@@ -17,16 +17,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import assert from 'assert';
+import * as fs from 'fs';
 import {
   Compute,
   GoogleAuth,
   OAuth2Client,
   PassThroughClient,
 } from 'google-auth-library';
+import * as googleProtoFiles from 'google-proto-files';
 import {afterEach, describe, it} from 'mocha';
+import * as Module from 'module';
+import * as path from 'path';
 import * as protobuf from 'protobufjs';
 import {Readable} from 'stream';
 import * as sinon from 'sinon';
+import * as ts from 'typescript';
+import * as vm from 'vm';
 
 import * as gax from '../../src';
 import {createApiCall} from '../../src/createApiCall';
@@ -2191,22 +2197,22 @@ describe('resumable upload', () => {
         auth: new GoogleAuth({
           authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
         }),
-        universeDomain: 'tpc.example.com',
+        universeDomain: 'custom.example.com',
         expected:
-          /configured universe domain \(tpc\.example\.com\) does not match.*\(googleapis\.com\)/,
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
       },
       {
         auth: new GoogleAuth({
-          authClient: new OAuth2Client({universeDomain: 'tpc.example.com'}),
+          authClient: new OAuth2Client({universeDomain: 'custom.example.com'}),
         }),
         expected:
-          /configured universe domain \(googleapis\.com\) does not match.*\(tpc\.example\.com\)/,
+          /configured universe domain \(googleapis\.com\) does not match.*\(custom\.example\.com\)/,
       },
       {
-        auth: new OAuth2Client({universeDomain: 'tpc.example.com'}),
+        auth: new OAuth2Client({universeDomain: 'custom.example.com'}),
         universeDomain: 'googleapis.com',
         expected:
-          /configured universe domain \(googleapis\.com\) does not match.*\(tpc\.example\.com\)/,
+          /configured universe domain \(googleapis\.com\) does not match.*\(custom\.example\.com\)/,
       },
     ];
     for (const {auth, universeDomain, expected} of cases) {
@@ -2215,13 +2221,17 @@ describe('resumable upload', () => {
         buildContext(auth, {universeDomain}),
       );
       const finished = helper.finished();
-      await assert.rejects(helper.start(startParams()), expected);
-      await assert.rejects(finished, expected);
+      const isUniverseMismatch = (err: unknown) =>
+        err instanceof gax.GoogleError &&
+        err.code === Status.UNAUTHENTICATED &&
+        expected.test(err.message);
+      await assert.rejects(helper.start(startParams()), isUniverseMismatch);
+      await assert.rejects(finished, isUniverseMismatch);
       assert.strictEqual(reqStub.callCount, 0);
     }
 
     const okClients = [
-      new OAuth2Client({universeDomain: 'tpc.example.com'}),
+      new OAuth2Client({universeDomain: 'custom.example.com'}),
       new Compute(),
       new PassThroughClient(),
     ];
@@ -2241,10 +2251,114 @@ describe('resumable upload', () => {
         ) as any;
       });
       const helper = new gax.ResumableUploadSession(
-        buildContext(auth, {universeDomain: 'tpc.example.com'}),
+        buildContext(auth, {universeDomain: 'custom.example.com'}),
       );
       await helper.start(startParams());
       assert.deepStrictEqual(await helper.finished(), {name: 'ok'});
+    }
+  });
+
+  it('fails fast on invalid resumeUrl before fetching credentials', async () => {
+    const auth = new GoogleAuth({
+      authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+    });
+    const getClientSpy = sinon.spy(auth, 'getClient');
+    const getUniverseSpy = sinon.spy(auth, 'getUniverseDomain');
+    const reqStub = sinon.stub(auth, 'request');
+    const helper = new gax.ResumableUploadSession(buildContext(auth));
+    await assert.rejects(
+      helper.start({
+        uploadSource: bufferSource(Buffer.alloc(16)).source,
+        chunkSize: GRANULARITY,
+        resumeUrl: 'https://evil.com/upload/session-123',
+      }),
+      (err: unknown) =>
+        err instanceof gax.GoogleError && err.code === Status.INVALID_ARGUMENT,
+    );
+    assert.strictEqual(getClientSpy.callCount, 0);
+    assert.strictEqual(getUniverseSpy.callCount, 0);
+    assert.strictEqual(reqStub.callCount, 0);
+  });
+
+  it('aborts before start or query when cancelled or past deadline during universeDomain validation', async () => {
+    let unhandledCount = 0;
+    const onUnhandled = () => {
+      unhandledCount += 1;
+    };
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      for (const resumeUrl of [undefined, SESSION_URL]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        let resolveClient!: (client: OAuth2Client) => void;
+        let enteredGetClient!: () => void;
+        const entered = new Promise<void>(resolve => {
+          enteredGetClient = resolve;
+        });
+        const clientPromise = new Promise<OAuth2Client>(resolve => {
+          resolveClient = resolve;
+        });
+        sinon.stub(auth, 'getClient').callsFake(() => {
+          enteredGetClient();
+          return clientPromise;
+        });
+        const reqStub = sinon.stub(auth, 'request');
+        const helper = new gax.ResumableUploadSession(buildContext(auth));
+        const startPromise = helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+          resumeUrl,
+        });
+        await entered;
+        helper.cancel();
+        resolveClient(new OAuth2Client({universeDomain: 'googleapis.com'}));
+        await assert.rejects(
+          startPromise,
+          (err: unknown) =>
+            err instanceof gax.GoogleError && err.code === Status.CANCELLED,
+        );
+        await assert.rejects(
+          helper.finished(),
+          (err: unknown) =>
+            err instanceof gax.GoogleError && err.code === Status.CANCELLED,
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+      }
+
+      for (const resumeUrl of [undefined, SESSION_URL]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        const client = new OAuth2Client({universeDomain: 'googleapis.com'});
+        const delayedClient = sleep(40).then(() => client);
+        sinon.stub(auth, 'getClient').callsFake(() => delayedClient);
+        const reqStub = sinon.stub(auth, 'request');
+        const helper = new gax.ResumableUploadSession(buildContext(auth));
+        await assert.rejects(
+          helper.start({
+            uploadSource: bufferSource(Buffer.alloc(16)).source,
+            chunkSize: GRANULARITY,
+            globalDeadlineMs: 10,
+            resumeUrl,
+          }),
+          (err: unknown) =>
+            err instanceof gax.GoogleError &&
+            err.code === Status.DEADLINE_EXCEEDED,
+        );
+        await assert.rejects(
+          helper.finished(),
+          (err: unknown) =>
+            err instanceof gax.GoogleError &&
+            err.code === Status.DEADLINE_EXCEEDED,
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+      }
+
+      await sleep(10);
+      assert.strictEqual(unhandledCount, 0);
+    } finally {
+      process.removeListener('unhandledRejection', onUnhandled);
     }
   });
 
@@ -2448,36 +2562,282 @@ describe('resumable upload', () => {
     );
   });
 
-  it('rejects stub-gated resumable upload calls without unhandled rejections', async () => {
+  it('exercises generated fixture client auth sharing, initialize gating, and universeDomain forwarding', async () => {
+    const fixtureClientPath = fs.existsSync(
+      path.resolve(
+        __dirname,
+        '../showcase-resumable-upload/fixtures/src/v1beta1/resumable_upload_service_client.ts',
+      ),
+    )
+      ? path.resolve(
+          __dirname,
+          '../showcase-resumable-upload/fixtures/src/v1beta1/resumable_upload_service_client.ts',
+        )
+      : path.resolve(
+          __dirname,
+          '../../../test/showcase-resumable-upload/fixtures/src/v1beta1/resumable_upload_service_client.ts',
+        );
+    const fixtureRootDir = path.resolve(
+      path.dirname(fixtureClientPath),
+      '../..',
+    );
+    const protoRootDir = googleProtoFiles.getProtoPath('..');
+    const fixtureProtoRoot = new protobuf.Root();
+    const origResolvePath = fixtureProtoRoot.resolvePath;
+    fixtureProtoRoot.resolvePath = (origin, target) => {
+      if (path.isAbsolute(target) && fs.existsSync(target)) {
+        return target;
+      }
+      const localPath = path.join(fixtureRootDir, 'protos', target);
+      if (fs.existsSync(localPath)) {
+        return localPath;
+      }
+      const gpfPath = path.join(protoRootDir, target);
+      if (fs.existsSync(gpfPath)) {
+        return gpfPath;
+      }
+      return origResolvePath.call(fixtureProtoRoot, origin, target);
+    };
+    fixtureProtoRoot.loadSync(
+      path.join(
+        fixtureRootDir,
+        'protos/google/showcase/v1beta1/resumable_upload.proto',
+      ),
+    );
+    const fixtureJsonProtos = fixtureProtoRoot.toJSON();
+    const transpiled = ts.transpileModule(
+      fs.readFileSync(fixtureClientPath, 'utf8'),
+      {
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS,
+          target: ts.ScriptTarget.ES2022,
+          esModuleInterop: true,
+        },
+        fileName: fixtureClientPath,
+      },
+    );
+    const moduleObj: {exports: any} = {exports: {}};
+    const clientDir = path.dirname(fixtureClientPath);
+    const customRequire = (id: string) => {
+      if (id === 'google-gax') {
+        return gax;
+      }
+      if (id === '../../protos/protos.json') {
+        return fixtureJsonProtos;
+      }
+      if (id === '../../../package.json') {
+        return require(path.join(fixtureRootDir, 'package.json'));
+      }
+      if (id.startsWith('.')) {
+        return require(path.resolve(clientDir, id));
+      }
+      return require(id);
+    };
+    const compiled = vm.runInThisContext(Module.wrap(transpiled.outputText), {
+      filename: fixtureClientPath,
+    });
+    compiled(
+      moduleObj.exports,
+      customRequire,
+      moduleObj,
+      fixtureClientPath,
+      clientDir,
+    );
+    const GeneratedClient = moduleObj.exports.ResumableUploadServiceClient;
+
+    const stubSuccessfulUpload = (auth: GoogleAuth) =>
+      sinon.stub(auth, 'request').callsFake(async (opts: any) => {
+        if (commandOf(opts) === 'start') {
+          return resumableUploadResponse(200, {
+            'x-goog-upload-url': SESSION_URL,
+            'x-goog-upload-status': 'active',
+          }) as any;
+        }
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'fixture-ok', size: 16}),
+        ) as any;
+      });
+
+    // 1. Direct `this.auth` sharing in gRPC mode without allocating a separate fallback GrpcClient.
+    {
+      const fallbackGrpcSpy = sinon.spy(gax.fallback, 'GrpcClient');
+      const auth = new GoogleAuth({
+        authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+      });
+      const reqStub = stubSuccessfulUpload(auth);
+      const client = new GeneratedClient(
+        {
+          auth,
+          servicePath: 'example.com',
+          port: 443,
+          protocol: 'https',
+          fallback: false,
+        },
+        gax,
+      );
+      try {
+        assert.strictEqual(fallbackGrpcSpy.callCount, 0);
+        assert.strictEqual('_fallbackRest' in client, false);
+        assert.strictEqual(client.auth, auth);
+        const session = await client.uploadMedia({name: 'test'});
+        await session.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+        });
+        assert.deepStrictEqual(await session.finished(), {
+          name: 'fixture-ok',
+          size: '16',
+        });
+        assert.strictEqual(reqStub.callCount, 2);
+      } finally {
+        await client.close();
+        fallbackGrpcSpy.restore();
+      }
+    }
+
+    // 2. `await this.initialize()` & stub-gated rejection without unhandled rejections.
     let unhandledCount = 0;
     const onUnhandled = () => {
       unhandledCount += 1;
     };
     process.on('unhandledRejection', onUnhandled);
     try {
-      const rejectedStub = Promise.reject(
-        new Error('configured universe domain mismatch'),
-      );
-      const stubPromise = rejectedStub.then(() => gax.resumableUploadStub);
-      stubPromise.catch(() => {});
-      const gatedApiCall = createApiCall(
-        stubPromise,
-        new gax.CallSettings(),
-        new gax.ResumableUploadDescriptor('/resumable/upload'),
-        true,
-      );
-      await assert.rejects(rejectedStub, /configured universe domain mismatch/);
+      for (const fallback of [false, true]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        const reqStub = sinon.stub(auth, 'request');
+        const client = new GeneratedClient(
+          {
+            auth,
+            universeDomain: 'custom.example.com',
+            servicePath: 'example.com',
+            port: 443,
+            protocol: 'https',
+            fallback,
+          },
+          gax,
+        );
+        await assert.rejects(
+          client.uploadMedia({name: 'test'}),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+        await assert.rejects(
+          client.uploadMedia({name: 'test'}),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+
+        // Also verify pre-calling initialize() does not emit unhandled rejections.
+        const client2 = new GeneratedClient(
+          {
+            auth,
+            universeDomain: 'custom.example.com',
+            servicePath: 'example.com',
+            port: 443,
+            protocol: 'https',
+            fallback,
+          },
+          gax,
+        );
+        await assert.rejects(
+          client2.initialize(),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+        await sleep(10);
+        await assert.rejects(
+          client2.uploadMedia({name: 'test'}),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+      }
       await sleep(10);
       assert.strictEqual(unhandledCount, 0);
-      await assert.rejects(
-        gatedApiCall(
-          {name: 'test'},
-          {resumableUpload: buildContext(mockAuth(async () => ({}) as any))},
-        ) as Promise<any>,
-        /configured universe domain mismatch/,
-      );
     } finally {
       process.removeListener('unhandledRejection', onUnhandled);
+    }
+
+    // 3. `universeDomain` forwarding from generated client to ResumableUploadSession.
+    for (const fallback of [false, true]) {
+      const auth = new GoogleAuth({
+        authClient: new OAuth2Client({universeDomain: 'custom.example.com'}),
+      });
+      const getUniverseStub = sinon.stub(auth, 'getUniverseDomain');
+      getUniverseStub.onFirstCall().resolves('custom.example.com');
+      getUniverseStub.onSecondCall().resolves('other.example.com');
+      const reqStub = sinon.stub(auth, 'request');
+      const client = new GeneratedClient(
+        {
+          auth,
+          universeDomain: 'custom.example.com',
+          servicePath: 'example.com',
+          port: 443,
+          protocol: 'https',
+          fallback,
+        },
+        gax,
+      );
+      try {
+        const session = await client.uploadMedia({name: 'test'});
+        await assert.rejects(
+          session.start({
+            uploadSource: bufferSource(Buffer.alloc(16)).source,
+            chunkSize: GRANULARITY,
+          }),
+          (err: unknown) =>
+            err instanceof gax.GoogleError &&
+            err.code === Status.UNAUTHENTICATED &&
+            /configured universe domain \(custom\.example\.com\) does not match.*\(other\.example\.com\)/.test(
+              err.message,
+            ),
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+      } finally {
+        await client.close();
+      }
+    }
+
+    // 4. Empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var resolves via this._opts.universeDomain.
+    const prevUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+    try {
+      for (const fallback of [false, true]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        const reqStub = stubSuccessfulUpload(auth);
+        const client = new GeneratedClient(
+          {
+            auth,
+            servicePath: 'example.com',
+            port: 443,
+            protocol: 'https',
+            fallback,
+          },
+          gax,
+        );
+        try {
+          const session = await client.uploadMedia({name: 'test'});
+          await session.start({
+            uploadSource: bufferSource(Buffer.alloc(16)).source,
+            chunkSize: GRANULARITY,
+          });
+          assert.deepStrictEqual(await session.finished(), {
+            name: 'fixture-ok',
+            size: '16',
+          });
+          assert.strictEqual(reqStub.callCount, 2);
+        } finally {
+          await client.close();
+        }
+      }
+    } finally {
+      if (prevUniverseEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverseEnv;
+      }
     }
   });
 });
