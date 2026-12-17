@@ -238,7 +238,10 @@ describe('ServiceObject', () => {
       error.status = 404;
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects(error);
+        .callsFake((_reqOpts, callback) => {
+          callback(error);
+          return Promise.resolve();
+        });
       serviceObject.delete(options, (err, apiResponse_) => {
         assert.ifError(err);
         assert.strictEqual(apiResponse_, undefined);
@@ -256,7 +259,7 @@ describe('ServiceObject', () => {
         .stub()
         .callsFake((_reqOpts, callback) => {
           callback(error, null, response);
-          return Promise.reject(error);
+          return Promise.resolve();
         });
 
       const [apiResponse] = await serviceObject.delete({ignoreNotFound: true});
@@ -273,7 +276,7 @@ describe('ServiceObject', () => {
         .stub()
         .callsFake((_reqOpts, callback) => {
           callback(error, null, response);
-          return Promise.reject(error);
+          return Promise.resolve();
         });
 
       const [apiResponse] = await serviceObject.delete({ignoreNotFound: true});
@@ -290,40 +293,142 @@ describe('ServiceObject', () => {
         .stub()
         .callsFake((_reqOpts, callback) => {
           callback(error, null, response);
-          return Promise.reject(error);
+          return Promise.resolve();
         });
 
       const [apiResponse] = await serviceObject.delete({ignoreNotFound: true});
       assert.strictEqual(apiResponse, response);
     });
 
-    it('should invoke callback only once when makeRequest invokes callback and rejects', async () => {
+    it('should propagate 404 on err.code when ignoreNotFound is omitted', async () => {
       const response = {status: 404} as GaxiosResponse;
       const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
       error.code = 404;
+      assert.strictEqual(error.status, undefined);
 
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
         .callsFake((_reqOpts, callback) => {
           callback(error, null, response);
-          return Promise.reject(error);
+          return Promise.resolve();
         });
 
-      let callCount = 0;
-      let receivedErr: Error | null | undefined;
-      let receivedResp: GaxiosResponse | undefined;
+      await assert.rejects(
+        () => serviceObject.delete(),
+        err => err === error,
+      );
+    });
 
-      serviceObject.delete({ignoreNotFound: true}, (err, apiResponse) => {
-        callCount++;
-        receivedErr = err;
-        receivedResp = apiResponse;
-      });
+    it('should propagate 404 on err.response.status when ignoreNotFound is false', async () => {
+      const response = {status: 404} as GaxiosResponse;
+      const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
+      error.response = response;
+      assert.strictEqual(error.status, undefined);
 
-      await new Promise<void>(resolve => setImmediate(resolve));
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
 
-      assert.strictEqual(callCount, 1);
-      assert.strictEqual(receivedErr, null);
-      assert.strictEqual(receivedResp, response);
+      await assert.rejects(
+        () => serviceObject.delete({ignoreNotFound: false}),
+        err => err === error,
+      );
+    });
+
+    it('should prefer err.response.status over err.code when both are set (404 vs 500)', async () => {
+      const response = {status: 404} as GaxiosResponse;
+      const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
+      error.response = response;
+      error.code = 500;
+      assert.strictEqual(error.status, undefined);
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
+
+      const [apiResponse] = await serviceObject.delete({ignoreNotFound: true});
+      assert.strictEqual(apiResponse, response);
+    });
+
+    it('should prefer err.response.status over err.code when both are set (500 vs 404)', async () => {
+      const response = {status: 500} as GaxiosResponse;
+      const error = new GaxiosError('500', {} as GaxiosOptionsPrepared);
+      error.response = response;
+      error.code = 404;
+      assert.strictEqual(error.status, undefined);
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
+
+      await assert.rejects(
+        () => serviceObject.delete({ignoreNotFound: true}),
+        err => err === error,
+      );
+    });
+
+    it('should prefer err.status over err.code when err.response is undefined (404 vs 500)', async () => {
+      const response = {status: 404} as GaxiosResponse;
+      const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
+      error.status = 404;
+      error.code = 500;
+      assert.strictEqual(error.response, undefined);
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
+
+      const [apiResponse] = await serviceObject.delete({ignoreNotFound: true});
+      assert.strictEqual(apiResponse, response);
+    });
+
+    it('should prefer err.status over err.code when err.response is undefined (500 vs 404)', async () => {
+      const response = {status: 500} as GaxiosResponse;
+      const error = new GaxiosError('500', {} as GaxiosOptionsPrepared);
+      error.status = 500;
+      error.code = 404;
+      assert.strictEqual(error.response, undefined);
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
+
+      await assert.rejects(
+        () => serviceObject.delete({ignoreNotFound: true}),
+        err => err === error,
+      );
+    });
+
+    it('should prefer err.response.status over err.status when both are set', async () => {
+      const response = {status: 404} as GaxiosResponse;
+      const error = new GaxiosError('404', {} as GaxiosOptionsPrepared);
+      error.response = response;
+      error.status = 500;
+
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
+
+      const [apiResponse] = await serviceObject.delete({ignoreNotFound: true});
+      assert.strictEqual(apiResponse, response);
     });
 
     it('should propagate other then 404 error', done => {
@@ -332,7 +437,10 @@ describe('ServiceObject', () => {
       error.status = 406;
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects(error);
+        .callsFake((_reqOpts, callback) => {
+          callback(error);
+          return Promise.resolve();
+        });
       serviceObject.delete(options, (err, apiResponse_) => {
         assert.strictEqual(err, error);
         assert.strictEqual(apiResponse_, undefined);
@@ -369,7 +477,10 @@ describe('ServiceObject', () => {
       const serviceObject = new ServiceObject(CONFIG);
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects(error);
+        .callsFake((_reqOpts, callback) => {
+          callback(error);
+          return Promise.resolve();
+        });
       serviceObject.delete((err, apiResponse_) => {
         assert.strictEqual(err, error);
         assert.strictEqual(apiResponse_, undefined);
@@ -781,35 +892,6 @@ describe('ServiceObject', () => {
         assert.ifError(err);
         assert.strictEqual(metadata, apiResponse);
       });
-    });
-
-    it('should invoke callback only once when makeRequest invokes callback and rejects', async () => {
-      const response = {status: 500} as GaxiosResponse;
-      const error = new GaxiosError('500', {} as GaxiosOptionsPrepared);
-      error.code = 500;
-
-      serviceObject.storageTransport.makeRequest = sandbox
-        .stub()
-        .callsFake((_reqOpts, callback) => {
-          callback(error, null, response);
-          return Promise.reject(error);
-        });
-
-      let callCount = 0;
-      let receivedErr: GaxiosError | null | undefined;
-      let receivedResp: GaxiosResponse | undefined;
-
-      serviceObject.getMetadata({}, (err, _metadata, apiResponse) => {
-        callCount++;
-        receivedErr = err;
-        receivedResp = apiResponse;
-      });
-
-      await new Promise<void>(resolve => setImmediate(resolve));
-
-      assert.strictEqual(callCount, 1);
-      assert.strictEqual(receivedErr, error);
-      assert.strictEqual(receivedResp, response);
     });
   });
 

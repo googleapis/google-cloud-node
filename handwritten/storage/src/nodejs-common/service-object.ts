@@ -349,30 +349,14 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      let callbackCalled = false;
-      this.storageTransport
-        .makeRequest(req, (err, data, resp) => {
-          callbackCalled = true;
-          if (err) {
-            if (getErrorStatus(err) === 404 && ignoreNotFound) {
-              err = null;
-            }
+      void this.storageTransport.makeRequest(req, (err, data, resp) => {
+        if (err) {
+          if (getErrorStatus(err) === 404 && ignoreNotFound) {
+            err = null;
           }
-          callback(err, resp);
-        })
-        .catch((err: unknown) => {
-          if (callbackCalled) {
-            return;
-          }
-          if (err && typeof err === 'object') {
-            const errorWithStatus = err as ErrorWithStatus;
-            if (getErrorStatus(errorWithStatus) === 404 && ignoreNotFound) {
-              callback!(null, errorWithStatus.response);
-              return;
-            }
-          }
-          callback!(err as Error);
-        });
+        }
+        callback(err, resp);
+      });
       return;
     }
 
@@ -380,11 +364,8 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       .makeRequest(req)
       .then(resp => [resp] as [GaxiosResponse])
       .catch((err: unknown) => {
-        if (err && typeof err === 'object') {
-          const errorWithStatus = err as ErrorWithStatus;
-          if (getErrorStatus(errorWithStatus) === 404 && ignoreNotFound) {
-            return [errorWithStatus.response] as [GaxiosResponse];
-          }
+        if (ignoreNotFound && getErrorStatus(err) === 404) {
+          return [(err as ErrorWithStatus).response] as [GaxiosResponse];
         }
         throw err;
       });
@@ -544,20 +525,12 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      let callbackCalled = false;
-      this.storageTransport
-        .makeRequest<K>(req, (err, data, resp) => {
-          callbackCalled = true;
-          if (!err && data) {
-            this.metadata = data;
-          }
-          callback(err, data!, resp);
-        })
-        .catch((err: unknown) => {
-          if (!callbackCalled) {
-            callback!(err as GaxiosError);
-          }
-        });
+      void this.storageTransport.makeRequest<K>(req, (err, data, resp) => {
+        if (!err && data) {
+          this.metadata = data;
+        }
+        callback(err, data!, resp);
+      });
       return;
     }
 
