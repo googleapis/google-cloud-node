@@ -12,11 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {MetricExporter} from '@google-cloud/opentelemetry-cloud-monitoring-exporter';
 import {
   DataPoint,
   ExponentialHistogram,
   Histogram,
+  PushMetricExporter,
   ResourceMetrics,
 } from '@opentelemetry/sdk-metrics';
 import {ClientOptions, ServiceError} from 'google-gax';
@@ -239,10 +239,10 @@ export function metricsToRequest(exportArgs: ResourceMetrics) {
 }
 
 /**
- * A custom OpenTelemetry `MetricExporter` that sends metrics data to Google Cloud
+ * A custom OpenTelemetry `PushMetricExporter` that sends metrics data to Google Cloud
  * Monitoring.
  *
- * This class extends the base `MetricExporter` from `@google-cloud/opentelemetry-cloud-monitoring-exporter`
+ * This class implements `PushMetricExporter` from `@opentelemetry/sdk-metrics`
  * and handles the process of converting OpenTelemetry metrics data into the
  * format required by the Google Cloud Monitoring API. It uses the
  * `MetricServiceClient` to send the data to Google Cloud Monitoring's
@@ -283,17 +283,24 @@ export function metricsToRequest(exportArgs: ResourceMetrics) {
  *
  * @beta
  */
-export class CloudMonitoringExporter extends MetricExporter {
+export class CloudMonitoringExporter implements PushMetricExporter {
   private client: MetricServiceClient;
 
-  constructor(options: ClientOptions) {
-    super();
-    if (options && options.apiEndpoint) {
-      // We want the MetricServiceClient to always hit its default endpoint.
-      delete options.apiEndpoint;
-    }
-    this.client = new MetricServiceClient(options);
+  constructor(options: ClientOptions = {}) {
+    const clientOptions: ClientOptions = {...(options ?? {})};
+    // We want the MetricServiceClient to always hit its default endpoint.
+    delete clientOptions.apiEndpoint;
+    delete clientOptions.servicePath;
+    this.client = new MetricServiceClient(clientOptions);
   }
+
+  async shutdown(): Promise<void> {
+    if (typeof this.client?.close === 'function') {
+      await this.client.close();
+    }
+  }
+
+  async forceFlush(): Promise<void> {}
 
   async export(
     metrics: ResourceMetrics,

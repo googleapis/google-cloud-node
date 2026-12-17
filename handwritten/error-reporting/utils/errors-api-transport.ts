@@ -40,9 +40,6 @@ export interface GroupStatesResponse {
   timeRangeBegin: string;
 }
 
-/* @const {String} Base Error Reporting API */
-const API = 'https://clouderrorreporting.googleapis.com/v1beta1/projects';
-
 const ONE_HOUR_API = 'timeRange.period=PERIOD_1_HOUR';
 
 export class ErrorsApiTransport extends AuthClient {
@@ -59,7 +56,8 @@ export class ErrorsApiTransport extends AuthClient {
     const id = await this.getProjectId();
     const options = {
       uri: [
-        API,
+        this.baseUrl,
+        'projects',
         id,
         'groupStats?' +
           ONE_HOUR_API +

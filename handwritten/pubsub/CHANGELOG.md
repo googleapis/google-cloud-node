@@ -5,6 +5,28 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/pubsub?activeTab=versions
 
+## [6.5.2](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.5.1...pubsub-v6.5.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10140](https://github.com/googleapis/google-cloud-node/issues/10140)) ([cda9d99](https://github.com/googleapis/google-cloud-node/commit/cda9d99546d562cf1941163747e8011d793e2cb7))
+* **pubsub:** Delegate GoogleAuth creation to gax.GrpcClient ([#10039](https://github.com/googleapis/google-cloud-node/issues/10039)) ([a0f4c37](https://github.com/googleapis/google-cloud-node/commit/a0f4c374e9b7d765f35e5982de85dc915824b533))
+
+## [6.5.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.5.0...pubsub-v6.5.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **pubsub:** Keep TLS for custom and https:// endpoints ([#10072](https://github.com/googleapis/google-cloud-node/issues/10072)) ([ac844fe](https://github.com/googleapis/google-cloud-node/commit/ac844fe5fff2c2d802a76342da6581071226ba1b))
+
+## [6.5.0](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.4.1...pubsub-v6.5.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [6.4.1](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.4.0...pubsub-v6.4.1) (2026-11-09)
 
 

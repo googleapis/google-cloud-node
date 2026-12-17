@@ -8917,6 +8917,12 @@ export namespace google {
 
                     /** RestoreTableRequest backup */
                     backup?: (string|null);
+
+                    /** RestoreTableRequest table */
+                    table?: (google.bigtable.admin.v2.ITable|null);
+
+                    /** RestoreTableRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
                 }
 
                 /** Represents a RestoreTableRequest. */
@@ -8936,6 +8942,12 @@ export namespace google {
 
                     /** RestoreTableRequest backup. */
                     public backup?: (string|null);
+
+                    /** RestoreTableRequest table. */
+                    public table?: (google.bigtable.admin.v2.ITable|null);
+
+                    /** RestoreTableRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
 
                     /** RestoreTableRequest source. */
                     public source?: "backup";

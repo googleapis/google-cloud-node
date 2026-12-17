@@ -308,8 +308,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(protobufjs@8.8.0)
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       gts:
         specifier: ^6.0.2
         version: 6.0.2(typescript@5.6.2)
@@ -1242,8 +1242,8 @@ importers:
         specifier: ^7.26.8
         version: 7.27.7
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       google-proto-files:
         specifier: ^6.1.0
         version: 6.1.0
@@ -1563,8 +1563,8 @@ importers:
   handwritten/bigquery:
     dependencies:
       '@google-cloud/common':
-        specifier: ^8.2.2
-        version: 8.2.2
+        specifier: ^8.3.0
+        version: 8.3.0
       '@google-cloud/paginator':
         specifier: ^7.2.0
         version: 7.2.0
@@ -1696,8 +1696,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       long:
         specifier: ^5.2.0
         version: 5.3.2
@@ -1826,8 +1826,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       grpc-gcp:
         specifier: ^1.0.1
         version: 1.1.1
@@ -1953,8 +1953,8 @@ importers:
         specifier: ^8.2.2
         version: 8.2.2
       '@google-cloud/logging-min':
-        specifier: ^11.0.0
-        version: 11.2.2(encoding@0.1.13)
+        specifier: ^12.1.0
+        version: 12.1.0
       '@google-cloud/promisify':
         specifier: ^6.2.0
         version: 6.2.1
@@ -1985,9 +1985,6 @@ importers:
       pretty-ms:
         specifier: ^7.0.0
         version: 7.0.1
-      protobufjs:
-        specifier: ~7.5.5
-        version: 7.5.9
       semver:
         specifier: ^7.0.0
         version: 7.8.5
@@ -2089,8 +2086,8 @@ importers:
         specifier: ^3.0.2
         version: 3.0.2
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       is:
         specifier: ^3.3.0
         version: 3.3.2
@@ -2189,8 +2186,8 @@ importers:
   handwritten/error-reporting:
     dependencies:
       '@google-cloud/common':
-        specifier: ^8.2.2
-        version: 8.2.2
+        specifier: ^8.3.0
+        version: 8.3.0
       console-log-level:
         specifier: ^1.4.1
         version: 1.4.1
@@ -2286,8 +2283,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       protobufjs:
         specifier: ^7.5.3
         version: 7.5.9
@@ -2425,8 +2422,8 @@ importers:
   handwritten/google-cloud-dns:
     dependencies:
       '@google-cloud/common':
-        specifier: ^8.2.2
-        version: 8.2.2
+        specifier: ^8.3.0
+        version: 8.3.0
       '@google-cloud/paginator':
         specifier: ^7.2.0
         version: 7.2.0
@@ -2440,8 +2437,8 @@ importers:
         specifier: 0.2.10
         version: 0.2.10
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       lodash.groupby:
         specifier: ^4.6.0
         version: 4.6.0
@@ -2537,8 +2534,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       long:
         specifier: ^5.3.2
         version: 5.3.2
@@ -2791,9 +2788,6 @@ importers:
       pack-n-play:
         specifier: ^5.3.0
         version: 5.3.0
-      post-install-check:
-        specifier: ^0.0.1
-        version: 0.0.1
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -2837,8 +2831,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       google-logging-utils:
         specifier: ^2.1.0
         version: 2.1.0
@@ -3039,8 +3033,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.12.1
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
       grpc-gcp:
         specifier: ^1.0.1
         version: 1.1.1
@@ -3364,8 +3358,8 @@ importers:
   packages/google-ads-admanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3413,8 +3407,8 @@ importers:
   packages/google-ads-datamanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3462,8 +3456,8 @@ importers:
   packages/google-ai-generativelanguage:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3514,8 +3508,8 @@ importers:
         specifier: ^11.3.1
         version: 11.3.1
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
       server-destroy:
         specifier: ^1.0.1
         version: 1.0.1
@@ -3566,8 +3560,8 @@ importers:
   packages/google-analytics-data:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3615,8 +3609,8 @@ importers:
   packages/google-api-apikeys:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3664,8 +3658,8 @@ importers:
   packages/google-api-cloudquotas:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3713,8 +3707,8 @@ importers:
   packages/google-api-servicecontrol:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3762,8 +3756,8 @@ importers:
   packages/google-api-servicemanagement:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3811,8 +3805,8 @@ importers:
   packages/google-api-serviceusage:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3860,8 +3854,8 @@ importers:
   packages/google-appengine:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3909,8 +3903,8 @@ importers:
   packages/google-apps-events-subscriptions:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -3958,8 +3952,8 @@ importers:
   packages/google-apps-meet:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4007,8 +4001,8 @@ importers:
   packages/google-area120-tables:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4056,8 +4050,8 @@ importers:
   packages/google-chat:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4105,8 +4099,8 @@ importers:
   packages/google-cloud-accessapproval:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4154,8 +4148,8 @@ importers:
   packages/google-cloud-advisorynotifications:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4203,8 +4197,8 @@ importers:
   packages/google-cloud-agentidentity:
     dependencies:
       google-gax:
-        specifier: ^6.0.1
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4252,8 +4246,8 @@ importers:
   packages/google-cloud-agentregistry:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4301,8 +4295,8 @@ importers:
   packages/google-cloud-agentregistryendpoint:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4350,8 +4344,8 @@ importers:
   packages/google-cloud-aiplatform:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4399,8 +4393,8 @@ importers:
   packages/google-cloud-alloydb:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4448,8 +4442,8 @@ importers:
   packages/google-cloud-apigateway:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4497,8 +4491,8 @@ importers:
   packages/google-cloud-apigeeconnect:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4546,8 +4540,8 @@ importers:
   packages/google-cloud-apigeeregistry:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4607,8 +4601,8 @@ importers:
   packages/google-cloud-apihub:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4656,8 +4650,8 @@ importers:
   packages/google-cloud-apiregistry:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4705,8 +4699,8 @@ importers:
   packages/google-cloud-apphub:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4754,8 +4748,8 @@ importers:
   packages/google-cloud-appoptimize:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4803,8 +4797,8 @@ importers:
   packages/google-cloud-apptopology:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4852,8 +4846,8 @@ importers:
   packages/google-cloud-asset:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4904,8 +4898,8 @@ importers:
   packages/google-cloud-assuredworkloads:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -4953,8 +4947,8 @@ importers:
   packages/google-cloud-auditmanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5002,8 +4996,8 @@ importers:
   packages/google-cloud-automl:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5066,8 +5060,8 @@ importers:
   packages/google-cloud-backupdr:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5115,8 +5109,8 @@ importers:
   packages/google-cloud-baremetalsolution:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5164,8 +5158,8 @@ importers:
   packages/google-cloud-batch:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5213,8 +5207,8 @@ importers:
   packages/google-cloud-bigquery-analyticshub:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5262,8 +5256,8 @@ importers:
   packages/google-cloud-bigquery-connection:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5311,8 +5305,8 @@ importers:
   packages/google-cloud-bigquery-dataexchange:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5360,8 +5354,8 @@ importers:
   packages/google-cloud-bigquery-datapolicies:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5409,8 +5403,8 @@ importers:
   packages/google-cloud-bigquery-datatransfer:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5458,8 +5452,8 @@ importers:
   packages/google-cloud-bigquery-migration:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5519,8 +5513,8 @@ importers:
   packages/google-cloud-bigquery-reservation:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5568,8 +5562,8 @@ importers:
   packages/google-cloud-bigquery-storage-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5617,8 +5611,8 @@ importers:
   packages/google-cloud-bigtable-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5666,8 +5660,8 @@ importers:
   packages/google-cloud-billing:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5715,8 +5709,8 @@ importers:
   packages/google-cloud-billing-budgets:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5764,8 +5758,8 @@ importers:
   packages/google-cloud-binaryauthorization:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5813,8 +5807,8 @@ importers:
   packages/google-cloud-capacityplanner:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5862,8 +5856,8 @@ importers:
   packages/google-cloud-certificatemanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5911,8 +5905,8 @@ importers:
   packages/google-cloud-ces:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -5960,8 +5954,8 @@ importers:
   packages/google-cloud-channel:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6009,8 +6003,8 @@ importers:
   packages/google-cloud-chronicle:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6058,8 +6052,8 @@ importers:
   packages/google-cloud-cloudcontrolspartner:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6107,8 +6101,8 @@ importers:
   packages/google-cloud-clouddms:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6159,8 +6153,8 @@ importers:
   packages/google-cloud-cloudsecuritycompliance:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6208,8 +6202,8 @@ importers:
   packages/google-cloud-commerce-consumer-procurement:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6269,8 +6263,8 @@ importers:
   packages/google-cloud-commerceproducer:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6318,8 +6312,8 @@ importers:
   packages/google-cloud-compute:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6370,8 +6364,8 @@ importers:
   packages/google-cloud-confidentialcomputing:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6419,8 +6413,8 @@ importers:
   packages/google-cloud-config:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6468,8 +6462,8 @@ importers:
   packages/google-cloud-configdelivery:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6517,8 +6511,8 @@ importers:
   packages/google-cloud-connectors:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6566,8 +6560,8 @@ importers:
   packages/google-cloud-contactcenterinsights:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6615,8 +6609,8 @@ importers:
   packages/google-cloud-contentwarehouse:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6664,8 +6658,8 @@ importers:
   packages/google-cloud-databasecenter:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6713,8 +6707,8 @@ importers:
   packages/google-cloud-datacatalog:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6765,8 +6759,8 @@ importers:
   packages/google-cloud-datacatalog-lineage:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6814,8 +6808,8 @@ importers:
   packages/google-cloud-datacatalog-lineage-configmanagement:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6863,8 +6857,8 @@ importers:
   packages/google-cloud-dataform:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6912,8 +6906,8 @@ importers:
   packages/google-cloud-datafusion:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -6961,8 +6955,8 @@ importers:
   packages/google-cloud-datalabeling:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7010,8 +7004,8 @@ importers:
   packages/google-cloud-dataplex:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7062,8 +7056,8 @@ importers:
   packages/google-cloud-dataproc:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7114,8 +7108,8 @@ importers:
   packages/google-cloud-dataqna:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7163,8 +7157,8 @@ importers:
   packages/google-cloud-datastore-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7212,8 +7206,8 @@ importers:
   packages/google-cloud-datastream:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7261,8 +7255,8 @@ importers:
   packages/google-cloud-deploy:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7310,8 +7304,8 @@ importers:
   packages/google-cloud-designcenter:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7359,8 +7353,8 @@ importers:
   packages/google-cloud-developerconnect:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7408,8 +7402,8 @@ importers:
   packages/google-cloud-devicestreaming:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7457,8 +7451,8 @@ importers:
   packages/google-cloud-dialogflow:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7509,8 +7503,8 @@ importers:
   packages/google-cloud-dialogflow-cx:
     dependencies:
       google-gax:
-        specifier: ^6.1.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7558,8 +7552,8 @@ importers:
   packages/google-cloud-discoveryengine:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7607,8 +7601,8 @@ importers:
   packages/google-cloud-documentai:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7659,8 +7653,8 @@ importers:
   packages/google-cloud-domains:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7708,8 +7702,8 @@ importers:
   packages/google-cloud-edgecontainer:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7757,8 +7751,8 @@ importers:
   packages/google-cloud-edgenetwork:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7806,8 +7800,8 @@ importers:
   packages/google-cloud-essentialcontacts:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7855,8 +7849,8 @@ importers:
   packages/google-cloud-eventarc:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7904,8 +7898,8 @@ importers:
   packages/google-cloud-eventarc-publishing:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -7953,8 +7947,8 @@ importers:
   packages/google-cloud-filestore:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8002,8 +7996,8 @@ importers:
   packages/google-cloud-financialservices:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8051,8 +8045,8 @@ importers:
   packages/google-cloud-firestore-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
       long:
         specifier: ^5.3.2
         version: 5.3.2
@@ -8100,8 +8094,8 @@ importers:
   packages/google-cloud-ftp:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8149,8 +8143,8 @@ importers:
   packages/google-cloud-functions:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8198,8 +8192,8 @@ importers:
   packages/google-cloud-gdchardwaremanagement:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8247,8 +8241,8 @@ importers:
   packages/google-cloud-geminidataanalytics:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8296,8 +8290,8 @@ importers:
   packages/google-cloud-gkebackup:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8345,8 +8339,8 @@ importers:
   packages/google-cloud-gkeconnect-gateway:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8394,8 +8388,8 @@ importers:
   packages/google-cloud-gkehub:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8443,8 +8437,8 @@ importers:
   packages/google-cloud-gkemulticloud:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8492,8 +8486,8 @@ importers:
   packages/google-cloud-gkerecommender:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8541,8 +8535,8 @@ importers:
   packages/google-cloud-gsuiteaddons:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8590,8 +8584,8 @@ importers:
   packages/google-cloud-hypercomputecluster:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8639,8 +8633,8 @@ importers:
   packages/google-cloud-iap:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8688,8 +8682,8 @@ importers:
   packages/google-cloud-ids:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8737,8 +8731,8 @@ importers:
   packages/google-cloud-iot:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8786,8 +8780,8 @@ importers:
   packages/google-cloud-kms:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8835,8 +8829,8 @@ importers:
   packages/google-cloud-kms-inventory:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8884,8 +8878,8 @@ importers:
   packages/google-cloud-language:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8936,8 +8930,8 @@ importers:
   packages/google-cloud-licensemanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -8985,8 +8979,8 @@ importers:
   packages/google-cloud-lifesciences:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9034,8 +9028,8 @@ importers:
   packages/google-cloud-locationfinder:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9083,8 +9077,8 @@ importers:
   packages/google-cloud-logging-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9132,8 +9126,8 @@ importers:
   packages/google-cloud-lustre:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9181,8 +9175,8 @@ importers:
   packages/google-cloud-maintenance-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9230,8 +9224,8 @@ importers:
   packages/google-cloud-managedidentities:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9279,8 +9273,8 @@ importers:
   packages/google-cloud-managedkafka:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9328,8 +9322,8 @@ importers:
   packages/google-cloud-managedkafka-schemaregistry:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9377,8 +9371,8 @@ importers:
   packages/google-cloud-mediatranslation:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9426,8 +9420,8 @@ importers:
   packages/google-cloud-memcache:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9475,8 +9469,8 @@ importers:
   packages/google-cloud-memorystore:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9524,8 +9518,8 @@ importers:
   packages/google-cloud-metastore:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9573,8 +9567,8 @@ importers:
   packages/google-cloud-migrationcenter:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9622,8 +9616,8 @@ importers:
   packages/google-cloud-modelarmor:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9671,8 +9665,8 @@ importers:
   packages/google-cloud-monitoring:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9723,8 +9717,8 @@ importers:
   packages/google-cloud-netapp:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9772,8 +9766,8 @@ importers:
   packages/google-cloud-networkconnectivity:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9821,8 +9815,8 @@ importers:
   packages/google-cloud-networkmanagement:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9870,8 +9864,8 @@ importers:
   packages/google-cloud-networksecurity:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9919,8 +9913,8 @@ importers:
   packages/google-cloud-networkservices:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -9968,8 +9962,8 @@ importers:
   packages/google-cloud-notebooks:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10017,8 +10011,8 @@ importers:
   packages/google-cloud-observability:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10066,8 +10060,8 @@ importers:
   packages/google-cloud-oracledatabase:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10115,8 +10109,8 @@ importers:
   packages/google-cloud-orchestration-airflow-service:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10164,8 +10158,8 @@ importers:
   packages/google-cloud-orgpolicy:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10213,8 +10207,8 @@ importers:
   packages/google-cloud-osconfig:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10262,57 +10256,8 @@ importers:
   packages/google-cloud-oslogin:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
-    devDependencies:
-      '@types/mocha':
-        specifier: ^10.0.10
-        version: 10.0.10
-      '@types/node':
-        specifier: ^22.13.9
-        version: 22.20.1
-      '@types/sinon':
-        specifier: ^17.0.4
-        version: 17.0.4
-      c8:
-        specifier: ^10.1.3
-        version: 10.1.3
-      gapic-tools:
-        specifier: ^2.0.0
-        version: 2.0.1(protobufjs@8.8.0)
-      gts:
-        specifier: ^6.0.2
-        version: 6.0.2(typescript@5.9.3)
-      jsdoc:
-        specifier: ^4.0.4
-        version: 4.0.5
-      jsdoc-fresh:
-        specifier: ^6.0.0
-        version: 6.0.0
-      jsdoc-region-tag:
-        specifier: ^5.0.0
-        version: 5.0.0
-      long:
-        specifier: ^5.3.1
-        version: 5.3.2
-      mocha:
-        specifier: ^11.1.0
-        version: 11.7.6
-      pack-n-play:
-        specifier: ^5.0.0
-        version: 5.1.0
-      sinon:
-        specifier: 21.0.3
-        version: 21.0.3
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  packages/google-cloud-parallelstore:
-    dependencies:
-      google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10360,8 +10305,8 @@ importers:
   packages/google-cloud-parametermanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10409,8 +10354,8 @@ importers:
   packages/google-cloud-phishingprotection:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10461,8 +10406,8 @@ importers:
   packages/google-cloud-policysimulator:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10510,8 +10455,8 @@ importers:
   packages/google-cloud-policytroubleshooter:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10559,8 +10504,8 @@ importers:
   packages/google-cloud-policytroubleshooter-iam:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10608,8 +10553,8 @@ importers:
   packages/google-cloud-privatecatalog:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10657,8 +10602,8 @@ importers:
   packages/google-cloud-privilegedaccessmanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10706,8 +10651,8 @@ importers:
   packages/google-cloud-productregistry:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10755,8 +10700,8 @@ importers:
   packages/google-cloud-pubsub-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10804,8 +10749,8 @@ importers:
   packages/google-cloud-rapidmigrationassessment:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10853,8 +10798,8 @@ importers:
   packages/google-cloud-recaptchaenterprise:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10902,8 +10847,8 @@ importers:
   packages/google-cloud-recommender:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -10951,8 +10896,8 @@ importers:
   packages/google-cloud-redis:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11003,8 +10948,8 @@ importers:
   packages/google-cloud-redis-cluster:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11052,8 +10997,8 @@ importers:
   packages/google-cloud-resourcemanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11101,8 +11046,8 @@ importers:
   packages/google-cloud-retail:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11150,8 +11095,8 @@ importers:
   packages/google-cloud-run:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11199,8 +11144,8 @@ importers:
   packages/google-cloud-saasplatform-saasservicemgmt:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11248,8 +11193,8 @@ importers:
   packages/google-cloud-scheduler:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11297,8 +11242,8 @@ importers:
   packages/google-cloud-secretmanager:
     dependencies:
       google-gax:
-        specifier: ^6.5.0
-        version: 6.5.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11346,8 +11291,8 @@ importers:
   packages/google-cloud-securesourcemanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11395,8 +11340,8 @@ importers:
   packages/google-cloud-security-privateca:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11444,8 +11389,8 @@ importers:
   packages/google-cloud-security-publicca:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11493,8 +11438,8 @@ importers:
   packages/google-cloud-securitycenter:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11542,8 +11487,8 @@ importers:
   packages/google-cloud-securitycentermanagement:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11591,8 +11536,8 @@ importers:
   packages/google-cloud-servicedirectory:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
       json-schema:
         specifier: ^0.4.0
         version: 0.4.0
@@ -11643,8 +11588,8 @@ importers:
   packages/google-cloud-servicehealth:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11692,8 +11637,8 @@ importers:
   packages/google-cloud-shell:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11741,8 +11686,8 @@ importers:
   packages/google-cloud-spanner-api:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11796,8 +11741,8 @@ importers:
         specifier: ^1.4.4
         version: 1.4.5
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
       pumpify:
         specifier: ^2.0.1
         version: 2.0.1
@@ -11854,8 +11799,8 @@ importers:
   packages/google-cloud-sql:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11915,8 +11860,8 @@ importers:
   packages/google-cloud-storagebatchoperations:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -11964,8 +11909,8 @@ importers:
   packages/google-cloud-storageinsights:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12013,8 +11958,8 @@ importers:
   packages/google-cloud-support:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12062,8 +12007,8 @@ importers:
   packages/google-cloud-talent:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12111,8 +12056,8 @@ importers:
   packages/google-cloud-tasks:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@babel/cli':
         specifier: ^7.26.4
@@ -12184,8 +12129,8 @@ importers:
   packages/google-cloud-telcoautomation:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12233,8 +12178,8 @@ importers:
   packages/google-cloud-texttospeech:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12285,8 +12230,8 @@ importers:
   packages/google-cloud-tpu:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12334,8 +12279,8 @@ importers:
   packages/google-cloud-translate:
     dependencies:
       '@google-cloud/common':
-        specifier: ^8.2.2
-        version: 8.2.2
+        specifier: ^8.3.0
+        version: 8.3.0
       '@google-cloud/promisify':
         specifier: ^6.2.0
         version: 6.2.1
@@ -12346,8 +12291,8 @@ importers:
         specifier: ^3.0.2
         version: 3.0.2
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
       is-html:
         specifier: ^2.0.0
         version: 2.0.0
@@ -12413,8 +12358,8 @@ importers:
   packages/google-cloud-universalledger:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.13.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12462,8 +12407,8 @@ importers:
   packages/google-cloud-vectorsearch:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12511,8 +12456,8 @@ importers:
   packages/google-cloud-video-livestream:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12560,8 +12505,8 @@ importers:
   packages/google-cloud-video-stitcher:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12609,8 +12554,8 @@ importers:
   packages/google-cloud-video-transcoder:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12658,8 +12603,8 @@ importers:
   packages/google-cloud-videointelligence:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12716,8 +12661,8 @@ importers:
         specifier: ^6.2.0
         version: 6.2.1
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@google-cloud/storage':
         specifier: ^8.4.0
@@ -12774,8 +12719,8 @@ importers:
   packages/google-cloud-visionai:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12823,8 +12768,8 @@ importers:
   packages/google-cloud-vmmigration:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12872,8 +12817,8 @@ importers:
   packages/google-cloud-vmwareengine:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12921,8 +12866,8 @@ importers:
   packages/google-cloud-vpcaccess:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -12970,8 +12915,8 @@ importers:
   packages/google-cloud-webrisk:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/chai':
         specifier: ^4.2.7
@@ -13028,8 +12973,8 @@ importers:
   packages/google-cloud-websecurityscanner:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13077,8 +13022,8 @@ importers:
   packages/google-cloud-workflows:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13126,8 +13071,8 @@ importers:
   packages/google-cloud-workloadidentity:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13175,8 +13120,8 @@ importers:
   packages/google-cloud-workloadmanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13224,8 +13169,8 @@ importers:
   packages/google-cloud-workstations:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13273,8 +13218,8 @@ importers:
   packages/google-container:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13322,8 +13267,8 @@ importers:
   packages/google-dataflow:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13371,8 +13316,8 @@ importers:
   packages/google-developer-knowledge:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13420,8 +13365,8 @@ importers:
   packages/google-devicesandservices-health:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13469,8 +13414,8 @@ importers:
   packages/google-devtools-artifactregistry:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13518,8 +13463,8 @@ importers:
   packages/google-devtools-cloudbuild:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13567,8 +13512,8 @@ importers:
   packages/google-devtools-cloudprofiler:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13619,8 +13564,8 @@ importers:
         specifier: ^7.1.0
         version: 7.1.0
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13668,8 +13613,8 @@ importers:
   packages/google-iam:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13717,8 +13662,8 @@ importers:
   packages/google-iam-credentials:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13766,8 +13711,8 @@ importers:
   packages/google-identity-accesscontextmanager:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13815,8 +13760,8 @@ importers:
   packages/google-maps-addressvalidation:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13864,8 +13809,8 @@ importers:
   packages/google-maps-areainsights:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13913,8 +13858,8 @@ importers:
   packages/google-maps-fleetengine:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -13962,8 +13907,8 @@ importers:
   packages/google-maps-fleetengine-delivery:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14011,8 +13956,8 @@ importers:
   packages/google-maps-geocode:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14060,8 +14005,8 @@ importers:
   packages/google-maps-isochrones:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14109,8 +14054,8 @@ importers:
   packages/google-maps-mapmanagement:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14161,8 +14106,8 @@ importers:
   packages/google-maps-mapsplatformdatasets:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14210,8 +14155,8 @@ importers:
   packages/google-maps-navconnect:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14259,8 +14204,8 @@ importers:
   packages/google-maps-places:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14308,8 +14253,8 @@ importers:
   packages/google-maps-routeoptimization:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14357,8 +14302,8 @@ importers:
   packages/google-maps-routing:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14406,8 +14351,8 @@ importers:
   packages/google-maps-solar:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14455,8 +14400,8 @@ importers:
   packages/google-marketingplatform-admin:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14504,8 +14449,8 @@ importers:
   packages/google-monitoring-dashboard:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14553,8 +14498,8 @@ importers:
   packages/google-privacy-dlp:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14602,8 +14547,8 @@ importers:
   packages/google-shopping-css:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14651,8 +14596,8 @@ importers:
   packages/google-shopping-merchant-accounts:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14700,8 +14645,8 @@ importers:
   packages/google-shopping-merchant-conversions:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14749,8 +14694,8 @@ importers:
   packages/google-shopping-merchant-datasources:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14798,8 +14743,8 @@ importers:
   packages/google-shopping-merchant-inventories:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14847,8 +14792,8 @@ importers:
   packages/google-shopping-merchant-issueresolution:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14896,8 +14841,8 @@ importers:
   packages/google-shopping-merchant-lfp:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14945,8 +14890,8 @@ importers:
   packages/google-shopping-merchant-loyaltycustomers:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -14994,8 +14939,8 @@ importers:
   packages/google-shopping-merchant-notifications:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15043,8 +14988,8 @@ importers:
   packages/google-shopping-merchant-ordertracking:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15092,8 +15037,8 @@ importers:
   packages/google-shopping-merchant-products:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15141,8 +15086,8 @@ importers:
   packages/google-shopping-merchant-promotions:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15190,8 +15135,8 @@ importers:
   packages/google-shopping-merchant-quota:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15239,8 +15184,8 @@ importers:
   packages/google-shopping-merchant-reports:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15288,8 +15233,8 @@ importers:
   packages/google-shopping-merchant-reviews:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15337,8 +15282,8 @@ importers:
   packages/google-storage-control:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15389,8 +15334,8 @@ importers:
   packages/google-storagetransfer:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15438,8 +15383,8 @@ importers:
   packages/google-streetview-publish:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15487,8 +15432,8 @@ importers:
   packages/grafeas:
     dependencies:
       google-gax:
-        specifier: ^6.0.0
-        version: 6.1.0
+        specifier: ^6.18.1
+        version: 6.18.1
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10
@@ -15705,6 +15650,7 @@ packages:
   '@babel/plugin-proposal-private-methods@7.18.6':
     resolution: {integrity: sha512-nutsvktDItsNn4rpGItSNV2sz1XwS+nfU0Rg8aCx3W3NOKVzdMjJRu0O5OkgDp3ZGICSTbgRpxZoWsxoKRvbeA==}
     engines: {node: '>=6.9.0'}
+    deprecated: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-private-methods instead.
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
@@ -16257,6 +16203,10 @@ packages:
     resolution: {integrity: sha512-sl6sfukASNpdCHGP8zAHgC+7qx3PBYR0tTEhFbiEPjyZs2QX5Ygl4Yuulql5MoD/VzXe9w55UzNgQQNVEVuVmw==}
     engines: {node: '>=22'}
 
+  '@google-cloud/common@8.3.0':
+    resolution: {integrity: sha512-fbFjxHgMrQpf/7uAoQkefEsUz4FSfF+QDJJFslz3lW41a0bcPJLTVTnVKUMqdZdmBUv3pkSx0L8Ps/js5HHK2Q==}
+    engines: {node: '>=22'}
+
   '@google-cloud/datastore-api@0.5.1':
     resolution: {integrity: sha512-85nskorg07/dEqTl0aiJm/1LhWSatrInFLybOXDFrOBEL4B784hvh23xyYEp/cyDGqUTOpE32Ney6LKAKbcC3g==}
     engines: {node: '>=22'}
@@ -16285,9 +16235,9 @@ packages:
     resolution: {integrity: sha512-eS1Cbm5M5Cqx6AoEns8OvTzeWGKh/wZkdJvouWkRlCuN4wDVFly/fG1iOp9b4R0wCIe9/Rdk62QVPqqhjJ5c0A==}
     engines: {node: '>=22'}
 
-  '@google-cloud/logging-min@11.2.2':
-    resolution: {integrity: sha512-Ls/QEnjKqGK7da6K1pNhqN0Mfx6gMxvcO1J8P17AVW2EPZERMn1yiwx26rsPreRpRtRY2NuW/HsUrfcPDPEE3g==}
-    engines: {node: '>=14.0.0'}
+  '@google-cloud/logging-min@12.1.0':
+    resolution: {integrity: sha512-mnsrByDKHQbXPMbmtXc+dBsHkWm3JoA0e3Q2mUPTJsj5HwBBMRM75jBeZgBZgY3rCF88vUufcSsFpqrG07JD5Q==}
+    engines: {node: '>=22'}
 
   '@google-cloud/logging@12.0.1':
     resolution: {integrity: sha512-bvft23NAkdvtOwybi8ilImFXHseMgXRS+4P1YAVx6Leu5uZpZwV0hsGpj59m6P9lsziQgt/E65TVjrjET02MZg==}
@@ -16300,6 +16250,7 @@ packages:
   '@google-cloud/opentelemetry-cloud-monitoring-exporter@0.20.0':
     resolution: {integrity: sha512-oOUwPbzJujOxp6qKEGKPxAk3jNkdyCVnPWgBAp8SwHOH3fep85a173TzvAXL2NAq957GMEyxed41CgvHg+smig==}
     engines: {node: '>=14'}
+    deprecated: Google Cloud Platform now supports native OpenTelemetry Protocol (OTLP) endpoints via the Telemetry API. Please follow https://github.com/GoogleCloudPlatform/opentelemetry-operations-js/blob/main/MIGRATION.md
     peerDependencies:
       '@opentelemetry/api': ^1.0.0
       '@opentelemetry/core': ^1.0.0
@@ -16309,6 +16260,7 @@ packages:
   '@google-cloud/opentelemetry-cloud-trace-exporter@3.0.0':
     resolution: {integrity: sha512-mUfLJBFo+ESbO0dAGboErx2VyZ7rbrHcQvTP99yH/J72dGaPbH2IzS+04TFbTbEd1VW5R9uK3xq2CqawQaG+1Q==}
     engines: {node: '>=18'}
+    deprecated: Google Cloud Platform now supports native OpenTelemetry Protocol (OTLP) endpoints via the Telemetry API. Please follow https://github.com/GoogleCloudPlatform/opentelemetry-operations-js/blob/main/MIGRATION.md
     peerDependencies:
       '@opentelemetry/api': ^1.0.0
       '@opentelemetry/core': ^2.0.0
@@ -16318,12 +16270,14 @@ packages:
   '@google-cloud/opentelemetry-resource-util@2.4.0':
     resolution: {integrity: sha512-/7ujlMoKtDtrbQlJihCjQnm31n2s2RTlvJqcSbt2jV3OkCzPAdo3u31Q13HNugqtIRUSk7bUoLx6AzhURkhW4w==}
     engines: {node: '>=14'}
+    deprecated: Google Cloud Platform now supports native OpenTelemetry Protocol (OTLP) endpoints via the Telemetry API. Please follow https://github.com/GoogleCloudPlatform/opentelemetry-operations-js/blob/main/MIGRATION.md
     peerDependencies:
       '@opentelemetry/resources': ^1.0.0
 
   '@google-cloud/opentelemetry-resource-util@3.0.0':
     resolution: {integrity: sha512-CGR/lNzIfTKlZoZFfS6CkVzx+nsC9gzy6S8VcyaLegfEJbiPjxbMLP7csyhJTvZe/iRRcQJxSk0q8gfrGqD3/Q==}
     engines: {node: '>=18'}
+    deprecated: Google Cloud Platform now supports native OpenTelemetry Protocol (OTLP) endpoints via the Telemetry API. Please follow https://github.com/GoogleCloudPlatform/opentelemetry-operations-js/blob/main/MIGRATION.md
     peerDependencies:
       '@opentelemetry/core': ^2.0.0
       '@opentelemetry/resources': ^2.0.0
@@ -16423,6 +16377,7 @@ packages:
   '@google-cloud/trace-agent@8.0.0':
     resolution: {integrity: sha512-Q9oLnemR7RCZZ5DGZHAtxIRvO+2B9gnP+2HcvBbDIXBCQAMt4EU4jySeI5UpiIHy6KRcL1YWisnsiBAj8zTfMg==}
     engines: {node: '>=14.0.0'}
+    deprecated: This package is deprecated. We encourage users to use https://opentelemetry.io/docs/languages/js/libraries/ instead
 
   '@googleapis/api-documenter@7.13.635':
     resolution: {integrity: sha512-bBcKEquc+RTJUXtkN7kR54byXmt27FJdb7PHVMyrHqLtJwD4plpSVAR2qxbo2sv3O9Lj0YsP2173USaH0IeEIA==}
@@ -16555,10 +16510,12 @@ packages:
   '@humanwhocodes/config-array@0.11.14':
     resolution: {integrity: sha512-3T8LkOmg45BV5FICb15QQMsyUSWrQ8AygVfC7ZG32zOalnqrilm018ZVCw0eapXux8FtA33q8PSRSstjee3jSg==}
     engines: {node: '>=10.10.0'}
+    deprecated: Use @eslint/config-array instead
 
   '@humanwhocodes/config-array@0.13.0':
     resolution: {integrity: sha512-DZLEEqFWQFiyK6h5YIeynKx7JlvCYWL0cImfSRXZ9l4Sg2efkFGTuFf6vzXjK1cq6IYkU+Eg/JizXw+TD2vRNw==}
     engines: {node: '>=10.10.0'}
+    deprecated: Use @eslint/config-array instead
 
   '@humanwhocodes/module-importer@1.0.1':
     resolution: {integrity: sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA==}
@@ -16566,6 +16523,7 @@ packages:
 
   '@humanwhocodes/object-schema@2.0.3':
     resolution: {integrity: sha512-93zYdMES/c1D69yZiKDBj0V24vqNzB/koF26KPaagAfd3P/4gUlh3Dys5ogAK+Exi9QyzlD8x/08Zt7wIKcDcA==}
+    deprecated: Use @eslint/object-schema instead
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -17045,6 +17003,7 @@ packages:
   '@opentelemetry/propagator-jaeger@2.7.1':
     resolution: {integrity: sha512-KMjVBHzP4N60bOzxja76M1F1hZZ43lGPga5ix+mkv9+kk1nx9SbkxSvJsMbuVUxdPQmsPTqGShmhN8ulrMOg6Q==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Package no longer supported. See https://github.com/open-telemetry/opentelemetry-js/pull/7077
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
@@ -17117,30 +17076,35 @@ packages:
   '@opentelemetry/sdk-trace-base@2.10.0':
     resolution: {integrity: sha512-GuYQQT7QD2EeO8lcZLRQzcbOyhqAzL+6WWTKTU9mSUBYBazkEDl+VrQcXQhbB08OWM9anD1aHleVadzulpOaUQ==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-base@2.11.0':
     resolution: {integrity: sha512-H19x/TX/LZdqiYOjM7fqtSxwlplC5pgelavqbQdHbhdq0q/AI/TGkM2dfGuuynTXmJPeF2HoZVoPDu+TGoW78A==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-base@2.7.1':
     resolution: {integrity: sha512-NAYIlsF8MPUsKqJMiDQJTMPOmlbawC1Iz/omMLygZ1C9am8fTKYjTaI+OZM+WTY3t3Glo0wnOg/6/pac6RGPPw==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-node@2.10.0':
     resolution: {integrity: sha512-GZK/G6oZyBLGlH1pUgeDch7D91KoHd2uotUGIkWCPi9GI5T9X0p4L7nNAMDR1BQjkRYoDqo+ddfVx9t5Uhys+Q==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-node@2.7.1':
     resolution: {integrity: sha512-pCpQxU68lV+I9s9svqMyVu5iHdDDUnqUpSxqwyCU8A9ejEsSnMPCbearwsUO4yk08ZJzAIUCFuReMdVQvHrdvg==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
@@ -17576,9 +17540,6 @@ packages:
   '@types/lodash@4.17.24':
     resolution: {integrity: sha512-gIW7lQLZbue7lRSWEFql49QJJWThrTFFeIMJdp3eH4tKoxm1OvEPg02rm4wCCSHS0cL3/Fizimb35b7k8atwsQ==}
 
-  '@types/long@4.0.2':
-    resolution: {integrity: sha512-MqTGEo5bj5t157U6fA/BiDynNkn0YknVdh48CMPkTSpFTVmvao5UQmm7uEF6xBEo7qIMAlY/JSleYaE6VOdpaA==}
-
   '@types/long@5.0.0':
     resolution: {integrity: sha512-eQs9RsucA/LNjnMoJvWG/nXa7Pot/RbBzilF/QRIU/xRl+0ApxrSUFsV5lmf01SvSlqMzJ7Zwxe440wmz2SJGA==}
     deprecated: This is a stub types definition. long provides its own type definitions, so you do not need this installed.
@@ -17624,6 +17585,7 @@ packages:
 
   '@types/nock@11.1.0':
     resolution: {integrity: sha512-jI/ewavBQ7X5178262JQR0ewicPAcJhXS/iFaNJl0VHLfyosZ/kwSrsa6VNQNSO8i9d8SqdRgOtZSOKJ/+iNMw==}
+    deprecated: This is a stub types definition. nock provides its own type definitions, so you do not need this installed.
 
   '@types/node-fetch@2.6.13':
     resolution: {integrity: sha512-QGpRVpzSaUs30JBSGPjOg4Uveu384erbHBoT1zeONvyCfwQxIkUshLAOqN/k9EjGviPRmWTTe6aH2qySWKTVSw==}
@@ -17675,6 +17637,7 @@ packages:
 
   '@types/p-queue@3.2.1':
     resolution: {integrity: sha512-tgAdn5zEs05NuHzOyRM34cMO0rczStphR/kLo/ZJwwwJ5S2+QVxwA6gST3vDHWPB1oDfUuT6wOouhJvJkBCA0w==}
+    deprecated: This is a stub types definition. p-queue provides its own type definitions, so you do not need this installed.
 
   '@types/pacote@11.1.8':
     resolution: {integrity: sha512-/XLR0VoTh2JEO0jJg1q/e6Rh9bxjBq9vorJuQmtT7rRrXSiWz7e7NsvXVYJQ0i8JxMlBMPPYDTnrRe7MZRFA8Q==}
@@ -18122,6 +18085,7 @@ packages:
   argv@0.0.2:
     resolution: {integrity: sha512-dEamhpPEwRUBpLNHeuCm/v+g0anFByHahxodVO/BbAarHVBBg2MccCwf9K+o1Pof+2btdnkJelYVUWjW/VrATw==}
     engines: {node: '>=0.6.10'}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   arr-diff@1.1.0:
     resolution: {integrity: sha512-OQwDZUqYaQwyyhDJHThmzId8daf4/RFNLaeh3AevmSeZ5Y7ug4Ga/yKc6l6kTZOBW781rCj103ZuTh8GAsB3+Q==}
@@ -18413,6 +18377,7 @@ packages:
 
   boom@7.3.0:
     resolution: {integrity: sha512-Swpoyi2t5+GhOEGw8rEsKvTxFLIDiiKoUc2gsoV6Lyr43LHBIzch3k2MvYUs8RTROrIkVJ3Al0TkaOGjnb+B6A==}
+    deprecated: This module has moved and is now available at @hapi/boom. Please update your dependencies as this version is no longer maintained an may contain bugs and security issues.
 
   boxen@5.1.2:
     resolution: {integrity: sha512-9gYgQKXx+1nP8mP7CzFyaUARhg7D3n1dF/FnErWmu9l6JvGpNUN278h0aSb+QjoiKSWG+iZ3uHrcqk0qrY9RQQ==}
@@ -18745,6 +18710,7 @@ packages:
   codecov@3.8.3:
     resolution: {integrity: sha512-Y8Hw+V3HgR7V71xWH2vQ9lyS358CbGCldWlJFR0JirqoGtOoas3R3/OclRTvgUYFK29mmJICDPauVKmpqbwhOA==}
     engines: {node: '>=4.0'}
+    deprecated: https://about.codecov.io/blog/codecov-uploader-deprecation-plan/
     hasBin: true
 
   collect-v8-coverage@1.0.3:
@@ -18907,6 +18873,7 @@ packages:
 
   core-js@2.6.12:
     resolution: {integrity: sha512-Kb2wC0fvsWfQrgk8HU5lW6U/Lcs8+9aaYcy4ZFc6DDlo4nZ7n70dEgE5rtR0oG6ufKDUnrwfWL1mXR5ljDatrQ==}
+    deprecated: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
 
   core-js@3.49.0:
     resolution: {integrity: sha512-es1U2+YTtzpwkxVLwAFdSpaIMyQaq0PBgm3YD1W3Qpsn1NAmO3KSgZfu+oGSWVu6NvLHoHCV/aYcsE5wiB7ALg==}
@@ -19035,6 +19002,7 @@ packages:
 
   debug@4.1.1:
     resolution: {integrity: sha512-pYAIzeRo8J6KPEaJ0VWOh5Pzkbw/RetuzehGM7QRRX5he4fPHx2rdKMB256ehJCkX+XRQm16eZLqLNS8RSZXZw==}
+    deprecated: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
     peerDependencies:
       supports-color: '*'
     peerDependenciesMeta:
@@ -19684,11 +19652,13 @@ packages:
   eslint@8.57.0:
     resolution: {integrity: sha512-dZ6+mexnaTIbSBZWgou51U6OmzIhYM2VcNdtiTtI7qPNZm35Akpr0f6vtw3w1Kmn5PYo+tZVfh13WrhpS6oLqQ==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
 
   eslint@8.57.1:
     resolution: {integrity: sha512-ypowyDxpVSYpkXr9WPv2PAZCtNip1Mv5KTW0SCurXv/9iOpcrH9PaqUElksqEB6pChqHGDRCFTyrZlGhnLNGiA==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
 
   esniff@2.0.1:
@@ -19768,10 +19738,6 @@ packages:
 
   eventemitter3@5.0.4:
     resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
-
-  eventid@2.0.1:
-    resolution: {integrity: sha512-sPNTqiMokAvV048P2c9+foqVJzk49o6d4e0D/sq5jog3pw+4kBgyR0gaM1FM7Mx6Kzd9dztesh9oYz1LWWOpzw==}
-    engines: {node: '>=10'}
 
   events-universal@1.0.1:
     resolution: {integrity: sha512-LUd5euvbMLpwOF8m6ivPCbhQeSiYVNb8Vs0fQ8QjXo0JTkEHpz8pxdQf0gStltaPpw0Cca8b39KxvK9cfKRiAw==}
@@ -19980,6 +19946,7 @@ packages:
 
   folktale@2.3.2:
     resolution: {integrity: sha512-+8GbtQBwEqutP0v3uajDDoN64K2ehmHd0cjlghhxh0WpcfPzAIjPA03e1VvHlxL02FVGR0A6lwXsNQKn3H1RNQ==}
+    deprecated: This package is no longer actively maintained. Only security patches will be provided, if needed. Consider switching to fp-ts.
 
   follow-redirects@1.16.0:
     resolution: {integrity: sha512-y5rN/uOsadFT/JfYwhxRS5R7Qce+g3zG97+JrtFZlC9klX/W5hD7iiLzScI4nZqUS7DNUdhPgw4xI8W2LuXlUw==}
@@ -20196,6 +20163,7 @@ packages:
 
   glob@10.5.0:
     resolution: {integrity: sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     hasBin: true
 
   glob@13.0.7:
@@ -20208,16 +20176,20 @@ packages:
 
   glob@5.0.15:
     resolution: {integrity: sha512-c9IPMazfRITpmAAKi22dK1VKxGDX9ehhqfABDriL/lzO92xcUKEJPQHrVA/2YHSNFB4iFlykVmWvwo48nr3OxA==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@6.0.4:
     resolution: {integrity: sha512-MKZeRNyYZAVVVG1oZeLaWie1uweH40m9AZwIwxyPbTSX4hHrVYSzLg0Ro5Z5R7XKkIX+Cc6oD1rqeDJnwsB8/A==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@8.1.0:
     resolution: {integrity: sha512-r8hpEjiQEYlF2QU0df3dS+nxxSIreXQS1qRhMJM0Q5NDdR386C7jb7Hwwod8Fgiuex+k0GFjgft18yvxm5XoCQ==}
     engines: {node: '>=12'}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   global-dirs@3.0.1:
     resolution: {integrity: sha512-NBcGGFbBA9s1VzD41QXDG+3++t9Mn5t1FpLdhESY6oKY4gYTFpX4wO3sqGUa0Srjtbfj3szX0RnemmrVRUdULA==}
@@ -20266,20 +20238,8 @@ packages:
     resolution: {integrity: sha512-Jb6Z0+nvECVz+2lzSMt9u98UsoakXxA2HGHMCxh+so3n90XgYWkq5dur19JAJV7ONiJY22yBTyJB1TSkvPq9Ng==}
     engines: {node: '>=14'}
 
-  google-gax@4.6.1:
-    resolution: {integrity: sha512-V6eky/xz2mcKfAd1Ioxyd6nmA61gao3n01C+YeuIwu3vzM9EDR6wcVzMSIbLMDXWeoi9SHYctXuKYC5uJUT3eQ==}
-    engines: {node: '>=14'}
-
-  google-gax@6.1.0:
-    resolution: {integrity: sha512-PN84pgPw6USmNfy8hlMkifsII+VzCTddRODjPqGZ0JKQuB3WYMEMMepTypmE7ymMXFYiOe3Oi0dHskQ4jkOZfg==}
-    engines: {node: '>=22'}
-
-  google-gax@6.13.0:
-    resolution: {integrity: sha512-7Q60oxwV2M2zWytwB5siHUlip1jTVWoSxfF25NI13wGKlJ9jUwyWvKWrDfXjAuBOI5NVrv0R/tPaYi80V/5ZFg==}
-    engines: {node: '>=22'}
-
-  google-gax@6.5.0:
-    resolution: {integrity: sha512-blRydUxE3Rfl+2CfzamnUUqSXgI9DkzU9FJXv9jvB0m1qX9p2k9vLhu4DGFKt7kgqhZFniGAVdBdEsEC3gmuEQ==}
+  google-gax@6.18.1:
+    resolution: {integrity: sha512-lERnZaz76OyOK+B6BEvTyqqUJUKtR1i4ktKalY9QCfRbW1TmrT/SbbxNHMbzjLTRA3vGbzBeEGGb8PGD/FtXxg==}
     engines: {node: '>=22'}
 
   google-logging-utils@0.0.2:
@@ -20301,6 +20261,7 @@ packages:
   google-p12-pem@3.1.4:
     resolution: {integrity: sha512-HHuHmkLgwjdmVRngf5+gSmpkyaRI6QmOg77J8tkNBHhNEI62sGHyw4/+UkgyZEI7h84NbWprXDJ+sa3xOYFvTg==}
     engines: {node: '>=10'}
+    deprecated: Package is no longer maintained
     hasBin: true
 
   google-proto-files@6.0.1:
@@ -20465,6 +20426,7 @@ packages:
 
   hoek@6.1.3:
     resolution: {integrity: sha512-YXXAAhmF9zpQbC7LEcREFtXfGq5K1fmd+4PHkBq8NUqmzW3G+Dq10bI/i0KucLRwss3YYFQ0fSfoxBZYiGUqtQ==}
+    deprecated: This module has moved and is now available at @hapi/hoek. Please update your dependencies as this version is no longer maintained an may contain bugs and security issues.
 
   hosted-git-info@2.8.9:
     resolution: {integrity: sha512-mxIDAb9Lsm6DoOJ7xH+5+X4y1LU/4Hi50L9C5sIswK3JzULS4bwk1FvjdBgvYR4bzT4tuUQiC15FE2f5HbLvYw==}
@@ -20632,6 +20594,7 @@ packages:
 
   inflight@1.0.6:
     resolution: {integrity: sha512-k92I/b08q4wvFscXCLvqfsHCrjrF7yiXsQuIVvVE7N82W3+aqpzuUdBbfhWcy/FZR3/4IgflMgKLOsvPDrGCJA==}
+    deprecated: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
 
   inherits@2.0.3:
     resolution: {integrity: sha512-x00IRNXNy63jwGkJmzPigoySHbaqpNuzKbBOmzK+g2OdZpQ9w+sxCN+VSB3ja7IAge2OP2qpfxTjeNcyjmW1uw==}
@@ -20985,6 +20948,10 @@ packages:
 
   istanbul@0.4.5:
     resolution: {integrity: sha512-nMtdn4hvK0HjUlzr1DrKSUY8ychprt8dzHOgY2KXsIhHu5PuQQEOTM27gV9Xblyon7aUH/TSFIjRHEODF/FRPg==}
+    deprecated: |-
+      This module is no longer maintained, try this instead:
+        npm i nyc
+      Visit https://istanbul.js.org/integrations for other alternatives.
     hasBin: true
 
   its-name@1.0.0:
@@ -21424,6 +21391,7 @@ packages:
 
   lodash.get@4.4.2:
     resolution: {integrity: sha512-z+Uw/vLuy6gQe8cfaFWD7p0wVv8fJl3mbzXh33RS+0oW2wvUqiRXiQ69gLWSLpgB5/6sU+r6BlQR0MBILadqTQ==}
+    deprecated: This package is deprecated. Use the optional chaining (?.) operator instead.
 
   lodash.groupby@4.6.0:
     resolution: {integrity: sha512-5dcWxm23+VAoz+awKmBaiBvzox8+RqMgFhi7UvX9DHZr2HdxHXM/Wrf8cfKpsW37RNrvtPn6hSwNqurSILbmJw==}
@@ -21433,6 +21401,7 @@ packages:
 
   lodash.isequal@4.5.0:
     resolution: {integrity: sha512-pDo3lu8Jhfjqls6GkMgpahsF9kCyayhgykjyLMNFTKWrpVdAQtYyB4muAMWozBB4ig/dtWAmsMxLEI8wuz+DYQ==}
+    deprecated: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
 
   lodash.mapvalues@4.6.0:
     resolution: {integrity: sha512-JPFqXFeZQ7BfS00H58kClY7SPVeHertPE0lNuCyZ26/XlN8TvakYD7b9bGyNmXbT/D3BbtPAAmq90gPWqLkxlQ==}
@@ -22551,10 +22520,6 @@ packages:
     resolution: {integrity: sha512-vGrhOavPSTz4QVNuBNdcNXePNdNMaO1xj9yBeH1ScQPjk/rhg9sSlCXPhMkFuaNNW/syTvYqsnbIJxMBfRbbag==}
     engines: {node: '>= 8'}
 
-  proto3-json-serializer@2.0.2:
-    resolution: {integrity: sha512-SAzp/O4Yh02jGdRc+uIrGoe87dkN/XtwxfZ4ZyafJHymd79ozp5VG5nyZ7ygqPM5+cpLDjjGnYFUkngonyDPOQ==}
-    engines: {node: '>=14.0.0'}
-
   proto3-json-serializer@4.1.0:
     resolution: {integrity: sha512-Z0Blk2BTZTPp9ZXOWnRG/P3bkEs53FtMv59sl4xU44xcDdYhKlVO/AqAHTYXAlW9HdislqQxjSornP3457wkag==}
     engines: {node: '>=22'}
@@ -22929,14 +22894,17 @@ packages:
 
   rimraf@2.4.5:
     resolution: {integrity: sha512-J5xnxTyqaiw06JjMftq7L9ouA448dw/E7dKghkP9WpKNuwmARNNg+Gk8/u5ryb9N/Yo2+z3MCwuqFK/+qPOPfQ==}
+    deprecated: Rimraf versions prior to v4 are no longer supported
     hasBin: true
 
   rimraf@2.7.1:
     resolution: {integrity: sha512-uWjbaKIK3T1OSVptzX7Nl6PvQ3qAGtKEtVRjRuazjfL3Bx5eI409VZSqgND+4UNnmzLVdPj9FqFJNPqBZFve4w==}
+    deprecated: Rimraf versions prior to v4 are no longer supported
     hasBin: true
 
   rimraf@3.0.2:
     resolution: {integrity: sha512-JZkJMZkAGFFPP2YqXZXPbMlMBgsxzE8ILs4lMIX/2o0L9UBw9O/Y3o6wFw/i9YLapcUJWwqbi3kdxIPdC62TIA==}
+    deprecated: Rimraf versions prior to v4 are no longer supported
     hasBin: true
 
   rimraf@5.0.10:
@@ -23487,6 +23455,7 @@ packages:
   tar@6.2.1:
     resolution: {integrity: sha512-DZ4yORTwrbTj/7MZYq2w+/ZFdI6OZ/f9SFHR+71gIVUZhOQPHzVCLpvRnPgyaMpfWxxk/4ONva3GQSyNIKRv6A==}
     engines: {node: '>=10'}
+    deprecated: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   tar@7.5.24:
     resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
@@ -23948,10 +23917,12 @@ packages:
 
   uuid@8.0.0:
     resolution: {integrity: sha512-jOXGuXZAWdsTH7eZLtyXMqUb9EcWMGZNbL9YcGBJl4MH4nrxHmZJhEHvyLFrkxo+28uLb/NYRcStH48fnD0Vzw==}
+    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
 
   uuid@9.0.1:
     resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
+    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
 
   v8-compile-cache-lib@3.0.1:
@@ -25160,13 +25131,13 @@ snapshots:
 
   '@google-cloud/bigquery-storage-api@0.5.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/bigquery-storage-api@0.6.1':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25179,7 +25150,7 @@ snapshots:
       core-js: 3.49.0
       extend: 3.0.2
       google-auth-library: 11.3.1
-      google-gax: 6.13.0
+      google-gax: 6.18.1
       long: 5.3.2
       protobufjs: 8.8.0
     transitivePeerDependencies:
@@ -25187,7 +25158,7 @@ snapshots:
 
   '@google-cloud/bigquery@9.0.2':
     dependencies:
-      '@google-cloud/common': 8.2.2
+      '@google-cloud/common': 8.3.0
       '@google-cloud/paginator': 7.2.0
       '@google-cloud/precise-date': 6.2.1
       '@google-cloud/promisify': 6.2.1
@@ -25202,7 +25173,7 @@ snapshots:
 
   '@google-cloud/bigtable-api@0.11.1':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25250,75 +25221,66 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@google-cloud/common@8.3.0':
+    dependencies:
+      '@google-cloud/projectify': 6.2.1
+      '@google-cloud/promisify': 6.2.1
+      arrify: 2.0.1
+      duplexify: 4.1.3
+      extend: 3.0.2
+      google-auth-library: 11.3.1
+      html-entities: 2.6.0
+      retry-request: 9.1.0
+      teeny-request: 11.1.1
+    transitivePeerDependencies:
+      - supports-color
+
   '@google-cloud/datastore-api@0.5.1':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/dialogflow-cx@6.0.1':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/firestore-api@0.7.1':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
       long: 5.3.2
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/functions@5.0.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/grafeas@7.1.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/logging-api@0.3.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/logging-api@0.5.1':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
-  '@google-cloud/logging-min@11.2.2(encoding@0.1.13)':
+  '@google-cloud/logging-min@12.1.0':
     dependencies:
-      '@google-cloud/common': 5.0.2(encoding@0.1.13)
-      '@google-cloud/paginator': 5.0.2
-      '@google-cloud/projectify': 4.0.0
-      '@google-cloud/promisify': 4.0.0
-      '@grpc/grpc-js': 1.14.5
-      '@opentelemetry/api': 1.9.1
-      arrify: 2.0.1
-      dot-prop: 6.0.0
-      eventid: 2.0.1
-      extend: 3.0.2
-      gcp-metadata: 6.1.1(encoding@0.1.13)
-      google-auth-library: 9.15.1(encoding@0.1.13)
-      google-gax: 4.6.1(encoding@0.1.13)
-      long: 5.3.2
-      on-finished: 2.4.1
-      pumpify: 2.0.1
-      stream-events: 1.0.5
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-
-  '@google-cloud/logging@12.0.1':
-    dependencies:
-      '@google-cloud/common': 8.2.2
+      '@google-cloud/common': 8.3.0
       '@google-cloud/logging-api': 0.3.0
       '@google-cloud/paginator': 7.2.0
       '@google-cloud/projectify': 6.2.1
@@ -25330,7 +25292,29 @@ snapshots:
       extend: 3.0.2
       gcp-metadata: 9.2.2
       google-auth-library: 11.3.1
-      google-gax: 6.13.0
+      google-gax: 6.18.1
+      long: 5.3.2
+      on-finished: 2.4.1
+      pumpify: 2.0.1
+      stream-events: 1.0.5
+    transitivePeerDependencies:
+      - supports-color
+
+  '@google-cloud/logging@12.0.1':
+    dependencies:
+      '@google-cloud/common': 8.3.0
+      '@google-cloud/logging-api': 0.3.0
+      '@google-cloud/paginator': 7.2.0
+      '@google-cloud/projectify': 6.2.1
+      '@google-cloud/promisify': 4.0.0
+      '@grpc/grpc-js': 1.14.5
+      '@opentelemetry/api': 1.9.1
+      arrify: 2.0.1
+      dot-prop: 6.0.0
+      extend: 3.0.2
+      gcp-metadata: 9.2.2
+      google-auth-library: 11.3.1
+      google-gax: 6.18.1
       long: 5.3.2
       on-finished: 2.4.1
       pumpify: 2.0.1
@@ -25340,7 +25324,7 @@ snapshots:
 
   '@google-cloud/monitoring@6.0.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25414,13 +25398,13 @@ snapshots:
 
   '@google-cloud/pubsub-api@0.3.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/pubsub-api@0.7.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25437,7 +25421,7 @@ snapshots:
       arrify: 2.0.1
       extend: 3.0.2
       google-auth-library: 11.3.1
-      google-gax: 6.13.0
+      google-gax: 6.18.1
       google-logging-utils: 2.3.0
       heap-js: 2.7.1
       is-stream-ended: 0.1.4
@@ -25449,20 +25433,20 @@ snapshots:
 
   '@google-cloud/spanner-api@0.3.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
     optional: true
 
   '@google-cloud/spanner-api@0.4.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
   '@google-cloud/spanner-api@0.5.0':
     dependencies:
-      google-gax: 6.13.0
+      google-gax: 6.18.1
     transitivePeerDependencies:
       - supports-color
 
@@ -25471,7 +25455,7 @@ snapshots:
       '@babel/core': 7.27.7
       '@babel/helpers': 7.27.6
       '@babel/traverse': 7.27.7
-      '@google-cloud/common': 8.2.2
+      '@google-cloud/common': 8.3.0
       '@google-cloud/monitoring': 6.0.0
       '@google-cloud/precise-date': 6.2.1
       '@google-cloud/promisify': 6.2.1
@@ -25490,7 +25474,7 @@ snapshots:
       duplexify: 4.1.3
       extend: 3.0.2
       google-auth-library: 11.3.1
-      google-gax: 6.13.0
+      google-gax: 6.18.1
       grpc-gcp: 1.1.1
       lodash.snakecase: 4.1.1
       protobufjs: 7.5.9
@@ -27181,8 +27165,6 @@ snapshots:
       '@types/lodash': 4.17.24
 
   '@types/lodash@4.17.24': {}
-
-  '@types/long@4.0.2': {}
 
   '@types/long@5.0.0':
     dependencies:
@@ -30061,10 +30043,6 @@ snapshots:
 
   eventemitter3@5.0.4: {}
 
-  eventid@2.0.1:
-    dependencies:
-      uuid: 8.0.0
-
   events-universal@1.0.1:
     dependencies:
       bare-events: 2.9.1
@@ -30506,7 +30484,7 @@ snapshots:
       '@babel/core': 7.29.6
       '@babel/template': 7.29.7
       '@babel/traverse': 7.27.7
-      google-gax: 6.13.0
+      google-gax: 6.18.1
       google-proto-files: 6.1.0
       protobufjs-cli: 1.3.3(protobufjs@8.8.0)
       uglify-js: 3.19.3
@@ -30521,7 +30499,7 @@ snapshots:
       '@babel/core': 7.27.7
       '@babel/template': 7.29.7
       '@babel/traverse': 7.27.7
-      google-gax: 6.13.0
+      google-gax: 6.18.1
       google-proto-files: 6.1.0
       protobufjs-cli: 1.3.3(protobufjs@7.5.9)
       uglify-js: 3.19.3
@@ -30536,7 +30514,7 @@ snapshots:
       '@babel/core': 7.27.7
       '@babel/template': 7.29.7
       '@babel/traverse': 7.27.7
-      google-gax: 6.13.0
+      google-gax: 6.18.1
       google-proto-files: 6.1.0
       protobufjs-cli: 1.3.3(protobufjs@8.8.0)
       uglify-js: 3.19.3
@@ -30863,57 +30841,7 @@ snapshots:
       - encoding
       - supports-color
 
-  google-gax@4.6.1(encoding@0.1.13):
-    dependencies:
-      '@grpc/grpc-js': 1.14.5
-      '@grpc/proto-loader': 0.7.15
-      '@types/long': 4.0.2
-      abort-controller: 3.0.0
-      duplexify: 4.1.3
-      google-auth-library: 9.15.1(encoding@0.1.13)
-      node-fetch: 2.7.0(encoding@0.1.13)
-      object-hash: 3.0.0
-      proto3-json-serializer: 2.0.2
-      protobufjs: 7.5.9
-      retry-request: 7.0.2(encoding@0.1.13)
-      uuid: 9.0.1
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-
-  google-gax@6.1.0:
-    dependencies:
-      '@grpc/grpc-js': 1.14.5
-      '@grpc/proto-loader': 0.8.1
-      '@opentelemetry/api': 1.9.1
-      duplexify: 4.1.3
-      google-auth-library: 11.3.1
-      google-logging-utils: 2.3.0
-      node-fetch: 3.3.2
-      object-hash: 3.0.0
-      proto3-json-serializer: 4.1.0
-      protobufjs: 7.5.9
-      retry-request: 9.1.0
-    transitivePeerDependencies:
-      - supports-color
-
-  google-gax@6.13.0:
-    dependencies:
-      '@grpc/grpc-js': 1.14.5
-      '@grpc/proto-loader': 0.8.1
-      '@opentelemetry/api': 1.9.1
-      duplexify: 4.1.3
-      google-auth-library: 11.3.1
-      google-logging-utils: 2.1.0
-      node-fetch: 3.3.2
-      object-hash: 3.0.0
-      proto3-json-serializer: 4.1.0
-      protobufjs: 7.5.9
-      retry-request: 9.1.0
-    transitivePeerDependencies:
-      - supports-color
-
-  google-gax@6.5.0:
+  google-gax@6.18.1:
     dependencies:
       '@grpc/grpc-js': 1.14.5
       '@grpc/proto-loader': 0.8.1
@@ -33704,10 +33632,6 @@ snapshots:
       sisteransi: 1.0.5
 
   propagate@2.0.1: {}
-
-  proto3-json-serializer@2.0.2:
-    dependencies:
-      protobufjs: 7.5.9
 
   proto3-json-serializer@4.1.0:
     dependencies:

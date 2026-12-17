@@ -4,6 +4,27 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/dns?activeTab=versions
 
+## [6.4.2](https://github.com/googleapis/google-cloud-node/compare/dns-v6.4.1...dns-v6.4.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10140](https://github.com/googleapis/google-cloud-node/issues/10140)) ([cda9d99](https://github.com/googleapis/google-cloud-node/commit/cda9d99546d562cf1941163747e8011d793e2cb7))
+
+## [6.4.1](https://github.com/googleapis/google-cloud-node/compare/dns-v6.4.0...dns-v6.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **dns:** Support universeDomain ([#10027](https://github.com/googleapis/google-cloud-node/issues/10027)) ([a7a14b1](https://github.com/googleapis/google-cloud-node/commit/a7a14b121bcf70fb364c40f10d055fb4dd216625))
+
+## [6.4.0](https://github.com/googleapis/google-cloud-node/compare/dns-v6.3.0...dns-v6.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [6.3.0](https://github.com/googleapis/google-cloud-node/compare/dns-v6.2.0...dns-v6.3.0) (2026-10-08)
 
 
