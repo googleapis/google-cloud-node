@@ -349,14 +349,16 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      void this.storageTransport.makeRequest(req, (err, data, resp) => {
-        if (err) {
-          if (getErrorStatus(err) === 404 && ignoreNotFound) {
-            err = null;
+      this.storageTransport
+        .makeRequest(req, (err, data, resp) => {
+          if (err) {
+            if (getErrorStatus(err) === 404 && ignoreNotFound) {
+              err = null;
+            }
           }
-        }
-        callback(err, resp);
-      });
+          callback(err, resp);
+        })
+        .catch(err => callback!(err));
       return;
     }
 
@@ -525,12 +527,14 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      void this.storageTransport.makeRequest<K>(req, (err, data, resp) => {
-        if (!err && data) {
-          this.metadata = data;
-        }
-        callback(err, data!, resp);
-      });
+      this.storageTransport
+        .makeRequest<K>(req, (err, data, resp) => {
+          if (!err && data) {
+            this.metadata = data;
+          }
+          callback(err, data!, resp);
+        })
+        .catch(err => callback!(err));
       return;
     }
 
