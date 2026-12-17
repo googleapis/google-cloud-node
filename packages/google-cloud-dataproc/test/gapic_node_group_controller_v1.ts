@@ -1903,6 +1903,222 @@ describe('v1.NodeGroupControllerClient', () => {
       });
     });
 
+    describe('projectLocationBatchSparkApplications', async () => {
+      const fakePath = '/rendered/path/projectLocationBatchSparkApplications';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        batch: 'batchValue',
+        application: 'applicationValue',
+      };
+      const client = new nodegroupcontrollerModule.v1.NodeGroupControllerClient(
+        {
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        },
+      );
+      await client.initialize();
+      client.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationBatchSparkApplicationsPath', () => {
+        const result = client.projectLocationBatchSparkApplicationsPath(
+          'projectValue',
+          'locationValue',
+          'batchValue',
+          'applicationValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchBatchFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchBatchFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'batchValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchApplicationFromProjectLocationBatchSparkApplicationsName', () => {
+        const result =
+          client.matchApplicationFromProjectLocationBatchSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'applicationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationBatchSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('projectLocationSessionSparkApplications', async () => {
+      const fakePath = '/rendered/path/projectLocationSessionSparkApplications';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        session: 'sessionValue',
+        application: 'applicationValue',
+      };
+      const client = new nodegroupcontrollerModule.v1.NodeGroupControllerClient(
+        {
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        },
+      );
+      await client.initialize();
+      client.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.render =
+        sinon.stub().returns(fakePath);
+      client.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match =
+        sinon.stub().returns(expectedParameters);
+
+      it('projectLocationSessionSparkApplicationsPath', () => {
+        const result = client.projectLocationSessionSparkApplicationsPath(
+          'projectValue',
+          'locationValue',
+          'sessionValue',
+          'applicationValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchProjectFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchLocationFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSessionFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchSessionFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'sessionValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchApplicationFromProjectLocationSessionSparkApplicationsName', () => {
+        const result =
+          client.matchApplicationFromProjectLocationSessionSparkApplicationsName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'applicationValue');
+        assert(
+          (
+            client.pathTemplates
+              .projectLocationSessionSparkApplicationsPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('projectLocationWorkflowTemplate', async () => {
       const fakePath = '/rendered/path/projectLocationWorkflowTemplate';
       const expectedParameters = {

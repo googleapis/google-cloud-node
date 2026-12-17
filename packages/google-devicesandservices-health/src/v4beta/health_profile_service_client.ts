@@ -873,6 +873,9 @@ export class HealthProfileServiceClient {
   /**
    * Updates the user's settings details.
    *
+   * Setting enum fields to `*_UNSPECIFIED` values is not supported and returns
+   * an `INVALID_ARGUMENT` error.
+   *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {google.devicesandservices.health.v4beta.Settings} request.settings

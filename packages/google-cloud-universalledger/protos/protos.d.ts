@@ -1530,6 +1530,9 @@ export namespace google {
 
                     /** AccountManagerDetails tokenManagerId */
                     tokenManagerId?: (string|null);
+
+                    /** AccountManagerDetails currencyOperatorId */
+                    currencyOperatorId?: (string|null);
                 }
 
                 /** Represents an AccountManagerDetails. */
@@ -1546,6 +1549,9 @@ export namespace google {
 
                     /** AccountManagerDetails tokenManagerId. */
                     public tokenManagerId: string;
+
+                    /** AccountManagerDetails currencyOperatorId. */
+                    public currencyOperatorId: string;
 
                     /**
                      * Creates a new AccountManagerDetails instance using the specified properties.
@@ -1633,6 +1639,12 @@ export namespace google {
 
                     /** TokenManagerDetails issuedTokens */
                     issuedTokens?: (google.cloud.universalledger.v1.ICurrencyValue|null);
+
+                    /** TokenManagerDetails currencyOperatorId */
+                    currencyOperatorId?: (string|null);
+
+                    /** TokenManagerDetails clearinghouseId */
+                    clearinghouseId?: (string|null);
                 }
 
                 /** Represents a TokenManagerDetails. */
@@ -1649,6 +1661,12 @@ export namespace google {
 
                     /** TokenManagerDetails issuedTokens. */
                     public issuedTokens?: (google.cloud.universalledger.v1.ICurrencyValue|null);
+
+                    /** TokenManagerDetails currencyOperatorId. */
+                    public currencyOperatorId: string;
+
+                    /** TokenManagerDetails clearinghouseId. */
+                    public clearinghouseId: string;
 
                     /**
                      * Creates a new TokenManagerDetails instance using the specified properties.
@@ -2211,6 +2229,9 @@ export namespace google {
 
                     /** ClearingHouseDetails settlementMode */
                     settlementMode?: (google.cloud.universalledger.v1.SettlementMode|keyof typeof google.cloud.universalledger.v1.SettlementMode|null);
+
+                    /** ClearingHouseDetails currencyOperatorId */
+                    currencyOperatorId?: (string|null);
                 }
 
                 /** Represents a ClearingHouseDetails. */
@@ -2230,6 +2251,9 @@ export namespace google {
 
                     /** ClearingHouseDetails settlementMode. */
                     public settlementMode: (google.cloud.universalledger.v1.SettlementMode|keyof typeof google.cloud.universalledger.v1.SettlementMode);
+
+                    /** ClearingHouseDetails currencyOperatorId. */
+                    public currencyOperatorId: string;
 
                     /**
                      * Creates a new ClearingHouseDetails instance using the specified properties.
@@ -2750,7 +2774,9 @@ export namespace google {
                 enum KeyFormat {
                     KEY_FORMAT_UNSPECIFIED = 0,
                     KEY_FORMAT_TINK_WIRE_FORMAT = 1,
-                    KEY_FORMAT_PEM_EC_P256_SHA256 = 2
+                    KEY_FORMAT_PEM_EC_P256_SHA256 = 2,
+                    KEY_FORMAT_PEM_ML_DSA44 = 5,
+                    KEY_FORMAT_PEM_ML_DSA65 = 6
                 }
 
                 /** Properties of a SettlementRequest. */

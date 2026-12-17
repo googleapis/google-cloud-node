@@ -10646,6 +10646,87 @@ describe('v1.TensorboardServiceClient', () => {
       });
     });
 
+    describe('semanticGovernancePolicy', async () => {
+      const fakePath = '/rendered/path/semanticGovernancePolicy';
+      const expectedParameters = {
+        project: 'projectValue',
+        location: 'locationValue',
+        semantic_governance_policy: 'semanticGovernancePolicyValue',
+      };
+      const client = new tensorboardserviceModule.v1.TensorboardServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.semanticGovernancePolicyPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.semanticGovernancePolicyPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('semanticGovernancePolicyPath', () => {
+        const result = client.semanticGovernancePolicyPath(
+          'projectValue',
+          'locationValue',
+          'semanticGovernancePolicyValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.semanticGovernancePolicyPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchProjectFromSemanticGovernancePolicyName', () => {
+        const result =
+          client.matchProjectFromSemanticGovernancePolicyName(fakePath);
+        assert.strictEqual(result, 'projectValue');
+        assert(
+          (
+            client.pathTemplates.semanticGovernancePolicyPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchLocationFromSemanticGovernancePolicyName', () => {
+        const result =
+          client.matchLocationFromSemanticGovernancePolicyName(fakePath);
+        assert.strictEqual(result, 'locationValue');
+        assert(
+          (
+            client.pathTemplates.semanticGovernancePolicyPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchSemanticGovernancePolicyFromSemanticGovernancePolicyName', () => {
+        const result =
+          client.matchSemanticGovernancePolicyFromSemanticGovernancePolicyName(
+            fakePath,
+          );
+        assert.strictEqual(result, 'semanticGovernancePolicyValue');
+        assert(
+          (
+            client.pathTemplates.semanticGovernancePolicyPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('session', async () => {
       const fakePath = '/rendered/path/session';
       const expectedParameters = {

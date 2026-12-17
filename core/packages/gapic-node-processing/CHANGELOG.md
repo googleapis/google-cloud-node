@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.1](https://github.com/googleapis/google-cloud-node/compare/gapic-node-processing-v0.4.0...gapic-node-processing-v0.4.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax to ^6.18.1 ([#10141](https://github.com/googleapis/google-cloud-node/issues/10141)) ([6513be9](https://github.com/googleapis/google-cloud-node/commit/6513be9b85973f6b58c804ec71f75c753bd43bfc))
+
+## [0.4.0](https://github.com/googleapis/google-cloud-node/compare/gapic-node-processing-v0.3.1...gapic-node-processing-v0.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [0.3.1](https://github.com/googleapis/google-cloud-node/compare/gapic-node-processing-v0.3.0...gapic-node-processing-v0.3.1) (2026-10-19)
 
 

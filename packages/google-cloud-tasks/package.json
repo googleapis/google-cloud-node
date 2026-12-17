@@ -1,7 +1,7 @@
 {
   "name": "@google-cloud/tasks",
   "description": "Cloud Tasks API client for Node.js",
-  "version": "7.3.1",
+  "version": "7.4.1",
   "license": "Apache-2.0",
   "author": "Google LLC",
   "repository": {
@@ -76,7 +76,7 @@
     "compile": "npm run compile:esm && rm -rf esm/src/json-helper.d.cts && npm run compile:cjs && rm -rf build/protos && cp -r protos build/protos"
   },
   "dependencies": {
-    "google-gax": "^6.0.0"
+    "google-gax": "^6.18.1"
   },
   "devDependencies": {
     "@babel/cli": "^7.26.4",

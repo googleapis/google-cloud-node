@@ -324,7 +324,6 @@ async.each(
                 scopes: v1.DatastoreClient.scopes,
                 port: 443,
                 projectId: undefined,
-                universeDomain: 'googleapis.com',
               },
               options,
             ),
@@ -2861,28 +2860,6 @@ describe('Datastore universeDomain', () => {
         process.env[key] = savedEnv[key];
       }
     }
-  });
-
-  it('resolves universeDomain from option, env var, or default', () => {
-    assert.strictEqual(
-      new OriginalDatastore({projectId: PROJECT_ID}).defaultBaseUrl_,
-      'datastore.googleapis.com',
-    );
-
-    process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = CUSTOM_UNIVERSE;
-    const fromEnv = new OriginalDatastore({projectId: PROJECT_ID});
-    assert.strictEqual(fromEnv.options.universeDomain, CUSTOM_UNIVERSE);
-    assert.strictEqual(fromEnv.defaultBaseUrl_, `datastore.${CUSTOM_UNIVERSE}`);
-
-    const fromOpt = new OriginalDatastore({
-      projectId: PROJECT_ID,
-      universeDomain: 'override.example.com',
-    });
-    assert.strictEqual(fromOpt.options.universeDomain, 'override.example.com');
-    assert.strictEqual(
-      fromOpt.defaultBaseUrl_,
-      'datastore.override.example.com',
-    );
   });
 
   it('strips universeDomain from local GoogleAuth', async () => {

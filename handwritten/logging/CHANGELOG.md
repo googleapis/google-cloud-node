@@ -6,6 +6,20 @@
 [1]: https://www.npmjs.com/package/nodejs-logging?activeTab=versions
 
 
+## [12.4.1](https://github.com/googleapis/google-cloud-node/compare/logging-v12.4.0...logging-v12.4.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10140](https://github.com/googleapis/google-cloud-node/issues/10140)) ([cda9d99](https://github.com/googleapis/google-cloud-node/commit/cda9d99546d562cf1941163747e8011d793e2cb7))
+
+## [12.4.0](https://github.com/googleapis/google-cloud-node/compare/logging-v12.3.1...logging-v12.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [12.3.1](https://github.com/googleapis/google-cloud-node/compare/logging-v12.3.0...logging-v12.3.1) (2026-11-09)
 
 

@@ -46,6 +46,7 @@ import {
   ReasoningEngineExecutionServiceClient,
   ReasoningEngineServiceClient,
   ScheduleServiceClient,
+  SemanticGovernancePolicyServiceClient,
   SessionServiceClient,
   SpecialistPoolServiceClient,
   TensorboardServiceClient,
@@ -162,6 +163,11 @@ function doStuffWithReasoningEngineServiceClient(
   client.close();
 }
 function doStuffWithScheduleServiceClient(client: ScheduleServiceClient) {
+  client.close();
+}
+function doStuffWithSemanticGovernancePolicyServiceClient(
+  client: SemanticGovernancePolicyServiceClient,
+) {
   client.close();
 }
 function doStuffWithSessionServiceClient(client: SessionServiceClient) {
@@ -290,6 +296,12 @@ function main() {
   // check that the client instance can be created
   const scheduleServiceClient = new ScheduleServiceClient();
   doStuffWithScheduleServiceClient(scheduleServiceClient);
+  // check that the client instance can be created
+  const semanticGovernancePolicyServiceClient =
+    new SemanticGovernancePolicyServiceClient();
+  doStuffWithSemanticGovernancePolicyServiceClient(
+    semanticGovernancePolicyServiceClient,
+  );
   // check that the client instance can be created
   const sessionServiceClient = new SessionServiceClient();
   doStuffWithSessionServiceClient(sessionServiceClient);

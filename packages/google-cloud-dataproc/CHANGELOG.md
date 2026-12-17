@@ -4,6 +4,27 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/dataproc?activeTab=versions
 
+## [7.5.1](https://github.com/googleapis/google-cloud-node/compare/dataproc-v7.5.0...dataproc-v7.5.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [7.5.0](https://github.com/googleapis/google-cloud-node/compare/dataproc-v7.4.0...dataproc-v7.5.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
+## [7.4.0](https://github.com/googleapis/google-cloud-node/compare/dataproc-v7.3.0...dataproc-v7.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [7.3.0](https://github.com/googleapis/google-cloud-node/compare/dataproc-v7.2.0...dataproc-v7.3.0) (2026-10-19)
 
 

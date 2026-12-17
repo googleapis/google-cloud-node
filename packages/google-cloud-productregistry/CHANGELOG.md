@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.3.1](https://github.com/googleapis/google-cloud-node/compare/productregistry-v2.3.0...productregistry-v2.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [2.3.0](https://github.com/googleapis/google-cloud-node/compare/productregistry-v2.2.1...productregistry-v2.3.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [2.2.1](https://github.com/googleapis/google-cloud-node/compare/productregistry-v2.2.0...productregistry-v2.2.1) (2026-10-23)
 
 

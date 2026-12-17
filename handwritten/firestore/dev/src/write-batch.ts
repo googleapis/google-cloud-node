@@ -26,6 +26,7 @@ import {
 import {Firestore} from './index';
 import {logger} from './logger';
 import {FieldPath, validateFieldPath} from './path';
+import {DocumentReference} from './reference/document-reference';
 import {validateDocumentReference} from './reference/helpers';
 import {Serializer, validateUserInput} from './serializer';
 import {Timestamp} from './timestamp';
@@ -112,6 +113,35 @@ export class WriteResult implements firestore.WriteResult {
 export type PendingWriteOp = () => api.IWrite;
 
 /**
+ * Represents a validated, converter-applied write ready for wire-size
+ * estimation and deferred protobuf materialization.
+ * @private
+ * @internal
+ */
+export type PreparedWriteData =
+  | {
+      readonly kind: 'document';
+      readonly ref: DocumentReference<unknown, firestore.DocumentData>;
+      readonly data: firestore.DocumentData;
+      readonly documentMask?: DocumentMask;
+      readonly transform: DocumentTransform<unknown, firestore.DocumentData>;
+      readonly precondition?: Precondition;
+    }
+  | {
+      readonly kind: 'update';
+      readonly ref: DocumentReference<unknown, firestore.DocumentData>;
+      readonly updateMap: UpdateMap;
+      readonly documentMask: DocumentMask;
+      readonly transform: DocumentTransform<unknown, firestore.DocumentData>;
+      readonly precondition: Precondition;
+    }
+  | {
+      readonly kind: 'delete';
+      readonly ref: DocumentReference<unknown, firestore.DocumentData>;
+      readonly precondition: Precondition;
+    };
+
+/**
  * A Firestore WriteBatch that can be used to atomically commit multiple write
  * operations at once.
  *
@@ -173,6 +203,16 @@ export class WriteBatch implements firestore.WriteBatch {
   }
 
   /**
+   * Appends a prepared write operation directly to this batch.
+   * @private
+   * @internal
+   */
+  protected _addOp(docPath: string, op: PendingWriteOp): void {
+    this.verifyNotCommitted();
+    this._ops.push({docPath, op});
+  }
+
+  /**
    * Create a document with the provided object values. This will fail the batch
    * if a document exists at its location.
    *
@@ -199,36 +239,14 @@ export class WriteBatch implements firestore.WriteBatch {
     documentRef: firestore.DocumentReference<AppModelType, DbModelType>,
     data: firestore.WithFieldValue<AppModelType>,
   ): WriteBatch {
-    const ref = validateDocumentReference('documentRef', documentRef);
-    const firestoreData = ref._converter.toFirestore(
-      data as firestore.WithFieldValue<AppModelType>,
-    );
-    validateDocumentData(
-      'data',
-      firestoreData,
-      /* allowDeletes= */ false,
+    const prepared = prepareCreateWrite(
+      documentRef,
+      data,
       this._allowUndefined,
+      () => this.verifyNotCommitted(),
     );
-
-    this.verifyNotCommitted();
-
-    const transform = DocumentTransform.fromObject(ref, firestoreData);
-    transform.validate();
-
-    const precondition = new Precondition({exists: false});
-
-    const op: PendingWriteOp = () => {
-      const document = DocumentSnapshot.fromObject(ref, firestoreData);
-      const write = document.toWriteProto();
-      if (!transform.isEmpty) {
-        write.updateTransforms = transform.toProto(this._serializer);
-      }
-      write.currentDocument = precondition.toProto();
-      return write;
-    };
-
-    this._ops.push({docPath: documentRef.path, op});
-
+    const op = toPendingWriteOp(prepared, this._serializer);
+    this._ops.push({docPath: prepared.ref.path, op});
     return this;
   }
 
@@ -264,23 +282,11 @@ export class WriteBatch implements firestore.WriteBatch {
     documentRef: firestore.DocumentReference<any, any>,
     precondition?: firestore.Precondition,
   ): WriteBatch {
-    const ref = validateDocumentReference('documentRef', documentRef);
-    validateDeletePrecondition('precondition', precondition, {optional: true});
-
-    this.verifyNotCommitted();
-
-    const conditions = new Precondition(precondition);
-
-    const op: PendingWriteOp = () => {
-      const write: api.IWrite = {delete: ref.formattedName};
-      if (!conditions.isEmpty) {
-        write.currentDocument = conditions.toProto();
-      }
-      return write;
-    };
-
-    this._ops.push({docPath: documentRef.path, op});
-
+    const prepared = prepareDeleteWrite(documentRef, precondition, () =>
+      this.verifyNotCommitted(),
+    );
+    const op = toPendingWriteOp(prepared, this._serializer);
+    this._ops.push({docPath: prepared.ref.path, op});
     return this;
   }
 
@@ -332,58 +338,15 @@ export class WriteBatch implements firestore.WriteBatch {
     data: firestore.PartialWithFieldValue<AppModelType>,
     options?: firestore.SetOptions,
   ): WriteBatch {
-    validateSetOptions('options', options, {optional: true});
-    const mergeLeaves = options && 'merge' in options && options.merge;
-    const mergePaths = options && 'mergeFields' in options;
-    const ref = validateDocumentReference('documentRef', documentRef);
-    let firestoreData: firestore.DocumentData;
-    if (mergeLeaves || mergePaths) {
-      firestoreData = ref._converter.toFirestore(data, options);
-    } else {
-      firestoreData = ref._converter.toFirestore(data as AppModelType);
-    }
-    validateDocumentData(
-      'data',
-      firestoreData,
-      /* allowDeletes= */ !!(mergePaths || mergeLeaves),
+    const prepared = prepareSetWrite(
+      documentRef,
+      data,
+      options,
       this._allowUndefined,
+      () => this.verifyNotCommitted(),
     );
-
-    this.verifyNotCommitted();
-
-    let documentMask: DocumentMask;
-
-    if (mergePaths) {
-      documentMask = DocumentMask.fromFieldMask(
-        (options as {mergeFields: Array<string | FieldPath>}).mergeFields,
-      );
-      firestoreData = documentMask.applyTo(firestoreData);
-    }
-
-    const transform = DocumentTransform.fromObject(ref, firestoreData);
-    transform.validate();
-
-    const op: PendingWriteOp = () => {
-      const document = DocumentSnapshot.fromObject(ref, firestoreData);
-
-      if (mergePaths) {
-        documentMask!.removeFields(transform.fields);
-      } else if (mergeLeaves) {
-        documentMask = DocumentMask.fromObject(firestoreData);
-      }
-
-      const write = document.toWriteProto();
-      if (!transform.isEmpty) {
-        write.updateTransforms = transform.toProto(this._serializer);
-      }
-      if (mergePaths || mergeLeaves) {
-        write.updateMask = documentMask!.toProto();
-      }
-      return write;
-    };
-
-    this._ops.push({docPath: documentRef.path, op});
-
+    const op = toPendingWriteOp(prepared, this._serializer);
+    this._ops.push({docPath: prepared.ref.path, op});
     return this;
   }
 
@@ -432,9 +395,7 @@ export class WriteBatch implements firestore.WriteBatch {
   >(
     documentRef: firestore.DocumentReference<AppModelType, DbModelType>,
     dataOrField:
-      | firestore.UpdateData<DbModelType>
-      | string
-      | firestore.FieldPath,
+      firestore.UpdateData<DbModelType> | string | firestore.FieldPath,
     ...preconditionOrValues: Array<
       | {lastUpdateTime?: firestore.Timestamp}
       | unknown
@@ -442,117 +403,18 @@ export class WriteBatch implements firestore.WriteBatch {
       | firestore.FieldPath
     >
   ): WriteBatch {
-    // eslint-disable-next-line prefer-rest-params
-    validateMinNumberOfArguments('WriteBatch.update', arguments, 2);
-    validateDocumentReference('documentRef', documentRef);
-
-    this.verifyNotCommitted();
-
-    const updateMap = new Map<FieldPath, unknown>();
-    let precondition = new Precondition({exists: true});
-
-    const argumentError =
-      'Update() requires either a single JavaScript ' +
-      'object or an alternating list of field/value pairs that can be ' +
-      'followed by an optional precondition.';
-
-    const usesVarargs =
-      typeof dataOrField === 'string' || dataOrField instanceof FieldPath;
-
-    if (usesVarargs) {
-      const argumentOffset = 1; // Respect 'documentRef' in the error message
-      const fieldOrValues = [dataOrField, ...preconditionOrValues];
-      try {
-        for (let i = 0; i < fieldOrValues.length; i += 2) {
-          if (i === fieldOrValues.length - 1) {
-            const maybePrecondition = fieldOrValues[i];
-            validateUpdatePrecondition(i + argumentOffset, maybePrecondition);
-            precondition = new Precondition(maybePrecondition);
-          } else {
-            const maybeFieldPath = fieldOrValues[i];
-            validateFieldPath(i + argumentOffset, maybeFieldPath);
-            // Unlike the `validateMinNumberOfArguments` invocation above, this
-            // validation can be triggered both from `WriteBatch.update()` and
-            // `DocumentReference.update()`. Hence, we don't use the fully
-            // qualified API name in the error message.
-            validateMinNumberOfArguments('update', fieldOrValues, i + 1);
-
-            const fieldPath = FieldPath.fromArgument(maybeFieldPath);
-            validateFieldValue(
-              i + argumentOffset,
-              fieldOrValues[i + 1],
-              this._allowUndefined,
-              fieldPath,
-            );
-            updateMap.set(fieldPath, fieldOrValues[i + 1]);
-          }
-        }
-      } catch (err) {
-        logger('WriteBatch.update', null, 'Varargs validation failed:', err);
-        // We catch the validation error here and re-throw to provide a better
-        // error message.
-        throw new Error(`${argumentError} ${err.message}`);
-      }
-    } else {
-      try {
-        validateUpdateMap('dataOrField', dataOrField, this._allowUndefined);
-        // eslint-disable-next-line prefer-rest-params
-        validateMaxNumberOfArguments('update', arguments, 3);
-        Object.entries(
-          dataOrField as firestore.UpdateData<DbModelType>,
-        ).forEach(([key, value]) => {
-          // Skip `undefined` values (can be hit if `ignoreUndefinedProperties`
-          // is set)
-          if (value !== undefined) {
-            validateFieldPath(key, key);
-            updateMap.set(FieldPath.fromArgument(key), value);
-          }
-        });
-
-        if (preconditionOrValues.length > 0) {
-          validateUpdatePrecondition(
-            'preconditionOrValues',
-            preconditionOrValues[0],
-          );
-          precondition = new Precondition(
-            preconditionOrValues[0] as {
-              lastUpdateTime?: Timestamp;
-            },
-          );
-        }
-      } catch (err) {
-        logger(
-          'WriteBatch.update',
-          null,
-          'Non-varargs validation failed:',
-          err,
-        );
-        // We catch the validation error here and prefix the error with a custom
-        // message to describe the usage of update() better.
-        throw new Error(`${argumentError} ${err.message}`);
-      }
-    }
-
-    validateNoConflictingFields('dataOrField', updateMap);
-
-    const transform = DocumentTransform.fromUpdateMap(documentRef, updateMap);
-    transform.validate();
-
-    const documentMask = DocumentMask.fromUpdateMap(updateMap);
-
-    const op: PendingWriteOp = () => {
-      const document = DocumentSnapshot.fromUpdateMap(documentRef, updateMap);
-      const write = document.toWriteProto();
-      write.updateMask = documentMask.toProto();
-      if (!transform.isEmpty) {
-        write.updateTransforms = transform.toProto(this._serializer);
-      }
-      write.currentDocument = precondition.toProto();
-      return write;
-    };
-
-    this._ops.push({docPath: documentRef.path, op});
-
+    const prepared = prepareUpdateWrite(
+      'WriteBatch.update',
+      // eslint-disable-next-line prefer-rest-params
+      arguments,
+      documentRef,
+      dataOrField,
+      preconditionOrValues,
+      this._allowUndefined,
+      () => this.verifyNotCommitted(),
+    );
+    const op = toPendingWriteOp(prepared, this._serializer);
+    this._ops.push({docPath: prepared.ref.path, op});
     return this;
   }
 
@@ -665,6 +527,345 @@ export class WriteBatch implements firestore.WriteBatch {
     this._ops.splice(0);
     this._committed = false;
   }
+}
+
+/**
+ * Validates and prepares a `create()` operation in a single pass without
+ * reading `projectId`.
+ * @private
+ * @internal
+ */
+export function prepareCreateWrite<
+  AppModelType,
+  DbModelType extends firestore.DocumentData,
+>(
+  documentRef: firestore.DocumentReference<AppModelType, DbModelType>,
+  data: firestore.WithFieldValue<AppModelType>,
+  allowUndefined: boolean,
+  onValidated?: () => void,
+): PreparedWriteData {
+  const ref = validateDocumentReference('documentRef', documentRef);
+  const firestoreData = ref._converter.toFirestore(
+    data as firestore.WithFieldValue<AppModelType>,
+  );
+  validateDocumentData(
+    'data',
+    firestoreData,
+    /* allowDeletes= */ false,
+    allowUndefined,
+  );
+
+  onValidated?.();
+
+  const transform = DocumentTransform.fromObject(ref, firestoreData);
+  transform.validate();
+
+  const precondition = new Precondition({exists: false});
+
+  return {
+    kind: 'document',
+    ref: ref as DocumentReference<unknown, firestore.DocumentData>,
+    data: firestoreData,
+    transform: transform as DocumentTransform<unknown, firestore.DocumentData>,
+    precondition,
+  };
+}
+
+/**
+ * Validates and prepares a `delete()` operation in a single pass without
+ * reading `projectId`.
+ * @private
+ * @internal
+ */
+export function prepareDeleteWrite(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  documentRef: firestore.DocumentReference<any, any>,
+  precondition?: firestore.Precondition,
+  onValidated?: () => void,
+): PreparedWriteData {
+  const ref = validateDocumentReference('documentRef', documentRef);
+  validateDeletePrecondition('precondition', precondition, {optional: true});
+
+  onValidated?.();
+
+  const conditions = new Precondition(precondition);
+  return {
+    kind: 'delete',
+    ref: ref as DocumentReference<unknown, firestore.DocumentData>,
+    precondition: conditions,
+  };
+}
+
+/**
+ * Validates and prepares a `set()` operation in a single pass without
+ * reading `projectId`.
+ * @private
+ * @internal
+ */
+export function prepareSetWrite<
+  AppModelType,
+  DbModelType extends firestore.DocumentData,
+>(
+  documentRef: firestore.DocumentReference<AppModelType, DbModelType>,
+  data: firestore.PartialWithFieldValue<AppModelType>,
+  options: firestore.SetOptions | undefined,
+  allowUndefined: boolean,
+  onValidated?: () => void,
+): PreparedWriteData {
+  validateSetOptions('options', options, {optional: true});
+  const mergeLeaves = !!(options && 'merge' in options && options.merge);
+  const mergePaths = !!(options && 'mergeFields' in options);
+  const ref = validateDocumentReference('documentRef', documentRef);
+  let firestoreData: firestore.DocumentData;
+  if (options && (mergeLeaves || mergePaths)) {
+    firestoreData = ref._converter.toFirestore(data, options);
+  } else {
+    firestoreData = ref._converter.toFirestore(data as AppModelType);
+  }
+  validateDocumentData(
+    'data',
+    firestoreData,
+    /* allowDeletes= */ mergePaths || mergeLeaves,
+    allowUndefined,
+  );
+
+  onValidated?.();
+
+  let documentMask: DocumentMask | undefined;
+
+  if (mergePaths) {
+    documentMask = DocumentMask.fromFieldMask(
+      (options as {mergeFields: Array<string | FieldPath>}).mergeFields,
+    );
+    firestoreData = documentMask.applyTo(firestoreData);
+  }
+
+  const transform = DocumentTransform.fromObject(ref, firestoreData);
+  transform.validate();
+
+  if (mergePaths) {
+    documentMask!.removeFields(transform.fields);
+  } else if (mergeLeaves) {
+    documentMask = DocumentMask.fromObject(firestoreData);
+  }
+
+  return {
+    kind: 'document',
+    ref: ref as DocumentReference<unknown, firestore.DocumentData>,
+    data: firestoreData,
+    documentMask,
+    transform: transform as DocumentTransform<unknown, firestore.DocumentData>,
+  };
+}
+
+/**
+ * Validates and prepares an `update()` operation in a single pass without
+ * reading `projectId`.
+ * @private
+ * @internal
+ */
+export function prepareUpdateWrite<
+  AppModelType = firestore.DocumentData,
+  DbModelType extends firestore.DocumentData = firestore.DocumentData,
+>(
+  methodName: string,
+  args: IArguments,
+  documentRef: firestore.DocumentReference<AppModelType, DbModelType>,
+  dataOrField: firestore.UpdateData<DbModelType> | string | firestore.FieldPath,
+  preconditionOrValues: Array<
+    | {lastUpdateTime?: firestore.Timestamp}
+    | unknown
+    | string
+    | firestore.FieldPath
+  >,
+  allowUndefined: boolean,
+  onValidatedRef?: () => void,
+): PreparedWriteData {
+  validateMinNumberOfArguments(methodName, args, 2);
+  const ref = validateDocumentReference('documentRef', documentRef);
+
+  onValidatedRef?.();
+
+  const updateMap = new Map<FieldPath, unknown>();
+  let precondition = new Precondition({exists: true});
+
+  const argumentError =
+    'Update() requires either a single JavaScript ' +
+    'object or an alternating list of field/value pairs that can be ' +
+    'followed by an optional precondition.';
+
+  const usesVarargs =
+    typeof dataOrField === 'string' || dataOrField instanceof FieldPath;
+
+  if (usesVarargs) {
+    const argumentOffset = 1; // Respect 'documentRef' in the error message
+    const fieldOrValues = [dataOrField, ...preconditionOrValues];
+    try {
+      for (let i = 0; i < fieldOrValues.length; i += 2) {
+        if (i === fieldOrValues.length - 1) {
+          const maybePrecondition = fieldOrValues[i];
+          validateUpdatePrecondition(i + argumentOffset, maybePrecondition);
+          precondition = new Precondition(maybePrecondition);
+        } else {
+          const maybeFieldPath = fieldOrValues[i];
+          validateFieldPath(i + argumentOffset, maybeFieldPath);
+          // Unlike the `validateMinNumberOfArguments` invocation above, this
+          // validation can be triggered both from `WriteBatch.update()` and
+          // `DocumentReference.update()`. Hence, we don't use the fully
+          // qualified API name in the error message.
+          validateMinNumberOfArguments('update', fieldOrValues, i + 1);
+
+          const fieldPath = FieldPath.fromArgument(maybeFieldPath);
+          validateFieldValue(
+            i + argumentOffset,
+            fieldOrValues[i + 1],
+            allowUndefined,
+            fieldPath,
+          );
+          updateMap.set(fieldPath, fieldOrValues[i + 1]);
+        }
+      }
+    } catch (err) {
+      logger(methodName, null, 'Varargs validation failed:', err);
+      // We catch the validation error here and re-throw to provide a better
+      // error message.
+      throw new Error(`${argumentError} ${err.message}`);
+    }
+  } else {
+    try {
+      validateUpdateMap('dataOrField', dataOrField, allowUndefined);
+      validateMaxNumberOfArguments('update', args, 3);
+      Object.entries(dataOrField as firestore.UpdateData<DbModelType>).forEach(
+        ([key, value]) => {
+          // Skip `undefined` values (can be hit if `ignoreUndefinedProperties`
+          // is set)
+          if (value !== undefined) {
+            validateFieldPath(key, key);
+            updateMap.set(FieldPath.fromArgument(key), value);
+          }
+        },
+      );
+
+      if (preconditionOrValues.length > 0) {
+        validateUpdatePrecondition(
+          'preconditionOrValues',
+          preconditionOrValues[0],
+        );
+        precondition = new Precondition(
+          preconditionOrValues[0] as {
+            lastUpdateTime?: Timestamp;
+          },
+        );
+      }
+    } catch (err) {
+      logger(methodName, null, 'Non-varargs validation failed:', err);
+      // We catch the validation error here and prefix the error with a custom
+      // message to describe the usage of update() better.
+      throw new Error(`${argumentError} ${err.message}`);
+    }
+  }
+
+  validateNoConflictingFields('dataOrField', updateMap);
+
+  const transform = DocumentTransform.fromUpdateMap(ref, updateMap);
+  transform.validate();
+
+  const documentMask = DocumentMask.fromUpdateMap(updateMap);
+
+  return {
+    kind: 'update',
+    ref: ref as DocumentReference<unknown, firestore.DocumentData>,
+    updateMap,
+    documentMask,
+    transform: transform as DocumentTransform<unknown, firestore.DocumentData>,
+    precondition,
+  };
+}
+
+/**
+ * Materializes a `PreparedWriteData` into a Firestore `Write` protobuf object.
+ * Requires `projectId` to be initialized on the target `DocumentReference`'s
+ * `Firestore` client.
+ *
+ * @private
+ * @internal
+ */
+export function materializeWrite(
+  prepared: PreparedWriteData,
+  serializer: Serializer,
+): api.IWrite {
+  switch (prepared.kind) {
+    case 'document': {
+      const document = DocumentSnapshot.fromObject(prepared.ref, prepared.data);
+      const write = document.toWriteProto();
+      if (!prepared.transform.isEmpty) {
+        write.updateTransforms = prepared.transform.toProto(serializer);
+      }
+      if (prepared.documentMask !== undefined) {
+        write.updateMask = prepared.documentMask.toProto();
+      }
+      if (prepared.precondition && !prepared.precondition.isEmpty) {
+        write.currentDocument = prepared.precondition.toProto();
+      }
+      return write;
+    }
+    case 'update': {
+      const document = DocumentSnapshot.fromUpdateMap(
+        prepared.ref,
+        prepared.updateMap,
+      );
+      const write = document.toWriteProto();
+      write.updateMask = prepared.documentMask.toProto();
+      if (!prepared.transform.isEmpty) {
+        write.updateTransforms = prepared.transform.toProto(serializer);
+      }
+      write.currentDocument = prepared.precondition.toProto();
+      return write;
+    }
+    case 'delete': {
+      const write: api.IWrite = {delete: prepared.ref.formattedName};
+      if (!prepared.precondition.isEmpty) {
+        write.currentDocument = prepared.precondition.toProto();
+      }
+      return write;
+    }
+    default: {
+      const _exhaustive: never = prepared;
+      return _exhaustive;
+    }
+  }
+}
+
+/**
+ * Creates a lazily-evaluated `PendingWriteOp` from prepared write data.
+ * When `cacheResult` is true, the materialized `api.IWrite` is cached on first
+ * invocation so retries avoid re-walking large documents.
+ *
+ * @private
+ * @internal
+ */
+export function toPendingWriteOp(
+  prepared: PreparedWriteData,
+  serializer: Serializer,
+  cacheResult = false,
+): PendingWriteOp {
+  let cachedWrite: api.IWrite | undefined;
+  let state: PreparedWriteData | undefined = prepared;
+
+  return () => {
+    if (cacheResult && cachedWrite !== undefined) {
+      return cachedWrite;
+    }
+    if (state === undefined) {
+      throw new Error('Prepared write state was unexpectedly cleared.');
+    }
+    const write = materializeWrite(state, serializer);
+    if (cacheResult) {
+      cachedWrite = write;
+      state = undefined;
+    }
+    return write;
+  };
 }
 
 /**

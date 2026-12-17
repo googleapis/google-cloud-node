@@ -488,6 +488,13 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
+                        },
+                        "currencyOperatorId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       }
                     },
@@ -503,6 +510,20 @@
                         "issuedTokens": {
                           "type": "CurrencyValue",
                           "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "currencyOperatorId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "clearinghouseId": {
+                          "type": "string",
+                          "id": 4,
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
@@ -676,6 +697,13 @@
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
+                        },
+                        "currencyOperatorId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       }
                     },
@@ -790,7 +818,9 @@
                       "values": {
                         "KEY_FORMAT_UNSPECIFIED": 0,
                         "KEY_FORMAT_TINK_WIRE_FORMAT": 1,
-                        "KEY_FORMAT_PEM_EC_P256_SHA256": 2
+                        "KEY_FORMAT_PEM_EC_P256_SHA256": 2,
+                        "KEY_FORMAT_PEM_ML_DSA44": 5,
+                        "KEY_FORMAT_PEM_ML_DSA65": 6
                       }
                     },
                     "SettlementRequest": {
