@@ -633,6 +633,7 @@ describe('LeaseManager', () => {
       const temp = new FakeMessage() as {} as Message;
       const pending = new FakeMessage() as {} as Message;
       const nackSpy = sandbox.spy(pending, 'nack');
+      const flowEndSpy = sandbox.spy(pending.subSpans, 'flowEnd');
       const shutdownSpy = sandbox.spy(pending.subSpans, 'shutdown');
 
       leaseManager.setOptions({allowExcessMessages: false, maxMessages: 1});
@@ -649,9 +650,39 @@ describe('LeaseManager', () => {
       leaseManager.remove(temp);
 
       assert.strictEqual(nackSpy.callCount, 1);
+      assert.strictEqual(flowEndSpy.callCount, 1);
       assert.strictEqual(shutdownSpy.callCount, 1);
       assert.strictEqual(leaseManager.size, 0);
       setImmediate(done);
+    });
+
+    it('should iteratively nack large pending queues without stack overflow when no listeners remain', () => {
+      leaseManager.setOptions({allowExcessMessages: false, maxMessages: 1});
+
+      const onMessage = () => {};
+      subscriber.on('message', onMessage);
+
+      const first = new FakeMessage() as {} as Message;
+      leaseManager.add(first);
+
+      const pendingCount = 5000;
+      let nackCount = 0;
+      for (let i = 0; i < pendingCount; i++) {
+        const msg = new FakeMessage();
+        msg.nack = () => {
+          nackCount++;
+        };
+        leaseManager.add(msg as {} as Message);
+      }
+
+      subscriber.removeListener('message', onMessage);
+      subscriber.isOpen = false;
+      leaseManager.remove(first);
+
+      assert.strictEqual(nackCount, pendingCount);
+      assert.strictEqual(leaseManager.size, 0);
+      assert.strictEqual(leaseManager.pending, 0);
+      assert.strictEqual(leaseManager.bytes, 0);
     });
 
     it('should not emit a dispensed message if clear() is called before nextTick', done => {

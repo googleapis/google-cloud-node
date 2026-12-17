@@ -228,27 +228,31 @@ export class LeaseManager extends EventEmitter {
     this._messages.delete(message);
     this.bytes -= message.length;
 
-    if (wasFull && !this.isFull()) {
-      process.nextTick(() => this.emit('free'));
-    }
-
     if (this._pending.includes(message)) {
       const index = this._pending.indexOf(message);
       this._pending.splice(index, 1);
     } else if (this.pending > 0) {
-      if (this.pending > 1) {
-        logs.subscriberFlowControl.info(
-          'subscriber for %s dispensing one blocked message',
-          this._subscriber.name,
-        );
+      if (!this._subscriber.isOpen && !this._hasMessageListeners()) {
+        this._nackPending();
       } else {
-        logs.subscriberFlowControl.info(
-          'subscriber for %s fully unblocked on client-side flow control',
-          this._subscriber.name,
-        );
-      }
+        if (this.pending > 1) {
+          logs.subscriberFlowControl.info(
+            'subscriber for %s dispensing one blocked message',
+            this._subscriber.name,
+          );
+        } else {
+          logs.subscriberFlowControl.info(
+            'subscriber for %s fully unblocked on client-side flow control',
+            this._subscriber.name,
+          );
+        }
 
-      this._dispense(this._pending.shift()!);
+        this._dispense(this._pending.shift()!);
+      }
+    }
+
+    if (wasFull && !this.isFull()) {
+      process.nextTick(() => this.emit('free'));
     }
 
     if (this.isEmpty()) {
@@ -300,6 +304,27 @@ export class LeaseManager extends EventEmitter {
   }
 
   /**
+   * Iteratively nacks and removes all pending messages when the subscriber is
+   * closed with no message listeners left to receive them.
+   *
+   * @private
+   */
+  private _nackPending(): void {
+    const pending = this._pending;
+    this._pending = [];
+    for (const pendingMessage of pending) {
+      if (!this._messages.has(pendingMessage)) {
+        continue;
+      }
+      this._messages.delete(pendingMessage);
+      this.bytes -= pendingMessage.length;
+      pendingMessage.subSpans.flowEnd();
+      pendingMessage.subSpans.shutdown();
+      pendingMessage.nack();
+    }
+  }
+
+  /**
    * Emits the message. Emitting messages is very slow, so to avoid it acting
    * as a bottleneck, we're wrapping it in nextTick.
    *
@@ -312,6 +337,7 @@ export class LeaseManager extends EventEmitter {
   private _dispense(message: Message): void {
     if (this._messages.has(message)) {
       if (!this._subscriber.isOpen && !this._hasMessageListeners()) {
+        message.subSpans.flowEnd();
         message.subSpans.shutdown();
         message.nack();
         this.remove(message);
