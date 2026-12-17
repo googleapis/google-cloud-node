@@ -351,6 +351,29 @@ describe('MessageQueues', () => {
         await flushPromise;
         await drainPromise;
       });
+
+      it('should not schedule retries if closed while a batch is in flight', async () => {
+        fakeSubscriber.iEOS = true;
+        const sendDeferred = defer<messageTypes.QueuedMessages>();
+        let capturedBatch: messageTypes.QueuedMessages = [];
+        sandbox.stub(messageQueue, '_sendBatch').callsFake(async batch => {
+          capturedBatch = batch;
+          return sendDeferred.promise;
+        });
+
+        const addPromise = messageQueue.add(new FakeMessage() as Message);
+        const flushPromise = messageQueue.onFlush();
+        const flushCall = messageQueue.flush('test');
+
+        messageQueue.close();
+        sendDeferred.resolve(capturedBatch);
+        await flushCall;
+        await flushPromise;
+
+        await assert.rejects(addPromise, /Subscriber closed/);
+        assert.strictEqual(messageQueue.numInRetryRequests, 0);
+        assert.strictEqual(messageQueue.numInFlightRequests, 0);
+      });
     });
 
     describe('setOptions', () => {
@@ -922,6 +945,15 @@ describe('MessageQueues', () => {
       await modAckQueue.flush('test');
       assert.strictEqual(stub.callCount, 1);
       await completion;
+    });
+
+    it('should handle flushing an empty batch without error', async () => {
+      const debugSpy = sandbox.spy();
+      subscriber.on('debug', debugSpy);
+
+      await modAckQueue.flush('empty');
+
+      assert.strictEqual(debugSpy.callCount, 0);
     });
 
     it('should appropriately reject result promises', async () => {
