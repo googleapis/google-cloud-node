@@ -440,11 +440,7 @@ export class StorageTransport {
                 try {
                   message = JSON.stringify(apiError.message);
                 } catch {
-                  try {
-                    message = String(apiError.message);
-                  } catch {
-                    // Leave err.message unchanged for non-stringifiable objects.
-                  }
+                  // Leave err.message unchanged for non-serializable objects.
                 }
               }
             }
