@@ -43,6 +43,7 @@ import {CallSettings, createDefaultBackoffSettings, RetryOptions} from './gax';
 import {GoogleError} from './googleError';
 import {Status, rpcCodeFromHttpStatusCode} from './status';
 import {transcode} from './transcoding';
+import {resolveUniverseDomain, shouldSkipUniverseValidation} from './util';
 
 export const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024;
 export const DEFAULT_GLOBAL_DEADLINE_MS = 10 * 60 * 1000;
@@ -217,6 +218,12 @@ export interface ResumableUploadContext {
   defaultRetry?: Partial<RetryOptions> | null;
   /** Default headers from CallSettings.otherArgs.headers for the start request. */
   defaultStartHeaders?: {[name: string]: string};
+  /**
+   * The configured universe domain for the client (defaults to
+   * `googleapis.com` when omitted). Used to validate against the
+   * credentials' universe domain.
+   */
+  universeDomain?: string;
 }
 
 interface ResumableUploadResponse {
@@ -332,6 +339,45 @@ function parsePositiveHeaderInt(value: string | null): number | null {
   return parsed === null || parsed <= 0 ? null : parsed;
 }
 
+async function validateContextUniverseDomain(
+  auth: GoogleAuth | AuthClient,
+  universeDomain?: string,
+): Promise<void> {
+  if (!auth) {
+    return;
+  }
+  const configuredUniverseDomain = resolveUniverseDomain(universeDomain);
+  let authClient: unknown = auth;
+  if ('getClient' in auth && typeof auth.getClient === 'function') {
+    authClient = await auth.getClient();
+  }
+  if (shouldSkipUniverseValidation(authClient)) {
+    return;
+  }
+  let universeFromAuth: string | undefined;
+  if (
+    'getUniverseDomain' in auth &&
+    typeof auth.getUniverseDomain === 'function'
+  ) {
+    universeFromAuth = await auth.getUniverseDomain();
+  } else if (
+    authClient &&
+    typeof authClient === 'object' &&
+    'universeDomain' in authClient &&
+    typeof (authClient as {universeDomain?: unknown}).universeDomain ===
+      'string'
+  ) {
+    universeFromAuth = (authClient as {universeDomain: string}).universeDomain;
+  }
+  if (universeFromAuth && configuredUniverseDomain !== universeFromAuth) {
+    throw createGoogleError(
+      `The configured universe domain (${configuredUniverseDomain}) does not match the universe domain found in the credentials (${universeFromAuth}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+      Status.INVALID_ARGUMENT,
+    );
+  }
+}
+
 /**
  * Descriptor that identifies a method as a resumable upload method and
  * provides the caller that constructs the {@link ResumableUploadSession}
@@ -393,7 +439,7 @@ export class ResumableUploadApiCaller implements APICaller {
           ]),
         )
       : undefined;
-    const session = new ResumableUploadSession({
+    const sessionContext: ResumableUploadContext = {
       ...context,
       uploadPrefix:
         context.uploadPrefix ??
@@ -411,9 +457,37 @@ export class ResumableUploadApiCaller implements APICaller {
               ...(context.defaultStartHeaders ?? {}),
             }
           : undefined,
-    });
-    canceller.completed = true;
-    canceller.callback!(null, session);
+    };
+    void this.completeCall(sessionContext, canceller);
+  }
+
+  private async completeCall(
+    sessionContext: ResumableUploadContext,
+    canceller: OngoingCallPromise,
+  ): Promise<void> {
+    const session = new ResumableUploadSession(sessionContext);
+    try {
+      await validateContextUniverseDomain(
+        sessionContext.auth,
+        sessionContext.universeDomain,
+      );
+    } catch (err: unknown) {
+      if (!canceller.completed) {
+        canceller.completed = true;
+        canceller.callback!(
+          err instanceof GoogleError
+            ? err
+            : createGoogleError(
+                err instanceof Error ? err.message : String(err),
+              ),
+        );
+      }
+      return;
+    }
+    if (!canceller.completed) {
+      canceller.completed = true;
+      canceller.callback!(null, session);
+    }
   }
 
   fail(canceller: OngoingCallPromise, err: GoogleError): void {
@@ -557,17 +631,33 @@ export class ResumableUploadSession {
     let finalResponse: {} | undefined;
 
     try {
-      if (params.resumeUrl) {
+      await validateContextUniverseDomain(
+        this.context.auth,
+        this.context.universeDomain,
+      );
+      this.getEndpointParts();
+      if (params.resumeUrl !== undefined) {
+        if (!params.resumeUrl) {
+          throw createGoogleError(
+            'resumeUrl must be a non-empty URL when provided.',
+            Status.INVALID_ARGUMENT,
+          );
+        }
+        const validatedResumeUrl = this.validateTargetUrl(
+          params.resumeUrl,
+          'resumeUrl',
+          true,
+        );
         this.state_ = ResumableUploadState.RECOVERY;
-        const queried = await this.queryOffset(params.resumeUrl);
-        this.uploadUrl_ = params.resumeUrl;
+        const queried = await this.queryOffset(validatedResumeUrl);
+        this.uploadUrl_ = validatedResumeUrl;
         this.committedBytes_ = queried.offset;
         this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
           params.chunkSize,
           queried.granularity,
         );
         this.reportProgress();
-        sessionUrl = params.resumeUrl;
+        sessionUrl = validatedResumeUrl;
         finalResponse = queried.finalResponse;
       } else {
         this.state_ = ResumableUploadState.STARTING;
@@ -590,6 +680,7 @@ export class ResumableUploadSession {
       this.done_ = true;
       this.clearDeadlineTimer();
       this.rejectFinished_(err as Error);
+      this.finishedPromise_.catch(() => {});
       throw err;
     }
 
@@ -722,13 +813,14 @@ export class ResumableUploadSession {
       -1,
       startHeaders,
     );
-    const uploadUrl = response.headers.get(UPLOAD_URL_HEADER);
-    if (!uploadUrl) {
+    const rawUploadUrl = response.headers.get(UPLOAD_URL_HEADER);
+    if (!rawUploadUrl) {
       throw new Category3Error(
         'The resumable upload start response did not include a ' +
           `${UPLOAD_URL_HEADER} header.`,
       );
     }
+    const uploadUrl = this.validateTargetUrl(rawUploadUrl, 'uploadUrl', false);
     const granularity = parsePositiveHeaderInt(
       response.headers.get(UPLOAD_CHUNK_GRANULARITY_HEADER),
     );
@@ -748,12 +840,22 @@ export class ResumableUploadSession {
     return {uploadUrl, granularity};
   }
 
-  /**
-   * Builds the protocol/host/port prefix for upload endpoints, parsing a
-   * `host:port` form from `servicePath` when present (matching the fallback
-   * transport behavior).
-   */
-  private getEndpointBase(): string {
+  private getNormalizedProtocol(): string {
+    return (this.context.protocol || 'https').replace(/:$/, '').toLowerCase();
+  }
+
+  private getEndpointParts(): {
+    protocol: string;
+    hostname: string;
+    port: number;
+  } {
+    const protocol = this.getNormalizedProtocol();
+    if (protocol !== 'https' && protocol !== 'http') {
+      throw createGoogleError(
+        `Unsupported resumable upload protocol "${this.context.protocol}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
     let servicePath = this.context.servicePath;
     let servicePort = this.context.servicePort;
     const match = servicePath.match(/^(\[[^\]]+\]|[^:]+):(\d+)$/);
@@ -761,7 +863,110 @@ export class ResumableUploadSession {
       servicePath = match[1];
       servicePort = parseInt(match[2], 10);
     }
-    return `${this.context.protocol}://${servicePath}:${servicePort}`;
+    const rawPort =
+      typeof servicePort === 'string' ? parseInt(servicePort, 10) : servicePort;
+    const port =
+      Number.isFinite(rawPort) && rawPort > 0
+        ? rawPort
+        : protocol === 'http'
+          ? 80
+          : 443;
+    let parsedBase: URL;
+    try {
+      parsedBase = new URL(`${protocol}://${servicePath}:${port}`);
+    } catch {
+      throw createGoogleError(
+        `Invalid resumable upload servicePath "${this.context.servicePath}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    if (parsedBase.username !== '' || parsedBase.password !== '') {
+      throw createGoogleError(
+        'Invalid resumable upload servicePath: embedded credentials are not allowed.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    if (
+      parsedBase.pathname !== '/' ||
+      parsedBase.search !== '' ||
+      parsedBase.hash !== ''
+    ) {
+      throw createGoogleError(
+        `Invalid resumable upload servicePath "${this.context.servicePath}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    return {
+      protocol,
+      hostname: parsedBase.hostname.toLowerCase(),
+      port,
+    };
+  }
+
+  /**
+   * Validates that a session or resume URL uses the configured protocol,
+   * contains no embedded credentials, and targets the configured service host
+   * (and port when `requireMatchingPort` is true).
+   */
+  private validateTargetUrl(
+    rawUrl: string,
+    kind: 'uploadUrl' | 'resumeUrl',
+    requireMatchingPort: boolean,
+  ): string {
+    const endpoint = this.getEndpointParts();
+    const expectedScheme = `${endpoint.protocol}:`;
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      throw createGoogleError(
+        `Invalid resumable upload ${kind}: "${rawUrl}" is not a valid URL.`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    if (parsed.username !== '' || parsed.password !== '') {
+      throw createGoogleError(
+        `Invalid resumable upload ${kind}: embedded credentials are not allowed.`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    if (parsed.protocol !== expectedScheme) {
+      throw createGoogleError(
+        `Resumable upload ${kind} scheme "${parsed.protocol}" does not match configured protocol "${expectedScheme}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    const targetHost = parsed.hostname.toLowerCase();
+    if (!targetHost || targetHost !== endpoint.hostname) {
+      throw createGoogleError(
+        `Resumable upload ${kind} host "${parsed.hostname}" does not match configured service host "${endpoint.hostname}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    if (requireMatchingPort) {
+      const effectivePort = parsed.port
+        ? parseInt(parsed.port, 10)
+        : parsed.protocol === 'http:'
+          ? 80
+          : 443;
+      if (effectivePort !== endpoint.port) {
+        throw createGoogleError(
+          `Resumable upload ${kind} port "${effectivePort}" does not match configured service port "${endpoint.port}".`,
+          Status.INVALID_ARGUMENT,
+        );
+      }
+    }
+    return parsed.toString();
+  }
+
+  /**
+   * Builds the protocol/host/port prefix for upload endpoints, parsing a
+   * `host:port` form from `servicePath` when present (matching the fallback
+   * transport behavior).
+   */
+  private getEndpointBase(): string {
+    const {protocol, hostname, port} = this.getEndpointParts();
+    return `${protocol}://${hostname}:${port}`;
   }
 
   private async queryOffset(sessionUrl: string): Promise<QueryOffsetResult> {
