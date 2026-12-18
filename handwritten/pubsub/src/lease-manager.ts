@@ -232,7 +232,7 @@ export class LeaseManager extends EventEmitter {
       const index = this._pending.indexOf(message);
       this._pending.splice(index, 1);
     } else if (this.pending > 0) {
-      if (!this._subscriber.isOpen && !this._hasMessageListeners()) {
+      if (!this._subscriber.isOpen && !this._subscriber.hasMessageListeners()) {
         this._nackPending();
       } else {
         if (this.pending > 1) {
@@ -294,14 +294,6 @@ export class LeaseManager extends EventEmitter {
       delete this._timer;
     }
   }
-  private _hasMessageListeners(): boolean {
-    const sub = (this._subscriber as unknown as {_subscription?: EventEmitter})
-      ._subscription;
-    if (sub && typeof sub.listenerCount === 'function') {
-      return sub.listenerCount('message') > 0;
-    }
-    return this._subscriber.listenerCount('message') > 0;
-  }
 
   /**
    * Iteratively nacks and removes all pending messages when the subscriber is
@@ -336,7 +328,7 @@ export class LeaseManager extends EventEmitter {
    */
   private _dispense(message: Message): void {
     if (this._messages.has(message)) {
-      if (!this._subscriber.isOpen && !this._hasMessageListeners()) {
+      if (!this._subscriber.isOpen && !this._subscriber.hasMessageListeners()) {
         message.subSpans.flowEnd();
         message.subSpans.shutdown();
         message.nack();
@@ -348,7 +340,10 @@ export class LeaseManager extends EventEmitter {
         if (!this._messages.has(message)) {
           return;
         }
-        if (!this._subscriber.isOpen && !this._hasMessageListeners()) {
+        if (
+          !this._subscriber.isOpen &&
+          !this._subscriber.hasMessageListeners()
+        ) {
           message.subSpans.shutdown();
           message.nack();
           this.remove(message);

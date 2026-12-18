@@ -48,6 +48,9 @@ class FakeSubscriber extends EventEmitter {
     return AckResponses.Success;
   }
   isExactlyOnceDelivery = false;
+  hasMessageListeners(): boolean {
+    return this.listenerCount('message') > 0;
+  }
 }
 
 class FakeSubscriberTelemetry {

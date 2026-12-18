@@ -904,6 +904,24 @@ describe('Subscriber', () => {
         assert.strictEqual(nackSpy.callCount, 0);
       });
 
+      it('should report message listener presence from subscription when available', () => {
+        const subEmitter = new EventEmitter();
+        Object.assign(subEmitter, {
+          name: subscription.name,
+          pubsub: subscription.pubsub,
+        });
+        const subWithEmitter = new Subscriber(
+          subEmitter as unknown as Subscription,
+        );
+
+        assert.strictEqual(subWithEmitter.hasMessageListeners(), false);
+        const onMessage = () => {};
+        subEmitter.on('message', onMessage);
+        assert.strictEqual(subWithEmitter.hasMessageListeners(), true);
+        subEmitter.removeListener('message', onMessage);
+        assert.strictEqual(subWithEmitter.hasMessageListeners(), false);
+      });
+
       it('should nack remaining messages if timeout is non-zero', async () => {
         const mockMessages = [
           new Message(subscriber, RECEIVED_MESSAGE),

@@ -854,6 +854,23 @@ export class Subscriber extends EventEmitter {
   }
 
   /**
+   * Indicates whether any 'message' event listeners are registered on the
+   * underlying Subscription (or directly on this Subscriber).
+   *
+   * @private
+   * @internal
+   */
+  hasMessageListeners(): boolean {
+    if (
+      this._subscription &&
+      typeof this._subscription.listenerCount === 'function'
+    ) {
+      return this._subscription.listenerCount('message') > 0;
+    }
+    return this.listenerCount('message') > 0;
+  }
+
+  /**
    * Acknowledges the supplied message.
    *
    * @param {Message} message The message to acknowledge.
