@@ -4,6 +4,4443 @@
     {
       "changes": [
         {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/grafeas",
+      "id": "c5d9c6b0-ddf7-469b-bc9d-05a666683146",
+      "createTime": "2026-12-16T16:47:45.734Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/streetview-publish",
+      "id": "aa8ada0e-2afd-47d4-be8a-548dec728bf8",
+      "createTime": "2026-12-16T16:47:45.700Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage-transfer",
+      "id": "95cffdb1-cb95-4362-887e-f2849eecdc82",
+      "createTime": "2026-12-16T16:47:45.659Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.11.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/reviews",
+      "id": "a3988aa2-4804-46b0-a1d1-713b20904348",
+      "createTime": "2026-12-16T16:47:45.624Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.20.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/reports",
+      "id": "67dc9071-c6b5-480a-afed-4fce6e806027",
+      "createTime": "2026-12-16T16:47:45.587Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.14.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/quota",
+      "id": "6be61723-7c48-4931-9575-3eb2507847a5",
+      "createTime": "2026-12-16T16:47:45.553Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/promotions",
+      "id": "3f522685-210d-4f04-962d-4f536d92799a",
+      "createTime": "2026-12-16T16:47:45.515Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.15.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/products",
+      "id": "271009d4-67f1-472a-9fc6-c3e42c8210a7",
+      "createTime": "2026-12-16T16:47:45.481Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/ordertracking",
+      "id": "0f6ece6f-35bf-4db7-bb6a-844070182716",
+      "createTime": "2026-12-16T16:47:45.447Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.13.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/notifications",
+      "id": "80376378-fe8d-463a-b085-b2783d089c64",
+      "createTime": "2026-12-16T16:47:45.398Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/loyaltycustomers",
+      "id": "7f2a47e4-d96e-46aa-b1d7-0804e39c5aa1",
+      "createTime": "2026-12-16T16:47:45.355Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.14.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/lfp",
+      "id": "8f3fac1e-08cf-4364-b6bc-3fb3b4a6cc93",
+      "createTime": "2026-12-16T16:47:45.320Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/issueresolution",
+      "id": "c3370c4c-796e-4fb7-acbb-9da940f190c6",
+      "createTime": "2026-12-16T16:47:45.282Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.17.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/inventories",
+      "id": "bac2da93-fe99-4745-b1ba-ba7148fafafa",
+      "createTime": "2026-12-16T16:47:45.246Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.15.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/datasources",
+      "id": "a4a11675-32c1-4693-b566-f383808015bc",
+      "createTime": "2026-12-16T16:47:45.209Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.11.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/conversions",
+      "id": "9018639a-2cf6-4b50-915c-5a84f5100de7",
+      "createTime": "2026-12-16T16:47:45.175Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.1.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/accounts",
+      "id": "e64cd1e9-bd1d-4c30-891a-750b1fc8d14e",
+      "createTime": "2026-12-16T16:47:45.136Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.14.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-shopping/css",
+      "id": "0ec7a1c1-9f7a-4c4d-87ca-8273ffc2daf9",
+      "createTime": "2026-12-16T16:47:45.099Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dlp",
+      "id": "8f69ee5e-f195-470c-bde0-ce8e2cad4dc2",
+      "createTime": "2026-12-16T16:47:45.059Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/monitoring-dashboards",
+      "id": "2208d6ae-d93b-4832-9096-f187a3e5bda2",
+      "createTime": "2026-12-16T16:47:45.025Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ads/marketing-platform-admin",
+      "id": "01efc49b-e515-40ba-b431-a9f5a11e646f",
+      "createTime": "2026-12-16T16:47:44.987Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/solar",
+      "id": "96574e73-cd2b-49f0-8600-980637ab2f4f",
+      "createTime": "2026-12-16T16:47:44.954Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/routing",
+      "id": "6fa9d966-0c3c-46fa-a50c-c04c8c882ad5",
+      "createTime": "2026-12-16T16:47:44.917Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/routeoptimization",
+      "id": "6059d828-7357-4bfc-af89-542ef5397272",
+      "createTime": "2026-12-16T16:47:44.882Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/places",
+      "id": "d86c08ac-7e7f-4a1f-9352-3fb24e0d0935",
+      "createTime": "2026-12-16T16:47:44.834Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/navconnect",
+      "id": "df5e906d-bacc-43ec-a3c6-6c98ac45bdca",
+      "createTime": "2026-12-16T16:47:44.801Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "4.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/maps-platform-datasets",
+      "id": "6290df0a-6bbd-41dc-9e86-38e92209feb4",
+      "createTime": "2026-12-16T16:47:44.760Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/mapmanagement",
+      "id": "2a707a3b-4851-4773-8099-f8eaae8b2458",
+      "createTime": "2026-12-16T16:47:44.727Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-maps/isochrones",
+      "id": "57b4e483-e4f1-4e0c-9c3c-89c05e5ea73f",
+      "createTime": "2026-12-16T16:47:44.694Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/geocode",
+      "id": "de14deb1-35ed-434c-bf54-6fb0097f4068",
+      "createTime": "2026-12-16T16:47:44.646Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.9.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/fleetengine-delivery",
+      "id": "a88111ef-ed79-41d4-8ca5-b68b82a09854",
+      "createTime": "2026-12-16T16:47:44.603Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.11.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/fleetengine",
+      "id": "342bcf67-4597-4215-ab28-bab4eaf5f781",
+      "createTime": "2026-12-16T16:47:44.569Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.9.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/areainsights",
+      "id": "fca21c5b-5dca-4efd-82ea-51fc4bb65b22",
+      "createTime": "2026-12-16T16:47:44.534Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "4.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@googlemaps/addressvalidation",
+      "id": "0f45e760-9e1c-4955-aad1-d39a2d8bcdaf",
+      "createTime": "2026-12-16T16:47:44.501Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/access-context-manager",
+      "id": "8fb4c76c-0a82-4db5-8fa0-0131d9a41694",
+      "createTime": "2026-12-16T16:47:44.464Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iam-credentials",
+      "id": "82a228b6-364c-4651-babb-afc04fd7b3cf",
+      "createTime": "2026-12-16T16:47:44.431Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iam",
+      "id": "34b6d444-4fe8-4116-a050-fe70cf926fcd",
+      "createTime": "2026-12-16T16:47:44.395Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/containeranalysis",
+      "id": "0c58e629-26bb-4b80-85e6-daf6bb406859",
+      "createTime": "2026-12-16T16:47:44.358Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudprofiler",
+      "id": "0d47c6e7-6130-4459-b651-f3d0aa782359",
+      "createTime": "2026-12-16T16:47:44.321Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudbuild",
+      "id": "5cf0f137-ad0a-4da6-8e61-81cc5f2599ec",
+      "createTime": "2026-12-16T16:47:44.288Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/artifact-registry",
+      "id": "45ddf984-14d1-4adf-aab3-fa74e78aa616",
+      "createTime": "2026-12-16T16:47:44.252Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/health",
+      "id": "7a6844b7-0180-46c6-ae36-795c31231900",
+      "createTime": "2026-12-16T16:47:44.219Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google/developer-knowledge",
+      "id": "b9c34362-3694-435c-b5b4-b5aaf5a232f8",
+      "createTime": "2026-12-16T16:47:44.181Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataflow",
+      "id": "ead6f159-3004-483e-bd62-c9f088ead8c1",
+      "createTime": "2026-12-16T16:47:44.146Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/container",
+      "id": "4f0ad598-3ec8-4b14-9c9b-2491d89eb6c4",
+      "createTime": "2026-12-16T16:47:44.108Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workstations",
+      "id": "62ad870e-feab-4b92-97d1-60a9d83ffa1c",
+      "createTime": "2026-12-16T16:47:44.072Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workloadmanager",
+      "id": "fceccb63-f04f-4423-95bf-751b3a040481",
+      "createTime": "2026-12-16T16:47:44.034Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workloadidentity",
+      "id": "a27ec3e1-dbc3-4cb7-95ef-e6e237fdb567",
+      "createTime": "2026-12-16T16:47:44.002Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/workflows",
+      "id": "1079e204-727e-4c1f-bcde-d68b9470da85",
+      "createTime": "2026-12-16T16:47:43.968Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/web-security-scanner",
+      "id": "23dcba1c-ae8e-43d2-9f9c-8c8fee746656",
+      "createTime": "2026-12-16T16:47:43.919Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/web-risk",
+      "id": "1cadc7d7-d9f7-4004-aff5-1032a0f63f7d",
+      "createTime": "2026-12-16T16:47:43.873Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vpc-access",
+      "id": "5f9d868f-3fab-4073-8831-56422039f8fc",
+      "createTime": "2026-12-16T16:47:43.840Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vmwareengine",
+      "id": "c38517b3-ec10-455a-8212-f6cb6ca0f1b2",
+      "createTime": "2026-12-16T16:47:43.803Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vmmigration",
+      "id": "4c3ff0fb-1621-414a-9c2c-4dc18d09da76",
+      "createTime": "2026-12-16T16:47:43.770Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/visionai",
+      "id": "3ea7c4bd-b0d0-4897-bf79-6170135ff613",
+      "createTime": "2026-12-16T16:47:43.734Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vision",
+      "id": "b8bc6764-33fe-413d-b709-b908b108f74a",
+      "createTime": "2026-12-16T16:47:43.700Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/video-intelligence",
+      "id": "d684d3cf-06da-477e-86d6-9895eec1c9da",
+      "createTime": "2026-12-16T16:47:43.664Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/video-transcoder",
+      "id": "0fa2e032-960a-4087-a325-b228841bbde0",
+      "createTime": "2026-12-16T16:47:43.630Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "4.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/video-stitcher",
+      "id": "a0e2e85e-621e-479e-bd3c-f99d2567c8e5",
+      "createTime": "2026-12-16T16:47:43.594Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/livestream",
+      "id": "6aef68ed-c676-42e3-92d4-f595f1954937",
+      "createTime": "2026-12-16T16:47:43.560Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.17.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/vectorsearch",
+      "id": "c1e082c9-d031-487a-9314-70fa085d3239",
+      "createTime": "2026-12-16T16:47:43.524Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/universalledger",
+      "id": "c8e7fab9-a2c6-4ecb-b980-09cd57f5bb82",
+      "createTime": "2026-12-16T16:47:43.491Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "10.4.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/translate",
+      "id": "9dcaa35a-a48b-41dc-be6f-c7c3c071da18",
+      "createTime": "2026-12-16T16:47:43.453Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/tpu",
+      "id": "8d9d4cc6-b7d8-4f21-a079-c94ba4370bc5",
+      "createTime": "2026-12-16T16:47:43.420Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/text-to-speech",
+      "id": "19adecde-4d02-43dc-8d3f-6c000efcc073",
+      "createTime": "2026-12-16T16:47:43.384Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.9.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/telcoautomation",
+      "id": "bacc1b8b-f15b-48cc-83c8-3845ab175f8b",
+      "createTime": "2026-12-16T16:47:43.351Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/tasks",
+      "id": "b8728fac-2391-4bb2-a3a9-a1dc9f59ea3e",
+      "createTime": "2026-12-16T16:47:43.315Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "8.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/talent",
+      "id": "65586393-0d31-48ee-8635-76ba5887a849",
+      "createTime": "2026-12-16T16:47:43.282Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/support",
+      "id": "61dbef9e-f958-4cb9-8a71-15160dcccf45",
+      "createTime": "2026-12-16T16:47:43.247Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storageinsights",
+      "id": "1b03a6f6-fb84-46f5-bae9-906e9be25ec7",
+      "createTime": "2026-12-16T16:47:43.198Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.9.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storagebatchoperations",
+      "id": "6b78b79a-58a0-40c7-88e8-86d0737753fb",
+      "createTime": "2026-12-16T16:47:43.150Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.35.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/sql",
+      "id": "599f77d6-aab6-4908-b056-94a550f66ddc",
+      "createTime": "2026-12-16T16:47:43.115Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "8.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/speech",
+      "id": "e277973d-7710-487e-8f9b-dd69ed86aae7",
+      "createTime": "2026-12-16T16:47:43.076Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/spanner-api",
+      "id": "19fab61c-1eb4-4dd5-8eb3-f7226410a973",
+      "createTime": "2026-12-16T16:47:43.042Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/shell",
+      "id": "d9d19764-02c2-476a-be1e-99836a89c53f",
+      "createTime": "2026-12-16T16:47:43.005Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/servicehealth",
+      "id": "e634fcc6-faac-4c7e-b8e0-c7816246e433",
+      "createTime": "2026-12-16T16:47:42.970Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-directory",
+      "id": "8d8c38ab-bfea-4d56-ac56-3a938b0e654d",
+      "createTime": "2026-12-16T16:47:42.933Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/securitycentermanagement",
+      "id": "c7f24abe-9ae3-45b9-88bc-ec5350cf0844",
+      "createTime": "2026-12-16T16:47:42.901Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "10.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/security-center",
+      "id": "64ca8971-be87-4492-8202-22ff012ae76e",
+      "createTime": "2026-12-16T16:47:42.866Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/publicca",
+      "id": "501cc293-ae79-4a46-b8a5-c2c5331a021b",
+      "createTime": "2026-12-16T16:47:42.833Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "8.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/security-private-ca",
+      "id": "e19c3ab2-1ae3-464a-a54f-5f1f07c76d2e",
+      "createTime": "2026-12-16T16:47:42.797Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.16.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/securesourcemanager",
+      "id": "dbaf4aa9-6b36-43cc-b130-55f7e87e794a",
+      "createTime": "2026-12-16T16:47:42.764Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "8.1.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/secret-manager",
+      "id": "68919e2a-25fb-4048-888c-7cc0f32b5361",
+      "createTime": "2026-12-16T16:47:42.728Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/scheduler",
+      "id": "c66222e6-34eb-4155-be91-3b33b283e622",
+      "createTime": "2026-12-16T16:47:42.695Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.9.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/saasservicemgmt",
+      "id": "5966b731-5cea-47c9-ac19-b16737fcb612",
+      "createTime": "2026-12-16T16:47:42.659Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "4.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/run",
+      "id": "92d86c09-cc41-46b5-b2bb-b2aa0c48f51f",
+      "createTime": "2026-12-16T16:47:42.625Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/retail",
+      "id": "d0fa9c94-3593-4850-9bda-a4bdc4e72a30",
+      "createTime": "2026-12-16T16:47:42.588Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/resource-manager",
+      "id": "224238f5-e1b9-4aa6-9ce0-aadc65cc527e",
+      "createTime": "2026-12-16T16:47:42.553Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.20.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/redis-cluster",
+      "id": "6678c979-9b7c-497c-a839-94519f2f5a20",
+      "createTime": "2026-12-16T16:47:42.519Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/redis",
+      "id": "f020940d-ba7c-49d4-b07c-d71239c3369f",
+      "createTime": "2026-12-16T16:47:42.470Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "8.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/recommender",
+      "id": "2a4e821b-5eb8-44be-a0cf-a44dfa29aa55",
+      "createTime": "2026-12-16T16:47:42.426Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/recaptcha-enterprise",
+      "id": "5f168a59-aa6b-4e27-ad58-e82d521ebac9",
+      "createTime": "2026-12-16T16:47:42.393Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/rapidmigrationassessment",
+      "id": "95c5e57b-1640-429a-a2ff-b613c95da7be",
+      "createTime": "2026-12-16T16:47:42.357Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/pubsub-api",
+      "id": "faa570c3-5de0-4ed3-a900-55fc283e8781",
+      "createTime": "2026-12-16T16:47:42.324Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "2.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/productregistry",
+      "id": "875d85d4-50d6-498a-ac0c-e1204bc75ddd",
+      "createTime": "2026-12-16T16:47:42.289Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/privilegedaccessmanager",
+      "id": "a5a85a0a-518e-4a1e-9c11-544fe1ff7d30",
+      "createTime": "2026-12-16T16:47:42.255Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/private-catalog",
+      "id": "0ba3484e-a941-4713-9ff7-6619daa64ced",
+      "createTime": "2026-12-16T16:47:42.218Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/policy-troubleshooter-iam",
+      "id": "7b00d035-1aab-457d-9a79-079ca53b393c",
+      "createTime": "2026-12-16T16:47:42.179Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/policy-troubleshooter",
+      "id": "b7968819-f111-4388-8ef7-9180106dec45",
+      "createTime": "2026-12-16T16:47:42.142Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/policysimulator",
+      "id": "c8c5d070-50af-4e96-9ae0-646a1d15d616",
+      "createTime": "2026-12-16T16:47:42.108Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/phishing-protection",
+      "id": "04030f99-d7cc-460e-8940-dc5a297eb812",
+      "createTime": "2026-12-16T16:47:42.070Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/parametermanager",
+      "id": "34df05f6-8b17-4fc3-a4f3-4965bdbba74d",
+      "createTime": "2026-12-16T16:47:42.037Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/os-login",
+      "id": "1a8cc53c-4335-41ef-9937-0614bb49abbf",
+      "createTime": "2026-12-16T16:47:41.999Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/os-config",
+      "id": "d70ac249-56ac-40ef-b04f-da18689a6944",
+      "createTime": "2026-12-16T16:47:41.966Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/org-policy",
+      "id": "4f5d55fb-97d4-45b7-948d-b1334e88345e",
+      "createTime": "2026-12-16T16:47:41.931Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/orchestration-airflow",
+      "id": "a3da79b6-de00-4b56-adca-ee70c440570d",
+      "createTime": "2026-12-16T16:47:41.898Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.14.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/oracledatabase",
+      "id": "acec5335-6abb-497b-9e77-894d1238851a",
+      "createTime": "2026-12-16T16:47:41.862Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/observability",
+      "id": "61341289-1878-4f6e-9a8e-a45b01292453",
+      "createTime": "2026-12-16T16:47:41.830Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/notebooks",
+      "id": "4aef149b-2c99-40d6-9782-86078388e325",
+      "createTime": "2026-12-16T16:47:41.796Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.19.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/networkservices",
+      "id": "dbc9cf95-0b53-4289-9eb7-d2b0953bbbae",
+      "createTime": "2026-12-16T16:47:41.749Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "4.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/network-security",
+      "id": "782a7d11-caab-4810-aa0b-47e901019f1e",
+      "createTime": "2026-12-16T16:47:41.708Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/network-management",
+      "id": "649e02e3-662e-4aed-9849-e801848f4b84",
+      "createTime": "2026-12-16T16:47:41.674Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/network-connectivity",
+      "id": "e458d386-5b2a-4e26-a33b-9ac6dc8580ba",
+      "createTime": "2026-12-16T16:47:41.637Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.22.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/netapp",
+      "id": "644b11e5-6f27-4c23-8869-4818826e3f67",
+      "createTime": "2026-12-16T16:47:41.605Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/monitoring",
+      "id": "51707dd2-0e49-4bb3-9070-e8951c2dcf3e",
+      "createTime": "2026-12-16T16:47:41.569Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.14.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/modelarmor",
+      "id": "0feb8a75-b1cc-4cce-843a-5a18b4b0cfdf",
+      "createTime": "2026-12-16T16:47:41.536Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/migrationcenter",
+      "id": "2a5df539-bc12-44ac-a3fb-8c2ccf051506",
+      "createTime": "2026-12-16T16:47:41.498Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataproc-metastore",
+      "id": "1867088e-112e-4b95-98c8-0844d76676f1",
+      "createTime": "2026-12-16T16:47:41.465Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.16.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/memorystore",
+      "id": "92f4bb2b-8c60-4657-b843-e8ee8ff8303e",
+      "createTime": "2026-12-16T16:47:41.430Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/memcache",
+      "id": "d966f1ab-ffcc-4cb9-85ee-a3b27817a466",
+      "createTime": "2026-12-16T16:47:41.397Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/media-translation",
+      "id": "005c642e-2d4a-4e0d-9d2f-844577eaac1a",
+      "createTime": "2026-12-16T16:47:41.360Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/managedkafka-schemaregistry",
+      "id": "6a0b287e-776a-4c2c-b39e-2ab001a9b0fa",
+      "createTime": "2026-12-16T16:47:41.327Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/managedkafka",
+      "id": "18c80605-30ee-48d1-865f-90f64b45c381",
+      "createTime": "2026-12-16T16:47:41.293Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/managed-identities",
+      "id": "cba1900f-991a-4597-ba67-c79643ee68f2",
+      "createTime": "2026-12-16T16:47:41.260Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/maintenance-api",
+      "id": "dca606d9-44d1-4c43-910d-df4f35b17e1b",
+      "createTime": "2026-12-16T16:47:41.225Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/lustre",
+      "id": "4502ce26-1292-4e9a-a648-10737dfce74c",
+      "createTime": "2026-12-16T16:47:41.192Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/logging-api",
+      "id": "a2e1a358-62e4-48cd-940f-81ca6040aa23",
+      "createTime": "2026-12-16T16:47:41.154Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/locationfinder",
+      "id": "459d88e5-bc7f-4f2b-ab92-7d977db3e821",
+      "createTime": "2026-12-16T16:47:41.121Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/life-sciences",
+      "id": "d94e86d7-6701-4b17-b386-d00bc4134006",
+      "createTime": "2026-12-16T16:47:41.084Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/licensemanager",
+      "id": "feef4f58-0867-41aa-82ba-7bb88ed42df8",
+      "createTime": "2026-12-16T16:47:41.036Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "8.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/language",
+      "id": "672eaca5-e5fc-415e-8752-22a9f46f5163",
+      "createTime": "2026-12-16T16:47:40.990Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/kms-inventory",
+      "id": "6b841e1b-bae1-43c1-996e-7e3e05acb03e",
+      "createTime": "2026-12-16T16:47:40.956Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/kms",
+      "id": "6ae297f2-9d4e-442b-a1f8-b351bed64b98",
+      "createTime": "2026-12-16T16:47:40.921Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iot",
+      "id": "4a4b5b18-0bdc-4230-81be-f023206d54d2",
+      "createTime": "2026-12-16T16:47:40.888Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/ids",
+      "id": "c5133ca5-782b-427a-91fb-8057204d55e3",
+      "createTime": "2026-12-16T16:47:40.853Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/iap",
+      "id": "2163210d-4ecc-4f94-8607-8f8be1e41ad1",
+      "createTime": "2026-12-16T16:47:40.820Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/hypercomputecluster",
+      "id": "9142c42c-1b97-49ee-b91a-cdf739df8a8f",
+      "createTime": "2026-12-16T16:47:40.784Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gsuiteaddons",
+      "id": "785ae0d4-db50-4720-bcad-b30566acab65",
+      "createTime": "2026-12-16T16:47:40.751Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gkerecommender",
+      "id": "3015ffdd-926b-4191-850a-1ab24bfe527b",
+      "createTime": "2026-12-16T16:47:40.716Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gkemulticloud",
+      "id": "bf8922b9-2d9b-4083-ab29-837a516d85d3",
+      "createTime": "2026-12-16T16:47:40.683Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gke-hub",
+      "id": "080ca0fb-158e-4b4b-9316-a90745208563",
+      "createTime": "2026-12-16T16:47:40.648Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gke-connect-gateway",
+      "id": "775f58e1-e98d-43d2-89ab-93acad872934",
+      "createTime": "2026-12-16T16:47:40.615Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gke-backup",
+      "id": "dbd20909-ec26-412b-bff9-7f5c5fa59472",
+      "createTime": "2026-12-16T16:47:40.578Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.17.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/geminidataanalytics",
+      "id": "f4e9de5f-52ba-420c-a4cc-e174302c2fa9",
+      "createTime": "2026-12-16T16:47:40.545Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.14.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gdchardwaremanagement",
+      "id": "fe13c922-e406-4ba0-a4ed-3dd1222a66e5",
+      "createTime": "2026-12-16T16:47:40.510Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/functions",
+      "id": "633c269f-8c28-4ab1-b281-8c82147dc335",
+      "createTime": "2026-12-16T16:47:40.476Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/ftp",
+      "id": "3dc3bf01-f207-40a6-a24d-3ada774070f8",
+      "createTime": "2026-12-16T16:47:40.441Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/firestore-api",
+      "id": "69b53fc9-cc82-4b1d-a0b0-8c13fe4e3085",
+      "createTime": "2026-12-16T16:47:40.409Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/financialservices",
+      "id": "2abd7ecd-1185-432b-851a-90168589fd95",
+      "createTime": "2026-12-16T16:47:40.376Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/filestore",
+      "id": "3cd1f19a-453a-4dbb-8430-09b94d5d4768",
+      "createTime": "2026-12-16T16:47:40.326Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/eventarc-publishing",
+      "id": "ebeac6d0-88bb-4135-ba1b-35f61f2c88da",
+      "createTime": "2026-12-16T16:47:40.277Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/eventarc",
+      "id": "98ffdb61-2007-4566-a1c0-a36ae54f28b9",
+      "createTime": "2026-12-16T16:47:40.245Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/essential-contacts",
+      "id": "ee35c32d-bd7b-44ed-9d8f-10e8678b76a0",
+      "createTime": "2026-12-16T16:47:40.210Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.15.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/edgenetwork",
+      "id": "e3a9eff1-2d1b-44b8-9f53-ffd1eebe460d",
+      "createTime": "2026-12-16T16:47:40.177Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/edgecontainer",
+      "id": "ea280034-924f-4979-9d12-acbae39dd744",
+      "createTime": "2026-12-16T16:47:40.139Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/domains",
+      "id": "9ff3c083-611c-4e5c-a9f9-d89c302dc9cf",
+      "createTime": "2026-12-16T16:47:40.107Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "10.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/documentai",
+      "id": "e70cbdb0-35d3-4002-8b73-aa39a02fa30d",
+      "createTime": "2026-12-16T16:47:40.069Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/discoveryengine",
+      "id": "c948e7d2-7cff-46cb-ac53-46ce352b4445",
+      "createTime": "2026-12-16T16:47:40.036Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dialogflow-cx",
+      "id": "e48d2913-c253-4903-a97c-14c3bb47127f",
+      "createTime": "2026-12-16T16:47:39.999Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "8.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dialogflow",
+      "id": "7f6116ad-2c79-43a7-8d1b-10ad9503646d",
+      "createTime": "2026-12-16T16:47:39.963Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/devicestreaming",
+      "id": "fe90b051-4a2a-495a-a854-d91b895bf682",
+      "createTime": "2026-12-16T16:47:39.926Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/developerconnect",
+      "id": "d35f1bec-7ea9-4e13-a3d2-9b85cbb59650",
+      "createTime": "2026-12-16T16:47:39.894Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/designcenter",
+      "id": "077e06cb-b61a-46d3-a444-49f27b424c58",
+      "createTime": "2026-12-16T16:47:39.859Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/deploy",
+      "id": "15d5cf9b-56ca-47ab-94b6-a510050e696f",
+      "createTime": "2026-12-16T16:47:39.828Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datastream",
+      "id": "35c5e04a-1ba0-4303-9b8a-c3b6dd9ae3c7",
+      "createTime": "2026-12-16T16:47:39.792Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datastore-api",
+      "id": "27ee4471-be11-472e-a5e9-583a30d72faf",
+      "createTime": "2026-12-16T16:47:39.758Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/data-qna",
+      "id": "f7378927-fb71-4356-9d12-a036b9d30580",
+      "createTime": "2026-12-16T16:47:39.723Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataproc",
+      "id": "dea22435-fd14-4303-bdf9-0e6e30e3c14d",
+      "createTime": "2026-12-16T16:47:39.691Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataplex",
+      "id": "880b249c-617e-44cc-8b59-f387195d4b15",
+      "createTime": "2026-12-16T16:47:39.657Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datalabeling",
+      "id": "c9730547-1bf0-4a5b-bc17-02e0c316b9ca",
+      "createTime": "2026-12-16T16:47:39.611Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/data-fusion",
+      "id": "2bf2e433-7088-45fe-875b-b172f7fbba21",
+      "createTime": "2026-12-16T16:47:39.565Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dataform",
+      "id": "31d0b24e-26b8-4c71-8b8a-77a168ab07f7",
+      "createTime": "2026-12-16T16:47:39.531Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/configmanagement",
+      "id": "b47b48ac-1e0a-496d-874a-ed0bf8d79f4e",
+      "createTime": "2026-12-16T16:47:39.495Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/lineage",
+      "id": "5a236459-ba62-40b4-9e20-be7f5ebbe457",
+      "createTime": "2026-12-16T16:47:39.461Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/datacatalog",
+      "id": "00f50895-4586-4b13-b6b9-40e0b8fb04ee",
+      "createTime": "2026-12-16T16:47:39.425Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/databasecenter",
+      "id": "5e5d2a88-b826-4db1-8a7a-d15af1b7c2ac",
+      "createTime": "2026-12-16T16:47:39.392Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/contentwarehouse",
+      "id": "42b11312-392e-41af-9551-460ec474fb0d",
+      "createTime": "2026-12-16T16:47:39.356Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/contact-center-insights",
+      "id": "ffe399e8-eff1-4ff2-bb8c-fbc35a4e665f",
+      "createTime": "2026-12-16T16:47:39.324Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.9.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/connectors",
+      "id": "8f8f41a3-dafe-47f5-9b84-b3f960d84f5d",
+      "createTime": "2026-12-16T16:47:39.287Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/configdelivery",
+      "id": "b4aed8bc-7b63-429d-bdcb-dddbca00c6af",
+      "createTime": "2026-12-16T16:47:39.249Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.17.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/config",
+      "id": "90bfb574-0f5b-4359-b7d1-546343b61d43",
+      "createTime": "2026-12-16T16:47:39.213Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/confidentialcomputing",
+      "id": "ac09b581-f86f-4f57-8a0a-bbcd0d42f2b7",
+      "createTime": "2026-12-16T16:47:39.179Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.11.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/compute",
+      "id": "4f1232ae-43f1-45ee-91ef-20f029cbf131",
+      "createTime": "2026-12-16T16:47:39.143Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/commerceproducer",
+      "id": "758e60bb-0b4d-4334-84e9-2a0ee75b1c0a",
+      "createTime": "2026-12-16T16:47:39.110Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/procurement",
+      "id": "c11f4b80-e875-480e-bebc-dd43b2ff789e",
+      "createTime": "2026-12-16T16:47:39.071Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudsecuritycompliance",
+      "id": "7d3582a6-5fce-4513-af0d-2d476f976d60",
+      "createTime": "2026-12-16T16:47:39.034Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/dms",
+      "id": "d2056ea0-d129-44e5-ba76-098f2c4ac5a0",
+      "createTime": "2026-12-16T16:47:38.997Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudcontrolspartner",
+      "id": "4e475f4f-79bb-4ec5-bc81-8600d7572168",
+      "createTime": "2026-12-16T16:47:38.965Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.13.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/chronicle",
+      "id": "b15a870b-bbd8-45d4-bc39-460b0c79413c",
+      "createTime": "2026-12-16T16:47:38.931Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/channel",
+      "id": "6b3a0cf5-be00-4bd9-ae18-c7e36e95c3b1",
+      "createTime": "2026-12-16T16:47:38.882Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.13.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/ces",
+      "id": "6356dbd4-7247-4146-9043-5b68055f01de",
+      "createTime": "2026-12-16T16:47:38.836Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/certificate-manager",
+      "id": "ebc438bf-0fa1-4087-a401-758fefea6282",
+      "createTime": "2026-12-16T16:47:38.804Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/capacityplanner",
+      "id": "02b94ac9-4211-48f4-a6fd-c7d5d02986b4",
+      "createTime": "2026-12-16T16:47:38.769Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/binary-authorization",
+      "id": "72f47c84-130a-4684-b5f0-21f8a43b21f6",
+      "createTime": "2026-12-16T16:47:38.736Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/billing-budgets",
+      "id": "4af68e29-14a3-4dc3-9f70-183495eb6fd8",
+      "createTime": "2026-12-16T16:47:38.701Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/billing",
+      "id": "c441bbaf-a4b6-4215-b76c-384b9bb6c17d",
+      "createTime": "2026-12-16T16:47:38.669Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.14.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable-api",
+      "id": "d4985623-2d13-40e1-8d1a-ff88a0d04454",
+      "createTime": "2026-12-16T16:47:38.629Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-storage-api",
+      "id": "63b644b2-91ff-4b69-88f7-6e087c1ca78d",
+      "createTime": "2026-12-16T16:47:38.597Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-reservation",
+      "id": "daa4ae58-7249-46ea-a304-2cf5d4029d5d",
+      "createTime": "2026-12-16T16:47:38.562Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-migration",
+      "id": "f3892074-842e-4da3-bca6-d6d0e54f173b",
+      "createTime": "2026-12-16T16:47:38.529Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-data-transfer",
+      "id": "b02a2a53-a5df-49d9-bf28-74601be08333",
+      "createTime": "2026-12-16T16:47:38.495Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-datapolicies",
+      "id": "598bd439-2a57-4b83-b1f3-2044dfaed352",
+      "createTime": "2026-12-16T16:47:38.462Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-data-exchange",
+      "id": "285e9bd9-6f07-4e3e-8726-ea257053d34f",
+      "createTime": "2026-12-16T16:47:38.427Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-connection",
+      "id": "7714999d-1c36-48b5-bd0b-eda168df9a3b",
+      "createTime": "2026-12-16T16:47:38.395Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigquery-analyticshub",
+      "id": "99f69268-77a1-401f-9fbc-6aa15a9696dd",
+      "createTime": "2026-12-16T16:47:38.355Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/batch",
+      "id": "7ac8b32f-f207-4192-86cd-c60ea5c293d8",
+      "createTime": "2026-12-16T16:47:38.322Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bare-metal-solution",
+      "id": "e9305f4a-8086-4173-9e57-a9ae4b62fe99",
+      "createTime": "2026-12-16T16:47:38.285Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.15.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/backupdr",
+      "id": "9b48360b-5bee-4384-995b-a5337a1f3c58",
+      "createTime": "2026-12-16T16:47:38.253Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/automl",
+      "id": "02b2670f-6906-4d12-9144-3b238ea8aea7",
+      "createTime": "2026-12-16T16:47:38.219Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/auditmanager",
+      "id": "6312e4af-9510-426f-be2d-531fd820f5ae",
+      "createTime": "2026-12-16T16:47:38.170Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "6.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/assured-workloads",
+      "id": "d1fdb3c5-b1dc-4235-a38c-bb27142e8e77",
+      "createTime": "2026-12-16T16:47:38.124Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/asset",
+      "id": "8e5f552f-d0a6-48c7-b7a4-e18d7e37e225",
+      "createTime": "2026-12-16T16:47:38.091Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apptopology",
+      "id": "49dc267c-4157-4e0d-a9f0-1bb6bd93c7a6",
+      "createTime": "2026-12-16T16:47:38.054Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/appoptimize",
+      "id": "f5f58f52-f86a-4cf9-8814-adbbf834a4fb",
+      "createTime": "2026-12-16T16:47:38.020Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apphub",
+      "id": "a5f3c7a5-c33e-4fc3-ad04-cf2881872cf7",
+      "createTime": "2026-12-16T16:47:37.984Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apiregistry",
+      "id": "e4722ca0-03d4-43c6-8297-1ab1d4c208ed",
+      "createTime": "2026-12-16T16:47:37.951Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.9.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apihub",
+      "id": "08874b8b-44b1-4dbd-84df-257f695c59bb",
+      "createTime": "2026-12-16T16:47:37.916Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apigee-registry",
+      "id": "e0d1a408-ef5a-4b7d-8b46-e62855094982",
+      "createTime": "2026-12-16T16:47:37.883Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apigee-connect",
+      "id": "d602b5c7-f587-4a58-acdd-42cec26fa0fd",
+      "createTime": "2026-12-16T16:47:37.847Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/api-gateway",
+      "id": "cd5faf83-329c-4a46-88bd-baebaa0de4a9",
+      "createTime": "2026-12-16T16:47:37.813Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.6.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/alloydb",
+      "id": "26d67ab0-05d6-4a90-a3d6-860393b63adf",
+      "createTime": "2026-12-16T16:47:37.777Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.10.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/aiplatform",
+      "id": "fd996784-8852-4a2d-a824-be5c5d69edc4",
+      "createTime": "2026-12-16T16:47:37.744Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.1.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/agentregistryendpoint",
+      "id": "8a8b33f5-22b3-4432-bbe4-338817ebdb14",
+      "createTime": "2026-12-16T16:47:37.709Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/agentregistry",
+      "id": "58b64262-e232-4013-b1f9-0aa5d9efa785",
+      "createTime": "2026-12-16T16:47:37.675Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/agentidentity",
+      "id": "76cba816-f85b-4341-812f-361b7525da2a",
+      "createTime": "2026-12-16T16:47:37.639Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/advisorynotifications",
+      "id": "6d12e426-7cef-4313-9308-dd074d104fad",
+      "createTime": "2026-12-16T16:47:37.605Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/access-approval",
+      "id": "2fc7393c-c2ce-4ff0-a9ab-8690a147082c",
+      "createTime": "2026-12-16T16:47:37.569Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.38.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-apps/chat",
+      "id": "83bbd977-908c-4dff-8866-43ea4c37d106",
+      "createTime": "2026-12-16T16:47:37.537Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google/area120-tables",
+      "id": "38945bce-fe27-4416-9d64-a9305ecbd47f",
+      "createTime": "2026-12-16T16:47:37.498Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.12.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-apps/meet",
+      "id": "543c6105-bfa4-43ad-b2ca-68c526a2b9ba",
+      "createTime": "2026-12-16T16:47:37.449Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.5.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/subscriptions",
+      "id": "cd4b4062-783e-4a9f-beee-3dc937f02020",
+      "createTime": "2026-12-16T16:47:37.407Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/appengine-admin",
+      "id": "3a5eda44-a7db-4321-88c3-4a1ebb864fae",
+      "createTime": "2026-12-16T16:47:37.375Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-usage",
+      "id": "a1eb4f12-eb88-4983-8640-3f5b397fd0f1",
+      "createTime": "2026-12-16T16:47:37.338Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "4.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-management",
+      "id": "ef72116b-132e-49ef-b9f9-f7244ffddacb",
+      "createTime": "2026-12-16T16:47:37.305Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/service-control",
+      "id": "39982432-1187-4319-b85a-b8491b936a94",
+      "createTime": "2026-12-16T16:47:37.267Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/cloudquotas",
+      "id": "4f08b2c8-5475-4aa0-9bb0-ab1fd11a9aa2",
+      "createTime": "2026-12-16T16:47:37.234Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "3.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/apikeys",
+      "id": "d67cf41e-a267-4a3a-957e-827121046923",
+      "createTime": "2026-12-16T16:47:37.199Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "7.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-analytics/data",
+      "id": "22137f0d-ee00-4682-86cd-de7c8b74a93c",
+      "createTime": "2026-12-16T16:47:37.166Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "10.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-analytics/admin",
+      "id": "98e94bce-4414-44f1-8c4e-0b497eb8c8c0",
+      "createTime": "2026-12-16T16:47:37.131Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "4.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ai/generativelanguage",
+      "id": "881b2634-e4f8-44b3-b3fe-7a1aee4a4ebe",
+      "createTime": "2026-12-16T16:47:37.099Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "1.7.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ads/datamanager",
+      "id": "732353e3-6f52-4652-b5fc-ae114b2cbb23",
+      "createTime": "2026-12-16T16:47:37.063Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "2.0.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-ads/admanager",
+      "id": "6f01db8f-f3af-4950-b128-62cc12aed98d",
+      "createTime": "2026-12-16T16:47:37.029Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "09d9dede47df21f023547c8112b0c72bd4e11dea",
+          "message": "Restore original Filter range TypeScript signatures",
+          "issues": [
+            "10154"
+          ],
+          "scope": "bigtable"
+        },
+        {
+          "type": "fix",
+          "sha": "e67b50410bb181de1e0ed1a3263d7511bf515dca",
+          "message": "Compute prefix range bounds on UTF-8 bytes",
+          "issues": [
+            "10126"
+          ],
+          "scope": "bigtable"
+        }
+      ],
+      "version": "7.6.4",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable",
+      "id": "cd81c286-2055-4652-8ae5-bdf6035a38f5",
+      "createTime": "2026-12-16T16:47:36.994Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "6513be9b85973f6b58c804ec71f75c753bd43bfc",
+          "message": "Bump google-gax to ^6.18.1",
+          "issues": [
+            "10141"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "2.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "gapic-tools",
+      "id": "5291adb8-9e64-4667-83c7-ab810c6a1de8",
+      "createTime": "2026-12-16T16:47:36.961Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "6513be9b85973f6b58c804ec71f75c753bd43bfc",
+          "message": "Bump google-gax to ^6.18.1",
+          "issues": [
+            "10141"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "0.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "gapic-node-processing",
+      "id": "c57300e3-ff6f-4266-b630-6626dfd48659",
+      "createTime": "2026-12-16T16:47:36.929Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "6513be9b85973f6b58c804ec71f75c753bd43bfc",
+          "message": "Bump google-gax to ^6.18.1",
+          "issues": [
+            "10141"
+          ],
+          "scope": "deps"
+        }
+      ],
+      "version": "5.8.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gapic-generator",
+      "id": "906be90a-cd3f-4b39-8982-7649071b08f1",
+      "createTime": "2026-12-16T16:47:36.885Z"
+    },
+    {
+      "changes": [
+        {
           "type": "feat",
           "sha": "8fb0edae864917bfcf016f2477c4d27d86450c18",
           "message": "Update API sources and regenerate",
@@ -114117,5 +118554,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-15T21:54:41.219Z"
+  "updateTime": "2026-12-16T16:47:45.734Z"
 }
