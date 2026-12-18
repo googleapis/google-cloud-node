@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [5.8.2](https://github.com/googleapis/google-cloud-node/compare/gapic-generator-v5.8.1...gapic-generator-v5.8.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **gax:** Enforce same origin and normalize resumable upload URLs ([#10150](https://github.com/googleapis/google-cloud-node/issues/10150)) ([e0bb0cf](https://github.com/googleapis/google-cloud-node/commit/e0bb0cf96e6396d93c02bb9b61f31c51fcfc37c9))
+
 ## [5.8.1](https://github.com/googleapis/google-cloud-node/compare/gapic-generator-v5.8.0...gapic-generator-v5.8.1) (2026-12-16)
 
 

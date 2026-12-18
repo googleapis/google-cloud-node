@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [8.4.1](https://github.com/googleapis/google-cloud-node/compare/gaxios-v8.4.0...gaxios-v8.4.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **gaxios:** Default redirects to 'manual' with redirect: 'follow' opt-in ([#10162](https://github.com/googleapis/google-cloud-node/issues/10162)) ([28e7aaa](https://github.com/googleapis/google-cloud-node/commit/28e7aaacfede7bdfa060eba2641157aff4035a43))
+
 ## [8.4.0](https://github.com/googleapis/google-cloud-node/compare/gaxios-v8.3.3...gaxios-v8.4.0) (2026-12-07)
 
 
